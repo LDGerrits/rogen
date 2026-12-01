@@ -320,9 +320,7 @@ export class ConfigDiscovery {
 		return new ProjectError(
 			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where} (${directory}).${holds}`,
 			others.length > 0
-				? named === undefined
-					? "Name one of them, or run 'rogen write' to write them all."
-					: "Name one of them."
+				? "Name one of them."
 				: "Run 'rogen init' to create one."
 		);
 	}
