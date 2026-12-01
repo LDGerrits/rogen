@@ -1,6 +1,9 @@
 import path from "path";
 import { isInside, samePath, selfAndAncestors } from "../../base/path.js";
-import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
+import {
+	Diagnostic,
+	errorDiagnostic,
+} from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { IoError, ProjectError, UsageError } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
@@ -283,6 +286,19 @@ export class ConfigDiscovery {
 		if (configs.length > 1)
 			return err(keepOne(directory, DEFAULT_CONFIG_FILE_NAMES));
 		if (configs.length === 1) return ok(configs[0]);
+		for (const name of DEFAULT_CONFIG_FILE_NAMES) {
+			const folder = path.join(directory, name);
+			if (await this.fileSystemService.isDirectory(folder))
+				return err(
+					new DiagnosticsError([
+						errorDiagnostic(
+							"config.unreadable",
+							{ resource: folder },
+							"the config could not be read: it is a folder."
+						),
+					])
+				);
+		}
 		const adopted = await this.adoptable(directory);
 		if (adopted) return ok(adopted);
 		return err(await this.noDefault(directory, named));

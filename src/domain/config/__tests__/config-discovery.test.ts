@@ -87,6 +87,21 @@ describe("ConfigDiscovery", () => {
 			);
 		});
 
+		it("should say a default config that is a folder can't be read", async () => {
+			await fs.createDirectory("/repo/default.rogen.json");
+			await fs.writeFile("/repo/default.project.json", "{}");
+
+			const error = errorOf(await discovery.discover([]));
+
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{
+					code: "config.unreadable",
+					resource: path.join("/repo", "default.rogen.json"),
+				},
+			]);
+		});
+
 		it("should name the stale config a registered check finds", async () => {
 			await fs.writeFile("/repo/.rogen.json", "{}");
 			const checked = discoveryOf(
