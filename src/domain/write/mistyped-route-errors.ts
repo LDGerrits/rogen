@@ -72,7 +72,7 @@ export function mistypedRouteErrors(
 		return errorDiagnostic(
 			"route.ignoredAt",
 			{ resource },
-			`"${written}" does nothing here: the "${governing}" route already governs this ${kind}. Remove it, or move the ${kind} out of that route.`
+			`"${written}" does nothing here: the "${governing}" route already governs this ${kind}. Move the ${kind} out of that route, or drop the @ to leave it in "${governing}".`
 		);
 	};
 	const strays = [...readings.misspelt("strayAt")]
@@ -166,7 +166,7 @@ export function ignoredAtErrors(
 			return errorDiagnostic(
 				"route.ignoredAt",
 				{ resource },
-				`${quoted} ${many ? "do" : "does"} nothing here: the "${route}" route already governs this ${kind}. Remove ${many ? "them" : "it"}, or move the ${kind} out of that route.`
+				`${quoted} ${many ? "do" : "does"} nothing here: the "${route}" route already governs this ${kind}. Move the ${kind} out of that route, or drop ${many ? "the @s" : "the @"} to leave it in "${route}".`
 			);
 		});
 }

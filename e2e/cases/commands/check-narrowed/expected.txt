@@ -1,7 +1,7 @@
 $ rogen check src/F/shared/Good.luau
 exit 1
 stdout:
-  src/F/shared/Bad@server.luau - error: "@server" does nothing here: the "shared" route already governs this file. Remove it, or move the file out of that route. (route.ignoredAt)
+  src/F/shared/Bad@server.luau - error: "@server" does nothing here: the "shared" route already governs this file. Move the file out of that route, or drop the @ to leave it in "shared". (route.ignoredAt)
 stderr:
   warning: The write stops on the error above, so the paths were checked only as far as it gets; fix it and check again.
 
@@ -15,7 +15,7 @@ stdout:
         "file": "<dir>/src/F/shared/Bad@server.luau",
         "severity": "error",
         "code": "route.ignoredAt",
-        "message": "\"@server\" does nothing here: the \"shared\" route already governs this file. Remove it, or move the file out of that route.",
+        "message": "\"@server\" does nothing here: the \"shared\" route already governs this file. Move the file out of that route, or drop the @ to leave it in \"shared\".",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-ignoredat"
       }
     ]
@@ -24,9 +24,9 @@ stdout:
 $ rogen check src/F/shared/Bad@server.luau
 exit 1
 stdout:
-  src/F/shared/Bad@server.luau - error: "@server" does nothing here: the "shared" route already governs this file. Remove it, or move the file out of that route. (route.ignoredAt)
+  src/F/shared/Bad@server.luau - error: "@server" does nothing here: the "shared" route already governs this file. Move the file out of that route, or drop the @ to leave it in "shared". (route.ignoredAt)
 
 $ rogen check
 exit 1
 stdout:
-  src/F/shared/Bad@server.luau - error: "@server" does nothing here: the "shared" route already governs this file. Remove it, or move the file out of that route. (route.ignoredAt)
+  src/F/shared/Bad@server.luau - error: "@server" does nothing here: the "shared" route already governs this file. Move the file out of that route, or drop the @ to leave it in "shared". (route.ignoredAt)
