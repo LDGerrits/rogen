@@ -169,6 +169,23 @@ describe("domain/init/init-directory", () => {
 			).toBe("src");
 		});
 
+		it("should not be the folder a compiler writes to", () => {
+			const robloxTs = workspaceOf({
+				language: "roblox-ts",
+			}).language;
+
+			expect(
+				directoryOf({
+					workspace: { codeFolders: ["out"] },
+				}).defaultSourcePath(robloxTs)
+			).toBe("src");
+			expect(
+				directoryOf({
+					workspace: { codeFolders: ["out"] },
+				}).defaultSourcePath(luau)
+			).toBe("out");
+		});
+
 		it("should fall back to src", () => {
 			expect(directoryOf().defaultSourcePath(luau)).toBe("src");
 			expect(
