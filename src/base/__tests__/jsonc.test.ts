@@ -67,6 +67,14 @@ describe("parseJsonc", () => {
 		expect(errors.map((error) => error.message)).toEqual(["expected '}'"]);
 	});
 
+	it("should report a stray comma once, not as a missing name and a missing value", () => {
+		const { errors } = parseJsonc('{"name": "x",, "x": {}}');
+
+		expect(errors.map((error) => error.message)).toEqual([
+			"expected a property name",
+		]);
+	});
+
 	it("should place nodes by line and column across line breaks", () => {
 		const { root } = parseJsonc('{\r\n  "a": 1,\r\n  "b": [true]\n}');
 
