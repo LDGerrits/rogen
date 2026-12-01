@@ -711,15 +711,16 @@ describe("CoreRojoCommandService", () => {
 				await ending;
 			});
 
-			it("should report a Rojo it can't find as a failed run, and keep watching", async () => {
+			it("should end the watch with the error when it can't find Rojo", async () => {
 				processes.installed.clear();
 
-				const { runs, shutdown, ending } = await watching();
+				const { runs, ending } = await watching();
 
-				expect(runs).toHaveLength(1);
-				expect(runs[0].isErr()).toBe(true);
-				shutdown.abort();
-				expect(await ended(ending)).toEqual({ kind: "stopped" });
+				expect(runs).toEqual([]);
+				expect(await ended(ending)).toMatchObject({
+					kind: "failed",
+					error: { diagnostics: [{ code: "rojo.notFound" }] },
+				});
 			});
 
 			it("should end the watch when Rojo stops on its own", async () => {

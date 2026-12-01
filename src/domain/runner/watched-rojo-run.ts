@@ -1,7 +1,7 @@
 import { DeferredPromise, aborted } from "../../base/async.js";
 import { AbstractDisposable, DisposableStore } from "../../base/disposable.js";
 import { Emitter, Event } from "../../base/event.js";
-import { Result, err, ok } from "../../base/result.js";
+import { Result, ok } from "../../base/result.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { ReloadableSelection } from "../config/config-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
@@ -138,7 +138,7 @@ export class WatchedRojoRun extends AbstractDisposable implements RojoRunWatch {
 		const executable = await this.find(project, signal);
 		if (signal.aborted) return undefined;
 		if (executable.isErr()) {
-			this._onDidRun.fire(err(executable.error));
+			this.failed.complete(executable.error);
 			return undefined;
 		}
 		const child = this.starter.watch(executable.value, project, () =>
