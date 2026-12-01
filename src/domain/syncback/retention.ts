@@ -329,7 +329,13 @@ export function retain(
 		),
 		leftOut: pruning.leftOut,
 		leftBehind: pruning.leftBehind.filter(
-			({ folder }) => !fillsBelow(folder)
+			({ folder }) =>
+				!fillsBelow(folder) &&
+				!operations.some(
+					(operation) =>
+						operation.kind === "prune" &&
+						contains(operation.file, folder)
+				)
 		),
 	};
 }
