@@ -26,6 +26,7 @@ export interface SyncbackPlan {
 	readonly listed: readonly SyncbackChange[];
 	readonly unplaced: readonly UnplacedInstance[];
 	readonly compiled: readonly CompiledChange[];
+	readonly leftBehind: readonly LeftBehind[];
 }
 
 export interface SyncbackResult extends SyncbackPlan {
@@ -61,6 +62,7 @@ export type SyncbackOutcome =
 			readonly warnings: readonly Diagnostic[];
 			readonly unplaced: readonly Diagnostic[];
 			readonly compiled: readonly Diagnostic[];
+			readonly leftBehind: readonly Diagnostic[];
 			readonly asked: boolean;
 	  };
 
@@ -74,6 +76,11 @@ const PLACE_FILE = /\.rbxlx?$|\.rbxmx?$/i;
 
 export function placeFileAmong(names: readonly string[]): string | undefined {
 	return names.find((name) => PLACE_FILE.test(name));
+}
+
+export interface LeftBehind {
+	readonly folder: string;
+	readonly files: readonly string[];
 }
 
 export interface CompiledChange {

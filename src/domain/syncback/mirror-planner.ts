@@ -12,6 +12,7 @@ import { isObject, isSameJson } from "../../base/objects.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	FileSystemService,
+	isDirectoryType,
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { instanceKey } from "../roblox/roblox.js";
@@ -212,14 +213,21 @@ class MirrorPlanRun {
 
 	private async diskOf(): Promise<Disk> {
 		const entries = new Map<string, readonly string[]>();
+		const foreign = new Set<string>();
 		for (const folder of foldersRead(this.intents, this.place)) {
 			const read = await tryWithAsync(() =>
 				this.fileSystemService.readDirectory(folder)
 			);
+			const found = read.isOk() ? read.value : [];
 			entries.set(
 				folder,
-				read.isOk() ? read.value.map(([name]) => name) : []
+				found.map(([name]) => name)
 			);
+			for (const [name, type] of found) {
+				const file = path.join(folder, name);
+				if (!isDirectoryType(type) && this.isForeign(file, name))
+					foreign.add(file);
+			}
 		}
 		const bytes = new Map<string, Uint8Array | undefined>();
 		for (const intent of this.intents)
@@ -235,7 +243,27 @@ class MirrorPlanRun {
 		return {
 			entriesOf: (folder) => entries.get(folder),
 			bytesOf: (file) => bytes.get(file),
+			isForeign: (file) => foreign.has(file),
 		};
+	}
+
+	/**
+	 * Whether Rogen leaves a file alone: Rojo reads no instance from it, or a
+	 * `globIgnorePaths` glob matches it. A route marker is Rogen's own.
+	 */
+	private isForeign(file: string, name: string): boolean {
+		if (
+			name === GITKEEP ||
+			name.startsWith("@") ||
+			RojoFile.metaStemOf(name) !== undefined
+		)
+			return false;
+		const posix = toPosix(file);
+		return (
+			this.workspace.isIgnored(posix) ||
+			RojoFile.at(posix, this.request.project.syncRules).kind ===
+				undefined
+		);
 	}
 
 	private async readBefore(files: readonly string[]): Promise<void> {
@@ -301,7 +329,8 @@ class MirrorPlanRun {
 				operations,
 				this.before,
 				this.expected,
-				this.listed(operations)
+				this.listed(operations),
+				retained.leftBehind
 			)
 		);
 	}
