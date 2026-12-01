@@ -115,6 +115,10 @@ describe("init command", () => {
 
 		it("should print only the files written, the projects and the next steps as one document", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const { result, logService } = await runJson();
 
@@ -1004,6 +1008,10 @@ describe("init command", () => {
 	describe("interactive", () => {
 		it("should write what plain init writes when every default is accepted", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			await write("Packages/x.luau");
 			await write("wally.toml");
 			const prompts = new MockPromptService({});

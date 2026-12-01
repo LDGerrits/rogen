@@ -79,14 +79,69 @@ describe("CoreToolchainService.detect", () => {
 			).toBe("npx rbxtsc -w");
 		});
 
-		it("should detect roblox-ts from tsconfig.json", async () => {
+		it("should detect roblox-ts from tsconfig.json and the compiler in package.json", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const workspace = await toolchain().detect(cwd);
 
 			expect(workspace.language.id).toBe("roblox-ts");
 			expect(workspace.darkluaConfig).toBeUndefined();
 		});
+
+		it.each([
+			["devDependencies", { devDependencies: { "roblox-ts": "^3" } }],
+			["dependencies", { dependencies: { "roblox-ts": "^3" } }],
+			["peerDependencies", { peerDependencies: { "roblox-ts": "*" } }],
+			["a build script", { scripts: { build: "rbxtsc -w" } }],
+		])("should detect roblox-ts from %s", async (_, manifest) => {
+			await write("tsconfig.json", "{}");
+			await write("package.json", JSON.stringify(manifest));
+
+			expect((await toolchain().detect(cwd)).language.id).toBe(
+				"roblox-ts"
+			);
+		});
+
+		it("should detect roblox-ts from an installed compiler", async () => {
+			await write("tsconfig.json", "{}");
+			await write("node_modules/roblox-ts/package.json", "{}");
+
+			expect((await toolchain().detect(cwd)).language.id).toBe(
+				"roblox-ts"
+			);
+		});
+
+		it.each([
+			["no package.json", undefined],
+			["only typings in package.json", { types: "index.d.ts" }],
+			[
+				"types of roblox-ts in package.json",
+				{ devDependencies: { "@rbxts/types": "^1" }, scripts: [] },
+			],
+			["a package.json that is not an object", []],
+			["a package.json that can't be read", "{ nope"],
+		])(
+			"should read a tsconfig.json beside %s as luau, which a Luau package keeps for its typings",
+			async (_, manifest) => {
+				await write("tsconfig.json", "{}");
+				if (manifest !== undefined)
+					await write(
+						"package.json",
+						typeof manifest === "string"
+							? manifest
+							: JSON.stringify(manifest)
+					);
+
+				const workspace = await toolchain().detect(cwd);
+
+				expect(workspace.language.id).toBe("luau");
+				expect(rbxts(workspace).present).toBe(false);
+			}
+		);
 
 		it.each([".darklua.json", ".darklua.json5"])(
 			"should detect darklua from %s, and name the file",
@@ -111,6 +166,10 @@ describe("CoreToolchainService.detect", () => {
 
 		it("should report roblox-ts and darklua together", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			await write(".darklua.json");
 
 			const workspace = await toolchain().detect(cwd);

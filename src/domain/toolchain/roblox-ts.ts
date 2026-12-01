@@ -15,6 +15,13 @@ import {
 const TSCONFIG = "tsconfig.json";
 const PACKAGE_JSON = "package.json";
 const DEFAULT_OUT_DIR = "out";
+const COMPILER_PACKAGE = "roblox-ts";
+const DEPENDENCY_FIELDS = [
+	"dependencies",
+	"devDependencies",
+	"peerDependencies",
+	"optionalDependencies",
+] as const;
 const MAX_EXTENDS_DEPTH = 10;
 const INCLUDE_DIR = "include";
 const INCLUDE_LANDING = "ReplicatedStorage/rbxts_include";
@@ -30,6 +37,11 @@ export interface RobloxTsFacts {
 	readonly sourcePath?: string;
 	readonly rbxtsScopes?: readonly string[];
 	readonly watchScript?: boolean;
+}
+
+interface Manifest {
+	readonly watchScript: boolean;
+	readonly compiles: boolean;
 }
 
 interface TsconfigFacts {
@@ -87,7 +99,7 @@ export class RobloxTs implements Language {
 	readonly id = "roblox-ts";
 	readonly copy: LanguageCopy = {
 		label: "roblox-ts",
-		detectedHint: "found tsconfig.json",
+		detectedHint: "found tsconfig.json and roblox-ts",
 	};
 	readonly extension = "ts";
 	readonly compiler: RobloxTsCompiler;
@@ -148,16 +160,19 @@ export class RobloxTsDetector implements LanguageDetector {
 	async detect(cwd: string): Promise<RobloxTs> {
 		const has = (...segments: string[]) =>
 			this.fileSystemService.exists(path.join(cwd, ...segments));
-		const [isTs, installed, watchScript] = await Promise.all([
-			has(TSCONFIG),
-			Promise.all(
-				SCOPES.map(async (scope) =>
-					(await has("node_modules", scope)) ? scope : undefined
-				)
-			),
-			this.hasWatchScript(path.join(cwd, PACKAGE_JSON)),
-		]);
-		const tsconfig = isTs
+		const [hasTsconfig, installed, installedCompiler, manifest] =
+			await Promise.all([
+				has(TSCONFIG),
+				Promise.all(
+					SCOPES.map(async (scope) =>
+						(await has("node_modules", scope)) ? scope : undefined
+					)
+				),
+				has("node_modules", COMPILER_PACKAGE),
+				this.readManifest(path.join(cwd, PACKAGE_JSON)),
+			]);
+		const { watchScript } = manifest;
+		const tsconfig = hasTsconfig
 			? await this.readTsconfig(cwd, path.join(cwd, TSCONFIG))
 			: undefined;
 		return new RobloxTs(
@@ -171,22 +186,34 @@ export class RobloxTsDetector implements LanguageDetector {
 					}),
 				}),
 			},
-			isTs
+			hasTsconfig && (installedCompiler || manifest.compiles)
 		);
 	}
 
-	private async hasWatchScript(file: string): Promise<boolean> {
-		if (!(await this.fileSystemService.exists(file))) return false;
+	private async readManifest(file: string): Promise<Manifest> {
+		const none = { watchScript: false, compiles: false };
+		if (!(await this.fileSystemService.exists(file))) return none;
 		try {
 			const parsed = parse(await this.fileSystemService.readFile(file));
-			return (
-				parsed.isOk() &&
-				isObject(parsed.value) &&
-				isObject(parsed.value.scripts) &&
-				typeof parsed.value.scripts.watch === "string"
-			);
+			if (parsed.isErr() || !isObject(parsed.value)) return none;
+			const manifest = parsed.value;
+			const scripts = isObject(manifest.scripts) ? manifest.scripts : {};
+			return {
+				watchScript: typeof scripts.watch === "string",
+				compiles:
+					DEPENDENCY_FIELDS.some(
+						(field) =>
+							isObject(manifest[field]) &&
+							COMPILER_PACKAGE in manifest[field]
+					) ||
+					Object.values(scripts).some(
+						(script) =>
+							typeof script === "string" &&
+							/\brbxtsc\b/.test(script)
+					),
+			};
 		} catch {
-			return false;
+			return none;
 		}
 	}
 

@@ -254,6 +254,10 @@ describe("a new roblox-ts project", () => {
 
 		it("should run nothing when the folder has a tsconfig.json", async () => {
 			await fileSystem.writeFile(
+				path.join(directory, "package.json"),
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
+			await fileSystem.writeFile(
 				path.join(directory, "tsconfig.json"),
 				"{}"
 			);

@@ -1460,6 +1460,10 @@ describe("CoreInitService", () => {
 
 		it("should take roblox-ts's source path from the rootDir of tsconfig.json", async () => {
 			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
+			await write(
 				"tsconfig.json",
 				JSON.stringify({
 					compilerOptions: { rootDir: "game", outDir: "out" },
@@ -2087,7 +2091,10 @@ describe("CoreInitService", () => {
 		});
 
 		it("should ignore what the compiler and npm write in a new .gitignore", async () => {
-			await write("package.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const plan = (await serviceFor().plan()).unwrap();
 
@@ -2330,6 +2337,10 @@ describe("CoreInitService", () => {
 
 		it("should not ask the language of a folder that has a tsconfig.json", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			const prompts = new MockPromptService({ [CREATE]: "yes" });
 
 			await review(prompts);
