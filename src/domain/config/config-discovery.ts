@@ -189,7 +189,7 @@ export class ConfigDiscovery {
 	): Promise<Result<NamedConfig, Error>> {
 		if (!isConfigFileName(base))
 			return err(
-				new UsageError(
+				new ProjectError(
 					`"${ref}" is not a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, nor a *.project.json path.`
 				)
 			);

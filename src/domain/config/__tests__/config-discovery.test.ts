@@ -512,6 +512,7 @@ describe("ConfigDiscovery", () => {
 
 			const result = await discovery.discover(["README.md"]);
 
+			expect(errorOf(result)).toBeInstanceOf(ProjectError);
 			expect(errorOf(result).message).toBe(
 				`"README.md" is not a folder with a default.rogen.json, a .rogen.json file, nor a *.project.json path.`
 			);
