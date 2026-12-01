@@ -322,6 +322,28 @@ describe("TreePlan", () => {
 				expect(files.warnings).toEqual([]);
 			});
 
+			it.each(["StarterPlayerScripts", "StarterCharacterScripts"])(
+				"should leave the class of %s to Rojo when its node carried a setting",
+				async (name) => {
+					const files = await planDerived({
+						$className: "DataModel",
+						StarterPlayer: {
+							[name]: {
+								$ignoreUnknownInstances: true,
+								$path: "src/client",
+							},
+						},
+					});
+
+					expect(configOf(files).tree).toEqual({
+						$className: "DataModel",
+						StarterPlayer: {
+							[name]: { $ignoreUnknownInstances: true },
+						},
+					});
+				}
+			);
+
 			it("should keep a mount it can't route as a $path mount when it carried settings", async () => {
 				const files = await planDerived({
 					$className: "DataModel",

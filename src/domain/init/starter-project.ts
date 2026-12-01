@@ -12,7 +12,7 @@ import {
 	rojoPathTarget,
 } from "../rojo/rojo-project.js";
 import { Mount } from "../toolchain/toolchain.js";
-import { instanceKey } from "../roblox/roblox.js";
+import { instanceKey, isPlayerScriptContainer } from "../roblox/roblox.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import { SampleGame } from "./sample-game.js";
 
@@ -211,7 +211,11 @@ export class StarterProject {
 		const carried = Object.keys(settings).length > 0;
 		return carried &&
 			settings.$className === undefined &&
-			instancePath.length > 1
+			instancePath.length > 1 &&
+			!(
+				instancePath.length === 2 &&
+				isPlayerScriptContainer(instancePath)
+			)
 			? { $className: "Folder", ...settings }
 			: { ...settings };
 	}
