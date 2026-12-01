@@ -23,7 +23,6 @@ export function folderClashes(
 	mine: FolderConfig,
 	siblings: readonly FolderConfig[]
 ): Diagnostic[] {
-	const found: Diagnostic[] = [];
 	for (const sibling of siblings) {
 		if (mine.config.projectName !== sibling.config.projectName) continue;
 		const files = `${path.basename(sibling.config.file)} and ${path.basename(mine.config.file)}`;
@@ -35,14 +34,14 @@ export function folderClashes(
 				withoutNameAndSourcePaths(sibling.value)
 			)
 		) {
-			found.push(
+			return [
 				errorDiagnostic(
 					"config.identicalConfig",
 					location,
 					`${files} are the same config. Edit the copy, or delete it.`
-				)
-			);
+				),
+			];
 		}
 	}
-	return found;
+	return [];
 }

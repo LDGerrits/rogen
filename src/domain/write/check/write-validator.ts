@@ -1,13 +1,24 @@
 import path from "path";
 import { compareByCodePoint } from "../../../base/collections.js";
-import { ancestors, isInside, joinPosix, toPosix } from "../../../base/path.js";
-import { capitalized, joinedBriefly } from "../../../base/strings.js";
+import {
+	ancestors,
+	isInside,
+	joinPosix,
+	samePath,
+	toPosix,
+} from "../../../base/path.js";
+import {
+	capitalized,
+	commandWith,
+	joinedBriefly,
+} from "../../../base/strings.js";
 import {
 	Diagnostic,
 	DiagnosticFix,
 	errorDiagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
+import { DEFAULT_CONFIG_FILE_NAMES } from "../../config/config.js";
 import { DeclaredKeys } from "../../config/declared-keys.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import {
@@ -57,6 +68,7 @@ export class WriteValidator {
 			...this.extensionCase(),
 			...this.syncRuleSuffix(),
 			...this.nestedProject(),
+			...this.unwrittenNestedConfig(),
 			...this.unclaimedMeta(),
 			...this.dotRoute(),
 			...this.folderPattern(),
@@ -219,6 +231,40 @@ export class WriteValidator {
 					`a source path never becomes an instance, so this project becomes ${instanceKey(instancePath)} on its own. Move it into a folder.`
 				)
 			);
+	}
+
+	private unwrittenNestedConfig(): Diagnostic[] {
+		const configDir = toPosix(path.dirname(this.config.file));
+		return this.placement.leftOut
+			.withStatus("ignored")
+			.map(([file]) => file)
+			.filter(
+				(file) =>
+					DEFAULT_CONFIG_FILE_NAMES.includes(
+						path.posix.basename(file)
+					) && !samePath(file, this.config.file)
+			)
+			.filter((file) => {
+				const listing = this.placement.listing(
+					path.normalize(path.posix.dirname(file))
+				);
+				return !RojoFile.DEFAULT_PROJECTS.some((name) =>
+					listing.has(name)
+				);
+			})
+			.sort(compareByCodePoint)
+			.map((file) => {
+				const folder =
+					path.posix.relative(configDir, path.posix.dirname(file)) ||
+					".";
+				const command = commandWith("rogen write", folder);
+				return warningDiagnostic(
+					"scan.unwrittenNestedConfig",
+					{ resource: file },
+					`Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs '${command}'. Run it now, or move the config out of the source paths.`,
+					[{ run: { command, cwd: path.dirname(this.config.file) } }]
+				);
+			});
 	}
 
 	private extensionCase(): Diagnostic[] {

@@ -42,7 +42,7 @@ interface NamedConfig {
 	readonly note?: string;
 }
 
-const notFound = (ref: string): ProjectError =>
+export const notFound = (ref: string): ProjectError =>
 	new ProjectError(
 		`"${ref}" not found.`,
 		`Name a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, or a *.project.json path.`
@@ -189,7 +189,7 @@ export class ConfigDiscovery {
 	): Promise<Result<NamedConfig, Error>> {
 		if (!isConfigFileName(base))
 			return err(
-				new UsageError(
+				new ProjectError(
 					`"${ref}" is not a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, nor a *.project.json path.`
 				)
 			);

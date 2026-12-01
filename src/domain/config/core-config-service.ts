@@ -13,7 +13,7 @@ import { FileSystemService } from "../../platform/file-system/file-system-servic
 
 import { ConfigFormatter } from "./config-formatter.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { ConfigDiscovery } from "./config-discovery.js";
+import { ConfigDiscovery, notFound } from "./config-discovery.js";
 import {
 	DEFAULT_PROJECT,
 	configStem,
@@ -232,6 +232,8 @@ export class CoreConfigService implements ConfigService {
 			}
 			const file = await this.discovery.fileNamedHere(arg);
 			if (file.isErr()) return file;
+			if (file.value === undefined && isConfigFileName(arg))
+				return err(notFound(arg));
 			resolved.push(file.value ?? arg);
 		}
 		return ok(resolved);

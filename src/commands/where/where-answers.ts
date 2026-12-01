@@ -18,6 +18,7 @@ interface FileAnswer {
 	readonly kind: "file";
 	readonly config: string;
 	readonly location: FileLocation;
+	readonly root: string;
 	readonly instance?: string;
 	readonly diagnostics: readonly Diagnostic[];
 }
@@ -43,6 +44,7 @@ export class WhereAnswers {
 	readonly whyEmpty: readonly Diagnostic[];
 	readonly configCount: number;
 	readonly sourcePaths: readonly string[];
+	readonly routeless: readonly string[];
 	private readonly answers: Answer[];
 	private readonly sorted: boolean;
 	private readonly asked: readonly Asked[];
@@ -51,6 +53,9 @@ export class WhereAnswers {
 		const { everyFile, asked, configs } = locations;
 		this.asked = asked;
 		this.sourcePaths = configs.flatMap(({ config }) => config.sourcePaths);
+		this.routeless = configs
+			.filter(({ config }) => config.routes.size === 0)
+			.map(({ config }) => config.file);
 		this.configCount = configs.length;
 		this.sorted = everyFile;
 		const verdict = new LocatedVerdict(locations);
@@ -142,6 +147,7 @@ function answersOf(
 		kind: "file",
 		config: file,
 		location,
+		root: config.projectName,
 		...(instance !== undefined && { instance }),
 		diagnostics: diagnosis.of(location),
 	});

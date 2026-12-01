@@ -40,11 +40,13 @@ import {
 	LocatedDiagnosis,
 	Locations,
 } from "./write-service.js";
+import { UnwrittenMounts } from "./check/unwritten-mounts.js";
 import {
 	AskedPaths,
 	outsideEveryConfig,
 	skippedByEveryConfig,
 	skippedOutside,
+	skippedUnplaced,
 } from "./asked-paths.js";
 import {
 	PreparedConfig,
@@ -422,7 +424,7 @@ export class CoreWriteService implements WriteService {
 					.filter(({ warnings }) => warnings.length === 0)
 					.map(({ source }) => source),
 				configs
-			),
+			).concat(skippedUnplaced(configs)),
 		});
 	}
 
@@ -497,12 +499,16 @@ export class CoreWriteService implements WriteService {
 		const stale = await this.instantiationService
 			.createInstance(ProjectFileStaleness)
 			.diagnostic(attempt.config, async () => attempt.projectFile);
-		if (!stale) return attempt;
+		const unwritten = await this.instantiationService
+			.createInstance(UnwrittenMounts)
+			.diagnostics(attempt.config);
+		const added = [...unwritten, ...(stale ? [stale] : [])];
+		if (added.length === 0) return attempt;
 		return {
 			...attempt,
 			findings: {
 				...attempt.findings,
-				warnings: [...attempt.findings.warnings, stale],
+				warnings: [...attempt.findings.warnings, ...added],
 			},
 		};
 	}

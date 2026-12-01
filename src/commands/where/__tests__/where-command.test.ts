@@ -400,6 +400,18 @@ describe("where command", () => {
 		expect(printed()).toEqual(["No files in the source paths (src)."]);
 	});
 
+	it("should say why it lists nothing when the config has no routes", async () => {
+		await writeConfig("default.rogen.json", {});
+		await fs.writeFile("/repo/src/A.luau", "");
+
+		const result = await run({});
+
+		expect(result.isOk()).toBe(true);
+		expect(printed()).toEqual([
+			"default.rogen.json has no routes, so it places no file. Name a file to see how Rojo reads it.",
+		]);
+	});
+
 	describe("when the source path is not there", () => {
 		beforeEach(() => writeConfig("default.rogen.json", { routes: ROUTES }));
 

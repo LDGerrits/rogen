@@ -26,7 +26,8 @@ export class ServerProbe {
 				{ timeout: PROBE_TIMEOUT_MS }
 			);
 			if (response.isErr()) {
-				if (response.error.reason !== "refused") listening = true;
+				if (response.error.reason !== "refused" && address.isLocal)
+					listening = true;
 				continue;
 			}
 			if (!isSuccess(response.value)) {

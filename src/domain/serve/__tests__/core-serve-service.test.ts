@@ -233,6 +233,21 @@ describe("CoreServeService", () => {
 			);
 		});
 
+		it.each(["nothost", "999.1.1.1", "localhost", "[::1]", ""])(
+			"should refuse the address %j as Rojo does",
+			async (address) => {
+				const error = await errorOf({
+					serverArgs: ["--address", address],
+				});
+
+				expect(error).toEqual(
+					new UsageError(
+						`Invalid value "${address}" for '--address': it is not an IP address.`
+					)
+				);
+			}
+		);
+
 		it("should find a config a server already serves, and start nothing for it", async () => {
 			processes.running.add(5000);
 			await memFs.writeFile(
@@ -269,6 +284,21 @@ describe("CoreServeService", () => {
 			);
 			expect(error.diagnostics[0].message).toBe(
 				"Port 34872 is held by another process (Rojo serving repo). Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'."
+			);
+		});
+
+		it("should not suggest a servePort when --port was given", async () => {
+			requests.answer(
+				"http://127.0.0.1:34872/api/rojo",
+				rojoInfo("repo")
+			);
+
+			const error = (await errorOf({
+				serverArgs: ["--port", "34872"],
+			})) as DiagnosticsError;
+
+			expect(error.diagnostics[0].message).toBe(
+				"Port 34872 is held by another process (Rojo serving repo). Stop it or run 'rogen serve --port <port>'."
 			);
 		});
 
