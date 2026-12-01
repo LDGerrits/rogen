@@ -71,8 +71,7 @@ stderr:
 $ rogen syncback broken -i game.rbxl -y
 exit 1
 stderr:
-  error: broken/default.rogen.json · not loaded
-  broken/default.rogen.json:1:13 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+  error: The input file game.rbxl does not exist. Save the place from Studio, and pass its path as --input.
 
 $ rogen syncback ok
 exit 2
