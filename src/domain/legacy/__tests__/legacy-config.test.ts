@@ -28,6 +28,13 @@ describe("LegacyConfig", () => {
 			).toBe(false);
 		});
 
+		it("should not take a config with keys only v2 has for a Rogen 1 config", () => {
+			for (const key of ["name", "sourcePaths", "routes", "tree"])
+				expect(LegacyConfig.detects({ source: "src", [key]: {} })).toBe(
+					false
+				);
+		});
+
 		it("should not take a route or a tree node named build or output for a Rogen 1 mode", () => {
 			for (const key of ["routes", "tree"])
 				expect(
