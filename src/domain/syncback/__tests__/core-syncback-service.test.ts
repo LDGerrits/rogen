@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import path from "path";
-import { Result, ok } from "../../../base/result.js";
+import { Result, ResultError, ok } from "../../../base/result.js";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
@@ -175,13 +175,53 @@ describe("CoreSyncbackService", () => {
 
 	describe("prepare", () => {
 		it("should take one project and the input", async () => {
-			const prepared = await service.prepare([], "game.rbxl");
+			await fs.writeFile(abs("game.rbxl"), "place");
+
+			const prepared = await service.prepare([], "game.rbxl", "/repo");
 
 			expect(prepared.unwrap().input).toBe("game.rbxl");
 		});
 
+		it("should say the input file does not exist, as an error of the file and not the project", async () => {
+			const prepared = await service.prepare([], "nope.rbxl", "/repo");
+
+			const error = (prepared as ResultError<Error>).error;
+			expect(error).toMatchObject({ kind: "io" });
+			expect(error.message).toBe(
+				"The input file nope.rbxl does not exist. Save the place from Studio, and pass its path as --input."
+			);
+		});
+
+		it("should refuse a folder as the input", async () => {
+			await fs.createDirectory(abs("game.rbxl"));
+
+			const prepared = await service.prepare([], "game.rbxl", "/repo");
+
+			const error = (prepared as ResultError<Error>).error;
+			expect(error).toMatchObject({ kind: "io" });
+			expect(error.message).toBe(
+				"The input game.rbxl is not a file. Pass the place or model file saved from Studio as --input."
+			);
+		});
+
+		it("should refuse a file that is not a place or model", async () => {
+			await fs.writeFile(abs("game.txt"), "place");
+
+			const prepared = await service.prepare([], "game.txt", "/repo");
+
+			const error = (prepared as ResultError<Error>).error;
+			expect(error).toMatchObject({ kind: "io" });
+			expect(error.message).toContain(
+				"The input file game.txt is not a place or model file."
+			);
+		});
+
 		it("should refuse a second project", async () => {
-			const prepared = await service.prepare(["a", "b"], "game.rbxl");
+			const prepared = await service.prepare(
+				["a", "b"],
+				"game.rbxl",
+				"/repo"
+			);
 
 			expect(prepared.isErr() && prepared.error.message).toBe(
 				"unexpected argument 'b' found: syncback takes one [PROJECT]. Usage: rogen syncback [OPTIONS] [PROJECT]"
@@ -189,7 +229,11 @@ describe("CoreSyncbackService", () => {
 		});
 
 		it("should say to pass a place file as --input when it is given as the project", async () => {
-			const prepared = await service.prepare(["game.rbxl"], undefined);
+			const prepared = await service.prepare(
+				["game.rbxl"],
+				undefined,
+				"/repo"
+			);
 
 			expect(prepared.isErr() && prepared.error).toMatchObject({
 				hint: "'game.rbxl' is a place or model file, not a project: pass it as --input game.rbxl.",
@@ -2072,6 +2116,7 @@ describe("CoreSyncbackService", () => {
 				],
 				unplaced: [],
 				compiled: [],
+				leftBehind: [],
 				warnings: [],
 			});
 		});

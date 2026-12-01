@@ -59,6 +59,7 @@ async function dryRunOf(command: string) {
 	await fs.createDirectory(cwd);
 	await fs.writeFile(path.join(cwd, "src/Combat/Server/Combat.luau"), "");
 	await fs.writeFile(path.join(cwd, "default.project.json"), "{}\n");
+	await fs.writeFile(path.join(cwd, "game.rbxl"), "place");
 	const processes = rojoProcesses();
 	const options: CommandLine["options"] = {
 		"dry-run": true,

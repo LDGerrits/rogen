@@ -79,6 +79,7 @@ describe("syncback command", () => {
 		fs = new MemoryFileSystemService();
 		await fs.createDirectory("/repo");
 		await fs.writeFile(abs("src/Combat/Server/Combat.luau"), "");
+		await fs.writeFile(abs("game.rbxl"), "place");
 		processes = new MockProcessService();
 		processes.installed.set("rojo", "/bin/rojo");
 		processes.outputs.set("/bin/rojo", {
@@ -638,6 +639,7 @@ describe("syncback command", () => {
 						},
 					],
 					compiled: [],
+					leftBehind: [],
 				},
 				warnings: [
 					warningDiagnostic(
@@ -654,6 +656,7 @@ describe("syncback command", () => {
 					),
 				],
 				compiled: [],
+				leftBehind: [],
 				asked: false,
 			},
 		});
@@ -692,10 +695,12 @@ describe("syncback command", () => {
 					],
 					unplaced: [],
 					compiled: [],
+					leftBehind: [],
 				},
 				warnings: [],
 				unplaced: [],
 				compiled: [],
+				leftBehind: [],
 				asked: false,
 			},
 		});

@@ -72,7 +72,11 @@ export function syncbackEntry(
 			unplaced: [],
 			...(outcome.kind === "failed" && failureToJson(outcome.error)),
 		};
-	const diagnostics = [...outcome.compiled, ...outcome.warnings];
+	const diagnostics = [
+		...outcome.compiled,
+		...outcome.leftBehind,
+		...outcome.warnings,
+	];
 	return {
 		outcome:
 			outcome.plan.changes.length === 0

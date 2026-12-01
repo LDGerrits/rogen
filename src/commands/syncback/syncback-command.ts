@@ -119,7 +119,8 @@ registerCommand(
 			const instantiationService = accessor.get(InstantiationService);
 			const prepared = await syncbackService.prepare(
 				line.positionals,
-				line.options.input
+				line.options.input,
+				cwd
 			);
 			if (prepared.isErr()) return prepared;
 			const { selection, input } = prepared.value;
@@ -229,6 +230,7 @@ registerCommand(
 				logService.diagnostics([
 					...outcome.unplaced,
 					...outcome.compiled,
+					...outcome.leftBehind,
 				]);
 			}
 			logService.diagnostics(outcome.warnings);

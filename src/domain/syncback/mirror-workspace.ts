@@ -4,7 +4,8 @@ import { compareByCodePoint } from "../../base/collections.js";
 import { ignoringGlob, literalGlob } from "../../base/glob.js";
 import { isSameJson } from "../../base/objects.js";
 import { toNative, toPosix } from "../../base/path.js";
-import { UsageError } from "../../base/errors.js";
+import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	FileSystemService,
@@ -286,14 +287,23 @@ export class MirrorWorkspace {
 				) ||
 				(await this.replacesFolder(path.resolve(projectDir, file)))
 			)
-				return err(
-					new UsageError(
-						`Rojo can't write the place back as files: it would write ${file.split("/").slice(MIRROR.split("/").length).join("/")}, so nothing was written.`,
-						"Rename the duplicate, or the name no file can have, in Studio, then run syncback again."
-					)
-				);
+				return err(this.unwritable(file));
 		}
 		return rojo.listOn(this.file, signal);
+	}
+
+	private unwritable(file: string): DiagnosticsError {
+		const written = file.split("/").slice(MIRROR.split("/").length);
+		const what = MODEL.test(file)
+			? `${this.instanceAt(written.join("/").replace(MODEL, ""))} holds instances that share a name, or one with a name no file can have. Rename them`
+			: `an instance has a name no file can have, so Rojo would write ${written.join("/")}. Rename it`;
+		return new DiagnosticsError([
+			errorDiagnostic(
+				"syncback.unwritableName",
+				{ resource: this.request.project.file },
+				`${what} in Studio, then run syncback again.`
+			),
+		]);
 	}
 
 	/**

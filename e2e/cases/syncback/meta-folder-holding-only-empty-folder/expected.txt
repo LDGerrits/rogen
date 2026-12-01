@@ -7,7 +7,7 @@ stdout:
   Writing src/Shop/Bag/Inner
 stderr:
   Wrote default.project.json.
-  Syncback wrote 2 changes.
+  Syncback wrote 4 changes.
 
 $ rogen write
 exit 0

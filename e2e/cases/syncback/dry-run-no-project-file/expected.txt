@@ -4,4 +4,4 @@ stdout:
   Writing src/Net/init.luau
   Writing src/Net
 stderr:
-  Syncback would change 1 file (1 to write).
+  Syncback would change 2 paths (2 to write).

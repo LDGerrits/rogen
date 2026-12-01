@@ -1223,6 +1223,16 @@ warning: ServerScriptService/Combat/Loot is new in the place, but the project co
 
 Make the change in the source files the compiler reads.
 
+### `syncback.leftBehind` [#syncback-leftbehind]
+
+Warning. Syncback removed every instance file of a folder, but the folder still holds files that Rojo doesn't sync: a README, a `.luaurc`, an image, or a file that `globIgnorePaths` matches. Syncback never moves or removes such files, so the folder stays, and the next build makes a Folder of it for an instance that the place no longer has.
+
+```
+warning: src/Shop still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
+```
+
+Move the files to where they belong, or delete the folder, then run `rogen write`. Syncback does keep such a file when it writes into the same folder, as when Studio moves a feature to another side.
+
 ### `syncback.removedFromProjectFile` [#syncback-removedfromprojectfile]
 
 Error. The place no longer holds an instance that a node of the config's own `tree` defines. Rojo's syncback changes the properties of a project file's nodes, but it never adds or removes a node, so it refuses. Nothing was written.
@@ -1234,6 +1244,16 @@ error: Workspace/Map is gone from the place, but the tree of the config defines 
 Remove the node from the `tree` of the `.rogen.json`, or put the instance back in the place. Then run `rogen syncback` again.
 
 Rogen syncs the files it placed through a mirror, so it can remove them, except where the project file it writes holds the instance as a node of its own: a folder with a nested project file in it, such as `src/Shop/Server/Lib.project.json`, and a service that a route makes when the place holds nothing in it. For those, the message says the project file holds the instance as a node of its own, names the files to delete, and renaming or deleting that feature in Studio has to wait until they are gone.
+
+### `syncback.unwritableName` [#syncback-unwritablename]
+
+Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (`CON`, `a:b`, a trailing dot, a name too long for the file system). Syncback stops before it changes anything.
+
+```
+error: ServerScriptService holds two instances named Bag, which Rojo can't write as files. Rename one in Studio, then run syncback again. (syncback.unwritableName)
+```
+
+Rename the instance in Studio, save the place again, and run `rogen syncback` again.
 
 ### `syncback.unplaced` [#syncback-unplaced]
 

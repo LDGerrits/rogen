@@ -14,6 +14,7 @@ const planOf = (): SyncbackPlan => ({
 	listed: [],
 	unplaced: [],
 	compiled: [],
+	leftBehind: [],
 });
 
 describe("syncbackEntry", () => {
@@ -38,6 +39,7 @@ describe("syncbackEntry", () => {
 				],
 				unplaced: [],
 				compiled: [],
+				leftBehind: [],
 				asked: false,
 			},
 			cwd
@@ -102,6 +104,7 @@ describe("syncbackEntry with nothing to change", () => {
 						warnings: [],
 						unplaced: [],
 						compiled: [],
+						leftBehind: [],
 						asked: false,
 					},
 					cwd
