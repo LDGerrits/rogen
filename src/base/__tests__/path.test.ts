@@ -410,4 +410,11 @@ describe("toShellWord", () => {
 	it("should double-quote a word for cmd.exe and PowerShell, with the path in Windows form", () => {
 		expect(toShellWord("my game/sub", path.win32)).toBe('"my game\\sub"');
 	});
+
+	it("should single-quote a Windows word that PowerShell would expand", () => {
+		expect(toShellWord("my$game", path.win32)).toBe("'my$game'");
+		expect(toShellWord("it's `x`/sub", path.win32)).toBe(
+			"'it''s `x`\\sub'"
+		);
+	});
 });
