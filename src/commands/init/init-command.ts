@@ -67,7 +67,7 @@ const InitOptions = [
 		type: "boolean",
 		negation: "only",
 		description:
-			"Leave the Greeter sample out: empty source folders, and no Baseplate in the tree. The sample is a Greeter feature folder of three hello-world scripts, a README, and Rojo's Baseplate and lighting in the tree. A new place in a folder with no code gets it.",
+			"Leave the Greeter sample out: empty source folders, and no Baseplate in the tree. The sample is a Greeter feature folder of three hello-world scripts, a README at the project root, and Rojo's Baseplate and lighting in the tree. A new place in a folder with no code gets it.",
 	},
 	{
 		name: "places",

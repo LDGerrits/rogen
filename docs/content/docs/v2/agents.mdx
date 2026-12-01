@@ -9,7 +9,7 @@ A coding agent doesn't know that Rogen generates the Rojo project file, so Rojo 
 
 ## Add the Rules
 
-`rogen init` adds the block to `AGENTS.md` and imports it into the `CLAUDE.md` that Claude Code reads, unless you pass `--no-agent-rules`. In a project that already has a config, run `rogen init --agent-rules`. `rogen write` and `rogen serve` keep the block up to date with the Rogen you run; delete its marker lines to keep it as your own.
+`rogen init` adds the block to `AGENTS.md` and imports it into a `CLAUDE.md` or `GEMINI.md` that the project already has, unless you pass `--no-agent-rules`. In a project that already has a config, run `rogen init --agent-rules`. `rogen write` and `rogen serve` keep the block up to date with the Rogen you run; delete its marker lines to keep it as your own.
 
 <Accordions>
 <Accordion title="The rules block">
