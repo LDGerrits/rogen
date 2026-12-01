@@ -1040,7 +1040,7 @@ Add the settings to the node in the `tree` of `default.rogen.json`.
 Warning. `init` lifted a `default.project.json` with comments, and `default.rogen.json` doesn't keep all of them. It keeps the comments of the tree nodes it keeps, but not those above a top-level key or on a node that a route replaces. `init` then writes `default.project.json` over the file, so the dropped comments are gone from the folder.
 
 ```
-warning: default.rogen.json keeps 2 of the 5 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this before init writes, so you can copy them into default.rogen.json first. (init.commentsDropped)
+warning: default.rogen.json keeps 2 of the 5 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this first. (init.commentsDropped)
 ```
 
 Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-run` first and copy them before you run `init`. A run that doesn't ask, such as `rogen init -y`, a coding agent's or CI's, prints the warning while it writes, so the file is already replaced. In a git repository, the committed `default.project.json` still has them.
@@ -1367,6 +1367,16 @@ error: .rogen.json.v1 is already here, and init never overwrites it. Move or rem
 ```
 
 Move the old copy away, or remove it when you no longer need it, and run `rogen init` again.
+
+### `legacy.migrationUnfinished` [#legacy-migrationunfinished]
+
+Error. A `<name>.v1` copy of a v1 config is in the folder, and no v2 config is beside it, or the only ones are empty. `init` sets the v1 config aside before it writes the v2 one, so a run that stopped early, such as one that lost power, leaves this. `init` writes nothing, since a new project here would route your code differently from v1.
+
+```
+error: .rogen.json.v1 is here with no v2 config beside it, which a migration that stopped early leaves. Move it back to .rogen.json and run 'rogen init' again to finish it. (legacy.migrationUnfinished)
+```
+
+Move the `.v1` copy back to its own name, after you remove an empty v2 config if one is there, and run `rogen init` again. It finds the v1 config and finishes the migration.
 
 ### `legacy.aliasKey` [#legacy-aliaskey]
 

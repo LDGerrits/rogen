@@ -85,6 +85,89 @@ describe("LegacyMigration", () => {
 			]);
 		});
 
+		it("should fail when the name it would set the v1 config aside under is a link to nothing", async () => {
+			await writeConfig({ source: "src" });
+			await fs.createSymbolicLink(
+				path.join(ROOT, "gone"),
+				path.join(ROOT, ".rogen.json.v1")
+			);
+
+			const found = await new LegacyMigration().find(ROOT, fs);
+
+			expect(found.isErr() && found.error).toMatchObject([
+				{ code: "legacy.setAsideTaken" },
+			]);
+		});
+
+		describe("a migration that stopped early", () => {
+			const unfinished = async () => {
+				const found = await new LegacyMigration().find(ROOT, fs);
+				return found.isErr() ? found.error : found.unwrap();
+			};
+
+			it("should refuse a set-aside v1 config with no v2 config beside it", async () => {
+				await write(".rogen.json.v1", "{}");
+
+				expect(await unfinished()).toMatchObject([
+					{
+						code: "legacy.migrationUnfinished",
+						message: exampleMessage("legacy.migrationUnfinished"),
+					},
+				]);
+			});
+
+			it("should refuse it beside a v2 config that is empty, and name what to remove", async () => {
+				await write("lobby.rogen.json.v1", "{}");
+				await write("lobby.rogen.json", "");
+				await write("default.rogen.jsonc", " \n");
+
+				expect(await unfinished()).toMatchObject([
+					{
+						code: "legacy.migrationUnfinished",
+						message:
+							"default.rogen.jsonc and lobby.rogen.json are empty, and lobby.rogen.json.v1 is here, which a migration that stopped early leaves. Remove default.rogen.jsonc and lobby.rogen.json, move lobby.rogen.json.v1 back to lobby.rogen.json, and run 'rogen init' again to finish it.",
+					},
+				]);
+			});
+
+			it("should name the one empty config in the singular", async () => {
+				await write(".rogen.json.v1", "{}");
+				await write("default.rogen.json", "");
+
+				expect(await unfinished()).toMatchObject([
+					{
+						message: expect.stringContaining(
+							"default.rogen.json is empty, and .rogen.json.v1 is here"
+						),
+					},
+				]);
+			});
+
+			it("should leave a finished migration alone, with its v2 config beside the copy", async () => {
+				await write(".rogen.json.v1", "{}");
+				await write("default.rogen.json", '{ "sourcePaths": ["src"] }');
+
+				expect(await unfinished()).toBeUndefined();
+			});
+
+			it("should leave a v2 config alone that can't be read", async () => {
+				await write(".rogen.json.v1", "{}");
+				await write("default.rogen.json", "");
+				jest.spyOn(fs, "readFile").mockRejectedValue(
+					new Error("denied")
+				);
+
+				expect(await unfinished()).toBeUndefined();
+			});
+
+			it("should leave a copy alone whose v1 config is back", async () => {
+				await write(".rogen.json.v1", "{}");
+				await write(".rogen.json", "{}");
+
+				expect(await unfinished()).toBeUndefined();
+			});
+		});
+
 		it("should fail when the project file the config names can't be read", async () => {
 			await writeConfig({ source: "src", project: "base.json" });
 
