@@ -4,16 +4,16 @@ stdout: (not shown)
 stderr:
   error: default.project.json · not written
   default.rogen.json - error: 12 names write a route key after a dot, where only "@" routes, so Rogen stops until they are fixed: (route.dotRoute)
-    src/Save01.Server.luau (write "Save01.server.luau")
-    src/Save02.Server.luau (write "Save02.server.luau")
-    src/Save03.Server.luau (write "Save03.server.luau")
-    src/Save04.Server.luau (write "Save04.server.luau")
-    src/Save05.Server.luau (write "Save05.server.luau")
-    src/Save06.Server.luau (write "Save06.server.luau")
-    src/Save07.Server.luau (write "Save07.server.luau")
-    src/Save08.Server.luau (write "Save08.server.luau")
-    src/Save09.Server.luau (write "Save09.server.luau")
-    src/Save10.Server.luau (write "Save10.server.luau")
+    src/Save01.Server.luau (write "Save01@server.luau", or "Save01.server.luau" for a Script)
+    src/Save02.Server.luau (write "Save02@server.luau", or "Save02.server.luau" for a Script)
+    src/Save03.Server.luau (write "Save03@server.luau", or "Save03.server.luau" for a Script)
+    src/Save04.Server.luau (write "Save04@server.luau", or "Save04.server.luau" for a Script)
+    src/Save05.Server.luau (write "Save05@server.luau", or "Save05.server.luau" for a Script)
+    src/Save06.Server.luau (write "Save06@server.luau", or "Save06.server.luau" for a Script)
+    src/Save07.Server.luau (write "Save07@server.luau", or "Save07.server.luau" for a Script)
+    src/Save08.Server.luau (write "Save08@server.luau", or "Save08.server.luau" for a Script)
+    src/Save09.Server.luau (write "Save09@server.luau", or "Save09.server.luau" for a Script)
+    src/Save10.Server.luau (write "Save10@server.luau", or "Save10.server.luau" for a Script)
     2 more like it aren't listed.
 
 $ rogen write --json
@@ -31,13 +31,13 @@ stdout:
             "file": "<dir>/src/Save01.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save01.server.luau\"",
+            "message": "write \"Save01@server.luau\", or \"Save01.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save01.Server.luau",
-                  "to": "<dir>/src/Save01.server.luau"
+                  "to": "<dir>/src/Save01@server.luau"
                 }
               }
             ]
@@ -46,13 +46,13 @@ stdout:
             "file": "<dir>/src/Save02.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save02.server.luau\"",
+            "message": "write \"Save02@server.luau\", or \"Save02.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save02.Server.luau",
-                  "to": "<dir>/src/Save02.server.luau"
+                  "to": "<dir>/src/Save02@server.luau"
                 }
               }
             ]
@@ -61,13 +61,13 @@ stdout:
             "file": "<dir>/src/Save03.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save03.server.luau\"",
+            "message": "write \"Save03@server.luau\", or \"Save03.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save03.Server.luau",
-                  "to": "<dir>/src/Save03.server.luau"
+                  "to": "<dir>/src/Save03@server.luau"
                 }
               }
             ]
@@ -76,13 +76,13 @@ stdout:
             "file": "<dir>/src/Save04.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save04.server.luau\"",
+            "message": "write \"Save04@server.luau\", or \"Save04.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save04.Server.luau",
-                  "to": "<dir>/src/Save04.server.luau"
+                  "to": "<dir>/src/Save04@server.luau"
                 }
               }
             ]
@@ -91,13 +91,13 @@ stdout:
             "file": "<dir>/src/Save05.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save05.server.luau\"",
+            "message": "write \"Save05@server.luau\", or \"Save05.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save05.Server.luau",
-                  "to": "<dir>/src/Save05.server.luau"
+                  "to": "<dir>/src/Save05@server.luau"
                 }
               }
             ]
@@ -106,13 +106,13 @@ stdout:
             "file": "<dir>/src/Save06.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save06.server.luau\"",
+            "message": "write \"Save06@server.luau\", or \"Save06.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save06.Server.luau",
-                  "to": "<dir>/src/Save06.server.luau"
+                  "to": "<dir>/src/Save06@server.luau"
                 }
               }
             ]
@@ -121,13 +121,13 @@ stdout:
             "file": "<dir>/src/Save07.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save07.server.luau\"",
+            "message": "write \"Save07@server.luau\", or \"Save07.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save07.Server.luau",
-                  "to": "<dir>/src/Save07.server.luau"
+                  "to": "<dir>/src/Save07@server.luau"
                 }
               }
             ]
@@ -136,13 +136,13 @@ stdout:
             "file": "<dir>/src/Save08.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save08.server.luau\"",
+            "message": "write \"Save08@server.luau\", or \"Save08.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save08.Server.luau",
-                  "to": "<dir>/src/Save08.server.luau"
+                  "to": "<dir>/src/Save08@server.luau"
                 }
               }
             ]
@@ -151,13 +151,13 @@ stdout:
             "file": "<dir>/src/Save09.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save09.server.luau\"",
+            "message": "write \"Save09@server.luau\", or \"Save09.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save09.Server.luau",
-                  "to": "<dir>/src/Save09.server.luau"
+                  "to": "<dir>/src/Save09@server.luau"
                 }
               }
             ]
@@ -166,13 +166,13 @@ stdout:
             "file": "<dir>/src/Save10.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save10.server.luau\"",
+            "message": "write \"Save10@server.luau\", or \"Save10.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save10.Server.luau",
-                  "to": "<dir>/src/Save10.server.luau"
+                  "to": "<dir>/src/Save10@server.luau"
                 }
               }
             ]
@@ -181,13 +181,13 @@ stdout:
             "file": "<dir>/src/Save11.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save11.server.luau\"",
+            "message": "write \"Save11@server.luau\", or \"Save11.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save11.Server.luau",
-                  "to": "<dir>/src/Save11.server.luau"
+                  "to": "<dir>/src/Save11@server.luau"
                 }
               }
             ]
@@ -196,13 +196,13 @@ stdout:
             "file": "<dir>/src/Save12.Server.luau",
             "severity": "error",
             "code": "route.dotRoute",
-            "message": "write \"Save12.server.luau\"",
+            "message": "write \"Save12@server.luau\", or \"Save12.server.luau\" for a Script",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
             "fixes": [
               {
                 "rename": {
                   "from": "<dir>/src/Save12.Server.luau",
-                  "to": "<dir>/src/Save12.server.luau"
+                  "to": "<dir>/src/Save12@server.luau"
                 }
               }
             ]

@@ -39,6 +39,7 @@ describe("NameReader marker", () => {
 			text: "server",
 			key: "server",
 			respelling: { start: 0, written: ".server", spelling: "@server" },
+			script: false,
 		});
 	});
 
@@ -440,11 +441,11 @@ describe("NameReader dot routes", () => {
 		expect(dotRoute("Button.story", true)).toBeUndefined();
 	});
 
-	it("should respell Rojo's suffix on a script in Rojo's case, moved past any route suffix", () => {
+	it("should respell Rojo's suffix on a script as its @ form, and in Rojo's case when a route suffix follows", () => {
 		expect(dotRoute("Boot.Server", true)).toEqual({
 			start: 4,
 			written: ".Server",
-			spelling: ".server",
+			spelling: "@server",
 		});
 		expect(dotRoute("Boot.Server@client", true)).toEqual({
 			start: 4,

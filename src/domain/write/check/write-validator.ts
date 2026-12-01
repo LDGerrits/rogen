@@ -307,8 +307,13 @@ export class WriteValidator {
 		return this.misspelt(
 			"route.dotRoute",
 			"dotRoute",
-			(resource, { renamedTo }) =>
-				`write "${path.posix.basename(renamedTo!)}"`,
+			(resource, { renamedTo, script, text, respelling }) => {
+				const marked = `write "${path.posix.basename(renamedTo!)}"`;
+				if (!script) return marked;
+				const name = path.posix.basename(resource);
+				const rojo = `${name.slice(0, respelling.start)}.${text.toLowerCase()}${name.slice(respelling.start + 1 + text.length)}`;
+				return `${marked}, or "${rojo}" for a ${text.toLowerCase() === "server" ? "Script" : "LocalScript"}`;
+			},
 			(resource, { key, respelling }) => {
 				if (!respelling.spelling.startsWith("@")) return undefined;
 				const governing = this.placement.governance.above(resource);

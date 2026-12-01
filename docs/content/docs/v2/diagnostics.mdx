@@ -258,10 +258,10 @@ Rojo's `.server` and `.client` at the end of a script's name in lower case route
 ```
 error: 2 names write a route key after a dot, where only "@" routes, so Rogen stops until they are fixed: (route.dotRoute)
   src/Inventory/.server (write "@server")
-  src/Inventory/Main.Server.luau (write "Main.server.luau")
+  src/Inventory/Main.Server.luau (write "Main@server.luau", or "Main.server.luau" for a Script)
 ```
 
-Rename each one as the message says. A marker file becomes `@server`, a folder becomes `Net@server/`, a script takes Rojo's lower case, and a data file becomes `Config@server.json`. In `--json`, `fixes` holds the rename.
+Rename each one as the message says. A marker file becomes `@server`, a folder becomes `Net@server/`, and a data file becomes `Config@server.json`. A script becomes `Main@server.luau`, which stays the ModuleScript that Rojo made of it; the message also gives Rojo's lower case, `Main.server.luau`, for a Script or LocalScript. In `--json`, `fixes` holds the first rename.
 
 A name inside a folder that a route already governs gets no rename, because `@server` there would be a [`route.ignoredAt`](#route-ignoredat) error. Its message says which route governs it, and tells you to move it out of that route's files.
 
@@ -309,10 +309,10 @@ Error. A name or marker file has an `@key` that does nothing, so the name says t
 - The `@key` comes before another `@key` in the same name, as in `Net@client@server/`. Only the last `@key` in a name routes.
 
 ```
-error: "@client" does nothing here: the "server" route already governs this file. Remove it, or move the file out of that route. (route.ignoredAt)
+error: "@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
 ```
 
-Remove the `@key`, or move the file out of the governing route's folder. Rogen offers no automatic fix, because the right choice depends on where the code should run.
+Move the file out of the governing route's folder to send it where the `@key` says. Dropping the `@key` instead leaves the file in the governing route, so under `shared` or `client` it ships to every client, whatever the `@key` named. Rogen offers no automatic fix, because the right choice depends on where the code should run.
 
 An `@` that restates the governing route is fine, as in `Shared/Net/Remote@Shared.luau`. Rogen also reports a file that another file replaces, because its name is wrong either way. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
 

@@ -1410,7 +1410,7 @@ describe("CoreWriteService.locate", () => {
 					code: "route.dotRoute",
 					rename: {
 						from: abs("src/Shop/Buy.Server.luau"),
-						to: abs("src/Shop/Buy.server.luau"),
+						to: abs("src/Shop/Buy@Server.luau"),
 					},
 				},
 			]);

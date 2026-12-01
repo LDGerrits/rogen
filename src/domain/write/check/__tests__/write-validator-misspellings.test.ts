@@ -478,14 +478,14 @@ describe("WriteValidator rules", () => {
 						code: "route.ignoredAt",
 						resource: abs("src/server/M/@CLIENT"),
 						message:
-							'"@CLIENT" does nothing here: the "server" route already governs this folder. Remove it, or move the folder out of that route.',
+							'"@CLIENT" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server".',
 						fixes: undefined,
 					},
 					{
 						code: "route.ignoredAt",
 						resource: abs("src/server/Up@clent.luau"),
 						message:
-							'"@clent" does nothing here: the "server" route already governs this file. Remove it, or move the file out of that route.',
+							'"@clent" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server".',
 						fixes: undefined,
 					},
 				]);
@@ -697,7 +697,7 @@ describe("WriteValidator rules", () => {
 				});
 			});
 
-			it("should stop at Rojo's suffix in another letter case, renaming a script's to Rojo's own spelling", async () => {
+			it("should stop at Rojo's suffix in another letter case, renaming a script's to its @ form", async () => {
 				await write(
 					"src/.SERVER/A.luau",
 					"src/C/.SERVER",
@@ -712,9 +712,21 @@ describe("WriteValidator rules", () => {
 					".SERVER": "@server",
 					"C/.SERVER": "C/@server",
 					"Data.Server.json": "Data@server.json",
-					"Boot.Server.luau": "Boot.server.luau",
-					"Hud.CLIENT.luau": "Hud.client.luau",
+					"Boot.Server.luau": "Boot@server.luau",
+					"Hud.CLIENT.luau": "Hud@client.luau",
 				});
+				expect(listed(await dotErrors())).toEqual(
+					expect.arrayContaining([
+						[
+							at("src/Boot.Server.luau"),
+							'write "Boot@server.luau", or "Boot.server.luau" for a Script',
+						],
+						[
+							at("src/Hud.CLIENT.luau"),
+							'write "Hud@client.luau", or "Hud.client.luau" for a LocalScript',
+						],
+					])
+				);
 			});
 
 			it("should leave the letter-case error to bare names when a dot route key differs in case", async () => {
