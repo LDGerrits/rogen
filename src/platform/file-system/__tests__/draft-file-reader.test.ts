@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { FileSystemService } from "../file-system-service.js";
 import { instantiationOf } from "../../instantiation/__tests__/instantiation-of.js";
 import path from "path";
@@ -190,5 +191,22 @@ describe("DraftFileReader", () => {
 		await expect(
 			reader.readDirectory(at("src", "Kept.luau"))
 		).rejects.toThrow("ENOTDIR");
+	});
+
+	it("should plan many moves in time linear in the moves, not quadratic", async () => {
+		const count = 1000;
+		const moves = Array.from({ length: count }, (_, index) => ({
+			from: at("src", `F${index % 10}`, `M${index}Server.luau`),
+			to: at("src", `F${index % 10}`, `M${index}.server.luau`),
+		}));
+		const relative = jest.spyOn(path, "relative");
+
+		const reader = draftOf({ moves });
+		for (let folder = 0; folder < 10; folder++)
+			await reader.readDirectory(at("src", `F${folder}`));
+		await reader.exists(at("src", "F1", "M1.server.luau"));
+
+		expect(relative.mock.calls.length).toBeLessThan(count * 40);
+		relative.mockRestore();
 	});
 });

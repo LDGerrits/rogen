@@ -1,6 +1,7 @@
 import { compareByCodePoint } from "../../base/collections.js";
 import path from "path";
-import { PathSet, isInside, selfAndAncestors } from "../../base/path.js";
+import { PathSet, selfAndAncestors } from "../../base/path.js";
+import { ignoresPathCase } from "../../base/platform.js";
 import {
 	FileSystemService,
 	FileType,
@@ -20,15 +21,45 @@ interface Move {
 	readonly to: string;
 }
 
-const isAtOrInside = (at: string, folder: string) =>
-	at === folder || isInside(at, folder);
-
-const isTakenAwayBy = (at: string, move: Move) => isAtOrInside(at, move.from);
-
-const isBroughtBy = (at: string, move: Move) => isAtOrInside(at, move.to);
-
 const afterMove = (at: string, { from, to }: Move) =>
 	path.join(to, path.relative(from, at));
+
+const keyOf = (at: string) => (ignoresPathCase ? at.toLowerCase() : at);
+
+const indexBy = (moves: readonly Move[], side: "from" | "to") => {
+	const index = new Map<string, number[]>();
+	for (const [position, move] of moves.entries()) {
+		const key = keyOf(move[side]);
+		const positions = index.get(key);
+		if (positions === undefined) index.set(key, [position]);
+		else positions.push(position);
+	}
+	return index;
+};
+
+const firstFrom = (positions: readonly number[] | undefined, from: number) => {
+	if (positions === undefined) return undefined;
+	let low = 0;
+	let high = positions.length;
+	while (low < high) {
+		const middle = (low + high) >> 1;
+		if (positions[middle]! < from) low = middle + 1;
+		else high = middle;
+	}
+	return positions[low];
+};
+
+const lastBefore = (positions: readonly number[] | undefined, end: number) => {
+	if (positions === undefined) return undefined;
+	let low = 0;
+	let high = positions.length;
+	while (low < high) {
+		const middle = (low + high) >> 1;
+		if (positions[middle]! < end) low = middle + 1;
+		else high = middle;
+	}
+	return low === 0 ? undefined : positions[low - 1];
+};
 
 const beforeMove = (at: string, { from, to }: Move) =>
 	path.join(from, path.relative(to, at));
@@ -39,7 +70,14 @@ export class DraftFileReader implements FileSystemService {
 	private readonly files = new Map<string, string>();
 	private readonly folders = new Set<string>();
 	private readonly moves: readonly Move[];
+	private readonly movesFrom: ReadonlyMap<string, readonly number[]>;
+	private readonly movesTo: ReadonlyMap<string, readonly number[]>;
+	private readonly landings: readonly string[];
+	private readonly landedIn = new Map<string, number[]>();
+	private readonly filesIn = new Map<string, string[]>();
+	private readonly foldersIn = new Map<string, string[]>();
 	private readonly removed: PathSet;
+	private readonly anyRemoved: boolean;
 
 	constructor(
 		draft: FileDraft,
@@ -49,17 +87,28 @@ export class DraftFileReader implements FileSystemService {
 			from: path.resolve(from),
 			to: path.resolve(to),
 		}));
-		this.removed = new PathSet(
-			(draft.removed ?? []).map((at) => path.resolve(at))
-		);
-		for (const [file, content] of draft.files) {
+		this.movesFrom = indexBy(this.moves, "from");
+		this.movesTo = indexBy(this.moves, "to");
+		const removed = (draft.removed ?? []).map((at) => path.resolve(at));
+		this.removed = new PathSet(removed);
+		this.anyRemoved = removed.length > 0;
+		for (const [file, content] of draft.files)
 			this.files.set(path.resolve(file), content);
-			this.addFolders(path.dirname(path.resolve(file)));
+		for (const file of this.files.keys()) {
+			const directory = path.dirname(file);
+			this.addFolders(directory);
+			DraftFileReader.append(this.filesIn, directory, file);
 		}
 		for (const directory of draft.directories)
 			this.addFolders(path.resolve(directory));
-		for (const [index, { to }] of this.moves.entries())
-			this.addFolders(path.dirname(this.movedOn(to, index + 1)));
+		this.landings = this.moves.map(({ to }, index) =>
+			this.movedOn(to, index + 1)
+		);
+		for (const [index, landed] of this.landings.entries()) {
+			const directory = path.dirname(landed);
+			this.addFolders(directory);
+			DraftFileReader.append(this.landedIn, directory, index);
+		}
 	}
 
 	async exists(filePath: string): Promise<boolean> {
@@ -134,23 +183,30 @@ export class DraftFileReader implements FileSystemService {
 		const source = this.sourceOf(resolved);
 		const listed =
 			source === undefined ? undefined : await this.baseEntries(source);
-		for (const [name, type] of listed ?? [])
-			if (this.sourceOf(path.join(resolved, name)) !== undefined)
+		const untouched = this.moves.length === 0 && !this.anyRemoved;
+		for (const [name, type] of listed ?? []) {
+			if (untouched) {
 				entries.set(name, type);
-		for (const [index, { to }] of this.moves.entries()) {
-			const landed = this.movedOn(to, index + 1);
-			if (path.dirname(landed) !== resolved) continue;
+				continue;
+			}
+			const child = path.join(resolved, name);
+			if (
+				!(this.anyRemoved && this.removed.has(child)) &&
+				this.beforeEveryMove(child) !== undefined
+			)
+				entries.set(name, type);
+		}
+		for (const index of this.landedIn.get(resolved) ?? []) {
+			const landed = this.landings[index]!;
 			const from = this.sourceOf(landed);
 			const type =
 				from === undefined ? undefined : await this.baseTypeOf(from);
 			if (type !== undefined) entries.set(path.basename(landed), type);
 		}
-		for (const file of this.files.keys())
-			if (path.dirname(file) === resolved)
-				entries.set(path.basename(file), FileType.File);
-		for (const folder of this.folders)
-			if (path.dirname(folder) === resolved && folder !== resolved)
-				entries.set(path.basename(folder), FileType.Directory);
+		for (const file of this.filesIn.get(resolved) ?? [])
+			entries.set(path.basename(file), FileType.File);
+		for (const folder of this.foldersIn.get(resolved) ?? [])
+			entries.set(path.basename(folder), FileType.Directory);
 		if (listed === undefined && !this.folders.has(resolved))
 			throw DraftFileReader.missing(filePath);
 		return [...entries].sort(([a], [b]) => compareByCodePoint(a, b));
@@ -184,9 +240,23 @@ export class DraftFileReader implements FileSystemService {
 
 	private movedOn(at: string, next: number): string {
 		let moved = at;
-		for (const move of this.moves.slice(next))
-			if (isTakenAwayBy(moved, move)) moved = afterMove(moved, move);
-		return moved;
+		for (;;) {
+			let found: number | undefined;
+			for (const candidate of selfAndAncestors(moved)) {
+				const position = firstFrom(
+					this.movesFrom.get(keyOf(candidate)),
+					next
+				);
+				if (
+					position !== undefined &&
+					(found === undefined || position < found)
+				)
+					found = position;
+			}
+			if (found === undefined) return moved;
+			moved = afterMove(moved, this.moves[found]!);
+			next = found + 1;
+		}
 	}
 
 	private sourceOf(resolved: string): string | undefined {
@@ -196,18 +266,43 @@ export class DraftFileReader implements FileSystemService {
 	}
 
 	private isRemoved(resolved: string): boolean {
+		if (!this.anyRemoved) return false;
 		for (const at of selfAndAncestors(resolved))
 			if (this.removed.has(at)) return true;
 		return false;
 	}
 
 	private beforeEveryMove(resolved: string): string | undefined {
+		if (this.moves.length === 0) return resolved;
 		let at = resolved;
-		for (const move of [...this.moves].reverse()) {
-			if (isBroughtBy(at, move)) at = beforeMove(at, move);
-			else if (isTakenAwayBy(at, move)) return undefined;
+		let end = this.moves.length;
+		for (;;) {
+			let brought: number | undefined;
+			let taken: number | undefined;
+			for (const candidate of selfAndAncestors(at)) {
+				const key = keyOf(candidate);
+				const bringer = lastBefore(this.movesTo.get(key), end);
+				if (
+					bringer !== undefined &&
+					(brought === undefined || bringer > brought)
+				)
+					brought = bringer;
+				const taker = lastBefore(this.movesFrom.get(key), end);
+				if (
+					taker !== undefined &&
+					(taken === undefined || taker > taken)
+				)
+					taken = taker;
+			}
+			if (
+				brought !== undefined &&
+				(taken === undefined || brought >= taken)
+			) {
+				at = beforeMove(at, this.moves[brought]!);
+				end = brought;
+			} else if (taken !== undefined) return undefined;
+			else return at;
 		}
-		return at;
 	}
 
 	private addFolders(folder: string): void {
@@ -217,8 +312,16 @@ export class DraftFileReader implements FileSystemService {
 			current = path.dirname(current)
 		) {
 			this.folders.add(current);
-			if (path.dirname(current) === current) return;
+			const parent = path.dirname(current);
+			if (parent === current) return;
+			DraftFileReader.append(this.foldersIn, parent, current);
 		}
+	}
+
+	private static append<T>(index: Map<string, T[]>, key: string, value: T) {
+		const values = index.get(key);
+		if (values === undefined) index.set(key, [value]);
+		else values.push(value);
 	}
 
 	private static readOnly(): never {
