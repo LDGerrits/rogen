@@ -44,6 +44,7 @@ export interface PlannedCommand {
 export interface PlannedScaffold {
 	readonly command: PlannedCommand;
 	readonly replaces: readonly string[];
+	readonly refusesOver: readonly string[];
 }
 
 export interface SummaryRow {
