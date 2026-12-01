@@ -69,8 +69,7 @@ function outcomeOf(location: FileLocation, cwd: string, root: string): string {
 		case "mounted":
 			if (!location.instancePath)
 				return `mounted · the tree mounts it at ${keyOf(location.node)}`;
-			return instanceKey(location.instancePath) ===
-				instanceKey(location.node)
+			return instanceKey(location.instancePath) === keyOf(location.node)
 				? `${keyOf(location.node)} · mounted, which Rojo reads`
 				: `${instanceKey(location.instancePath)} · inside the mount at ${keyOf(location.node)}, which Rojo reads`;
 		case "inProject":
@@ -204,6 +203,8 @@ export class WhereLog {
 				for (const expression of block.requires)
 					logService.debug(`require: ${expression}`);
 		}
+		for (const note of this.answers.routelessNotes(this.cwd))
+			logService.notice(note);
 	}
 
 	emptyLine(): string | undefined {
@@ -216,10 +217,8 @@ export class WhereLog {
 		];
 		if (sourcePaths.length > 0)
 			return `No files in the source paths (${sourcePaths.join(", ")}).`;
-		const { routeless } = this.answers;
-		return routeless.length > 0
-			? `${routeless.map((file) => configPath(this.cwd, file)).join(", ")} ${routeless.length === 1 ? "has" : "have"} no routes, so ${routeless.length === 1 ? "it places" : "they place"} no file. Name a file to see how Rojo reads it.`
-			: undefined;
+		const notes = this.answers.routelessNotes(this.cwd);
+		return notes.length > 0 ? notes.join("\n") : undefined;
 	}
 
 	private nameOf(answer: Answer): string {

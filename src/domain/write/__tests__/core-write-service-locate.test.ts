@@ -325,6 +325,22 @@ describe("CoreWriteService.locate", () => {
 		]);
 	});
 
+	it("should start the instance path of a file inside the root mount at the root, as Rojo's sourcemap does", async () => {
+		await write("src/A/X.luau");
+
+		expect(
+			await locate(["src/A/X.luau", "src"], {
+				name: "lib",
+				routes: {},
+				sourcePaths: [],
+				project: { name: "lib", tree: { $path: "src" } },
+			})
+		).toMatchObject([
+			{ status: "mounted", node: [], instancePath: ["lib", "A", "X"] },
+			{ status: "mounted", node: [], instancePath: ["lib"] },
+		]);
+	});
+
 	it("should name a file the tree mounts under a compiled path as Rojo reads it", async () => {
 		await write("src/Vendor/Boot.server.lang", "src/Save.luau");
 

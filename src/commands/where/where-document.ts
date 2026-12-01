@@ -89,6 +89,7 @@ export const whereDocumentShape = S.object({
 		)
 	),
 	diagnostics: S.array(diagnosticShape),
+	notes: S.optional(S.array(S.string)),
 	stoppedBy: S.optional(S.array(diagnosticShape)),
 	skipped: S.optional(S.array(skippedPathShape)),
 });
@@ -157,6 +158,7 @@ type WhereEntry = WhereFileEntry | WhereInstanceEntry;
 interface WhereDocument {
 	readonly locations: readonly WhereEntry[];
 	readonly diagnostics: readonly DiagnosticJson[];
+	readonly notes?: readonly string[];
 	readonly stoppedBy?: readonly DiagnosticJson[];
 	readonly skipped?: readonly SkippedPathJson[];
 }
@@ -253,6 +255,7 @@ export function whereDocument(
 	cwd: string,
 	skipped: readonly SkippedPath[] = []
 ): WhereDocument {
+	const notes = answers.routelessNotes(cwd);
 	return {
 		locations: answers
 			.bySource()
@@ -264,6 +267,7 @@ export function whereDocument(
 			),
 			...answers.whyEmpty,
 		].map((diagnostic) => diagnosticToJson(diagnostic, cwd)),
+		...(notes.length > 0 && { notes }),
 		...(answers.elsewhere.length > 0 && {
 			stoppedBy: answers.elsewhere.map((diagnostic) =>
 				diagnosticToJson(diagnostic, cwd)

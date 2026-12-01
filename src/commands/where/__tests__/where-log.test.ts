@@ -85,7 +85,7 @@ describe("WhereLog", () => {
 					source: "/repo/src/init.luau",
 					exists: true,
 					node: [],
-					instancePath: [],
+					instancePath: ["default"],
 				})
 			).toEqual("src/init.luau -> default · mounted, which Rojo reads");
 			expect(
@@ -94,10 +94,10 @@ describe("WhereLog", () => {
 					source: "/repo/src/a/X.luau",
 					exists: true,
 					node: [],
-					instancePath: ["a", "X"],
+					instancePath: ["default", "a", "X"],
 				})
 			).toEqual(
-				"src/a/X.luau -> a/X · inside the mount at default, which Rojo reads"
+				"src/a/X.luau -> default/a/X · inside the mount at default, which Rojo reads"
 			);
 		});
 
@@ -798,6 +798,44 @@ describe("WhereLog", () => {
 
 			expect(report.emptyLine()).toEqual(
 				"a.rogen.json, b.rogen.json have no routes, so they place no file. Name a file to see how Rojo reads it."
+			);
+		});
+
+		it("should name what the tree of a config without routes mounts, since that places its files", () => {
+			const report = new WhereLog(
+				"/repo",
+				new WhereAnswers({
+					everyFile: true,
+					asked: [],
+					errors: [],
+					skipped: [],
+					configs: [
+						{
+							config: mockConfig({
+								file: "/repo/lib.rogen.json",
+								sourcePaths: [],
+								routes: {},
+								project: {
+									tree: {
+										$className: "DataModel",
+										ReplicatedStorage: {
+											Lib: { $path: "src" },
+										},
+									},
+								},
+							}),
+							files: [],
+							instances: [],
+							queried: [],
+							diagnostics: [],
+							markers: [],
+						},
+					],
+				})
+			);
+
+			expect(report.emptyLine()).toEqual(
+				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it."
 			);
 		});
 

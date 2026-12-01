@@ -331,7 +331,14 @@ class ConfigLocator {
 				if (location.status !== "mounted" || location.instancePath)
 					return location;
 				const instancePath = await mounted.instanceOf(location.source);
-				return instancePath ? { ...location, instancePath } : location;
+				if (!instancePath) return location;
+				return {
+					...location,
+					instancePath:
+						location.node.length === 0
+							? [this.config.projectName, ...instancePath]
+							: instancePath,
+				};
 			})
 		);
 	}
