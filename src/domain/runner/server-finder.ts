@@ -102,13 +102,25 @@ export class ServerFinder {
 
 		const { command, manifest } = candidate;
 		const pin = manifest ? undefined : this.pinFix(directory, manifests);
+		const install = manifest && !exitedCleanly ? manifest : undefined;
 		return err(
 			new DiagnosticsError([
 				errorDiagnostic(
 					"rojo.unusable",
 					{ resource: manifest?.file ?? resource },
-					`'${command} --version' ${exitedCleanly ? "printed no version" : "failed"}${printed && !exitedCleanly ? `: ${printed}${/[.!?]$/.test(printed) ? "" : "."}` : "."}${pin ? ` If Rojo isn't pinned yet, run '${pin.run.command}'.` : ""} ${SET_UP}`,
-					pin ? [pin] : []
+					`'${command} --version' ${exitedCleanly ? "printed no version" : "failed"}${printed && !exitedCleanly ? `: ${printed}${/[.!?]$/.test(printed) ? "" : "."}` : "."}${pin ? ` If Rojo isn't pinned yet, run '${pin.run.command}'.` : ""}${install ? ` If ${path.basename(install.file)} pins a version that isn't installed here yet, run '${install.installCommand}'.` : ""} ${SET_UP}`,
+					pin
+						? [pin]
+						: install
+							? [
+									{
+										run: {
+											command: install.installCommand,
+											cwd: path.dirname(install.file),
+										},
+									},
+								]
+							: []
 				),
 			])
 		);

@@ -1149,6 +1149,8 @@ Pin the tool, or fix the install that the quoted line points at. To see the full
 
 A toolchain shim on the PATH fails this way when its project doesn't pin the tool. The message then adds the command that pins it.
 
+When a toolchain file pins Rojo, a failing `--version` is most often a version that isn't installed on this machine yet, as after a fresh clone. The error is filed on that toolchain file, and the message adds its install command, such as `rokit install`.
+
 ### `rojo.syncRulesUnsupported` [#rojo-syncrulesunsupported]
 
 Error. The Rojo that would run is older than 7.5.0, and a project file that Rogen wrote has `syncRules`. Rojo 7.5.0 is the first release that reads them, so an older Rojo would refuse the file. Rogen checks this before it serves anything.
