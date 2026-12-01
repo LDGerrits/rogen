@@ -152,6 +152,14 @@ export class ProjectSetup implements Setup<SetupProject> {
 				? tree.project
 				: undefined;
 		const liftedMounts = lifted?.mountedFolders() ?? [];
+		const alsoMounted = lifted
+			? await this.reader.mountedBy(
+					directory.otherProjectFiles(
+						DEFAULT_PROJECT_FILE,
+						...(tree.kind === "lift" ? [tree.from] : [])
+					)
+				)
+			: [];
 		const code =
 			lifted && !language.compiler
 				? await this.instantiationService
@@ -185,7 +193,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 						.createInstance(UnmountedFiles, directory.path)
 						.find(
 							sourcePaths,
-							liftedMounts,
+							[...liftedMounts, ...alsoMounted],
 							lifted.toConfig().globIgnorePaths ?? [],
 							[compiledPath, processedFolder].filter(defined)
 						)
@@ -205,6 +213,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 						...sourcePaths,
 						...liftedMounts,
 						...(await this.reader.mountedBy(liftedMounts)),
+						...alsoMounted,
 					],
 					language,
 					[compiledPath, processedFolder]

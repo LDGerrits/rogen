@@ -18,22 +18,28 @@ const LISTED_PATHS = 3;
 export class UnmountedSources {
 	constructor(
 		private readonly config: ResolvedConfig,
-		private readonly index: IndexReader
+		private readonly index: IndexReader,
+		private readonly elsewhere: readonly string[] = []
 	) {}
 
 	diagnostics(): Diagnostic[] {
 		if (this.config.routes.size > 0) return [];
 		const [defaultPath] = this.config.indexedPaths;
-		const mounts = this.config.project
-			.mountedPaths()
-			.map(({ path: mounted }) =>
-				path.resolve(this.config.projectDir, rojoPathTarget(mounted))
-			)
-			.map((mount) =>
-				RojoFile.at(toPosix(mount), this.config.syncRules).isProject
-					? path.dirname(mount)
-					: mount
-			);
+		const mounts = [
+			...this.config.project
+				.mountedPaths()
+				.map(({ path: mounted }) =>
+					path.resolve(
+						this.config.projectDir,
+						rojoPathTarget(mounted)
+					)
+				),
+			...this.elsewhere,
+		].map((mount) =>
+			RojoFile.at(toPosix(mount), this.config.syncRules).isProject
+				? path.dirname(mount)
+				: mount
+		);
 		const loose = this.filesIn(defaultPath)
 			.filter(
 				(file) =>

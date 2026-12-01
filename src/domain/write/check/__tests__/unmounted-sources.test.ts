@@ -27,10 +27,13 @@ describe("UnmountedSources", () => {
 		},
 	});
 
-	const warningsOf = async (overrides: ResolvedConfigSpec = {}) => {
+	const warningsOf = async (
+		overrides: ResolvedConfigSpec = {},
+		elsewhere: string[] = []
+	) => {
 		const config = configOf({ routes: {}, sourcePaths: [], ...overrides });
 		const index = await indexOf(fs, config.indexedPaths);
-		return new UnmountedSources(config, index).diagnostics();
+		return new UnmountedSources(config, index, elsewhere).diagnostics();
 	};
 
 	beforeEach(() => {
@@ -106,6 +109,16 @@ describe("UnmountedSources", () => {
 		expect(
 			await warningsOf({ project: mounting("libs/nested.project.json") })
 		).toMatchObject([{ code: "scan.unmountedSource" }]);
+	});
+
+	it("should not warn of a file that another project file mounts", async () => {
+		await write("src/client/A.luau", "src/B.luau");
+
+		const warnings = await warningsOf({}, [abs("src/client")]);
+
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0].message).toContain("1 file here is mounted");
+		expect(warnings[0].message).toContain("(B.luau)");
 	});
 
 	it("should not warn when the config declares routes", async () => {
