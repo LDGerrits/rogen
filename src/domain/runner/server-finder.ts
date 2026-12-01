@@ -30,6 +30,18 @@ const SET_UP = `To set Rojo up by hand, see ${DOCS_URL}/installation.`;
 
 const ARGON_REPOSITORY = "argon-rbx/argon";
 
+function cutOffIn(
+	manifests: readonly ToolManifest[]
+): { file: string; note: string } | undefined {
+	const manifest = manifests.find(({ cutOffAt }) => cutOffAt !== undefined);
+	return (
+		manifest && {
+			file: manifest.file,
+			note: `${path.basename(manifest.file)} is cut off at line ${manifest.cutOffAt}, so ${manifest.managerId} can't read it. Fix it first.`,
+		}
+	);
+}
+
 export class ServerFinder {
 	constructor(
 		@ToolchainService private readonly toolchainService: ToolchainService,
@@ -103,12 +115,15 @@ export class ServerFinder {
 		const { command, manifest } = candidate;
 		const pin = manifest ? undefined : this.pinFix(directory, manifests);
 		const install = manifest && !exitedCleanly ? manifest : undefined;
+		const cutOff = cutOffIn(manifests);
 		return err(
 			new DiagnosticsError([
 				errorDiagnostic(
 					"rojo.unusable",
-					{ resource: manifest?.file ?? resource },
-					`'${command} --version' ${exitedCleanly ? "printed no version" : "failed"}${printed && !exitedCleanly ? `: ${printed}${/[.!?]$/.test(printed) ? "" : "."}` : "."}${pin ? ` If Rojo isn't pinned yet, run '${pin.run.command}'.` : ""}${install ? ` If ${path.basename(install.file)} pins a version that isn't installed here yet, run '${install.installCommand}'.` : ""} ${SET_UP}`,
+					{
+						resource: cutOff?.file ?? manifest?.file ?? resource,
+					},
+					`'${command} --version' ${exitedCleanly ? "printed no version" : "failed"}${printed && !exitedCleanly ? `: ${printed}${/[.!?]$/.test(printed) ? "" : "."}` : "."}${pin ? ` If Rojo isn't pinned yet, run '${pin.run.command}'.` : ""}${install ? ` If ${path.basename(install.file)} pins a version that isn't installed here yet, run '${install.installCommand}'.` : ""}${cutOff ? ` ${cutOff.note}` : ""} ${SET_UP}`,
 					pin
 						? [pin]
 						: install
@@ -149,6 +164,7 @@ export class ServerFinder {
 		resource: string
 	) {
 		const pin = this.pinFix(directory, manifests);
+		const cutOff = cutOffIn(manifests);
 		const plugin = {
 			run: { command: RojoServer.PLUGIN_COMMAND, cwd: directory },
 		};
@@ -162,8 +178,8 @@ export class ServerFinder {
 			: "";
 		return errorDiagnostic(
 			"rojo.notFound",
-			{ resource: manifests[0]?.file ?? resource },
-			`No Rojo found in a toolchain file or on the PATH. ${steps}${argon}`,
+			{ resource: cutOff?.file ?? manifests[0]?.file ?? resource },
+			`No Rojo found in a toolchain file or on the PATH. ${steps}${argon}${cutOff ? ` ${cutOff.note}` : ""}`,
 			pin ? [pin, plugin] : [plugin]
 		);
 	}
