@@ -147,6 +147,17 @@ describe("CoreWriteService.diagnose", () => {
 			).toEqual(["output.differs"]);
 		});
 
+		it("should skip a folder or file no source path holds and nothing would place", async () => {
+			expect((await diagnose("src/G/sever")).skipped).toEqual([
+				{
+					path: abs("src/G/sever"),
+					reason: "notFound",
+					config: toPosix(abs("default.rogen.json")),
+				},
+			]);
+			expect((await diagnose("src/G/C.luau")).skipped).toEqual([]);
+		});
+
 		it("should not give a project file that only it would change", async () => {
 			await writeProjectFile();
 

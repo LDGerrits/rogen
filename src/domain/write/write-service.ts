@@ -236,7 +236,7 @@ export type Asked = { readonly path: string } | { readonly instance: string };
 
 export interface SkippedPath {
 	readonly path: string;
-	readonly reason: "outsideSourcePaths" | "noConfig" | "noFile";
+	readonly reason: "outsideSourcePaths" | "noConfig" | "noFile" | "notFound";
 	readonly config?: string;
 	readonly readers?: readonly string[];
 }
@@ -252,7 +252,12 @@ export const skippedPathShape = OutputShape.named(
 	"SkippedPath",
 	OutputShape.object({
 		path: OutputShape.string,
-		reason: OutputShape.enum("outsideSourcePaths", "noConfig", "noFile"),
+		reason: OutputShape.enum(
+			"outsideSourcePaths",
+			"noConfig",
+			"noFile",
+			"notFound"
+		),
 		config: OutputShape.optional(OutputShape.string),
 		readers: OutputShape.optional(OutputShape.array(OutputShape.string)),
 	})
@@ -321,6 +326,8 @@ export function skippedNotes(
 		if (one.reason === "noFile")
 			return `note: ${one.path}: no file places it, so there is nothing to check.`;
 		const path = relativeTo(cwd, one.path);
+		if (one.reason === "notFound")
+			return `note: ${path}: does not exist, so Rogen checked it as a new path. Check the spelling.`;
 		if (one.reason === "outsideSourcePaths")
 			return `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;
 		const readers = one.readers ?? [];

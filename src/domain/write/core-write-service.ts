@@ -45,6 +45,7 @@ import {
 	AskedPaths,
 	outsideEveryConfig,
 	skippedByEveryConfig,
+	skippedMissing,
 	skippedOutside,
 	skippedUnplaced,
 } from "./asked-paths.js";
@@ -424,7 +425,9 @@ export class CoreWriteService implements WriteService {
 					.filter(({ warnings }) => warnings.length === 0)
 					.map(({ source }) => source),
 				configs
-			).concat(skippedUnplaced(configs)),
+			)
+				.concat(skippedMissing(configs))
+				.concat(skippedUnplaced(configs)),
 		});
 	}
 
