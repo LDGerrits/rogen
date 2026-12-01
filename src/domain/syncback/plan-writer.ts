@@ -1,7 +1,7 @@
 import path from "path";
-import { failureReason } from "../../base/errors.js";
+import { IoError, failureReason } from "../../base/errors.js";
 import { PathSet, ancestors, samePath, toNative } from "../../base/path.js";
-import { tryWithAsync } from "../../base/result.js";
+import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
@@ -14,11 +14,7 @@ import { ConfigLocations, WriteService } from "../write/write-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { Expected, MirrorPlan, Operation } from "./mirror-plan.js";
 import { landingMiss } from "./draft-routing.js";
-import {
-	SyncbackRequest,
-	SyncbackResult,
-	UnplacedInstance,
-} from "./syncback.js";
+import { SyncbackRequest, SyncbackResult } from "./syncback.js";
 
 export class PlanWriter {
 	constructor(
@@ -30,29 +26,26 @@ export class PlanWriter {
 	async write(
 		request: SyncbackRequest,
 		plan: MirrorPlan
-	): Promise<SyncbackResult> {
-		const done = await this.apply(plan);
-		const warnings = await this.verify(
-			request,
-			plan.expected.filter(({ file }) => !done.failed.has(file))
-		);
-		return {
+	): Promise<Result<SyncbackResult, Error>> {
+		const failure = await this.apply(plan);
+		if (failure) return err(failure);
+		const warnings = await this.verify(request, plan.expected);
+		return ok({
 			project: request.project,
-			changes: plan.changes.filter(({ file }) => !done.failed.has(file)),
-			listed: plan.listed.filter(({ file }) => !done.failed.has(file)),
-			unplaced: [...plan.unplaced, ...done.unplaced],
+			changes: plan.changes,
+			listed: plan.listed,
+			unplaced: plan.unplaced,
 			compiled: plan.compiled,
 			leftBehind: plan.leftBehind,
 			warnings,
-		};
+		});
 	}
 
-	private async apply(plan: MirrorPlan): Promise<{
-		failed: Set<string>;
-		unplaced: UnplacedInstance[];
-	}> {
-		const failed = new Set<string>();
-		const unplaced: UnplacedInstance[] = [];
+	/**
+	 * Stops at the first file it can't change, as Rojo does, since going on
+	 * would write a moved file's new copy beside an old one that stays.
+	 */
+	private async apply(plan: MirrorPlan): Promise<IoError | undefined> {
 		const order = { write: 0, folder: 0, remove: 1, prune: 2 } as const;
 		const writes = plan.operations.filter(({ kind }) => kind === "write");
 		const created = new PathSet(
@@ -70,16 +63,7 @@ export class PlanWriter {
 			(a, b) => rank(a) - rank(b)
 		);
 		await this.respellFolders(operations);
-		let mayRemoveOldFiles = true;
 		for (const operation of operations) {
-			if (!mayRemoveOldFiles && operation.kind === "remove") {
-				failed.add(operation.file);
-				unplaced.push({
-					instance: operation.instance,
-					reason: `${operation.file} was kept, since another file could not be written`,
-				});
-				continue;
-			}
 			try {
 				if (operation.kind === "write")
 					await this.fileSystemService.writeFileBytes(
@@ -104,16 +88,13 @@ export class PlanWriter {
 				} else if (await this.isEmptyFolder(operation.file))
 					await this.fileSystemService.delete(operation.file, true);
 			} catch (error) {
-				if (operation.kind === "write" || operation.kind === "folder")
-					mayRemoveOldFiles = false;
-				failed.add(operation.file);
-				unplaced.push({
-					instance: operation.instance,
-					reason: `${operation.file} could not be changed: ${failureReason(error as Error)}`,
-				});
+				return new IoError(
+					`Syncback stopped at ${toNative(operation.file)}, which could not be changed: ${failureReason(error as Error)}.`,
+					"Close whatever holds it, then run syncback again: it finishes what this run left."
+				);
 			}
 		}
-		return { failed, unplaced };
+		return undefined;
 	}
 
 	/**

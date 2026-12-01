@@ -459,7 +459,7 @@ describe("retain files Rogen doesn't sync", () => {
 	it("should not name a folder that the same run removes", () => {
 		const intents = [
 			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
-			{ ...gone("src/Shop"), folder: true },
+			{ ...gone("src/Shop"), folder: true as const },
 		];
 
 		const retained = retain(

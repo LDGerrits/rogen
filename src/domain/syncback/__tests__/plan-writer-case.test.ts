@@ -67,8 +67,6 @@ describe("PlanWriter where the file system ignores case", () => {
 		const result = await writeRename(fs);
 
 		expect(await fs.readFile(fresh)).toBe("return 1");
-		expect(result.unplaced).toMatchObject([
-			{ reason: expect.stringContaining("disk full") },
-		]);
+		expect(result.isErr() && result.error.message).toContain("disk full");
 	});
 });

@@ -1,10 +1,10 @@
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { ConfigSelection } from "../config/config-service.js";
+import { ReloadableSelection } from "../config/config-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { WriteRun } from "../write/write.js";
 
 export interface SyncbackRequest {
-	readonly selection: ConfigSelection;
+	readonly selection: ReloadableSelection;
 	readonly project: ResolvedConfig;
 	readonly input: string;
 	readonly cwd: string;

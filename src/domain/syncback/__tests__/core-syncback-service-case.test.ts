@@ -124,7 +124,9 @@ describe("CoreSyncbackService where the file system ignores case", () => {
 			processService: new MockProcessService(),
 			lifecycleService: new MockLifecycleService(),
 		});
-		const rename = jest.spyOn(fs, "rename");
+		const rename = jest.fn(fs.rename.bind(fs));
+		fs.rename = async (from, to, overwrite) =>
+			(await exists(from)) ? rename(from, to, overwrite) : undefined;
 
 		const { outcome } = await service.run(selection, {
 			input: "game.rbxl",

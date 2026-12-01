@@ -106,31 +106,22 @@ describe("PlanWriter", () => {
 		const result = await written(remove(old), write(fresh));
 
 		expect(await fs.exists(old)).toBe(true);
-		expect(result.changes).toEqual([]);
-		expect(result.unplaced).toEqual([
-			{
-				instance: fresh,
-				reason: `${fresh} could not be changed: denied`,
-			},
-			{
-				instance: old,
-				reason: `${old} was kept, since another file could not be written`,
-			},
-		]);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback stopped at ${fresh}, which could not be changed: denied.`
+		);
 	});
 
-	it("should list a file it could not write, and write the rest", async () => {
+	it("should stop at a file it could not write, and name it", async () => {
 		const refused = abs("src/Quest.luau");
 		const fine = abs("src/Raid.luau");
 		refuseWritesTo(refused);
 
 		const result = await written(write(refused), write(fine));
 
-		expect(await fs.exists(fine)).toBe(true);
-		expect(result.changes).toEqual([{ kind: "write", file: fine }]);
-		expect(result.unplaced).toMatchObject([
-			{ reason: expect.stringContaining("denied") },
-		]);
+		expect(await fs.exists(fine)).toBe(false);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback stopped at ${refused}, which could not be changed: denied.`
+		);
 	});
 
 	it("should remove a pruned folder only when nothing is left in it", async () => {
@@ -159,16 +150,12 @@ describe("PlanWriter", () => {
 		);
 
 		expect(await fs.exists(old)).toBe(true);
-		expect(result.unplaced).toEqual([
-			{ instance: made, reason: `${made} could not be changed: denied` },
-			{
-				instance: old,
-				reason: `${old} was kept, since another file could not be written`,
-			},
-		]);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback stopped at ${made}`
+		);
 	});
 
-	it("should go on removing old files when one could not be removed", async () => {
+	it("should stop at an old file it could not remove", async () => {
 		const stuck = abs("src/Stuck.luau");
 		const gone = abs("src/Gone.luau");
 		await fs.writeFile(stuck, "");
@@ -181,17 +168,16 @@ describe("PlanWriter", () => {
 
 		const result = await written(remove(stuck), remove(gone));
 
-		expect(await fs.exists(gone)).toBe(false);
-		expect(result.changes).toEqual([{ kind: "remove", file: gone }]);
-		expect(result.unplaced).toEqual([
-			{ instance: stuck, reason: `${stuck} could not be changed: busy` },
-		]);
+		expect(await fs.exists(gone)).toBe(true);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback stopped at ${stuck}, which could not be changed: busy.`
+		);
 	});
 
 	it("should leave a pruned folder that is already gone alone", async () => {
 		const missing = abs("src/Missing");
 
-		const result = await written(prune(missing));
+		const result = (await written(prune(missing))).unwrap();
 
 		expect(result.unplaced).toEqual([]);
 		expect(await fs.exists(missing)).toBe(false);
@@ -207,18 +193,20 @@ describe("PlanWriter", () => {
 			expected: readonly Expected[],
 			...operations: Operation[]
 		) =>
-			new PlanWriter(fs, writeServiceOf(fs)).write(
-				request,
-				new MirrorPlan(
-					config,
-					[],
-					[],
-					operations,
-					new Map(),
-					expected,
-					[]
+			new PlanWriter(fs, writeServiceOf(fs))
+				.write(
+					request,
+					new MirrorPlan(
+						config,
+						[],
+						[],
+						operations,
+						new Map(),
+						expected,
+						[]
+					)
 				)
-			);
+				.then((result) => result.unwrap());
 
 		beforeEach(() => {
 			config = configOf({ routes: ROUTES });
@@ -326,7 +314,7 @@ describe("PlanWriter", () => {
 			);
 
 			expect(await fs.exists(file)).toBe(true);
-			expect(result.warnings).toEqual([]);
+			expect(result.unwrap().warnings).toEqual([]);
 		});
 	});
 });

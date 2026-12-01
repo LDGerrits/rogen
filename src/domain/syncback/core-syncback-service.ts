@@ -9,7 +9,6 @@ import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { WriteService } from "../write/write-service.js";
 import {
-	ConfigSelection,
 	ConfigService,
 	ReloadableSelection,
 	singleProjectError,
@@ -145,7 +144,7 @@ export class CoreSyncbackService implements SyncbackService {
 	}
 
 	async run(
-		selection: ConfigSelection,
+		selection: ReloadableSelection,
 		{ input, cwd, mode }: SyncbackOptions
 	): Promise<SyncbackRun> {
 		const write =
@@ -256,7 +255,9 @@ export class CoreSyncbackService implements SyncbackService {
 		const result = await this.instantiationService
 			.createInstance(PlanWriter)
 			.write(request, plan);
-		return ok(written(result, mode, request.cwd));
+		return result.isErr()
+			? result
+			: ok(written(result.value, mode, request.cwd));
 	}
 
 	private async planIn(
