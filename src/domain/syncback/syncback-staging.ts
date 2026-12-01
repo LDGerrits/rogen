@@ -1,5 +1,5 @@
 import path from "path";
-import { IoError, failureReason } from "../../base/errors.js";
+import { failureReason } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
@@ -74,14 +74,37 @@ export class SyncbackStaging {
 			: ok(undefined);
 	}
 
-	private uncleared(target: string, error: Error): IoError {
-		return new IoError(
-			`${target} is left from an earlier syncback and could not be removed: ${failureReason(error)}.`,
-			"Remove it, then run syncback again."
+	private uncleared(target: string, error: Error): DiagnosticsError {
+		return this.blocked(
+			target,
+			`this is left from an earlier syncback and could not be removed: ${failureReason(error)}. Remove it, then run syncback again.`
 		);
 	}
 
+	private blocked(target: string, message: string): DiagnosticsError {
+		return new DiagnosticsError([
+			errorDiagnostic(
+				"syncback.workFolder",
+				{ resource: target },
+				message
+			),
+		]);
+	}
+
 	private async take(): Promise<Result<void, DiagnosticsError>> {
+		try {
+			return await this.claim();
+		} catch (error) {
+			return err(
+				this.blocked(
+					this.folder,
+					`syncback could not make its working folder here: ${failureReason(error as Error)}. Remove what is there, or fix the folder's permissions, then run syncback again.`
+				)
+			);
+		}
+	}
+
+	private async claim(): Promise<Result<void, DiagnosticsError>> {
 		if (await this.create()) return ok(undefined);
 		const found = await this.holder(this.lock);
 		if (found.held) return err(this.busy(found.owner));

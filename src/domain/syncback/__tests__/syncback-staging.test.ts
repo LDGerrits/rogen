@@ -250,7 +250,37 @@ describe("SyncbackStaging", () => {
 		);
 		const work = jest.fn(async () => ok(undefined));
 
-		await expect(staging.use(work)).rejects.toThrow("EACCES");
+		const used = await staging.use(work);
+
+		expect(used.isErr() && used.error).toMatchObject({
+			diagnostics: [
+				{
+					code: "syncback.workFolder",
+					resource: abs(".rogen-syncback"),
+					message: expect.stringContaining("permission denied"),
+				},
+			],
+		});
+		expect(work).not.toHaveBeenCalled();
+	});
+
+	it("should fail with a diagnostic when what an earlier run left can't be removed", async () => {
+		await fs.writeFile(STALE, "");
+		jest.spyOn(fs, "delete").mockRejectedValue(
+			Object.assign(new Error("EBUSY: resource busy or locked"), {
+				code: "EBUSY",
+			})
+		);
+		const work = jest.fn(async () => ok(undefined));
+
+		const used = await staging.use(work);
+
+		expect(busyDiagnostics(used)).toMatchObject([
+			{
+				code: "syncback.workFolder",
+				message: expect.stringContaining("resource busy or locked"),
+			},
+		]);
 		expect(work).not.toHaveBeenCalled();
 	});
 

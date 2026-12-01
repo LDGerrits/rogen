@@ -1241,6 +1241,16 @@ error: another rogen syncback (process 4242) is running in this folder, so this 
 
 Wait for the other run to end. A killed run's lock is taken over on the next run, unless its process number now belongs to another program: then Rogen can't tell the lock is stale. If none is running, delete `.rogen-syncback/lock`; the diagnostic's location is that file.
 
+### `syncback.workFolder` [#syncback-workfolder]
+
+Error. Syncback keeps its working files in a `.rogen-syncback` folder beside the config, and it couldn't make that folder or clear what an earlier run left in it. A file named `.rogen-syncback`, or a folder without write permission, does this. Nothing was changed.
+
+```
+error: syncback could not make its working folder here: file already exists. Remove what is there, or fix the folder's permissions, then run syncback again. (syncback.workFolder)
+```
+
+Remove the file or folder the diagnostic names, or fix its permissions, then run `rogen syncback` again.
+
 ### `syncback.compiledPath` [#syncback-compiledpath]
 
 Warning. The project has a `compiledPath`, and an instance that comes from it changed in the place, was removed, or is new: a script, or a folder or model the compiler copies there. A tool such as Darklua or `rbxtsc` writes the compiled path from your source files, so the next compile would replace anything syncback wrote there. Syncback leaves the instance out and writes the rest, such as the folders the tree mounts.
