@@ -366,6 +366,32 @@ describe("DraftRouting", () => {
 		);
 	});
 
+	it("should miss a meta file that would sit in a routing folder, where it applies to nothing", async () => {
+		await writeFiles(
+			fs,
+			"src/BagX/Item.luau",
+			"src/BagX/@Server/Gear.luau"
+		);
+		await fs.delete(abs("src/BagX/@Server/Gear.luau"));
+		const file = abs("src/BagX/@Server/init.meta.json");
+		const proposal: Proposal = {
+			operations: [write(file, '{"attributes":{"A":1}}')],
+			landings: [
+				{
+					file: abs("src/BagX/@Server"),
+					instance: ["ServerScriptService", "BagX"],
+					folder: true,
+				},
+			],
+		};
+
+		const misses = await routingOf().misses([], [proposal]);
+
+		expect(misses.get(proposal)).toContain(
+			"would apply to nothing, because"
+		);
+	});
+
 	it("should miss every proposal when the project would fail to load", async () => {
 		mountSourcePath();
 		const proposal: Proposal = {

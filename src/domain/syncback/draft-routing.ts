@@ -46,8 +46,12 @@ const isAboutAny = (diagnostic: Diagnostic, paths: readonly string[]) =>
 			)
 		);
 
+const APPLIES_TO_NOTHING = "meta.appliesToNothing";
+
 const stopsOn = (diagnostic: Diagnostic) => {
 	const { code, resource, related } = diagnostic;
+	if (code === APPLIES_TO_NOTHING)
+		return `${toNative(resource)} would apply to nothing, because a routing folder never becomes an instance; set the change on every instance of the feature in Studio, or edit the feature's init.meta.json`;
 	const partner = related?.[0];
 	const clash = partner ? `, like ${toNative(partner.resource)}` : "";
 	return `the write would stop on ${toNative(resource)} (${code}${clash}); ${
@@ -146,7 +150,9 @@ export class DraftRouting {
 		}
 		const raised = located.diagnostics.filter(
 			(diagnostic) =>
-				isError(diagnostic) && !this.known.has(keyOf(diagnostic))
+				(isError(diagnostic) ||
+					diagnostic.code === APPLIES_TO_NOTHING) &&
+				!this.known.has(keyOf(diagnostic))
 		);
 		const blocked = new Map<Proposal, string>();
 		for (const proposal of proposals) {
