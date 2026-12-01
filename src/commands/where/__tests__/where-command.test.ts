@@ -514,7 +514,7 @@ describe("where command", () => {
 			expect(printed()).toEqual([]);
 			expect(logService.texts("warn")).toEqual([]);
 			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/src/Common/Util.luau: no config at or above it reads it, but other configs list it in their source paths. See where it lands through one: 'rogen where places/arena/default.rogen.json' or 'rogen where places/lobby/default.rogen.json'.",
+				"note: places/shared/src/Common/Util.luau: no config at or above it reads it, but other configs' source paths overlap it. See where it lands through one: 'rogen where places/arena/default.rogen.json' or 'rogen where places/lobby/default.rogen.json'.",
 			]);
 		});
 

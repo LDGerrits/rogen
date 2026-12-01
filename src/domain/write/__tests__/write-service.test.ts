@@ -239,7 +239,7 @@ describe("skippedNotes", () => {
 				},
 			])
 		).toEqual([
-			"note: shared/A.luau: no config at or above it reads it, but another config lists it in its source paths. Check it through that config: 'rogen check lobby/default.rogen.json'.",
+			"note: shared/A.luau: no config at or above it reads it, but another config's source paths overlap it. Check it through that config: 'rogen check lobby/default.rogen.json'.",
 		]);
 	});
 

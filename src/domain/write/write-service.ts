@@ -327,8 +327,8 @@ export function skippedNotes(
 				(file) => `'rogen ${ask.command} ${relativeTo(cwd, file)}'`
 			);
 			return readers.length === 1
-				? `note: ${path}: no config at or above it reads it, but another config lists it in its source paths. ${ask.lead} through that config: ${commands[0]}.`
-				: `note: ${path}: no config at or above it reads it, but other configs list it in their source paths. ${ask.lead} through one: ${joinedWithOr(commands)}.`;
+				? `note: ${path}: no config at or above it reads it, but another config's source paths overlap it. ${ask.lead} through that config: ${commands[0]}.`
+				: `note: ${path}: no config at or above it reads it, but other configs' source paths overlap it. ${ask.lead} through one: ${joinedWithOr(commands)}.`;
 		}
 		const hint =
 			configs.length > 0
