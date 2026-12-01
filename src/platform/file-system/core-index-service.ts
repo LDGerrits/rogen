@@ -122,7 +122,7 @@ export class CoreIndexService implements IndexService {
 		try {
 			return await this.fileSystemService.readDirectory(dir);
 		} catch (error) {
-			if (ErrorUtils.hasCode(error, "EACCES", "EPERM"))
+			if (ErrorUtils.hasCode(error, "EACCES", "EPERM", "ENAMETOOLONG"))
 				draft.markUnreadable(posixDir);
 			else if (!ErrorUtils.hasCode(error, "ENOENT", "ENOTDIR"))
 				throw error;

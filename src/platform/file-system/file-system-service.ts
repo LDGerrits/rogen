@@ -54,7 +54,8 @@ type FileSystemErrorCode =
 	| "ELOOP"
 	| "EINVAL"
 	| "EACCES"
-	| "EPERM";
+	| "EPERM"
+	| "ENAMETOOLONG";
 
 export function fileSystemError(
 	code: FileSystemErrorCode,

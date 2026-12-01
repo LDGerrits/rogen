@@ -212,7 +212,7 @@ export class Placer {
 				errorDiagnostic(
 					"scan.unreadable",
 					{ resource: folder },
-					'this folder could not be read: permission denied. Fix the folder\'s permissions, or add it to "globIgnorePaths".'
+					'this folder could not be read: permission denied, or its path is too long for the file system. Fix its permissions or shorten the path, or add it to "globIgnorePaths".'
 				)
 			)
 		);

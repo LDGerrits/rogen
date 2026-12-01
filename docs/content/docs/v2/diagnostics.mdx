@@ -828,13 +828,13 @@ Fix the link's target, or remove the link.
 
 ### `scan.unreadable` [#scan-unreadable]
 
-Error. Rogen can't list a folder in a source path, because the folder has no read permission. Rojo fails to build such a folder, so the project file isn't written.
+Error. Rogen can't list a folder in a source path, because the folder has no read permission, or its path is longer than the file system allows. Rojo fails to build such a folder, so the project file isn't written.
 
 ```
-error: this folder could not be read: permission denied. Fix the folder's permissions, or add it to "globIgnorePaths". (scan.unreadable)
+error: this folder could not be read: permission denied, or its path is too long for the file system. Fix its permissions or shorten the path, or add it to "globIgnorePaths". (scan.unreadable)
 ```
 
-Fix the folder's permissions. A folder that `globIgnorePaths` matches isn't read, by Rogen or by Rojo.
+Fix the folder's permissions, or shorten its path. A folder that `globIgnorePaths` matches isn't read, by Rogen or by Rojo.
 
 ### `scan.emptyName` [#scan-emptyname]
 

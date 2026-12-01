@@ -86,7 +86,7 @@ describe("CoreIndexService", () => {
 			expect(listing.getEntries("missing-root")).toBeUndefined();
 		});
 
-		it.each(["EACCES", "EPERM"] as const)(
+		it.each(["EACCES", "EPERM", "ENAMETOOLONG"] as const)(
 			"should record a folder that throws %s as unreadable, and list the rest",
 			async (code) => {
 				await memoryFs.writeFile("src/locked/b.luau", "");

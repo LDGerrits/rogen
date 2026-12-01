@@ -35,7 +35,7 @@ class DirectoryNode {
 	refusal: ListingRefusal | undefined;
 }
 
-type ListingRefusal = "EACCES" | "EPERM";
+type ListingRefusal = "EACCES" | "EPERM" | "ENAMETOOLONG";
 
 class LinkNode {
 	readonly type = FileType.SymbolicLink;
@@ -58,6 +58,7 @@ const FAILURE_MESSAGES = {
 	ELOOP: "too many symbolic links encountered",
 	EACCES: "permission denied",
 	EPERM: "operation not permitted",
+	ENAMETOOLONG: "name too long",
 };
 
 function walkError(
