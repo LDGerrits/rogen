@@ -43,7 +43,7 @@ export class ProjectFileStaleness {
 		return warningDiagnostic(
 			"output.differs",
 			{ resource: projectFile },
-			`this file is out of date: its sources changed. Run '${command}'; to change it, edit ${path.basename(config.file)}.`,
+			`this file differs from what its config writes. Run '${command}'; to change it, edit ${path.basename(config.file)}.`,
 			[{ run: { command, cwd: path.dirname(config.file) } }]
 		);
 	}

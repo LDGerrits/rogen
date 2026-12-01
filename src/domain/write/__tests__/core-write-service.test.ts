@@ -666,7 +666,7 @@ describe("CoreWriteService", () => {
 				expect(checked.warnings).toMatchObject([
 					{
 						message: expect.stringContaining(
-							"its sources changed. Run 'rogen write'"
+							"differs from what its config writes. Run 'rogen write'"
 						),
 						fixes: [
 							{

@@ -884,7 +884,7 @@ Check that the folder is writable, and that no other program locks the file. Rog
 Warning. `rogen check` found a project file on disk that differs from what `rogen write` would write now, so the file is stale. Without paths, `check` compares the project file of every config in the folder. With paths, it compares the project files of the configs that those paths belong to. `check` writes nothing.
 
 ```
-warning: this file is out of date: its sources changed. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
 ```
 
 Run `rogen write`. For a project other than `default`, run `rogen write <project>`. In `--json`, the diagnostic carries the command as a `run` fix. If git tracks the project file, commit the result. If git ignores it, a stale copy does no harm.
