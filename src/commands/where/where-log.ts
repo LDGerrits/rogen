@@ -39,12 +39,18 @@ function absentNote(location: FileLocation): string {
 	return location.exists ? "" : " · the file does not exist yet";
 }
 
-function describeLocation(location: FileLocation, cwd: string): string {
+function describeLocation(
+	location: FileLocation,
+	cwd: string,
+	root: string
+): string {
 	const relative = (file: string) => relativeTo(cwd, file);
-	return `${relative(location.source)} -> ${outcomeOf(location, cwd)}`;
+	return `${relative(location.source)} -> ${outcomeOf(location, cwd, root)}`;
 }
 
-function outcomeOf(location: FileLocation, cwd: string): string {
+function outcomeOf(location: FileLocation, cwd: string, root: string): string {
+	const keyOf = (instancePath: readonly string[]) =>
+		instancePath.length === 0 ? root : instanceKey(instancePath);
 	const relative = (file: string) => relativeTo(cwd, file);
 	switch (location.status) {
 		case "placed": {
@@ -61,11 +67,11 @@ function outcomeOf(location: FileLocation, cwd: string): string {
 			return "unrouted · no route matches it";
 		case "mounted":
 			if (!location.instancePath)
-				return `mounted · the tree mounts it at ${instanceKey(location.node)}`;
+				return `mounted · the tree mounts it at ${keyOf(location.node)}`;
 			return instanceKey(location.instancePath) ===
 				instanceKey(location.node)
-				? `${instanceKey(location.node)} · mounted, which Rojo reads`
-				: `${instanceKey(location.instancePath)} · inside the mount at ${instanceKey(location.node)}, which Rojo reads`;
+				? `${keyOf(location.node)} · mounted, which Rojo reads`
+				: `${instanceKey(location.instancePath)} · inside the mount at ${keyOf(location.node)}, which Rojo reads`;
 		case "inProject":
 			return `in a nested project · ${relative(location.project)} decides what Rojo reads of its folder`;
 		case "ignored":
@@ -184,8 +190,11 @@ export class WhereLog {
 				)
 			),
 		];
-		return sourcePaths.length > 0
-			? `No files in the source paths (${sourcePaths.join(", ")}).`
+		if (sourcePaths.length > 0)
+			return `No files in the source paths (${sourcePaths.join(", ")}).`;
+		const { routeless } = this.answers;
+		return routeless.length > 0
+			? `${routeless.map((file) => configPath(this.cwd, file)).join(", ")} ${routeless.length === 1 ? "has" : "have"} no routes, so ${routeless.length === 1 ? "it places" : "they place"} no file. Name a file to see how Rojo reads it.`
 			: undefined;
 	}
 
@@ -246,7 +255,7 @@ export class WhereLog {
 
 	private describe(answer: Answer): string {
 		return answer.kind === "file"
-			? describeLocation(answer.location, this.cwd)
+			? describeLocation(answer.location, this.cwd, answer.root)
 			: `${answer.instance} -> no file places it${this.whereToAdd(answer.folders, answer.fixes)}`;
 	}
 }

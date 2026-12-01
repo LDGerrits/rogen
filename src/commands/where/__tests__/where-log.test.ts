@@ -77,6 +77,29 @@ describe("WhereLog", () => {
 			);
 		});
 
+		it("should name the project when a mount is the tree's root", () => {
+			expect(
+				lineOf({
+					status: "mounted",
+					source: "/repo/src/init.luau",
+					exists: true,
+					node: [],
+					instancePath: [],
+				})
+			).toEqual("src/init.luau -> repo · mounted, which Rojo reads");
+			expect(
+				lineOf({
+					status: "mounted",
+					source: "/repo/src/a/X.luau",
+					exists: true,
+					node: [],
+					instancePath: ["a", "X"],
+				})
+			).toEqual(
+				"src/a/X.luau -> a/X · inside the mount at repo, which Rojo reads"
+			);
+		});
+
 		it("should name the instance a mounted file becomes, and the mount", () => {
 			expect(
 				lineOf({
