@@ -9,6 +9,7 @@ import {
 	isFileType,
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
+import { JsoncComments } from "../../base/jsonc-comments.js";
 import { joinPosix } from "../../base/path.js";
 import { isProjectFileName } from "../rojo/rojo-project.js";
 import { StarterProject } from "./starter-project.js";
@@ -45,6 +46,13 @@ export class ProjectReader {
 						`this is not a valid project file, so it can't be lifted: ${failureReason(project.error)} ${FIX_OR_MOVE}`
 					),
 				]);
+	}
+
+	async commentsIn(fileName: string): Promise<number> {
+		const text = await tryWithAsync(() =>
+			this.fileReader.readFile(path.join(this.directory, fileName))
+		);
+		return text.isOk() ? (JsoncComments.of(text.value)?.count ?? 0) : 0;
 	}
 
 	// A `$path` to a project file mounts what that project mounts.

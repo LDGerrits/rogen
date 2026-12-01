@@ -1464,6 +1464,73 @@ describe("CoreInitService", () => {
 		});
 	});
 
+	describe("comments of a lifted project file", () => {
+		const commented = `{
+  // why this game exists
+  "name": "mine",
+  "tree": {
+    "$className": "DataModel",
+    // keep in sync with wally.toml
+    "ReplicatedStorage": { "Packages": { "$path": "Packages" } }
+  }
+}`;
+
+		it("should warn which comments the config doesn't keep, before it writes over the project file", async () => {
+			await write("default.project.json", commented);
+			await write("Packages/P.luau", "return 1");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(
+				plan?.warnings.filter(
+					({ code }) => code === "init.commentsDropped"
+				)
+			).toEqual([
+				warningDiagnostic(
+					"init.commentsDropped",
+					{ resource: "default.project.json" },
+					"default.rogen.json keeps 1 of the 2 comments of default.project.json, and init writes default.project.json over it. Copy the others from it first."
+				),
+			]);
+		});
+
+		it("should say git has the comments when it tracks the project file", async () => {
+			await write("default.project.json", commented);
+			await write("Packages/P.luau", "return 1");
+			processes.installed.set("git", "/bin/git");
+			processes.outputs.set("/bin/git", {
+				code: 0,
+				stdout: "",
+				stderr: "",
+			});
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(
+				plan?.warnings.find(
+					({ code }) => code === "init.commentsDropped"
+				)?.message
+			).toContain(
+				"Copy the others from it first, or take them from git later."
+			);
+		});
+
+		it("should not warn of a project file with no comments, or one whose comments all stay", async () => {
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: { $className: "DataModel" },
+				})
+			);
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+	});
+
 	describe("code mounted through a project file", () => {
 		const lift = (tree: object) =>
 			write(

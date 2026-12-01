@@ -31,6 +31,7 @@ export interface CarriedCode {
 	readonly processed?: ProcessedOutput;
 	readonly keptCode: readonly string[];
 	readonly unmounted: readonly string[];
+	readonly comments?: number;
 }
 
 const BUILD_COMMANDS: Readonly<
@@ -62,6 +63,10 @@ export class CarriedProject implements SetupProject {
 
 	get capturedKeys(): readonly string[] {
 		return this.carried.capturedKeys;
+	}
+
+	get liftedComments(): number {
+		return this.carried.comments ?? 0;
 	}
 
 	get unmounted(): readonly string[] {

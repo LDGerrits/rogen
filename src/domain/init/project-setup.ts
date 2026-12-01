@@ -1,4 +1,5 @@
 import path from "path";
+import { JsoncComments } from "../../base/jsonc-comments.js";
 import { UsageError } from "../../base/errors.js";
 import { containsPosix, normalizeDir } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
@@ -11,6 +12,7 @@ import {
 	DEFAULT_PROJECT_FILE,
 	DEFAULT_SOURCE_PATH,
 	RogenConfig,
+	configFileContent,
 	configFileName,
 } from "../config/config.js";
 import { RojoFile } from "../rojo/rojo.js";
@@ -270,6 +272,9 @@ export class ProjectSetup implements Setup<SetupProject> {
 					}),
 					keptCode,
 					unmounted,
+					...(tree.kind === "lift" && {
+						comments: await this.reader.commentsIn(tree.from),
+					}),
 				}
 			)
 		);
@@ -646,6 +651,20 @@ export class ProjectSetup implements Setup<SetupProject> {
 			...(compiledPath && { compiledPath }),
 		};
 		builder.setConfig(config, written, project.configFile);
+		const liftedComments = project.liftedComments ?? 0;
+		const keptComments =
+			liftedComments > 0
+				? (JsoncComments.of(configFileContent(config, written))
+						?.count ?? 0)
+				: 0;
+		if (keptComments < liftedComments && project.tree.kind === "lift")
+			builder.addWarning(
+				warningDiagnostic(
+					"init.commentsDropped",
+					{ resource: project.tree.from },
+					`${project.configFile} keeps ${keptComments} of the ${liftedComments} comments of ${project.tree.from}, and init writes ${project.projectFile} over it. Copy the others from it first${this.directory.tracksProjectFile ? ", or take them from git later" : ""}.`
+				)
+			);
 		for (const { stem, config: output } of OutputConfigs.of(config, {
 			processedPath,
 			releasePath: processedPath ?? compiledPath,

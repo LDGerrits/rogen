@@ -1015,6 +1015,16 @@ Add the settings to the node in the `tree` of `default.rogen.json`.
 
 `init` keeps the settings of a node that a route lands on.
 
+### `init.commentsDropped` [#init-commentsdropped]
+
+Warning. `init` lifted a `default.project.json` with comments, and `default.rogen.json` doesn't keep all of them. It keeps the comments of the tree nodes it keeps, but not those above a top-level key or on a node that a route replaces. `init` then writes `default.project.json` over the file, so the dropped comments are gone from the folder.
+
+```
+warning: default.rogen.json keeps 2 of the 5 comments of default.project.json, and init writes default.project.json over it. Copy the others from it first. (init.commentsDropped)
+```
+
+Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-run` first and copy them before you run `init`. In a git repository, the committed `default.project.json` still has them.
+
 ### `init.codeOutsideSourcePaths` [#init-codeoutsidesourcepaths]
 
 Warning. `init` found code that no source path holds and that the tree doesn't mount, so Rogen places none of it. Package folders and a compiler's output don't count. With no `default.project.json`, the source path is `src`, or the only folder that holds code if no route is named after it. When `init` lifts a `default.project.json`, the source path is the closest folder that holds every folder of code that the file mounts. When a route is named after that folder, such as `src/server`, the source path is its parent, `src`, if the routes put the code where the file did. If they don't, the tree keeps the mounts.
