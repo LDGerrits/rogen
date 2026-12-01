@@ -236,7 +236,7 @@ export type Asked = { readonly path: string } | { readonly instance: string };
 
 export interface SkippedPath {
 	readonly path: string;
-	readonly reason: "outsideSourcePaths" | "noConfig";
+	readonly reason: "outsideSourcePaths" | "noConfig" | "noFile";
 	readonly config?: string;
 	readonly readers?: readonly string[];
 }
@@ -252,7 +252,7 @@ export const skippedPathShape = OutputShape.named(
 	"SkippedPath",
 	OutputShape.object({
 		path: OutputShape.string,
-		reason: OutputShape.enum("outsideSourcePaths", "noConfig"),
+		reason: OutputShape.enum("outsideSourcePaths", "noConfig", "noFile"),
 		config: OutputShape.optional(OutputShape.string),
 		readers: OutputShape.optional(OutputShape.array(OutputShape.string)),
 	})
@@ -318,6 +318,8 @@ export function skippedNotes(
 ): string[] {
 	const configs = named.map((file) => relativeTo(cwd, file));
 	return skipped.map((one) => {
+		if (one.reason === "noFile")
+			return `note: ${one.path}: no file places it, so there is nothing to check.`;
 		const path = relativeTo(cwd, one.path);
 		if (one.reason === "outsideSourcePaths")
 			return `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;

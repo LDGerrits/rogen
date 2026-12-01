@@ -237,6 +237,23 @@ describe("CoreWriteService.diagnose", () => {
 			expect((await ask("ReplicatedStorage.A")).isErr()).toBe(true);
 		});
 
+		it("should skip an instance no file places, and keep one a file places", async () => {
+			await configure({ routes: { server: "ServerScriptService" } });
+			await fs.writeFile(abs("src/server/A.luau"), "");
+
+			const found = await diagnose(
+				"Workspace",
+				"ServerScriptService.Nothing",
+				"ServerScriptService.A"
+			);
+
+			expect(found.skipped).toEqual([
+				{ path: "Workspace", reason: "noFile" },
+				{ path: "ServerScriptService.Nothing", reason: "noFile" },
+			]);
+			expect(found.failing).toEqual([]);
+		});
+
 		it("should skip a path no config lies above, naming the configs that read it", async () => {
 			await place("lobby");
 			const file = abs("places/shared/src/A.luau");

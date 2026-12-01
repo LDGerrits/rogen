@@ -135,3 +135,22 @@ export function skippedByEveryConfig(
 ): SkippedPath[] {
 	return skippedOutside(outsideEveryConfig(configs), configs);
 }
+
+export function skippedUnplaced(
+	configs: readonly ConfigLocations[]
+): SkippedPath[] {
+	const [first, ...others] = configs;
+	if (!first) return [];
+	return first.instances
+		.filter(({ files }) => files.length === 0)
+		.map(({ reference }) => reference.text)
+		.filter((text) =>
+			others.every(({ instances }) =>
+				instances.some(
+					({ reference, files }) =>
+						reference.text === text && files.length === 0
+				)
+			)
+		)
+		.map((path) => ({ path, reason: "noFile" as const }));
+}
