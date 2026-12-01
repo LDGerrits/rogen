@@ -131,6 +131,42 @@ describe("ConsolePromptService", () => {
 		});
 	});
 
+	describe("end of input", () => {
+		const choices = [{ value: "a", label: "A" }];
+
+		it("should cancel a select at Ctrl+D", async () => {
+			const answer = service.select({ message: "Language", choices });
+			await terminal.press(KEY.ctrlD);
+
+			expect(await answer).toBeUndefined();
+		});
+
+		it("should cancel a confirm at Ctrl+D", async () => {
+			const answer = service.confirm({ message: "Sample" });
+			await terminal.press(KEY.ctrlD);
+
+			expect(await answer).toBeUndefined();
+		});
+
+		it("should cancel a prompt when the input ends", async () => {
+			const answer = service.select({ message: "Language", choices });
+			await terminal.press();
+			terminal.input.end();
+
+			expect(await answer).toBeUndefined();
+		});
+
+		it("should ask the next prompt as usual after one that was answered", async () => {
+			const first = service.confirm({ message: "One" });
+			await terminal.press(KEY.enter);
+			await first;
+			const second = service.confirm({ message: "Two" });
+			await terminal.press(KEY.ctrlD);
+
+			expect(await second).toBeUndefined();
+		});
+	});
+
 	describe("details", () => {
 		it("should show the description and hint under the message", async () => {
 			const answer = service.confirm({
