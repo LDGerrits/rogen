@@ -1,5 +1,6 @@
 import path from "path";
 import { compareByCodePoint } from "../../../base/collections.js";
+import { ignoringGlob } from "../../../base/glob.js";
 import {
 	ancestors,
 	isInside,
@@ -242,7 +243,9 @@ export class WriteValidator {
 				(file) =>
 					DEFAULT_CONFIG_FILE_NAMES.includes(
 						path.posix.basename(file)
-					) && !samePath(file, this.config.file)
+					) &&
+					!samePath(file, this.config.file) &&
+					ignoringGlob(file, this.config.ignored) === undefined
 			)
 			.filter((file) => {
 				const listing = this.placement.listing(
