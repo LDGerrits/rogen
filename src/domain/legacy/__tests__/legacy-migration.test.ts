@@ -208,6 +208,29 @@ describe("LegacyMigration", () => {
 			);
 		});
 
+		it("should name only the project files a config writes as written now, and say the others stay as v1 left them", async () => {
+			await write("default.project.json", "{}");
+			await write("prod.project.json", "{}");
+			await writeConfig({
+				source: "src",
+				tags: { dev: true },
+				prod: {
+					output: "prod.project.json",
+					build: "src",
+					tags: { dev: false },
+				},
+			});
+
+			const { notes } = await migrate();
+
+			expect(notes).toContain(
+				"v1 wrote default.project.json, which init doesn't lift: 'rogen write' writes it now."
+			);
+			expect(notes).toContain(
+				"v1 also wrote prod.project.json, which no config writes now, so it stays as v1 left it. Delete it, or copy default.rogen.json to prod.rogen.json to write it again."
+			);
+		});
+
 		it("should keep the globs v1 wrote into its project file", async () => {
 			await writeConfig({
 				source: "src",
@@ -409,6 +432,9 @@ describe("LegacyMigration", () => {
 				"legacy.outputClash",
 				"legacy.outputClash",
 			]);
+			expect(found.warnings[1].message).toBe(
+				"its luau-dev mode wrote dev.project.json, which comes out as default.rogen.json does once v1's tags are gone, so init writes no config for it, and dev.project.json stays as v1 left it. Copy default.rogen.json to dev.rogen.json to write it again."
+			);
 		});
 	});
 

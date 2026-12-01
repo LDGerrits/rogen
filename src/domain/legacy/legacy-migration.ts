@@ -227,6 +227,10 @@ class Migration {
 		for (const config of this.found) await this.migrate(config);
 		const from = this.found.map(({ file }) => file);
 		const outputs = await this.outputsThere();
+		const written = outputs.filter(
+			(output) => this.configFor(output) !== undefined
+		);
+		const left = outputs.filter((output) => !written.includes(output));
 		const [server, serverTarget] = Object.entries(
 			this.configs[0].config.routes!
 		).find(([key]) => key.toLowerCase() === "server")!;
@@ -246,9 +250,14 @@ class Migration {
 			],
 			notes: [
 				...this.found.map(Migration.treeNote),
-				...(outputs.length > 0
+				...(written.length > 0
 					? [
-							`v1 wrote ${joinedWithAnd(outputs)}, which init doesn't lift: 'rogen write' writes ${outputs.length === 1 ? "it" : "them"} now.`,
+							`v1 wrote ${joinedWithAnd(written)}, which init doesn't lift: 'rogen write' writes ${written.length === 1 ? "it" : "them"} now.`,
+						]
+					: []),
+				...(left.length > 0
+					? [
+							`v1 also wrote ${joinedWithAnd(left)}, which no config writes now, so ${left.length === 1 ? "it stays" : "they stay"} as v1 left ${left.length === 1 ? "it" : "them"}. Delete ${left.length === 1 ? "it" : "them"}, or copy ${this.configs[0].fileName} to ${joinedWithAnd(left.map(Migration.configOf))} to write ${left.length === 1 ? "it" : "them"} again.`,
 						]
 					: []),
 				`The routes send each file where v1 did, such as ${server} files to ${serverTarget}, so requires keep working.`,
@@ -272,6 +281,20 @@ class Migration {
 				`Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete ${joinedWithAnd(from.map((file) => `${file}${SET_ASIDE}`))}. See ${MIGRATION_PAGE}.`,
 			],
 		};
+	}
+
+	private static configOf(output: string): string {
+		return path.posix.join(
+			path.posix.dirname(output),
+			configFileName(
+				path.posix.basename(output).replace(/\.project\.json$/, "")
+			)
+		);
+	}
+
+	private configFor(output: string): MigratedConfig | undefined {
+		const fileName = Migration.configOf(output);
+		return this.configs.find((config) => config.fileName === fileName);
 	}
 
 	private static treeNote({ file, projectFrom }: FoundConfig): string {
@@ -462,7 +485,7 @@ class Migration {
 				warningDiagnostic(
 					"legacy.outputClash",
 					{ resource: this.resource(file) },
-					`its ${mode.name} mode wrote ${output}, the same as ${same.fileName} without tags, so init writes only that. Copy it under another name to keep both.`
+					`its ${mode.name} mode wrote ${output}, which comes out as ${same.fileName} does once v1's tags are gone, so init writes no config for it, and ${output} stays as v1 left it. Copy ${same.fileName} to ${fileName} to write it again.`
 				)
 			);
 			return;
