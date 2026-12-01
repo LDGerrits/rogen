@@ -242,6 +242,37 @@ describe("NativeProcessService", () => {
 				expect(await gone(await grandchildOf(file))).toBe(true);
 			});
 
+			it("should kill what ignores the request to end once the grace period is over", async () => {
+				if (process.platform === "win32") return;
+				const file = path.join(dir, "ready");
+				jest.useFakeTimers({
+					doNotFake: ["setImmediate", "nextTick", "queueMicrotask"],
+				});
+				try {
+					const done = service.exec(
+						node,
+						[
+							"-e",
+							"process.on('SIGTERM', () => {}); require('fs').writeFileSync(process.argv[1], 'x'); setInterval(() => {}, 1000)",
+							file,
+						],
+						{ cwd: dir, timeout: 1_000 }
+					);
+					while (!fs.existsSync(file))
+						await new Promise((resolve) => setImmediate(resolve));
+
+					await jest.advanceTimersByTimeAsync(1_000);
+					await jest.advanceTimersByTimeAsync(5_000);
+					const result = await done;
+
+					expect(result.isErr() && result.error.message).toBe(
+						"did not finish in 1 s"
+					);
+				} finally {
+					jest.useRealTimers();
+				}
+			});
+
 			it("should fail a file that can't start even when the signal has aborted", async () => {
 				const result = await service.exec(
 					path.join(dir, "missing"),

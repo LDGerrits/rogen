@@ -808,9 +808,31 @@ describe("init command", () => {
 				);
 			});
 
+			it("should refuse before it runs create-roblox-ts over a src that holds files, and leave the folder as it was", async () => {
+				await write("src/shared/README.md", "# Shared");
+				const before = await tree();
+				const processes = npmProcesses();
+				const log = new MockLogService();
+
+				const failed = await runInit(
+					new MockPromptService([], false),
+					log,
+					{ language: "roblox-ts", "skip-git": true },
+					[],
+					processes
+				);
+
+				expect(failed.isErr() && failed.error.message).toBe(
+					"create-roblox-ts refuses to start here, since src is already in the folder. Move it away, then run 'rogen init' again."
+				);
+				expect(processes.execs.map(({ file }) => file)).not.toContain(
+					"/bin/npm"
+				);
+				expect(await tree()).toEqual(before);
+			});
+
 			it("should remove what it ran added to a folder that was there, and put back what it removed after", async () => {
 				await write("notes.txt", "mine");
-				await write("src/shared/README.md", "# Shared");
 				const before = await tree();
 				const processes = npmProcesses();
 				const exec = processes.exec.bind(processes);
