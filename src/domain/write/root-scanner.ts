@@ -401,7 +401,7 @@ export class RootScanner {
 
 		const subdirs: string[] = [];
 		for (const [name, type] of kept) {
-			if (name.includes("\\")) {
+			if (name.includes("\\") || name.includes("�")) {
 				if (
 					isDirectoryType(type) ||
 					this.fileAt(joinPosix(dir, name)).kind

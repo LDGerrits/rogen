@@ -866,6 +866,7 @@ Warning. A file or folder name works on this machine, but fails on Windows or ma
 - has one of `<>:"|?*` or a control character
 - is a Windows device name (`con`, `prn`, `aux`, `nul`, `com1` to `com9`, or `lpt1` to `lpt9`), with any extension
 - ends in a space or a dot
+- has bytes that are not valid UTF-8, which only a Linux file system lets a name hold
 - differs from a sibling only in letter case
 
 ```
@@ -874,7 +875,7 @@ warning: its name has ":", which Windows file names cannot hold. Rename it so a 
 
 Rename the file or folder, and update what requires it.
 
-Rogen leaves nothing out, except a file whose name has a backslash. Rogen reads `\` as a folder separator, so it leaves that file out. The check covers each file and folder that becomes an instance, and meta files and marker files. It skips files that Rogen ignores, but not meta files, which Rojo applies even when `globIgnorePaths` matches them.
+Rogen leaves nothing out, except a file whose name has a backslash or bytes that are not valid UTF-8. Rogen reads `\` as a folder separator, and Rojo can't read a name that is not UTF-8, so Rogen leaves that file out instead of mounting a path Rojo would skip. The check covers each file and folder that becomes an instance, and meta files and marker files. It skips files that Rogen ignores, but not meta files, which Rojo applies even when `globIgnorePaths` matches them.
 
 ## Output
 
