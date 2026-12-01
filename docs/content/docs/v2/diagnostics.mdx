@@ -1206,10 +1206,10 @@ These diagnostics come from `rogen syncback`, which writes the changes made in a
 Error. Another `rogen syncback` is running in the same project folder, so this one stopped before it touched anything.
 
 ```
-error: another rogen syncback (process 4242) is running in this folder, so this one stopped. Wait for it to end, or remove .rogen-syncback/lock if none is running. (syncback.busy)
+error: another rogen syncback (process 4242) is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock; a crash can leave it naming a process that another program now has. (syncback.busy)
 ```
 
-Wait for the other run to end. A killed run's lock is taken over on the next run. If none is running, remove `.rogen-syncback/lock`.
+Wait for the other run to end. A killed run's lock is taken over on the next run, unless its process number now belongs to another program: then Rogen can't tell the lock is stale. If none is running, delete `.rogen-syncback/lock`; the diagnostic's location is that file.
 
 ### `syncback.compiledPath` [#syncback-compiledpath]
 

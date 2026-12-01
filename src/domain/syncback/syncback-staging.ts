@@ -147,8 +147,8 @@ export class SyncbackStaging {
 		return new DiagnosticsError([
 			errorDiagnostic(
 				"syncback.busy",
-				{ resource: this.dir },
-				`another rogen syncback${owner === undefined ? "" : ` (process ${owner})`} is running in this folder, so this one stopped. Wait for it to end, or remove ${SYNCBACK_FILES.staging}/${LOCK} if none is running.`
+				{ resource: this.lock },
+				`another rogen syncback${owner === undefined ? "" : ` (process ${owner})`} is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock${owner === undefined ? "" : `; a crash can leave it naming a process that another program now has`}.`
 			),
 		]);
 	}
