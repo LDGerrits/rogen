@@ -792,6 +792,16 @@ Move the file into a folder of its own, or out of the source paths.
 
 In a folder below the source path, the project file is that folder, as it is in Rojo. The folder becomes one instance, named by the project's `name`, and Rojo reads only what the project mounts.
 
+### `scan.unwrittenNestedConfig` [#scan-unwrittennestedconfig]
+
+Warning. A `default.rogen.json` is in a folder of a source path, and the folder has no `default.project.json` yet. Rojo reads a folder that holds a `default.project.json` as a nested project, and any other folder as a plain folder. Rogen never reads the config of a folder it routes, so until someone runs `rogen write` there, the build lays the folder out as plain files. `rogen init` ignores `*.project.json` in git, so a fresh clone is always in this state.
+
+```
+src/shared/pkg/default.rogen.json - warning: Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs 'rogen write src/shared/pkg'. Run it now, or move the config out of the source paths. (scan.unwrittenNestedConfig)
+```
+
+Run the `rogen write` the warning names, and write the nested project in the same step as the outer one, as a script or a CI job. Or move the config out of the source paths.
+
 ### `scan.sourcePathNamedAfterKey` [#scan-sourcepathnamedafterkey]
 
 Warning. A source path is named after a route key, but its name routes nothing. Routing starts below a source path, so its files land where the `*` route sends them, or nowhere.

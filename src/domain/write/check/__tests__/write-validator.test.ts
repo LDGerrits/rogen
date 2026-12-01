@@ -146,6 +146,54 @@ describe("WriteValidator rules", () => {
 			});
 		});
 
+		describe("a config in a source path", () => {
+			const unwritten = async (...files: string[]) => {
+				await write(...files);
+				return (await route())
+					.unwrap()
+					.warnings.filter(
+						({ code }) => code === "scan.unwrittenNestedConfig"
+					);
+			};
+
+			it("should warn that Rojo reads its folder as a plain folder until the project file exists, and give the write", async () => {
+				const warnings = await unwritten(
+					"src/pkg/default.rogen.json",
+					"src/pkg/src/P.luau"
+				);
+
+				expect(warnings).toMatchObject([
+					{
+						severity: DiagnosticSeverity.Warning,
+						resource: at("src", "pkg", "default.rogen.json"),
+						message:
+							"Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs 'rogen write src/pkg'. Run it now, or move the config out of the source paths.",
+						fixes: [
+							{
+								run: {
+									command: "rogen write src/pkg",
+									cwd: abs(),
+								},
+							},
+						],
+					},
+				]);
+			});
+
+			it("should not warn once the folder has its project file", async () => {
+				expect(
+					await unwritten(
+						"src/pkg/default.rogen.jsonc",
+						"src/pkg/default.project.json"
+					)
+				).toEqual([]);
+			});
+
+			it("should not warn for a named config, which Rojo never reads as a folder's project", async () => {
+				expect(await unwritten("src/pkg/lobby.rogen.json")).toEqual([]);
+			});
+		});
+
 		describe("a source path that holds no file Rojo syncs", () => {
 			const unsynced = async (
 				files: string[],
