@@ -86,7 +86,7 @@ export function syncbackEntry(
 					: "wouldWrite",
 		config: configPath(cwd, outcome.plan.project.file),
 		input,
-		changes: outcome.plan.changes.map(({ kind, file }) => ({ kind, file })),
+		changes: outcome.plan.listed.map(({ kind, file }) => ({ kind, file })),
 		unplaced: outcome.plan.unplaced,
 		...(diagnostics.length > 0 && {
 			diagnostics: diagnostics.map((diagnostic) =>

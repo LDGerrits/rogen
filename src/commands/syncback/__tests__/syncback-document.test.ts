@@ -11,7 +11,10 @@ const file = path.join(cwd, "default.rogen.json");
 const planOf = (): SyncbackPlan => ({
 	project: mockConfig({ file, compiledPath: path.join(cwd, "out") }),
 	changes: [{ kind: "write", file: path.join(cwd, "src/A.luau") }],
-	listed: [],
+	listed: [
+		{ kind: "write", file: path.join(cwd, "src") },
+		{ kind: "write", file: path.join(cwd, "src/A.luau") },
+	],
 	unplaced: [],
 	compiled: [],
 	leftBehind: [],
@@ -26,6 +29,27 @@ describe("syncbackEntry", () => {
 			changes: [],
 			unplaced: [],
 		});
+	});
+
+	it("should list the folders too, as --list prints them", () => {
+		const entry = syncbackEntry(
+			"game.rbxl",
+			{
+				kind: "planned",
+				plan: planOf(),
+				warnings: [],
+				unplaced: [],
+				compiled: [],
+				leftBehind: [],
+				asked: false,
+			},
+			cwd
+		);
+
+		expect(entry.changes).toEqual([
+			{ kind: "write", file: path.join(cwd, "src") },
+			{ kind: "write", file: path.join(cwd, "src/A.luau") },
+		]);
 	});
 
 	it("should hold the warnings of a plan, relative to the working directory", () => {

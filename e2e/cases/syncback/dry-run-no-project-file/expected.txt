@@ -27,6 +27,10 @@ stdout:
         {
           "kind": "write",
           "file": "<dir>/src/Net/init.luau"
+        },
+        {
+          "kind": "write",
+          "file": "<dir>/src/Net"
         }
       ],
       "unplaced": []

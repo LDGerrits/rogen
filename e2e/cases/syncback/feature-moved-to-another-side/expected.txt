@@ -17,12 +17,12 @@ stdout:
       "input": "place.rbxl",
       "changes": [
         {
-          "kind": "remove",
-          "file": "<dir>/src/Shop/Server"
-        },
-        {
           "kind": "write",
           "file": "<dir>/src/Shop/Shared/Cart.luau"
+        },
+        {
+          "kind": "remove",
+          "file": "<dir>/src/Shop/Server"
         }
       ],
       "unplaced": []

@@ -21,10 +21,6 @@ stdout:
           "file": "<dir>/src/Combat/Server/Combat.luau"
         },
         {
-          "kind": "remove",
-          "file": "<dir>/src/Combat/Server/Hit.luau"
-        },
-        {
           "kind": "write",
           "file": "<dir>/src/Combat/Server/Loot.luau"
         },
@@ -35,6 +31,10 @@ stdout:
         {
           "kind": "write",
           "file": "<dir>/src/Quest/Server/Main.luau"
+        },
+        {
+          "kind": "remove",
+          "file": "<dir>/src/Combat/Server/Hit.luau"
         }
       ],
       "unplaced": []
