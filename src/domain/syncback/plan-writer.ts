@@ -1,6 +1,6 @@
 import path from "path";
 import { failureReason } from "../../base/errors.js";
-import { PathSet, samePath, toNative } from "../../base/path.js";
+import { PathSet, ancestors, samePath, toNative } from "../../base/path.js";
 import { tryWithAsync } from "../../base/result.js";
 import {
 	Diagnostic,
@@ -69,6 +69,7 @@ export class PlanWriter {
 		const operations = [...plan.operations].sort(
 			(a, b) => rank(a) - rank(b)
 		);
+		await this.respellFolders(operations);
 		let mayRemoveOldFiles = true;
 		for (const operation of operations) {
 			if (!mayRemoveOldFiles && operation.kind === "remove") {
@@ -113,6 +114,31 @@ export class PlanWriter {
 			}
 		}
 		return { failed, unplaced };
+	}
+
+	/**
+	 * Where the file system ignores case, a folder renamed by letter case alone
+	 * is the folder to remove and the folder to write into at once, so it gets
+	 * its new spelling before anything is written.
+	 */
+	private async respellFolders(operations: readonly Operation[]) {
+		const pruned = operations.filter(({ kind }) => kind === "prune");
+		const respelt = new Set<string>();
+		for (const { file } of operations.filter(
+			({ kind }) => kind === "write" || kind === "folder"
+		))
+			for (const dir of [...ancestors(file)].reverse())
+				for (const old of pruned)
+					if (
+						old.file !== dir &&
+						samePath(old.file, dir) &&
+						!respelt.has(dir)
+					) {
+						respelt.add(dir);
+						await tryWithAsync(() =>
+							this.fileSystemService.rename(old.file, dir, true)
+						);
+					}
 	}
 
 	private async isEmptyFolder(dir: string): Promise<boolean> {

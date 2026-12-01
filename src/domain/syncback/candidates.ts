@@ -1,5 +1,11 @@
 import path from "path";
-import { PathSet, containsPosix, toNative, toPosix } from "../../base/path.js";
+import {
+	PathSet,
+	containsPosix,
+	samePath,
+	toNative,
+	toPosix,
+} from "../../base/path.js";
 import { tryWithAsync } from "../../base/result.js";
 import {
 	FileSystemService,
@@ -132,7 +138,8 @@ export class Candidates {
 	): Promise<boolean> {
 		if (
 			this.workspace.layout.holdsMount(folder) ||
-			(await this.fileSystemService.exists(toNative(renamed)))
+			(!samePath(renamed, folder) &&
+				(await this.fileSystemService.exists(toNative(renamed))))
 		)
 			return false;
 		for (const { target } of files.values()) {
