@@ -249,6 +249,11 @@ export class CheckedConfig extends AbstractConfigOutcome {
 	) {
 		super(config, findings);
 	}
+
+	/** Whether the project file on disk is out of date, so a write changes it. */
+	get differs(): boolean {
+		return this.warnings.some(({ code }) => code === "output.differs");
+	}
 }
 
 export class UnwrittenConfig extends AbstractConfigOutcome {

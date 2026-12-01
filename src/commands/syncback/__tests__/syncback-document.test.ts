@@ -2,7 +2,8 @@ import path from "path";
 import { mockConfig } from "../../../domain/config/__tests__/mock-config-service.js";
 import { SyncbackPlan } from "../../../domain/syncback/syncback.js";
 import { warningDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
-import { syncbackEntry } from "../syncback-document.js";
+import { CheckedConfig, SyncWarnings } from "../../../domain/write/write.js";
+import { syncbackDocument, syncbackEntry } from "../syncback-document.js";
 
 const cwd = path.resolve("/repo");
 const file = path.join(cwd, "default.rogen.json");
@@ -47,5 +48,64 @@ describe("syncbackEntry", () => {
 			config: "default.rogen.json",
 			diagnostics: [{ code: "x.warn", message: "Careful." }],
 		});
+	});
+});
+
+describe("syncbackDocument", () => {
+	const checked = (warnings: Parameters<typeof warningDiagnostic>[0][]) =>
+		new CheckedConfig(
+			mockConfig({ file }),
+			{
+				warnings: warnings.map((code) =>
+					warningDiagnostic(code, { resource: file }, "Out of date.")
+				),
+				sync: SyncWarnings.known([]),
+			},
+			{
+				roots: [],
+				routes: [],
+				unrouted: 0,
+				replaced: 0,
+				displaced: 0,
+			},
+			[]
+		);
+	const entry = syncbackEntry("game.rbxl", { kind: "notRun" }, cwd);
+
+	it("should call a project file that a dry run would not change unchanged", () => {
+		const document = syncbackDocument([checked([])], cwd, entry, false);
+
+		expect(document.configs[0].outcome).toBe("unchanged");
+	});
+
+	it("should call a project file that is out of date wouldWrite", () => {
+		const document = syncbackDocument(
+			[checked(["output.differs"])],
+			cwd,
+			entry,
+			false
+		);
+
+		expect(document.configs[0].outcome).toBe("wouldWrite");
+	});
+});
+
+describe("syncbackEntry with nothing to change", () => {
+	it("should say unchanged, in a dry run and after a run", () => {
+		for (const kind of ["planned", "written"] as const)
+			expect(
+				syncbackEntry(
+					"game.rbxl",
+					{
+						kind,
+						plan: { ...planOf(), changes: [] },
+						warnings: [],
+						unplaced: [],
+						compiled: [],
+						asked: false,
+					},
+					cwd
+				).outcome
+			).toBe("unchanged");
 	});
 });
