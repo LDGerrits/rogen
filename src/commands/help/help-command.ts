@@ -76,7 +76,13 @@ registerCommand(
 				return ok(undefined);
 			}
 
-			const [target, prefix] = line.positionals;
+			const [target, prefix, extra] = line.positionals;
+			if (extra !== undefined)
+				return err(
+					new UsageError(
+						`help takes at most two arguments, and '${extra}' is a third.`
+					)
+				);
 			if (prefix !== undefined && target?.toLowerCase() !== "codes")
 				return err(
 					new UsageError(

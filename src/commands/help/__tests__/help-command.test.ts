@@ -297,6 +297,15 @@ describe("help command", () => {
 			).toMatch(/^roblox\.unsupportedService +error /);
 		});
 
+		it("should refuse a third argument", async () => {
+			const result = await help("codes", "route.stray", "extra");
+
+			expect((result as ResultError<Error>).error.message).toBe(
+				"help takes at most two arguments, and 'extra' is a third."
+			);
+			expect(info).not.toHaveBeenCalled();
+		});
+
 		it("should merge the global options into a command's, sorted by name", async () => {
 			await help("build");
 
