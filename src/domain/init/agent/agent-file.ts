@@ -34,8 +34,8 @@ export class AgentFile {
 		private readonly text: string | undefined,
 		private readonly claudeText: string | undefined,
 		private readonly geminiText: string | undefined,
-		private readonly linked: readonly OwnFile[] = [],
-		private readonly notUtf8: readonly string[] = []
+		private readonly linked: readonly OwnFile[],
+		private readonly notUtf8: readonly string[]
 	) {}
 
 	static choose(

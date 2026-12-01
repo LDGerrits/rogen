@@ -542,6 +542,21 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should name a CLAUDE.md it leaves alone once when it is the only agent file", async () => {
+			await fileSystem.writeFileBytes(
+				path.join(directory, "CLAUDE.md"),
+				Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a])
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left CLAUDE.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'."
+			);
+		});
+
 		it("should add the block to an AGENTS.md in UTF-8 that holds the replacement character", async () => {
 			await fileSystem.writeFile(
 				path.join(directory, "AGENTS.md"),

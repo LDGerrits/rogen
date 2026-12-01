@@ -23,11 +23,7 @@ export class AgentReader {
 		const notUtf8: string[] = [];
 		const symlinks = await this.symlinksIn(directory);
 		for (const fileName of AgentFile.FILE_NAMES) {
-			const bytes = await this.bytesIfThere(
-				directory,
-				fileName,
-				directory.has(fileName)
-			);
+			const bytes = await this.bytesIfThere(directory, fileName);
 			if (bytes.isErr()) return bytes;
 			if (bytes.value === undefined) continue;
 			const text = utf8TextOf(bytes.value);
@@ -98,12 +94,10 @@ export class AgentReader {
 
 	private async bytesIfThere(
 		directory: InitDirectory,
-		fileName: string,
-		there?: boolean
+		fileName: string
 	): Promise<Result<Uint8Array | undefined, Error>> {
+		if (!directory.has(fileName)) return ok(undefined);
 		const file = path.join(directory.path, fileName);
-		if (!(there ?? (await this.fileSystemService.exists(file))))
-			return ok(undefined);
 		const bytes = await tryWithAsync(() =>
 			this.fileSystemService.readFileBytes(file)
 		);
@@ -114,12 +108,10 @@ export class AgentReader {
 
 	private async readIfThere(
 		directory: InitDirectory,
-		fileName: string,
-		there?: boolean
+		fileName: string
 	): Promise<Result<string | undefined, Error>> {
 		const file = path.join(directory.path, fileName);
-		if (!(there ?? (await this.fileSystemService.exists(file))))
-			return ok(undefined);
+		if (!(await this.fileSystemService.exists(file))) return ok(undefined);
 		const text = await tryWithAsync(() =>
 			this.fileSystemService.readFile(file)
 		);
