@@ -255,6 +255,29 @@ describe("InitWriter", () => {
 			);
 		});
 
+		it("should name a folder and not what it holds, which the folder says", async () => {
+			install("npm", 0);
+			await fileSystem.writeFile(path.join(directory, "src/a.txt"), "");
+			await fileSystem.writeFile(
+				path.join(directory, "src/shared/b.txt"),
+				""
+			);
+
+			const result = await write(
+				planOf({
+					scaffold: {
+						...scaffold,
+						replaces: ["src/shared"],
+						refusesOver: ["src", "src/shared"],
+					},
+				})
+			);
+
+			expect(result.isErr() && result.error.message).toContain(
+				"since src is already in the folder."
+			);
+		});
+
 		it("should run when what it refuses over is an empty folder", async () => {
 			install("npm", 0);
 			await fileSystem.createDirectory(path.join(directory, "src"));

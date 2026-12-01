@@ -1,4 +1,5 @@
 import path from "path";
+import { containsPosix } from "../../base/path.js";
 import { NullDisposable } from "../../base/disposable.js";
 import { firstLine, joinedWithAnd } from "../../base/strings.js";
 import {
@@ -249,7 +250,13 @@ export class InitWriter {
 				);
 			})
 		);
-		return names.filter((_, at) => found[at]);
+		const held = names.filter((_, at) => found[at]);
+		return held.filter(
+			(name) =>
+				!held.some(
+					(other) => other !== name && containsPosix(other, name)
+				)
+		);
 	}
 
 	private async runCommands(
