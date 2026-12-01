@@ -19,7 +19,7 @@ Each command writes the project file first, so Rojo always reads what your confi
 | `rogen fmt-project` | Formats the config |
 | `rogen plugin install` | Installs Rojo's Studio plugin, matching the Rojo your project pins |
 
-In a folder with a plain `default.project.json` and no config, these commands run on that file as Rojo would, and write nothing.
+In a folder with a plain `default.project.json` and no config, these commands run on that file as Rojo would, and write nothing, except that `fmt-project` formats the file.
 
 ## Rogen's Commands
 
@@ -30,7 +30,7 @@ Rogen's own commands write and inspect the project file. To sync with Argon or a
 | `rogen init` | Starts a project |
 | `rogen write` | Writes the project file, and with `--watch` on every change |
 | `rogen check` | Prints every error and warning |
-| `rogen where` | Prints where a file lands in the game, and how to require it |
+| `rogen where` | Prints where a file lands in the game, and with one file named how to require it |
 | `rogen help` | Prints a command's flags, or what a [diagnostic](/docs/v2/diagnostics) code means |
 | `rogen doc` | Opens these docs, or prints a topic offline |
 
@@ -38,7 +38,7 @@ Rogen's own commands write and inspect the project file. To sync with Argon or a
 
 A command exits 0 when it did what it was asked, warnings included, 1 when the project has errors, and 2 when the command line is wrong. `rogen check` exits 1 on any warning too.
 
-With `--json`, a command prints one JSON document on one line of stdout and nothing else. Match a diagnostic on its `code`, not its `message`. `rogen doc output` explains every key.
+With `--json`, a command prints one JSON document on one line of stdout and nothing else, except `serve` and the `--watch` runs, which print one object per line. Match a diagnostic on its `code`, not its `message`. `rogen doc output` explains every key.
 
 ## Running in CI
 

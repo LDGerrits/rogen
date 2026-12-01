@@ -1146,7 +1146,7 @@ Only `sourcemap` stops with this error. `build` and `serve` read the file correc
 
 ### `rojo.commandFailed` [#rojo-commandfailed]
 
-Error. Rojo exited with an error while Rogen ran it, such as `rojo build` for `rogen build -o`. The first line says what Rojo couldn't do. Each line that Rojo printed follows, indented, in Rojo's order, and each `Caused by:` line is one cause in Rojo's chain. In `--json`, the diagnostic's `details` array holds those lines.
+Error. Rojo exited with an error while Rogen ran it, such as `rojo build` for `rogen build -o`, or `rojo plugin install` for `rogen plugin install`. The first line says what Rojo couldn't do. Each line that Rojo printed follows, indented, in Rojo's order, and each `Caused by:` line is one cause in Rojo's chain. In `--json`, the diagnostic's `details` array holds those lines.
 
 ```
 default.project.json - error: Rojo couldn't build this project: (rojo.commandFailed)
