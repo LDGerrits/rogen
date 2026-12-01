@@ -654,8 +654,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 		const liftedComments = project.liftedComments ?? 0;
 		const keptComments =
 			liftedComments > 0
-				? (JsoncComments.of(configFileContent(config, written))
-						?.count ?? 0)
+				? JsoncComments.of(configFileContent(config, written))!.count
 				: 0;
 		if (keptComments < liftedComments && project.tree.kind === "lift")
 			builder.addWarning(

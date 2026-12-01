@@ -246,6 +246,28 @@ describe("LegacyMigration", () => {
 			);
 		});
 
+		it("should name each project file that stays as v1 left it", async () => {
+			await write("prod.project.json", "{}");
+			await write("dev.project.json", "{}");
+			await writeConfig({
+				source: "src",
+				prod: {
+					output: "prod.project.json",
+					build: "src",
+					tags: { dev: false },
+				},
+				dev: {
+					output: "dev.project.json",
+					build: "src",
+					tags: { dev: true },
+				},
+			});
+
+			expect((await migrate()).notes).toContain(
+				"v1 also wrote prod.project.json and dev.project.json, which no config writes now, so they stay as v1 left them. Delete them, or copy default.rogen.json to prod.rogen.json and dev.rogen.json to write them again."
+			);
+		});
+
 		it("should keep the globs v1 wrote into its project file", async () => {
 			await writeConfig({
 				source: "src",

@@ -47,6 +47,20 @@ describe("AgentFile", () => {
 		expect(choose({ "AGENTS.md": "y\n" }).hasBlock).toBe(false);
 	});
 
+	it("should name the file that holds the block", () => {
+		expect(choose({ "GEMINI.md": agentBlock }).blockFileName).toBe(
+			"GEMINI.md"
+		);
+		expect(
+			choose({ "AGENTS.md": "y\n", "CLAUDE.md": agentBlock })
+				.blockFileName
+		).toBe("CLAUDE.md");
+		expect(choose({ "AGENTS.md": agentBlock }).blockFileName).toBe(
+			"AGENTS.md"
+		);
+		expect(choose({}).blockFileName).toBe("AGENTS.md");
+	});
+
 	it("should not take a lone opening marker for the block", () => {
 		const file = choose({ "AGENTS.md": "# P\n<!-- rogen -->\nnotes\n" });
 

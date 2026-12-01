@@ -561,6 +561,26 @@ describe("CoreInitService", () => {
 			expect(plan?.notes.join("\n")).toContain("Left CLAUDE.md alone");
 		});
 
+		it("should name each agent file it leaves alone that isn't valid UTF-8", async () => {
+			const latin1 = Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a]);
+			await fileSystem.writeFileBytes(
+				path.join(directory, "AGENTS.md"),
+				latin1
+			);
+			await fileSystem.writeFileBytes(
+				path.join(directory, "CLAUDE.md"),
+				latin1
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left AGENTS.md and CLAUDE.md alone: they aren't valid UTF-8, and init would replace what it can't read. Convert them to UTF-8, then run 'rogen init --agent-rules'."
+			);
+		});
+
 		it("should import AGENTS.md into a CLAUDE.md that doesn't", async () => {
 			await write("AGENTS.md", "");
 			await write("CLAUDE.md", "Use tabs.\n");
