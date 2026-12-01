@@ -242,6 +242,42 @@ describe("NativeProcessService", () => {
 				expect(await gone(await grandchildOf(file))).toBe(true);
 			});
 
+			it("should leave what a finished process started running when the timeout passes", async () => {
+				if (process.platform === "win32") return;
+				const file = path.join(dir, "pid");
+				const opener =
+					"const browser = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60_000)'], { stdio: 'inherit', detached: false }); require('fs').writeFileSync(process.argv[1], String(browser.pid)); process.exit(0)";
+
+				const result = await service.exec(node, ["-e", opener, file], {
+					cwd: dir,
+					timeout: 1_000,
+				});
+				const pid = await grandchildOf(file);
+
+				try {
+					expect(result.isOk() && result.value.code).toBe(0);
+					expect(await gone(pid)).toBe(false);
+				} finally {
+					process.kill(pid);
+				}
+			});
+
+			it("should fail a process it ended even when the process exits with a code", async () => {
+				if (process.platform === "win32") return;
+				const result = await service.exec(
+					node,
+					[
+						"-e",
+						"process.on('SIGTERM', () => process.exit(1)); setInterval(() => {}, 1000)",
+					],
+					{ cwd: dir, timeout: 1_000 }
+				);
+
+				expect(result.isErr() && result.error.message).toBe(
+					"did not finish in 1 s"
+				);
+			});
+
 			it("should kill what ignores the request to end once the grace period is over", async () => {
 				if (process.platform === "win32") return;
 				const file = path.join(dir, "ready");

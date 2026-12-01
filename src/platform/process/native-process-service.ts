@@ -361,7 +361,10 @@ export class NativeProcessService implements ProcessService {
 				killer = endTree(child.pid, child);
 			};
 			const onAbort = () => stop("was cancelled");
+			let done = false;
 			const finish = (result: Result<ProcessOutput, Error>) => {
+				if (done) return;
+				done = true;
 				clearTimeout(timer);
 				clearTimeout(killer);
 				signal?.removeEventListener("abort", onAbort);
@@ -374,20 +377,31 @@ export class NativeProcessService implements ProcessService {
 			child.once("error", (error) =>
 				finish(err(ErrorUtils.fromUnknown(error)))
 			);
-			child.once("close", (code, ended) =>
-				finish(
-					code === null
-						? err(new Error(stopped ?? `was ended by ${ended}`))
-						: ok({ code, stdout, stderr })
-				)
-			);
-			const timer = setTimeout(
-				() =>
+			const ended = (
+				code: number | null,
+				by: NodeJS.Signals | null
+			): Result<ProcessOutput, Error> =>
+				stopped !== undefined
+					? err(new Error(stopped))
+					: code === null
+						? err(new Error(`was ended by ${by}`))
+						: ok({ code, stdout, stderr });
+			let exit: [number | null, NodeJS.Signals | null] | undefined;
+			child.once("exit", (code, by) => (exit = [code, by]));
+			child.once("close", (code, by) => finish(ended(code, by)));
+			// A child that exited but left a process holding its output, such
+			// as a browser an opener started, has finished.
+			const timer = setTimeout(() => {
+				if (exit === undefined) {
 					stop(
 						`did not finish in ${Math.round(options.timeout / 1000)} s`
-					),
-				options.timeout
-			);
+					);
+					return;
+				}
+				child.stdout?.destroy();
+				child.stderr?.destroy();
+				finish(ended(...exit));
+			}, options.timeout);
 			if (signal?.aborted) onAbort();
 			else signal?.addEventListener("abort", onAbort, { once: true });
 		});
