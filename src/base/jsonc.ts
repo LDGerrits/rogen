@@ -154,12 +154,24 @@ export function parseJsonc(text: string): JsoncDocument {
 
 /**
  * The parser reports one close-brace error per object still open at the end of
- * the text.
+ * the text, and after a trailing comma there "expected a property name" and
+ * "expected a value" as well. Those two only repeat the close error.
  */
 function withoutRepeats(errors: readonly JsoncError[]): JsoncError[] {
 	const seen = new Set<string>();
-	return errors.filter(({ message, line, column }) => {
-		const key = `${line}:${column}:${message}`;
+	const at = ({ line, column }: JsoncError) => `${line}:${column}`;
+	const unfinished = new Set(
+		errors.filter(({ message }) => message.startsWith("expected '")).map(at)
+	);
+	return errors.filter((error) => {
+		const key = `${at(error)}:${error.message}`;
+		if (
+			unfinished.has(at(error)) &&
+			["expected a property name", "expected a value"].includes(
+				error.message
+			)
+		)
+			return false;
 		if (seen.has(key)) return false;
 		seen.add(key);
 		return true;

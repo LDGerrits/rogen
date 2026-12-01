@@ -61,6 +61,12 @@ describe("parseJsonc", () => {
 		]);
 	});
 
+	it("should not add what a name or value is missing to the close error after a comma", () => {
+		const { errors } = parseJsonc('{\n  "name": "x",\n');
+
+		expect(errors.map((error) => error.message)).toEqual(["expected '}'"]);
+	});
+
 	it("should place nodes by line and column across line breaks", () => {
 		const { root } = parseJsonc('{\r\n  "a": 1,\r\n  "b": [true]\n}');
 
