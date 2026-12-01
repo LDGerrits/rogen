@@ -229,6 +229,14 @@ describe("skippedNotes", () => {
 		named: string[] = []
 	) => skippedNotes({ skipped, named }, "/repo", ask);
 
+	it("should say an instance no file places has nothing to check", () => {
+		expect(
+			notesOf([{ path: "ServerScriptService.Nothing", reason: "noFile" }])
+		).toEqual([
+			"note: ServerScriptService.Nothing: no file places it, so there is nothing to check.",
+		]);
+	});
+
 	it("should point at the one config that reads a path", () => {
 		expect(
 			notesOf([

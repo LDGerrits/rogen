@@ -772,6 +772,35 @@ describe("WhereLog", () => {
 			);
 		});
 
+		it("should say that every config without routes places no file", () => {
+			const routeless = (name: string) => ({
+				config: mockConfig({
+					file: `/repo/${name}.rogen.json`,
+					sourcePaths: [],
+					routes: {},
+				}),
+				files: [],
+				instances: [],
+				queried: [],
+				diagnostics: [],
+				markers: [],
+			});
+			const report = new WhereLog(
+				"/repo",
+				new WhereAnswers({
+					everyFile: true,
+					asked: [],
+					errors: [],
+					skipped: [],
+					configs: [routeless("a"), routeless("b")],
+				})
+			);
+
+			expect(report.emptyLine()).toEqual(
+				"a.rogen.json, b.rogen.json have no routes, so they place no file. Name a file to see how Rojo reads it."
+			);
+		});
+
 		it("should say nothing when no config answered", () => {
 			expect(reportOf([]).emptyLine()).toBeUndefined();
 		});
@@ -882,6 +911,38 @@ describe("WhereLog", () => {
 			expect(log.texts("annotation")).toEqual([
 				"::warning file=src/U.luau,title=route.unrouted::matched no route.",
 			]);
+		});
+
+		it("should print the line of an instance no file places", () => {
+			const log = new MockLogService({ cwd: "/repo" });
+
+			reportOf(
+				[
+					[
+						"default",
+						[],
+						[
+							{
+								reference: InstanceReference.parse(
+									"ServerScriptService.Nowhere"
+								)!,
+								files: [],
+								folders: [],
+								fixes: [],
+							},
+						],
+					],
+				],
+				false,
+				[],
+				{},
+				[{ instance: "ServerScriptService.Nowhere" }]
+			).print(log);
+
+			expect(log.texts("result")).toEqual([
+				"ServerScriptService.Nowhere -> no file places it",
+			]);
+			expect(log.texts("annotation")).toEqual([]);
 		});
 
 		it("should print an error as an error", () => {

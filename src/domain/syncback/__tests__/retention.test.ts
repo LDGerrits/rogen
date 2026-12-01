@@ -455,6 +455,29 @@ describe("retain files Rogen doesn't sync", () => {
 		]);
 	});
 
+	it("should name a folder once when several of its files go", () => {
+		const intents = [
+			gone("src/Shop/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/Menu.luau", `${SHOP}/Menu.luau`),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop")]: ["Cart.luau", "Menu.luau", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(retained.leftBehind).toEqual([
+			{ folder: abs("src/Shop"), files: ["README.md"] },
+		]);
+	});
+
 	it("should not name a folder that another folder still fills", () => {
 		const intents = [
 			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),

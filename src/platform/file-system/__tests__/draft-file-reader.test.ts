@@ -86,6 +86,62 @@ describe("DraftFileReader", () => {
 		expect(await reader.exists(at("src"))).toBe(false);
 	});
 
+	it("should follow a file through moves that bring it back to a path and take it away again", async () => {
+		const reader = draftOf({
+			moves: [
+				{ from: at("src", "Old.luau"), to: at("src", "Tmp.luau") },
+				{ from: at("src", "Tmp.luau"), to: at("src", "Old.luau") },
+				{ from: at("src", "Old.luau"), to: at("src", "New.luau") },
+			],
+		});
+
+		expect(await reader.readFile(at("src", "New.luau"))).toBe("old");
+		expect(await reader.exists(at("src", "Old.luau"))).toBe(false);
+		expect(await reader.exists(at("src", "Tmp.luau"))).toBe(false);
+		expect(await reader.readDirectory(at("src"))).toEqual([
+			["Kept.luau", FileType.File],
+			["New.luau", FileType.File],
+		]);
+	});
+
+	it("should read a file renamed after its folder moved at the new path only", async () => {
+		const reader = draftOf({
+			moves: [
+				{ from: at("src"), to: at("lib") },
+				{ from: at("lib", "Old.luau"), to: at("lib", "New.luau") },
+			],
+		});
+
+		expect(await reader.readFile(at("lib", "New.luau"))).toBe("old");
+		expect(await reader.exists(at("lib", "Old.luau"))).toBe(false);
+		expect(await reader.exists(at("src", "Old.luau"))).toBe(false);
+	});
+
+	it("should read a file renamed and then carried off with its folder at the folder's new path", async () => {
+		const reader = draftOf({
+			moves: [
+				{ from: at("src", "Old.luau"), to: at("src", "Mid.luau") },
+				{ from: at("src"), to: at("lib") },
+			],
+		});
+
+		expect(await reader.readFile(at("lib", "Mid.luau"))).toBe("old");
+		expect(await reader.exists(at("src", "Old.luau"))).toBe(false);
+	});
+
+	it("should land a file where the first move of it or of its folder takes it", async () => {
+		const reader = draftOf({
+			moves: [
+				{ from: at("src", "Old.luau"), to: at("src", "Mid.luau") },
+				{ from: at("src"), to: at("lib") },
+				{ from: at("src", "Mid.luau"), to: at("src", "Z.luau") },
+			],
+		});
+
+		expect(await reader.readFile(at("lib", "Mid.luau"))).toBe("old");
+		expect(await reader.exists(at("src", "Z.luau"))).toBe(false);
+	});
+
 	it("should leave out what it removes", async () => {
 		const reader = draftOf({ removed: [at("src", "Old.luau")] });
 

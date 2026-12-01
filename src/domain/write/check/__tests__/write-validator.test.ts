@@ -180,6 +180,23 @@ describe("WriteValidator rules", () => {
 				]);
 			});
 
+			it("should give the write of the folder itself as . for a config beside the one it checks", async () => {
+				await write("default.rogen.jsonc", "A.luau");
+
+				const warnings = (await route({}, [abs()]))
+					.unwrap()
+					.warnings.filter(
+						({ code }) => code === "scan.unwrittenNestedConfig"
+					);
+
+				expect(warnings).toMatchObject([
+					{
+						resource: at("default.rogen.jsonc"),
+						fixes: [{ run: { command: "rogen write ." } }],
+					},
+				]);
+			});
+
 			it("should not warn once the folder has its project file", async () => {
 				expect(
 					await unwritten(
