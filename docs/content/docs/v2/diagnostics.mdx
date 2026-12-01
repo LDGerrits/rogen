@@ -1308,6 +1308,16 @@ error: its "project" names base.project.json, which can't be read as a project f
 
 Fix the path in `project`, or the file it names, and run `rogen init` again.
 
+### `legacy.setAsideTaken` [#legacy-setasidetaken]
+
+Error. `init` sets a v1 config aside as `<name>.v1` when it writes the v2 config, and that name is already taken, for example by the copy an earlier migration left. `init` never overwrites it, so it writes nothing.
+
+```
+error: .rogen.json.v1 is already here, and init never overwrites it. Move or remove .rogen.json.v1, then run 'rogen init' again. (legacy.setAsideTaken)
+```
+
+Move the old copy away, or remove it when you no longer need it, and run `rogen init` again.
+
 ### `legacy.aliasKey` [#legacy-aliaskey]
 
 Warning. An alias of the v1 config can't become a route. Its key isn't a route key, which is letters and digits that start with a letter, such as `ui-kit`. Or it sends files to something that isn't a service, where v1 couldn't place them either.
@@ -1329,7 +1339,7 @@ warning: its release mode wrote default.project.json, as an earlier mode did, so
 A project file of the second kind, such as `prod.project.json`, is no longer written by anything, so it stays as v1 left it. The warning names the config to copy to write it again.
 
 ```
-warning: its prod mode wrote prod.project.json, which comes out as default.rogen.json does once v1's tags are gone, so init writes no config for it, and prod.project.json stays as v1 left it. Copy default.rogen.json to prod.rogen.json to write it again. (legacy.outputClash)
+warning: its prod mode wrote prod.project.json, the same as default.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy default.rogen.json to prod.rogen.json to write it again. (legacy.outputClash)
 ```
 
 Copy the config under another name, such as `release.rogen.json`, and change what differs, such as its `compiledPath`. Modes that differed only in their `tags` need a folder for each tag's files, as `legacy.tags` says, before their configs differ.

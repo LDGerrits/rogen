@@ -102,6 +102,14 @@ export class LegacyMigration implements ProjectMigration {
 		);
 		if (project.isErr()) return err(project.error);
 		const exists = (name: string) => files.exists(path.join(folder, name));
+		if (await exists(`${file}${SET_ASIDE}`))
+			return err(
+				errorDiagnostic(
+					"legacy.setAsideTaken",
+					{ resource: path.join(folder, file) },
+					`${file}${SET_ASIDE} is already here, and init never overwrites it. Move or remove ${file}${SET_ASIDE}, then run 'rogen init' again.`
+				)
+			);
 		const typeScript = await exists("tsconfig.json");
 		const darklua =
 			(await exists(".darklua.json")) || (await exists(".darklua.json5"));
@@ -485,7 +493,7 @@ class Migration {
 				warningDiagnostic(
 					"legacy.outputClash",
 					{ resource: this.resource(file) },
-					`its ${mode.name} mode wrote ${output}, which comes out as ${same.fileName} does once v1's tags are gone, so init writes no config for it, and ${output} stays as v1 left it. Copy ${same.fileName} to ${fileName} to write it again.`
+					`its ${mode.name} mode wrote ${output}, the same as ${same.fileName} without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy ${same.fileName} to ${fileName} to write it again.`
 				)
 			);
 			return;

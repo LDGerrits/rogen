@@ -70,6 +70,21 @@ describe("LegacyMigration", () => {
 			);
 		});
 
+		it("should fail when the name it would set the v1 config aside under is taken", async () => {
+			await writeConfig({ source: "src" });
+			await write(".rogen.json.v1", "{}");
+
+			const found = await new LegacyMigration().find(ROOT, fs);
+
+			expect(found.isErr() && found.error).toMatchObject([
+				{
+					code: "legacy.setAsideTaken",
+					message:
+						".rogen.json.v1 is already here, and init never overwrites it. Move or remove .rogen.json.v1, then run 'rogen init' again.",
+				},
+			]);
+		});
+
 		it("should fail when the project file the config names can't be read", async () => {
 			await writeConfig({ source: "src", project: "base.json" });
 
@@ -433,7 +448,7 @@ describe("LegacyMigration", () => {
 				"legacy.outputClash",
 			]);
 			expect(found.warnings[1].message).toBe(
-				"its luau-dev mode wrote dev.project.json, which comes out as default.rogen.json does once v1's tags are gone, so init writes no config for it, and dev.project.json stays as v1 left it. Copy default.rogen.json to dev.rogen.json to write it again."
+				"its luau-dev mode wrote dev.project.json, the same as default.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy default.rogen.json to dev.rogen.json to write it again."
 			);
 		});
 	});
