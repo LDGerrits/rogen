@@ -218,6 +218,15 @@ describe("ServerRecords", () => {
 			).toEqual(["34872-s2.json"]);
 		});
 
+		it("should still write when it can't delete the record it replaces", async () => {
+			await records.write(address, info, served);
+			jest.spyOn(fs, "delete").mockRejectedValue(new Error("EBUSY"));
+
+			await recordsOf(fs, "/tmp", 5000).write(address, otherInfo, served);
+
+			expect(await records.recordOf(address, otherInfo)).toBeDefined();
+		});
+
 		it("should not touch a record being written or one of another port", async () => {
 			await fs.writeFile("/tmp/rogen-serve/34872-s1.json.4242.tmp", "{");
 			await fs.writeFile("/tmp/rogen-serve/3487-s1.json", "{");
