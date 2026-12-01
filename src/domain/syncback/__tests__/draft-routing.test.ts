@@ -117,6 +117,18 @@ describe("landingMiss", () => {
 		);
 	});
 
+	it("should say to rename an instance whose file is an init file, as no script type fixes it", () => {
+		const file = posix("src/Quest/Server/init.server.luau");
+
+		expect(
+			missOf({ file, instance: [...quest, "init"] }, [
+				placed(file, quest),
+			])
+		).toBe(
+			`routing would read ${file} as ServerScriptService/Quest; rename it in Studio`
+		);
+	});
+
 	it("should blame the script type, not the name, for a script file routing reads as another instance", () => {
 		const file = posix("src/Quest/Boot.server.luau");
 
@@ -351,6 +363,32 @@ describe("DraftRouting", () => {
 
 		expect(misses.get(proposal)).toMatch(
 			/^the write would stop on .*server \(route\.caseMismatch\); rename it in Studio$/
+		);
+	});
+
+	it("should miss a meta file that would sit in a routing folder, where it applies to nothing", async () => {
+		await writeFiles(
+			fs,
+			"src/BagX/Item.luau",
+			"src/BagX/@Server/Gear.luau"
+		);
+		await fs.delete(abs("src/BagX/@Server/Gear.luau"));
+		const file = abs("src/BagX/@Server/init.meta.json");
+		const proposal: Proposal = {
+			operations: [write(file, '{"attributes":{"A":1}}')],
+			landings: [
+				{
+					file: abs("src/BagX/@Server"),
+					instance: ["ServerScriptService", "BagX"],
+					folder: true,
+				},
+			],
+		};
+
+		const misses = await routingOf().misses([], [proposal]);
+
+		expect(misses.get(proposal)).toContain(
+			"would apply to nothing, because"
 		);
 	});
 

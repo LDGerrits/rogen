@@ -9,7 +9,7 @@ stdout:
   Removing src/Shop/Server
 stderr:
   Wrote default.project.json.
-  Syncback wrote 4 changes.
+  Syncback wrote 6 changes.
 
 $ rogen write
 exit 0

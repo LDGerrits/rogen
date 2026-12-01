@@ -5,6 +5,7 @@ import { ResolvedConfig } from "../config/resolved-config.js";
 import { instanceKey } from "../roblox/roblox.js";
 import {
 	CompiledChange,
+	LeftBehind,
 	SyncbackChange,
 	SyncbackPlan,
 	UnplacedInstance,
@@ -116,7 +117,8 @@ export class MirrorPlan implements SyncbackPlan {
 		readonly operations: readonly Operation[],
 		private readonly before: ReadonlyMap<string, Uint8Array | undefined>,
 		readonly expected: readonly Expected[],
-		readonly listed: readonly SyncbackChange[]
+		readonly listed: readonly SyncbackChange[],
+		readonly leftBehind: readonly LeftBehind[] = []
 	) {
 		this.compiled = outermost(compiled);
 		this.changes = withoutRemovedInside(

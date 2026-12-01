@@ -43,9 +43,9 @@ describe("SyncbackStaging", () => {
 		expect(busyDiagnostics(used)).toMatchObject([
 			{
 				code: "syncback.busy",
-				resource: abs(),
+				resource: LOCK,
 				message:
-					"another rogen syncback (process 77) is running in this folder, so this one stopped. Wait for it to end, or remove .rogen-syncback/lock if none is running.",
+					"another rogen syncback (process 77) is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock; a crash can leave it naming a process that another program now has.",
 			},
 		]);
 		expect(work).not.toHaveBeenCalled();

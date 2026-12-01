@@ -15,6 +15,7 @@ const planOf = (
 	listed: [],
 	unplaced,
 	compiled,
+	leftBehind: [],
 });
 
 describe("leftOutDiagnostics", () => {
@@ -46,6 +47,25 @@ describe("leftOutDiagnostics", () => {
 			{
 				code: "syncback.unplaced",
 				message: "Workspace.Part was left out: it has no route.",
+			},
+		]);
+	});
+
+	it("should name the folder and the files left in it, relative to the working directory", () => {
+		const plan = {
+			...planOf(),
+			leftBehind: [
+				{
+					folder: path.join(cwd, "src/Shop"),
+					files: ["README.md", ".luaurc"],
+				},
+			],
+		};
+
+		expect(leftOutDiagnostics(plan, cwd).leftBehind).toMatchObject([
+			{
+				code: "syncback.leftBehind",
+				message: `src${path.sep}Shop still holds README.md and .luaurc, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move them elsewhere, or delete the folder.`,
 			},
 		]);
 	});

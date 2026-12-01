@@ -9,11 +9,14 @@ import {
 	isHold,
 	sameBytes,
 } from "./mirror-plan.js";
+import { LeftBehind } from "./syncback.js";
 import { GITKEEP } from "./syncback-layout.js";
 
 export interface Disk {
 	entriesOf(folder: string): readonly string[] | undefined;
 	bytesOf(file: string): Uint8Array | undefined;
+	/** Whether the file is one that Rogen doesn't sync, such as a README. */
+	isForeign(file: string): boolean;
 }
 
 export interface PlaceView {
@@ -29,12 +32,14 @@ export interface Retention {
 	readonly operations: readonly Operation[];
 	readonly gitkeeps: readonly Operation[];
 	readonly leftOut: readonly string[];
+	readonly leftBehind: readonly LeftBehind[];
 }
 
 interface Pruning {
 	readonly prunes: readonly Operation[];
 	readonly keeps: ReadonlyMap<string, string>;
 	readonly leftOut: readonly string[];
+	readonly leftBehind: readonly LeftBehind[];
 }
 
 interface Listing {
@@ -133,13 +138,42 @@ function pruningOf(
 	for (const { file, from } of prunes)
 		emptied.push({ file, instance: place.instanceAt(from!) });
 	const keeps = new Map<string, string>();
+	const leftBehind: LeftBehind[] = [];
+	const standing = new Set<string>();
 	for (const { file, instance, parent } of emptied) {
 		for (
 			let folder = path.dirname(file);
 			!removed.has(folder) && isBelowSource(folder, place);
 			folder = path.dirname(folder)
 		) {
-			if (!emptiedBy(folder)) break;
+			if (!emptiedBy(folder)) {
+				const rest = (disk.entriesOf(folder) ?? [])
+					.filter((name) => !removed.has(path.join(folder, name)))
+					.map((name) => path.join(folder, name));
+				const files = rest.filter((entry) => disk.isForeign(entry));
+				const stays =
+					rest.length > 0 &&
+					!placeStillHolds(folder) &&
+					rest.every(
+						(entry) =>
+							disk.isForeign(entry) ||
+							leftBehind.some(
+								(known) => known.folder === entry
+							) ||
+							standing.has(entry)
+					);
+				if (!stays) break;
+				standing.add(folder);
+				if (
+					files.length > 0 &&
+					!leftBehind.some((known) => known.folder === folder)
+				)
+					leftBehind.push({
+						folder,
+						files: files.map((entry) => path.basename(entry)),
+					});
+				continue;
+			}
 			if (placeStillHolds(folder)) {
 				keeps.set(folder, instance);
 				break;
@@ -154,7 +188,7 @@ function pruningOf(
 			});
 		}
 	}
-	return { prunes, keeps, leftOut };
+	return { prunes, keeps, leftOut, leftBehind };
 }
 
 function movedFrom(
@@ -259,16 +293,22 @@ export function retain(
 				isFilling(operation) &&
 				operation.file.startsWith(`${folder}${path.sep}`)
 		);
-	// Rojo's syncback lists no removal of a folder it writes into.
-	const operations = listed.filter(
-		(operation) =>
-			operation.kind !== "prune" ||
-			!(
-				fillsBelow(operation.file) ||
-				listed.some(
-					(other) => isFilling(other) && other.file === operation.file
+	// Rojo lists no removal of a folder it writes into, and never removes a
+	// file it doesn't sync from a folder it keeps.
+	const operations = listed.filter((operation) =>
+		operation.kind === "prune"
+			? !(
+					fillsBelow(operation.file) ||
+					listed.some(
+						(other) =>
+							isFilling(other) && other.file === operation.file
+					)
 				)
-			)
+			: operation.kind !== "remove" ||
+				!(
+					disk.isForeign(operation.file) &&
+					fillsBelow(path.dirname(operation.file))
+				)
 	);
 	const removed = new Set(
 		operations.filter(isRemoving).map(({ file }) => file)
@@ -288,6 +328,9 @@ export function retain(
 			(gitkeep) => !operations.some((other) => isSame(other, gitkeep))
 		),
 		leftOut: pruning.leftOut,
+		leftBehind: pruning.leftBehind.filter(
+			({ folder }) => !fillsBelow(folder)
+		),
 	};
 }
 

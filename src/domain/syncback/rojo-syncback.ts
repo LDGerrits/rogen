@@ -1,4 +1,5 @@
 import path from "path";
+import { isSameJson } from "../../base/objects.js";
 import { PathSet, toNative } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
@@ -13,6 +14,8 @@ import {
 	UnplacedInstance,
 } from "./syncback.js";
 import { SyncbackLayout } from "./syncback-layout.js";
+import { MIRROR } from "./syncback-staging.js";
+import { SYNCBACK_FILES } from "../config/config.js";
 
 const SYNCBACK_SINCE = "7.7.0";
 
@@ -30,6 +33,11 @@ const REFUSED_YAML =
 
 const ONLY_IN_PROJECT =
 	/The child '(?<child>[^']+)' of Instance '(?<parent>[^']+)' is present only in a project file/;
+
+const DUPLICATED =
+	/The child '(?<child>[^']+)' of '(?<parent>[^']+)' is duplicated in the place file/;
+
+const TOO_LONG = /failed to create file `(?<file>[^`]+)`/;
 
 export interface RefusedNode {
 	readonly parent: string;
@@ -137,6 +145,7 @@ export class RojoSyncback {
 			listed,
 			unplaced: [],
 			compiled: [],
+			leftBehind: [],
 			warnings: [],
 		});
 	}
@@ -171,8 +180,33 @@ export class RojoSyncback {
 			signal,
 		});
 		if (ran.isErr()) return ran;
-		if (ran.value.failure) return err(ran.value.failure);
+		if (ran.value.failure) return err(this.unstaged(ran.value.failure));
 		return ok(ran.value.messages);
+	}
+
+	/**
+	 * Rojo names the staging files Rogen runs it on, which the user never
+	 * made.
+	 */
+	private unstaged(failure: Error): Error {
+		if (!(failure instanceof DiagnosticsError)) return failure;
+		const swap = (text: string) =>
+			text
+				.replaceAll(
+					SYNCBACK_FILES.project,
+					path.basename(this.request.project.projectFile)
+				)
+				.replaceAll(`${MIRROR}/`, "");
+		const swapped = failure.diagnostics.map((diagnostic) => ({
+			...diagnostic,
+			message: swap(diagnostic.message),
+			...(diagnostic.details && {
+				details: diagnostic.details.map(swap),
+			}),
+		}));
+		return isSameJson(swapped, failure.diagnostics)
+			? failure
+			: new DiagnosticsError(swapped, failure.kind);
 	}
 
 	static refusedNode(error: Error): RefusedNode | undefined {
@@ -181,7 +215,31 @@ export class RojoSyncback {
 		return found && { parent: found.parent, child: found.child };
 	}
 
+	private unwritable(failure: Error): Error | undefined {
+		if (!(failure instanceof DiagnosticsError)) return undefined;
+		const lines = linesOf(failure);
+		const duplicate = DUPLICATED.exec(lines.join("\n"))?.groups;
+		const long = lines.some((line) => /File name too long/.test(line))
+			? lines.map((line) => TOO_LONG.exec(line)?.groups).find(Boolean)
+			: undefined;
+		const what = duplicate
+			? `${duplicate.parent} holds two instances named ${duplicate.child}, which Rojo can't write as files. Rename one in Studio`
+			: long
+				? `${long.file} has a name too long for a file. Rename it in Studio`
+				: undefined;
+		if (what === undefined) return undefined;
+		return new DiagnosticsError([
+			errorDiagnostic(
+				"syncback.unwritableName",
+				{ resource: this.request.project.file },
+				`${what}, then run syncback again.`
+			),
+		]);
+	}
+
 	explain(failure: Error, layout: SyncbackLayout): Error {
+		const unwritable = this.unwritable(failure);
+		if (unwritable) return unwritable;
 		const refused = RojoSyncback.refusedNode(failure);
 		if (!refused) return failure;
 		const holds = ({ instancePath }: PlacedLocation, at: number) =>

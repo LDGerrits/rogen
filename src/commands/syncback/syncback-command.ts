@@ -68,8 +68,8 @@ const SyncbackOptions = [
 ] as const satisfies readonly OptionDescriptor[];
 
 const counts = (plan: SyncbackPlan): string => {
-	const written = plan.changes.filter(({ kind }) => kind === "write").length;
-	const removed = plan.changes.length - written;
+	const written = plan.listed.filter(({ kind }) => kind === "write").length;
+	const removed = plan.listed.length - written;
 	return [
 		written > 0 ? `${written} to write` : undefined,
 		removed > 0 ? `${removed} to remove` : undefined,
@@ -119,7 +119,8 @@ registerCommand(
 			const instantiationService = accessor.get(InstantiationService);
 			const prepared = await syncbackService.prepare(
 				line.positionals,
-				line.options.input
+				line.options.input,
+				cwd
 			);
 			if (prepared.isErr()) return prepared;
 			const { selection, input } = prepared.value;
@@ -229,6 +230,7 @@ registerCommand(
 				logService.diagnostics([
 					...outcome.unplaced,
 					...outcome.compiled,
+					...outcome.leftBehind,
 				]);
 			}
 			logService.diagnostics(outcome.warnings);
@@ -236,7 +238,7 @@ registerCommand(
 				logService.info(
 					plan.changes.length === 0
 						? "Syncback changed nothing."
-						: `Syncback wrote ${plural(plan.changes.length, "change")}.`
+						: `Syncback wrote ${plural(plan.listed.length, "change")}.`
 				);
 			else if (outcome.kind === "declined")
 				logService.info("Nothing was written.");
@@ -244,7 +246,7 @@ registerCommand(
 				logService.info(
 					plan.changes.length === 0
 						? "Syncback would change nothing."
-						: `Syncback would change ${plural(plan.changes.length, "file")} (${counts(plan)}).`
+						: `Syncback would change ${plural(plan.listed.length, "path")} (${counts(plan)}).`
 				);
 		}
 	}

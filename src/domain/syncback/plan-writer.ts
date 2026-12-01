@@ -42,6 +42,7 @@ export class PlanWriter {
 			listed: plan.listed.filter(({ file }) => !done.failed.has(file)),
 			unplaced: [...plan.unplaced, ...done.unplaced],
 			compiled: plan.compiled,
+			leftBehind: plan.leftBehind,
 			warnings,
 		};
 	}

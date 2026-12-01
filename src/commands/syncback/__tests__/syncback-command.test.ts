@@ -79,6 +79,7 @@ describe("syncback command", () => {
 		fs = new MemoryFileSystemService();
 		await fs.createDirectory("/repo");
 		await fs.writeFile(abs("src/Combat/Server/Combat.luau"), "");
+		await fs.writeFile(abs("game.rbxl"), "place");
 		processes = new MockProcessService();
 		processes.installed.set("rojo", "/bin/rojo");
 		processes.outputs.set("/bin/rojo", {
@@ -206,7 +207,7 @@ describe("syncback command", () => {
 			expect.arrayContaining([
 				"Writing src/Combat/Server/Loot.luau",
 				"Removing src/Combat/Server/Combat.luau",
-				"Syncback would change 2 files (1 to write, 1 to remove).",
+				"Syncback would change 2 paths (1 to write, 1 to remove).",
 			])
 		);
 		expect(await fs.exists(abs("src/Combat/Server/Combat.luau"))).toBe(
@@ -229,7 +230,7 @@ describe("syncback command", () => {
 		expect(log.lines).toEqual([
 			"result: Removing src/Combat/Server/Combat.luau",
 			"result: Writing src/Combat/Server/Loot.luau",
-			"info: Syncback would change 2 files (1 to write, 1 to remove).",
+			"info: Syncback would change 2 paths (1 to write, 1 to remove).",
 		]);
 	});
 
@@ -309,7 +310,7 @@ describe("syncback command", () => {
 		]);
 	});
 
-	it("should say wouldWrite for the config and the syncback of a dry run, by the config file", async () => {
+	it("should say unchanged for a current project file and wouldWrite for the syncback of a dry run, by the config file", async () => {
 		const { running, log } = start({
 			input: "game.rbxl",
 			"dry-run": true,
@@ -325,7 +326,7 @@ describe("syncback command", () => {
 			{
 				config: "default.rogen.json",
 				projectFile: abs("default.project.json"),
-				outcome: "wouldWrite",
+				outcome: "unchanged",
 				diagnostics: [],
 			},
 		]);
@@ -371,7 +372,7 @@ describe("syncback command", () => {
 
 		const document = log.json();
 		expect(document.syncback).toMatchObject({
-			outcome: "written",
+			outcome: "unchanged",
 			changes: [],
 		});
 		expect(document.changed).toBe(false);
@@ -625,7 +626,12 @@ describe("syncback command", () => {
 							file: abs("src/Combat/Server/Combat.luau"),
 						},
 					],
-					listed: [],
+					listed: [
+						{
+							kind: "remove",
+							file: abs("src/Combat/Server/Combat.luau"),
+						},
+					],
 					unplaced: [
 						{
 							instance: "Workspace.Part",
@@ -633,6 +639,7 @@ describe("syncback command", () => {
 						},
 					],
 					compiled: [],
+					leftBehind: [],
 				},
 				warnings: [
 					warningDiagnostic(
@@ -649,6 +656,7 @@ describe("syncback command", () => {
 					),
 				],
 				compiled: [],
+				leftBehind: [],
 				asked: false,
 			},
 		});
@@ -659,10 +667,52 @@ describe("syncback command", () => {
 		await running;
 
 		expect(said(log)).toEqual([
+			"Removing src/Combat/Server/Combat.luau",
 			"/repo/default.rogen.json - warning: Workspace.Part was left out: it has no route. (syncback.unplaced)",
 			"/repo/default.rogen.json - warning: Careful. (x.warn)",
-			"Syncback would change 1 file (1 to remove).",
+			"Syncback would change 1 path (1 to remove).",
 		]);
+	});
+
+	it("should count the folders it lists, as the listing shows them", async () => {
+		const project = validEntry().config;
+		const at = (file: string) => abs(file);
+		jest.spyOn(CoreSyncbackService.prototype, "run").mockResolvedValueOnce({
+			write: new WriteRun([]),
+			changed: false,
+			outcome: {
+				kind: "planned",
+				plan: {
+					project,
+					changes: [
+						{ kind: "write", file: at("src/Fold2/A.luau") },
+						{ kind: "remove", file: at("src/Fold") },
+					],
+					listed: [
+						{ kind: "write", file: at("src/Fold2/A.luau") },
+						{ kind: "write", file: at("src/Fold2") },
+						{ kind: "remove", file: at("src/Fold") },
+					],
+					unplaced: [],
+					compiled: [],
+					leftBehind: [],
+				},
+				warnings: [],
+				unplaced: [],
+				compiled: [],
+				leftBehind: [],
+				asked: false,
+			},
+		});
+		const { running, log } = start({
+			input: "game.rbxl",
+			"dry-run": true,
+		});
+		await running;
+
+		expect(said(log)).toContain(
+			"Syncback would change 3 paths (2 to write, 1 to remove)."
+		);
 	});
 
 	describe("with the configs on disk", () => {

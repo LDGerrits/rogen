@@ -294,6 +294,10 @@ describe("MirrorWorkspace", () => {
 			expect(failureOf(outcome).message).toContain(
 				files[0].replace(".rogen-syncback/mirror/", "")
 			);
+			expect(failureOf(outcome)).toMatchObject({
+				kind: "project",
+				diagnostics: [{ code: "syncback.unwritableName" }],
+			});
 			expect(await fs.exists(abs("src/Inventory"))).toBe(true);
 		});
 
@@ -309,7 +313,7 @@ describe("MirrorWorkspace", () => {
 				const outcome = await syncback(config);
 
 				expect(failureOf(outcome).message).toContain(
-					`ServerScriptService/Inventory.${extension}`
+					"ServerScriptService/Inventory holds instances that share a name"
 				);
 			}
 		);

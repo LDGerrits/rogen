@@ -1,3 +1,4 @@
+import path from "path";
 import {
 	CancelledError,
 	IoError,
@@ -60,7 +61,11 @@ async function declined(
 	const omitted = leftOut(plan, cwd);
 	if (
 		asked &&
-		(await mode.confirm(plan, [...omitted.unplaced, ...omitted.compiled]))
+		(await mode.confirm(plan, [
+			...omitted.unplaced,
+			...omitted.compiled,
+			...omitted.leftBehind,
+		]))
 	)
 		return undefined;
 	return { kind: "declined", ...omitted, warnings: [], asked };
@@ -91,7 +96,8 @@ export class CoreSyncbackService implements SyncbackService {
 
 	async prepare(
 		refs: readonly string[],
-		input: string | undefined
+		input: string | undefined,
+		cwd: string
 	): Promise<
 		Result<{ selection: ReloadableSelection; input: string }, Error>
 	> {
@@ -107,9 +113,34 @@ export class CoreSyncbackService implements SyncbackService {
 				)
 			);
 		}
+		const unreadable = await this.unreadable(input, cwd);
+		if (unreadable) return err(unreadable);
 		const selection = await this.configService.select(refs);
 		if (selection.isErr()) return selection;
 		return ok({ selection: selection.value, input });
+	}
+
+	private async unreadable(
+		input: string,
+		cwd: string
+	): Promise<Error | undefined> {
+		const file = path.resolve(cwd, input);
+		if (!(await this.fileSystemService.exists(file)))
+			return new IoError(
+				`The input file ${input} does not exist.`,
+				"Save the place from Studio, and pass its path as --input."
+			);
+		if (!(await this.fileSystemService.isFile(file)))
+			return new IoError(
+				`The input ${input} is not a file.`,
+				"Pass the place or model file saved from Studio as --input."
+			);
+		if (placeFileAmong([input]) === undefined)
+			return new IoError(
+				`The input file ${input} is not a place or model file.`,
+				"Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio."
+			);
+		return undefined;
 	}
 
 	async run(

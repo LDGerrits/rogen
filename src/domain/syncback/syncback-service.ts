@@ -11,7 +11,8 @@ export interface SyncbackService {
 
 	prepare(
 		refs: readonly string[],
-		input: string | undefined
+		input: string | undefined,
+		cwd: string
 	): Promise<
 		Result<{ selection: ReloadableSelection; input: string }, Error>
 	>;
