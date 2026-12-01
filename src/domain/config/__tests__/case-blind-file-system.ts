@@ -1,4 +1,5 @@
 import path from "path";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 
 export class CaseBlindFileSystem extends MemoryFileSystemService {
@@ -11,7 +12,7 @@ export class CaseBlindFileSystem extends MemoryFileSystemService {
 			.filter(Boolean)) {
 			const entries = await super
 				.readDirectory(found)
-				.catch((): [string, number][] => []);
+				.catch((): [string, FileType][] => []);
 			const same = entries.find(
 				([name]) => name.toLowerCase() === segment.toLowerCase()
 			);
@@ -30,6 +31,12 @@ export class CaseBlindFileSystem extends MemoryFileSystemService {
 
 	override async isDirectory(filePath: string): Promise<boolean> {
 		return super.isDirectory(await this.spelled(filePath));
+	}
+
+	override async readDirectory(
+		filePath: string
+	): Promise<[string, FileType][]> {
+		return super.readDirectory(await this.spelled(filePath));
 	}
 
 	override async readFileBytes(filePath: string): Promise<Uint8Array> {

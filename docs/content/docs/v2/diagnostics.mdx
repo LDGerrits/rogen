@@ -875,6 +875,12 @@ warning: its name has ":", which Windows file names cannot hold. Rename it so a 
 
 Rename the file or folder, and update what requires it.
 
+On Windows and macOS, the warning also covers a source path or a `$path` in the `tree` that spells a folder in another letter case than the folder has. That works there, and fails on Linux, where it finds no folder:
+
+```
+warning: the source path "SRC" is spelled "src" on disk. That works where the file system ignores case, and fails on one that doesn't, such as Linux. Spell it "src". (scan.portableName)
+```
+
 Rogen leaves nothing out, except a file whose name has a backslash or bytes that are not valid UTF-8. Rogen reads `\` as a folder separator, and Rojo can't read a name that is not UTF-8, so Rogen leaves that file out instead of mounting a path Rojo would skip. The check covers each file and folder that becomes an instance, and meta files and marker files. It skips files that Rogen ignores, but not meta files, which Rojo applies even when `globIgnorePaths` matches them.
 
 ## Output

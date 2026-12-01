@@ -1,7 +1,13 @@
 import path from "path";
 import { compareByCodePoint } from "../../../base/collections.js";
 import { ignoringAllOf, ignoringGlob } from "../../../base/glob.js";
-import { ancestors, contains, toPosix } from "../../../base/path.js";
+import {
+	ancestors,
+	contains,
+	containsPath,
+	containsPosix,
+	toPosix,
+} from "../../../base/path.js";
 import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { InstanceReference } from "../../roblox/roblox.js";
 import {
@@ -43,7 +49,7 @@ export class PlacementLocator {
 		if (!paths) return [...this.scanned.values()].sort(this.bySource);
 
 		const found = new Map<string, FileLocation>();
-		for (const target of paths.map(toPosix))
+		for (const target of paths.map(toPosix).map(this.inConfigCase))
 			for (const location of this.locatePath(target, folders)) {
 				const named = found.get(location.source);
 				found.set(
@@ -53,6 +59,20 @@ export class PlacementLocator {
 			}
 		return [...found.values()];
 	}
+
+	// A path comes in the case its folder has on disk, a source path in the config's.
+	private readonly inConfigCase = (target: string): string => {
+		const spelled = this.placement.roots
+			.map(({ sourcePath }) => toPosix(sourcePath))
+			.find(
+				(sourcePath) =>
+					containsPath(sourcePath, target) &&
+					!containsPosix(sourcePath, target)
+			);
+		return spelled === undefined
+			? target
+			: spelled + target.slice(spelled.length);
+	};
 
 	get markers(): string[] {
 		return [...this.placement.readings.markers.keys()];
