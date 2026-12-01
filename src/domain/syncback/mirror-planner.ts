@@ -707,9 +707,11 @@ class MirrorPlanRun {
 		}
 		unplaced.push(
 			...metas.unplaced,
-			...metas.homeless.map(({ instance }) => ({
+			...metas.homeless.map(({ instance, edit }) => ({
 				instance: instanceKey(instance),
-				reason: `a property or attribute changed in Studio, and no one folder holds this instance; set it on its node in the tree of the config`,
+				reason: changesClass(edit.bytes)
+					? `its class changed in Studio, and no one folder holds this instance; set the class on its node in the tree of the config`
+					: `a property or attribute changed in Studio, and no one folder holds this instance; set it on its node in the tree of the config`,
 			}))
 		);
 	}
@@ -957,6 +959,11 @@ class MirrorPlanRun {
 				]
 			: shown;
 	}
+}
+
+function changesClass(bytes: Uint8Array): boolean {
+	const meta = parse(decoder.decode(bytes)).unwrapOr(undefined);
+	return isObject(meta) && Object.hasOwn(meta, "className");
 }
 
 export class MirrorPlanner {

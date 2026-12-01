@@ -609,6 +609,26 @@ describe("MirrorPlanner", () => {
 		});
 	});
 
+	it("should say the class changed for a folder that no one folder of the project is", async () => {
+		await prepare(["src/Combat/Server/Main.server.luau"]);
+		rojo.say = async () => {
+			await fs.writeFile(
+				mirror("ServerScriptService", "init.meta.json"),
+				'{"className":"Model"}'
+			);
+			return [];
+		};
+
+		const plan = await planned();
+
+		expect(plan.unplaced).toEqual([
+			{
+				instance: "ServerScriptService",
+				reason: expect.stringContaining("its class changed in Studio"),
+			},
+		]);
+	});
+
 	it("should list an instance in a service no folder of the project holds", async () => {
 		await prepare(["src/Combat/Server/Main.server.luau"]);
 		rojo.say = async () => {
