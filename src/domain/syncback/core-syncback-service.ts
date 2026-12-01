@@ -166,6 +166,7 @@ export class CoreSyncbackService implements SyncbackService {
 		);
 		if (outcome.kind !== "written")
 			return { write, outcome, changed: write.changed };
+		await selection.reload([project.file]);
 		const afterSyncback = await this.writeService.write(selection);
 		const final =
 			afterSyncback.failure() || afterSyncback.changed

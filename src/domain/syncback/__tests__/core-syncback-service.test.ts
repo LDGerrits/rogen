@@ -482,6 +482,15 @@ describe("CoreSyncbackService", () => {
 		);
 	});
 
+	it("should read the config again before it writes the project file, since syncback may have edited it", async () => {
+		await prepare(["src/A.luau"]);
+		const reload = jest.spyOn(request.selection, "reload");
+
+		await syncback("apply");
+
+		expect(reload).toHaveBeenCalledWith([config.file]);
+	});
+
 	it("should fail, and stop Rojo, when the run is asked to shut down while Rojo runs", async () => {
 		await prepare(["src/Combat/Server/Combat.luau"]);
 		rojo.say = async () => {
