@@ -310,7 +310,7 @@ describe("syncback command", () => {
 		]);
 	});
 
-	it("should say unchanged for a current project file and wouldWrite for the syncback of a dry run, by the config file", async () => {
+	it("should say wouldWrite for a project file that is not there yet and for the syncback of a dry run, by the config file", async () => {
 		const { running, log } = start({
 			input: "game.rbxl",
 			"dry-run": true,
@@ -326,7 +326,7 @@ describe("syncback command", () => {
 			{
 				config: "default.rogen.json",
 				projectFile: abs("default.project.json"),
-				outcome: "unchanged",
+				outcome: "wouldWrite",
 				diagnostics: [],
 			},
 		]);

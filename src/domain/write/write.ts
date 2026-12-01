@@ -245,14 +245,18 @@ export class CheckedConfig extends AbstractConfigOutcome {
 		config: ResolvedConfig,
 		findings: WriteFindings,
 		readonly summary: WriteSummary,
-		readonly readFiles: readonly string[]
+		readonly readFiles: readonly string[],
+		readonly missing = false
 	) {
 		super(config, findings);
 	}
 
-	/** Whether the project file on disk is out of date, so a write changes it. */
+	/** Whether a write would change the project file: it is out of date or not there. */
 	get differs(): boolean {
-		return this.warnings.some(({ code }) => code === "output.differs");
+		return (
+			this.missing ||
+			this.warnings.some(({ code }) => code === "output.differs")
+		);
 	}
 }
 

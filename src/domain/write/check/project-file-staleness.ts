@@ -18,6 +18,13 @@ export class ProjectFileStaleness {
 		@ConfigService private readonly configService: ConfigService
 	) {}
 
+	async isMissing(config: ResolvedConfig): Promise<boolean> {
+		return (
+			!config.isAdopted &&
+			!(await this.fileSystemService.exists(config.projectFile))
+		);
+	}
+
 	async diagnostic(
 		config: ResolvedConfig,
 		expected: () => Promise<RojoProjectFile | undefined>

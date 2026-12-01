@@ -54,7 +54,10 @@ describe("syncbackEntry", () => {
 });
 
 describe("syncbackDocument", () => {
-	const checked = (warnings: Parameters<typeof warningDiagnostic>[0][]) =>
+	const checked = (
+		warnings: Parameters<typeof warningDiagnostic>[0][],
+		missing = false
+	) =>
 		new CheckedConfig(
 			mockConfig({ file }),
 			{
@@ -70,7 +73,8 @@ describe("syncbackDocument", () => {
 				replaced: 0,
 				displaced: 0,
 			},
-			[]
+			[],
+			missing
 		);
 	const entry = syncbackEntry("game.rbxl", { kind: "notRun" }, cwd);
 
@@ -78,6 +82,17 @@ describe("syncbackDocument", () => {
 		const document = syncbackDocument([checked([])], cwd, entry, false);
 
 		expect(document.configs[0].outcome).toBe("unchanged");
+	});
+
+	it("should call a project file that does not exist yet wouldWrite", () => {
+		const document = syncbackDocument(
+			[checked([], true)],
+			cwd,
+			entry,
+			false
+		);
+
+		expect(document.configs[0].outcome).toBe("wouldWrite");
 	});
 
 	it("should call a project file that is out of date wouldWrite", () => {

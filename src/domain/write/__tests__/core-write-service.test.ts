@@ -407,6 +407,19 @@ describe("CoreWriteService", () => {
 			expect(await fs.exists(abs("default.project.json"))).toBe(false);
 		});
 
+		it("should say a project file differs when it is not on disk, and not when it is current", async () => {
+			const config = configOf();
+
+			const [missing] = await checkOf(config);
+			await writeServiceOfFs().write(selectionOf(config));
+			const [current] = await checkOf(config);
+
+			expect([
+				missing.kind === "wouldWrite" && missing.differs,
+				current.kind === "wouldWrite" && current.differs,
+			]).toEqual([true, false]);
+		});
+
 		it("should create no compiled folder", async () => {
 			await checkOf(configOf({ compiledPath: abs("dist") }));
 

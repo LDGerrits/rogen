@@ -486,7 +486,10 @@ export class CoreWriteService implements WriteService {
 							checked.config,
 							checked.findings,
 							checked.summary,
-							checked.readFiles
+							checked.readFiles,
+							await this.instantiationService
+								.createInstance(ProjectFileStaleness)
+								.isMissing(checked.config)
 						)
 					: CoreWriteService.unwritten(checked, failed);
 			})

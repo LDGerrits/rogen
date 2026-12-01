@@ -12,7 +12,7 @@ stdout:
       {
         "config": "default.rogen.json",
         "projectFile": "<dir>/default.project.json",
-        "outcome": "unchanged",
+        "outcome": "wouldWrite",
         "diagnostics": []
       }
     ],
