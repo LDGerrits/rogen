@@ -708,14 +708,26 @@ class MirrorPlanRun {
 		return false;
 	}
 
+	/** Whether the place no longer holds the instance, so a meta needn't set it. */
+	private isGone(instance: readonly string[]): boolean {
+		const key = instanceKey(instance);
+		const { mirror } = this.workspace;
+		return ![...this.place.held].some(
+			(at) => instanceKey(mirror.instancePathOf(at)) === key
+		);
+	}
+
 	private async writeFeatureMetas(
 		metaFiles: readonly MetaRequest<{ from: string; bytes: Uint8Array }>[]
 	): Promise<void> {
 		const { unplaced } = this;
 		const compilerMakesFeatures =
 			this.request.project.compiledPath !== undefined;
-		const metas = featureMetas(this.workspace.layout, metaFiles, (a, b) =>
-			sameBytes(a.bytes, b.bytes)
+		const metas = featureMetas(
+			this.workspace.layout,
+			metaFiles,
+			(a, b) => sameBytes(a.bytes, b.bytes),
+			(instance) => this.isGone(instance)
 		);
 		for (const { folder, instance, edit } of metas.placed) {
 			const key = instanceKey(instance);

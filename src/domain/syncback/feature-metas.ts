@@ -17,7 +17,8 @@ interface PlacedMeta<T> extends MetaRequest<T> {
 export function featureMetas<T>(
 	layout: SyncbackLayout,
 	requests: readonly MetaRequest<T>[],
-	same: (a: T, b: T) => boolean
+	same: (a: T, b: T) => boolean,
+	isGone: (instance: readonly string[]) => boolean = () => false
 ): {
 	placed: PlacedMeta<T>[];
 	unplaced: UnplacedInstance[];
@@ -46,6 +47,7 @@ export function featureMetas<T>(
 	for (const [folder, { instances, requests: edits }] of features) {
 		const keys = edits.map(({ instance }) => instanceKey(instance));
 		const missing = instances
+			.filter((instance) => !isGone(instance))
 			.map(instanceKey)
 			.filter((key) => !keys.includes(key));
 		const alike = edits.every(({ edit }) => same(edit, edits[0].edit));
