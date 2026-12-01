@@ -118,6 +118,7 @@ describe("platform/diagnostics/diagnostic", () => {
 				'path ".." holds "/repo/c"',
 			],
 			[".", 'path "." holds "b"', 'path "." holds "b"'],
+			["/app", 'a pattern has no "/"', 'a pattern has no "/"'],
 		])(
 			"should strip the working directory %j from %j only at the start of a path",
 			(cwd, message, expected) => {

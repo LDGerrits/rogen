@@ -141,7 +141,7 @@ export function messageRelativeTo(text: string, dir: string): string {
 	return [
 		[bare, "."],
 		[toPosix(bare), "."],
-		...(parent === bare ? [] : [[parent, ".."]]),
+		...(path.dirname(parent) === parent ? [] : [[parent, ".."]]),
 	].reduce(
 		(shown, [folder, name]) => shown.replaceAll(`"${folder}"`, `"${name}"`),
 		stripped

@@ -43,7 +43,7 @@ export class UnwrittenMounts {
 				warningDiagnostic(
 					"output.mountedProjectMissing",
 					{ resource: config.file },
-					`the tree mounts ${toPosix(path.relative(configDir, target))}, which ${path.basename(owner)} writes and nobody has written yet, so Rojo can't read it. Run '${command}'.`,
+					`the tree mounts ${toPosix(path.relative(configDir, target))}, which ${toPosix(path.relative(configDir, owner))} writes and nobody has written yet, so Rojo can't read it. Run '${command}'.`,
 					[{ run: { command, cwd: configDir } }]
 				)
 			);

@@ -49,9 +49,8 @@ describe("UnwrittenMounts", () => {
 
 		expect(await warningsOf("libs/a/default.project.json")).toMatchObject([
 			{
-				message: expect.stringContaining(
-					"Run 'rogen write libs/a/default.rogen.jsonc'."
-				),
+				message:
+					"the tree mounts libs/a/default.project.json, which libs/a/default.rogen.jsonc writes and nobody has written yet, so Rojo can't read it. Run 'rogen write libs/a/default.rogen.jsonc'.",
 			},
 		]);
 	});
