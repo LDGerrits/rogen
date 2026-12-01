@@ -244,7 +244,7 @@ export class DraftFileReader implements FileSystemService {
 			let found: number | undefined;
 			for (const candidate of selfAndAncestors(moved)) {
 				const position = firstFrom(
-					this.movesFrom.get(keyOf(candidate)),
+					this.positions("from", candidate, candidate === moved),
 					next
 				);
 				if (
@@ -257,6 +257,22 @@ export class DraftFileReader implements FileSystemService {
 			moved = afterMove(moved, this.moves[found]!);
 			next = found + 1;
 		}
+	}
+
+	// A move matches the path itself by its exact spelling, and the folders
+	// above it as the file system compares names, so a rename of only the
+	// case doesn't bring the old name back.
+	private positions(
+		side: "from" | "to",
+		candidate: string,
+		self: boolean
+	): readonly number[] | undefined {
+		const positions = (side === "from" ? this.movesFrom : this.movesTo).get(
+			keyOf(candidate)
+		);
+		if (!self || !ignoresPathCase || positions === undefined)
+			return positions;
+		return positions.filter((at) => this.moves[at]![side] === candidate);
 	}
 
 	private sourceOf(resolved: string): string | undefined {
@@ -280,14 +296,20 @@ export class DraftFileReader implements FileSystemService {
 			let brought: number | undefined;
 			let taken: number | undefined;
 			for (const candidate of selfAndAncestors(at)) {
-				const key = keyOf(candidate);
-				const bringer = lastBefore(this.movesTo.get(key), end);
+				const self = candidate === at;
+				const bringer = lastBefore(
+					this.positions("to", candidate, self),
+					end
+				);
 				if (
 					bringer !== undefined &&
 					(brought === undefined || bringer > brought)
 				)
 					brought = bringer;
-				const taker = lastBefore(this.movesFrom.get(key), end);
+				const taker = lastBefore(
+					this.positions("from", candidate, self),
+					end
+				);
 				if (
 					taker !== undefined &&
 					(taken === undefined || taker > taken)
