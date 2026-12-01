@@ -106,9 +106,12 @@ describe("CoreToolchainService.detect", () => {
 			);
 		});
 
-		it("should detect roblox-ts from an installed compiler", async () => {
+		it.each([
+			["an installed compiler", "node_modules/roblox-ts/package.json"],
+			["the runtime it copies into include", "include/RuntimeLib.lua"],
+		])("should detect roblox-ts from %s", async (_, file) => {
 			await write("tsconfig.json", "{}");
-			await write("node_modules/roblox-ts/package.json", "{}");
+			await write(file, "{}");
 
 			expect((await toolchain().detect(cwd)).language.id).toBe(
 				"roblox-ts"

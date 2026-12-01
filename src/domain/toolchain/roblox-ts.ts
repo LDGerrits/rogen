@@ -24,6 +24,7 @@ const DEPENDENCY_FIELDS = [
 ] as const;
 const MAX_EXTENDS_DEPTH = 10;
 const INCLUDE_DIR = "include";
+const RUNTIME_LIB = "RuntimeLib.lua";
 const INCLUDE_LANDING = "ReplicatedStorage/rbxts_include";
 const SCOPES = ["@rbxts", "@flamework", "@rbxts-js"] as const;
 const ALWAYS_MOUNTED_SCOPES: readonly string[] = ["@rbxts"];
@@ -160,7 +161,7 @@ export class RobloxTsDetector implements LanguageDetector {
 	async detect(cwd: string): Promise<RobloxTs> {
 		const has = (...segments: string[]) =>
 			this.fileSystemService.exists(path.join(cwd, ...segments));
-		const [hasTsconfig, installed, installedCompiler, manifest] =
+		const [hasTsconfig, installed, compilerFiles, manifest] =
 			await Promise.all([
 				has(TSCONFIG),
 				Promise.all(
@@ -168,7 +169,10 @@ export class RobloxTsDetector implements LanguageDetector {
 						(await has("node_modules", scope)) ? scope : undefined
 					)
 				),
-				has("node_modules", COMPILER_PACKAGE),
+				Promise.all([
+					has("node_modules", COMPILER_PACKAGE),
+					has(INCLUDE_DIR, RUNTIME_LIB),
+				]).then((found) => found.includes(true)),
 				this.readManifest(path.join(cwd, PACKAGE_JSON)),
 			]);
 		const { watchScript } = manifest;
@@ -186,7 +190,7 @@ export class RobloxTsDetector implements LanguageDetector {
 					}),
 				}),
 			},
-			hasTsconfig && (installedCompiler || manifest.compiles)
+			hasTsconfig && (compilerFiles || manifest.compiles)
 		);
 	}
 
