@@ -48,12 +48,10 @@ describe("UndoLog", () => {
 	it("should keep a file whole when writing it fails half-way", async () => {
 		await fileSystem.writeFile(at("AGENTS.md"), "# Rules\n");
 		const write = fileSystem.writeFile.bind(fileSystem);
-		jest.spyOn(fileSystem, "writeFile").mockImplementation(
-			async (file) => {
-				await write(file, "");
-				throw new Error("disk full");
-			}
-		);
+		jest.spyOn(fileSystem, "writeFile").mockImplementation(async (file) => {
+			await write(file, "");
+			throw new Error("disk full");
+		});
 
 		await expect(log.writeFile(at("AGENTS.md"), "more")).rejects.toThrow(
 			"disk full"
