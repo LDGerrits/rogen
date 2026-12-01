@@ -117,6 +117,18 @@ describe("landingMiss", () => {
 		);
 	});
 
+	it("should say to rename an instance whose file is an init file, as no script type fixes it", () => {
+		const file = posix("src/Quest/Server/init.server.luau");
+
+		expect(
+			missOf({ file, instance: [...quest, "init"] }, [
+				placed(file, quest),
+			])
+		).toBe(
+			`routing would read ${file} as ServerScriptService/Quest; rename it in Studio`
+		);
+	});
+
 	it("should blame the script type, not the name, for a script file routing reads as another instance", () => {
 		const file = posix("src/Quest/Boot.server.luau");
 

@@ -107,7 +107,8 @@ export function landingMiss(
 	if (landed.some((at) => isSameJson(at, instance))) return undefined;
 	if (landed.length === 0) return `routing would make no instance of ${file}`;
 	const read = `routing would read ${file} as ${instanceKey(landed[0])}`;
-	return RojoFile.at(file, rules).scriptSuffix !== undefined
+	return RojoFile.at(file, rules).scriptSuffix !== undefined &&
+		!RojoFile.INIT_FILES.has(path.posix.basename(file))
 		? `${read}; make it a ModuleScript, or move it to where that type runs`
 		: `${read}; rename it in Studio`;
 }
