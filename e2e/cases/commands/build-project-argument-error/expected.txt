@@ -9,7 +9,7 @@ stderr:
   error: "lobby/other.project.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
 
 $ rogen write README.md
-exit 2
+exit 1
 stderr:
   error: "README.md" is not a folder with a default.rogen.json, a .rogen.json file, nor a *.project.json path.
 
