@@ -298,15 +298,13 @@ export class RootScanner {
 	): [string, FileType][] {
 		const kept: [string, FileType][] = [];
 		for (const [name, type] of listing) {
-			const mount = this.mounts.at(path.join(dir, name));
+			const entry = path.join(dir, name);
+			const mount = this.mounts.at(entry);
 			// Rojo applies a meta file that globIgnorePaths matches.
-			const meta =
-				isFileType(type) && this.fileAt(joinPosix(dir, name)).isMeta;
-			if (meta && this.ignoringGlob(path.join(dir, name)))
+			const meta = isFileType(type) && this.fileAt(toPosix(entry)).isMeta;
+			if (meta && this.ignoringGlob(entry))
 				walk.ignoredMeta.push(
-					toPosix(
-						path.relative(walk.sourcePath, path.join(dir, name))
-					)
+					toPosix(path.relative(walk.sourcePath, entry))
 				);
 			const glob = meta
 				? undefined
@@ -315,17 +313,17 @@ export class RootScanner {
 					? name
 					: isFileType(type) &&
 						  this.projectFiles.some((file) =>
-								samePath(path.join(dir, name), file)
+								samePath(entry, file)
 						  )
 						? name
-						: this.ignoringGlob(path.join(dir, name));
+						: this.ignoringGlob(entry);
 			if (mount)
-				walk.leftOut.set(joinPosix(dir, name), {
+				walk.leftOut.set(toPosix(entry), {
 					status: "mounted",
 					node: mount.node,
 				});
 			else if (glob)
-				walk.leftOut.set(joinPosix(dir, name), {
+				walk.leftOut.set(toPosix(entry), {
 					status: "ignored",
 					pattern: glob,
 				});
