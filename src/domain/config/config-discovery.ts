@@ -42,7 +42,7 @@ interface NamedConfig {
 	readonly note?: string;
 }
 
-const notFound = (ref: string): ProjectError =>
+export const notFound = (ref: string): ProjectError =>
 	new ProjectError(
 		`"${ref}" not found.`,
 		`Name a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, or a *.project.json path.`
