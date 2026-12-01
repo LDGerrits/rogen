@@ -128,7 +128,7 @@ registerCommand(
 					],
 					options: InitOptions,
 					output: { document: initDocumentShape },
-					effects: ["writesFiles"],
+					effects: ["writesFiles", "runsProcesses"],
 					exitCodes: {
 						"1": "the folder can't be set up as asked, you cancelled, or errors in the code stop the project file (init still writes its own files)",
 						"128+N":

@@ -104,7 +104,7 @@ describe("rogen help --json", () => {
 			expect(effects).toMatchObject({
 				build: ["writesFiles", "runsProcesses", "longRunning"],
 				serve: ["writesFiles", "runsProcesses", "longRunning"],
-				init: ["writesFiles"],
+				init: ["writesFiles", "runsProcesses"],
 				"fmt-project": ["writesFiles"],
 				doc: ["opensBrowser"],
 				check: [],
