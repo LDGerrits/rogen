@@ -604,6 +604,16 @@ describe("ProjectSetup plan, second config files", () => {
 		expect(configOf(planned)).not.toHaveProperty("globIgnorePaths");
 	});
 
+	it("should say what the release config is", async () => {
+		const planned = await plan({
+			workspace: { ...luau, testRunner: "Jest" },
+		});
+
+		expect(planned.notes).toContain(
+			"Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'."
+		);
+	});
+
 	it("should have release read the compiler's folder", async () => {
 		const planned = await plan({
 			workspace: withRobloxTs(

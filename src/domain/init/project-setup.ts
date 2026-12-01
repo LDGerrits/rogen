@@ -23,7 +23,7 @@ import { GreeterSample } from "./greeter-sample.js";
 import { SampleGame } from "./sample-game.js";
 import { InitDirectory } from "./init-directory.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
-import { OutputConfigs } from "./output-configs.js";
+import { OutputConfigs, RELEASE_OUTPUT } from "./output-configs.js";
 import { InitQuestions, UnplacedCode } from "./init-questions.js";
 import { InitSummary } from "./init-summary.js";
 import { InitKind } from "./init-service.js";
@@ -672,13 +672,15 @@ export class ProjectSetup implements Setup<SetupProject> {
 			releaseIgnore: this.directory.workspace.testRunner
 				? `**/*.spec.${language.extension}`
 				: undefined,
-		}))
-			builder.setConfig(
-				output,
-				written,
-				configFileName(`${project.outputPrefix ?? ""}${stem}`),
-				false
-			);
+		})) {
+			const name = `${project.outputPrefix ?? ""}${stem}`;
+			const file = configFileName(name);
+			builder.setConfig(output, written, file, false);
+			if (stem === RELEASE_OUTPUT)
+				builder.addNote(
+					`Wrote ${file}, which is ${project.configFile} that also leaves out **/*.spec.${language.extension}. Build it with 'rogen build ${name}'.`
+				);
+		}
 		this.summarise(builder, project, routes);
 		for (const sourcePath of sourcePaths)
 			if (project.writes.emptyFolders.includes(sourcePath))
