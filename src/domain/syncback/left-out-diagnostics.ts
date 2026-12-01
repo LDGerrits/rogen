@@ -46,7 +46,7 @@ function leftBehindDiagnostics(plan: SyncbackPlan, cwd: string): Diagnostic[] {
 	return plan.leftBehind.map(({ folder, files }) =>
 		warningDiagnostic(
 			"syncback.leftBehind",
-			{ resource: plan.project.file },
+			{ resource: folder },
 			`${messageRelativeTo(folder, cwd)} still holds ${joinedWithAnd(files)}, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move ${files.length === 1 ? "it" : "them"} elsewhere, or delete the folder.`
 		)
 	);

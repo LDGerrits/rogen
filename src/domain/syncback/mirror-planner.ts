@@ -46,6 +46,7 @@ import {
 	ignoredReason,
 	landingOf,
 } from "./candidates.js";
+import { DeclaredKeys } from "../config/declared-keys.js";
 import { Choice, settle } from "./placements.js";
 import {
 	Disk,
@@ -208,6 +209,11 @@ class MirrorPlanRun {
 			sourcePaths: request.project.sourcePaths,
 			compiledPath: request.project.compiledPath,
 			instanceAt: (at) => workspace.instanceAt(at),
+			takesAnyFolder: [...request.project.routes.keys()].some(
+				(key) =>
+					key === DeclaredKeys.FALLBACK_ROUTE ||
+					!DeclaredKeys.isName(key)
+			),
 		};
 	}
 

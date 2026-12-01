@@ -1255,7 +1255,7 @@ Make the change in the source files the compiler reads.
 
 ### `syncback.leftBehind` [#syncback-leftbehind]
 
-Warning. Syncback removed every instance file of a folder, but the folder still holds files that Rojo doesn't sync: a README, a `.luaurc`, an image, or a file that `globIgnorePaths` matches. Syncback never moves or removes such files, so the folder stays, and the next build makes a Folder of it for an instance that the place no longer has.
+Warning. Syncback removed every instance file of a folder, but the folder still holds files that Rojo doesn't sync: a README, a `.luaurc`, an image, or a file that `globIgnorePaths` matches. Syncback never moves or removes such files, so the folder stays, and the next build makes a Folder of it for an instance that the place no longer has. Syncback warns only when the config has a `*` route or a pattern route, which take a folder that no other route does.
 
 ```
 warning: src/Shop still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)

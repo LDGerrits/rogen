@@ -6,7 +6,7 @@ stdout:
   Removing src/Shop/Client
 stderr:
   Wrote default.project.json.
-  default.rogen.json - warning: src/Shop still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
+  src/Shop - warning: src/Shop still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
   Syncback wrote 3 changes.
 
 $ rogen write

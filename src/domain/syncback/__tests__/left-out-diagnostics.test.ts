@@ -65,6 +65,7 @@ describe("leftOutDiagnostics", () => {
 		expect(leftOutDiagnostics(plan, cwd).leftBehind).toMatchObject([
 			{
 				code: "syncback.leftBehind",
+				resource: path.join(cwd, "src/Shop"),
 				message: `src${path.sep}Shop still holds README.md and .luaurc, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move them elsewhere, or delete the folder.`,
 			},
 		]);

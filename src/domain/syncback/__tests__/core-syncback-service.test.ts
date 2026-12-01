@@ -438,6 +438,40 @@ describe("CoreSyncbackService", () => {
 		);
 	});
 
+	describe("a folder left holding a file Rojo doesn't sync", () => {
+		const SERVER = { Server: "ServerScriptService" };
+		const WHOLE = ["src/Shop/Server/Cart.luau"];
+
+		it.each([
+			["a * route", ROUTES, true],
+			[
+				"a pattern route",
+				{ ...SERVER, "**/*Service": "ServerStorage" },
+				true,
+			],
+			["only routes that name a folder", SERVER, false],
+		])(
+			"should %s decide whether to name it",
+			async (_name, routes, warns) => {
+				await prepare(WHOLE, { routes });
+				await fs.writeFile(abs("src/Shop/README.md"), "notes");
+				rojo.say = async () => {
+					await fs.delete(
+						mirror("ServerScriptService", "Shop"),
+						true
+					);
+					return [];
+				};
+
+				const plan = await planned("apply");
+
+				expect(plan.leftBehind.map(({ folder }) => folder)).toEqual(
+					warns ? [abs("src/Shop")] : []
+				);
+			}
+		);
+	});
+
 	it("should fail, and stop Rojo, when the run is asked to shut down while Rojo runs", async () => {
 		await prepare(["src/Combat/Server/Combat.luau"]);
 		rojo.say = async () => {

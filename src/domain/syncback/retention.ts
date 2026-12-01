@@ -26,6 +26,8 @@ export interface PlaceView {
 	readonly sourcePaths: readonly string[];
 	readonly compiledPath?: string;
 	instanceAt(at: string): string;
+	/** Whether a route, `*` or a pattern, takes a folder no other route does. */
+	readonly takesAnyFolder: boolean;
 }
 
 export interface Retention {
@@ -331,6 +333,7 @@ export function retain(
 		leftBehind: pruning.leftBehind.filter(
 			({ folder }) =>
 				!fillsBelow(folder) &&
+				place.takesAnyFolder &&
 				!operations.some(
 					(operation) =>
 						operation.kind === "prune" &&
