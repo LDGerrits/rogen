@@ -109,7 +109,7 @@ stderr:
 $ rogen init a b
 exit 2
 stderr:
-  error: init takes one folder.
+  error: init takes one folder, and 'XX' is a second.
 
 $ rogen plugin install
 exit 0

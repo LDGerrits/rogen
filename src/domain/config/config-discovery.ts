@@ -124,7 +124,8 @@ export class ConfigDiscovery {
 			if (files.includes(file))
 				return err(
 					new UsageError(
-						`"${refs[index]}" was named more than once; each config can only be built once per invocation.`
+						`"${refs[index]}" was named more than once.`,
+						"Name each config once."
 					)
 				);
 			files.push(file);

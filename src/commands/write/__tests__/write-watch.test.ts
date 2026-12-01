@@ -594,7 +594,7 @@ describe("watch", () => {
 			});
 
 			expect((result as ResultError<Error>).error.message).toContain(
-				"unexpected argument 'arena'"
+				"'arena' is a second"
 			);
 			expect(watch).not.toHaveBeenCalled();
 		});

@@ -1351,7 +1351,7 @@ describe("serve command", () => {
 
 		const error = await failureOf(serve([".", "lobby"]));
 
-		expect(error.message).toContain("unexpected argument 'lobby'");
+		expect(error.message).toContain("'lobby' is a second");
 		expect(processes.spawned).toEqual([]);
 	});
 

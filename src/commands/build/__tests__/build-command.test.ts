@@ -95,7 +95,7 @@ describe("build command", () => {
 		);
 
 		expect((result as ResultError<Error>).error.message).toContain(
-			"unexpected argument 'b' found: build takes one [PROJECT]"
+			"build takes one [PROJECT], and 'b' is a second"
 		);
 		expect(await fs.exists(abs("default.project.json"))).toBe(false);
 	});

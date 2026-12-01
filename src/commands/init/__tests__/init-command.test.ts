@@ -1506,7 +1506,9 @@ describe("init command", () => {
 			["lobby", "shop"]
 		);
 
-		expect(errorMessage(result)).toBe("init takes one folder.");
+		expect(errorMessage(result)).toBe(
+			"init takes one folder, and 'shop' is a second."
+		);
 		expect(await exists("default.rogen.json")).toBe(false);
 	});
 

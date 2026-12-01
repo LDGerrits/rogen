@@ -21,7 +21,7 @@ export function singleProjectError(
 ): UsageError | undefined {
 	return refs.length > 1
 		? new UsageError(
-				`unexpected argument '${refs[1]}' found: ${command} takes one [PROJECT].`,
+				`${command} takes one [PROJECT], and '${refs[1]}' is a second.`,
 				hint ?? `Usage: rogen ${command} [OPTIONS] [PROJECT]`
 			)
 		: undefined;

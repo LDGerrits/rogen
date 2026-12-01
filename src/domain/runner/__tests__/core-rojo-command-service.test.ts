@@ -528,7 +528,7 @@ describe("CoreRojoCommandService", () => {
 				);
 
 				expect((result as ResultError<Error>).error.message).toContain(
-					"unexpected argument 'b' found: build takes one [PROJECT]."
+					"build takes one [PROJECT], and 'b' is a second."
 				);
 				expect(await fs.exists("/repo/default.project.json")).toBe(
 					false

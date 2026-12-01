@@ -150,7 +150,11 @@ registerCommand(
 			line: CommandLine<typeof InitOptions>
 		): Promise<Result<void, Error>> {
 			if (line.positionals.length > 1)
-				return err(new UsageError("init takes one folder."));
+				return err(
+					new UsageError(
+						`init takes one folder, and '${line.positionals[1]}' is a second.`
+					)
+				);
 			const initService = accessor.get(InitService);
 			const { cwd } = accessor.get(EnvironmentService);
 			const configService = accessor.get(ConfigService);

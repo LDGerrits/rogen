@@ -105,7 +105,7 @@ describe("upload command", () => {
 		);
 
 		expect(((await running) as ResultError<Error>).error.message).toContain(
-			"unexpected argument 'places/arena' found: upload takes one [PROJECT]"
+			"upload takes one [PROJECT], and 'places/arena' is a second"
 		);
 		expect(await fs.exists(abs("places/lobby/default.project.json"))).toBe(
 			false
