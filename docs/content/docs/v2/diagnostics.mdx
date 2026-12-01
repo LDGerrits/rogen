@@ -1040,10 +1040,10 @@ Add the settings to the node in the `tree` of `default.rogen.json`.
 Warning. `init` lifted a `default.project.json` with comments, and `default.rogen.json` doesn't keep all of them. It keeps the comments of the tree nodes it keeps, but not those above a top-level key or on a node that a route replaces. `init` then writes `default.project.json` over the file, so the dropped comments are gone from the folder.
 
 ```
-warning: default.rogen.json keeps 2 of the 5 comments of default.project.json, and init writes default.project.json over it. Copy the others from it first. (init.commentsDropped)
+warning: default.rogen.json keeps 2 of the 5 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this before init writes, so you can copy them into default.rogen.json first. (init.commentsDropped)
 ```
 
-Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-run` first and copy them before you run `init`. In a git repository, the committed `default.project.json` still has them.
+Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-run` first and copy them before you run `init`. A run that doesn't ask, such as `rogen init -y`, a coding agent's or CI's, prints the warning while it writes, so the file is already replaced. In a git repository, the committed `default.project.json` still has them.
 
 ### `init.codeOutsideSourcePaths` [#init-codeoutsidesourcepaths]
 

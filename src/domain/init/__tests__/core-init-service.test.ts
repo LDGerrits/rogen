@@ -1597,7 +1597,7 @@ describe("CoreInitService", () => {
 				warningDiagnostic(
 					"init.commentsDropped",
 					{ resource: "default.project.json" },
-					"default.rogen.json keeps 1 of the 2 comments of default.project.json, and init writes default.project.json over it. Copy the others from it first."
+					"default.rogen.json keeps 1 of the 2 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this before init writes, so you can copy them into default.rogen.json first."
 				),
 			]);
 		});
@@ -1619,7 +1619,7 @@ describe("CoreInitService", () => {
 					({ code }) => code === "init.commentsDropped"
 				)?.message
 			).toContain(
-				"Copy the others from it first, or take them from git later."
+				"so the others are lost from the folder, though git still has them."
 			);
 		});
 

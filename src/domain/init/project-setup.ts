@@ -674,7 +674,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 				warningDiagnostic(
 					"init.commentsDropped",
 					{ resource: project.tree.from },
-					`${project.configFile} keeps ${keptComments} of the ${liftedComments} comments of ${project.tree.from}, and init writes ${project.projectFile} over it. Copy the others from it first${this.directory.tracksProjectFile ? ", or take them from git later" : ""}.`
+					`${project.configFile} keeps ${keptComments} of the ${liftedComments} comments of ${project.tree.from}, and init writes ${project.projectFile} over it, so the others are lost${this.directory.tracksProjectFile ? " from the folder, though git still has them" : `. 'rogen init --dry-run' shows this before init writes, so you can copy them into ${project.configFile} first`}.`
 				)
 			);
 		for (const { stem, config: output } of OutputConfigs.of(config, {
