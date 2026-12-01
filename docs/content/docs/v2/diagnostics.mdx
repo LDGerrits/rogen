@@ -910,6 +910,14 @@ Warning. The `tree` has a `$path` to a project file such as `lib.project.json`, 
 default.rogen.json - warning: the tree mounts lib.project.json, which lib.rogen.json writes and nobody has written yet, so Rojo can't read it. Run 'rogen write lib'. (output.mountedProjectMissing)
 ```
 
+A `$path` to a folder that holds a `default.rogen.json` and no `default.project.json` gets the same warning. Rojo reads such a folder as plain files, the config among them as a module, until the config's project file exists, so the build has another shape once someone writes it.
+
+```
+default.rogen.json - warning: the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'. (output.mountedProjectMissing)
+```
+
+An `{ "optional": ... }` mount of a project file that is missing gets no warning, since Rojo skips it.
+
 Run the `rogen write` the warning names, and again when the mounted config changes.
 
 ### `output.nothingEmitted` [#output-nothingemitted]

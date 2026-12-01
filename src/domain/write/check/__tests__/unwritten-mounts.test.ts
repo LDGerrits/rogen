@@ -8,7 +8,7 @@ import { UnwrittenMounts } from "../unwritten-mounts.js";
 describe("UnwrittenMounts", () => {
 	let fs: MemoryFileSystemService;
 
-	const mounting = (target: string) =>
+	const mounting = (target: string | { optional: string }) =>
 		configOf({
 			routes: {},
 			sourcePaths: [],
@@ -20,7 +20,7 @@ describe("UnwrittenMounts", () => {
 			},
 		});
 
-	const warningsOf = (target: string) =>
+	const warningsOf = (target: string | { optional: string }) =>
 		instantiationOf([FileSystemService, fs])
 			.createInstance(UnwrittenMounts)
 			.diagnostics(mounting(target));
@@ -63,6 +63,49 @@ describe("UnwrittenMounts", () => {
 
 	it("should say nothing for a project file no config writes, which is a hand-written one that is gone", async () => {
 		expect(await warningsOf("lib.project.json")).toEqual([]);
+	});
+
+	it("should say nothing for an optional mount, which Rojo skips when it is not there", async () => {
+		await writeFiles(fs, "lib.rogen.json");
+
+		expect(await warningsOf({ optional: "lib.project.json" })).toEqual([]);
+	});
+
+	it("should say nothing for a .project.jsonc, which no config writes", async () => {
+		await writeFiles(fs, "lib.rogen.json");
+
+		expect(await warningsOf("lib.project.jsonc")).toEqual([]);
+	});
+
+	it("should name the config of a mounted folder that has no project file yet, and the write of the folder", async () => {
+		await writeFiles(fs, "sub/default.rogen.json", "sub/x/X.luau");
+
+		expect(await warningsOf("sub")).toMatchObject([
+			{
+				code: "output.mountedProjectMissing",
+				message:
+					"the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'.",
+				fixes: [{ run: { command: "rogen write sub", cwd: abs() } }],
+			},
+		]);
+	});
+
+	it("should say nothing for a mounted folder once its project file exists, or when it holds no config", async () => {
+		await writeFiles(
+			fs,
+			"sub/default.rogen.json",
+			"sub/default.project.json"
+		);
+		await writeFiles(fs, "plain/X.luau");
+
+		expect(await warningsOf("sub")).toEqual([]);
+		expect(await warningsOf("plain")).toEqual([]);
+	});
+
+	it("should say nothing for a mount of the folder of the config itself", async () => {
+		await writeFiles(fs, "default.rogen.json");
+
+		expect(await warningsOf(".")).toEqual([]);
 	});
 
 	it("should say nothing for a mount that is no project file", async () => {
