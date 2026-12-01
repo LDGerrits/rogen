@@ -49,6 +49,20 @@ describe("MetaReader", () => {
 			]);
 		});
 
+		it("should not read a meta file that is no regular file, such as a pipe, which never ends a read", async () => {
+			await fs.writeFile(abs("src/Combat/init.meta.json"), "{}");
+			await fs.writeFile(abs("src/Combat/A.luau"), "");
+			jest.spyOn(fs, "isFile").mockResolvedValue(false);
+			const reading = jest.spyOn(fs, "readFile");
+
+			const result = await read();
+
+			expect(result.isOk()).toBe(true);
+			expect(reading).not.toHaveBeenCalledWith(
+				abs("src/Combat/init.meta.json")
+			);
+		});
+
 		it("should give the reason, without a Node code, for a meta file it could not read", async () => {
 			await fs.writeFile(abs("src/Combat/init.meta.json"), "{}");
 			jest.spyOn(fs, "readFile").mockRejectedValue(

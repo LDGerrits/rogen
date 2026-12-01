@@ -254,6 +254,12 @@ export class MetaReader {
 	private async readMeta(
 		file: string
 	): Promise<Result<ParsedMeta, Diagnostic[]>> {
+		// A pipe or socket never ends a read, and Rojo skips it as no meta.
+		if (
+			(await this.fileSystemService.exists(file)) &&
+			!(await this.fileSystemService.isFile(file))
+		)
+			return RojoMeta.parse("{}", file);
 		const text = await tryWithAsync(() =>
 			this.fileSystemService.readFile(file)
 		);
