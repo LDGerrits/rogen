@@ -1,5 +1,6 @@
 import path from "path";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
+import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import { ConfigDiscovery } from "../config-discovery.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
@@ -104,10 +105,11 @@ describe("ConfigDiscovery", () => {
 
 			const result = await checked.discover([]);
 
-			expect(errorOf(result)).toBeInstanceOf(ProjectError);
-			expect(errorOf(result).message).toEqual(
-				".rogen.json in /repo: is old."
-			);
+			const error = errorOf(result);
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{ code: "stale", resource: path.join("/repo", ".rogen.json") },
+			]);
 		});
 
 		it("should not search the folders above", async () => {

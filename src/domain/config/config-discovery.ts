@@ -1,6 +1,7 @@
 import path from "path";
 import { isInside, samePath, selfAndAncestors } from "../../base/path.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { IoError, ProjectError, UsageError } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
@@ -290,17 +291,9 @@ export class ConfigDiscovery {
 	private async noDefault(
 		directory: string,
 		named: string | undefined
-	): Promise<ProjectError> {
+	): Promise<ProjectError | DiagnosticsError> {
 		const stale = await this.staleConfigsIn(directory);
-		if (stale.length > 0)
-			return new ProjectError(
-				stale
-					.map(
-						(found) =>
-							`${path.basename(found.resource)} in ${directory}: ${found.message}`
-					)
-					.join("\n")
-			);
+		if (stale.length > 0) return new DiagnosticsError(stale);
 		const others = (await this.list(directory)).map((file) =>
 			path.basename(file)
 		);
