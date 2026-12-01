@@ -1010,12 +1010,35 @@ describe("CoreInitService", () => {
 			]);
 		});
 
-		it("should not offer it when the only file is not plain JSON, but still say so", async () => {
+		it("should write the script when the only file is not plain JSON and the hook was asked for, and say to register it", async () => {
 			await write(CLAUDE, "{ // mine\n}");
 
 			const plan = await planned();
 
+			expect(names(plan)).toContain(SCRIPT);
+			expect(names(plan)).not.toContain(CLAUDE);
+			expect(plan?.notes).toEqual([
+				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
+			]);
+		});
+
+		it("should not write the script when the only file is not plain JSON and no hook was asked for, and say how to add it", async () => {
+			await write(CLAUDE, "{ // mine\n}");
+
+			const plan = await asking(answersEverything());
+
 			expect(names(plan)).not.toContain(SCRIPT);
+			expect(plan?.notes).toEqual([
+				".claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents",
+			]);
+		});
+
+		it("should say to register the script by hand when it is already there", async () => {
+			await write(CLAUDE, "{ // mine\n}");
+			await write(SCRIPT, "// hook");
+
+			const plan = await asking(answersEverything());
+
 			expect(plan?.notes).toEqual([
 				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
 			]);
