@@ -107,6 +107,16 @@ describe("platform/diagnostics/diagnostic", () => {
 			["/repo/", "see /repo/src/A.luau", "see src/A.luau"],
 			["/repo", "see /mnt/repo/src/A.luau", "see /mnt/repo/src/A.luau"],
 			["/repo", "(/repo/a, /repo/b)", "(a, b)"],
+			[
+				"/repo/a",
+				'path "/repo/a" holds "/repo/a/b"',
+				'path "." holds "b"',
+			],
+			[
+				"/repo/a",
+				'path "/repo" holds "/repo/c"',
+				'path ".." holds "/repo/c"',
+			],
 		])(
 			"should strip the working directory %j from %j only at the start of a path",
 			(cwd, message, expected) => {
