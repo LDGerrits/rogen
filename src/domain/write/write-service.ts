@@ -90,6 +90,12 @@ export function requireExpressionOf(
 		: undefined;
 }
 
+export function requireReasonOf(location: FileLocation): string | undefined {
+	return location.status === "placed" && location.code === "module"
+		? whyNotRequirable(location.instancePath)
+		: undefined;
+}
+
 export function requireNoteOf(location: FileLocation): string | undefined {
 	if (location.status !== "placed" || !location.named) return undefined;
 	if (location.code === undefined) return undefined;

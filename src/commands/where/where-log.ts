@@ -17,7 +17,7 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import { LogService } from "../../platform/log/log-service.js";
 import { instanceKey } from "../../domain/roblox/roblox.js";
-import { Answer, WhereAnswers } from "./where-answers.js";
+import { Answer, WhereAnswers, hasError } from "./where-answers.js";
 
 function patternRelativeTo(cwd: string, escaped: string): string {
 	const pattern = unescapedGlob(escaped);
@@ -135,14 +135,14 @@ export class WhereLog {
 			const requires = [
 				...new Set(
 					answers.flatMap((answer) =>
-						answer.kind === "file"
+						answer.kind === "file" && !hasError(answer)
 							? (requireExpressionOf(answer.location) ?? [])
 							: []
 					)
 				),
 			];
 			const requirements = answers.map((answer) =>
-				answer.kind === "file"
+				answer.kind === "file" && !hasError(answer)
 					? requireNoteOf(answer.location)
 					: undefined
 			);

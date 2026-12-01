@@ -14,6 +14,7 @@ import {
 } from "../../domain/write/write-service.js";
 import {
 	Diagnostic,
+	isError,
 	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 
@@ -42,6 +43,9 @@ interface Routeless {
 }
 
 const MOUNTS_LISTED = 3;
+
+export const hasError = (answer: Answer): boolean =>
+	answer.kind === "file" && answer.diagnostics.some(isError);
 
 const sourceOf = (answer: Answer): string =>
 	answer.kind === "file" ? answer.location.source : answer.instance;
