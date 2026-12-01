@@ -35,7 +35,14 @@ try {
 	fs.mkdirSync(project);
 	fs.writeFileSync(path.join(project, "package.json"), '{ "private": true }');
 	npm(
-		["install", "--no-audit", "--no-fund", path.join(work, tarball)],
+		[
+			"install",
+			"--no-audit",
+			"--no-fund",
+			"--foreground-scripts",
+			"--loglevel=verbose",
+			path.join(work, tarball),
+		],
 		project
 	);
 
