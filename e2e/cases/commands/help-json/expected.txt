@@ -178,7 +178,8 @@ stdout:
           }
         ],
         "effects": [
-          "writesFiles"
+          "writesFiles",
+          "runsProcesses"
         ]
       },
       {
