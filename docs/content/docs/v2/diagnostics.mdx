@@ -156,10 +156,10 @@ Fix the rule as the message says. A `use` is one of `serverScript`, `clientScrip
 
 ### `config.invalidRouteKey` [#config-invalidroutekey]
 
-Error. A route key is neither a name nor a file-name pattern. A name is letters and digits that start with a letter, because it appears in folder and file names. A pattern such as `*.tsx`, `*Controller` or `*[Ss]ervice` is a glob in Rojo's syntax on the characters of a file name: `*`, `?`, a closed `[...]` class and a closed `{a,b}` group with none nested, but no `/`, `**`, `@` or parentheses, since it matches a file's name and never its path.
+Error. A route key is neither a name nor a file-name pattern. A name is ASCII letters and digits that start with a letter, because it appears in folder and file names. A pattern such as `*.tsx`, `*Controller` or `*[Ss]ervice` is a glob in Rojo's syntax on the characters of a file name: `*`, `?`, a closed `[...]` class and a closed `{a,b}` group with none nested, but no `/`, `**`, `@` or parentheses, since it matches a file's name and never its path.
 
 ```
-error: route key "ser-ver" is invalid: use a name of letters and digits, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
+error: route key "ser-ver" is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
 ```
 
 Rename the key, for example to `server`, or write the pattern on the file name alone. See [Routing](/docs/v2/routing).
@@ -894,7 +894,7 @@ Check that the folder is writable, and that no other program locks the file. Rog
 Warning. `rogen check` found a project file on disk that differs from what `rogen write` would write now, so the file is stale. Without paths, `check` compares the project file of every config in the folder. With paths, it compares the project files of the configs that those paths belong to. `check` writes nothing.
 
 ```
-warning: this file is out of date: its sources changed. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
 ```
 
 Run `rogen write`. For a project other than `default`, run `rogen write <project>`. In `--json`, the diagnostic carries the command as a `run` fix. If git tracks the project file, commit the result. If git ignores it, a stale copy does no harm.
@@ -1166,7 +1166,7 @@ Only `sourcemap` stops with this error. `build` and `serve` read the file correc
 
 ### `rojo.commandFailed` [#rojo-commandfailed]
 
-Error. Rojo exited with an error while Rogen ran it, such as `rojo build` for `rogen build -o`. The first line says what Rojo couldn't do. Each line that Rojo printed follows, indented, in Rojo's order, and each `Caused by:` line is one cause in Rojo's chain. In `--json`, the diagnostic's `details` array holds those lines.
+Error. Rojo exited with an error while Rogen ran it, such as `rojo build` for `rogen build -o`, or `rojo plugin install` for `rogen plugin install`. The first line says what Rojo couldn't do. Each line that Rojo printed follows, indented, in Rojo's order, and each `Caused by:` line is one cause in Rojo's chain. In `--json`, the diagnostic's `details` array holds those lines.
 
 ```
 default.project.json - error: Rojo couldn't build this project: (rojo.commandFailed)

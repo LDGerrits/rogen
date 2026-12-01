@@ -249,7 +249,7 @@ describe("CoreConfigService", () => {
 
 				expect(problems).toEqual([
 					[
-						'route key "my-key" is invalid: use a name of letters and digits, or a file-name pattern such as "*.tsx".',
+						'route key "my-key" is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx".',
 						"/repo/default.rogen.json",
 						3,
 						13,
@@ -281,7 +281,7 @@ describe("CoreConfigService", () => {
 				["*@client", 'a key has no "@"'],
 				[
 					"Shop-Thing",
-					'use a name of letters and digits, or a file-name pattern such as "*.tsx"',
+					'use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx"',
 				],
 			])(
 				"should reject %j, saying what is wrong with it",

@@ -7,7 +7,6 @@ exit 1
 stdout: (not shown)
 stderr:
   error: broken/default.rogen.json · not loaded
-  broken/default.rogen.json:1:13 - error: invalid JSONC: expected a value. (config.invalidSyntax)
   broken/default.rogen.json:1:13 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
 
 $ rogen build ok -o game.rbxl
@@ -18,7 +17,6 @@ $ rogen build broken -o game.rbxl
 exit 1
 stderr:
   error: broken/default.rogen.json · not loaded
-  broken/default.rogen.json:1:13 - error: invalid JSONC: expected a value. (config.invalidSyntax)
   broken/default.rogen.json:1:13 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
 
 $ rogen build ok
@@ -53,7 +51,6 @@ stdout:
 $ rogen where broken
 exit 1
 stderr:
-  broken/default.rogen.json:1:13 - error: invalid JSONC: expected a value. (config.invalidSyntax)
   broken/default.rogen.json:1:13 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
 
 $ rogen where --nope
@@ -64,7 +61,6 @@ stderr:
 $ rogen serve broken
 exit 1
 stderr:
-  broken/default.rogen.json:1:13 - error: invalid JSONC: expected a value. (config.invalidSyntax)
   broken/default.rogen.json:1:13 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
 
 $ rogen serve ok --port abc
@@ -75,7 +71,8 @@ stderr:
 $ rogen syncback broken -i game.rbxl -y
 exit 1
 stderr:
-  error: The input file game.rbxl does not exist. Save the place from Studio, and pass its path as --input.
+  error: broken/default.rogen.json · not loaded
+  broken/default.rogen.json:1:13 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
 
 $ rogen syncback ok
 exit 2
@@ -86,7 +83,6 @@ $ rogen upload broken --asset_id 1
 exit 1
 stderr:
   error: broken/default.rogen.json · not loaded
-  broken/default.rogen.json:1:13 - error: invalid JSONC: expected a value. (config.invalidSyntax)
   broken/default.rogen.json:1:13 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
 
 $ rogen upload ok
@@ -107,7 +103,7 @@ stderr:
 $ rogen init a b
 exit 2
 stderr:
-  error: init takes one folder.
+  error: init takes one folder, and 'b' is a second.
 
 $ rogen plugin install
 exit 0
@@ -118,7 +114,7 @@ $ rogen plugin uninstall
 exit 1
 stderr:
   Rojo: Your platform is not currently supported
-  error: Rojo couldn't run 'rojo plugin uninstall' (exit code 1).
+  . - error: Rojo couldn't run 'rojo plugin uninstall' (exit code 1). (rojo.commandFailed)
 
 $ rogen plugin
 exit 2

@@ -151,7 +151,7 @@ describe("sourcemap command", () => {
 		);
 
 		expect(((await running) as ResultError<Error>).error.message).toContain(
-			"unexpected argument 'places/arena'"
+			"'places/arena' is a second"
 		);
 		expect(processes.spawned).toEqual([]);
 	});

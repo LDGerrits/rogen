@@ -3,7 +3,7 @@ import { jest } from "@jest/globals";
 import path from "path";
 import "../init-command.js";
 import { commandHarness } from "../../__tests__/command-harness.js";
-import { CancelledError } from "../../../base/errors.js";
+import { CancelledError, UsageError } from "../../../base/errors.js";
 import { Result, ResultError, err } from "../../../base/result.js";
 import { configStructure } from "../../../domain/config/config-structure.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
@@ -1498,6 +1498,20 @@ describe("init command", () => {
 		expect(errorMessage(result)).toContain("Permission denied");
 	});
 
+	it("should print no frame for a usage error when it asks nothing", async () => {
+		const log = new MockLogService();
+
+		const result = await runInit(
+			new MockPromptService([], false),
+			log,
+			{ kind: "plugin", places: true },
+			[]
+		);
+
+		expect((result as ResultError<Error>).error).toBeInstanceOf(UsageError);
+		expect(log.lines).toEqual([]);
+	});
+
 	it("should reject several arguments", async () => {
 		const result = await runInit(
 			new MockPromptService([], false),
@@ -1506,7 +1520,9 @@ describe("init command", () => {
 			["lobby", "shop"]
 		);
 
-		expect(errorMessage(result)).toBe("init takes one folder.");
+		expect(errorMessage(result)).toBe(
+			"init takes one folder, and 'shop' is a second."
+		);
 		expect(await exists("default.rogen.json")).toBe(false);
 	});
 

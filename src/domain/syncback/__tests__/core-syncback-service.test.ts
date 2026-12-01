@@ -224,7 +224,7 @@ describe("CoreSyncbackService", () => {
 			);
 
 			expect(prepared.isErr() && prepared.error.message).toBe(
-				"unexpected argument 'b' found: syncback takes one [PROJECT]. Usage: rogen syncback [OPTIONS] [PROJECT]"
+				"syncback takes one [PROJECT], and 'b' is a second. Usage: rogen syncback [OPTIONS] [PROJECT]"
 			);
 		});
 

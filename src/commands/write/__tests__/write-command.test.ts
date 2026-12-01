@@ -421,7 +421,7 @@ describe("write command", () => {
 
 		const { error } = result as ResultError<Error>;
 		expect(error).toMatchObject({
-			hint: "Name one of them, or run 'rogen write' to write them all.",
+			hint: "Name one of them.",
 		});
 	});
 

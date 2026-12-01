@@ -6,6 +6,7 @@ import {
 import {
 	Diagnostic,
 	DiagnosticSeverity,
+	diagnosticSummary,
 	renderDiagnostic,
 } from "../diagnostics/diagnostic.js";
 import { diagnosticAnnotationLine } from "../diagnostics/diagnostic-annotation-line.js";
@@ -219,7 +220,7 @@ export abstract class AbstractLogService implements LogService {
 		found: readonly Diagnostic[],
 		{ present = (all) => all, asResult }: DiagnosticsPresentation = {}
 	): void {
-		for (const diagnostic of found) this.annotate(diagnostic);
+		this.annotate(found);
 		for (const diagnostic of present(found))
 			if (asResult) this.result(this.rendered(diagnostic));
 			else this.diagnostic(diagnostic);
@@ -239,12 +240,19 @@ export abstract class AbstractLogService implements LogService {
 
 	crash(_error: unknown): void {}
 
-	private annotate(diagnostic: Diagnostic): void {
-		if (this.annotationsIn === undefined || !this.shows(diagnostic)) return;
-		this.put(
-			"annotation",
-			diagnosticAnnotationLine(diagnostic, this.annotationsIn)
-		);
+	annotate(found: readonly Diagnostic[]): void {
+		const { annotationsIn } = this;
+		if (annotationsIn === undefined) return;
+		for (const diagnostic of found)
+			if (this.shows(diagnostic))
+				this.put(
+					"annotation",
+					diagnosticAnnotationLine(diagnostic, annotationsIn)
+				);
+	}
+
+	diagnosticText(diagnostic: Diagnostic, withResource: boolean): string {
+		return this.rendered(diagnostic, withResource);
 	}
 
 	private diagnostic(diagnostic: Diagnostic): void {
@@ -265,21 +273,21 @@ export abstract class AbstractLogService implements LogService {
 		);
 	}
 
-	private rendered(diagnostic: Diagnostic): string {
+	private rendered(diagnostic: Diagnostic, withResource = true): string {
 		const { resource, message, details, severity } = diagnostic;
-		return renderDiagnostic(
-			{
-				...diagnostic,
-				resource: defanged(resource),
-				message: defanged(message),
-				details: details?.map(defanged),
-			},
-			this.cwd,
-			(label) =>
-				this.style(
-					severity === DiagnosticSeverity.Error ? "red" : "yellow",
-					label
-				)
-		);
+		const safe = {
+			...diagnostic,
+			resource: defanged(resource),
+			message: defanged(message),
+			details: details?.map(defanged),
+		};
+		const label = (text: string) =>
+			this.style(
+				severity === DiagnosticSeverity.Error ? "red" : "yellow",
+				text
+			);
+		return withResource
+			? renderDiagnostic(safe, this.cwd, label)
+			: diagnosticSummary(safe, this.cwd, label);
 	}
 }

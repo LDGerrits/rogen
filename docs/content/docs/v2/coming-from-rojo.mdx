@@ -34,7 +34,7 @@ In the folder that holds `default.project.json`, run `rogen init`. It moves no f
 }
 ```
 
-`src/shared` becomes a route, each key spelled as its folder is, and every file lands where Rojo put it, so your requires keep working. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it, so stop tracking the written file:
+The `tree` also keeps the `Workspace` with its Baseplate, `Lighting` and `SoundService` nodes of Rojo's template, left out above. `src/shared` becomes a route, each key spelled as its folder is, and every file lands where Rojo put it, so your requires keep working. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it, so stop tracking the written file:
 
 ```bash
 echo '*.project.json' >> .gitignore

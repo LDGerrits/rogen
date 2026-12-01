@@ -1,5 +1,6 @@
 import path from "path";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
+import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import { ConfigDiscovery } from "../config-discovery.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
@@ -82,8 +83,23 @@ describe("ConfigDiscovery", () => {
 			const result = await discovery.discover([]);
 
 			expect(errorOf(result).message).toEqual(
-				"No default.rogen.json or default.project.json in this folder (/repo). It holds dist.rogen.json, release.rogen.jsonc. Name one of them, or run 'rogen write' to write them all."
+				"No default.rogen.json or default.project.json in this folder (/repo). It holds dist.rogen.json, release.rogen.jsonc. Name one of them."
 			);
+		});
+
+		it("should say a default config that is a folder can't be read", async () => {
+			await fs.createDirectory("/repo/default.rogen.json");
+			await fs.writeFile("/repo/default.project.json", "{}");
+
+			const error = errorOf(await discovery.discover([]));
+
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{
+					code: "config.unreadable",
+					resource: path.join("/repo", "default.rogen.json"),
+				},
+			]);
 		});
 
 		it("should name the stale config a registered check finds", async () => {
@@ -104,10 +120,11 @@ describe("ConfigDiscovery", () => {
 
 			const result = await checked.discover([]);
 
-			expect(errorOf(result)).toBeInstanceOf(ProjectError);
-			expect(errorOf(result).message).toEqual(
-				".rogen.json in /repo: is old."
-			);
+			const error = errorOf(result);
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{ code: "stale", resource: path.join("/repo", ".rogen.json") },
+			]);
 		});
 
 		it("should not search the folders above", async () => {

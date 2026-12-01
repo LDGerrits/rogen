@@ -1,7 +1,7 @@
 $ rogen check src/A.luau
 exit 1
 stdout:
-  default.project.json - warning: this file is out of date: its sources changed. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+  default.project.json - warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
   out - warning: the compiled path "out" doesn't exist yet. Run your compiler or processor first. (output.nothingEmitted)
 
 $ rogen check src/A.luau --json
@@ -13,7 +13,7 @@ stdout:
         "file": "<dir>/default.project.json",
         "severity": "warning",
         "code": "output.differs",
-        "message": "this file is out of date: its sources changed. Run 'rogen write'; to change it, edit default.rogen.json.",
+        "message": "this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-differs",
         "fixes": [
           {
@@ -37,5 +37,5 @@ stdout:
 $ rogen check
 exit 1
 stdout:
-  default.project.json - warning: this file is out of date: its sources changed. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+  default.project.json - warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
   out - warning: the compiled path "out" doesn't exist yet. Run your compiler or processor first. (output.nothingEmitted)

@@ -1,7 +1,7 @@
 $ rogen check
 exit 1
 stdout:
-  lobby.project.json - warning: this file is out of date: its sources changed. Run 'rogen write lobby'; to change it, edit lobby.rogen.json. (output.differs)
+  lobby.project.json - warning: this file differs from what its config writes. Run 'rogen write lobby'; to change it, edit lobby.rogen.json. (output.differs)
 
 $ rogen write lobby
 exit 0

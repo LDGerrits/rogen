@@ -17,6 +17,10 @@ export class NullLogService implements LogService {
 	success(_message: string): void {}
 	outro(_message: string): void {}
 	closeFrame(_message: string): void {}
+	annotate(_found: readonly Diagnostic[]): void {}
+	diagnosticText(_diagnostic: Diagnostic, _withResource: boolean): string {
+		return "";
+	}
 	diagnostics(
 		_found: readonly Diagnostic[],
 		_how?: DiagnosticsPresentation

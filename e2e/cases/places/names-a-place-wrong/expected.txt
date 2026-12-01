@@ -16,4 +16,4 @@ stderr:
 $ rogen serve places/lobby places/arena
 exit 2
 stderr:
-  error: unexpected argument 'places/arena' found: serve takes one [PROJECT]. Serve a second place from a second terminal, as 'rogen serve <project> --port <port>'.
+  error: serve takes one [PROJECT], and 'places/arena' is a second. Serve a second place from a second terminal, as 'rogen serve <project> --port <port>'.

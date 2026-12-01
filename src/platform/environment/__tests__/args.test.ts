@@ -410,11 +410,27 @@ describe("parseArgs", () => {
 		);
 	});
 
-	it("should take -v, --help and a flag and its negation more than once", () => {
+	it("should take -v and --help more than once", () => {
 		expect(values(["build", "-v", "-v"]).verbose).toEqual([true, true]);
 		expect(parse(["build", "--help", "-h"]).isOk()).toBe(true);
-		expect(values(["build", "--hook", "--no-hook"]).hook).toBe(false);
 	});
+
+	it.each([
+		[["build", "--hook", "--no-hook"], "--hook", "--no-hook"],
+		[["build", "--no-hook", "--hook"], "--no-hook", "--hook"],
+	])(
+		"should refuse a flag and its negation together in %j",
+		(argv, first, second) => {
+			const result = parse(argv);
+
+			expect(result.isErr() && result.error).toEqual(
+				new UsageError(
+					`'${first}' and '${second}' contradict each other.`,
+					"Give only one of them."
+				)
+			);
+		}
+	);
 
 	it("should take an option of one value once, and one of several values any number of times", () => {
 		expect(values(["build", "--listing", "glob"]).listing).toBe("glob");

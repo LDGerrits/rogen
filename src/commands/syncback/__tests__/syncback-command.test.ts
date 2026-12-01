@@ -117,7 +117,7 @@ describe("syncback command", () => {
 		);
 
 		expect(((await running) as ResultError<Error>).error.message).toContain(
-			"unexpected argument 'b' found: syncback takes one [PROJECT]"
+			"syncback takes one [PROJECT], and 'b' is a second"
 		);
 		expect(processes.spawned).toEqual([]);
 	});

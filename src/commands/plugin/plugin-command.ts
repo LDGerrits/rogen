@@ -85,7 +85,13 @@ registerCommand(
 						positionals: ["plugin"],
 						options: {},
 					});
-			if (!isSubcommand(action) || rest.length > 0) {
+			if (isSubcommand(action) && rest.length > 0)
+				return err(
+					new UsageError(
+						`'rogen plugin ${action}' takes no argument, and '${rest[0]}' is one.`
+					)
+				);
+			if (!isSubcommand(action)) {
 				const suggestion =
 					action === undefined || isSubcommand(action)
 						? undefined

@@ -1,6 +1,10 @@
 import path from "path";
 import { isInside, samePath, selfAndAncestors } from "../../base/path.js";
-import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
+import {
+	Diagnostic,
+	errorDiagnostic,
+} from "../../platform/diagnostics/diagnostic.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { IoError, ProjectError, UsageError } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
@@ -120,7 +124,8 @@ export class ConfigDiscovery {
 			if (files.includes(file))
 				return err(
 					new UsageError(
-						`"${refs[index]}" was named more than once; each config can only be built once per invocation.`
+						`"${refs[index]}" was named more than once.`,
+						"Name each config once."
 					)
 				);
 			files.push(file);
@@ -282,6 +287,19 @@ export class ConfigDiscovery {
 		if (configs.length > 1)
 			return err(keepOne(directory, DEFAULT_CONFIG_FILE_NAMES));
 		if (configs.length === 1) return ok(configs[0]);
+		for (const name of DEFAULT_CONFIG_FILE_NAMES) {
+			const folder = path.join(directory, name);
+			if (await this.fileSystemService.isDirectory(folder))
+				return err(
+					new DiagnosticsError([
+						errorDiagnostic(
+							"config.unreadable",
+							{ resource: folder },
+							"the config could not be read: it is a folder."
+						),
+					])
+				);
+		}
 		const adopted = await this.adoptable(directory);
 		if (adopted) return ok(adopted);
 		return err(await this.noDefault(directory, named));
@@ -290,17 +308,9 @@ export class ConfigDiscovery {
 	private async noDefault(
 		directory: string,
 		named: string | undefined
-	): Promise<ProjectError> {
+	): Promise<ProjectError | DiagnosticsError> {
 		const stale = await this.staleConfigsIn(directory);
-		if (stale.length > 0)
-			return new ProjectError(
-				stale
-					.map(
-						(found) =>
-							`${path.basename(found.resource)} in ${directory}: ${found.message}`
-					)
-					.join("\n")
-			);
+		if (stale.length > 0) return new DiagnosticsError(stale);
 		const others = (await this.list(directory)).map((file) =>
 			path.basename(file)
 		);
@@ -310,9 +320,7 @@ export class ConfigDiscovery {
 		return new ProjectError(
 			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where} (${directory}).${holds}`,
 			others.length > 0
-				? named === undefined
-					? "Name one of them, or run 'rogen write' to write them all."
-					: "Name one of them."
+				? "Name one of them."
 				: "Run 'rogen init' to create one."
 		);
 	}

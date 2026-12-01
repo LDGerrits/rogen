@@ -4,5 +4,5 @@ stdout:
   Writing src/Net/init.luau
   Writing src/Net
 stderr:
-  default.project.json - warning: this file is out of date: its sources changed. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
-  Syncback would change 2 paths (2 to write).
+  default.project.json - warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+  Syncback would change 1 file (1 to write).

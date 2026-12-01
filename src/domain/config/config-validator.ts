@@ -40,7 +40,7 @@ import { ResolvedConfig, ResolvedConfigFile } from "./resolved-config.js";
 const FALLBACK_NAME = "project";
 
 const KEY_RULE =
-	'use a name of letters and digits, or a file-name pattern such as "*.tsx"';
+	'use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx"';
 
 export class ConfigValidator {
 	private readonly problems = new DiagnosticCollector();
