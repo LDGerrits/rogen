@@ -124,7 +124,33 @@ export class TreePlan {
 					)
 					.withMountsReturned(routedMounts, false)
 			: project;
-		const mounted = settled.withMounts(mounts);
+		const alsoMounted = restored.flatMap(({ mount, target }) =>
+			removed
+				.filter(
+					(other) =>
+						landings.includes(placeOf(other)) &&
+						!unroutedPlaces.has(placeOf(other)) &&
+						rojoPathTarget(other.path) !==
+							rojoPathTarget(mount.path) &&
+						containsPosix(
+							normalizeDir(rojoPathTarget(other.path)),
+							target
+						)
+				)
+				.map((other) => ({
+					instancePath: [
+						...other.instancePath,
+						...path.posix
+							.relative(
+								normalizeDir(rojoPathTarget(other.path)),
+								target
+							)
+							.split("/"),
+					],
+					path: mount.path,
+				}))
+		);
+		const mounted = settled.withMountsAt(alsoMounted).withMounts(mounts);
 		const kept = project.keptMounts(dirs).map(describeMount);
 		const restoredPlaces = new Set(
 			restored.map(({ mount }) => placeOf(mount))
@@ -169,6 +195,10 @@ export class TreePlan {
 				...restored.map(
 					({ node, mount, reason }) =>
 						`Kept ${node} in the tree as a $path mount, since ${carried(mount) ? "a route can't carry its settings" : `no route can make it: ${reason}`}.`
+				),
+				...alsoMounted.map(
+					({ instancePath, path: mounted }) =>
+						`Mounted ${normalizeDir(rojoPathTarget(mounted))} at ${instanceKey(instancePath)} too, where Rojo had it inside ${instanceKey(instancePath.slice(0, -1))}, since a route leaves out a folder that the tree mounts.`
 				),
 				...(kept.length > 0
 					? [
