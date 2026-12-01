@@ -1499,6 +1499,37 @@ describe("CoreInitService", () => {
 			]);
 		});
 
+		it("should not call a TypeScript file at the root code, since it is a tool's configuration", async () => {
+			await write("game/Main.server.luau");
+			await write("eslint.config.ts");
+			await write("vite.config.tsx");
+
+			const plan = await planOf();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+
+		it("should name no source path to move code into when a lifted project has none", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $className: "Folder", Inner: { $path: "lib" } },
+				},
+			});
+			await write("lib/init.luau");
+			await write("examples/demo.server.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).sourcePaths).toEqual([]);
+			expect(plan?.warnings).toEqual([
+				warningDiagnostic(
+					"init.codeOutsideSourcePaths",
+					{ resource: "default.rogen.json" },
+					`examples holds code outside the source paths and mounts, so it is not placed. Add its folder to "sourcePaths".`
+				),
+			]);
+		});
+
 		it("should warn of code that neither a source path holds nor the tree mounts in a lifted project", async () => {
 			await lift({
 				ServerScriptService: { Admin: { $path: "src/server/Admin" } },
