@@ -301,6 +301,43 @@ describe("MirrorWorkspace", () => {
 			expect(await fs.exists(abs("src/Inventory"))).toBe(true);
 		});
 
+		it.each([
+			[
+				"Instance has children with duplicate name (case may not exactly match):",
+				["S, T.", "It will instead be synced back as a Rbxm."],
+				"ServerScriptService/Inventory holds instances that share a name: S, T. Rename one",
+			],
+			[
+				"Instance has children with duplicate name (case may not exactly match):",
+				["S.", "It will instead be synced back as a Rbxm."],
+				"ServerScriptService/Inventory holds two instances named S. Rename one",
+			],
+			[
+				"name 'a:b' is not legal to write to the file system.",
+				["It will instead be synced back as a Rbxm."],
+				"ServerScriptService/Inventory holds an instance named a:b, a name no file can have. Rename it",
+			],
+		])(
+			"should name the children Rojo can't write as files: %s",
+			async (why, details, message) => {
+				const config = await prepared([
+					"src/Inventory/Bag@Server.luau",
+				]);
+				rojo.say = async () => [
+					{
+						severity: "warning",
+						text: `Could not syncback ServerScriptService/Inventory as a Directory because: ${why}`,
+						details,
+					},
+					`Writing ${root}.rbxm`,
+				];
+
+				const outcome = await syncback(config);
+
+				expect(failureOf(outcome).message).toContain(message);
+			}
+		);
+
 		it.each(["rbxm", "rbxmx"])(
 			"should write nothing when Rojo would write a folder of the project as a .%s model",
 			async (extension) => {

@@ -314,23 +314,34 @@ export class MirrorWorkspace {
 				) ||
 				(await this.replacesFolder(path.resolve(projectDir, file)))
 			)
-				return err(this.unwritable(file));
+				return err(this.unwritable(file, dry.value));
 		}
 		return rojo.listOn(this.file, signal);
 	}
 
-	private unwritable(file: string): DiagnosticsError {
+	private unwritable(
+		file: string,
+		said: readonly ServerMessage[]
+	): DiagnosticsError {
 		const written = file.split("/").slice(MIRROR.split("/").length);
-		const what = MODEL.test(file)
-			? `${this.instanceAt(written.join("/").replace(MODEL, ""))} holds instances that share a name, or one with a name no file can have. Rename them`
-			: `an instance has a name no file can have, so Rojo would write ${written.join("/")}. Rename it`;
 		return new DiagnosticsError([
 			errorDiagnostic(
 				"syncback.unwritableName",
 				{ resource: this.request.project.file },
-				`${what} in Studio, then run syncback again.`
+				`${MODEL.test(file) ? this.holdsUnwritable(written, said) : `an instance has a name no file can have, so Rojo would write ${written.join("/")}. Rename it`} in Studio, then run syncback again.`
 			),
 		]);
+	}
+
+	private holdsUnwritable(
+		written: readonly string[],
+		said: readonly ServerMessage[]
+	): string {
+		const folder = this.instanceAt(written.join("/").replace(MODEL, ""));
+		const named = RojoSyncback.unwritableIn(said, folder);
+		return named
+			? `${folder} holds ${named}. Rename ${named.startsWith("an ") ? "it" : "one"}`
+			: `${folder} holds instances that share a name, or one with a name no file can have. Rename them`;
 	}
 
 	/**

@@ -37,6 +37,11 @@ const ONLY_IN_PROJECT =
 const DUPLICATED =
 	/The child '(?<child>[^']+)' of '(?<parent>[^']+)' is duplicated in the place file/;
 
+const NOT_A_FOLDER =
+	/^Could not syncback (?<instance>.+?) as a Directory because: (?<why>.+)$/;
+
+const ILLEGAL_NAME = /^name '(?<name>.+)' is not legal/;
+
 const UNREADABLE_INPUT =
 	/^Could not (deserialize .+ file at |detect what kind)/;
 
@@ -79,6 +84,28 @@ export class RojoSyncback {
 				},
 			];
 		});
+	}
+
+	/**
+	 * What Rojo's warning says about the children of `instance` that it
+	 * can't write as files, where it names them.
+	 */
+	static unwritableIn(
+		messages: readonly ServerMessage[],
+		instance: string
+	): string | undefined {
+		for (const { text, details } of messages) {
+			const found = NOT_A_FOLDER.exec(text)?.groups;
+			if (found?.instance !== instance) continue;
+			const name = ILLEGAL_NAME.exec(found.why)?.groups?.name;
+			if (name)
+				return `an instance named ${name}, a name no file can have`;
+			const shared = (details?.[0] ?? "").replace(/\.$/, "").split(", ");
+			return shared.length === 1
+				? `two instances named ${shared[0]}`
+				: `instances that share a name: ${shared.join(", ")}`;
+		}
+		return undefined;
 	}
 
 	static written(messages: readonly ServerMessage[]): string[] {

@@ -10,7 +10,8 @@ import { ServerMessage } from "../../runner/rojo-server.js";
 
 export class FakeRojo implements RojoCommandService {
 	declare readonly _serviceBrand: undefined;
-	say: () => Promise<string[] | DiagnosticsError> = async () => [];
+	say: () => Promise<(string | ServerMessage)[] | DiagnosticsError> =
+		async () => [];
 
 	run(): never {
 		throw new Error("not used");
@@ -38,10 +39,11 @@ export class FakeRojo implements RojoCommandService {
 			return ok({ project, messages: [], failure: said });
 		return ok({
 			project,
-			messages: said.map((text): ServerMessage => ({
-				severity: "unrecognised",
-				text,
-			})),
+			messages: said.map((text): ServerMessage =>
+				typeof text === "string"
+					? { severity: "unrecognised", text }
+					: text
+			),
 		});
 	}
 }
