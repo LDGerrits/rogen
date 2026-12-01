@@ -37,6 +37,9 @@ const ONLY_IN_PROJECT =
 const DUPLICATED =
 	/The child '(?<child>[^']+)' of '(?<parent>[^']+)' is duplicated in the place file/;
 
+const UNREADABLE_INPUT =
+	/^Could not (deserialize .+ file at |detect what kind)/;
+
 const TOO_LONG = /failed to create file `(?<file>[^`]+)`/;
 
 export interface RefusedNode {
@@ -190,18 +193,27 @@ export class RojoSyncback {
 	 */
 	private unstaged(failure: Error): Error {
 		if (!(failure instanceof DiagnosticsError)) return failure;
+		const { input, cwd, project } = this.request;
+		const file = path.resolve(cwd, input);
 		const swap = (text: string) =>
 			text
 				.replaceAll(
 					SYNCBACK_FILES.project,
-					path.basename(this.request.project.projectFile)
+					path.basename(project.projectFile)
 				)
-				.replaceAll(`${MIRROR}/`, "");
+				.replaceAll(`${MIRROR}/`, "")
+				.replaceAll(file, input);
 		const swapped = failure.diagnostics.map((diagnostic) => ({
 			...diagnostic,
 			message: swap(diagnostic.message),
 			...(diagnostic.details && {
 				details: diagnostic.details.map(swap),
+			}),
+			...(diagnostic.details?.some((line) =>
+				UNREADABLE_INPUT.test(line)
+			) && {
+				resource: file,
+				message: "Rojo couldn't read the input as a place or model:",
 			}),
 		}));
 		return isSameJson(swapped, failure.diagnostics)

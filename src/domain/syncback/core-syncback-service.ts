@@ -22,6 +22,7 @@ import {
 	SyncbackRequest,
 	SyncbackResult,
 	SyncbackRun,
+	isPlaceFileName,
 	placeFileAmong,
 } from "./syncback.js";
 import { leftOutDiagnostics } from "./left-out-diagnostics.js";
@@ -135,10 +136,10 @@ export class CoreSyncbackService implements SyncbackService {
 				`The input ${input} is not a file.`,
 				"Pass the place or model file saved from Studio as --input."
 			);
-		if (placeFileAmong([input]) === undefined)
+		if (!isPlaceFileName(input))
 			return new IoError(
 				`The input file ${input} is not a place or model file.`,
-				"Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio."
+				"Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio; Rojo reads the extension in lower case."
 			);
 		return undefined;
 	}

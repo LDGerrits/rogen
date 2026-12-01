@@ -216,6 +216,16 @@ describe("CoreSyncbackService", () => {
 			);
 		});
 
+		it("should refuse an upper-case extension, which Rojo does not read", async () => {
+			await fs.writeFile(abs("GAME.RBXL"), "place");
+
+			const prepared = await service.prepare([], "GAME.RBXL", "/repo");
+
+			expect(prepared.isErr() && prepared.error.message).toContain(
+				"The input file GAME.RBXL is not a place or model file."
+			);
+		});
+
 		it("should refuse a second project", async () => {
 			const prepared = await service.prepare(
 				["a", "b"],

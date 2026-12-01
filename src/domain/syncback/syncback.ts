@@ -74,6 +74,10 @@ export interface SyncbackRun {
 
 const PLACE_FILE = /\.rbxlx?$|\.rbxmx?$/i;
 
+/** Rojo reads the extension in lower case only. */
+export const isPlaceFileName = (name: string): boolean =>
+	/\.(rbxlx?|rbxmx?)$/.test(name);
+
 export function placeFileAmong(names: readonly string[]): string | undefined {
 	return names.find((name) => PLACE_FILE.test(name));
 }

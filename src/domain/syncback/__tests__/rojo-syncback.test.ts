@@ -124,6 +124,26 @@ describe("RojoSyncback", () => {
 				).listOn("/repo/x.project.json", new AbortController().signal)
 			) as DiagnosticsError;
 
+		it.each([
+			["Could not deserialize binary place file at /repo/game.rbxl"],
+			[
+				"Could not detect what kind of file was inputted. Expected input file to end in .rbxl, .rbxlx, .rbxm, or .rbxmx.",
+			],
+		])("should blame the input, not the project, for: %s", async (said) => {
+			const explained = await listed(failed(said, "Caused by:", "x"));
+
+			expect(explained.diagnostics[0]).toMatchObject({
+				code: "rojo.commandFailed",
+				resource: path.resolve("/repo", "game.rbxl"),
+				message: "Rojo couldn't read the input as a place or model:",
+				details: [
+					said.replace("/repo/game.rbxl", "game.rbxl"),
+					"Caused by:",
+					"x",
+				],
+			});
+		});
+
 		it("should name the project file for the staging file Rojo read", async () => {
 			const explained = await listed(
 				failed(
