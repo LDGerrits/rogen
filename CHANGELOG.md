@@ -8,12 +8,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `rogen build --watch` and `rogen sourcemap --watch` stop with exit code 1 when Rojo can't be found, as `rogen serve` does. They used to keep watching and repeat the error on every change.
+- `rogen check` and `rogen where` fail with "not found" for a config file that doesn't exist, as `rogen build` does. A typo in a CI step used to pass with a note.
+- `rogen check` notes an instance path that no file places, and lists it under `skipped` as `noFile` in `--json`. It used to check nothing and print nothing.
+- `rogen check` warns about a config inside a source path whose project file isn't written yet (`scan.unwrittenNestedConfig`). Until it is, Rojo reads its folder as a plain folder, so a fresh clone builds another place than a machine that ran `rogen write` there.
+- `rogen check` warns when the tree mounts an `X.project.json` that `X.rogen.json` writes and nothing has written yet (`output.mountedProjectMissing`), with the fix `rogen write X`. The build used to fail with Rojo's generic `$path` error.
+- `rogen serve` refuses an `--address` that isn't an IP address, with exit code 2, as Rojo does. An address that doesn't answer is no longer reported as a port another process holds.
+- A project argument that isn't a project exits with code 1 whether or not the path exists, as Rojo does.
+- A flag given together with its `--no-` form, such as `rogen init --places --no-places`, is a usage error, as a repeated flag is.
+- `rogen syncback --dry-run --json` reports a project file that is already current, and a syncback that changes nothing, as `unchanged` instead of `wouldWrite`.
+- `rogen syncback` fails with `syncback.unwritableName` (exit code 1) for duplicate instance names, names no file can have and names too long for a file, and names the instance. A duplicate name inside a feature used to exit 2 with no code.
+- A missing or empty `--input`, or one that isn't a place file, is reported as a problem with that file, not with `default.project.json`.
+- `rogen init` refuses a v1 migration when `.rogen.json.v1` already exists (`legacy.setAsideTaken`), in a dry run too. The dry run used to promise a migration the real run couldn't do.
+- `rogen init` warns when lifting `default.project.json` keeps fewer of its comments than the file had (`init.commentsDropped`).
+- A lifted Darklua project gets a next step that says its default project now builds the unprocessed `src`, and to build releases with `rogen build dist`.
+- Planning a syncback or a v1 migration over many moved or renamed files no longer takes quadratic time. Migrating 900 renamed files took over two minutes and now takes about a second.
 - `rogen build --watch` and `rogen sourcemap --watch` check the project file against the Rojo that runs each time they write it, as `rogen serve` does. A project that Rojo can't read, such as one with `syncRules` before Rojo 7.5, stops the watch with exit code 1 before Rojo starts, as `rojo build --watch` exits. After Rojo started, it is reported and Rojo keeps running. They used to check only when Rojo started, and kept watching without Rojo.
 - `rogen build --watch` and `rogen sourcemap --watch` stop with exit code 1 when their config can't be read before Rojo first starts, as `rogen serve` does and as `rojo build --watch` does with a project it can't read. Replacing `default.rogen.json` with a `default.rogen.jsonc` that writes the same project file no longer restarts Rojo, which reloads the file itself.
 - `rogen check` with a path also gives the findings about the path's config itself, such as the compiled path's warnings, so `rogen check src` says what `rogen check` says about `src`.
 
 ### Fixed
 
+- `rogen syncback` no longer removes a file it doesn't sync, such as a README, a `.luaurc`, an image or a file `globIgnorePaths` matches, from a folder it writes into, such as when Studio moves a feature to another side. When a folder is left holding only such files and the place no longer has its instance, it warns (`syncback.leftBehind`), since the next build would bring the instance back.
+- `rogen syncback` no longer writes an attribute of an emptied feature side into a meta file that applies to nothing, which lost the attribute. It no longer refuses an attribute on one side because of another side Studio deleted in the same edit.
+- Rojo's errors during `rogen syncback` name your project file, not Rogen's staging file.
+- The `rogen syncback` summary counts the paths it lists, folders included. Its messages for a routed folder whose class changed, an instance named like an init script and a lock left by a crash say what happened and what to do.
+- `rogen init` keeps a folder that the lifted project mounts inside another mounted folder in both places Rojo put it. It used to drop the first, without a warning.
+- The `.gitignore` that `rogen init` writes no longer hides project files you wrote by hand, such as a package's `default.project.json` or a place project init leaves alone. It lists each with a `!` line.
+- When `rogen init` is cancelled or times out while create-roblox-ts runs, it ends npm and everything npm started before it puts the folder back. Those processes used to write `package.json` and `node_modules` back afterwards.
+- `rogen init --language roblox-ts` in a folder that create-roblox-ts would refuse says which files are in the way before it runs anything. It used to fail with "npm error code 1".
+- With `CLAUDE.md` a symlink to `AGENTS.md`, `rogen init` adds Rogen's rules once and no self-import. An `AGENTS.md` with only the opening marker no longer counts as having the rules. Agent files that aren't UTF-8 are left alone, and init's undo copy of a file is byte for byte what it was.
+- Ctrl+D at a `rogen init` prompt cancels it with exit code 1, as Ctrl+C does. It used to exit 0 with nothing written.
+- `rogen init` says which v1 project files a config now writes and which stay as v1 left them.
+- `rogen init` no longer warns that code mounted through a `$path` to another `.project.json` isn't placed.
+- A Rogen 2 config with a stray `source` key is no longer called a Rogen 1 config, which `rogen init` would have replaced. It gets `config.unknownField`.
+- A bare `.rogen.json` v1 config and a folder named `default.rogen.json` get a diagnostic code (`legacy.config`, `config.unreadable`), in text and in `--json`.
+- A failed `rogen plugin install` or `uninstall` reports `rojo.commandFailed`, with `diagnostics` in `--json`.
+- Identical configs report one error each, not one per pair.
+- A config with a syntax error reports it once, not once per thing the parser expected.
+- The warning about a project file that differs from its config no longer says its sources changed when the file was edited by hand.
+- `rogen where` says why it lists nothing for a config without routes, names the project at the root of a project that mounts a folder, and colours and annotates its warnings as the other commands do.
+- The taken-port error no longer suggests `servePort` when `--port` was given. Compiled-path errors write `.` and `..` instead of absolute paths.
+- `rogen help --json` says that `init` runs processes, and a usage error from a non-interactive `rogen init` no longer prints "init failed." on stdout.
 - When `rogen init` can't write a project file, it names the config that failed, such as `lobby.rogen.json` with `--places`, and not always `default.rogen.json`.
 - `rogen syncback` writes the config's tree changes in the form `rogen fmt-project` prints, such as `$properties` before `$path` and `100.0` for a float, so `rogen fmt-project` has nothing to change in a config it just edited.
 - The Rojo version checks, such as the one for Rojo 7.7.0 on Windows, now also run on a project file with comments or trailing commas, which they used to skip.
