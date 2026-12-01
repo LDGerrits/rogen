@@ -491,6 +491,26 @@ describe("CoreInitService", () => {
 			]);
 		});
 
+		it.each(["CLAUDE.md", "GEMINI.md"])(
+			"should write AGENTS.md and leave a %s that links to nothing yet alone",
+			async (own) => {
+				await fileSystem.createSymbolicLink(
+					path.join(directory, "AGENTS.md"),
+					path.join(directory, own)
+				);
+
+				const plan = (
+					await serviceFor().plan({ choices: { sample: false } })
+				).unwrap();
+
+				expect(
+					plan?.files.filter(({ fileName }) =>
+						fileName.endsWith(".md")
+					)
+				).toEqual([{ fileName: "AGENTS.md", content: agentBlock }]);
+			}
+		);
+
 		it("should add the block once when AGENTS.md is the link to CLAUDE.md", async () => {
 			await write("CLAUDE.md", "# Project\n");
 			await fileSystem.createSymbolicLink(

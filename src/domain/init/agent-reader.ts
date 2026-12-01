@@ -9,6 +9,7 @@ import { InitDirectory } from "./init-directory.js";
 import {
 	FileSystemService,
 	FileType,
+	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 
 const OWN_FILES = ["CLAUDE.md", "GEMINI.md"] as const;
@@ -22,10 +23,18 @@ export class AgentReader {
 		const texts = new Map<string, string | undefined>();
 		const notUtf8: string[] = [];
 		const symlinks = await this.symlinksIn(directory);
+		const dangling = new Set<string>();
 		for (const fileName of AgentFile.FILE_NAMES) {
-			const bytes = await this.bytesIfThere(directory, fileName);
+			const bytes = await this.bytesIfThere(
+				directory,
+				fileName,
+				symlinks
+			);
 			if (bytes.isErr()) return bytes;
-			if (bytes.value === undefined) continue;
+			if (bytes.value === undefined) {
+				if (symlinks.has(fileName)) dangling.add(fileName);
+				continue;
+			}
 			const text = utf8TextOf(bytes.value);
 			if (text === undefined) notUtf8.push(fileName);
 			texts.set(
@@ -44,9 +53,11 @@ export class AgentReader {
 				// beside it, in a link, is one file.
 				OWN_FILES.filter(
 					(fileName) =>
-						agents !== undefined &&
-						texts.get(fileName) === agents &&
-						(symlinks.has(fileName) || symlinks.has("AGENTS.md"))
+						dangling.has(fileName) ||
+						(agents !== undefined &&
+							texts.get(fileName) === agents &&
+							(symlinks.has(fileName) ||
+								symlinks.has("AGENTS.md")))
 				),
 				notUtf8
 			)
@@ -92,18 +103,21 @@ export class AgentReader {
 		);
 	}
 
+	// A link to nothing reads as a file that isn't there.
 	private async bytesIfThere(
 		directory: InitDirectory,
-		fileName: string
+		fileName: string,
+		symlinks: ReadonlySet<string>
 	): Promise<Result<Uint8Array | undefined, Error>> {
 		if (!directory.has(fileName)) return ok(undefined);
 		const file = path.join(directory.path, fileName);
 		const bytes = await tryWithAsync(() =>
 			this.fileSystemService.readFileBytes(file)
 		);
-		return bytes.isErr()
-			? err(ErrorUtils.wrap(`Failed to read ${fileName}`, bytes.error))
-			: bytes;
+		if (bytes.isOk()) return bytes;
+		return symlinks.has(fileName) && isMissingPath(bytes.error)
+			? ok(undefined)
+			: err(ErrorUtils.wrap(`Failed to read ${fileName}`, bytes.error));
 	}
 
 	private async readIfThere(
