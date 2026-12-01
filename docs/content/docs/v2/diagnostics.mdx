@@ -156,10 +156,10 @@ Fix the rule as the message says. A `use` is one of `serverScript`, `clientScrip
 
 ### `config.invalidRouteKey` [#config-invalidroutekey]
 
-Error. A route key is neither a name nor a file-name pattern. A name is letters and digits that start with a letter, because it appears in folder and file names. A pattern such as `*.tsx`, `*Controller` or `*[Ss]ervice` is a glob in Rojo's syntax on the characters of a file name: `*`, `?`, a closed `[...]` class and a closed `{a,b}` group with none nested, but no `/`, `**`, `@` or parentheses, since it matches a file's name and never its path.
+Error. A route key is neither a name nor a file-name pattern. A name is ASCII letters and digits that start with a letter, because it appears in folder and file names. A pattern such as `*.tsx`, `*Controller` or `*[Ss]ervice` is a glob in Rojo's syntax on the characters of a file name: `*`, `?`, a closed `[...]` class and a closed `{a,b}` group with none nested, but no `/`, `**`, `@` or parentheses, since it matches a file's name and never its path.
 
 ```
-error: route key "ser-ver" is invalid: use a name of letters and digits, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
+error: route key "ser-ver" is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
 ```
 
 Rename the key, for example to `server`, or write the pattern on the file name alone. See [Routing](/docs/v2/routing).
