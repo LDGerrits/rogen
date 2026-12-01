@@ -41,6 +41,25 @@ describe("AgentRules", () => {
 		);
 	});
 
+	it("should replace the block, not the text after a stray opening marker", async () => {
+		await write("AGENTS.md", `# P\n<!-- rogen -->\nmy notes\n\n${OLD}`);
+
+		await rules.refresh(root);
+
+		expect(await read("AGENTS.md")).toBe(
+			`# P\n<!-- rogen -->\nmy notes\n\n${agentBlock}`
+		);
+	});
+
+	it("should leave a file alone that isn't valid UTF-8, which it would damage", async () => {
+		await fileSystem.writeFileBytes(
+			path.join(root, "AGENTS.md"),
+			Buffer.from(`# Caf\xe9\n${OLD}`, "latin1")
+		);
+
+		expect(await rules.refresh(root)).toEqual([]);
+	});
+
 	it("should leave a current block, and a file with no block, alone", async () => {
 		await write("AGENTS.md", agentBlock);
 		await write("CLAUDE.md", "Use tabs.\n");

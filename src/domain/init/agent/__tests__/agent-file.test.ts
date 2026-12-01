@@ -47,6 +47,35 @@ describe("AgentFile", () => {
 		expect(choose({ "AGENTS.md": "y\n" }).hasBlock).toBe(false);
 	});
 
+	it("should not take a lone opening marker for the block", () => {
+		const file = choose({ "AGENTS.md": "# P\n<!-- rogen -->\nnotes\n" });
+
+		expect(file.hasBlock).toBe(false);
+		expect(file.planned.content).toBe(
+			`# P\n<!-- rogen -->\nnotes\n\n${agentBlock}`
+		);
+	});
+
+	it("should take a block with both markers, in CRLF too", () => {
+		expect(
+			choose({ "AGENTS.md": "<!-- rogen -->\r\nx\r\n<!-- /rogen -->" })
+				.hasBlock
+		).toBe(true);
+	});
+
+	it("should not import AGENTS.md into a file that is AGENTS.md itself", () => {
+		const file = AgentFile.choose(
+			(name) =>
+				name === "CLAUDE.md" || name === "AGENTS.md"
+					? "y\n"
+					: undefined,
+			["CLAUDE.md"]
+		);
+
+		expect(file.imports(["CLAUDE.md"])).toEqual([]);
+		expect(file.planned.fileName).toBe("AGENTS.md");
+	});
+
 	it("should append an import of AGENTS.md to a CLAUDE.md beside it", () => {
 		expect(
 			choose({ "AGENTS.md": "y\n", "CLAUDE.md": "z\n" }).imports([])

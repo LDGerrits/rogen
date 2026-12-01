@@ -469,6 +469,98 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should add the block once when CLAUDE.md is a link to AGENTS.md", async () => {
+			await write("AGENTS.md", "# Project\n");
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "AGENTS.md"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([
+				{
+					fileName: "AGENTS.md",
+					content: `# Project\n\n${agentBlock}`,
+					addition: "Rogen's rules",
+				},
+			]);
+		});
+
+		it("should add the block once when AGENTS.md is the link to CLAUDE.md", async () => {
+			await write("CLAUDE.md", "# Project\n");
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "CLAUDE.md"),
+				path.join(directory, "AGENTS.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files
+					.filter(({ fileName }) => fileName.endsWith(".md"))
+					.map(({ fileName }) => fileName)
+			).toEqual(["AGENTS.md"]);
+		});
+
+		it("should still import AGENTS.md into a CLAUDE.md that only reads the same, as a file of its own", async () => {
+			await write("AGENTS.md", "# Project\n");
+			await write("CLAUDE.md", "# Project\n");
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files
+					.filter(({ fileName }) => fileName.endsWith(".md"))
+					.map(({ fileName }) => fileName)
+			).toEqual(["AGENTS.md", "CLAUDE.md"]);
+		});
+
+		it("should leave an AGENTS.md alone that isn't valid UTF-8, and say so", async () => {
+			await fileSystem.writeFileBytes(
+				path.join(directory, "AGENTS.md"),
+				Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a])
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([]);
+			expect(plan?.notes).toContain(
+				"Left AGENTS.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'."
+			);
+		});
+
+		it("should add the block to AGENTS.md but not an import to a CLAUDE.md that isn't valid UTF-8", async () => {
+			await write("AGENTS.md", "# Rules\n");
+			await fileSystem.writeFileBytes(
+				path.join(directory, "CLAUDE.md"),
+				Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a])
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files
+					.filter(({ fileName }) => fileName.endsWith(".md"))
+					.map(({ fileName }) => fileName)
+			).toEqual(["AGENTS.md"]);
+			expect(plan?.notes.join("\n")).toContain("Left CLAUDE.md alone");
+		});
+
 		it("should import AGENTS.md into a CLAUDE.md that doesn't", async () => {
 			await write("AGENTS.md", "");
 			await write("CLAUDE.md", "Use tabs.\n");

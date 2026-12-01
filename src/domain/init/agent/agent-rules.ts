@@ -4,7 +4,7 @@ import { tryWithAsync } from "../../../base/result.js";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { GitRepository } from "../git-repository.js";
 import { agentBlock } from "./agent-block.js";
-import { AgentFile } from "./agent-file.js";
+import { AgentFile, RULES_BLOCK } from "./agent-file.js";
 import {
 	CODING_AGENTS,
 	HOOK_SCRIPT_FILE,
@@ -12,12 +12,10 @@ import {
 } from "./coding-agent.js";
 import { hookScript } from "./hook-script.js";
 
-const BLOCK = /<!-- rogen -->\r?\n[\s\S]*?<!-- \/rogen -->(\r?\n)?/;
-
 function refreshedRules(text: string): string | undefined {
 	const eol = text.includes("\r\n") ? "\r\n" : "\n";
 	const current = agentBlock.replaceAll("\n", eol);
-	const match = BLOCK.exec(text);
+	const match = RULES_BLOCK.exec(text);
 	if (!match || match[0] === current) return undefined;
 	return `${text.slice(0, match.index)}${current}${text.slice(match.index + match[0].length)}`;
 }
@@ -64,7 +62,10 @@ export class AgentRules {
 				const text = await tryWithAsync(() =>
 					this.fileSystemService.readFile(file)
 				);
-				const refreshed = text.isOk() ? refresh(text.value) : undefined;
+				const refreshed =
+					text.isOk() && !text.value.includes("\uFFFD")
+						? refresh(text.value)
+						: undefined;
 				if (refreshed === undefined) continue;
 				const written = await tryWithAsync(() =>
 					this.fileSystemService.writeFile(file, refreshed)

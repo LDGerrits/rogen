@@ -20,7 +20,7 @@ type Change =
 	| {
 			readonly kind: "changed";
 			readonly path: string;
-			readonly earlier: string;
+			readonly earlier: Uint8Array;
 	  };
 
 export class UndoLog {
@@ -39,7 +39,7 @@ export class UndoLog {
 
 	async writeFile(file: string, content: string): Promise<void> {
 		const earlier = (await this.fileSystemService.isFile(file))
-			? await this.fileSystemService.readFile(file)
+			? await this.fileSystemService.readFileBytes(file)
 			: undefined;
 		await this.recordMissing(path.dirname(file));
 		await this.fileSystemService.writeFile(file, content);
@@ -116,7 +116,7 @@ export class UndoLog {
 		if (change.kind === "removedFolder")
 			return this.fileSystemService.createDirectory(change.path);
 		if (change.kind === "changed")
-			return this.fileSystemService.writeFile(
+			return this.fileSystemService.writeFileBytes(
 				change.path,
 				change.earlier
 			);
