@@ -13,6 +13,7 @@ import {
 	Diagnostic,
 	diagnosticSummary,
 	renderDiagnostic,
+	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 import { LogService } from "../../platform/log/log-service.js";
 import { instanceKey } from "../../domain/roblox/roblox.js";
@@ -93,24 +94,35 @@ function outcomeOf(location: FileLocation, cwd: string): string {
 	}
 }
 
+type DiagnosticText = (diagnostic: Diagnostic, withResource: boolean) => string;
+
 export class WhereLog {
 	constructor(
 		private readonly cwd: string,
 		private readonly answers: WhereAnswers
 	) {}
 
+	private readonly plainText: DiagnosticText = (diagnostic, withResource) =>
+		defanged(
+			withResource
+				? renderDiagnostic(diagnostic, this.cwd)
+				: diagnosticSummary(diagnostic, this.cwd)
+		);
+
 	lines(): string[] {
 		return this.blocks().flatMap(({ lines }) => lines);
 	}
 
-	blocks(): {
+	blocks(text: DiagnosticText = this.plainText): {
 		lines: string[];
 		requireLines: string[];
 		requires: string[];
 	}[] {
 		return this.answers.bySource().map((all) => {
 			const answers = WhereAnswers.withoutOutside(all);
-			const lines = answers.map((answer) => this.describe(answer));
+			const lines = answers.map((answer) =>
+				defanged(this.describe(answer))
+			);
 			const agreed =
 				new Set(answers.map(({ config }) => config)).size ===
 					this.answers.configCount &&
@@ -131,7 +143,7 @@ export class WhereLog {
 			);
 			if (agreed || this.answers.configCount === 1)
 				return {
-					lines: [lines[0], ...this.sharedNotes(answers)],
+					lines: [lines[0], ...this.sharedNotes(answers, text)],
 					requireLines: [
 						...new Set(
 							requirements.filter((line) => line !== undefined)
@@ -142,7 +154,7 @@ export class WhereLog {
 			return {
 				lines: answers.flatMap((answer, index) => [
 					`${this.nameOf(answer)}: ${lines[index]}`,
-					...this.noted(answer),
+					...this.noted(answer, text),
 				]),
 				requireLines: answers.flatMap((answer, index) =>
 					requirements[index] === undefined
@@ -155,7 +167,19 @@ export class WhereLog {
 	}
 
 	print(logService: LogService): void {
-		const blocks = this.blocks();
+		const blocks = this.blocks((diagnostic, withResource) =>
+			logService.diagnosticText(diagnostic, withResource)
+		);
+		logService.annotate(
+			uniqueDiagnostics(
+				this.answers
+					.bySource()
+					.flatMap(WhereAnswers.withoutOutside)
+					.flatMap((answer) =>
+						answer.kind === "file" ? answer.diagnostics : []
+					)
+			)
+		);
 		if (blocks.length === 0) {
 			if (this.answers.stops.length > 0) return;
 			const { whyEmpty } = this.answers;
@@ -167,7 +191,7 @@ export class WhereLog {
 			return;
 		}
 		for (const block of blocks) {
-			logService.result(defanged(block.lines.join("\n")));
+			logService.result(block.lines.join("\n"));
 			if (block.requireLines.length > 0)
 				logService.note(block.requireLines.join("\n"));
 			else
@@ -190,24 +214,23 @@ export class WhereLog {
 	}
 
 	private nameOf(answer: Answer): string {
-		return configPath(this.cwd, answer.config);
+		return defanged(configPath(this.cwd, answer.config));
 	}
 
-	private noted(answer: Answer): string[] {
+	private noted(answer: Answer, text: DiagnosticText): string[] {
 		if (answer.kind !== "file") return [];
 		const { source } = answer.location;
 		return answer.diagnostics.map(
 			(diagnostic) =>
-				`  ${
-					aboutRelatedFile(diagnostic, source)
-						? renderDiagnostic(diagnostic, this.cwd)
-						: diagnosticSummary(diagnostic, this.cwd)
-				}`
+				`  ${text(diagnostic, aboutRelatedFile(diagnostic, source))}`
 		);
 	}
 
-	private sharedNotes(answers: readonly Answer[]): string[] {
-		const notes = answers.map((answer) => this.noted(answer));
+	private sharedNotes(
+		answers: readonly Answer[],
+		text: DiagnosticText
+	): string[] {
+		const notes = answers.map((answer) => this.noted(answer, text));
 		const shared = notes[0].filter((note) =>
 			notes.every((own) => own.includes(note))
 		);

@@ -9,6 +9,7 @@ import {
 	errorDiagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
+import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { WhereAnswers } from "../where-answers.js";
 import { WhereFileEntry } from "../where-document.js";
 import { WhereLog } from "../where-log.js";
@@ -838,6 +839,25 @@ describe("WhereLog", () => {
 				"  warning: becomes the same instance as src/Types.luau. (tree.instanceClash)",
 				"src/Types.luau -> ReplicatedStorage/Save · route * (fallback)",
 				"  src/Types.lua - warning: becomes the same instance as src/Types.luau. (tree.instanceClash)",
+			]);
+		});
+
+		it("should colour a printed diagnostic and annotate it for the workflow", () => {
+			const log = new MockLogService({
+				cwd: "/repo",
+				annotationsIn: "/repo",
+				color: true,
+			});
+
+			reportOf([
+				["default", [placed("/repo/src/U.luau")], [], [own]],
+			]).print(log);
+
+			expect(log.texts("result")).toEqual([
+				"src/U.luau -> ReplicatedStorage/Save · route * (fallback)\n  \u001b[33mwarning:\u001b[39m matched no route. (route.unrouted)",
+			]);
+			expect(log.texts("annotation")).toEqual([
+				"::warning file=src/U.luau,title=route.unrouted::matched no route.",
 			]);
 		});
 
