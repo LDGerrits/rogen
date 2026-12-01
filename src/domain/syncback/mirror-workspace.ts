@@ -37,6 +37,8 @@ const COPY_BATCH = 256;
 
 const MODEL = /\.rbxmx?$/;
 
+const LEGACY_INIT = /^(init(?:\.[^.]+)?)\.lua$/;
+
 export async function inBatches<T, U>(
 	items: readonly T[],
 	run: (item: T) => Promise<U>
@@ -126,12 +128,36 @@ export class MirrorWorkspace {
 			if (again.isErr())
 				return err(rojo.explain(again.error, this.layout));
 		}
+		await this.foldInitFiles(copied);
 		return ok({
 			copied,
 			started,
 			said,
 			skipped: [...refused, ...RojoSyncback.skipped(said)],
 		});
+	}
+
+	/**
+	 * Rojo writes an edited folder script to `init.luau`, beside the `init.lua`
+	 * it read, and reads `init.luau` first; the edit belongs in the old file.
+	 */
+	private async foldInitFiles(copied: readonly Copied[]): Promise<void> {
+		const { fileSystemService, root } = this;
+		const known = new Set(copied.map(({ mirror }) => mirror));
+		for (const { mirror } of copied) {
+			const stem = LEGACY_INIT.exec(path.posix.basename(mirror))?.[1];
+			const staged = stem && `${path.posix.dirname(mirror)}/${stem}.luau`;
+			if (
+				staged &&
+				!known.has(staged) &&
+				(await fileSystemService.exists(path.join(root, staged)))
+			)
+				await fileSystemService.rename(
+					path.join(root, staged),
+					path.join(root, mirror),
+					true
+				);
+		}
 	}
 
 	walk(): Promise<Result<AddedPath[], Error>> {

@@ -385,6 +385,59 @@ describe("CoreSyncbackService", () => {
 		]);
 	});
 
+	it.each(["init", "init.server"])(
+		"should write an edit Rojo staged as %s.luau into the %s.lua that was read",
+		async (stem) => {
+			await prepare([`src/Shop/Server/Boot/${stem}.lua`]);
+			await fs.writeFile(abs(`src/Shop/Server/Boot/${stem}.lua`), "old");
+			rojo.say = async () => {
+				await fs.writeFile(
+					mirror(
+						"ServerScriptService",
+						"Shop",
+						"Boot",
+						`${stem}.luau`
+					),
+					"new"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(plan.changes).toEqual([
+				{
+					kind: "write",
+					file: abs(`src/Shop/Server/Boot/${stem}.lua`),
+				},
+			]);
+			expect(
+				await fs.readFile(abs(`src/Shop/Server/Boot/${stem}.lua`))
+			).toBe("new");
+			expect(
+				await fs.exists(abs(`src/Shop/Server/Boot/${stem}.luau`))
+			).toBe(false);
+		}
+	);
+
+	it("should keep both files when the folder already holds an init.luau beside its init.lua", async () => {
+		await prepare([
+			"src/Shop/Server/Boot/init.lua",
+			"src/Shop/Server/Boot/init.luau",
+		]);
+
+		const plan = await planned("apply");
+
+		expect(plan.changes).toEqual([]);
+		expect(await fs.exists(abs("src/Shop/Server/Boot/init.lua"))).toBe(
+			true
+		);
+		expect(await fs.exists(abs("src/Shop/Server/Boot/init.luau"))).toBe(
+			true
+		);
+	});
+
 	it("should fail, and stop Rojo, when the run is asked to shut down while Rojo runs", async () => {
 		await prepare(["src/Combat/Server/Combat.luau"]);
 		rojo.say = async () => {
