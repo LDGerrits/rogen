@@ -233,6 +233,21 @@ describe("CoreServeService", () => {
 			);
 		});
 
+		it.each(["nothost", "999.1.1.1", "localhost", "[::1]", ""])(
+			"should refuse the address %j as Rojo does",
+			async (address) => {
+				const error = await errorOf({
+					serverArgs: ["--address", address],
+				});
+
+				expect(error).toEqual(
+					new UsageError(
+						`Invalid value "${address}" for '--address': it is not an IP address.`
+					)
+				);
+			}
+		);
+
 		it("should find a config a server already serves, and start nothing for it", async () => {
 			processes.running.add(5000);
 			await memFs.writeFile(

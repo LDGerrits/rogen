@@ -1,4 +1,5 @@
 import { UsageError } from "../../base/errors.js";
+import { IpAddress } from "../../base/ip-address.js";
 import { samePath, shownFrom } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { commandWith, shellWord } from "../../base/strings.js";
@@ -73,6 +74,10 @@ export class ServePorts {
 	}
 
 	get portError(): UsageError | undefined {
+		if (this.host !== undefined && !IpAddress.parse(this.host))
+			return new UsageError(
+				`Invalid value "${this.host}" for '--address': it is not an IP address.`
+			);
 		return this.port.isErr() ? this.port.error : undefined;
 	}
 

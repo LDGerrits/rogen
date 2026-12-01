@@ -66,6 +66,14 @@ describe("ServerProbe", () => {
 		});
 	});
 
+	it("should find an address that does not answer free when it is not this machine's", async () => {
+		requests.responses.set("http://10.255.255.1:8000/api/rojo", "timeout");
+
+		expect(
+			await probe.probe(new ServeAddress("10.255.255.1", 8000))
+		).toEqual({ kind: "free" });
+	});
+
 	it("should try IPv6 loopback for localhost", async () => {
 		requests.answer("http://[::1]:8000/api/rojo", {
 			projectName: "Game",
