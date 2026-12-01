@@ -178,10 +178,14 @@ export class ServePorts {
 				: ` ${this.otherArgs.map(shellWord).join(" ")}`;
 		const serve = `${commandWith("rogen serve", await this.configService.referenceTo(config.file, this.cwd))} --port`;
 		const command = `${serve} ${free ?? "<port>"}${rest}`;
+		const stop =
+			this.port.unwrapOr(undefined) === undefined
+				? `Stop it, set a servePort in ${this.nameOf(config)}, or`
+				: "Stop it or";
 		return errorDiagnostic(
 			"serve.portTaken",
 			{ resource: config.file },
-			`Port ${address.port} is ${by}. Stop it, set a servePort in ${this.nameOf(config)}, or run '${serve} <port>${rest}'.`,
+			`Port ${address.port} is ${by}. ${stop} run '${serve} <port>${rest}'.`,
 			free === undefined
 				? []
 				: [

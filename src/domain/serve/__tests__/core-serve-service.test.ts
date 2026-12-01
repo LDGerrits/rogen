@@ -287,6 +287,21 @@ describe("CoreServeService", () => {
 			);
 		});
 
+		it("should not suggest a servePort when --port was given", async () => {
+			requests.answer(
+				"http://127.0.0.1:34872/api/rojo",
+				rojoInfo("repo")
+			);
+
+			const error = (await errorOf({
+				serverArgs: ["--port", "34872"],
+			})) as DiagnosticsError;
+
+			expect(error.diagnostics[0].message).toBe(
+				"Port 34872 is held by another process (Rojo serving repo). Stop it or run 'rogen serve --port <port>'."
+			);
+		});
+
 		it("should refuse a server that another checkout of the project started", async () => {
 			await memFs.writeFile(
 				...recordFile(34872, "repo", "/other/repo/default.project.json")
