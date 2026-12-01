@@ -1,4 +1,5 @@
 import path from "path";
+import { PathSet, samePath } from "../../base/path.js";
 import { Result, err, tryWithAsync } from "../../base/result.js";
 import { ConfigFileReader } from "../../platform/config/config-file.js";
 import {
@@ -60,7 +61,9 @@ export class ConfigLoader {
 			return { ...loaded, files: [...loaded.files, twin] };
 		const { siblings, read } = await this.siblingsOf(file);
 		const clashes = [
-			...(read.includes(twin) ? [bothExtensions(file, twin)] : []),
+			...(new PathSet(read).has(twin)
+				? [bothExtensions(file, twin)]
+				: []),
 			...folderClashes(
 				{ config: loaded.resolved.value.config, value: loaded.value! },
 				siblings
@@ -90,7 +93,11 @@ export class ConfigLoader {
 		const read: string[] = [];
 		for (const [name, type] of listing.value) {
 			const other = path.join(folder, name);
-			if (!isFileType(type) || !isConfigFileName(name) || other === file)
+			if (
+				!isFileType(type) ||
+				!isConfigFileName(name) ||
+				samePath(other, file)
+			)
 				continue;
 			read.push(other);
 			const { resolved, value } = await this.loadFile(other);

@@ -1,5 +1,6 @@
 import path from "path";
 import { isInside, samePath, selfAndAncestors } from "../../base/path.js";
+import { ignoresPathCase } from "../../base/platform.js";
 import {
 	Diagnostic,
 	errorDiagnostic,
@@ -380,11 +381,23 @@ export class ConfigDiscovery {
 	}
 
 	async adoptable(directory: string): Promise<string | undefined> {
+		if (ignoresPathCase && (await this.holdsMisspelledDefault(directory)))
+			return undefined;
 		for (const name of RojoFile.DEFAULT_PROJECTS) {
 			const file = path.join(directory, name);
 			if (await this.fileSystemService.isFile(file)) return file;
 		}
 		return undefined;
+	}
+
+	private async holdsMisspelledDefault(directory: string): Promise<boolean> {
+		return (await this.list(directory)).some((file) => {
+			const name = path.basename(file);
+			return (
+				!isDefaultConfigFileName(name) &&
+				isDefaultConfigFileName(name.toLowerCase())
+			);
+		});
 	}
 
 	async writersNestedIn(projectFile: string): Promise<string[]> {
