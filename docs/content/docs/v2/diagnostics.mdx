@@ -901,6 +901,16 @@ Run `rogen write`. For a project other than `default`, run `rogen write <project
 
 Rogen doesn't report a project file that doesn't exist yet.
 
+### `output.mountedProjectMissing` [#output-mountedprojectmissing]
+
+Warning. The `tree` has a `$path` to a project file such as `lib.project.json`, the file does not exist, and a config beside it, `lib.rogen.json`, is the one that writes it. Rojo can't read a project that has not been written, so a build or a serve fails with its own message about a `$path` it could not turn into an instance. `rogen write` and `rogen build` write only the configs you name, and Rogen does not write a project that another config mounts.
+
+```
+default.rogen.json - warning: the tree mounts lib.project.json, which lib.rogen.json writes and nobody has written yet, so Rojo can't read it. Run 'rogen write lib'. (output.mountedProjectMissing)
+```
+
+Run the `rogen write` the warning names, and again when the mounted config changes.
+
 ### `output.nothingEmitted` [#output-nothingemitted]
 
 Warning. The config has a `compiledPath`, but the compiled path holds nothing that the compiler or processor should have written for a source path. Rojo would find nothing to sync.

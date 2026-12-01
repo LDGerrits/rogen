@@ -30,6 +30,7 @@ import {
 	diagnosticsOf,
 } from "../write-pipeline.js";
 import { ProjectFileStaleness } from "../check/project-file-staleness.js";
+import { UnwrittenMounts } from "../check/unwritten-mounts.js";
 import { CheckedConfig, FailedConfig, SyncWarnings } from "../write.js";
 import { MountedInstances } from "./mounted-instances.js";
 import { PlacementLocator, placesInstance } from "./placement-locator.js";
@@ -97,6 +98,9 @@ export class Locator {
 						...prepared.findings,
 						warnings: [
 							...prepared.findings.warnings,
+							...(await this.instantiationService
+								.createInstance(UnwrittenMounts)
+								.diagnostics(config)),
 							...(stale ? [stale] : []),
 						],
 					},
