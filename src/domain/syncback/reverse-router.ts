@@ -71,6 +71,11 @@ type ParentRoute =
 	| { readonly kind: "conflict"; readonly reason: string };
 
 export class ReverseRouter {
+	private readonly stemsOf = new WeakMap<
+		readonly (readonly string[])[],
+		Map<string, Set<string>>
+	>();
+
 	constructor(private readonly layout: SyncbackLayout) {}
 
 	place(instance: NewInstance): NewPlacement {
@@ -131,6 +136,33 @@ export class ReverseRouter {
 			: [...file];
 	}
 
+	private routedStems(
+		files: readonly (readonly string[])[],
+		route: string
+	): ReadonlySet<string> {
+		const byRoute =
+			this.stemsOf.get(files) ?? new Map<string, Set<string>>();
+		this.stemsOf.set(files, byRoute);
+		let stems = byRoute.get(route);
+		if (stems === undefined) {
+			stems = new Set();
+			for (const other of files) {
+				const otherName = other[other.length - 1];
+				const suffix = new RojoFile(otherName, SyncRules.DEFAULT)
+					.scriptSuffix;
+				if (
+					suffix !== undefined &&
+					this.layout.config.keys.resolveDotRoute(suffix) === route
+				)
+					stems.add(
+						`${other.slice(0, -1).join("/")}\0${instanceNameOf(otherName)}`
+					);
+			}
+			byRoute.set(route, stems);
+		}
+		return stems;
+	}
+
 	private marked(
 		file: readonly string[],
 		files: readonly (readonly string[])[],
@@ -139,17 +171,9 @@ export class ReverseRouter {
 		const name = file[file.length - 1];
 		const stem = instanceNameOf(name);
 		const dir = file.slice(0, -1).join("/");
-		const routed = files.some((other) => {
-			const otherName = other[other.length - 1];
-			const suffix = new RojoFile(otherName, SyncRules.DEFAULT)
-				.scriptSuffix;
-			return (
-				other.slice(0, -1).join("/") === dir &&
-				instanceNameOf(otherName) === stem &&
-				suffix !== undefined &&
-				this.layout.config.keys.resolveDotRoute(suffix) === mark.route
-			);
-		});
+		const routed = this.routedStems(files, mark.route).has(
+			`${dir}\0${stem}`
+		);
 		if (routed || !name.startsWith(stem)) return name;
 		return `${stem}${mark.text}${name.slice(stem.length)}`;
 	}
