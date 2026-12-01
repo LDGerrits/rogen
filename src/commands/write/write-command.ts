@@ -84,7 +84,8 @@ registerCommand(
 						lines: writeLineShape,
 					},
 					effects: ["writesFiles"],
-					unknownWordOffer: "To write a project file",
+					unknownWordOffer:
+						"If it names a config, to write its project file",
 					longRunningWith: "watch",
 					exitCodes: {
 						"1": "a config has errors, or a file could not be written",
