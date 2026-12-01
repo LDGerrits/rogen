@@ -14,11 +14,6 @@ export const RULES_BLOCK =
 const hasBlock = (text: string | undefined): boolean =>
 	text !== undefined && RULES_BLOCK.test(text);
 
-// Reading bytes that are not UTF-8 gives U+FFFD, and writing the text back
-// would replace them.
-const isDamaged = (text: string | undefined): boolean =>
-	text?.includes("\uFFFD") ?? false;
-
 export type OwnFile = typeof CLAUDE_MD | typeof GEMINI_MD;
 
 function appended(text: string, addition: string): string {
@@ -39,12 +34,14 @@ export class AgentFile {
 		private readonly text: string | undefined,
 		private readonly claudeText: string | undefined,
 		private readonly geminiText: string | undefined,
-		private readonly linked: readonly OwnFile[] = []
+		private readonly linked: readonly OwnFile[] = [],
+		private readonly notUtf8: readonly string[] = []
 	) {}
 
 	static choose(
 		textOf: (fileName: string) => string | undefined,
-		linked: readonly OwnFile[] = []
+		linked: readonly OwnFile[] = [],
+		notUtf8: readonly string[] = []
 	): AgentFile {
 		const agentsText = textOf(AGENTS_MD);
 		const claudeText = textOf(CLAUDE_MD);
@@ -52,13 +49,21 @@ export class AgentFile {
 		return agentsText === undefined &&
 			claudeText !== undefined &&
 			geminiText === undefined
-			? new AgentFile(CLAUDE_MD, claudeText, undefined, undefined)
+			? new AgentFile(
+					CLAUDE_MD,
+					claudeText,
+					undefined,
+					undefined,
+					[],
+					notUtf8
+				)
 			: new AgentFile(
 					AGENTS_MD,
 					agentsText,
 					claudeText,
 					geminiText,
-					linked
+					linked,
+					notUtf8
 				);
 	}
 
@@ -79,7 +84,10 @@ export class AgentFile {
 			[CLAUDE_MD, this.claudeText],
 			[GEMINI_MD, this.geminiText],
 		]
-			.filter(([, text]) => isDamaged(text))
+			.filter(
+				([fileName, text]) =>
+					text !== undefined && this.notUtf8.includes(fileName!)
+			)
 			.map(([fileName]) => fileName!);
 	}
 
@@ -101,7 +109,11 @@ export class AgentFile {
 				[GEMINI_MD, this.geminiText],
 			] as const
 		).flatMap(([fileName, text]): PlannedFile[] => {
-			if (this.linked.includes(fileName) || isDamaged(text)) return [];
+			if (
+				this.linked.includes(fileName) ||
+				this.notUtf8.includes(fileName)
+			)
+				return [];
 			if (text === undefined)
 				return using.includes(fileName)
 					? [{ fileName, content: `${IMPORT}\n` }]

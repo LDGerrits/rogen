@@ -60,6 +60,14 @@ describe("AgentRules", () => {
 		expect(await rules.refresh(root)).toEqual([]);
 	});
 
+	it("should refresh a UTF-8 file that holds the replacement character", async () => {
+		await write("AGENTS.md", `# P \uFFFD\n${OLD}`);
+
+		await rules.refresh(root);
+
+		expect(await read("AGENTS.md")).toBe(`# P \uFFFD\n${agentBlock}`);
+	});
+
 	it("should leave a current block, and a file with no block, alone", async () => {
 		await write("AGENTS.md", agentBlock);
 		await write("CLAUDE.md", "Use tabs.\n");

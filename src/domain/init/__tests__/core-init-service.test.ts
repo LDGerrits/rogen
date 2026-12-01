@@ -542,6 +542,23 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should add the block to an AGENTS.md in UTF-8 that holds the replacement character", async () => {
+			await fileSystem.writeFile(
+				path.join(directory, "AGENTS.md"),
+				"# Team \uFFFD\n"
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files.find(({ fileName }) => fileName === "AGENTS.md")
+					?.content
+			).toContain(agentBlock);
+			expect(plan?.notes.join("\n")).not.toContain("UTF-8");
+		});
+
 		it("should add the block to AGENTS.md but not an import to a CLAUDE.md that isn't valid UTF-8", async () => {
 			await write("AGENTS.md", "# Rules\n");
 			await fileSystem.writeFileBytes(

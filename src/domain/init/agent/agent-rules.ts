@@ -1,6 +1,7 @@
 import path from "path";
 import { selfAndAncestors } from "../../../base/path.js";
 import { tryWithAsync } from "../../../base/result.js";
+import { utf8TextOf } from "../../../base/strings.js";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { GitRepository } from "../git-repository.js";
 import { agentBlock } from "./agent-block.js";
@@ -59,13 +60,12 @@ export class AgentRules {
 			for (const { fileName, refresh } of REFRESHED) {
 				const file = path.join(directory, fileName);
 				if (!(await this.fileSystemService.exists(file))) continue;
-				const text = await tryWithAsync(() =>
-					this.fileSystemService.readFile(file)
+				const bytes = await tryWithAsync(() =>
+					this.fileSystemService.readFileBytes(file)
 				);
+				const text = bytes.isOk() ? utf8TextOf(bytes.value) : undefined;
 				const refreshed =
-					text.isOk() && !text.value.includes("\uFFFD")
-						? refresh(text.value)
-						: undefined;
+					text === undefined ? undefined : refresh(text);
 				if (refreshed === undefined) continue;
 				const written = await tryWithAsync(() =>
 					this.fileSystemService.writeFile(file, refreshed)

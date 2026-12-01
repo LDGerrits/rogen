@@ -1,6 +1,7 @@
 import { ErrorUtils } from "../../base/errors.js";
 import path from "path";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
+import { utf8TextOf } from "../../base/strings.js";
 import { AgentFile } from "./agent/agent-file.js";
 import { AgentHooks, AgentInUse } from "./agent/agent-hooks.js";
 import { HOOK_SCRIPT_FILE, CODING_AGENTS } from "./agent/coding-agent.js";
@@ -19,15 +20,25 @@ export class AgentReader {
 
 	async fileIn(directory: InitDirectory): Promise<Result<AgentFile, Error>> {
 		const texts = new Map<string, string | undefined>();
+		const notUtf8: string[] = [];
 		const symlinks = await this.symlinksIn(directory);
 		for (const fileName of AgentFile.FILE_NAMES) {
-			const text = await this.readIfThere(
+			const bytes = await this.bytesIfThere(
 				directory,
 				fileName,
 				directory.has(fileName)
 			);
-			if (text.isErr()) return text;
-			texts.set(fileName, text.value);
+			if (bytes.isErr()) return bytes;
+			if (bytes.value === undefined) continue;
+			const text = utf8TextOf(bytes.value);
+			if (text === undefined) notUtf8.push(fileName);
+			texts.set(
+				fileName,
+				text ??
+					new TextDecoder("utf-8", { ignoreBOM: true }).decode(
+						bytes.value
+					)
+			);
 		}
 		const agents = texts.get("AGENTS.md");
 		return ok(
@@ -40,7 +51,8 @@ export class AgentReader {
 						agents !== undefined &&
 						texts.get(fileName) === agents &&
 						(symlinks.has(fileName) || symlinks.has("AGENTS.md"))
-				)
+				),
+				notUtf8
 			)
 		);
 	}
@@ -82,6 +94,22 @@ export class AgentReader {
 				inUse,
 			})
 		);
+	}
+
+	private async bytesIfThere(
+		directory: InitDirectory,
+		fileName: string,
+		there?: boolean
+	): Promise<Result<Uint8Array | undefined, Error>> {
+		const file = path.join(directory.path, fileName);
+		if (!(there ?? (await this.fileSystemService.exists(file))))
+			return ok(undefined);
+		const bytes = await tryWithAsync(() =>
+			this.fileSystemService.readFileBytes(file)
+		);
+		return bytes.isErr()
+			? err(ErrorUtils.wrap(`Failed to read ${fileName}`, bytes.error))
+			: bytes;
 	}
 
 	private async readIfThere(
