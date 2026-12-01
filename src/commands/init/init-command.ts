@@ -16,6 +16,7 @@ import {
 import { CommandLine, JsonOption } from "../../platform/environment/args.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
+import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { ServicesAccessor } from "../../platform/instantiation/instantiation.js";
 import {
 	InitJsonLog,
@@ -168,12 +169,18 @@ registerCommand(
 			);
 			const ask = !line.options["non-interactive"] && !line.options.json;
 
-			log.intro();
+			const asking = ask && accessor.get(PromptService).isInteractive;
+			if (asking) log.intro();
 			const planned = await initService.plan({
 				ask,
 				place: line.positionals[0],
 				choices: choicesOf(line.options),
 			});
+			if (!asking) {
+				if (planned.isErr() && planned.error instanceof UsageError)
+					return planned;
+				log.intro();
+			}
 			if (planned.isErr()) return planned;
 			const plan = planned.value;
 			if (!plan) return err(new CancelledError("init cancelled."));
