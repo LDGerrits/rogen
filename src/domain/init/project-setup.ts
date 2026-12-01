@@ -199,7 +199,11 @@ export class ProjectSetup implements Setup<SetupProject> {
 				: [];
 		const outside = lifted
 			? await this.codeOutside(
-					[...sourcePaths, ...liftedMounts],
+					[
+						...sourcePaths,
+						...liftedMounts,
+						...(await this.reader.mountedBy(liftedMounts)),
+					],
 					language,
 					[compiledPath, processedFolder]
 				)

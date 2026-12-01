@@ -1454,6 +1454,90 @@ describe("CoreInitService", () => {
 		});
 	});
 
+	describe("code mounted through a project file", () => {
+		const lift = (tree: object) =>
+			write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: { $className: "DataModel", ...tree },
+				})
+			);
+
+		it("should not warn of code that a project file the tree mounts mounts", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "vendor/lib/lib.project.json" },
+				},
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write(
+				"vendor/lib/lib.project.json",
+				JSON.stringify({ name: "Lib", tree: { $path: "src" } })
+			);
+			await write("vendor/lib/src/init.luau", "return 1");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+
+		it("should follow a project file that mounts another, and still warn of code neither mounts", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "vendor/lib/lib.project.json" },
+				},
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write(
+				"vendor/lib/lib.project.json",
+				JSON.stringify({
+					name: "Lib",
+					tree: {
+						$className: "Folder",
+						Inner: { $path: "inner/inner.project.json" },
+					},
+				})
+			);
+			await write(
+				"vendor/lib/inner/inner.project.json",
+				JSON.stringify({
+					name: "Inner",
+					tree: {
+						$className: "Folder",
+						Src: { $path: "src" },
+						Back: { $path: "../lib.project.json" },
+					},
+				})
+			);
+			await write("vendor/lib/inner/src/init.luau", "return 1");
+			await write("vendor/lib/stray/Stray.luau", "return 2");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings.map(({ message }) => message)).toEqual([
+				expect.stringMatching(/^vendor\/lib\/stray holds code outside/),
+			]);
+		});
+
+		it("should not read a project file it can't parse", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "vendor/lib.project.json" },
+				},
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write("vendor/lib.project.json", "{ not json");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+	});
+
 	describe("Rojo", () => {
 		const PIN = "rojo-rbx/rojo@7.7.1";
 		const PLUGIN_LINE =

@@ -9,6 +9,8 @@ import {
 	isFileType,
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
+import { joinPosix } from "../../base/path.js";
+import { isProjectFileName } from "../rojo/rojo-project.js";
 import { StarterProject } from "./starter-project.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
@@ -43,6 +45,31 @@ export class ProjectReader {
 						`this is not a valid project file, so it can't be lifted: ${failureReason(project.error)} ${FIX_OR_MOVE}`
 					),
 				]);
+	}
+
+	// A `$path` to a project file mounts what that project mounts.
+	async mountedBy(targets: readonly string[]): Promise<string[]> {
+		const found: string[] = [];
+		const seen = new Set<string>();
+		const visit = async (target: string): Promise<void> => {
+			if (!isProjectFileName(path.posix.basename(target))) return;
+			if (seen.has(target)) return;
+			seen.add(target);
+			const text = await tryWithAsync(() =>
+				this.fileReader.readFile(path.join(this.directory, target))
+			);
+			const project = text.isOk()
+				? StarterProject.parse(text.value)
+				: undefined;
+			if (!project?.isOk()) return;
+			for (const folder of project.value.mountedFolders()) {
+				const mounted = joinPosix(path.posix.dirname(target), folder);
+				found.push(mounted);
+				await visit(mounted);
+			}
+		};
+		for (const target of targets) await visit(target);
+		return found;
 	}
 
 	async withInitFolders(project: StarterProject): Promise<StarterProject> {
