@@ -36,6 +36,23 @@ describe("ProjectTemplate", () => {
 		);
 	});
 
+	it("should escape what gitignore reads as a pattern in a hand-written project file", () => {
+		const { content } = new ProjectTemplate("place", "game", {
+			compiled: [],
+			installed: [],
+			handWritten: [
+				"src/Lib[2]/default.project.json",
+				"a*b?/x.project.json",
+				"back\\slash.project.json",
+				"trail /x.project.json ",
+			],
+		}).gitignore;
+
+		expect(content).toContain(
+			"!/src/Lib\\[2\\]/default.project.json\n!/a\\*b\\?/x.project.json\n!/back\\\\slash.project.json\n!/trail /x.project.json\\ \n"
+		);
+	});
+
 	it("should leave out a section with nothing in it", () => {
 		const { content } = new ProjectTemplate("model", "lib", {
 			compiled: [],

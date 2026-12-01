@@ -137,6 +137,26 @@ describe("ProjectSetup plan, a lifted project", () => {
 	});
 });
 
+describe("ProjectSetup, the next step about .gitignore", () => {
+	it("should name the lines that keep the project files left alone", async () => {
+		const planned = await plan(
+			lifting(
+				{ name: "game", tree: { $className: "DataModel" } },
+				{
+					files: {
+						".gitignore": "node_modules\n",
+						"test.project.json": "{}",
+					},
+				}
+			)
+		);
+
+		expect(planned.nextSteps.edits).toContain(
+			"Add *.project.json to .gitignore, then !/test.project.json for the project files you wrote by hand. Rogen writes the others, and they change with the tree. A clone runs 'rogen write' to make them."
+		);
+	});
+});
+
 describe("ProjectSetup ask, --places", () => {
 	it("should refuse it for a model", async () => {
 		await expect(

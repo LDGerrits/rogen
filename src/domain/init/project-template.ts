@@ -14,6 +14,10 @@ export interface IgnoredFiles {
 	readonly handWritten?: readonly string[];
 }
 
+/** The line that keeps a file out of an earlier ignore, as gitignore reads it. */
+export const keepLine = (file: string): string =>
+	`!/${file.replace(/[\\[\]*?]/g, "\\$&").replace(/ +$/, (spaces) => spaces.replace(/ /g, "\\ "))}`;
+
 const section = (heading: string, lines: readonly string[]): string =>
 	lines.length > 0 ? `\n# ${heading}\n${lines.join("\n")}\n` : "";
 
@@ -41,7 +45,7 @@ export class ProjectTemplate {
 			fileName: ".gitignore",
 			content: `${project}\nsourcemap.json\n*.project.json\n${section(
 				"Project files Rogen doesn't write",
-				handWritten.map((file) => `!/${file}`)
+				handWritten.map(keepLine)
 			)}${section("Compiler output", compiled)}${section("Installed packages", installed)}`,
 		};
 	}

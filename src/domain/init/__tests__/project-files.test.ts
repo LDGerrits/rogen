@@ -31,6 +31,24 @@ describe("ProjectFiles", () => {
 			]);
 		});
 
+		it("should not list the project file of a nested config, which Rogen writes", async () => {
+			const fileSystem = new MemoryFileSystemService();
+			for (const file of [
+				"pkg/default.project.json",
+				"pkg/default.rogen.json",
+				"pkg/dev.project.json",
+				"pkg/dev.rogen.jsonc",
+				"pkg/hand.project.json",
+			])
+				await fileSystem.writeFile(path.join(directory, file), "{}");
+
+			const found = await instantiationOf([FileSystemService, fileSystem])
+				.createInstance(ProjectFiles, directory)
+				.handWritten([], []);
+
+			expect(found).toEqual(["pkg/hand.project.json"]);
+		});
+
 		it("should list nothing in a folder that is not there yet", async () => {
 			const found = await instantiationOf([
 				FileSystemService,
@@ -40,6 +58,33 @@ describe("ProjectFiles", () => {
 				.handWritten([], []);
 
 			expect(found).toEqual([]);
+		});
+	});
+
+	describe("projectFilesHint", () => {
+		const hint = async (handWritten?: readonly string[]) => {
+			const fileSystem = new MemoryFileSystemService();
+			await fileSystem.writeFile(
+				path.join(directory, ".gitignore"),
+				"node_modules\n"
+			);
+			return instantiationOf([FileSystemService, fileSystem])
+				.createInstance(ProjectFiles, directory)
+				.projectFilesHint(handWritten);
+		};
+
+		it("should say to ignore the project files Rogen writes", async () => {
+			expect(await hint()).toBe(
+				"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
+			);
+		});
+
+		it("should name the lines that keep the hand-written project files, escaped", async () => {
+			expect(
+				await hint(["test.project.json", "Lib[2]/a.project.json"])
+			).toBe(
+				"Add *.project.json to .gitignore, then !/test.project.json and !/Lib\\[2\\]/a.project.json for the project files you wrote by hand. Rogen writes the others, and they change with the tree. A clone runs 'rogen write' to make them."
+			);
 		});
 	});
 });

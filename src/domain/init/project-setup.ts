@@ -260,7 +260,9 @@ export class ProjectSetup implements Setup<SetupProject> {
 					files,
 					emptyFolders: await this.emptyFolders(sourcePaths, files),
 					skipGit,
-					projectFilesHint: await this.files.projectFilesHint(),
+					projectFilesHint: await this.files.projectFilesHint(
+						template.ignored.handWritten
+					),
 				},
 				{
 					capturedKeys,
