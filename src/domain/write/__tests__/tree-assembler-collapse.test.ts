@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
 import { RojoNode } from "../../rojo/rojo-project.js";
 import { SyncTool } from "../../toolchain/toolchain.js";
@@ -423,7 +423,10 @@ describe("TreeAssembler", () => {
 			});
 
 			it("should ignore .d.ts files when deciding to collapse and never list them", async () => {
-				await write("src/Inventory/Save.luau", "src/Inventory/Save.d.ts");
+				await write(
+					"src/Inventory/Save.luau",
+					"src/Inventory/Save.d.ts"
+				);
 
 				const { projectFile: value } = await assemble({
 					ignored: [abs("**/*.d.ts")],

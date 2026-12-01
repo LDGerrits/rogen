@@ -11,9 +11,9 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { OutputShape } from "../../platform/output/output-shape.js";
-import { FileChange } from "../../platform/fs/file-changes.js";
-import { FileDraft } from "../../platform/fs/draft-file-reader.js";
-import { IndexReader } from "../../platform/fs/index-service.js";
+import { FileChange } from "../../platform/file-system/file-changes.js";
+import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
+import { IndexReader } from "../../platform/file-system/index-service.js";
 import { createDecorator } from "../../platform/instantiation/instantiation.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";

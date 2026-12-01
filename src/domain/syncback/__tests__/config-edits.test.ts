@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { abs } from "../../write/__tests__/fixtures.js";
 import { ConfigEdits } from "../config-edits.js";
 import { MirrorWorkspace } from "../mirror-workspace.js";

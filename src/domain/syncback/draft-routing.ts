@@ -2,7 +2,7 @@ import path from "path";
 import { isSameJson } from "../../base/objects.js";
 import { containsPosix, toNative, toPosix } from "../../base/path.js";
 import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
-import { FileDraft } from "../../platform/fs/draft-file-reader.js";
+import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";

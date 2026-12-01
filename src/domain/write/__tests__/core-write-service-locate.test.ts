@@ -1,9 +1,9 @@
 import { jest } from "@jest/globals";
 import path from "path";
 import { toPosix } from "../../../base/path.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { PlannedFilesIndex } from "../locate/planned-files-index.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";

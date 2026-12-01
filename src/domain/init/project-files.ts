@@ -1,6 +1,6 @@
 import path from "path";
 import { tryWithAsync } from "../../base/result.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export class ProjectFiles {
 	constructor(

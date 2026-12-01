@@ -13,7 +13,7 @@ import { warningDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { CoreSyncbackService } from "../../../domain/syncback/core-syncback-service.js";
 import { WriteRun } from "../../../domain/write/write.js";
 import { CommandLine } from "../../../platform/environment/args.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { exitCode } from "../../../platform/commands/exit-code.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";

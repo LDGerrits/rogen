@@ -10,7 +10,7 @@ import {
 	FileSystemService,
 	isDirectoryType,
 	isMissingPath,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { isSyncbackFileName } from "../config/config.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";

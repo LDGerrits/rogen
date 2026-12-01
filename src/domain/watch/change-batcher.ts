@@ -4,7 +4,7 @@ import { Emitter, Event } from "../../base/event.js";
 import {
 	FileChange,
 	normalizeFileChanges,
-} from "../../platform/fs/file-changes.js";
+} from "../../platform/file-system/file-changes.js";
 import { ChangeBurst } from "./watch-service.js";
 
 interface ChangeBatcherOptions {

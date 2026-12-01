@@ -5,7 +5,7 @@ import {
 	failureReason,
 } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { WriteService } from "../write/write-service.js";
 import {
 	ConfigSelection,

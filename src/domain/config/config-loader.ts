@@ -5,7 +5,7 @@ import {
 	Diagnostic,
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import { isFileType } from "../../platform/fs/file-system-service.js";
+import { isFileType } from "../../platform/file-system/file-system-service.js";
 import {
 	isConfigFileName,
 	isProjectFileConfig,
@@ -17,7 +17,7 @@ import { ConfigFileCheck } from "./config-service.js";
 import { ResolvedConfigFile } from "./resolved-config.js";
 import { ConfigValidator } from "./config-validator.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export interface LoadedConfig {
 	readonly files: readonly string[];

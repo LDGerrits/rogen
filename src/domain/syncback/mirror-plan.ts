@@ -1,6 +1,6 @@
 import { compareByCodePoint } from "../../base/collections.js";
 import { ancestors } from "../../base/path.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { instanceKey } from "../roblox/roblox.js";
 import {

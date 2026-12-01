@@ -6,7 +6,7 @@ import {
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
 import { ConfigFileReader } from "../../platform/config/config-file.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { JsoncComments } from "../../base/jsonc-comments.js";
 import { ProjectText } from "../rojo/project-text.js";
 import { configStructure } from "./config-structure.js";

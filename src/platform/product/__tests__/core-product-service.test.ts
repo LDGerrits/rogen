@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../file-system/memory-file-system-service.js";
 import { CoreProductService } from "../core-product-service.js";
 
 describe("CoreProductService", () => {

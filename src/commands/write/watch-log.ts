@@ -8,7 +8,10 @@ import {
 } from "../../domain/watch/watch-service.js";
 import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
-import { FileChange, FileChangeType } from "../../platform/fs/file-changes.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../platform/file-system/file-changes.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { LogService } from "../../platform/log/log-service.js";
 import { ConfigNotice } from "../../domain/config/config-service.js";

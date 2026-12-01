@@ -8,7 +8,7 @@ import {
 	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticCollector } from "../../platform/diagnostics/diagnostic-collector.js";
-import { isMissingPath } from "../../platform/fs/file-system-service.js";
+import { isMissingPath } from "../../platform/file-system/file-system-service.js";
 import {
 	RojoFile,
 	RojoMeta,
@@ -18,7 +18,7 @@ import {
 import { FolderMeta } from "./folder-meta.js";
 import { Placement } from "./placement.js";
 import { RoutedFile } from "./router.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export class PlacementMeta {
 	constructor(

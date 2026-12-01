@@ -8,7 +8,10 @@ import {
 	DiagnosticPosition,
 	errorDiagnostic,
 } from "../diagnostics/diagnostic.js";
-import { FileSystemService, isMissingPath } from "../fs/file-system-service.js";
+import {
+	FileSystemService,
+	isMissingPath,
+} from "../file-system/file-system-service.js";
 import { JsoncDocumentReader } from "../jsonc/jsonc-document-reader.js";
 import { ConfigModel, ConfigSection, sectionPath } from "./config-models.js";
 

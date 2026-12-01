@@ -20,9 +20,9 @@ import {
 import {
 	FileChange,
 	FileChangeType,
-} from "../../../platform/fs/file-changes.js";
+} from "../../../platform/file-system/file-changes.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { LogLevel } from "../../../platform/log/log-service.js";
 import { err } from "../../../base/result.js";

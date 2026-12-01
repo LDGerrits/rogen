@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import path from "path";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { LifecycleService } from "../../../platform/lifecycle/lifecycle-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";

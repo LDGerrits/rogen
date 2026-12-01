@@ -19,8 +19,8 @@ import {
 	isRenameFix,
 } from "../../platform/diagnostics/diagnostic.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
-import { FileDraft } from "../../platform/fs/draft-file-reader.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { ConfigService } from "../config/config-service.js";
 import { DEFAULT_PROJECT_FILE } from "../config/config.js";

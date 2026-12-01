@@ -1,6 +1,6 @@
 import { toPosix } from "../../../base/path.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
-import { Listing } from "../../../platform/fs/index-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import { Listing } from "../../../platform/file-system/index-service.js";
 import { PlannedFilesIndex } from "../locate/planned-files-index.js";
 import { abs, configOf } from "./fixtures.js";
 

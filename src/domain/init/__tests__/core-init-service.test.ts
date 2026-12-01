@@ -7,7 +7,7 @@ import path from "path";
 import { ResultError, err, ok } from "../../../base/result.js";
 import { UsageError } from "../../../base/errors.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import {
 	ACCEPT_DEFAULT,
 	CANCEL,

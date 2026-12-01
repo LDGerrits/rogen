@@ -8,7 +8,7 @@ import {
 	FileType,
 	isDirectoryType,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { RojoFile } from "../rojo/rojo.js";
 import {
 	RojoProject,
@@ -28,7 +28,7 @@ import {
 	projectStem,
 } from "./config.js";
 import { ConfigCover, ConfigFolderCheck } from "./config-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export interface DiscoveredConfigs {
 	readonly home: string;

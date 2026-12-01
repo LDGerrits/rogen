@@ -1,6 +1,6 @@
 import { Result, err, ok } from "../../base/result.js";
 import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
-import { IndexReader } from "../../platform/fs/index-service.js";
+import { IndexReader } from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";
 import { SyncTool } from "../toolchain/toolchain.js";

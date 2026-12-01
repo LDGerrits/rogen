@@ -1,11 +1,11 @@
 import chokidar from "chokidar";
 import * as fs from "fs";
 import path from "path";
-import { isUnfollowableLink } from "../fs/disk-file-system-service.js";
-import { FileType } from "../fs/file-system-service.js";
+import { isUnfollowableLink } from "../file-system/disk-file-system-service.js";
+import { FileType } from "../file-system/file-system-service.js";
 import { ErrorUtils } from "../../base/errors.js";
 import { containsPath, toPosix } from "../../base/path.js";
-import { FileChange, FileChangeType } from "../fs/file-changes.js";
+import { FileChange, FileChangeType } from "../file-system/file-changes.js";
 import { LogService } from "../log/log-service.js";
 import { AbstractWatcher } from "./abstract-watcher.js";
 import { WatchFilter, WatchOptions } from "./watcher.js";

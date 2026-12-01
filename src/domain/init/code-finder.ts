@@ -4,14 +4,14 @@ import {
 	FileType,
 	isDirectoryType,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { DEFAULT_SOURCE_PATH } from "../config/config.js";
 import { routeWordsOf } from "../write/write.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { DetectedWorkspace } from "../toolchain/toolchain.js";
 import { ROJO_TEMPLATE_NODES } from "./starter-project.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export interface DirectoryLayout {
 	readonly codeFolders: readonly string[];

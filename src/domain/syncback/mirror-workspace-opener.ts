@@ -2,7 +2,7 @@ import { UsageError } from "../../base/errors.js";
 import { toNative, toPosix, samePath } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ConfigService, validFile } from "../config/config-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";

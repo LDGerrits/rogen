@@ -5,7 +5,7 @@ import {
 	Diagnostic,
 	DiagnosticSeverity,
 } from "../../diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../file-system/memory-file-system-service.js";
 import { configFileReaderOf } from "./config-file-reader-of.js";
 
 const FILE = "/repo/a.json";

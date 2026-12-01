@@ -1,5 +1,5 @@
 import { JsonStructure } from "../../../base/json-structure.js";
-import { FileSystemService } from "../../fs/file-system-service.js";
+import { FileSystemService } from "../../file-system/file-system-service.js";
 import { instantiationOf } from "../../instantiation/__tests__/instantiation-of.js";
 import { ConfigFileReader } from "../config-file.js";
 

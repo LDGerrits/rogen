@@ -6,7 +6,7 @@ import {
 	PLACEHOLDER_SOURCE,
 	placeholderState,
 } from "../compiled-layout.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { commonAncestor } from "../../../base/path.js";
 import { RojoNode, RojoProjectFile } from "../../rojo/rojo-project.js";
 import { abs, configOf, syncTools } from "./fixtures.js";

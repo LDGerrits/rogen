@@ -12,8 +12,8 @@ import {
 	Diagnostic,
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import { FileType } from "../../platform/fs/file-system-service.js";
-import { IndexReader } from "../../platform/fs/index-service.js";
+import { FileType } from "../../platform/file-system/file-system-service.js";
+import { IndexReader } from "../../platform/file-system/index-service.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";

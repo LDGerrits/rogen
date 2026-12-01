@@ -3,8 +3,14 @@ import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, onUnexpectedError } from "../../base/errors.js";
 import { Emitter, Event } from "../../base/event.js";
 import { Result, tryWithAsync } from "../../base/result.js";
-import { FileChange, FileChangeType } from "../../platform/fs/file-changes.js";
-import { IndexService, Listing } from "../../platform/fs/index-service.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../platform/file-system/file-changes.js";
+import {
+	IndexService,
+	Listing,
+} from "../../platform/file-system/index-service.js";
 import { Watcher } from "../../platform/watcher/watcher.js";
 import { WriteSet } from "../write/write.js";
 import { WriteService } from "../write/write-service.js";

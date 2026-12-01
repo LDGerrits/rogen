@@ -5,9 +5,15 @@ import {
 	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
-import { FileChange, FileChangeType } from "../../platform/fs/file-changes.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
-import { IndexReader, IndexService } from "../../platform/fs/index-service.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../platform/file-system/file-changes.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import {
+	IndexReader,
+	IndexService,
+} from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { ConfigSelection, ConfigService } from "../config/config-service.js";
 import { SkippedPath } from "./write-service.js";
@@ -56,7 +62,7 @@ import { ServiceCollection } from "../../platform/instantiation/service-collecti
 import {
 	DraftFileReader,
 	FileDraft,
-} from "../../platform/fs/draft-file-reader.js";
+} from "../../platform/file-system/draft-file-reader.js";
 
 interface WriteOptions {
 	readonly force?: boolean;

@@ -1,6 +1,6 @@
 import path from "path";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
 import { InitChoices, InitPlan } from "../init-service.js";

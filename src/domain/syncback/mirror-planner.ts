@@ -13,7 +13,7 @@ import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	FileSystemService,
 	isMissingPath,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { AddedInstance, AddedPath, addedInstances } from "./added-instances.js";

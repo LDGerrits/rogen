@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
 import { abs, prepareAndPlace, configOf, writeFiles } from "./fixtures.js";
 

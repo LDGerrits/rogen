@@ -1,5 +1,5 @@
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { Diagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import path from "path";
 import { toPosix } from "../../../base/path.js";

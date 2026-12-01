@@ -1,5 +1,5 @@
 import path from "path";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { PackageManager } from "./toolchain.js";
 
 const RUNNERS = [

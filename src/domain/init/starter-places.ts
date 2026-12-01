@@ -4,7 +4,7 @@ import { DEFAULT_SOURCE_PATH, configFileName } from "../config/config.js";
 import { projectFileName } from "../rojo/rojo-project.js";
 import { Language, PlannedFile } from "../toolchain/toolchain.js";
 import { RobloxTsStarter } from "./roblox-ts-starter.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export const COMMON_FOLDER = "common";
 

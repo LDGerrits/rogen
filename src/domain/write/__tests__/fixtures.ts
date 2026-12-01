@@ -2,14 +2,14 @@ import path from "path";
 import { toPosix } from "../../../base/path.js";
 import { Result, err, ok } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import {
 	IndexReader,
 	IndexService,
 	Listing,
-} from "../../../platform/fs/index-service.js";
+} from "../../../platform/file-system/index-service.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import {

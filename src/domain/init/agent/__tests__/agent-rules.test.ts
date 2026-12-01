@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import path from "path";
-import { MemoryFileSystemService } from "../../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../../platform/process/__tests__/mock-process-service.js";
 import { agentBlock } from "../agent-block.js";
 import { AgentRules } from "../agent-rules.js";

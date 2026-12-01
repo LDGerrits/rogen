@@ -4,8 +4,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { toPosix } from "../../../base/path.js";
-import { FileChange, FileChangeType } from "../../fs/file-changes.js";
-import { FileType } from "../../fs/file-system-service.js";
+import { FileChange, FileChangeType } from "../../file-system/file-changes.js";
+import { FileType } from "../../file-system/file-system-service.js";
 import { LogLevel } from "../../log/log-service.js";
 import { MockLogService } from "../../log/__tests__/mock-log-service.js";
 

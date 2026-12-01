@@ -1,8 +1,8 @@
 import path from "path";
 import { isObject } from "../../base/objects.js";
 import { samePath } from "../../base/path.js";
-import { FileReplacer } from "../../platform/fs/file-replacer.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileReplacer } from "../../platform/file-system/file-replacer.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { ServerInfo } from "../runner/rojo-server.js";
 import { ServeAddress } from "./serve.js";
 

@@ -41,7 +41,7 @@ import { CodeFinder } from "./code-finder.js";
 import { UnmountedFiles } from "./unmounted-files.js";
 import { ProjectTree, TreeChoice, TreePlan } from "./tree-plan.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 type ReadChoice =
 	| { readonly kind: "new" }

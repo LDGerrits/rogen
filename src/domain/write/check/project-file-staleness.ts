@@ -9,7 +9,7 @@ import { ConfigService } from "../../config/config-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { RojoProjectFile } from "../../rojo/rojo-project.js";
 import { OutputWriter } from "../output-writer.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 
 export class ProjectFileStaleness {
 	constructor(

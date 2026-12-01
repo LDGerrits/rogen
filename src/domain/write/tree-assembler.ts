@@ -7,7 +7,7 @@ import {
 	Diagnostic,
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import { isDirectoryType } from "../../platform/fs/file-system-service.js";
+import { isDirectoryType } from "../../platform/file-system/file-system-service.js";
 import { LeftOut } from "./write.js";
 import { RojoFile, childrenBesideInit } from "../rojo/rojo.js";
 import {

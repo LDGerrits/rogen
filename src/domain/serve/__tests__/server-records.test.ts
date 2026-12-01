@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { DeferredPromise } from "../../../base/async.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ServerInfo } from "../../runner/rojo-server.js";
 import { ServeAddress } from "../serve.js";
 import { ServerRecords } from "../server-records.js";

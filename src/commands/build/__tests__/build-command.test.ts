@@ -14,8 +14,8 @@ import {
 } from "../../../domain/config/__tests__/mock-config-service.js";
 import { ResolvedConfigSpec } from "../../../domain/config/__tests__/mock-config-service.js";
 import { CommandLine } from "../../../platform/environment/args.js";
-import { IndexService } from "../../../platform/fs/index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { IndexService } from "../../../platform/file-system/index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 
 import { LogLevel, LogService } from "../../../platform/log/log-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";

@@ -8,9 +8,9 @@ import {
 import {
 	isFileType,
 	isMissingPath,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { StarterProject } from "./starter-project.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 const FIX_OR_MOVE = "Fix the file, or move it away to start a new project.";
 

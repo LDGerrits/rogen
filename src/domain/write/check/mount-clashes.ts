@@ -5,11 +5,11 @@ import {
 	Diagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { isDirectoryType } from "../../../platform/fs/file-system-service.js";
+import { isDirectoryType } from "../../../platform/file-system/file-system-service.js";
 import { instanceKey } from "../../roblox/roblox.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { Placement } from "../placement.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 
 export class MountClashes {
 	constructor(

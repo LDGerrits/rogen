@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import path from "path";
 import { DisposableStore } from "../../../base/disposable.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { RojoProjectFile } from "../../rojo/rojo-project.js";
 import { OutputFile } from "../write.js";
 import { OutputWriter } from "../output-writer.js";

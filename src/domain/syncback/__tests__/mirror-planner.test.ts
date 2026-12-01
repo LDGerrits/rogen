@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
@@ -23,7 +23,7 @@ import { MIRROR } from "../syncback-staging.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { SyncRules } from "../../rojo/sync-rules.js";
 import { PlacedLocation, WriteService } from "../../write/write-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { toPosix } from "../../../base/path.js";
 import { SyncbackMode, SyncbackResult } from "../syncback.js";

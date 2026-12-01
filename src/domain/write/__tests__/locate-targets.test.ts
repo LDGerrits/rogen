@@ -1,8 +1,8 @@
 import path from "path";
 import { toPosix } from "../../../base/path.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
-import { caseFoldingReader } from "../../../platform/fs/__tests__/case-folding-reader.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
+import { caseFoldingReader } from "../../../platform/file-system/__tests__/case-folding-reader.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { LocateTargets } from "../locate/locate-targets.js";
 

@@ -10,11 +10,11 @@ import {
 } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { UndoLog } from "./undo-log.js";
-import { DraftFileReader } from "../../platform/fs/draft-file-reader.js";
+import { DraftFileReader } from "../../platform/file-system/draft-file-reader.js";
 import {
 	FileReader,
 	FileSystemService,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { GitRepository } from "./git-repository.js";
 import { ProcessService } from "../../platform/process/process-service.js";
 import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";

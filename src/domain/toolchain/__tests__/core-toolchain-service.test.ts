@@ -1,5 +1,5 @@
 import path from "path";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { CoreToolchainService } from "../core-toolchain-service.js";
 import { DetectedWorkspace } from "../toolchain.js";
 import { toolchainOf } from "./toolchain-of.js";

@@ -4,7 +4,7 @@ import { commandHarness } from "../../__tests__/command-harness.js";
 import { Result } from "../../../base/result.js";
 import { CommandLine } from "../../../platform/environment/args.js";
 import { LogLevel } from "../../../platform/log/log-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockInputService } from "../../../platform/input/__tests__/mock-input-service.js";
 import { UsageError } from "../../../base/errors.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";

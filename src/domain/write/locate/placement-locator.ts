@@ -2,7 +2,7 @@ import path from "path";
 import { compareByCodePoint } from "../../../base/collections.js";
 import { ignoringAllOf, ignoringGlob } from "../../../base/glob.js";
 import { ancestors, contains, toPosix } from "../../../base/path.js";
-import { IndexReader } from "../../../platform/fs/index-service.js";
+import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { InstanceReference } from "../../roblox/roblox.js";
 import {
 	CompiledLocation,

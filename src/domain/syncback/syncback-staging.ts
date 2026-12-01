@@ -6,7 +6,7 @@ import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.j
 import {
 	FileSystemService,
 	isMissingPath,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
 import { ProcessService } from "../../platform/process/process-service.js";
 import { SYNCBACK_FILES } from "../config/config.js";

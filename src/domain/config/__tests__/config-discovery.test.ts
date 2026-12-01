@@ -2,7 +2,7 @@ import path from "path";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { ConfigDiscovery } from "../config-discovery.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ProjectError } from "../../../base/errors.js";
 import { Result, ResultError } from "../../../base/result.js";
 import { discoveryOf } from "./config-of.js";

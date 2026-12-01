@@ -4,7 +4,7 @@ import { tryWithAsync } from "../../base/result.js";
 import {
 	FileSystemService,
 	FileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 
 const UNLISTED = "node_modules";
 

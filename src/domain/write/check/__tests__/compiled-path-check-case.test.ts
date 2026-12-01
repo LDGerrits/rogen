@@ -6,7 +6,7 @@ jest.unstable_mockModule("../../../../base/platform.js", () => ({
 }));
 
 const { MemoryFileSystemService } =
-	await import("../../../../platform/fs/memory-file-system-service.js");
+	await import("../../../../platform/file-system/memory-file-system-service.js");
 const { abs, configOf, indexOf, placeFiles, syncTools, writeFiles } =
 	await import("../../__tests__/fixtures.js");
 const { compiledPathCheckOf } = await import("../../__tests__/write-of.js");

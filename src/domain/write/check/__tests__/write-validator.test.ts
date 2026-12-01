@@ -1,8 +1,8 @@
 import { toPosix } from "../../../../base/path.js";
 import { DiagnosticSeverity } from "../../../../platform/diagnostics/diagnostic.js";
-import { FileType } from "../../../../platform/fs/file-system-service.js";
-import { Listing } from "../../../../platform/fs/index-service.js";
-import { MemoryFileSystemService } from "../../../../platform/fs/memory-file-system-service.js";
+import { FileType } from "../../../../platform/file-system/file-system-service.js";
+import { Listing } from "../../../../platform/file-system/index-service.js";
+import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../../config/__tests__/mock-config-service.js";
 import { WriteValidator } from "../write-validator.js";
 import { TreeAssembler } from "../../tree-assembler.js";

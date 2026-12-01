@@ -10,14 +10,14 @@ import { NativeEnvironmentService } from "../../../platform/environment/native-e
 import {
 	FileSystemService,
 	FileType,
-} from "../../../platform/fs/file-system-service.js";
+} from "../../../platform/file-system/file-system-service.js";
 import { CoreConfigService } from "../../../domain/config/core-config-service.js";
 import { ReloadableSelection } from "../../../domain/config/config-service.js";
 import { ConfigChecks } from "../../../domain/config/config-checks.js";
 import { SyncDescriptor } from "../../../platform/instantiation/sync-descriptor.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../../platform/instantiation/instantiation-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";

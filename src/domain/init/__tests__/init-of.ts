@@ -1,4 +1,4 @@
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { ProcessService } from "../../../platform/process/process-service.js";
 import { PromptService } from "../../../platform/prompt/prompt-service.js";
@@ -12,8 +12,8 @@ import { ProcessedFolder } from "../processed-folder.js";
 import { ProjectSetup } from "../project-setup.js";
 import { ReviewPrompts } from "../review-prompts.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { IndexService } from "../../../platform/fs/index-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { IndexService } from "../../../platform/file-system/index-service.js";
 import { SyncDescriptor } from "../../../platform/instantiation/sync-descriptor.js";
 import { LifecycleService } from "../../../platform/lifecycle/lifecycle-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";

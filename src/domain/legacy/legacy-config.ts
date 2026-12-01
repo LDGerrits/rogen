@@ -8,7 +8,7 @@ import {
 import {
 	FileReader,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { SITE_URL } from "../../platform/product/product-service.js";
 import { FailedConfigFile } from "../config/config-service.js";
 

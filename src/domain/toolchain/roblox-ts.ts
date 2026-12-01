@@ -2,7 +2,7 @@ import path from "path";
 import { parse } from "../../base/jsonc.js";
 import { isObject } from "../../base/objects.js";
 import { ancestors, normalizeDir } from "../../base/path.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import {
 	Compiler,
 	Language,

@@ -1,7 +1,7 @@
 import path from "path";
 import { selfAndAncestors } from "../../../base/path.js";
 import { tryWithAsync } from "../../../base/result.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { GitRepository } from "../git-repository.js";
 import { agentBlock } from "./agent-block.js";
 import { AgentFile } from "./agent-file.js";

@@ -5,7 +5,7 @@ import {
 	CANCEL,
 	MockPromptService,
 } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { WorkspaceSpec, directory, directoryOf } from "./init-fixtures.js";
 import {
 	LUAU_ROUTES,

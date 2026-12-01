@@ -6,10 +6,10 @@ import {
 	DiagnosticSeverity,
 	errorDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { FileChangeType } from "../../../platform/fs/file-changes.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { FileChangeType } from "../../../platform/file-system/file-changes.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import {
 	MockConfigSelection,
 	MockConfigService,

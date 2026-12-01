@@ -11,7 +11,7 @@ import {
 import {
 	FileReader,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { RogenConfig, configFileName } from "../config/config.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { isSupportedService } from "../roblox/supported-services.js";

@@ -4,7 +4,7 @@ import { DeferredPromise } from "../../../base/async.js";
 import { UsageError, errorKind } from "../../../base/errors.js";
 import { Result, ResultError, err, ok } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import {
 	MockConfigSelection,
@@ -23,8 +23,8 @@ import { CoreWatchService } from "../../watch/core-watch-service.js";
 import { WatchService } from "../../watch/watch-service.js";
 import { CoreWriteService } from "../../write/core-write-service.js";
 import { WriteService } from "../../write/write-service.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { IndexService } from "../../../platform/fs/index-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { IndexService } from "../../../platform/file-system/index-service.js";
 import { SyncDescriptor } from "../../../platform/instantiation/sync-descriptor.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
 import { ProcessService } from "../../../platform/process/process-service.js";
@@ -42,7 +42,7 @@ import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { CoreRojoCommandService } from "../core-rojo-command-service.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 
 const VERSION = { code: 0, stdout: "Rojo 7.7.1\n", stderr: "" };

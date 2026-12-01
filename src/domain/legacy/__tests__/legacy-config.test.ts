@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { DiagnosticSeverity } from "../../../platform/diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { LegacyConfig } from "../legacy-config.js";
 
 describe("LegacyConfig", () => {

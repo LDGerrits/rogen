@@ -9,7 +9,7 @@ import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-erro
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { exitCode, exitCodeOf } from "../../../platform/commands/exit-code.js";
 import { CommandLine } from "../../../platform/environment/args.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";

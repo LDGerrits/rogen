@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { Result, ResultError, err, ok } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { abs } from "../../write/__tests__/fixtures.js";

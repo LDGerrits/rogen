@@ -1,4 +1,4 @@
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { RequestService } from "../../../platform/request/request-service.js";
 import { ServerProbe } from "../server-probe.js";
