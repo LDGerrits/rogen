@@ -367,6 +367,24 @@ describe("CoreSyncbackService", () => {
 		expect(planOf(outcome).changes).toEqual([]);
 	});
 
+	it("should remove a file a model's root folder holds, when the place no longer has it", async () => {
+		await prepare(["src/A.luau", "src/B.luau"], {
+			sourcePaths: [],
+			routes: {},
+			project: { name: "Lib", tree: { $path: "src" } },
+		});
+		rojo.say = async () => {
+			await fs.delete(mirror("~kept", "0", "A.luau"));
+			return [];
+		};
+
+		const plan = await planned("apply");
+
+		expect(plan.changes).toEqual([
+			{ kind: "remove", file: abs("src/A.luau") },
+		]);
+	});
+
 	it("should fail, and stop Rojo, when the run is asked to shut down while Rojo runs", async () => {
 		await prepare(["src/Combat/Server/Combat.luau"]);
 		rojo.say = async () => {

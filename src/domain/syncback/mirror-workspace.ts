@@ -195,6 +195,7 @@ export class MirrorWorkspace {
 
 	instanceAt(at: string): string {
 		const names = this.mirror.instancePathOf(at);
+		if (names.length === 0) return instanceKey(names);
 		return instanceKey(
 			instancePathIn(names.slice(0, -1), names[names.length - 1])
 		);
