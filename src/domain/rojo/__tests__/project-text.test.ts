@@ -990,7 +990,7 @@ describe("domain/rojo/project-text", () => {
 				Lighting: { $properties: { Brightness: 2 } },
 			});
 
-			expect(text).toContain('"Gravity": 60\n');
+			expect(text).toContain('"Gravity": 60.0\n');
 			expect(text).toContain('"Size": [\n');
 			expect(text).toContain('"Brightness": 2 }');
 		});
