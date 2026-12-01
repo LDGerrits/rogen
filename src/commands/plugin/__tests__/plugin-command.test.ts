@@ -56,7 +56,7 @@ describe("plugin command", () => {
 		}
 	);
 
-	it.each([[[]], [["update"]], [["install", "extra"]]])(
+	it.each([[[]], [["update"]]])(
 		"should say what it takes when given %j",
 		async (positionals) => {
 			const { running } = start(positionals);
@@ -67,6 +67,15 @@ describe("plugin command", () => {
 			expect(processes.spawned).toEqual([]);
 		}
 	);
+
+	it("should say an extra argument is one when given install", async () => {
+		const { running } = start(["install", "extra"]);
+
+		expect(((await running) as ResultError<Error>).error.message).toBe(
+			"'rogen plugin install' takes no argument, and 'extra' is one."
+		);
+		expect(processes.spawned).toEqual([]);
+	});
 
 	it.each([
 		["instal", "install"],
