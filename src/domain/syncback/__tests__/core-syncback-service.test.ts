@@ -583,6 +583,26 @@ describe("CoreSyncbackService", () => {
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});
 
+	it("should fail, naming the file, when a file can't be written", async () => {
+		await prepare(["src/Inventory/Bag@Server.luau"]);
+		rojo.say = async () => {
+			await fs.writeFile(
+				mirror("ServerScriptService", "Inventory", "Bag.luau"),
+				"return 2"
+			);
+			return [];
+		};
+		jest.spyOn(fs, "writeFileBytes").mockRejectedValue(
+			new Error("EBUSY: resource busy or locked")
+		);
+
+		const outcome = await syncback("apply");
+
+		expect(errorOf(outcome).message).toContain(
+			`Syncback stopped at ${abs("src/Inventory/Bag@Server.luau")}, which could not be changed: resource busy or locked.`
+		);
+	});
+
 	it("should write nothing when a run is asked to shut down after Rojo ran and before it writes", async () => {
 		await prepare(["src/Combat/Server/Combat.luau"]);
 		rojo.say = async () => {

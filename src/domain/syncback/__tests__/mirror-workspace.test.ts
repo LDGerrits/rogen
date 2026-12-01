@@ -338,6 +338,23 @@ describe("MirrorWorkspace", () => {
 			}
 		);
 
+		it("should say it plainly when Rojo's warning doesn't name the children", async () => {
+			const config = await prepared(["src/Inventory/Bag@Server.luau"]);
+			rojo.say = async () => [
+				{
+					severity: "warning",
+					text: "Could not syncback ServerScriptService/Inventory as a Directory because: Instance has children with duplicate name (case may not exactly match):",
+				},
+				`Writing ${root}.rbxm`,
+			];
+
+			const outcome = await syncback(config);
+
+			expect(failureOf(outcome).message).toContain(
+				"ServerScriptService/Inventory holds instances that share a name, or one with a name no file can have"
+			);
+		});
+
 		it.each(["rbxm", "rbxmx"])(
 			"should write nothing when Rojo would write a folder of the project as a .%s model",
 			async (extension) => {

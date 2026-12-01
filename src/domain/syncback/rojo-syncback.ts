@@ -100,7 +100,9 @@ export class RojoSyncback {
 			const name = ILLEGAL_NAME.exec(found.why)?.groups?.name;
 			if (name)
 				return `an instance named ${name}, a name no file can have`;
-			const shared = (details?.[0] ?? "").replace(/\.$/, "").split(", ");
+			const list = details?.[0]?.replace(/\.$/, "");
+			if (!list) continue;
+			const shared = list.split(", ");
 			return shared.length === 1
 				? `two instances named ${shared[0]}`
 				: `instances that share a name: ${shared.join(", ")}`;
