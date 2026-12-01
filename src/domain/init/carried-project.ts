@@ -137,6 +137,10 @@ export class CarriedProject implements SetupProject {
 			builder.addEdit(
 				`Rogen writes ${tree.from} now, so git can stop tracking it: git rm --cached ${tree.from}`
 			);
+		if (tree.kind === "lift" && this.processedPath)
+			builder.addEdit(
+				`${tree.from} built ${this.processedPath} before, and now builds ${joinedWithAnd(this.code.sourcePaths)}, which Darklua hasn't processed. Build releases with 'rogen build ${PROCESSED_OUTPUT}'.`
+			);
 		builder.addEdit(
 			this.takesRoutes
 				? `${code.configEdit} Routes and the tree: ${DOCS_URL}/routing`

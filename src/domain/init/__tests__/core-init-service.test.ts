@@ -1074,6 +1074,16 @@ describe("CoreInitService", () => {
 				expect(plan?.nextSteps.run).toEqual(["rogen serve dist"]);
 			});
 
+			it("should say the project file now builds the unprocessed code, and how to build the processed", async () => {
+				await write(".darklua.json5", "{}");
+
+				const plan = await liftPlan();
+
+				expect(plan?.nextSteps.edits).toContain(
+					"default.project.json built build before, and now builds src, which Darklua hasn't processed. Build releases with 'rogen build dist'."
+				);
+			});
+
 			it("should keep the mounts, with a note, when no processor config says who writes the folder", async () => {
 				const plan = await liftPlan();
 
