@@ -35,43 +35,55 @@ try {
 	fs.mkdirSync(project);
 	fs.writeFileSync(path.join(project, "package.json"), '{ "private": true }');
 	npm(
-		[
-			"install",
-			"--no-audit",
-			"--no-fund",
-			"--foreground-scripts",
-			"--loglevel=verbose",
-			path.join(work, tarball),
-		],
+		["install", "--no-audit", "--no-fund", path.join(work, tarball)],
 		project
 	);
 
-	const installed = fs
-		.readdirSync(path.join(project, "node_modules"))
-		.filter((name) => !name.startsWith("."));
-	const expected =
-		process.platform === "darwin"
-			? ["@ldgerrits", "fsevents"]
-			: ["@ldgerrits"];
-	if (installed.join() !== expected.join())
+	const modules = path.join(project, "node_modules");
+	const fsevents = path.join(modules, "fsevents");
+	const extra = fs
+		.readdirSync(modules)
+		.filter((name) => !name.startsWith(".") && name !== "@ldgerrits")
+		.filter((name) => process.platform !== "darwin" || name !== "fsevents");
+	if (extra.length > 0)
 		throw new Error(
-			`Installing the package added ${installed.join(", ")}; expected only ${expected.join(", ")}.`
+			`Installing the package also added ${extra.join(", ")}.`
 		);
 
-	const bundle = path.join(
-		project,
-		"node_modules",
-		"@ldgerrits",
-		"rogen",
-		"dist",
-		"bundle.cjs"
-	);
-	if (process.platform === "darwin") createRequire(bundle)("fsevents");
+	const rogen = path.join(modules, "@ldgerrits", "rogen");
+	const bundle = path.join(rogen, "dist", "bundle.cjs");
+	const test = () => {
+		if (fs.existsSync(fsevents)) createRequire(bundle)("fsevents");
+		npm(["run", "test:e2e", "--", ...SUITES], ".", {
+			...process.env,
+			ROGEN_E2E_BINARY: bundle,
+		});
+	};
+	test();
 
-	npm(["run", "test:e2e", "--", ...SUITES], ".", {
-		...process.env,
-		ROGEN_E2E_BINARY: bundle,
-	});
+	// npm drops fsevents when its install script can't build it, as when
+	// node-gyp can't run the Python it finds, so macOS runs both ways.
+	if (process.platform === "darwin") {
+		if (fs.existsSync(fsevents)) {
+			fs.rmSync(fsevents, { recursive: true, force: true });
+		} else {
+			const manifest = JSON.parse(
+				fs.readFileSync(path.join(rogen, "package.json"), "utf8")
+			) as { optionalDependencies: Record<string, string> };
+			npm(
+				[
+					"install",
+					"--no-save",
+					"--ignore-scripts",
+					"--no-audit",
+					"--no-fund",
+					`fsevents@${manifest.optionalDependencies.fsevents}`,
+				],
+				project
+			);
+		}
+		test();
+	}
 } finally {
 	fs.rmSync(work, { recursive: true, force: true });
 }
