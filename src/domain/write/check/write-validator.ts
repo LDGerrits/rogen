@@ -314,8 +314,7 @@ export class WriteValidator {
 				const rojo = `${name.slice(0, respelling.start)}.${text.toLowerCase()}${name.slice(respelling.start + 1 + text.length)}`;
 				return `${marked}, or "${rojo}" for a ${text.toLowerCase() === "server" ? "Script" : "LocalScript"}`;
 			},
-			(resource, { key, respelling }) => {
-				if (!respelling.spelling.startsWith("@")) return undefined;
+			(resource, { key }) => {
 				const governing = this.placement.governance.above(resource);
 				return governing === undefined || governing === key
 					? undefined
