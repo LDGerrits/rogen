@@ -3,6 +3,7 @@ import { JsoncComments } from "../../base/jsonc-comments.js";
 import { UsageError } from "../../base/errors.js";
 import { containsPosix, normalizeDir } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
+import { DOCS_URL } from "../../platform/product/product-service.js";
 import { joinedBriefly, joinedWithAnd } from "../../base/strings.js";
 import {
 	Diagnostic,
@@ -10,6 +11,7 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import {
 	DEFAULT_PROJECT_FILE,
+	projectStem,
 	DEFAULT_SOURCE_PATH,
 	RogenConfig,
 	configFileContent,
@@ -306,19 +308,14 @@ export class ProjectSetup implements Setup<SetupProject> {
 		const sample = await this.wantsSample(language, starter !== undefined);
 		if (sample === undefined) return ok(undefined);
 		const skipGit = questions.skipGit();
+		const template = await this.templateOf(
+			"place",
+			language,
+			[],
+			compiledPath
+		);
 		const files = await this.absent([
-			...(skipGit
-				? []
-				: [
-						(
-							await this.templateOf(
-								"place",
-								language,
-								[],
-								compiledPath
-							)
-						).gitignore,
-					]),
+			...(skipGit ? [] : [template.gitignore]),
 			...(sample ? this.sampleFiles(language, sourcePaths, places) : []),
 			...(places?.files ?? []),
 		]);
@@ -335,15 +332,29 @@ export class ProjectSetup implements Setup<SetupProject> {
 					files,
 					emptyFolders: await this.emptyFolders(sourcePaths, files),
 					skipGit,
-					projectFilesHint: await this.files.projectFilesHint(),
+					projectFilesHint: await this.files.projectFilesHint(
+						template.ignored.handWritten
+					),
 				},
 				places,
 				sample ? new SampleGame() : undefined,
 				starter && {
 					tool: starter.scaffold(places !== undefined),
 					after: places ? [starter.scripts(places.place)] : [],
-				}
+				},
+				places
+					? []
+					: await this.placesAmong(directory.otherProjectFiles())
 			)
+		);
+	}
+
+	private async placesAmong(files: readonly string[]): Promise<string[]> {
+		const read = await Promise.all(
+			files.map((file) => this.reader.read(file))
+		);
+		return files.filter(
+			(_, at) => read[at].isOk() && read[at].unwrap().takesRoutes
 		);
 	}
 
@@ -723,7 +734,12 @@ export class ProjectSetup implements Setup<SetupProject> {
 					: []),
 			],
 			...(others.length > 0 && {
-				othersNote: `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is.`,
+				othersNote: ProjectSetup.othersNote(
+					others,
+					project.leftPlaces ?? [],
+					project.configFile,
+					sourcePaths
+				),
 			}),
 			...(compiler &&
 				compiledPath && {
@@ -767,6 +783,17 @@ export class ProjectSetup implements Setup<SetupProject> {
 					.map((mount) => `${mount.path} → ${mount.landing}`)
 					.join(", ")
 			);
+	}
+
+	private static othersNote(
+		others: readonly string[],
+		places: readonly string[],
+		configFile: string,
+		sourcePaths: readonly string[]
+	): string {
+		const left = `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is`;
+		if (places.length === 0) return `${left}.`;
+		return `${left}, and init lifts only ${DEFAULT_PROJECT_FILE}. ${configFile} is a new place that routes all of ${joinedWithAnd(sourcePaths)}, so it holds the code of ${joinedWithAnd(places)} together and is none of them. Serve ${places.length === 1 ? "it" : "one"} with 'rogen serve ${projectStem(places[0])}', and move a place to Rogen as ${DOCS_URL}/multi-place#move-rojo-places says.`;
 	}
 
 	private static outsideWarning(

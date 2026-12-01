@@ -217,6 +217,62 @@ describe("ProjectSetup plan", () => {
 			]);
 		});
 
+		describe("that are places, with no default.project.json", () => {
+			const place = { name: "lobby", tree: { $className: "DataModel" } };
+			const places = {
+				"lobby.project.json": place,
+				"match.project.json": place,
+			};
+
+			it("should say the new default place is none of them, and how to serve one", async () => {
+				const { notes } = await plan({ files: places });
+
+				expect(notes).toEqual([
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json and match.project.json together and is none of them. Serve one with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.",
+				]);
+			});
+
+			it("should not tell to serve the new default place", async () => {
+				const { nextSteps } = await plan({ files: places });
+
+				expect(nextSteps.run).toEqual([]);
+			});
+
+			it("should name the one place in the singular", async () => {
+				const { notes } = await plan({
+					files: { "lobby.project.json": place },
+				});
+
+				expect(notes[0]).toContain("Serve it with 'rogen serve lobby'");
+			});
+
+			it("should leave the run step alone for a project file that is no place", async () => {
+				const { nextSteps, notes } = await plan({
+					files: {
+						"lib.project.json": {
+							name: "lib",
+							tree: { $path: "lib" },
+						},
+					},
+				});
+
+				expect(nextSteps.run).toEqual(["rogen serve"]);
+				expect(notes.join("\n")).not.toContain("none of them");
+			});
+
+			it("should name the lines that keep them in .gitignore's next step", async () => {
+				const { nextSteps } = await plan({
+					files: { ...places, ".gitignore": "node_modules\n" },
+				});
+
+				expect(nextSteps.edits).toContainEqual(
+					expect.stringContaining(
+						"then !/lobby.project.json and !/match.project.json"
+					)
+				);
+			});
+		});
+
 		it("should not name default.project.json, which init replaces or lifts", async () => {
 			const { notes } = await plan(lifting({}));
 
