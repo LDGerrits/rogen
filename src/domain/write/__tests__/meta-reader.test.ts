@@ -63,6 +63,26 @@ describe("MetaReader", () => {
 			);
 		});
 
+		it("should report a broken folder meta and a broken file meta together, not in two rounds", async () => {
+			await fs.writeFile(abs("src/Combat/init.meta.json"), "[1]");
+			await fs.writeFile(abs("src/Combat/A.luau"), "");
+			await fs.writeFile(abs("src/Save.luau"), "");
+			await fs.writeFile(abs("src/Save.meta.json"), '{"id": }');
+
+			const result = await read();
+
+			expect(result.isErr() ? result.error : []).toMatchObject([
+				{
+					code: "meta.notAnObject",
+					resource: abs("src/Combat/init.meta.json"),
+				},
+				{
+					code: "meta.invalidSyntax",
+					resource: abs("src/Save.meta.json"),
+				},
+			]);
+		});
+
 		it("should give the reason, without a Node code, for a meta file it could not read", async () => {
 			await fs.writeFile(abs("src/Combat/init.meta.json"), "{}");
 			jest.spyOn(fs, "readFile").mockRejectedValue(
