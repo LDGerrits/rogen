@@ -1794,6 +1794,35 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should keep hand-written project files out of the ignored project files", async () => {
+			await write("src/shared/Lib/default.project.json", "{}");
+			await write("src/shared/Lib/src/init.luau", "return 1");
+			await write("lobby.project.json", "{}");
+			await write("src/server/a.server.luau", "print(1)");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "n",
+					tree: {
+						$className: "DataModel",
+						ServerScriptService: {
+							Server: { $path: "src/server" },
+						},
+					},
+				})
+			);
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			const ignore = plan?.files.find(
+				({ fileName }) => fileName === ".gitignore"
+			)?.content;
+			expect(ignore).toContain(
+				"# Project files Rogen doesn't write\n!/lobby.project.json\n!/src/shared/Lib/default.project.json\n"
+			);
+			expect(ignore).not.toContain("!/default.project.json");
+		});
+
 		it("should watch with the project's own watch script", async () => {
 			await write(
 				"package.json",

@@ -1,12 +1,50 @@
 import path from "path";
 import { tryWithAsync } from "../../base/result.js";
-import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import { joinPosix } from "../../base/path.js";
+import {
+	FileSystemService,
+	isDirectoryType,
+} from "../../platform/file-system/file-system-service.js";
+import { isProjectFileName } from "../rojo/rojo-project.js";
 
 export class ProjectFiles {
 	constructor(
 		private readonly directory: string,
 		@FileSystemService private readonly fileSystemService: FileSystemService
 	) {}
+
+	// The project files a clone needs and no config writes: the ones in
+	// nested folders and the places init leaves alone.
+	async handWritten(
+		generated: readonly string[],
+		skipped: readonly string[]
+	): Promise<string[]> {
+		const found: string[] = [];
+		const visit = async (folder: string): Promise<void> => {
+			const entries = await tryWithAsync(() =>
+				this.fileSystemService.readDirectory(
+					path.join(this.directory, folder)
+				)
+			);
+			for (const [name, type] of entries.unwrapOr([])) {
+				const relative = joinPosix(folder, name);
+				if (isDirectoryType(type)) {
+					if (
+						!name.startsWith(".") &&
+						name !== "node_modules" &&
+						!skipped.includes(relative)
+					)
+						await visit(relative);
+				} else if (
+					isProjectFileName(name) &&
+					!generated.includes(relative)
+				)
+					found.push(relative);
+			}
+		};
+		await visit(".");
+		return found.sort();
+	}
 
 	async projectFilesHint(): Promise<string | undefined> {
 		const text = await tryWithAsync(() =>

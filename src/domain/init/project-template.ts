@@ -11,6 +11,7 @@ const ROBLOX_LOCKS =
 export interface IgnoredFiles {
 	readonly compiled: readonly string[];
 	readonly installed: readonly string[];
+	readonly handWritten?: readonly string[];
 }
 
 const section = (heading: string, lines: readonly string[]): string =>
@@ -35,10 +36,13 @@ export class ProjectTemplate {
 				: this.kind === "plugin"
 					? `# Plugin model files\n/${name}.rbxmx\n/${name}.rbxm\n`
 					: ROBLOX_LOCKS;
-		const { compiled, installed } = this.ignored;
+		const { compiled, installed, handWritten = [] } = this.ignored;
 		return {
 			fileName: ".gitignore",
-			content: `${project}\nsourcemap.json\n*.project.json\n${section("Compiler output", compiled)}${section("Installed packages", installed)}`,
+			content: `${project}\nsourcemap.json\n*.project.json\n${section(
+				"Project files Rogen doesn't write",
+				handWritten.map((file) => `!/${file}`)
+			)}${section("Compiler output", compiled)}${section("Installed packages", installed)}`,
 		};
 	}
 

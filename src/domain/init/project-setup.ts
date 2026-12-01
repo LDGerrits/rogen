@@ -60,7 +60,8 @@ function mountsOf(directory: InitDirectory, language: Language): Mount[] {
 
 function ignoredFilesOf(
 	directory: InitDirectory,
-	language: Language
+	language: Language,
+	handWritten: readonly string[]
 ): IgnoredFiles {
 	const { workspace } = directory;
 	const robloxTs = RobloxTsStarter.of(language) !== undefined;
@@ -72,6 +73,7 @@ function ignoredFilesOf(
 			...(robloxTs || workspace.nodeModules ? ["node_modules"] : []),
 			...(workspace.packageManager?.installedDirs ?? []),
 		].map((dir) => `/${dir}`),
+		handWritten,
 	};
 }
 
@@ -203,7 +205,15 @@ export class ProjectSetup implements Setup<SetupProject> {
 				)
 			: [];
 		const skipGit = questions.skipGit();
-		const template = this.templateOf(kind, language);
+		const template = await this.templateOf(
+			kind,
+			language,
+			[
+				DEFAULT_PROJECT_FILE,
+				...(tree.kind === "lift" ? [tree.from] : []),
+			],
+			compiledPath
+		);
 		const readme = tree.kind === "lift" ? undefined : template.readme;
 		const script =
 			tree.kind === "template" && directory.moduleRoot === undefined
@@ -286,7 +296,18 @@ export class ProjectSetup implements Setup<SetupProject> {
 		if (sample === undefined) return ok(undefined);
 		const skipGit = questions.skipGit();
 		const files = await this.absent([
-			...(skipGit ? [] : [this.templateOf("place", language).gitignore]),
+			...(skipGit
+				? []
+				: [
+						(
+							await this.templateOf(
+								"place",
+								language,
+								[],
+								compiledPath
+							)
+						).gitignore,
+					]),
 			...(sample ? this.sampleFiles(language, sourcePaths, places) : []),
 			...(places?.files ?? []),
 		]);
@@ -339,11 +360,22 @@ export class ProjectSetup implements Setup<SetupProject> {
 		};
 	}
 
-	private templateOf(kind: InitKind, language: Language): ProjectTemplate {
+	private async templateOf(
+		kind: InitKind,
+		language: Language,
+		generated: readonly string[],
+		compiledPath: string | undefined
+	): Promise<ProjectTemplate> {
+		const { directory } = this;
+		const handWritten = await this.files.handWritten(generated, [
+			...directory.workspace.packageDirs,
+			...(directory.workspace.packageManager?.installedDirs ?? []),
+			...[compiledPath].filter(defined),
+		]);
 		return new ProjectTemplate(
 			kind,
-			path.basename(this.directory.path),
-			ignoredFilesOf(this.directory, language)
+			path.basename(directory.path),
+			ignoredFilesOf(directory, language, handWritten)
 		);
 	}
 
