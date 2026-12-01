@@ -32,7 +32,7 @@ export class CaseBlindFileSystem extends MemoryFileSystemService {
 		return super.isDirectory(await this.spelled(filePath));
 	}
 
-	override async readFile(filePath: string): Promise<string> {
-		return super.readFile(await this.spelled(filePath));
+	override async readFileBytes(filePath: string): Promise<Uint8Array> {
+		return super.readFileBytes(await this.spelled(filePath));
 	}
 }

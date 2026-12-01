@@ -19,9 +19,10 @@ Error. Rogen can't read the config. Either the file doesn't exist, or it exists 
 ```
 error: the config does not exist (looked for default.rogen.json). (config.unreadable)
 error: the config could not be read: permission denied. (config.unreadable)
+error: the config could not be read: the file is not UTF-8 (Windows PowerShell's > writes UTF-16). Save it as UTF-8. (config.unreadable)
 ```
 
-Fix the path or the file's permissions. Check that the path names a file, not a folder.
+Fix the path or the file's permissions. Check that the path names a file, not a folder, and that the file is UTF-8, as Rojo needs.
 
 ### `config.invalidSyntax` [#config-invalidsyntax]
 
