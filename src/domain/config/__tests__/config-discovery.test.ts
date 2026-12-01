@@ -102,6 +102,20 @@ describe("ConfigDiscovery", () => {
 			]);
 		});
 
+		it("should say a named config that is a folder can't be read", async () => {
+			await fs.createDirectory("/repo/lobby.rogen.json");
+
+			const error = errorOf(await discovery.discover(["lobby"]));
+
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{
+					code: "config.unreadable",
+					resource: path.join("/repo", "lobby.rogen.json"),
+				},
+			]);
+		});
+
 		it("should name the stale config a registered check finds", async () => {
 			await fs.writeFile("/repo/.rogen.json", "{}");
 			const checked = discoveryOf(

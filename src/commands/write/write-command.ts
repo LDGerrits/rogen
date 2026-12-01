@@ -1,6 +1,6 @@
 import { DisposableStore } from "../../base/disposable.js";
 import { aborted } from "../../base/async.js";
-import { Result, ok } from "../../base/result.js";
+import { Result, err, ok } from "../../base/result.js";
 import { WriteRun } from "../../domain/write/write.js";
 import { WriteService } from "../../domain/write/write-service.js";
 import { ConfigService } from "../../domain/config/config-service.js";
@@ -232,6 +232,11 @@ registerCommand(
 			if (given.length > 0) return ok({ configs: given, plain: [] });
 			const configs = await configService.configsHere();
 			const plain = await configService.plainProjectsHere();
+			const folder =
+				configs.length === 0
+					? await configService.defaultFolderHere()
+					: undefined;
+			if (folder) return err(folder);
 			if (configs.length > 0 || plain.length > 0)
 				return ok({ configs, plain });
 			const nothing = await configService.select(FOLDER_DEFAULT);

@@ -152,7 +152,35 @@ export class ConfigDiscovery {
 		if (!isBareName(ref)) return err(notFound(ref));
 		const file = await this.fileNamed(this.environmentService.cwd, ref);
 		if (file.isErr()) return err(file.error);
-		return file.value ? ok({ file: file.value }) : err(notFound(ref));
+		if (file.value) return ok({ file: file.value });
+		return err(
+			(await this.configFolder(this.environmentService.cwd, ref)) ??
+				notFound(ref)
+		);
+	}
+
+	private async configFolder(
+		directory: string,
+		stem: string
+	): Promise<DiagnosticsError | undefined> {
+		for (const extension of ["json", "jsonc"]) {
+			const folder = path.join(directory, `${stem}.rogen.${extension}`);
+			if (await this.fileSystemService.isDirectory(folder))
+				return new DiagnosticsError([
+					errorDiagnostic(
+						"config.unreadable",
+						{ resource: folder },
+						"the config could not be read: it is a folder."
+					),
+				]);
+		}
+		return undefined;
+	}
+
+	async defaultFolderIn(
+		directory: string
+	): Promise<DiagnosticsError | undefined> {
+		return this.configFolder(directory, "default");
 	}
 
 	private async folderRef(
@@ -287,19 +315,8 @@ export class ConfigDiscovery {
 		if (configs.length > 1)
 			return err(keepOne(directory, DEFAULT_CONFIG_FILE_NAMES));
 		if (configs.length === 1) return ok(configs[0]);
-		for (const name of DEFAULT_CONFIG_FILE_NAMES) {
-			const folder = path.join(directory, name);
-			if (await this.fileSystemService.isDirectory(folder))
-				return err(
-					new DiagnosticsError([
-						errorDiagnostic(
-							"config.unreadable",
-							{ resource: folder },
-							"the config could not be read: it is a folder."
-						),
-					])
-				);
-		}
+		const folder = await this.defaultFolderIn(directory);
+		if (folder) return err(folder);
 		const adopted = await this.adoptable(directory);
 		if (adopted) return ok(adopted);
 		return err(await this.noDefault(directory, named));

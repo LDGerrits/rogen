@@ -20,7 +20,10 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
-import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import {
+	FileSystemService,
+	isDirectoryType,
+} from "../../platform/file-system/file-system-service.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { ConfigService } from "../config/config-service.js";
 import { DEFAULT_PROJECT_FILE } from "../config/config.js";
@@ -399,7 +402,13 @@ export class CoreInitService implements InitService {
 					.createInstance(CodeFinder)
 					.layoutOf(directory, workspace),
 				entries.has(DEFAULT_PROJECT_FILE) &&
-					(await this.git.tracks(directory, DEFAULT_PROJECT_FILE))
+					(await this.git.tracks(directory, DEFAULT_PROJECT_FILE)),
+				undefined,
+				new Set(
+					listing.value
+						.filter(([, type]) => isDirectoryType(type))
+						.map(([entry]) => entry)
+				)
 			)
 		);
 	}
