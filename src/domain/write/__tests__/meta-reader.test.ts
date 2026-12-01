@@ -68,6 +68,8 @@ describe("MetaReader", () => {
 			await fs.writeFile(abs("src/Combat/A.luau"), "");
 			await fs.writeFile(abs("src/Save.luau"), "");
 			await fs.writeFile(abs("src/Save.meta.json"), '{"id": }');
+			await fs.writeFile(abs("src/Load.luau"), "");
+			await fs.writeFile(abs("src/Load.meta.json"), "{}");
 
 			const result = await read();
 

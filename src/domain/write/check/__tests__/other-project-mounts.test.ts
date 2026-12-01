@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../../platform/instantiation/__tests__/instantiation-of.js";
 import { FileSystemService } from "../../../../platform/file-system/file-system-service.js";
@@ -51,6 +52,13 @@ describe("OtherProjectMounts", () => {
 			abs("rogen-syncback.project.json"),
 			project({ A: "src/a" })
 		);
+
+		expect(await mountedBy()).toEqual([]);
+	});
+
+	it("should skip a project file it can't read", async () => {
+		await fs.writeFile(abs("demo.project.json"), project({ A: "src/a" }));
+		jest.spyOn(fs, "readFile").mockRejectedValue(new Error("busy"));
 
 		expect(await mountedBy()).toEqual([]);
 	});

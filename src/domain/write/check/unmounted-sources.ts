@@ -19,7 +19,7 @@ export class UnmountedSources {
 	constructor(
 		private readonly config: ResolvedConfig,
 		private readonly index: IndexReader,
-		private readonly elsewhere: readonly string[] = []
+		private readonly elsewhere: readonly string[]
 	) {}
 
 	diagnostics(): Diagnostic[] {
