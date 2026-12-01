@@ -126,7 +126,9 @@ describe("plugin command", () => {
 				action: "install",
 				outcome: "failed",
 				messages: [],
-				error: expect.objectContaining({ kind: "tool" }),
+				diagnostics: [
+					expect.objectContaining({ code: "rojo.commandFailed" }),
+				],
 			},
 		]);
 	});
@@ -148,7 +150,7 @@ describe("plugin command", () => {
 		rojo.exit({ code: 1, signal: null });
 
 		expect(((await running) as ResultError<Error>).error.message).toContain(
-			"Rojo couldn't run 'rojo plugin install':\n  Your platform is not currently supported"
+			"Rojo couldn't run 'rojo plugin install': (rojo.commandFailed)\n  Your platform is not currently supported"
 		);
 	});
 

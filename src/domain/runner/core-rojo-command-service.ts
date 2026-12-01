@@ -1,5 +1,5 @@
 import path from "path";
-import { ToolError, UsageError } from "../../base/errors.js";
+import { UsageError } from "../../base/errors.js";
 import { Result, err, ok } from "../../base/result.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
@@ -340,14 +340,24 @@ export class CoreRojoCommandService implements RojoCommandService {
 				messages: ran.messages,
 				failure: CoreRojoCommandService.refused(ran.failure),
 			});
-		const failure = [
-			this.failed(
-				`run '${RojoServer.COMMAND} ${request.args.join(" ")}'`,
-				ran.failure
-			),
-			...ran.failure.said.map((line) => `  ${line}`),
-		].join("\n");
-		return ok({ messages: ran.messages, failure: new ToolError(failure) });
+		return ok({
+			messages: ran.messages,
+			failure: new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: request.cwd },
+						this.failed(
+							`run '${RojoServer.COMMAND} ${request.args.join(" ")}'`,
+							ran.failure
+						)
+					),
+					...(ran.failure.said.length > 0 && {
+						details: ran.failure.said,
+					}),
+				},
+			]),
+		});
 	}
 
 	private failed(what: string, { how, said }: RojoFailure): string {

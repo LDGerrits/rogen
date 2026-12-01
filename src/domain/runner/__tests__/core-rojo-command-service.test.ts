@@ -839,16 +839,21 @@ describe("CoreRojoCommandService", () => {
 			expect(processes.spawned[0].options.cwd).toEqual("/repo");
 		});
 
-		it("should return a run with a failure that names no file when Rojo exits with an error", async () => {
+		it("should return a rojo.commandFailed failure on the folder when Rojo exits with an error", async () => {
 			const running = install();
 			await finish(["ERROR: no plugins folder"], 1);
 
-			const ran = (await running).unwrap();
+			const { failure } = (await running).unwrap();
 
-			expect(ran.failure?.message).toBe(
-				"Rojo couldn't run 'rojo plugin install':\n  no plugins folder"
-			);
-			expect(ran.failure).not.toBeInstanceOf(DiagnosticsError);
+			expect(failure).toBeInstanceOf(DiagnosticsError);
+			expect((failure as DiagnosticsError).diagnostics).toMatchObject([
+				{
+					code: "rojo.commandFailed",
+					resource: "/repo",
+					message: "Rojo couldn't run 'rojo plugin install':",
+					details: ["no plugins folder"],
+				},
+			]);
 		});
 
 		it("should call a Rojo that exits 2 a usage failure", async () => {

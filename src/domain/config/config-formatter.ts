@@ -37,7 +37,7 @@ export class ConfigFormatter {
 				errorDiagnostic(
 					"config.unreadable",
 					{ resource: file, position: { line: 1, column: 1 } },
-					`the config couldn't be read: ${failureReason(read.error)}.`
+					`the config could not be read: ${failureReason(read.error)}.`
 				),
 			]);
 		const text = read.value;
