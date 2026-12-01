@@ -49,7 +49,7 @@ describe("UndoLog", () => {
 		await fileSystem.writeFile(at("AGENTS.md"), "# Rules\n");
 		const write = fileSystem.writeFile.bind(fileSystem);
 		jest.spyOn(fileSystem, "writeFile").mockImplementation(
-			async (file, content) => {
+			async (file) => {
 				await write(file, "");
 				throw new Error("disk full");
 			}

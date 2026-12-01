@@ -66,7 +66,7 @@ export class AgentHooks {
 		return this.registering.map(({ agent }) => agent.name);
 	}
 
-	files(registering: boolean, requested = false): PlannedFile[] {
+	files(registering: boolean, requested: boolean): PlannedFile[] {
 		const additions = registering ? this.registering : [];
 		return [
 			...(this.writesScript(registering, requested)
@@ -82,7 +82,7 @@ export class AgentHooks {
 		];
 	}
 
-	notes(registering: boolean, requested = false): string[] {
+	notes(registering: boolean, requested: boolean): string[] {
 		const script =
 			this.state.scriptExists ||
 			this.writesScript(registering, requested);

@@ -29,7 +29,7 @@ export class NewStarter implements SetupProject {
 		readonly places: StartingPlaces | undefined,
 		readonly game: SampleGame | undefined,
 		readonly scaffold: StarterScaffold | undefined,
-		readonly leftPlaces: readonly string[] = []
+		readonly leftPlaces: readonly string[]
 	) {}
 
 	static serveCommand(places: StartingPlaces | undefined): string {
