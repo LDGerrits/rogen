@@ -1179,7 +1179,7 @@ describe("CoreServeService", () => {
 
 			expect(
 				JSON.parse(
-					await memFs.readFile("/mock/tmp/rogen-serve/34872.json")
+					await memFs.readFile("/mock/tmp/rogen-serve/34872-s1.json")
 				)
 			).toEqual({
 				host: "127.0.0.1",
@@ -1194,9 +1194,9 @@ describe("CoreServeService", () => {
 
 			await stop();
 
-			expect(await memFs.exists("/mock/tmp/rogen-serve/34872.json")).toBe(
-				false
-			);
+			expect(
+				await memFs.exists("/mock/tmp/rogen-serve/34872-s1.json")
+			).toBe(false);
 		});
 
 		it("should end the server a dead serve left, then start its own, and say so", async () => {
