@@ -86,7 +86,7 @@ describe("WhereLog", () => {
 					node: [],
 					instancePath: [],
 				})
-			).toEqual("src/init.luau -> repo · mounted, which Rojo reads");
+			).toEqual("src/init.luau -> default · mounted, which Rojo reads");
 			expect(
 				lineOf({
 					status: "mounted",
@@ -96,7 +96,7 @@ describe("WhereLog", () => {
 					instancePath: ["a", "X"],
 				})
 			).toEqual(
-				"src/a/X.luau -> a/X · inside the mount at repo, which Rojo reads"
+				"src/a/X.luau -> a/X · inside the mount at default, which Rojo reads"
 			);
 		});
 
