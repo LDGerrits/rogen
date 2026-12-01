@@ -165,6 +165,15 @@ export class StarterProject {
 		return new StarterProject(edited, this.holdingInit, this.written);
 	}
 
+	withMountsAt(
+		places: readonly Pick<MountedPath, "instancePath" | "path">[]
+	): StarterProject {
+		const edited = this.copy();
+		for (const { instancePath, path } of places)
+			edited.insertNodeReplacingFolder(instancePath, { $path: path });
+		return new StarterProject(edited, this.holdingInit, this.written);
+	}
+
 	withMounts(mounts: readonly Mount[]): {
 		project: StarterProject;
 		added: string[];

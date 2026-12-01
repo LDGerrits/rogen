@@ -31,6 +31,7 @@ export interface CarriedCode {
 	readonly processed?: ProcessedOutput;
 	readonly keptCode: readonly string[];
 	readonly unmounted: readonly string[];
+	readonly comments?: number;
 }
 
 const BUILD_COMMANDS: Readonly<
@@ -62,6 +63,10 @@ export class CarriedProject implements SetupProject {
 
 	get capturedKeys(): readonly string[] {
 		return this.carried.capturedKeys;
+	}
+
+	get liftedComments(): number {
+		return this.carried.comments ?? 0;
 	}
 
 	get unmounted(): readonly string[] {
@@ -136,6 +141,10 @@ export class CarriedProject implements SetupProject {
 		if (tree.kind === "lift" && code.tracksProjectFile)
 			builder.addEdit(
 				`Rogen writes ${tree.from} now, so git can stop tracking it: git rm --cached ${tree.from}`
+			);
+		if (tree.kind === "lift" && this.processedPath)
+			builder.addEdit(
+				`${tree.from} built ${this.processedPath} before, and now builds ${joinedWithAnd(this.code.sourcePaths)}, which Darklua hasn't processed. Build releases with 'rogen build ${PROCESSED_OUTPUT}'.`
 			);
 		builder.addEdit(
 			this.takesRoutes

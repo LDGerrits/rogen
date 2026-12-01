@@ -1035,6 +1035,16 @@ Add the settings to the node in the `tree` of `default.rogen.json`.
 
 `init` keeps the settings of a node that a route lands on.
 
+### `init.commentsDropped` [#init-commentsdropped]
+
+Warning. `init` lifted a `default.project.json` with comments, and `default.rogen.json` doesn't keep all of them. It keeps the comments of the tree nodes it keeps, but not those above a top-level key or on a node that a route replaces. `init` then writes `default.project.json` over the file, so the dropped comments are gone from the folder.
+
+```
+warning: default.rogen.json keeps 2 of the 5 comments of default.project.json, and init writes default.project.json over it. Copy the others from it first. (init.commentsDropped)
+```
+
+Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-run` first and copy them before you run `init`. In a git repository, the committed `default.project.json` still has them.
+
 ### `init.codeOutsideSourcePaths` [#init-codeoutsidesourcepaths]
 
 Warning. `init` found code that no source path holds and that the tree doesn't mount, so Rogen places none of it. Package folders and a compiler's output don't count. With no `default.project.json`, the source path is `src`, or the only folder that holds code if no route is named after it. When `init` lifts a `default.project.json`, the source path is the closest folder that holds every folder of code that the file mounts. When a route is named after that folder, such as `src/server`, the source path is its parent, `src`, if the routes put the code where the file did. If they don't, the tree keeps the mounts.
@@ -1348,6 +1358,16 @@ error: its "project" names base.project.json, which can't be read as a project f
 
 Fix the path in `project`, or the file it names, and run `rogen init` again.
 
+### `legacy.setAsideTaken` [#legacy-setasidetaken]
+
+Error. `init` sets a v1 config aside as `<name>.v1` when it writes the v2 config, and that name is already taken, for example by the copy an earlier migration left. `init` never overwrites it, so it writes nothing.
+
+```
+error: .rogen.json.v1 is already here, and init never overwrites it. Move or remove .rogen.json.v1, then run 'rogen init' again. (legacy.setAsideTaken)
+```
+
+Move the old copy away, or remove it when you no longer need it, and run `rogen init` again.
+
 ### `legacy.aliasKey` [#legacy-aliaskey]
 
 Warning. An alias of the v1 config can't become a route. Its key isn't a route key, which is letters and digits that start with a letter, such as `ui-kit`. Or it sends files to something that isn't a service, where v1 couldn't place them either.
@@ -1364,6 +1384,12 @@ Warning. Two modes of the v1 config wrote the same project file, or wrote projec
 
 ```
 warning: its release mode wrote default.project.json, as an earlier mode did, so init writes one default.rogen.json. Copy it under another name to keep both. (legacy.outputClash)
+```
+
+A project file of the second kind, such as `prod.project.json`, is no longer written by anything, so it stays as v1 left it. The warning names the config to copy to write it again.
+
+```
+warning: its prod mode wrote prod.project.json, the same as default.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy default.rogen.json to prod.rogen.json to write it again. (legacy.outputClash)
 ```
 
 Copy the config under another name, such as `release.rogen.json`, and change what differs, such as its `compiledPath`. Modes that differed only in their `tags` need a folder for each tag's files, as `legacy.tags` says, before their configs differ.

@@ -1,4 +1,5 @@
 import path from "path";
+import { JsoncComments } from "../../base/jsonc-comments.js";
 import { UsageError } from "../../base/errors.js";
 import { containsPosix, normalizeDir } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
@@ -11,6 +12,7 @@ import {
 	DEFAULT_PROJECT_FILE,
 	DEFAULT_SOURCE_PATH,
 	RogenConfig,
+	configFileContent,
 	configFileName,
 } from "../config/config.js";
 import { RojoFile } from "../rojo/rojo.js";
@@ -60,7 +62,8 @@ function mountsOf(directory: InitDirectory, language: Language): Mount[] {
 
 function ignoredFilesOf(
 	directory: InitDirectory,
-	language: Language
+	language: Language,
+	handWritten: readonly string[]
 ): IgnoredFiles {
 	const { workspace } = directory;
 	const robloxTs = RobloxTsStarter.of(language) !== undefined;
@@ -72,6 +75,7 @@ function ignoredFilesOf(
 			...(robloxTs || workspace.nodeModules ? ["node_modules"] : []),
 			...(workspace.packageManager?.installedDirs ?? []),
 		].map((dir) => `/${dir}`),
+		handWritten,
 	};
 }
 
@@ -197,13 +201,25 @@ export class ProjectSetup implements Setup<SetupProject> {
 				: [];
 		const outside = lifted
 			? await this.codeOutside(
-					[...sourcePaths, ...liftedMounts],
+					[
+						...sourcePaths,
+						...liftedMounts,
+						...(await this.reader.mountedBy(liftedMounts)),
+					],
 					language,
 					[compiledPath, processedFolder]
 				)
 			: [];
 		const skipGit = questions.skipGit();
-		const template = this.templateOf(kind, language);
+		const template = await this.templateOf(
+			kind,
+			language,
+			[
+				DEFAULT_PROJECT_FILE,
+				...(tree.kind === "lift" ? [tree.from] : []),
+			],
+			compiledPath
+		);
 		const readme = tree.kind === "lift" ? undefined : template.readme;
 		const script =
 			tree.kind === "template" && directory.moduleRoot === undefined
@@ -256,6 +272,9 @@ export class ProjectSetup implements Setup<SetupProject> {
 					}),
 					keptCode,
 					unmounted,
+					...(tree.kind === "lift" && {
+						comments: await this.reader.commentsIn(tree.from),
+					}),
 				}
 			)
 		);
@@ -286,7 +305,18 @@ export class ProjectSetup implements Setup<SetupProject> {
 		if (sample === undefined) return ok(undefined);
 		const skipGit = questions.skipGit();
 		const files = await this.absent([
-			...(skipGit ? [] : [this.templateOf("place", language).gitignore]),
+			...(skipGit
+				? []
+				: [
+						(
+							await this.templateOf(
+								"place",
+								language,
+								[],
+								compiledPath
+							)
+						).gitignore,
+					]),
 			...(sample ? this.sampleFiles(language, sourcePaths, places) : []),
 			...(places?.files ?? []),
 		]);
@@ -339,11 +369,22 @@ export class ProjectSetup implements Setup<SetupProject> {
 		};
 	}
 
-	private templateOf(kind: InitKind, language: Language): ProjectTemplate {
+	private async templateOf(
+		kind: InitKind,
+		language: Language,
+		generated: readonly string[],
+		compiledPath: string | undefined
+	): Promise<ProjectTemplate> {
+		const { directory } = this;
+		const handWritten = await this.files.handWritten(generated, [
+			...directory.workspace.packageDirs,
+			...(directory.workspace.packageManager?.installedDirs ?? []),
+			...[compiledPath].filter(defined),
+		]);
 		return new ProjectTemplate(
 			kind,
-			path.basename(this.directory.path),
-			ignoredFilesOf(this.directory, language)
+			path.basename(directory.path),
+			ignoredFilesOf(directory, language, handWritten)
 		);
 	}
 
@@ -610,6 +651,19 @@ export class ProjectSetup implements Setup<SetupProject> {
 			...(compiledPath && { compiledPath }),
 		};
 		builder.setConfig(config, written, project.configFile);
+		const liftedComments = project.liftedComments ?? 0;
+		const keptComments =
+			liftedComments > 0
+				? JsoncComments.of(configFileContent(config, written))!.count
+				: 0;
+		if (keptComments < liftedComments && project.tree.kind === "lift")
+			builder.addWarning(
+				warningDiagnostic(
+					"init.commentsDropped",
+					{ resource: project.tree.from },
+					`${project.configFile} keeps ${keptComments} of the ${liftedComments} comments of ${project.tree.from}, and init writes ${project.projectFile} over it. Copy the others from it first${this.directory.tracksProjectFile ? ", or take them from git later" : ""}.`
+				)
+			);
 		for (const { stem, config: output } of OutputConfigs.of(config, {
 			processedPath,
 			releasePath: processedPath ?? compiledPath,

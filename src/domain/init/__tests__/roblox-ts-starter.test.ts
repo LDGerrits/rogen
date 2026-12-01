@@ -69,6 +69,20 @@ describe("RobloxTsStarter", () => {
 		});
 	});
 
+	it("should name what create-roblox-ts refuses to start beside, and what it replaces", () => {
+		const { refusesOver } = new RobloxTsStarter().scaffold();
+
+		expect(refusesOver).toEqual(
+			expect.arrayContaining([
+				"package.json",
+				".gitignore",
+				"tsconfig.json",
+				"src",
+				"src/shared",
+			])
+		);
+	});
+
 	it("should also replace the root tsconfig and src with several places", () => {
 		expect(new RobloxTsStarter().scaffold(true).replaces).toEqual([
 			"default.project.json",

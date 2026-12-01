@@ -1,6 +1,7 @@
 import path from "path";
+import { containsPosix } from "../../base/path.js";
 import { NullDisposable } from "../../base/disposable.js";
-import { firstLine } from "../../base/strings.js";
+import { firstLine, joinedWithAnd } from "../../base/strings.js";
 import {
 	CancelledError,
 	ErrorUtils,
@@ -194,12 +195,20 @@ export class InitWriter {
 	}
 
 	private async scaffold(
-		{ command, replaces }: PlannedScaffold,
+		{ command, replaces, refusesOver }: PlannedScaffold,
 		directory: string,
 		log: UndoLog,
 		dryRun: boolean,
 		signal: AbortSignal
 	): Promise<Result<void, WriteFailure>> {
+		const held = await this.held(refusesOver, directory);
+		if (held.length > 0)
+			return err(
+				new ToolError(
+					`create-roblox-ts refuses to start here, since ${joinedWithAnd(held)} ${held.length === 1 ? "is" : "are"} already in the folder.`,
+					`Move ${held.length === 1 ? "it" : "them"} away, then run 'rogen init' again.`
+				)
+			);
 		if (dryRun) return ok(undefined);
 		const created = await attempt(`Failed to create ${directory}`, () =>
 			log.createDirectory(directory)
@@ -224,6 +233,30 @@ export class InitWriter {
 					await log.delete(target);
 			}
 		});
+	}
+
+	private async held(
+		names: readonly string[],
+		directory: string
+	): Promise<string[]> {
+		const found = await Promise.all(
+			names.map(async (name) => {
+				const target = path.join(directory, name);
+				return (
+					(await this.fileSystemService.isFile(target)) ||
+					((await this.fileSystemService.isDirectory(target)) &&
+						(await this.fileSystemService.readDirectory(target))
+							.length > 0)
+				);
+			})
+		);
+		const held = names.filter((_, at) => found[at]);
+		return held.filter(
+			(name) =>
+				!held.some(
+					(other) => other !== name && containsPosix(other, name)
+				)
+		);
 	}
 
 	private async runCommands(

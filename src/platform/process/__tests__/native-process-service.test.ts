@@ -168,6 +168,139 @@ describe("NativeProcessService", () => {
 
 			expect(result.isErr()).toBe(true);
 		});
+
+		it("should say which signal ended a process nobody asked to stop", async () => {
+			if (process.platform === "win32") return;
+
+			const result = await service.exec(
+				node,
+				["-e", "process.kill(process.pid, 'SIGKILL')"],
+				{ cwd: dir, timeout: 10_000 }
+			);
+
+			expect(result.isErr() && result.error.message).toBe(
+				"was ended by SIGKILL"
+			);
+		});
+
+		describe("a process that started another", () => {
+			const parent =
+				"const grandchild = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60_000)'], { stdio: 'ignore' }); require('fs').writeFileSync(process.argv[1], String(grandchild.pid)); setTimeout(() => {}, 60_000)";
+
+			const grandchildOf = async (file: string): Promise<number> => {
+				for (;;) {
+					try {
+						const pid = Number(fs.readFileSync(file, "utf8"));
+						if (pid > 0) return pid;
+					} catch {
+						// not written yet
+					}
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+			};
+
+			const gone = async (pid: number): Promise<boolean> => {
+				for (let tries = 0; tries < 50; tries++) {
+					try {
+						process.kill(pid, 0);
+					} catch {
+						return true;
+					}
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+				return false;
+			};
+
+			it("should end what it started when the signal aborts", async () => {
+				if (process.platform === "win32") return;
+				const file = path.join(dir, "pid");
+				const controller = new AbortController();
+				const done = service.exec(node, ["-e", parent, file], {
+					cwd: dir,
+					timeout: 60_000,
+					signal: controller.signal,
+				});
+				const pid = await grandchildOf(file);
+
+				controller.abort();
+				const result = await done;
+
+				expect(result.isErr()).toBe(true);
+				expect(await gone(pid)).toBe(true);
+			});
+
+			it("should end what it started when the timeout passes", async () => {
+				if (process.platform === "win32") return;
+				const file = path.join(dir, "pid");
+
+				const result = await service.exec(node, ["-e", parent, file], {
+					cwd: dir,
+					timeout: 1_000,
+				});
+
+				expect(result.isErr()).toBe(true);
+				expect(await gone(await grandchildOf(file))).toBe(true);
+			});
+
+			it("should kill what ignores the request to end once the grace period is over", async () => {
+				if (process.platform === "win32") return;
+				const file = path.join(dir, "ready");
+				jest.useFakeTimers({
+					doNotFake: ["setImmediate", "nextTick", "queueMicrotask"],
+				});
+				try {
+					const done = service.exec(
+						node,
+						[
+							"-e",
+							"process.on('SIGTERM', () => {}); require('fs').writeFileSync(process.argv[1], 'x'); setInterval(() => {}, 1000)",
+							file,
+						],
+						{ cwd: dir, timeout: 1_000 }
+					);
+					while (!fs.existsSync(file))
+						await new Promise((resolve) => setImmediate(resolve));
+
+					await jest.advanceTimersByTimeAsync(1_000);
+					await jest.advanceTimersByTimeAsync(5_000);
+					const result = await done;
+
+					expect(result.isErr() && result.error.message).toBe(
+						"did not finish in 1 s"
+					);
+				} finally {
+					jest.useRealTimers();
+				}
+			});
+
+			it("should fail a file that can't start even when the signal has aborted", async () => {
+				const result = await service.exec(
+					path.join(dir, "missing"),
+					[],
+					{
+						cwd: dir,
+						timeout: 60_000,
+						signal: AbortSignal.abort(),
+					}
+				);
+
+				expect(result.isErr()).toBe(true);
+			});
+
+			it("should end at once when the signal has aborted already", async () => {
+				const result = await service.exec(
+					node,
+					["-e", "setTimeout(() => {}, 60_000)"],
+					{
+						cwd: dir,
+						timeout: 60_000,
+						signal: AbortSignal.abort(),
+					}
+				);
+
+				expect(result.isErr()).toBe(true);
+			});
+		});
 	});
 
 	describe("spawn", () => {

@@ -24,6 +24,18 @@ describe("ProjectTemplate", () => {
 		);
 	});
 
+	it("should let the project files nobody generates through the *.project.json line", () => {
+		const { content } = new ProjectTemplate("place", "game", {
+			compiled: [],
+			installed: [],
+			handWritten: ["lobby.project.json", "src/Lib/default.project.json"],
+		}).gitignore;
+
+		expect(content).toContain(
+			"*.project.json\n\n# Project files Rogen doesn't write\n!/lobby.project.json\n!/src/Lib/default.project.json\n"
+		);
+	});
+
 	it("should leave out a section with nothing in it", () => {
 		const { content } = new ProjectTemplate("model", "lib", {
 			compiled: [],

@@ -149,6 +149,40 @@ describe("TreePlan", () => {
 				);
 			});
 
+			it("should mount a folder below a routed folder where the route puts it too, as Rojo placed it in both", async () => {
+				const files = await planDerived(tree);
+
+				expect(configOf(files).tree).toMatchObject({
+					ServerScriptService: {
+						Server: { Admin: { $path: "src/server/Admin" } },
+					},
+				});
+				expect(files.notes).toContain(
+					"Mounted src/server/Admin at ServerScriptService/Server/Admin too, where Rojo had it inside ServerScriptService/Server, since a route leaves out a folder that the tree mounts."
+				);
+			});
+
+			it("should mount a deeper folder at its path inside the routed folder", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerStorage: { Copy: { $path: "src/shared/a/b" } },
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { a: { b: { $path: "src/shared/a/b" } } },
+					},
+				});
+			});
+
+			it("should add no second mount for a folder outside every routed folder", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },
+				});
+
+				expect(files.notes.join("\n")).not.toContain("too");
+			});
+
 			it("should name the cause for a folder whose name is no route name", async () => {
 				const files = await planDerived({
 					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },

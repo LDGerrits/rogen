@@ -115,6 +115,19 @@ function signalTree(
 	}
 }
 
+// Ends the child and what it started, then kills what outlives the grace.
+function endTree(
+	pid: number,
+	child: childProcess.ChildProcess
+): NodeJS.Timeout | undefined {
+	if (isWindows) {
+		void killWindowsTree(pid);
+		return undefined;
+	}
+	signalTree(pid, "SIGTERM", child);
+	return setTimeout(() => signalTree(pid, "SIGKILL", child), KILL_GRACE_MS);
+}
+
 function groupExists(pid: number): boolean {
 	try {
 		process.kill(-pid, 0);
@@ -328,32 +341,55 @@ export class NativeProcessService implements ProcessService {
 		const launched = launch(file, args, this.env);
 		if (launched.isErr()) return Promise.resolve(launched);
 		const run = launched.value;
+		const { signal } = options;
 		return new Promise((resolve) => {
-			childProcess.execFile(
-				run.command,
-				run.args,
-				{
-					cwd: options.cwd,
-					env: this.env,
-					windowsVerbatimArguments: run.windowsVerbatimArguments,
-					timeout: options.timeout,
-					signal: options.signal,
-					windowsHide: true,
-				},
-				(error, stdout, stderr) => {
-					if (error && typeof error.code !== "number") {
-						resolve(err(ErrorUtils.fromUnknown(error)));
-						return;
-					}
-					resolve(
-						ok({
-							code: error ? (error.code as number) : 0,
-							stdout,
-							stderr,
-						})
-					);
-				}
+			let stdout = "";
+			let stderr = "";
+			let stopped: string | undefined;
+			let killer: NodeJS.Timeout | undefined;
+			const child = childProcess.spawn(run.command, run.args, {
+				cwd: options.cwd,
+				env: this.env,
+				windowsVerbatimArguments: run.windowsVerbatimArguments,
+				stdio: ["ignore", "pipe", "pipe"],
+				detached: !isWindows,
+				windowsHide: true,
+			});
+			const stop = (reason: string) => {
+				if (child.pid === undefined || stopped !== undefined) return;
+				stopped = reason;
+				killer = endTree(child.pid, child);
+			};
+			const onAbort = () => stop("was cancelled");
+			const finish = (result: Result<ProcessOutput, Error>) => {
+				clearTimeout(timer);
+				clearTimeout(killer);
+				signal?.removeEventListener("abort", onAbort);
+				resolve(result);
+			};
+			child.stdout?.setEncoding("utf8");
+			child.stderr?.setEncoding("utf8");
+			child.stdout?.on("data", (text: string) => (stdout += text));
+			child.stderr?.on("data", (text: string) => (stderr += text));
+			child.once("error", (error) =>
+				finish(err(ErrorUtils.fromUnknown(error)))
 			);
+			child.once("close", (code, ended) =>
+				finish(
+					code === null
+						? err(new Error(stopped ?? `was ended by ${ended}`))
+						: ok({ code, stdout, stderr })
+				)
+			);
+			const timer = setTimeout(
+				() =>
+					stop(
+						`did not finish in ${Math.round(options.timeout / 1000)} s`
+					),
+				options.timeout
+			);
+			if (signal?.aborted) onAbort();
+			else signal?.addEventListener("abort", onAbort, { once: true });
 		});
 	}
 

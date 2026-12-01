@@ -40,4 +40,15 @@ describe("UndoLog", () => {
 			false
 		);
 	});
+
+	it("should put a changed file back byte for byte, whatever its encoding", async () => {
+		const bytes = Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a]);
+		await fileSystem.writeFileBytes(at("AGENTS.md"), bytes);
+
+		await log.writeFile(at("AGENTS.md"), "changed");
+		const left = await log.undo();
+
+		expect(left).toEqual([]);
+		expect(await fileSystem.readFileBytes(at("AGENTS.md"))).toEqual(bytes);
+	});
 });

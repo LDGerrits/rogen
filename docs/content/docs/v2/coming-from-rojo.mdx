@@ -41,6 +41,8 @@ echo '*.project.json' >> .gitignore
 git rm --cached default.project.json
 ```
 
+That line also ignores a project file you write by hand, such as a package's `lib.project.json`. Add a `!` line for each, as `!src/shared/Lib/default.project.json`, so it stays tracked. The `.gitignore` that `init` creates has them already.
+
 ## Sort by Feature
 
 Then move code into [feature folders](/docs/v2/routing/folders), one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it; `rogen where <file>` prints the new one:

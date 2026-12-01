@@ -5,7 +5,12 @@ import { AgentFile } from "./agent/agent-file.js";
 import { AgentHooks, AgentInUse } from "./agent/agent-hooks.js";
 import { HOOK_SCRIPT_FILE, CODING_AGENTS } from "./agent/coding-agent.js";
 import { InitDirectory } from "./init-directory.js";
-import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import {
+	FileSystemService,
+	FileType,
+} from "../../platform/file-system/file-system-service.js";
+
+const OWN_FILES = ["CLAUDE.md", "GEMINI.md"] as const;
 
 export class AgentReader {
 	constructor(
@@ -14,6 +19,7 @@ export class AgentReader {
 
 	async fileIn(directory: InitDirectory): Promise<Result<AgentFile, Error>> {
 		const texts = new Map<string, string | undefined>();
+		const symlinks = await this.symlinksIn(directory);
 		for (const fileName of AgentFile.FILE_NAMES) {
 			const text = await this.readIfThere(
 				directory,
@@ -23,7 +29,32 @@ export class AgentReader {
 			if (text.isErr()) return text;
 			texts.set(fileName, text.value);
 		}
-		return ok(AgentFile.choose((fileName) => texts.get(fileName)));
+		const agents = texts.get("AGENTS.md");
+		return ok(
+			AgentFile.choose(
+				(fileName) => texts.get(fileName),
+				// A link to AGENTS.md reads as AGENTS.md, so the same text
+				// beside it, in a link, is one file.
+				OWN_FILES.filter(
+					(fileName) =>
+						agents !== undefined &&
+						texts.get(fileName) === agents &&
+						(symlinks.has(fileName) || symlinks.has("AGENTS.md"))
+				)
+			)
+		);
+	}
+
+	private async symlinksIn(directory: InitDirectory): Promise<Set<string>> {
+		const entries = await tryWithAsync(() =>
+			this.fileSystemService.readDirectory(directory.path)
+		);
+		return new Set(
+			entries
+				.unwrapOr([])
+				.filter(([, type]) => (type & FileType.SymbolicLink) !== 0)
+				.map(([name]) => name)
+		);
 	}
 
 	async hooksIn(
