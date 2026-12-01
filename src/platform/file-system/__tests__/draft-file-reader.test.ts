@@ -30,6 +30,24 @@ describe("DraftFileReader", () => {
 			}
 		);
 
+	it("should list a folder of the disk once, and give each caller its own list", async () => {
+		const reader = draftOf({
+			files: new Map([[at("src", "New.luau"), "new"]]),
+		});
+		const listing = jest.spyOn(base, "readDirectory");
+
+		const first = await reader.readDirectory(at("src"));
+		first.pop();
+		const second = await reader.readDirectory(at("src"));
+
+		expect(second.map(([name]) => name)).toEqual([
+			"Kept.luau",
+			"New.luau",
+			"Old.luau",
+		]);
+		expect(listing).toHaveBeenCalledTimes(1);
+	});
+
 	it("should read a drafted file over the disk, and the folders above it", async () => {
 		const reader = draftOf({
 			files: new Map([

@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import path from "path";
 import { FileSystemService, FileType } from "../file-system-service.js";
 import { OnDiskCase } from "../on-disk-case.js";
@@ -61,5 +62,21 @@ describe("OnDiskCase", () => {
 		expect(await new OnDiskCase(unlisted as never).of(at("src"))).toBe(
 			at("src")
 		);
+	});
+
+	it("should list each folder once for a batch of paths", async () => {
+		await folding.writeFile(at("src", "Greeter", "Client.luau"), "");
+		const listing = jest.spyOn(disk, "readDirectory");
+		const onDiskCase = new OnDiskCase(folding);
+
+		await onDiskCase.of(at("src", "greeter", "server.luau"));
+		await onDiskCase.of(at("src", "greeter", "client.luau"));
+
+		expect(listing.mock.calls.map(([folder]) => folder)).toEqual([
+			path.parse(at()).root,
+			at(),
+			at("src"),
+			at("src", "Greeter"),
+		]);
 	});
 });

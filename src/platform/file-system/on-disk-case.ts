@@ -1,12 +1,18 @@
 import * as path from "path";
-import { FileReader } from "./file-system-service.js";
+import { FileReader, FileType } from "./file-system-service.js";
 
 /**
  * Where the file system ignores case, `exists` finds `src/greeter` for
  * `src/Greeter`, but nothing that reads the folder names would agree with it.
  * Each name that exists only in another case becomes the name on disk.
+ * An instance lists each folder once, so use one for one batch of paths.
  */
 export class OnDiskCase {
+	private readonly listings = new Map<
+		string,
+		Promise<[string, FileType][] | undefined>
+	>();
+
 	constructor(private readonly reader: FileReader) {}
 
 	async of(filePath: string): Promise<string> {
@@ -29,9 +35,12 @@ export class OnDiskCase {
 		full: string
 	): Promise<string | undefined> {
 		if (!(await this.reader.exists(full))) return undefined;
-		const siblings = await this.reader
-			.readDirectory(parent)
-			.catch(() => undefined);
+		let listing = this.listings.get(parent);
+		if (listing === undefined) {
+			listing = this.reader.readDirectory(parent).catch(() => undefined);
+			this.listings.set(parent, listing);
+		}
+		const siblings = await listing;
 		if (!siblings || siblings.some(([sibling]) => sibling === name))
 			return name;
 		const lower = name.toLowerCase();
