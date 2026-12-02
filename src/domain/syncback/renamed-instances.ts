@@ -191,20 +191,26 @@ function renameOf(
 		});
 	}
 	for (const file of empty) {
-		for (let depth = file.length - 1; depth > 0; depth--) {
-			const dir = file.slice(0, depth).join("/");
-			const beside = [...siblings.keys()].find(
-				(other) => other.slice(0, other.lastIndexOf("/")) === dir
-			);
-			if (beside === undefined) continue;
-			files.set(file.join("/"), {
-				target: path.posix.join(
-					path.posix.dirname(files.get(beside)!.target),
-					...file.slice(depth)
-				),
-			});
-			break;
+		let nearest: { other: string; shared: number } | undefined;
+		for (const other of siblings.keys()) {
+			const names = other.split("/");
+			let shared = 0;
+			while (
+				shared < file.length - 1 &&
+				shared < names.length - 1 &&
+				file[shared] === names[shared]
+			)
+				shared++;
+			if (shared > (nearest?.shared ?? 0)) nearest = { other, shared };
 		}
+		if (nearest === undefined) continue;
+		const { other, shared } = nearest;
+		let dir = path.posix.dirname(files.get(other)!.target);
+		for (let up = other.split("/").length - 1; up > shared; up--)
+			dir = path.posix.dirname(dir);
+		files.set(file.join("/"), {
+			target: path.posix.join(dir, ...file.slice(shared)),
+		});
 	}
 	const lost = placed.some(
 		(file) =>

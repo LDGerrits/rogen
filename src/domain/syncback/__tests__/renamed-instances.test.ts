@@ -437,7 +437,7 @@ describe("renamedInstances", () => {
 		);
 	});
 
-	it("should drop a new empty folder that has no sibling file in any folder above it", async () => {
+	it("should place a new empty folder that has no sibling file beside it by the nearest file", async () => {
 		const { placed } = await layoutOf(["src/Shop/Server/A/Hit.luau"]);
 
 		const [rename] = renamesOf(
@@ -456,6 +456,15 @@ describe("renamedInstances", () => {
 			placed
 		);
 
-		expect([...rename.files.keys()]).toEqual(["Store/A/Hit.luau"]);
+		expect([...rename.files]).toEqual([
+			[
+				"Store/A/Hit.luau",
+				{ target: posix("src/Store/Server/A/Hit.luau") },
+			],
+			[
+				"Store/Bag/.gitkeep",
+				{ target: posix("src/Store/Server/Bag/.gitkeep") },
+			],
+		]);
 	});
 });
