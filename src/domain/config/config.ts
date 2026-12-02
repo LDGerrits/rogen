@@ -1,4 +1,8 @@
 import path from "path";
+import {
+	Diagnostic,
+	errorDiagnostic,
+} from "../../platform/diagnostics/diagnostic.js";
 import { isInside, samePath } from "../../base/path.js";
 import { ProjectText, WrittenTree } from "../rojo/project-text.js";
 import {
@@ -68,6 +72,13 @@ export const DEFAULT_PROJECT_FILE = projectFileName(DEFAULT_PROJECT);
 
 export const isProjectFileConfig = (file: string): boolean =>
 	isProjectFileName(path.basename(file));
+
+export const bothExtensions = (file: string, twin: string): Diagnostic =>
+	errorDiagnostic(
+		"config.bothExtensions",
+		{ resource: file },
+		`${path.basename(file)} and ${path.basename(twin)} both write ${path.basename(projectFileOf(file))}. Keep one of them.`
+	);
 
 export const projectFileOf = (configFile: string): string =>
 	isProjectFileConfig(configFile)

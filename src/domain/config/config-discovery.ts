@@ -23,8 +23,8 @@ import {
 } from "../rojo/rojo-project.js";
 import {
 	DEFAULT_CONFIG_FILE,
-	DEFAULT_CONFIG_FILE_NAMES,
 	DEFAULT_PROJECT,
+	bothExtensions,
 	configStem,
 	isConfigFileName,
 	isDefaultConfigFileName,
@@ -53,11 +53,8 @@ export const notFound = (ref: string): ProjectError =>
 		`Name a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, or a *.project.json path.`
 	);
 
-const keepOne = (directory: string, names: readonly string[]): ProjectError =>
-	new ProjectError(
-		`${directory} holds both ${names.join(" and ")}.`,
-		"Keep one of them: both write the same project file."
-	);
+const keepOne = (files: readonly string[]): DiagnosticsError =>
+	new DiagnosticsError([bothExtensions(files[0], files[1])]);
 
 const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
@@ -242,14 +239,7 @@ export class ConfigDiscovery {
 			const file = path.join(folder, `${stem}.rogen.${extension}`);
 			if (await this.fileSystemService.isFile(file)) present.push(file);
 		}
-		return present.length > 1
-			? err(
-					keepOne(
-						folder,
-						present.map((file) => path.basename(file))
-					)
-				)
-			: ok(present[0]);
+		return present.length > 1 ? err(keepOne(present)) : ok(present[0]);
 	}
 
 	async fileNamedHere(
@@ -313,8 +303,7 @@ export class ConfigDiscovery {
 		named: string | undefined
 	): Promise<Result<string, Error>> {
 		const configs = await this.defaultConfigs(directory);
-		if (configs.length > 1)
-			return err(keepOne(directory, DEFAULT_CONFIG_FILE_NAMES));
+		if (configs.length > 1) return err(keepOne(configs));
 		if (configs.length === 1) return ok(configs[0]);
 		const folder = await this.defaultFolderIn(directory);
 		if (folder) return err(folder);

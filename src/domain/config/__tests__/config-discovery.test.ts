@@ -207,9 +207,9 @@ describe("ConfigDiscovery", () => {
 
 			const result = await discovery.discover([]);
 
-			expect(errorOf(result)).toBeInstanceOf(ProjectError);
+			expect(errorOf(result)).toBeInstanceOf(DiagnosticsError);
 			expect(errorOf(result).message).toEqual(
-				"/repo holds both default.rogen.json and default.rogen.jsonc. Keep one of them: both write the same project file."
+				"/repo/default.rogen.json - error: default.rogen.json and default.rogen.jsonc both write default.project.json. Keep one of them. (config.bothExtensions)"
 			);
 		});
 
@@ -341,9 +341,9 @@ describe("ConfigDiscovery", () => {
 			]) {
 				const result = await discovery.discover([ref]);
 
-				expect(errorOf(result)).toBeInstanceOf(ProjectError);
+				expect(errorOf(result)).toBeInstanceOf(DiagnosticsError);
 				expect(errorOf(result).message).toEqual(
-					"/repo holds both dist.rogen.json and dist.rogen.jsonc. Keep one of them: both write the same project file."
+					"/repo/dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)"
 				);
 			}
 		});
@@ -754,7 +754,7 @@ describe("ConfigDiscovery.fileNamedHere", () => {
 		await fs.writeFile("/repo/game.rogen.json", "{}");
 		await fs.writeFile("/repo/game.rogen.jsonc", "{}");
 
-		expect(errorOf(await named("game"))).toBeInstanceOf(ProjectError);
+		expect(errorOf(await named("game"))).toBeInstanceOf(DiagnosticsError);
 	});
 });
 

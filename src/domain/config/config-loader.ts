@@ -2,15 +2,12 @@ import path from "path";
 import { PathSet, samePath } from "../../base/path.js";
 import { Result, err, tryWithAsync } from "../../base/result.js";
 import { ConfigFileReader } from "../../platform/config/config-file.js";
-import {
-	Diagnostic,
-	errorDiagnostic,
-} from "../../platform/diagnostics/diagnostic.js";
+import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { isFileType } from "../../platform/file-system/file-system-service.js";
 import {
+	bothExtensions,
 	isConfigFileName,
 	isProjectFileConfig,
-	projectFileOf,
 } from "./config.js";
 import { FolderConfig, folderClashes } from "./folder-clashes.js";
 import { configStructure } from "./config-structure.js";
@@ -30,13 +27,6 @@ export interface LoadedConfig {
 
 const twinOf = (file: string): string =>
 	file.endsWith("c") ? file.slice(0, -1) : `${file}c`;
-
-const bothExtensions = (file: string, twin: string): Diagnostic =>
-	errorDiagnostic(
-		"config.bothExtensions",
-		{ resource: file },
-		`${path.basename(file)} and ${path.basename(twin)} both write ${path.basename(projectFileOf(file))}. Keep one of them.`
-	);
 
 export class ConfigLoader {
 	private readonly reader: ConfigFileReader;
