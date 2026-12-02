@@ -435,13 +435,18 @@ class MirrorPlanRun {
 					"Run syncback again."
 				)
 			);
+		const clobbering = await this.clobberingInits(compared);
 		const leftAlone = new Map(
 			compared
 				.filter(({ kind }) => kind === "same")
 				.map(({ file, instance }) => [file, instance])
 		);
 		for (const operation of compared) {
-			if (operation.kind === "same" || operation.kind === "saved")
+			if (
+				operation.kind === "same" ||
+				operation.kind === "saved" ||
+				clobbering.has(operation)
+			)
 				continue;
 			if (
 				this.leftOut(
@@ -499,6 +504,55 @@ class MirrorPlanRun {
 		}
 		for (const operation of copies) this.record(operation);
 		return ok(undefined);
+	}
+
+	/**
+	 * A child renamed `init` makes Rojo write its source over its parent's
+	 * init file, and remove the child's file; both are kept.
+	 */
+	private async clobberingInits(
+		compared: readonly (Operation | NoOperation)[]
+	): Promise<ReadonlySet<Operation | NoOperation>> {
+		const held = new Set<Operation | NoOperation>();
+		for (const write of compared) {
+			if (
+				write.kind !== "write" ||
+				!RojoFile.INIT_FILES.has(path.basename(write.file))
+			)
+				continue;
+			for (const gone of compared) {
+				if (
+					gone.kind !== "remove" ||
+					path.dirname(gone.file) !== path.dirname(write.file) ||
+					!sameBytes(
+						await bytesOf(this.fileSystemService, gone.file),
+						write.bytes
+					)
+				)
+					continue;
+				held.add(write).add(gone);
+				const instance = instanceKey([
+					...write.instance.split("/"),
+					RojoFile.INIT_NAME,
+				]);
+				const reason = `Rojo would write it as ${path.basename(write.file)}, the init script of ${write.instance}; rename it in Studio`;
+				this.hold({
+					kind: "kept",
+					instance,
+					file: write.file,
+					from: write.from!,
+					reason,
+				});
+				this.intents.push({
+					kind: "kept",
+					instance,
+					file: gone.file,
+					from: gone.from!,
+					reason,
+				});
+			}
+		}
+		return held;
 	}
 
 	private isRouteTarget(instancePath: readonly string[]): boolean {

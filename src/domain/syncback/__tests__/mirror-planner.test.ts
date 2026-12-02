@@ -1159,6 +1159,40 @@ describe("MirrorPlanner", () => {
 		});
 	});
 
+	it("should keep both files when Studio renames a child of a folder script to init", async () => {
+		await prepare([
+			"src/Shop/Server/Cart/init.luau",
+			"src/Shop/Server/Cart/Bag.luau",
+		]);
+		await fs.writeFile(abs("src/Shop/Server/Cart/init.luau"), "return 0");
+		await fs.writeFile(abs("src/Shop/Server/Cart/Bag.luau"), "return 1");
+		rojo.say = async () => {
+			await fs.delete(
+				mirror("ServerScriptService", "Shop", "Cart", "Bag.luau")
+			);
+			await fs.writeFile(
+				mirror("ServerScriptService", "Shop", "Cart", "init.luau"),
+				"return 1"
+			);
+			return [];
+		};
+
+		const plan = await planned("apply");
+
+		expect(plan.unplaced).toEqual([
+			{
+				instance: "ServerScriptService/Shop/Cart/init",
+				reason: "Rojo would write it as init.luau, the init script of ServerScriptService/Shop/Cart; rename it in Studio",
+			},
+		]);
+		expect(await fs.readFile(abs("src/Shop/Server/Cart/init.luau"))).toBe(
+			"return 0"
+		);
+		expect(await fs.exists(abs("src/Shop/Server/Cart/Bag.luau"))).toBe(
+			true
+		);
+	});
+
 	it("should add no .gitkeep to a folder whose only file was kept", async () => {
 		await prepare([
 			"src/Shop/Server/Cart.luau",
