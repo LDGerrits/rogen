@@ -159,6 +159,43 @@ describe("CoreWatchSession", () => {
 		expect(updates).toHaveLength(2);
 	});
 
+	it("should not keep a file a refresh listed when its create and delete are still buffered", async () => {
+		const session = await start();
+		const output = async () =>
+			await fs.readFile("/repo/default.project.json");
+
+		await fs.writeFile("/repo/src/Util.txt", "");
+		await session.refresh();
+		await fs.rename("/repo/src/Util.txt", "/repo/src/Util.luau");
+		await settle();
+
+		expect(await output()).toContain("Util.luau");
+		expect(await output()).not.toContain("Util.txt");
+	});
+
+	it("should not keep a file a refresh listed when the changes arrive while it lists", async () => {
+		const indexService = new CoreIndexService(fs);
+		const list = indexService.list.bind(indexService);
+		const session = await create(["."], indexService);
+		await session.start();
+		await settle();
+		jest.spyOn(indexService, "list").mockImplementationOnce(
+			async (roots) => {
+				await fs.writeFile("/repo/src/Util.txt", "");
+				const listed = await list(roots);
+				await fs.rename("/repo/src/Util.txt", "/repo/src/Util.luau");
+				return listed;
+			}
+		);
+
+		await session.refresh();
+		await settle();
+
+		const output = await fs.readFile("/repo/default.project.json");
+		expect(output).toContain("Util.luau");
+		expect(output).not.toContain("Util.txt");
+	});
+
 	it("should report the rewrite of a refresh as a round of its own", async () => {
 		await fs.writeFile("/repo/src/Shop/A.luau", "");
 		const session = await start();
