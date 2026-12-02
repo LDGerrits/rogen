@@ -138,7 +138,7 @@ stdout:
       <PATH>...    A file, a directory, a Studio instance path, or '-' for text on stdin. A directory
                    gives the files in it, and a file that doesn't exist yet is placed as if it did. A
                    :line or :line:col after a file is ignored.
-                   - Instance: a path as Studio prints it (ServerScriptService.Inventory.Save:12)
+                   - Instance: a path as Studio prints it (ServerScriptService.inventory.Save:12)
                      gives the files behind it.
                    - '-': reads text on stdin and prints it with each Studio instance path
                      (Service.Feature.Name:12 or Script 'Service.Feature.Name', Line 12) written as
@@ -168,8 +168,8 @@ stdout:
       2    the command line is wrong
   
   EXAMPLES:
-      rogen where src/Inventory/Server/Save.luau
-      rogen where ServerScriptService.Inventory.Save:12
+      rogen where src/inventory/server/Save.luau
+      rogen where ServerScriptService.inventory.Save:12
       rogen where src --json
       pbpaste | rogen where -
 
