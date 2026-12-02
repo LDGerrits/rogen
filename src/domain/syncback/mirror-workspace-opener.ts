@@ -54,7 +54,8 @@ export class MirrorWorkspaceOpener {
 		const layout = new SyncbackLayout(
 			project,
 			here.files,
-			await this.otherConfigsOf(project)
+			await this.otherConfigsOf(project),
+			here.emptyFolders
 		);
 		const mirror = await SyncbackMirror.of({
 			// Rojo crashes on a project file not named default.project.json
@@ -67,6 +68,7 @@ export class MirrorWorkspaceOpener {
 			dir,
 			root: MIRROR,
 			placed: layout.placed,
+			emptyFolders: layout.emptyFolders,
 			reads: [
 				...project.sourcePaths,
 				...(project.compiledPath === undefined

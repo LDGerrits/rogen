@@ -362,7 +362,9 @@ class MirrorPlanRun {
 		);
 		const readByRojo = copied.filter(
 			({ target, mirror }) =>
-				mountedByThemselves.has(mirror) || !workspace.isIgnored(target)
+				mountedByThemselves.has(mirror) ||
+				workspace.mirror.isInEmptyFolder(mirror) ||
+				!workspace.isIgnored(target)
 		);
 		const compared = await inBatches(
 			readByRojo,

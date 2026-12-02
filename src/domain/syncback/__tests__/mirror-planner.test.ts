@@ -805,6 +805,57 @@ describe("MirrorPlanner", () => {
 		]);
 	});
 
+	describe("an empty folder", () => {
+		it("should be removed with its .gitkeep when Studio deletes it", async () => {
+			await prepare([
+				"src/Shop/Server/Cart.luau",
+				"src/Shop/Server/Bag/.gitkeep",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Bag"),
+					true
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop/Server/Bag"))).toBe(false);
+			expect(await fs.exists(abs("src/Shop/Server/Cart.luau"))).toBe(
+				true
+			);
+		});
+
+		it("should be removed with its feature when a folder module in it is renamed with the feature", async () => {
+			await prepare([
+				"src/Shop/Cart/init.luau",
+				"src/Shop/Cart/Bag/.gitkeep",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Shop"),
+					true
+				);
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ReplicatedStorage/Shared/ShopX/Cart/init.luau",
+					".rogen-syncback/mirror/ReplicatedStorage/Shared/ShopX/Cart/Bag/.gitkeep"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop"))).toBe(false);
+			expect(await fs.exists(abs("src/ShopX/Cart/Bag/.gitkeep"))).toBe(
+				true
+			);
+		});
+	});
+
 	describe("a file that stands in front of another source path's", () => {
 		const overlaid = () =>
 			prepare(
@@ -1533,6 +1584,7 @@ describe("MirrorPlanner", () => {
 			dir: toPosix(abs()),
 			root: MIRROR,
 			placed: layout.placed,
+			emptyFolders: [],
 			reads: [toPosix(abs("src"))],
 			fileAt: (target) => RojoFile.at(target, SyncRules.DEFAULT),
 			isFolder: async () => false,

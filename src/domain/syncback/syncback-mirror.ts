@@ -3,7 +3,7 @@ import path from "path";
 import { isGlobsetMatch } from "../../base/glob.js";
 import { commonFolderPosix, containsPosix, toPosix } from "../../base/path.js";
 import { containerClassName } from "../roblox/roblox.js";
-import { PlacedLocation } from "../write/write-service.js";
+import { EmptyFolder, PlacedLocation } from "../write/write-service.js";
 import { RojoFile } from "../rojo/rojo.js";
 import {
 	RojoNode,
@@ -66,6 +66,7 @@ interface MirrorEntry {
 	readonly mirror: string;
 	readonly target: string;
 	readonly kind: "file" | "folder";
+	readonly empty?: true;
 }
 
 interface NodeFolder {
@@ -80,6 +81,7 @@ interface SyncbackMirrorInputs {
 	readonly dir: string;
 	readonly root: string;
 	readonly placed: readonly PlacedLocation[];
+	readonly emptyFolders: readonly EmptyFolder[];
 	readonly reads: readonly string[];
 	readonly fileAt: (target: string) => RojoFile;
 	readonly isFolder: (target: string) => Promise<boolean>;
@@ -221,6 +223,13 @@ export class SyncbackMirror {
 		return names;
 	}
 
+	/** Whether the file is in a folder the project file makes from nothing. */
+	isInEmptyFolder(mirror: string): boolean {
+		return this.entries.some(
+			(entry) => entry.empty && mirror.startsWith(`${entry.mirror}/`)
+		);
+	}
+
 	targetOf(mirror: string): string | undefined {
 		const exact = this.entries.find((entry) => entry.mirror === mirror);
 		if (exact) return exact.target;
@@ -268,11 +277,14 @@ class MirrorWalk {
 	private kept = 0;
 
 	private readonly made = new Set<string>();
+	private readonly emptyAt = new Map<string, string>();
 
 	constructor(
 		private readonly inputs: SyncbackMirrorInputs,
 		private readonly added: ReadonlyMap<RojoNode, readonly string[]>
 	) {
+		for (const { instancePath, folder } of inputs.emptyFolders)
+			this.emptyAt.set(instancePath.join("\0"), folder);
 		for (const { instancePath } of inputs.placed)
 			for (let depth = 1; depth <= instancePath.length; depth++)
 				this.made.add(instancePath.slice(0, depth).join("\0"));
@@ -289,15 +301,17 @@ class MirrorWalk {
 		mounted = false
 	): Promise<boolean> {
 		let moved = false;
-		const children = childNodes(node).map(
-			([name, child]) =>
-				[
-					name,
-					child,
-					folder === undefined
-						? KEPT_NODE
-						: this.classify(name, child, instancePath),
-				] as const
+		const children = await Promise.all(
+			childNodes(node).map(
+				async ([name, child]) =>
+					[
+						name,
+						child,
+						folder === undefined
+							? KEPT_NODE
+							: await this.classify(name, child, instancePath),
+					] as const
+			)
 		);
 		const mounts =
 			folder !== undefined &&
@@ -322,6 +336,7 @@ class MirrorWalk {
 				case "nested":
 					await this.children(child, here, at);
 					this.addFolder(at);
+					await this.addEmpty(here, at);
 					break;
 				case "kept":
 					if (await this.dissolves(child, here)) {
@@ -337,11 +352,25 @@ class MirrorWalk {
 		return moved;
 	}
 
-	private classify(
+	private async addEmpty(
+		instancePath: readonly string[],
+		at: string
+	): Promise<void> {
+		const target = this.emptyAt.get(instancePath.join("\0"));
+		if (target !== undefined && (await this.inputs.isFolder(target)))
+			this.entries.push({
+				mirror: at,
+				target,
+				kind: "folder",
+				empty: true,
+			});
+	}
+
+	private async classify(
 		name: string,
 		child: RojoNode,
 		instancePath: readonly string[]
-	): Placement {
+	): Promise<Placement> {
 		if (!SAFE_NAME.test(name) || this.added.has(child)) return KEPT_NODE;
 		const here = [...instancePath, name];
 		const target = this.madeFrom(child, here);
@@ -349,7 +378,7 @@ class MirrorWalk {
 			return this.readsAlike(target, name) && !this.isInitFile(target)
 				? { kind: "moved", target }
 				: KEPT_NODE;
-		return instancePath.length > 0 && this.madeWhole(child, here)
+		return instancePath.length > 0 && (await this.madeWhole(child, here))
 			? { kind: "nested" }
 			: KEPT_NODE;
 	}
@@ -404,10 +433,7 @@ class MirrorWalk {
 			)
 		)
 			return false;
-		return childNodes(node).every(
-			([name, child]) =>
-				this.classify(name, child, instancePath).kind !== "kept"
-		);
+		return this.allMade(node, instancePath);
 	}
 
 	private inOwnTree(instancePath: readonly string[]): boolean {
@@ -419,17 +445,27 @@ class MirrorWalk {
 		return own !== undefined;
 	}
 
-	private madeWhole(
+	private async madeWhole(
 		node: RojoNode,
 		instancePath: readonly string[]
-	): boolean {
-		return (
-			isPlainFolder(node) &&
-			childNodes(node).every(
-				([name, child]) =>
-					this.classify(name, child, instancePath).kind !== "kept"
+	): Promise<boolean> {
+		return isPlainFolder(node) && (await this.allMade(node, instancePath));
+	}
+
+	/** Whether the mirror can hold every child of the node as folders and files. */
+	private async allMade(
+		node: RojoNode,
+		instancePath: readonly string[]
+	): Promise<boolean> {
+		for (const [name, child] of childNodes(node)) {
+			const placement = await this.classify(name, child, instancePath);
+			if (
+				placement.kind === "kept" &&
+				!(await this.dissolves(child, [...instancePath, name]))
 			)
-		);
+				return false;
+		}
+		return true;
 	}
 
 	async keep(

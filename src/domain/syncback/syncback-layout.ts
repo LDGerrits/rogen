@@ -1,7 +1,11 @@
 import path from "path";
 import { isSameJson } from "../../base/objects.js";
 import { containsPosix, toPosix } from "../../base/path.js";
-import { FileLocation, PlacedLocation } from "../write/write-service.js";
+import {
+	EmptyFolder,
+	FileLocation,
+	PlacedLocation,
+} from "../write/write-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { configStem } from "../config/config.js";
 import { rojoPathTarget } from "../rojo/rojo-project.js";
@@ -44,7 +48,8 @@ export class SyncbackLayout {
 	constructor(
 		readonly config: ResolvedConfig,
 		locations: readonly FileLocation[],
-		others: readonly ResolvedConfig[]
+		others: readonly ResolvedConfig[],
+		readonly emptyFolders: readonly EmptyFolder[] = []
 	) {
 		this.placed = locations.filter(isPlaced);
 		this.roots = config.sourcePaths.map(toPosix);

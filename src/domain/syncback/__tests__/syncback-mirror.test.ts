@@ -1,6 +1,6 @@
 import path from "path";
 import { toPosix } from "../../../base/path.js";
-import { PlacedLocation } from "../../write/write-service.js";
+import { EmptyFolder, PlacedLocation } from "../../write/write-service.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { RojoNode, RojoProjectFile } from "../../rojo/rojo-project.js";
 import { SyncRules } from "../../rojo/sync-rules.js";
@@ -25,7 +25,8 @@ const mirrorOf = (
 	folders: readonly string[] = [],
 	texts: Readonly<Record<string, string>> = {},
 	tree: RojoNode = written.tree,
-	routeTargets: readonly (readonly string[])[] = []
+	routeTargets: readonly (readonly string[])[] = [],
+	emptyFolders: readonly EmptyFolder[] = []
 ) =>
 	SyncbackMirror.of({
 		written,
@@ -34,6 +35,7 @@ const mirrorOf = (
 		dir: onDisk("/repo"),
 		root: ROOT,
 		placed: files,
+		emptyFolders,
 		reads: [onDisk("/repo/src")],
 		fileAt: (target) => RojoFile.at(target, SyncRules.DEFAULT),
 		isFolder: async (target) => folders.map(onDisk).includes(target),

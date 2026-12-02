@@ -12,6 +12,7 @@ import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { InstanceReference } from "../../roblox/roblox.js";
 import {
 	CompiledLocation,
+	EmptyFolder,
 	FileLocation,
 	MountedLocation,
 	PlacedLocation,
@@ -73,6 +74,13 @@ export class PlacementLocator {
 			? target
 			: spelled + target.slice(spelled.length);
 	};
+
+	emptyFolders(): EmptyFolder[] {
+		return this.placement.emptyFolders.map(({ folder, instancePath }) => ({
+			folder,
+			instancePath,
+		}));
+	}
 
 	get markers(): string[] {
 		return [...this.placement.readings.markers.keys()];
