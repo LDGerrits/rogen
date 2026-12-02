@@ -189,6 +189,10 @@ export class TreeAssembler {
 		for (const { folder, instancePath } of placement.emptyFolders)
 			if (!collapsed.covers(folder) && !named(instancePath, folder))
 				project.ensureContainer(instancePath);
+		for (const { service, folders } of placement.config.routes.values()) {
+			const target = [service, ...folders];
+			if (project.getNode(target)) project.ensureContainer(target);
+		}
 		return { initDirs, errors };
 	}
 
