@@ -142,6 +142,9 @@ export class CarriedProject implements SetupProject {
 			...(kept.some((folder) => project.holdsInit(folder))
 				? ["a folder with an init file is one instance"]
 				: []),
+			...(kept.some((folder) => project.holdsProject(folder))
+				? ["a folder with a project file of its own is one instance"]
+				: []),
 			...(kept.some((folder) => remounted.includes(folder))
 				? ["a folder mounted more than once can't be routed"]
 				: []),

@@ -162,6 +162,33 @@ describe("StarterProject", () => {
 			]);
 		});
 
+		it("should name a folder that holds a project file after the project, or after the folder when it is unnamed", () => {
+			const held = parsed(project).withInitIn(
+				[],
+				new Map([["src/Pkg", "Promise"]])
+			);
+
+			expect(held.projectNameOf("./src/Pkg/")).toBe("Promise");
+			expect(held.projectNameOf("src/Other")).toBe("Other");
+			expect(held.holdsProject("src/Pkg")).toBe(true);
+			expect(held.holdsProject("src/Other")).toBe(false);
+		});
+
+		it("should name the folders that the tree mounts more than once", () => {
+			const twice = parsed({
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { A: { $path: "src" } },
+					ServerStorage: {
+						B: { $path: "./src/" },
+						C: { $path: "lib" },
+					},
+				},
+			});
+
+			expect(twice.remountedFolders()).toEqual(["src"]);
+		});
+
 		it("should put removed mounts back, with their $path or as the settings alone", () => {
 			const original = parsed({
 				tree: {

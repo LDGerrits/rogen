@@ -137,8 +137,15 @@ export class StarterProject {
 		return this.project.mountedPaths();
 	}
 
-	projectNameOf(folder: string): string | undefined {
-		return this.projectNames.get(normalizeDir(folder));
+	holdsProject(folder: string): boolean {
+		return this.projectNames.has(normalizeDir(folder));
+	}
+
+	projectNameOf(folder: string): string {
+		return (
+			this.projectNames.get(normalizeDir(folder)) ??
+			path.posix.basename(normalizeDir(folder))
+		);
 	}
 
 	keptMounts(dirs: readonly string[]): MountedPath[] {

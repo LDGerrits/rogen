@@ -1535,6 +1535,26 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should keep a lone mounted folder with a project file of its own in the tree and route nothing", async () => {
+			const tree = { ReplicatedStorage: { Thing: { $path: "pkg" } } };
+			await lift(tree);
+			await write("pkg/lib/A.luau");
+			await write(
+				"pkg/default.project.json",
+				JSON.stringify({ name: "P", tree: { $className: "Folder" } })
+			);
+
+			const plan = await planOf();
+
+			expect(configOf(plan)).toMatchObject({
+				sourcePaths: [],
+				tree: { $className: "DataModel", ...tree },
+			});
+			expect(plan?.notes).toContain(
+				"Kept the mounts of pkg in the tree, since a folder with a project file of its own is one instance."
+			);
+		});
+
 		it("should name both reasons when an init folder and a folder mounted twice stay in the tree", async () => {
 			await lift({
 				ReplicatedStorage: {

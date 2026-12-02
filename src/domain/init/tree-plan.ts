@@ -307,8 +307,7 @@ export class TreePlan {
 				instancePath: [
 					...outer.instancePath,
 					...names.slice(0, -2),
-					project.projectNameOf(folder) ??
-						path.posix.basename(folder),
+					project.projectNameOf(folder),
 				],
 				path: folder,
 				target: folder,

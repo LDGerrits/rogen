@@ -12,6 +12,7 @@ import {
 import { JsoncComments } from "../../base/jsonc-comments.js";
 import { joinPosix } from "../../base/path.js";
 import { isProjectFileName } from "../rojo/rojo-project.js";
+import { RojoFile } from "../rojo/rojo.js";
 import { StarterProject } from "./starter-project.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
@@ -87,41 +88,48 @@ export class ProjectReader {
 				mounted.flatMap((folder) => ProjectReader.foldersTo(folder))
 			),
 		];
-		const holds = await Promise.all(
+		const listings = await Promise.all(
 			folders.map(async (folder) => {
 				const entries = await tryWithAsync(() =>
 					this.fileReader.readDirectory(
 						path.join(this.directory, folder)
 					)
 				);
-				return (
-					entries.isOk() &&
-					entries.value.some(
-						([name, type]) =>
-							isFileType(type) &&
-							/^init\./.test(name) &&
-							!name.endsWith(".d.ts")
-					)
-				);
+				return entries.isOk()
+					? entries.value.filter(([, type]) => isFileType(type))
+					: [];
 			})
 		);
-		const projects = mounted.filter((target) =>
-			isProjectFileName(path.posix.basename(target))
+		const holds = listings.map((files) =>
+			files.some(
+				([name]) => /^init\./.test(name) && !name.endsWith(".d.ts")
+			)
 		);
+		const projectFiles = [
+			...mounted.filter((target) =>
+				isProjectFileName(path.posix.basename(target))
+			),
+			...folders.flatMap((folder, at) =>
+				listings[at]
+					.filter(([name]) =>
+						RojoFile.DEFAULT_PROJECTS.includes(name)
+					)
+					.map(([name]) => joinPosix(folder, name))
+			),
+		];
 		const named = await Promise.all(
-			projects.map(async (target) => {
-				const parsed = await this.read(target);
+			projectFiles.map(async (file) => {
+				const parsed = await this.read(file);
 				return parsed.isOk() ? parsed.value.name : undefined;
 			})
 		);
 		return project.withInitIn(
 			folders.filter((_, at) => holds[at]),
 			new Map(
-				projects.flatMap((target, at) =>
-					named[at] === undefined
-						? []
-						: [[path.posix.dirname(target), named[at]] as const]
-				)
+				projectFiles.map((file, at) => [
+					path.posix.dirname(file),
+					named[at] ?? path.posix.basename(path.posix.dirname(file)),
+				])
 			)
 		);
 	}
