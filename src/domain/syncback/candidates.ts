@@ -16,7 +16,7 @@ import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { AddedInstance } from "./added-instances.js";
 import { Landing, Proposal } from "./draft-routing.js";
-import { Operation, sameBytes } from "./mirror-plan.js";
+import { Operation, bytesOf, sameBytes } from "./mirror-plan.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
 import { RenamedInstance, markOf, withMark } from "./renamed-instances.js";
 import {
@@ -332,7 +332,10 @@ export class Candidates {
 	): Promise<{ readonly candidates: Candidate[]; readonly reason: string }> {
 		const { router } = this;
 		const name = instanceKey([...instance.parent, instance.name]);
-		const placement = router.place(instance, this.vanishedFrom(instance));
+		const placement = router.place(
+			instance,
+			await this.vanishedFrom(instance, folders)
+		);
 		if (placement.kind === "conflict") {
 			const [only] = instance.files;
 			const model =
@@ -399,11 +402,14 @@ export class Candidates {
 	}
 
 	/**
-	 * The source path that held the siblings of the instance which the place
-	 * no longer has, when it held all their files: a renamed feature stays
-	 * there.
+	 * The source path that held the siblings of a feature which the place no
+	 * longer has, when it held all their files and the feature has files of
+	 * theirs: a renamed feature stays there.
 	 */
-	private vanishedFrom(instance: AddedInstance): string | undefined {
+	private async vanishedFrom(
+		instance: AddedInstance,
+		folders: ReadonlySet<string>
+	): Promise<string | undefined> {
 		const { layout } = this.workspace;
 		const { parent } = instance;
 		const siblings = layout.placed.filter(
@@ -417,14 +423,31 @@ export class Candidates {
 				.filter(({ source }) => this.removed.has(toNative(source)))
 				.map(({ instancePath }) => instancePath[parent.length])
 		);
-		const roots = new Set(
-			siblings
-				.filter(({ instancePath }) =>
-					gone.has(instancePath[parent.length])
-				)
-				.map(({ source }) => layout.rootOf(source))
+		const olds = siblings.filter(({ instancePath }) =>
+			gone.has(instancePath[parent.length])
 		);
-		return roots.size === 1 ? [...roots][0] : undefined;
+		const roots = new Set(olds.map(({ source }) => layout.rootOf(source)));
+		if (!instance.folder || roots.size !== 1) return undefined;
+		const before = await this.bytesOfFiles(
+			olds.map(({ source }) => source)
+		);
+		for (const file of instance.files) {
+			const at = `${instance.parentFolder}/${file.join("/")}`;
+			if (folders.has(at)) continue;
+			const bytes = await this.workspace.read(at);
+			if (bytes.length > 0 && before.some((old) => sameBytes(old, bytes)))
+				return [...roots][0];
+		}
+		return undefined;
+	}
+
+	private async bytesOfFiles(
+		files: readonly string[]
+	): Promise<Uint8Array[]> {
+		const read = await Promise.all(
+			files.map((file) => bytesOf(this.fileSystemService, toNative(file)))
+		);
+		return read.filter((bytes) => bytes !== undefined);
 	}
 
 	/**
@@ -441,7 +464,7 @@ export class Candidates {
 		const { layout } = this.workspace;
 		const texts = written.flatMap((operation) =>
 			operation.kind === "write" && operation.bytes.length > 0
-				? [operation.bytes]
+				? [operation]
 				: []
 		);
 		if (!instance.folder || texts.length === 0) return [];
@@ -464,21 +487,25 @@ export class Candidates {
 			})
 			.sort((a, b) => a.length - b.length);
 		for (const folder of vanished) {
-			const olds: Uint8Array[] = [];
-			for (const file of layout.placed)
-				if (containsPosix(folder, file.source))
-					olds.push(
-						await this.fileSystemService.readFileBytes(
-							toNative(file.source)
-						)
-					);
+			const olds = await this.bytesOfFiles(
+				layout.placed
+					.filter((file) => containsPosix(folder, file.source))
+					.map(({ source }) => source)
+			);
 			if (
-				!texts.every((text) => olds.some((old) => sameBytes(old, text)))
+				!texts.every(({ bytes }) =>
+					olds.some((old) => sameBytes(old, bytes))
+				)
 			)
 				continue;
-			const into = home.contents
-				? path.posix.dirname(toPosix(home.dir))
-				: path.posix.join(toPosix(home.dir), instance.name);
+			const [{ file, from }] = texts;
+			const depth = from!
+				.slice(instance.parentFolder.length + 1)
+				.split("/").length;
+			let into = toPosix(file);
+			for (let up = depth - 1; up > 0; up--)
+				into = path.posix.dirname(into);
+			if (home.contents) into = path.posix.dirname(into);
 			return into === folder
 				? []
 				: this.foreignOf(folder, into, instance);

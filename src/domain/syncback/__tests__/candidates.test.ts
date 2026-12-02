@@ -402,5 +402,28 @@ describe("Candidates", () => {
 				`remove ${abs("src/Combat/README.md")}`
 			);
 		});
+
+		it("should carry the file of a moved script folder into the folder routing marks for it", async () => {
+			const workspace = await opened([
+				"src/Combat/@Server",
+				"src/Combat/init.luau",
+				"src/Combat/README.md",
+				"src/Other@Shared.luau",
+			]);
+			await fs.writeFile(abs("src/Combat/init.luau"), "return 1");
+			await mirrored("ReplicatedStorage/Shared/CombatX/init.luau");
+
+			const found = await candidatesOf(workspace, [], {
+				written: [],
+				removed: [abs("src/Combat/init.luau")],
+			}).of({
+				...moved,
+				files: [["CombatX", "init.luau"]],
+			});
+
+			expect(summary(found)[0].files).toContain(
+				`write ${abs("src/CombatX@Shared/README.md")}`
+			);
+		});
 	});
 });

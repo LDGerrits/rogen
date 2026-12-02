@@ -1502,6 +1502,10 @@ describe("MirrorPlanner", () => {
 					sourcePaths: [abs("lib"), abs("src")],
 				}
 			);
+			await fs.writeFile(
+				abs("src/Pets/Client/Delta/Echo.luau"),
+				"return 1"
+			);
 			rojo.say = async () => {
 				await fs.delete(
 					mirror("StarterPlayer", "StarterPlayerScripts", "Pets"),
@@ -1515,7 +1519,7 @@ describe("MirrorPlanner", () => {
 						"Tide",
 						"Echo.luau"
 					),
-					""
+					"return 1"
 				);
 				return [];
 			};
@@ -1527,6 +1531,50 @@ describe("MirrorPlanner", () => {
 				await fs.exists(abs("src/Quark/Client/Tide/Echo.luau"))
 			).toBe(true);
 			expect(await fs.exists(abs("src/Pets"))).toBe(false);
+		});
+
+		it("should refuse a new feature in a project of several source paths when no vanished feature's file came again", async () => {
+			await prepare(
+				["src/Pets/Client/Delta/Echo.luau", "lib/Other.luau"],
+				{ sourcePaths: [abs("lib"), abs("src")] }
+			);
+			await fs.writeFile(
+				abs("src/Pets/Client/Delta/Echo.luau"),
+				"return 1"
+			);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("StarterPlayer", "StarterPlayerScripts", "Pets"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Quark",
+						"Tide",
+						"Echo.luau"
+					),
+					"return 2"
+				);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Quark",
+						"Empty",
+						"Dir.luau"
+					),
+					""
+				);
+				return [];
+			};
+
+			const plan = await planned();
+
+			expect(plan.unplaced.map(({ instance }) => instance)).toEqual([
+				"StarterPlayer/StarterPlayerScripts/Quark",
+			]);
 		});
 
 		it("should carry a renamed shared feature, whose module gained a child, with its other files in its own source path", async () => {
