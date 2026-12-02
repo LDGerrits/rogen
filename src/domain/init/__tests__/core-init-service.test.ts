@@ -1555,6 +1555,26 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should keep a folder inside a mounted folder with an init file in the tree, not make it the source path", async () => {
+			const tree = {
+				ReplicatedStorage: { Game: { $path: "src" } },
+				ServerStorage: { Sub: { $path: "src/Sub" } },
+			};
+			await lift(tree);
+			await write("src/init.luau");
+			await write("src/Sub/X.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan)).toMatchObject({
+				sourcePaths: [],
+				tree: { $className: "DataModel", ...tree },
+			});
+			expect(plan?.notes).toContain(
+				"Kept the mounts of src and src/Sub in the tree, since a folder with an init file is one instance."
+			);
+		});
+
 		it("should name both reasons when an init folder and a folder mounted twice stay in the tree", async () => {
 			await lift({
 				ReplicatedStorage: {
