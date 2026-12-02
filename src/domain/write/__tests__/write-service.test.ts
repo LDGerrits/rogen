@@ -247,7 +247,7 @@ describe("skippedNotes", () => {
 				},
 			])
 		).toEqual([
-			"note: src/sever: does not exist, so Rogen checked it as a new path. Check the spelling.",
+			"note: src/sever: does not exist, so there is nothing to check. Check the spelling.",
 		]);
 	});
 
@@ -263,7 +263,7 @@ describe("skippedNotes", () => {
 				)
 			)
 		).toEqual([
-			"note: src/Shop/Nope: does not exist, so Rogen checked it as a new path. Check the spelling.",
+			"note: src/Shop/Nope: does not exist, so there is nothing to check. Check the spelling.",
 		]);
 	});
 
