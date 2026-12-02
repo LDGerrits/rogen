@@ -22,8 +22,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `rogen where --json` has `notes`, the reasons a config lists no file, and `requireNote` for a module under a Starter container, where the text names the module's runtime path.
 - `rogen check` notes a path in a source path that nothing places, such as a typo, and lists it under `skipped` as `notFound` in `--json`.
 - A config that isn't UTF-8, such as one Windows PowerShell wrote as UTF-16, gets one `config.unreadable` error instead of a syntax error for each character.
-- `rogen init` reads a `tsconfig.json` as roblox-ts only when `roblox-ts` is in `package.json` or `node_modules`, or `include` holds its runtime, so a Luau package that keeps a `tsconfig.json` for its typings is lifted as Luau.
-- A `tsconfig.json` beside TypeScript sources under its `rootDir` is read as roblox-ts even when the compiler is installed globally.
 - `rogen init` writes each file through a staged copy, so a crash can't leave one empty, and refuses to start over beside a `.rogen.json.v1` that a stopped migration left (`legacy.migrationUnfinished`).
 - In a folder of Rojo places with no `default.project.json`, `rogen init` says it lifts only `default.project.json` and that its new default place is none of them, and doesn't suggest serving it.
 - `route.ignoredAt` suggests moving the file out of the route that governs it first, and says that dropping the `@` leaves it in that route. `route.dotRoute` renames a script such as `Main.Server.luau` to `Main@server.luau`, which stays a ModuleScript.
