@@ -31,6 +31,7 @@ export interface CarriedCode {
 	readonly processed?: ProcessedOutput;
 	readonly keptCode: readonly string[];
 	readonly unmounted: readonly string[];
+	readonly literal: readonly string[];
 	readonly comments?: number;
 }
 
@@ -71,6 +72,10 @@ export class CarriedProject implements SetupProject {
 
 	get unmounted(): readonly string[] {
 		return this.carried.unmounted;
+	}
+
+	get literal(): readonly string[] {
+		return this.carried.literal;
 	}
 
 	get written(): WrittenTree | undefined {

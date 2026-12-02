@@ -330,6 +330,35 @@ describe("TreePlan", () => {
 				});
 			});
 
+			it("should mount a folder whose name Rogen would read as route syntax at its place in the Rojo tree", async () => {
+				const folders = [
+					"src/shared/^Up",
+					"src/shared/Deep/Net.client",
+				];
+				const files = await planDerived(
+					{ ReplicatedStorage: { Shared: { $path: "src/shared" } } },
+					Object.fromEntries(
+						folders.map((folder) => [`${folder}/A.luau`, ""])
+					)
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: {
+							"^Up": { $path: "src/shared/^Up" },
+							Deep: {
+								"Net.client": {
+									$path: "src/shared/Deep/Net.client",
+								},
+							},
+						},
+					},
+				});
+				expect(files.notes).toContain(
+					"Mounted src/shared/^Up at ReplicatedStorage/Shared/^Up, since Rogen reads its name as route syntax."
+				);
+			});
+
 			it("should add no second mount for a folder outside every routed folder", async () => {
 				const files = await planDerived({
 					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },

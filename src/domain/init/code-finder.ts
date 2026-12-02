@@ -6,7 +6,7 @@ import {
 	isFileType,
 } from "../../platform/file-system/file-system-service.js";
 import { DEFAULT_SOURCE_PATH } from "../config/config.js";
-import { routeWordsOf } from "../write/write.js";
+import { hasRouteSyntax, routeWordsOf } from "../write/write.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { DetectedWorkspace } from "../toolchain/toolchain.js";
@@ -210,6 +210,28 @@ export class CodeFinder {
 		};
 		for (const dir of dirs) await visit(path.join(cwd, dir));
 		return found;
+	}
+
+	async syntaxPaths(cwd: string, dirs: readonly string[]): Promise<string[]> {
+		const found: string[] = [];
+		const visit = async (dir: string): Promise<void> => {
+			for (const [name, type] of await this.entriesOf(dir)) {
+				const relative = toPosix(
+					path.relative(cwd, path.join(dir, name))
+				);
+				if (isHiddenOrVendored(name)) continue;
+				if (isDirectoryType(type)) {
+					if (hasRouteSyntax(name, "folder")) found.push(relative);
+					else await visit(path.join(dir, name));
+				} else if (isFileType(type) && hasRouteSyntax(name, "file")) {
+					const file = new RojoFile(name, SyncRules.DEFAULT);
+					if (file.kind !== undefined && !file.isMeta)
+						found.push(relative);
+				}
+			}
+		};
+		for (const dir of dirs) await visit(path.join(cwd, dir));
+		return found.sort();
 	}
 
 	async codeOutside(

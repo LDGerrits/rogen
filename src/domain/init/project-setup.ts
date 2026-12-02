@@ -300,6 +300,13 @@ export class ProjectSetup implements Setup<SetupProject> {
 					}),
 					keptCode,
 					unmounted,
+					literal:
+						lifted && tree.kind === "lift" && !language.compiler
+							? await finder.syntaxPaths(
+									directory.path,
+									sourcePaths
+								)
+							: [],
 					...(tree.kind === "lift" && {
 						comments: await this.reader.commentsIn(tree.from),
 					}),
@@ -664,6 +671,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 			: undefined;
 		const routes = starting?.routes;
 		const tree = TreePlan.of({
+			literal: project.literal ?? [],
 			tree: project.tree,
 			mounts: code.mounts,
 			dirs,

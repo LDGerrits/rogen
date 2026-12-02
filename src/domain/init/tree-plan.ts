@@ -56,6 +56,7 @@ interface TreeInputs {
 	readonly dirs: readonly string[];
 	readonly derived: DerivedRoutes | undefined;
 	readonly landings: readonly string[];
+	readonly literal: readonly string[];
 }
 
 const describeMount = ({ instancePath }: MountedPath): string =>
@@ -69,11 +70,25 @@ export class TreePlan {
 		readonly warnings: readonly Diagnostic[] = []
 	) {}
 
-	static of({ tree, mounts, dirs, derived, landings }: TreeInputs): TreePlan {
+	static of({
+		tree,
+		mounts,
+		dirs,
+		derived,
+		landings,
+		literal,
+	}: TreeInputs): TreePlan {
 		switch (tree.kind) {
 			case "lift":
 			case "rojoTemplate":
-				return TreePlan.lifted(tree, mounts, dirs, derived, landings);
+				return TreePlan.lifted(
+					tree,
+					mounts,
+					dirs,
+					derived,
+					landings,
+					literal
+				);
 			case "template":
 				return new TreePlan(
 					tree.project.toConfig(),
@@ -96,7 +111,8 @@ export class TreePlan {
 		mounts: readonly Mount[],
 		dirs: readonly string[],
 		derived: DerivedRoutes | undefined,
-		landings: readonly string[]
+		landings: readonly string[],
+		literal: readonly string[]
 	): TreePlan {
 		const { project } = tree;
 		const stripped = project.withoutNodesIn(dirs);
@@ -132,8 +148,23 @@ export class TreePlan {
 				landings.includes(placeOf(other)) &&
 				!unroutedPlaces.has(placeOf(other))
 		);
+		const treeMounts = settled.mountedPlaces();
+		const syntaxMounts = literal
+			.filter(
+				(folder) =>
+					!treeMounts.some(({ path: mounted }) =>
+						containsPosix(
+							normalizeDir(rojoPathTarget(mounted)),
+							folder
+						)
+					)
+			)
+			.map((folder) => ({ path: folder, instancePath: [] }));
 		const alsoMounted = TreePlan.withoutNested(
-			settled.mountedPlaces().flatMap((mount) => {
+			[
+				...treeMounts.map((mount) => ({ mount, syntax: false })),
+				...syntaxMounts.map((mount) => ({ mount, syntax: true })),
+			].flatMap(({ mount, syntax }) => {
 				const target = normalizeDir(rojoPathTarget(mount.path));
 				return outers
 					.filter(
@@ -145,9 +176,10 @@ export class TreePlan {
 								target
 							)
 					)
-					.map((other) =>
-						TreePlan.firstPlace(project, other, mount, target)
-					)
+					.map((other) => ({
+						...TreePlan.firstPlace(project, other, mount, target),
+						syntax,
+					}))
 					.filter(
 						(place) =>
 							place.instancePath.join("/") !== placeOf(mount)
@@ -200,9 +232,10 @@ export class TreePlan {
 					({ node, mount, reason }) =>
 						`Kept ${node} in the tree as a $path mount, since ${carried(mount) ? "a route can't carry its settings" : `no route can make it: ${reason}`}.`
 				),
-				...alsoMounted.map(
-					({ instancePath, path: mounted }) =>
-						`Mounted ${normalizeDir(rojoPathTarget(mounted))} at ${instanceKey(instancePath)} too, where Rojo had it inside ${instanceKey(instancePath.slice(0, -1))}, since a route leaves out a folder that the tree mounts.`
+				...alsoMounted.map(({ instancePath, path: mounted, syntax }) =>
+					syntax
+						? `Mounted ${normalizeDir(rojoPathTarget(mounted))} at ${instanceKey(instancePath)}, since Rogen reads its name as route syntax.`
+						: `Mounted ${normalizeDir(rojoPathTarget(mounted))} at ${instanceKey(instancePath)} too, where Rojo had it inside ${instanceKey(instancePath.slice(0, -1))}, since a route leaves out a folder that the tree mounts.`
 				),
 				...(kept.length > 0
 					? [
