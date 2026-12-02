@@ -1162,6 +1162,63 @@ describe("MirrorPlanner", () => {
 			expect(await fs.exists(abs("src/Shop/Server"))).toBe(false);
 		});
 
+		it("should carry a side folder's meta of a feature renamed on every side", async () => {
+			await prepare([
+				"src/Trade/Server/Romeo/Alpha.luau",
+				"src/Trade/Shared/Juliet.luau",
+			]);
+			await fs.writeFile(
+				abs("src/Trade/Server/Romeo/init.meta.json"),
+				'{"attributes":{"Tier":1}}'
+			);
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Trade"), true);
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Trade"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"ServerScriptService",
+						"TradeX",
+						"Romeo",
+						"Alpha.luau"
+					),
+					""
+				);
+				await fs.writeFile(
+					mirror(
+						"ServerScriptService",
+						"TradeX",
+						"Romeo",
+						"init.meta.json"
+					),
+					'{\n  "attributes": {\n    "Tier": 1\n  }\n}\n'
+				);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"TradeX",
+						"Juliet.luau"
+					),
+					""
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			for (const file of [
+				"src/TradeX/Server/Romeo/Alpha.luau",
+				"src/TradeX/Server/Romeo/init.meta.json",
+				"src/TradeX/Shared/Juliet.luau",
+			])
+				expect(await fs.exists(abs(file))).toBe(true);
+			expect(await fs.exists(abs("src/Trade"))).toBe(false);
+		});
+
 		it("should rename a feature whose old instance lost a script Studio deleted", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",

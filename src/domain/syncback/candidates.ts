@@ -206,6 +206,13 @@ export class Candidates {
 			].map(toPosix)
 		);
 		const removed = new Set(planned.removed.map(toPosix));
+		const carried = new Set(
+			[...this.renames.values()]
+				.filter((other) => other.folder === folder)
+				.flatMap((other) =>
+					[...other.files.values()].map(({ target }) => target)
+				)
+		);
 		const holds = (dir: string, own: boolean) =>
 			[...sources].some(
 				(source) =>
@@ -230,6 +237,7 @@ export class Candidates {
 					renamed,
 					path.posix.relative(folder, at)
 				);
+				if (carried.has(to)) continue;
 				operations.push({
 					kind: "write",
 					file: toNative(to),
