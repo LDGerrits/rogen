@@ -454,7 +454,7 @@ export class Candidates {
 	 * A feature moved to another route and renamed in one edit has no folder
 	 * to follow, so the files of its old folder that make no instance, such
 	 * as a README, go to its new folder. The old folder is the one whose
-	 * every instance is gone and which held the files that came again.
+	 * every instance is gone and which held a file that came again.
 	 */
 	private async carriedFiles(
 		instance: AddedInstance,
@@ -493,7 +493,7 @@ export class Candidates {
 					.map(({ source }) => source)
 			);
 			if (
-				!texts.every(({ bytes }) =>
+				!texts.some(({ bytes }) =>
 					olds.some((old) => sameBytes(old, bytes))
 				)
 			)

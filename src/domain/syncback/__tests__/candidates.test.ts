@@ -425,5 +425,30 @@ describe("Candidates", () => {
 				`write ${abs("src/CombatX@Shared/README.md")}`
 			);
 		});
+
+		it("should carry the files of the old folder when only some of the new instance's files came from it", async () => {
+			const workspace = await opened(FILES);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			await mirrored("ReplicatedStorage/Shared/CombatX/Beta.luau");
+			await mirrored(
+				"ReplicatedStorage/Shared/CombatX/New.luau",
+				"return 2"
+			);
+
+			const found = await candidatesOf(workspace, [], {
+				written: [],
+				removed: [abs("src/Combat/Beta.luau")],
+			}).of({
+				...moved,
+				files: [
+					["CombatX", "Beta.luau"],
+					["CombatX", "New.luau"],
+				],
+			});
+
+			expect(summary(found)[0].files).toContain(
+				`write ${abs("src/CombatX/README.md")}`
+			);
+		});
 	});
 });
