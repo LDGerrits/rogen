@@ -161,6 +161,20 @@ describe("MemoryFileSystemService: core operations", () => {
 			return changes;
 		};
 
+		it("should read where a link points, and refuse a path that is no link", async () => {
+			await memFs.writeFile("/repo/a.md", "");
+			await memFs.createSymbolicLink("/repo/a.md", "/repo/b.md");
+
+			expect(await memFs.readLink("/repo/b.md")).toBe("/repo/a.md");
+			await expect(memFs.readLink("/repo/a.md")).rejects.toMatchObject({
+				code: "EINVAL",
+			});
+			await expect(memFs.readLink("/repo/c.md")).rejects.toMatchObject({
+				code: "ENOENT",
+			});
+			await memFs.copyPermissions();
+		});
+
 		it("should report a new link and everything under it as added", async () => {
 			await memFs.writeFile("shared/a.luau", "");
 			const changes = collect();

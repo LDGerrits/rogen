@@ -1,8 +1,9 @@
 import { ErrorUtils } from "../../base/errors.js";
 import path from "path";
+import { samePath, shownFrom } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { utf8TextOf } from "../../base/strings.js";
-import { AgentFile } from "./agent/agent-file.js";
+import { AgentFile, BrokenLink } from "./agent/agent-file.js";
 import { AgentHooks, AgentInUse } from "./agent/agent-hooks.js";
 import { HOOK_SCRIPT_FILE, CODING_AGENTS } from "./agent/coding-agent.js";
 import { InitDirectory } from "./init-directory.js";
@@ -24,6 +25,7 @@ export class AgentReader {
 		const notUtf8: string[] = [];
 		const symlinks = await this.symlinksIn(directory);
 		const dangling = new Set<string>();
+		const broken: BrokenLink[] = [];
 		for (const fileName of AgentFile.FILE_NAMES) {
 			const bytes = await this.bytesIfThere(
 				directory,
@@ -32,7 +34,12 @@ export class AgentReader {
 			);
 			if (bytes.isErr()) return bytes;
 			if (bytes.value === undefined) {
-				if (symlinks.has(fileName)) dangling.add(fileName);
+				if (symlinks.has(fileName) && fileName !== "AGENTS.md") {
+					const target = await this.targetOf(directory, fileName);
+					if (target.isErr()) return target;
+					if (target.value === undefined) dangling.add(fileName);
+					else broken.push({ fileName, target: target.value });
+				}
 				continue;
 			}
 			const text = utf8TextOf(bytes.value);
@@ -59,8 +66,32 @@ export class AgentReader {
 							(symlinks.has(fileName) ||
 								symlinks.has("AGENTS.md")))
 				),
-				notUtf8
+				notUtf8,
+				broken
 			)
+		);
+	}
+
+	// Only a link to AGENTS.md is the one file; a link elsewhere is the
+	// user's, and what it points at is theirs to create.
+	private async targetOf(
+		directory: InitDirectory,
+		fileName: string
+	): Promise<Result<string | undefined, Error>> {
+		const target = await tryWithAsync(() =>
+			this.fileSystemService.readLink(path.join(directory.path, fileName))
+		);
+		if (target.isErr())
+			return err(
+				ErrorUtils.wrap(
+					`Failed to read the link ${fileName}`,
+					target.error
+				)
+			);
+		return ok(
+			samePath(target.value, path.join(directory.path, "AGENTS.md"))
+				? undefined
+				: shownFrom(directory.path, target.value)
 		);
 	}
 

@@ -14,6 +14,11 @@ export const RULES_BLOCK =
 const hasBlock = (text: string | undefined): boolean =>
 	text !== undefined && RULES_BLOCK.test(text);
 
+export interface BrokenLink {
+	readonly fileName: string;
+	readonly target: string;
+}
+
 export type OwnFile = typeof CLAUDE_MD | typeof GEMINI_MD;
 
 function appended(text: string, addition: string): string {
@@ -35,13 +40,15 @@ export class AgentFile {
 		private readonly claudeText: string | undefined,
 		private readonly geminiText: string | undefined,
 		private readonly linked: readonly OwnFile[],
-		private readonly notUtf8: readonly string[]
+		private readonly notUtf8: readonly string[],
+		readonly brokenLinks: readonly BrokenLink[]
 	) {}
 
 	static choose(
 		textOf: (fileName: string) => string | undefined,
 		linked: readonly OwnFile[] = [],
-		notUtf8: readonly string[] = []
+		notUtf8: readonly string[] = [],
+		brokenLinks: readonly BrokenLink[] = []
 	): AgentFile {
 		const agentsText = textOf(AGENTS_MD);
 		const claudeText = textOf(CLAUDE_MD);
@@ -55,7 +62,8 @@ export class AgentFile {
 					undefined,
 					undefined,
 					[],
-					notUtf8
+					notUtf8,
+					brokenLinks
 				)
 			: new AgentFile(
 					AGENTS_MD,
@@ -63,7 +71,8 @@ export class AgentFile {
 					claudeText,
 					geminiText,
 					linked,
-					notUtf8
+					notUtf8,
+					brokenLinks
 				);
 	}
 
@@ -111,7 +120,8 @@ export class AgentFile {
 		).flatMap(([fileName, text]): PlannedFile[] => {
 			if (
 				this.linked.includes(fileName) ||
-				this.notUtf8.includes(fileName)
+				this.notUtf8.includes(fileName) ||
+				this.brokenLinks.some((link) => link.fileName === fileName)
 			)
 				return [];
 			if (text === undefined)

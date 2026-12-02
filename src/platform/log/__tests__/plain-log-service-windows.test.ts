@@ -22,4 +22,15 @@ describe("PlainLogService on Windows", () => {
 
 		expect(out).toEqual(["default.project.json - unchanged"]);
 	});
+
+	it("should write arrows and ellipses in ASCII, which Windows PowerShell 5.1 garbles", () => {
+		const out: string[] = [];
+		jest.spyOn(console, "info").mockImplementation((line) => {
+			out.push(String(line));
+		});
+
+		new PlainLogService().result("Server → src/server, and more…");
+
+		expect(out).toEqual(["Server -> src/server, and more..."]);
+	});
 });

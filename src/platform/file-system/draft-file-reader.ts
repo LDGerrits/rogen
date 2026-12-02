@@ -156,6 +156,16 @@ export class DraftFileReader implements FileSystemService {
 		return DraftFileReader.readOnly();
 	}
 
+	async copyPermissions(): Promise<void> {
+		return DraftFileReader.readOnly();
+	}
+
+	async readLink(filePath: string): Promise<string> {
+		const source = this.sourceOf(path.resolve(filePath));
+		if (source === undefined) throw DraftFileReader.missing(filePath);
+		return this.base.readLink(source);
+	}
+
 	async writeFile(): Promise<void> {
 		return DraftFileReader.readOnly();
 	}

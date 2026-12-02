@@ -10,6 +10,8 @@ export class FileReplacer {
 	): Promise<void> {
 		try {
 			await this.fileSystemService.writeFile(staging, content);
+			if (await this.fileSystemService.isFile(file))
+				await this.fileSystemService.copyPermissions(file, staging);
 			await this.fileSystemService.rename(staging, file, true);
 		} catch (error) {
 			await this.fileSystemService.delete(staging).catch(() => undefined);

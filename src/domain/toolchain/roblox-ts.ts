@@ -2,7 +2,12 @@ import path from "path";
 import { parse } from "../../base/jsonc.js";
 import { isObject } from "../../base/objects.js";
 import { ancestors, normalizeDir } from "../../base/path.js";
-import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import {
+	FileSystemService,
+	FileType,
+	isDirectoryType,
+	isFileType,
+} from "../../platform/file-system/file-system-service.js";
 import {
 	Compiler,
 	Language,
@@ -190,8 +195,40 @@ export class RobloxTsDetector implements LanguageDetector {
 					}),
 				}),
 			},
-			hasTsconfig && (compilerFiles || manifest.compiles)
+			hasTsconfig &&
+				(compilerFiles ||
+					manifest.compiles ||
+					(tsconfig?.sourcePath !== undefined &&
+						(await this.hasTypeScriptUnder(
+							path.resolve(cwd, tsconfig.sourcePath)
+						))))
 		);
+	}
+
+	// A roblox-ts installed globally leaves no sign in the project but its
+	// TypeScript sources; a Luau package's tsconfig.json has none to compile.
+	private async hasTypeScriptUnder(folder: string): Promise<boolean> {
+		const entries = await this.fileSystemService
+			.readDirectory(folder)
+			.catch((): [string, FileType][] => []);
+		for (const [name, type] of entries) {
+			if (
+				isFileType(type) &&
+				/\.tsx?$/i.test(name) &&
+				!/\.d\.ts$/i.test(name)
+			)
+				return true;
+		}
+		for (const [name, type] of entries) {
+			if (
+				isDirectoryType(type) &&
+				(type & FileType.SymbolicLink) === 0 &&
+				name !== "node_modules" &&
+				(await this.hasTypeScriptUnder(path.join(folder, name)))
+			)
+				return true;
+		}
+		return false;
 	}
 
 	private async readManifest(file: string): Promise<Manifest> {
