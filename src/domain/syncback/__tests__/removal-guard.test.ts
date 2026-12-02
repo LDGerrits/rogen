@@ -498,6 +498,27 @@ describe("RemovalGuard", () => {
 			expect(plan.leftBehind).toEqual([]);
 		});
 
+		it("should not list the removal of a folder that holds a file it keeps", async () => {
+			place["src/PetsX/Alpha.luau"] = SCRIPT;
+			await fs.writeFile(
+				abs("src/Pets/Beta.luau"),
+				"-- beta\nreturn 2\n"
+			);
+
+			const plan = await kept(
+				[
+					remove(abs("src/Pets/Alpha.luau")),
+					remove(abs("src/Pets/Beta.luau")),
+				],
+				[],
+				[{ kind: "remove", file: abs("src/Pets") }]
+			);
+
+			expect(plan.listed).toEqual([
+				{ kind: "remove", file: abs("src/Pets/Beta.luau") },
+			]);
+		});
+
 		it("should keep a folder that holds a file it keeps, and drop its prune", async () => {
 			place["src/PetsX/Alpha.luau"] = SCRIPT;
 

@@ -285,7 +285,8 @@ export class RemovalGuard {
 							[path.dirname(file), path.basename(file)] as const
 					)
 					.sort(([a], [b]) => compareByCodePoint(a, b))
-			).map(([folder, files]) => ({ folder, files }))
+			).map(([folder, files]) => ({ folder, files })),
+			[...kept.keys()]
 		);
 	}
 

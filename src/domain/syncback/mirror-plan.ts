@@ -1,5 +1,5 @@
 import { compareByCodePoint } from "../../base/collections.js";
-import { ancestors } from "../../base/path.js";
+import { ancestors, isInside } from "../../base/path.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { instanceKey } from "../roblox/roblox.js";
@@ -134,7 +134,8 @@ export class MirrorPlan implements SyncbackPlan {
 	withOperations(
 		operations: readonly Operation[],
 		unplaced: readonly UnplacedInstance[],
-		leftBehind: readonly LeftBehind[]
+		leftBehind: readonly LeftBehind[],
+		kept: readonly string[] = []
 	): MirrorPlan {
 		const removing = (list: readonly Operation[]) =>
 			new Set(
@@ -154,7 +155,8 @@ export class MirrorPlan implements SyncbackPlan {
 		const writes = writing(operations);
 		const listed = this.listed.filter(({ kind, file }) =>
 			kind === "remove"
-				? !earlier.has(file) || now.has(file)
+				? (!earlier.has(file) || now.has(file)) &&
+					!kept.some((held) => isInside(held, file))
 				: !wrote.has(file) || writes.has(file)
 		);
 		const shown = new Set(listed.map(({ file }) => file));
