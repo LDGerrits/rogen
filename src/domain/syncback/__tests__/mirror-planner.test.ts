@@ -1595,6 +1595,62 @@ describe("MirrorPlanner", () => {
 			expect(await fs.exists(abs("src/Shop"))).toBe(false);
 		});
 
+		it("should carry the files that make no instance of a feature moved to another route and renamed", async () => {
+			await prepare([
+				"src/Combat/@Server",
+				"src/Combat/Beta.luau",
+				"src/Combat/README.md",
+				"src/Combat/Art/icon.png",
+				"src/Combat/Art/.gitkeep",
+				"src/Other@Shared.luau",
+			]);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			await fs.writeFile(abs("src/Combat/README.md"), "notes");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Combat"), true);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"CombatX",
+						"Beta.luau"
+					),
+					"return 1"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.readFile(abs("src/CombatX/README.md"))).toBe(
+				"notes"
+			);
+			expect(await fs.exists(abs("src/CombatX/Art/icon.png"))).toBe(true);
+			expect(await fs.exists(abs("src/Combat/README.md"))).toBe(false);
+			expect(await fs.exists(abs("src/Combat/Beta.luau"))).toBe(false);
+		});
+
+		it("should leave the files of an old folder where they are when the new feature's files did not come from it", async () => {
+			await prepare(["src/Combat/Beta.luau", "src/Combat/README.md"]);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Combat"),
+					true
+				);
+				await fs.writeFile(
+					mirror("ReplicatedStorage", "Shared", "Fresh", "Hit.luau"),
+					"return 2"
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.exists(abs("src/Fresh/README.md"))).toBe(false);
+		});
+
 		it("should rename a feature whose old instance lost a script Studio deleted", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",

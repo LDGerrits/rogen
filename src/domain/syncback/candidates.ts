@@ -16,7 +16,7 @@ import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { AddedInstance } from "./added-instances.js";
 import { Landing, Proposal } from "./draft-routing.js";
-import { Operation } from "./mirror-plan.js";
+import { Operation, sameBytes } from "./mirror-plan.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
 import { RenamedInstance, markOf, withMark } from "./renamed-instances.js";
 import {
@@ -391,6 +391,9 @@ export class Candidates {
 							}
 				);
 			}
+			operations.push(
+				...(await this.carriedFiles(instance, each, operations))
+			);
 			candidates.push({ source, operations, landings });
 		}
 		return { candidates, reason: "routing places it nowhere" };
@@ -423,6 +426,116 @@ export class Candidates {
 				.map(({ source }) => layout.rootOf(source))
 		);
 		return roots.size === 1 ? [...roots][0] : undefined;
+	}
+
+	/**
+	 * A feature moved to another route and renamed in one edit has no folder
+	 * to follow, so the files of its old folder that make no instance, such
+	 * as a README, go to its new folder. The old folder is the one whose
+	 * every instance is gone and which held the files that came again.
+	 */
+	private async carriedFiles(
+		instance: AddedInstance,
+		home: NewHome,
+		written: readonly Operation[]
+	): Promise<Operation[]> {
+		const { layout } = this.workspace;
+		const texts = written.flatMap((operation) =>
+			operation.kind === "write" && operation.bytes.length > 0
+				? [operation.bytes]
+				: []
+		);
+		if (!instance.folder || texts.length === 0) return [];
+		const folders = new Set(
+			layout.placed.flatMap((file) =>
+				(file.folderNodes ?? []).map(({ folder }) => folder)
+			)
+		);
+		const vanished = [...folders]
+			.filter((folder) => {
+				const held = layout.placed.filter((file) =>
+					containsPosix(folder, file.source)
+				);
+				return (
+					held.length > 0 &&
+					held.every((file) =>
+						this.removed.has(toNative(file.source))
+					)
+				);
+			})
+			.sort((a, b) => a.length - b.length);
+		for (const folder of vanished) {
+			const olds: Uint8Array[] = [];
+			for (const file of layout.placed)
+				if (containsPosix(folder, file.source))
+					olds.push(
+						await this.fileSystemService.readFileBytes(
+							toNative(file.source)
+						)
+					);
+			if (
+				!texts.every((text) => olds.some((old) => sameBytes(old, text)))
+			)
+				continue;
+			const into = home.contents
+				? path.posix.dirname(toPosix(home.dir))
+				: path.posix.join(toPosix(home.dir), instance.name);
+			return this.foreignOf(folder, into, instance);
+		}
+		return [];
+	}
+
+	private async foreignOf(
+		folder: string,
+		into: string,
+		instance: AddedInstance
+	): Promise<Operation[]> {
+		const { layout } = this.workspace;
+		const sources = new Set(layout.placed.map(({ source }) => source));
+		const name = instanceKey([...instance.parent, instance.name]);
+		const found: Operation[] = [];
+		const walk = async (dir: string): Promise<void> => {
+			const entries = await tryWithAsync(() =>
+				this.fileSystemService.readDirectory(toNative(dir))
+			);
+			if (entries.isErr()) return;
+			for (const [entry, type] of entries.value) {
+				const at = path.posix.join(dir, entry);
+				if (isDirectoryType(type)) {
+					await walk(at);
+					continue;
+				}
+				const to = toNative(
+					path.posix.join(into, path.posix.relative(folder, at))
+				);
+				if (
+					sources.has(at) ||
+					entry === GITKEEP ||
+					entry.startsWith("@") ||
+					RojoFile.metaStemOf(entry) !== undefined ||
+					this.workspace.isIgnored(at) ||
+					(!this.removed.has(to) &&
+						(await this.fileSystemService.exists(to)))
+				)
+					continue;
+				found.push({
+					kind: "write",
+					file: to,
+					instance: name,
+					bytes: await this.fileSystemService.readFileBytes(
+						toNative(at)
+					),
+				});
+				if (!this.removed.has(toNative(at)))
+					found.push({
+						kind: "remove",
+						file: toNative(at),
+						instance: name,
+					});
+			}
+		};
+		await walk(folder);
+		return found;
 	}
 
 	private async forbidden(
