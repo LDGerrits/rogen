@@ -1,12 +1,14 @@
 import path from "path";
-import { samePath, toPosix } from "../../../base/path.js";
+import { relativeTo, samePath, toPosix } from "../../../base/path.js";
 import { commandWith } from "../../../base/strings.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
+import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { DEFAULT_PROJECT, projectStem } from "../../config/config.js";
+import { ConfigService } from "../../config/config-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { RojoPath, rojoPathTarget } from "../../rojo/rojo-project.js";
@@ -14,11 +16,14 @@ import { RojoPath, rojoPathTarget } from "../../rojo/rojo-project.js";
 export class UnwrittenMounts {
 	constructor(
 		@FileSystemService
-		private readonly fileSystemService: FileSystemService
+		private readonly fileSystemService: FileSystemService,
+		@ConfigService private readonly configService: ConfigService,
+		@EnvironmentService
+		private readonly environmentService: EnvironmentService
 	) {}
 
 	async diagnostics(config: ResolvedConfig): Promise<Diagnostic[]> {
-		const configDir = path.dirname(config.file);
+		const { cwd } = this.environmentService;
 		const found: Diagnostic[] = [];
 		for (const { path: mounted } of config.project.mountedPaths()) {
 			const target = path.resolve(
@@ -30,15 +35,12 @@ export class UnwrittenMounts {
 				? await this.folderWriter(target)
 				: await this.projectWriter(config, mounted, target);
 			if (owner === undefined || samePath(owner, config.file)) continue;
-			const shown = toPosix(path.relative(configDir, target));
-			const ownerShown = toPosix(path.relative(configDir, owner));
-			const stem = projectStem(target);
-			const reference = folder
-				? shown
-				: path.dirname(owner) === configDir && stem !== DEFAULT_PROJECT
-					? stem
-					: ownerShown;
-			const command = commandWith("rogen write", reference);
+			const shown = toPosix(relativeTo(cwd, target));
+			const ownerShown = toPosix(relativeTo(cwd, owner));
+			const command = commandWith(
+				"rogen write",
+				await this.configService.referenceTo(owner, cwd)
+			);
 			found.push(
 				warningDiagnostic(
 					"output.mountedProjectMissing",
@@ -46,7 +48,7 @@ export class UnwrittenMounts {
 					folder
 						? `the tree mounts the folder ${shown}, whose project file ${ownerShown} writes and nobody has written yet, so Rojo reads the folder as plain files, ${path.basename(owner)} among them. Run '${command}'.`
 						: `the tree mounts ${shown}, which ${ownerShown} writes and nobody has written yet, so Rojo can't read it. Run '${command}'.`,
-					[{ run: { command, cwd: configDir } }]
+					[{ run: { command, cwd } }]
 				)
 			);
 		}

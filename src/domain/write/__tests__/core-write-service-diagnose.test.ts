@@ -147,6 +147,32 @@ describe("CoreWriteService.diagnose", () => {
 			).toEqual(["output.differs"]);
 		});
 
+		it("should give the write that updates it from the folder it is asked in", async () => {
+			await fs.writeFile(abs("default.project.json"), "{}");
+			const environment = new MockEnvironmentService(abs("src"));
+
+			const { diagnostics } = (
+				await writeServiceOf(
+					fs,
+					new CoreIndexService(fs),
+					[],
+					configServiceOf(fs, environment),
+					abs("src")
+				).diagnose({ args: ["H/New.luau"], cwd: abs("src") })
+			).unwrap();
+
+			expect(diagnostics).toMatchObject([
+				{
+					code: "output.differs",
+					message:
+						"this file differs from what its config writes. Run 'rogen write ..'; to change it, edit ../default.rogen.json.",
+					fixes: [
+						{ run: { command: "rogen write ..", cwd: abs("src") } },
+					],
+				},
+			]);
+		});
+
 		it("should skip a folder or file no source path holds and nothing would place", async () => {
 			expect((await diagnose("src/G/sever")).skipped).toEqual([
 				{

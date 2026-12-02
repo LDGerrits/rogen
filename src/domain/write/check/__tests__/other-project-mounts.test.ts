@@ -56,6 +56,58 @@ describe("OtherProjectMounts", () => {
 		expect(await mountedBy()).toEqual([]);
 	});
 
+	it("should name the source paths of a routed config beside it, whose project file isn't written yet", async () => {
+		await fs.writeFile(
+			abs("lib.rogen.json"),
+			JSON.stringify({
+				routes: { "*": "ReplicatedStorage" },
+				sourcePaths: ["src", "more", 3],
+			})
+		);
+
+		expect(await mountedBy({ file: abs("app.rogen.json") })).toEqual([
+			abs("src"),
+			abs("more"),
+		]);
+	});
+
+	it("should take src for a routed config that names no source paths, and read a commented config", async () => {
+		await fs.writeFile(
+			abs("lib.rogen.jsonc"),
+			'{ /* routed */ "routes": { "*": "Workspace" } }'
+		);
+
+		expect(await mountedBy({ file: abs("app.rogen.json") })).toEqual([
+			abs("src"),
+		]);
+	});
+
+	it("should name what the tree of a config beside it mounts, but no source path when it has no routes", async () => {
+		await fs.writeFile(
+			abs("lib.rogen.json"),
+			JSON.stringify({
+				sourcePaths: ["src"],
+				routes: {},
+				tree: { $className: "DataModel", Lib: { $path: "libsrc" } },
+			})
+		);
+
+		expect(await mountedBy({ file: abs("app.rogen.json") })).toEqual([
+			abs("libsrc"),
+		]);
+	});
+
+	it("should leave out the config itself, a config that doesn't parse, and one that isn't an object", async () => {
+		await fs.writeFile(
+			abs("default.rogen.json"),
+			JSON.stringify({ routes: { "*": "Workspace" } })
+		);
+		await fs.writeFile(abs("a.rogen.json"), "{");
+		await fs.writeFile(abs("b.rogen.json"), "[]");
+
+		expect(await mountedBy()).toEqual([]);
+	});
+
 	it("should skip a project file it can't read", async () => {
 		await fs.writeFile(abs("demo.project.json"), project({ A: "src/a" }));
 		jest.spyOn(fs, "readFile").mockRejectedValue(new Error("busy"));

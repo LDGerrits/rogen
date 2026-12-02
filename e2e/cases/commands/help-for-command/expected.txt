@@ -164,9 +164,10 @@ stdout:
       -V, --version          Print the version.
   
   EXIT CODES:
-      0    every path answered, one that no file places included
-      1    the config has errors, or an error about what you asked stops its write
-      2    the command line is wrong
+      0        every path answered, one that no file places included
+      1        the config has errors, or an error about what you asked stops its write
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   
   EXAMPLES:
       rogen where src/inventory/server/Save.luau

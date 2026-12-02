@@ -1,5 +1,5 @@
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { isInside, toPosix } from "../../base/path.js";
+import { isInside, samePath, toPosix } from "../../base/path.js";
 import path from "path";
 import {
 	FileType,
@@ -141,8 +141,10 @@ export class Placement {
 	}
 
 	listing(dir: string): ReadonlyMap<string, FileType> {
-		const root = this.roots.find((candidate) =>
-			isInside(dir, toPosix(candidate.sourcePath))
+		const root = this.roots.find(
+			(candidate) =>
+				samePath(dir, candidate.sourcePath) ||
+				isInside(dir, toPosix(candidate.sourcePath))
 		);
 		return root?.listing(path.normalize(dir)) ?? new Map();
 	}

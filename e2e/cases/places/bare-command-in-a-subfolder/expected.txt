@@ -1,7 +1,7 @@
 $ rogen write
 exit 1
 stderr:
-  error: No default.rogen.json or default.project.json in this folder (<dir>/places/lobby/src). Run 'rogen init' to create one.
+  error: No default.rogen.json or default.project.json in this folder. A project is in "..". Run Rogen there, or name that folder.
 
 $ rogen write ..
 exit 0

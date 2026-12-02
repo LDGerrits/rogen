@@ -64,11 +64,10 @@ export const pipelineOf = (
 	index: IndexReader,
 	extraTools: readonly SyncTool[] = []
 ) =>
-	instantiationOf([FileSystemService, fs]).createInstance(
-		WritePipeline,
-		index,
-		[...syncTools, ...extraTools]
-	);
+	instantiationOf(
+		[FileSystemService, fs],
+		[EnvironmentService, new MockEnvironmentService("/repo")]
+	).createInstance(WritePipeline, index, [...syncTools, ...extraTools]);
 
 export const writeServiceOf = (
 	fs: FileSystemService,
@@ -80,11 +79,12 @@ export const writeServiceOf = (
 		ConfigService | SyncDescriptor<ConfigService> = new SyncDescriptor(
 		CoreConfigService,
 		[new ConfigChecks()]
-	)
+	),
+	cwd = "/repo"
 ) =>
 	instantiationOf(
 		[FileSystemService, fs],
-		[EnvironmentService, new MockEnvironmentService("/repo")],
+		[EnvironmentService, new MockEnvironmentService(cwd)],
 		[IndexService, index],
 		[
 			ToolchainService,

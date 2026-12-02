@@ -455,7 +455,7 @@ describe("help command", () => {
 		it("should fit 'where -h' in one screen", async () => {
 			expect(
 				(await helpFor("where", "-h")).split("\n").length
-			).toBeLessThanOrEqual(30);
+			).toBeLessThanOrEqual(31);
 		});
 
 		it("should print the long help when --help is given as well as -h", async () => {

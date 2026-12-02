@@ -111,9 +111,10 @@ describe("ServerFinder", () => {
 		expect(diagnostic.code).toBe("rojo.notFound");
 		expect(diagnostic.resource).toEqual("/repo/game/default.rogen.json");
 		expect(diagnostic.message).toEqual(
-			"No Rojo found in a toolchain file or on the PATH. Run 'rokit add rojo-rbx/rojo', then 'rogen plugin install'."
+			"No Rojo found in a toolchain file or on the PATH. Run 'rokit init', then 'rokit add rojo-rbx/rojo', then 'rogen plugin install'."
 		);
 		expect(diagnostic.fixes).toEqual([
+			{ run: { command: "rokit init", cwd: "/repo/game" } },
 			{ run: { command: "rokit add rojo-rbx/rojo", cwd: "/repo/game" } },
 			{ run: { command: "rogen plugin install", cwd: "/repo/game" } },
 		]);
@@ -195,9 +196,10 @@ describe("ServerFinder", () => {
 
 		expect(diagnostic.code).toBe("rojo.unusable");
 		expect(diagnostic.message).toEqual(
-			"'rojo --version' failed: ERROR Failed to find tool 'rojo' in any project manifest file. If Rojo isn't pinned yet, run 'rokit add rojo-rbx/rojo'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
+			"'rojo --version' failed: ERROR Failed to find tool 'rojo' in any project manifest file. If Rojo isn't pinned yet, run 'rokit init' and 'rokit add rojo-rbx/rojo'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
 		);
 		expect(diagnostic.fixes).toEqual([
+			{ run: { command: "rokit init", cwd: "/repo/game" } },
 			{ run: { command: "rokit add rojo-rbx/rojo", cwd: "/repo/game" } },
 		]);
 	});

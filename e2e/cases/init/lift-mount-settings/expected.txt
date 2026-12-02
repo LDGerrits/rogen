@@ -59,7 +59,7 @@ stdout:
     ],
     "warnings": [
       {
-        "file": "default.project.json",
+        "file": "<dir>/default.project.json",
         "severity": "warning",
         "code": "init.mountNarrowed",
         "message": "Workspace/Map mounted all of src, which holds src/props too. Rogen routes it only to Workspace/Level/Props, so a require through Workspace/Map breaks. Check with 'rogen where src/props'.",

@@ -9,4 +9,4 @@ stdout:
   ServerScriptService.Main:9: attempt to index nil
   Script 'ServerScriptService.Main', Line 9
 stderr:
-  error: No default.rogen.json or default.project.json in this folder (<dir>). Run 'rogen init' to create one.
+  error: No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one.

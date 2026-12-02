@@ -201,7 +201,7 @@ export class ServeLog implements ServeReporter {
 				return;
 			case "stopped":
 				this.logService.info(
-					`Rojo stopped serving ${this.nameOf(stop.target)}.`
+					`Rojo stopped serving ${stop.target.config.label}.`
 				);
 				return;
 			case "interrupted":

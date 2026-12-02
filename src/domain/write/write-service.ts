@@ -372,7 +372,7 @@ export function skippedNotes(
 			return `note: ${one.path}: no file places it, so there is nothing to check.`;
 		const path = relativeTo(cwd, one.path);
 		if (one.reason === "notFound")
-			return `note: ${path}: does not exist, so Rogen checked it as a new path. Check the spelling.`;
+			return `note: ${path}: does not exist, so there is nothing to check. Check the spelling.`;
 		if (one.reason === "outsideSourcePaths")
 			return `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;
 		const readers = one.readers ?? [];

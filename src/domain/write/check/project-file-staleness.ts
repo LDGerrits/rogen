@@ -1,5 +1,5 @@
-import path from "path";
 import { tryWithAsync } from "../../../base/result.js";
+import { relativeTo, toPosix } from "../../../base/path.js";
 import { commandWith } from "../../../base/strings.js";
 import {
 	Diagnostic,
@@ -9,13 +9,16 @@ import { ConfigService } from "../../config/config-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { RojoProjectFile } from "../../rojo/rojo-project.js";
 import { OutputWriter } from "../output-writer.js";
+import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 
 export class ProjectFileStaleness {
 	constructor(
 		@FileSystemService
 		private readonly fileSystemService: FileSystemService,
-		@ConfigService private readonly configService: ConfigService
+		@ConfigService private readonly configService: ConfigService,
+		@EnvironmentService
+		private readonly environmentService: EnvironmentService
 	) {}
 
 	async isMissing(config: ResolvedConfig): Promise<boolean> {
@@ -31,12 +34,10 @@ export class ProjectFileStaleness {
 	): Promise<Diagnostic | undefined> {
 		const { projectFile } = config;
 		if (config.isAdopted) return undefined;
+		const { cwd } = this.environmentService;
 		const command = commandWith(
 			"rogen write",
-			await this.configService.referenceTo(
-				config.file,
-				path.dirname(config.file)
-			)
+			await this.configService.referenceTo(config.file, cwd)
 		);
 		const onDisk = await tryWithAsync(async () =>
 			(await this.fileSystemService.isFile(projectFile))
@@ -50,8 +51,8 @@ export class ProjectFileStaleness {
 		return warningDiagnostic(
 			"output.differs",
 			{ resource: projectFile },
-			`this file differs from what its config writes. Run '${command}'; to change it, edit ${path.basename(config.file)}.`,
-			[{ run: { command, cwd: path.dirname(config.file) } }]
+			`this file differs from what its config writes. Run '${command}'; to change it, edit ${toPosix(relativeTo(cwd, config.file))}.`,
+			[{ run: { command, cwd } }]
 		);
 	}
 }

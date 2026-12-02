@@ -76,6 +76,12 @@ export class AgentFile {
 				);
 	}
 
+	get blocked(): boolean {
+		return this.brokenLinks.some(
+			({ fileName }) => fileName === this.fileName
+		);
+	}
+
 	get blockFileName(): string {
 		if (hasBlock(this.text)) return this.fileName;
 		if (hasBlock(this.claudeText)) return CLAUDE_MD;

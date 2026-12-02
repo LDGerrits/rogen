@@ -63,6 +63,36 @@ describe("MetaReader", () => {
 			);
 		});
 
+		it.each([
+			["a script", "src/Save.luau", "src/Save.meta.json"],
+			["a script's jsonc", "src/Save.luau", "src/Save.meta.jsonc"],
+			["a folder", "src/Combat/A.luau", "src/Combat/init.meta.json"],
+		])(
+			"should fail on a folder where Rojo reads the meta of %s, as Rojo does",
+			async (_, file, folder) => {
+				await fs.writeFile(abs(file), "");
+				await fs.createDirectory(abs(folder));
+
+				const result = await read();
+
+				expect(result.isErr() ? result.error : []).toMatchObject([
+					{
+						code: "meta.unreadable",
+						resource: abs(folder),
+						message:
+							"the meta file could not be read: it is a folder.",
+					},
+				]);
+			}
+		);
+
+		it("should build a folder named like a meta file that nothing reads, as Rojo does", async () => {
+			await fs.writeFile(abs("src/Other.luau"), "");
+			await fs.createDirectory(abs("src/Lonely.meta.json"));
+
+			expect((await read()).isOk()).toBe(true);
+		});
+
 		it("should report a broken folder meta and a broken file meta together, not in two rounds", async () => {
 			await fs.writeFile(abs("src/Combat/init.meta.json"), "[1]");
 			await fs.writeFile(abs("src/Combat/A.luau"), "");

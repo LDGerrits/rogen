@@ -1,12 +1,12 @@
 $ rogen write
 exit 1
 stderr:
-  error: No default.rogen.json or default.project.json in this folder (<dir>). Run 'rogen init' to create one.
+  error: No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one.
 
 $ rogen write places/shared
 exit 1
 stderr:
-  error: No default.rogen.json or default.project.json in "places/shared" (<dir>/places/shared). Run 'rogen init' to create one.
+  error: No default.rogen.json or default.project.json in "places/shared". Run 'rogen init' to create one.
 
 $ rogen write places/lobbby
 exit 1

@@ -13,6 +13,8 @@ import {
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 
+const MAX_LINK_HOPS = 40;
+
 const OWN_FILES = ["CLAUDE.md", "GEMINI.md"] as const;
 
 export class AgentReader {
@@ -34,7 +36,7 @@ export class AgentReader {
 			);
 			if (bytes.isErr()) return bytes;
 			if (bytes.value === undefined) {
-				if (symlinks.has(fileName) && fileName !== "AGENTS.md") {
+				if (symlinks.has(fileName)) {
 					const target = await this.targetOf(directory, fileName);
 					if (target.isErr()) return target;
 					if (target.value === undefined) dangling.add(fileName);
@@ -72,27 +74,34 @@ export class AgentReader {
 		);
 	}
 
-	// Only a link to AGENTS.md is the one file; a link elsewhere is the
-	// user's, and what it points at is theirs to create.
+	// Only a chain of links that ends at AGENTS.md is the one file; a link
+	// elsewhere is the user's, and what it points at is theirs to create.
 	private async targetOf(
 		directory: InitDirectory,
 		fileName: string
 	): Promise<Result<string | undefined, Error>> {
-		const target = await tryWithAsync(() =>
-			this.fileSystemService.readLink(path.join(directory.path, fileName))
-		);
-		if (target.isErr())
-			return err(
-				ErrorUtils.wrap(
-					`Failed to read the link ${fileName}`,
-					target.error
-				)
+		const agents = path.join(directory.path, "AGENTS.md");
+		let link = path.join(directory.path, fileName);
+		let shown: string | undefined;
+		for (let hops = 0; hops < MAX_LINK_HOPS; hops++) {
+			const target = await tryWithAsync(() =>
+				this.fileSystemService.readLink(link)
 			);
-		return ok(
-			samePath(target.value, path.join(directory.path, "AGENTS.md"))
-				? undefined
-				: shownFrom(directory.path, target.value)
-		);
+			if (target.isErr()) {
+				if (shown === undefined)
+					return err(
+						ErrorUtils.wrap(
+							`Failed to read the link ${fileName}`,
+							target.error
+						)
+					);
+				break;
+			}
+			shown = shownFrom(directory.path, target.value);
+			if (samePath(target.value, agents)) return ok(undefined);
+			link = target.value;
+		}
+		return ok(shown);
 	}
 
 	private async symlinksIn(directory: InitDirectory): Promise<Set<string>> {

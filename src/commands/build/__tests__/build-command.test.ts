@@ -25,6 +25,7 @@ import {
 	MockChildProcess,
 	MockProcessService,
 } from "../../../platform/process/__tests__/mock-process-service.js";
+import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { SpawnOptions } from "../../../platform/process/process-service.js";
 
 const abs = (...segments: string[]) => path.resolve("/repo", ...segments);
@@ -755,6 +756,65 @@ describe("build command", () => {
 				kind: "warn",
 				stream: "stderr",
 				text: "Rojo: a warning",
+			});
+		});
+
+		describe("when a signal stops it", () => {
+			it("should print a document that says Rojo was stopped, under --json", async () => {
+				const lifecycle = new MockLifecycleService();
+				await fs.writeFile(abs("src/A.luau"), "");
+				const log = new MockLogService();
+				const running = commandHarness({
+					fs,
+					log,
+					config: new MockConfigService([validEntry()]),
+					processes,
+					lifecycle,
+				}).run("build", {
+					positionals: [],
+					options: { output: "g.rbxl", json: true },
+				});
+				const rojo = await rojoStarted();
+
+				lifecycle.shutdown("SIGINT");
+				const result = await running;
+
+				expect(rojo.terminated).toBe(true);
+				expect(result.isErr() && result.error).toBeInstanceOf(
+					ReportedError
+				);
+				expect(log.json()).toMatchObject({
+					changed: true,
+					rojo: {
+						outcome: "failed",
+						error: {
+							kind: "cancelled",
+							message: "build was stopped before it finished.",
+						},
+					},
+				});
+			});
+
+			it("should fail with the cancelled error when it stopped before any config was ready", async () => {
+				const lifecycle = new MockLifecycleService();
+				const log = new MockLogService();
+				const running = commandHarness({
+					fs,
+					log,
+					config: new MockConfigService([validEntry()]),
+					processes,
+					lifecycle,
+				}).run("build", {
+					positionals: [],
+					options: { output: "g.rbxl", plugin: "P", json: true },
+				});
+				lifecycle.shutdown("SIGINT");
+
+				const result = await running;
+
+				expect(result.isErr() && result.error.name).toBe(
+					"CancelledError"
+				);
 			});
 		});
 

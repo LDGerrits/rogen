@@ -55,7 +55,7 @@ describe("rogen help --json", () => {
 			expect(
 				globalOptions.map(({ name }: { name: string }) => name)
 			).toEqual(["color", "help", "version", "verbose", "quiet"]);
-			expect(Object.keys(exitCodes)).toEqual(["0", "1", "2"]);
+			expect(Object.keys(exitCodes)).toEqual(["0", "1", "2", "128+N"]);
 			expect(Object.keys(errorKinds)).toEqual([
 				"usage",
 				"project",
@@ -292,6 +292,7 @@ describe("rogen help --json", () => {
 			expect(codes).toContainEqual({
 				code: "config.unknownField",
 				severity: "error",
+				severities: ["error"],
 				summary:
 					"The config has a key that is neither one of Rojo's nor one of Rogen's.",
 				url: `${DOCS_URL}/diagnostics#config-unknownfield`,
@@ -300,6 +301,13 @@ describe("rogen help --json", () => {
 				expect.objectContaining({
 					code: "roblox.unsupportedService",
 					severity: "error",
+				})
+			);
+			expect(codes).toContainEqual(
+				expect.objectContaining({
+					code: "tree.instanceClash",
+					severity: "warning",
+					severities: ["warning", "error"],
 				})
 			);
 			for (const { summary } of codes) {

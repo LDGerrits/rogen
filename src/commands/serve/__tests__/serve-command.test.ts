@@ -503,7 +503,7 @@ describe("serve command", () => {
 				},
 				code: 0,
 				text: [
-					"info: Rojo stopped serving default.rogen.json.",
+					"info: Rojo stopped serving repo.",
 					"outro: Stopped serving.",
 				],
 				json: [

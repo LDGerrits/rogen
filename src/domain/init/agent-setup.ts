@@ -58,6 +58,7 @@ export class AgentSetup implements Setup<AgentChoices> {
 	async ask(): Promise<Result<AgentChoices | undefined, Diagnostic[]>> {
 		const rules =
 			this.agentFile.hasBlock ||
+			this.agentFile.blocked ||
 			this.agentFile.damaged.includes(this.agentFile.fileName)
 				? false
 				: await this.questions.addAgentInstructions(
@@ -121,7 +122,7 @@ export class AgentSetup implements Setup<AgentChoices> {
 			);
 		for (const { fileName, target } of this.agentFile.brokenLinks)
 			builder.addNote(
-				`Left ${fileName} alone: it links to ${target}, which doesn't exist, so the agent that reads ${fileName} gets no rules. Create ${target}, or link ${fileName} to AGENTS.md, then run 'rogen init --agent-rules'.`
+				`Left ${fileName} alone: it links to ${target}, which doesn't exist, so the agent that reads ${fileName} gets no rules. Create ${target}, or ${fileName === "AGENTS.md" ? "remove the link" : `link ${fileName} to AGENTS.md`}, then run 'rogen init --agent-rules'.`
 			);
 		if (this.agentFile.hasBlock && this.questions.choices.agentRules)
 			builder.addNote(

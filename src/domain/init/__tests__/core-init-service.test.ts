@@ -551,7 +551,7 @@ describe("CoreInitService", () => {
 			expect(plan?.notes.join("\n")).not.toContain("doesn't exist");
 		});
 
-		it("should leave a link named AGENTS.md that points nowhere out of the notes", async () => {
+		it("should leave a link named AGENTS.md that points nowhere alone, and say so", async () => {
 			await fileSystem.createSymbolicLink(
 				path.join(directory, "docs", "RULES.md"),
 				path.join(directory, "AGENTS.md")
@@ -561,7 +561,68 @@ describe("CoreInitService", () => {
 				await serviceFor().plan({ choices: { sample: false } })
 			).unwrap();
 
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([]);
+			expect(plan?.notes).toContain(
+				"Left AGENTS.md alone: it links to docs/RULES.md, which doesn't exist, so the agent that reads AGENTS.md gets no rules. Create docs/RULES.md, or remove the link, then run 'rogen init --agent-rules'."
+			);
+		});
+
+		it("should not ask for rules to put in a link named AGENTS.md that points nowhere", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "AGENTS.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({
+					choices: { sample: false, agentRules: true },
+				})
+			).unwrap();
+
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([]);
+		});
+
+		it("should take a chain of links that ends at AGENTS.md for a link to it", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "AGENTS.md"),
+				path.join(directory, "link2")
+			);
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "link2"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
 			expect(plan?.notes.join("\n")).not.toContain("doesn't exist");
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([{ fileName: "AGENTS.md", content: agentBlock }]);
+		});
+
+		it("should name where a chain of links that ends nowhere ends", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "link2")
+			);
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "link2"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left CLAUDE.md alone: it links to docs/RULES.md, which doesn't exist, so the agent that reads CLAUDE.md gets no rules. Create docs/RULES.md, or link CLAUDE.md to AGENTS.md, then run 'rogen init --agent-rules'."
+			);
 		});
 
 		it("should fail rather than guess when it can't read where a link points", async () => {

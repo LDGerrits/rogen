@@ -1,6 +1,6 @@
 import path from "path";
 import { Result, err, ok } from "../../base/result.js";
-import { firstLine } from "../../base/strings.js";
+import { firstLine, joinedWithAnd } from "../../base/strings.js";
 import {
 	DiagnosticFix,
 	errorDiagnostic,
@@ -25,6 +25,8 @@ interface Candidate {
 interface PinnedCandidate extends Candidate {
 	readonly manifest: ToolManifest;
 }
+
+type RunFix = Extract<DiagnosticFix, { run: unknown }>;
 
 const SET_UP = `To set Rojo up by hand, see ${DOCS_URL}/installation.`;
 
@@ -113,7 +115,7 @@ export class ServerFinder {
 		}
 
 		const { command, manifest } = candidate;
-		const pin = manifest ? undefined : this.pinFix(directory, manifests);
+		const pins = manifest ? [] : this.pinFixes(directory, manifests);
 		const install = manifest && !exitedCleanly ? manifest : undefined;
 		const cutOff = cutOffIn(manifests);
 		return err(
@@ -123,9 +125,9 @@ export class ServerFinder {
 					{
 						resource: cutOff?.file ?? manifest?.file ?? resource,
 					},
-					`'${command} --version' ${exitedCleanly ? "printed no version" : "failed"}${printed && !exitedCleanly ? `: ${printed}${/[.!?]$/.test(printed) ? "" : "."}` : "."}${pin ? ` If Rojo isn't pinned yet, run '${pin.run.command}'.` : ""}${install ? ` If ${path.basename(install.file)} pins a version that isn't installed here yet, run '${install.installCommand}'.` : ""}${cutOff ? ` ${cutOff.note}` : ""} ${SET_UP}`,
-					pin
-						? [pin]
+					`'${command} --version' ${exitedCleanly ? "printed no version" : "failed"}${printed && !exitedCleanly ? `: ${printed}${/[.!?]$/.test(printed) ? "" : "."}` : "."}${pins.length > 0 ? ` If Rojo isn't pinned yet, run ${joinedWithAnd(pins.map(({ run }) => `'${run.command}'`))}.` : ""}${install ? ` If ${path.basename(install.file)} pins a version that isn't installed here yet, run '${install.installCommand}'.` : ""}${cutOff ? ` ${cutOff.note}` : ""} ${SET_UP}`,
+					pins.length > 0
+						? pins
 						: install
 							? [
 									{
@@ -163,14 +165,15 @@ export class ServerFinder {
 		manifests: readonly ToolManifest[],
 		resource: string
 	) {
-		const pin = this.pinFix(directory, manifests);
+		const pins = this.pinFixes(directory, manifests);
 		const cutOff = cutOffIn(manifests);
 		const plugin = {
 			run: { command: RojoServer.PLUGIN_COMMAND, cwd: directory },
 		};
-		const steps = pin
-			? `Run '${pin.run.command}', then '${RojoServer.PLUGIN_COMMAND}'.`
-			: `Pin ${RojoServer.REPOSITORY} in ${path.basename(manifests[0].file)}, install it, then run '${RojoServer.PLUGIN_COMMAND}'.`;
+		const steps =
+			pins.length > 0
+				? `Run ${[...pins, plugin].map(({ run }) => `'${run.command}'`).join(", then ")}.`
+				: `Pin ${RojoServer.REPOSITORY} in ${path.basename(manifests[0].file)}, install it, then run '${RojoServer.PLUGIN_COMMAND}'.`;
 		const argon = manifests.some((manifest) =>
 			manifest.nameOf(ARGON_REPOSITORY)
 		)
@@ -180,25 +183,28 @@ export class ServerFinder {
 			"rojo.notFound",
 			{ resource: cutOff?.file ?? manifests[0]?.file ?? resource },
 			`No Rojo found in a toolchain file or on the PATH. ${steps}${argon}${cutOff ? ` ${cutOff.note}` : ""}`,
-			pin ? [pin, plugin] : [plugin]
+			[...pins, plugin]
 		);
 	}
 
-	private pinFix(
+	private pinFixes(
 		directory: string,
 		manifests: readonly ToolManifest[]
-	): Extract<DiagnosticFix, { run: unknown }> | undefined {
+	): RunFix[] {
 		const [nearest] = manifests;
-		const command = nearest
-			? nearest.addCommand(RojoServer.REPOSITORY)
-			: `rokit add ${RojoServer.REPOSITORY}`;
-		return command === undefined
-			? undefined
-			: {
+		if (!nearest)
+			return [
+				{ run: { command: "rokit init", cwd: directory } },
+				{
 					run: {
-						command,
-						cwd: nearest ? path.dirname(nearest.file) : directory,
+						command: `rokit add ${RojoServer.REPOSITORY}`,
+						cwd: directory,
 					},
-				};
+				},
+			];
+		const command = nearest.addCommand(RojoServer.REPOSITORY);
+		return command === undefined
+			? []
+			: [{ run: { command, cwd: path.dirname(nearest.file) } }];
 	}
 }
