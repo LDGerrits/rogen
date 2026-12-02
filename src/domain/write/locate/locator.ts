@@ -1,7 +1,12 @@
-import { RojoProjectFile } from "../../rojo/rojo-project.js";
+import {
+	RojoProject,
+	RojoProjectFile,
+	rojoPathTarget,
+} from "../../rojo/rojo-project.js";
 import path from "path";
 import { compareByCodePoint, groupBy } from "../../../base/collections.js";
-import { toPosix } from "../../../base/path.js";
+import { contains, toPosix } from "../../../base/path.js";
+import { ignoringGlob } from "../../../base/glob.js";
 import { Result, err, ok } from "../../../base/result.js";
 import {
 	Diagnostic,
@@ -20,6 +25,8 @@ import {
 	FileLocation,
 	InstanceFix,
 	InstanceLocation,
+	LandedFile,
+	Landings,
 	LocateQuery,
 	Locations,
 	RaisedDiagnostics,
@@ -33,6 +40,7 @@ import { ProjectFileStaleness } from "../check/project-file-staleness.js";
 import { ConfigSpelling } from "../check/config-spelling.js";
 import { UnwrittenMounts } from "../check/unwritten-mounts.js";
 import { CheckedConfig, FailedConfig, SyncWarnings } from "../write.js";
+import { TreeMounts } from "../write-tree.js";
 import { MountedInstances } from "./mounted-instances.js";
 import { PlacementLocator, placesInstance } from "./placement-locator.js";
 import { LocateTargets, Targets } from "./locate-targets.js";
@@ -64,6 +72,26 @@ export class Locator {
 			asked: targets.asked,
 			configs: runs.map(({ locations }) => locations),
 		}));
+	}
+
+	async landings(
+		configs: readonly ResolvedConfig[],
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>> {
+		const placed: LandedFile[] = [];
+		const mounted: LandedFile[] = [];
+		const unsure: string[] = [];
+		for (const config of configs) {
+			const landed = await this.configLocator(
+				config,
+				SyncWarnings.deferred
+			).landings(asked);
+			if (landed.isErr()) return landed;
+			placed.push(...landed.value.placed);
+			mounted.push(...landed.value.mounted);
+			unsure.push(...landed.value.unsure);
+		}
+		return ok({ placed, mounted, unsure });
 	}
 
 	async check(
@@ -260,6 +288,50 @@ class ConfigLocator {
 					projectFile: existing.value.projectFile,
 				}),
 			},
+		});
+	}
+
+	async landings(
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>> {
+		const existing = await this.locatorOf(this.listing);
+		if (existing.isErr()) return existing;
+		const { projectFile, raised } = existing.value;
+		if (!projectFile) return err(new DiagnosticsError(raised.diagnostics));
+		const { config } = this;
+		const instances = new MountedInstances(
+			this.fileSystemService,
+			new TreeMounts(
+				new RojoProject(projectFile)
+					.mountedPaths()
+					.map(({ path: mounted, instancePath }) => ({
+						path: path.resolve(
+							config.projectDir,
+							rojoPathTarget(mounted)
+						),
+						node: instancePath,
+					})),
+				config.file
+			),
+			config.syncRules
+		);
+		const mounted: LandedFile[] = [];
+		const unsure: string[] = [];
+		for (const source of asked) {
+			const landed = await instances.landingsOf(source);
+			mounted.push(...landed.landed);
+			if (landed.unsure) unsure.push(source);
+		}
+		const roots = [...config.sourcePaths, config.compiled.folder].filter(
+			(root) => root !== undefined
+		);
+		return ok({
+			placed: await instances.placed(
+				(target) => roots.some((root) => contains(root, target)),
+				(file) => ignoringGlob(file, config.ignored) !== undefined
+			),
+			mounted,
+			unsure,
 		});
 	}
 

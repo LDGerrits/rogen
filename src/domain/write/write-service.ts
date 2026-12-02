@@ -107,6 +107,23 @@ export function requireNoteOf(location: FileLocation): string | undefined {
 	return reason && `no require by this path: ${reason}`;
 }
 
+export interface LandedFile {
+	readonly source: string;
+	readonly instancePath: readonly string[];
+	readonly code?: "module" | "script";
+}
+
+/**
+ * What the project file of a config puts in the game: the files it mounts
+ * below the source paths, each asked file with every instance the project file
+ * puts it at, and the asked files that it may put elsewhere than this says.
+ */
+export interface Landings {
+	readonly placed: readonly LandedFile[];
+	readonly mounted: readonly LandedFile[];
+	readonly unsure: readonly string[];
+}
+
 export interface InstanceLocation {
 	readonly reference: InstanceReference;
 	readonly files: readonly (PlacedLocation | MountedLocation)[];
@@ -393,6 +410,11 @@ export interface WriteService {
 		selection: ConfigSelection,
 		targets?: LocateQuery
 	): Promise<Result<Locations, DiagnosticsError>>;
+
+	landings(
+		selection: ConfigSelection,
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>>;
 
 	openDraft(draft: FileDraft): WriteDraft;
 }

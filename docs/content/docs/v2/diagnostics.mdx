@@ -1029,6 +1029,22 @@ error: this file does not exist, so it can't be lifted. (init.projectUnreadable)
 
 Fix the file's permissions or its contents. To start a new project instead, move `default.project.json` away: `init` always lifts it when it is there.
 
+### `init.liftDiffers` [#init-liftdiffers]
+
+Error. `init` found a hand-written `default.project.json`, and the `default.rogen.json` it would write puts at least one file in another place than Rojo does. `init` compares what Rojo reads from the project file (`rojo sourcemap --include-non-scripts`) with where the new config would place the same files, and writes nothing when they differ, since the lifted project would build another place. `--dry-run` shows the same error.
+
+```
+error: the config init would write builds a different place than default.project.json (2 instances differ), so init writes nothing. Keep using default.project.json, which Rogen runs as Rojo does, or report this project. (init.liftDiffers)
+  ReplicatedStorage/Game/Boot: Rojo puts src/Boot.server.luau here; the lifted config puts it at ServerScriptService/Boot.
+  ServerScriptService/Boot: the lifted config puts src/Boot.server.luau here; Rojo doesn't.
+```
+
+Each line names an instance, then what differs: a file Rojo puts there that the config puts elsewhere or not at all, a file the config puts there that Rojo doesn't, or a script that would be a module, or a module that would be a script. Only the first lines are shown.
+
+Keep using `default.project.json`: `rogen serve`, `rogen build` and the other commands run a plain project file as Rojo does, with no config. To get Rogen's routes, write `default.rogen.json` by hand and check it with `rogen where` and `rogen check`. If the project is ordinary, please report it, with its `default.project.json`.
+
+The comparison leaves out what it can't read from Rojo's output or from the lifted project: the files that a nested project file reads, a folder that only an `init.meta.json` makes, an empty folder, a node's class, and a file that [`init.mountNarrowed`](#init-mountnarrowed) already warned about. A folder that Darklua fills is compared with the source folder it mirrors. The comparison runs only when Rojo is installed, and `init` then says in a note that it didn't compare.
+
 ### `init.mountNarrowed` [#init-mountnarrowed]
 
 Warning. `init` lifted a `default.project.json` with a node that mounts a whole source path, beside nodes that mount folders inside it. Rojo puts those folders in two places. For example, `src/server` is at `ServerScriptService/Server`, and also inside the node that mounts `src`. Rogen turns the folders into routes, and the node that mounts `src` into the `*` route. Each folder is then only where its route puts it.

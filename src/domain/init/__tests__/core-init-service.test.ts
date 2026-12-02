@@ -39,7 +39,10 @@ const directory = path.resolve("/mock/my-game");
 
 const ROJO_VERSION = { code: 0, stdout: "Rojo 7.7.1\n", stderr: "" };
 
-const SUMMARY_QUESTIONS = ["Create this project?"];
+const SUMMARY_QUESTIONS = [
+	"Create this project?",
+	"Set up Rogen in this project?",
+];
 
 class CustomiseFirst implements PromptService {
 	declare readonly _serviceBrand: undefined;
@@ -1233,6 +1236,10 @@ describe("CoreInitService", () => {
 					"Took build as Darklua's output, since .darklua.json5 is here. default.rogen.json reads src, and dist.rogen.json reads build."
 				);
 				expect(plan?.nextSteps.run).toEqual(["rogen serve dist"]);
+				expect(plan?.processed).toEqual({
+					folder: "build",
+					sourcePath: "src",
+				});
 			});
 
 			it("should say the project file now builds the unprocessed code, and how to build the processed", async () => {
@@ -1253,6 +1260,7 @@ describe("CoreInitService", () => {
 						.ServerScriptService
 				).toEqual({ Server: { $path: "build/server" } });
 				expect(configIn(plan, "dist.rogen.json")).toBeNull();
+				expect(plan?.processed).toBeUndefined();
 				expect(plan?.notes).toContain(
 					'Kept the mounts of default.project.json into build, which repeat src, so Rojo syncs a script there twice. If a processor writes build, remove them and serve a copy of default.rogen.json with "compiledPath": "build".'
 				);
@@ -3056,6 +3064,323 @@ describe("CoreInitService", () => {
 				"Failed to rename old.rogen.json to old.rogen.json.v1: busy"
 			);
 			expect(onWritten).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("a lifted project file compared with Rojo's", () => {
+		const sourcemap = (folder: string) =>
+			JSON.stringify({
+				name: "mine",
+				className: "DataModel",
+				filePaths: ["default.project.json"],
+				children: [
+					{
+						name: "ReplicatedStorage",
+						className: "ReplicatedStorage",
+						children: [
+							{
+								name: folder,
+								className: "Folder",
+								children: [
+									{
+										name: "Util",
+										className: "ModuleScript",
+										filePaths: ["src/Util.luau"],
+									},
+								],
+							},
+						],
+					},
+				],
+			});
+
+		const sourcemaps = () =>
+			processes.execs.filter(({ args }) => args[0] === "sourcemap");
+
+		const answer = (stdout: string, code = 0) =>
+			jest
+				.spyOn(processes, "exec")
+				.mockImplementation(async (file, args, options) => {
+					processes.execs.push({ file, args, cwd: options.cwd });
+					return ok(
+						args[0] === "sourcemap"
+							? { code, stdout, stderr: "" }
+							: ROJO_VERSION
+					);
+				});
+
+		const planned = async () => (await serviceFor().plan()).unwrap();
+
+		beforeEach(async () => {
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "src" } },
+					},
+				})
+			);
+			await write("src/Util.luau", "return 1");
+		});
+
+		it("should plan the lift when every file lands where Rojo put it", async () => {
+			answer(sourcemap("Game"));
+
+			const plan = await planned();
+
+			expect(plan?.action).toBe("lift");
+			expect(plan?.notes.join("\n")).not.toContain(
+				"Rojo isn't available"
+			);
+			expect(sourcemaps()).toMatchObject([
+				{
+					args: [
+						"sourcemap",
+						"--include-non-scripts",
+						"default.project.json",
+					],
+					cwd: directory,
+				},
+			]);
+		});
+
+		it("should refuse the lift, and name what differs, when a file lands elsewhere", async () => {
+			answer(sourcemap("Other"));
+
+			const result = await serviceFor().plan();
+
+			expect(
+				result.isErr() &&
+					result.error instanceof DiagnosticsError &&
+					result.error.diagnostics
+			).toMatchObject([
+				{
+					code: "init.liftDiffers",
+					resource: path.join(directory, "default.project.json"),
+					message:
+						"the config init would write builds a different place than default.project.json (1 instance differs), so init writes nothing. Keep using default.project.json, which Rogen runs as Rojo does, or report this project.",
+					details: [
+						"ReplicatedStorage/Other/Util: Rojo puts src/Util.luau here; the lifted config puts it at ReplicatedStorage/Game/Util.",
+					],
+				},
+			]);
+		});
+
+		it("should show the first differences and count the rest", async () => {
+			const files = Array.from(
+				{ length: 10 },
+				(_, at) => `src/F${at}.luau`
+			);
+			for (const file of files) await write(file, "return 1");
+			answer(
+				JSON.stringify({
+					name: "mine",
+					className: "DataModel",
+					children: files.map((file, at) => ({
+						name: `Gone${at}`,
+						className: "ModuleScript",
+						filePaths: [file],
+					})),
+				})
+			);
+
+			const result = await serviceFor().plan();
+
+			const [{ message, details }] =
+				result.isErr() && result.error instanceof DiagnosticsError
+					? result.error.diagnostics
+					: [];
+			expect(message).toContain("(11 instances differ)");
+			expect(details).toHaveLength(9);
+			expect(details?.at(-1)).toBe("and 3 more");
+		});
+
+		it("should say it didn't compare when Rojo isn't there", async () => {
+			processes.installed.delete("rojo");
+
+			const plan = await planned();
+
+			expect(plan?.notes.at(-1)).toBe(
+				"Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json."
+			);
+		});
+
+		it("should not compare when Rojo can't read the project file", async () => {
+			answer("", 1);
+
+			const plan = await planned();
+
+			expect(plan?.action).toBe("lift");
+			expect(plan?.notes.join("\n")).not.toContain(
+				"Rojo isn't available"
+			);
+		});
+
+		it("should not compare when Rojo prints no sourcemap", async () => {
+			answer("not a sourcemap");
+
+			expect((await planned())?.action).toBe("lift");
+		});
+
+		it("should compare the processed folder with the source it mirrors", async () => {
+			await write(".darklua.json", "{}");
+			await write("build/Util.luau", "return 1");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "build" } },
+					},
+				})
+			);
+			answer(
+				JSON.stringify({
+					name: "mine",
+					className: "DataModel",
+					children: [
+						{
+							name: "ReplicatedStorage",
+							className: "ReplicatedStorage",
+							children: [
+								{
+									name: "Game",
+									className: "Folder",
+									children: [
+										{
+											name: "Util",
+											className: "ModuleScript",
+											filePaths: ["build/Util.luau"],
+										},
+									],
+								},
+							],
+						},
+					],
+				})
+			);
+
+			const plan = await planned();
+
+			expect(plan?.processed).toEqual({
+				folder: "build",
+				sourcePath: "src",
+			});
+		});
+
+		it("should not hold it against a lift that the plan warned narrows a mount", async () => {
+			await write("src/props/B.luau", "return 2");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: {
+						$className: "DataModel",
+						Workspace: {
+							Map: { $path: "src" },
+							Props: { $path: "src/props" },
+						},
+					},
+				})
+			);
+			answer(
+				JSON.stringify({
+					name: "mine",
+					className: "DataModel",
+					children: [
+						{
+							name: "Workspace",
+							className: "Workspace",
+							children: [
+								{
+									name: "Map",
+									className: "Folder",
+									children: [
+										{
+											name: "Util",
+											className: "ModuleScript",
+											filePaths: ["src/Util.luau"],
+										},
+										{
+											name: "props",
+											className: "Folder",
+											children: [
+												{
+													name: "B",
+													className: "ModuleScript",
+													filePaths: [
+														"src/props/B.luau",
+													],
+												},
+											],
+										},
+									],
+								},
+								{
+									name: "Props",
+									className: "Folder",
+									children: [
+										{
+											name: "B",
+											className: "ModuleScript",
+											filePaths: ["src/props/B.luau"],
+										},
+									],
+								},
+							],
+						},
+					],
+				})
+			);
+
+			const plan = await planned();
+
+			expect(plan?.warnings).toMatchObject([
+				{ code: "init.mountNarrowed" },
+			]);
+		});
+
+		it("should not compare when the config can't be selected", async () => {
+			answer(sourcemap("Other"));
+			jest.spyOn(CoreConfigService.prototype, "select").mockResolvedValue(
+				err(new UsageError("no such config"))
+			);
+
+			expect((await planned())?.action).toBe("lift");
+		});
+
+		it("should not compare when the routes stop at an error", async () => {
+			answer(sourcemap("Other"));
+			jest.spyOn(
+				CoreWriteService.prototype,
+				"landings"
+			).mockResolvedValue(err(new DiagnosticsError([])));
+
+			expect((await planned())?.action).toBe("lift");
+		});
+
+		it("should not compare a project it doesn't lift", async () => {
+			await fileSystem.delete(
+				path.join(directory, "default.project.json")
+			);
+			answer("");
+
+			await planned();
+
+			expect(sourcemaps()).toEqual([]);
+		});
+
+		it("should read Rojo's sourcemap once for a plan that is made again", async () => {
+			answer(sourcemap("Game"));
+
+			await serviceFor(
+				askingEach(new MockPromptService({ Language: "luau" }))
+			).plan();
+
+			expect(sourcemaps()).toHaveLength(1);
 		});
 	});
 
