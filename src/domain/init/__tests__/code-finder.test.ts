@@ -215,7 +215,7 @@ describe("CodeFinder.scriptSuffixKeys", () => {
 		await write("src/Hud/data.server.json");
 
 		expect(
-			await codeFinderOf(fs).scriptSuffixKeys(cwd, ["src"], [], [])
+			await codeFinderOf(fs).scriptSuffixKeys(cwd, ["src"], [], [], [])
 		).toEqual(new Set(["server", "client"]));
 	});
 
@@ -228,9 +228,25 @@ describe("CodeFinder.scriptSuffixKeys", () => {
 				cwd,
 				["src"],
 				[],
-				["src/Pkg"]
+				["src/Pkg"],
+				[]
 			)
 		).toEqual(new Set());
+	});
+
+	it("should leave out what globIgnorePaths ignores", async () => {
+		await write("src/Combat/Damage.server.luau");
+		await write("src/Hud/Ui.client.luau");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(
+				cwd,
+				["src"],
+				[],
+				[],
+				["src/Combat"]
+			)
+		).toEqual(new Set(["client"]));
 	});
 
 	it("should leave out the folders a route governs", async () => {
@@ -242,6 +258,7 @@ describe("CodeFinder.scriptSuffixKeys", () => {
 				cwd,
 				["src"],
 				["server"],
+				[],
 				[]
 			)
 		).toEqual(new Set(["client"]));
@@ -261,6 +278,15 @@ describe("CodeFinder.syntaxPaths", () => {
 		await fs.createDirectory(cwd);
 	});
 
+	it("should leave out what globIgnorePaths ignores", async () => {
+		await write("src/Old/^Up/A.luau");
+		await write("src/New/^Down/B.luau");
+
+		expect(
+			await codeFinderOf(fs).syntaxPaths(cwd, ["src"], ["src/Old"])
+		).toEqual(["src/New/^Down"]);
+	});
+
 	it("should list the folders and instance files whose names Rogen reads as syntax, without what is inside them", async () => {
 		await write("src/shared/^Up/A.luau");
 		await write("src/shared/(Hidden)/B.luau");
@@ -272,7 +298,7 @@ describe("CodeFinder.syntaxPaths", () => {
 		await write("src/shared/icon@2x.png");
 		await write("src/shared/Meta@x.meta.json");
 
-		expect(await codeFinderOf(fs).syntaxPaths(cwd, ["src"])).toEqual([
+		expect(await codeFinderOf(fs).syntaxPaths(cwd, ["src"], [])).toEqual([
 			"src/shared/(Hidden)",
 			"src/shared/Deep/Net.client",
 			"src/shared/Deep/Save@server.luau",

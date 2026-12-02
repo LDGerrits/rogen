@@ -1,4 +1,5 @@
 import path from "path";
+import { ignoringGlob } from "../../base/glob.js";
 import { containsPosix, joinPosix, toPosix } from "../../base/path.js";
 import {
 	FileType,
@@ -186,16 +187,19 @@ export class CodeFinder {
 		cwd: string,
 		dirs: readonly string[],
 		routed: readonly string[],
-		skipped: readonly string[]
+		skipped: readonly string[],
+		ignored: readonly string[]
 	): Promise<Set<string>> {
 		const found = new Set<string>();
 		const visit = async (dir: string): Promise<void> => {
 			for (const [name, type] of await this.entriesOf(dir)) {
+				const relative = toPosix(
+					path.relative(cwd, path.join(dir, name))
+				);
 				if (
 					isHiddenOrVendored(name) ||
-					skipped.includes(
-						toPosix(path.relative(cwd, path.join(dir, name)))
-					)
+					skipped.includes(relative) ||
+					ignoringGlob(relative, ignored) !== undefined
 				)
 					continue;
 				if (isDirectoryType(type)) {
@@ -226,14 +230,22 @@ export class CodeFinder {
 		});
 	}
 
-	async syntaxPaths(cwd: string, dirs: readonly string[]): Promise<string[]> {
+	async syntaxPaths(
+		cwd: string,
+		dirs: readonly string[],
+		ignored: readonly string[]
+	): Promise<string[]> {
 		const found: string[] = [];
 		const visit = async (dir: string): Promise<void> => {
 			for (const [name, type] of await this.entriesOf(dir)) {
 				const relative = toPosix(
 					path.relative(cwd, path.join(dir, name))
 				);
-				if (isHiddenOrVendored(name)) continue;
+				if (
+					isHiddenOrVendored(name) ||
+					ignoringGlob(relative, ignored) !== undefined
+				)
+					continue;
 				if (isDirectoryType(type)) {
 					if (hasRouteSyntax(name, "folder")) found.push(relative);
 					else await visit(path.join(dir, name));

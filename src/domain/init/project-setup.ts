@@ -204,6 +204,10 @@ export class ProjectSetup implements Setup<SetupProject> {
 							[compiledPath, processedFolder].filter(defined)
 						)
 				: [];
+		const ignoredPaths = [
+			...(lifted?.toConfig().globIgnorePaths ?? []),
+			...unmounted,
+		];
 		const keptCode =
 			code && !code.processed
 				? code.folders.filter(
@@ -269,7 +273,8 @@ export class ProjectSetup implements Setup<SetupProject> {
 									)?.routes.keys()) ??
 									[]),
 							],
-							liftedMounts
+							liftedMounts,
+							ignoredPaths
 						)),
 					]
 				: [];
@@ -307,7 +312,8 @@ export class ProjectSetup implements Setup<SetupProject> {
 						lifted && tree.kind === "lift" && !language.compiler
 							? await finder.syntaxPaths(
 									directory.path,
-									sourcePaths
+									sourcePaths,
+									ignoredPaths
 								)
 							: [],
 					...(tree.kind === "lift" && {
