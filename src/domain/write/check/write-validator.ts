@@ -653,13 +653,23 @@ export class WriteValidator {
 			const { entry, instancePath } = file;
 			const dir = path.posix.dirname(entry.source);
 			const ownFolder = file.init
-				? dir
+				? file.init.becomes
 				: path.posix.join(dir, instancePath.at(-1)!);
+			const instance = instanceKey(instancePath);
 			const child = below
 				.get(instancePath)
-				?.find(({ entry }) => !isInside(entry.source, ownFolder));
+				?.find(
+					({ entry, folderNodes }) =>
+						!isInside(entry.source, ownFolder) &&
+						!(
+							file.init &&
+							folderNodes.some(
+								(node) =>
+									instanceKey(node.instancePath) === instance
+							)
+						)
+				);
 			if (child === undefined) return [];
-			const instance = instanceKey(instancePath);
 			return [
 				warningDiagnostic(
 					"tree.instanceClash",

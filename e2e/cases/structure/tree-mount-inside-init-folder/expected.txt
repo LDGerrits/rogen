@@ -9,6 +9,7 @@ $ rogen where src/Net/Vendor/Signal.luau
 exit 0
 stdout:
   src/Net/Vendor/Signal.luau -> ReplicatedStorage/Vendor/Signal · inside the mount at ReplicatedStorage/Vendor, which Rojo reads
+    require(game:GetService("ReplicatedStorage").Vendor.Signal)
 
 written:
   default.project.json

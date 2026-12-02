@@ -47,6 +47,7 @@ export class CoreWatchSession
 	private notices: ConfigNotice[] = [];
 	private plan: WatchPlan;
 	private listing = Listing.EMPTY;
+	private relistNext = false;
 	private activeWatch = "";
 	private stopped: Promise<void> | undefined;
 
@@ -121,7 +122,17 @@ export class CoreWatchSession
 		let announced: Promise<void> | undefined;
 		const listed = this.rounds.queue(
 			this.guarded(async () => {
+				const batchers = [this.batcher, this.compiledBatcher];
+				const queuedBefore = batchers.map(({ queued }) => queued);
+				const buffered = batchers.some(({ isPending }) => isPending);
 				this.listing = await this.indexService.list(this.plan.roots);
+				// A buffered create and delete of one path cancel out, which
+				// would leave a file the listing saw but no change removes.
+				if (
+					buffered ||
+					batchers.some(({ queued }, i) => queued !== queuedBefore[i])
+				)
+					this.relistNext = true;
 				announced = this.announce(
 					{ kind: "refresh" },
 					this.selection.configs.map(({ projectFile }) =>
@@ -391,6 +402,18 @@ export class CoreWatchSession
 		return { reloaded: [...reloaded], reindexed };
 	}
 
+	private async index(changes: readonly FileChange[]): Promise<void> {
+		if (this.relistNext) {
+			this.relistNext = false;
+			this.listing = await this.indexService.list(this.plan.roots);
+		} else {
+			this.listing = await this.indexService.update(
+				this.listing,
+				changes
+			);
+		}
+	}
+
 	private async onChanges(changes: FileChange[]): Promise<void> {
 		const configFiles = changes
 			.map((change) => change.path)
@@ -406,12 +429,7 @@ export class CoreWatchSession
 		const sourceChanges = changes.filter((change) =>
 			this.plan.watches(change.path)
 		);
-		if (sourceChanges.length > 0) {
-			this.listing = await this.indexService.update(
-				this.listing,
-				sourceChanges
-			);
-		}
+		if (sourceChanges.length > 0) await this.index(sourceChanges);
 
 		const metaChanged = new Set(
 			sourceChanges
@@ -448,11 +466,7 @@ export class CoreWatchSession
 		const indexed = changes.filter((change) =>
 			this.plan.watches(change.path)
 		);
-		if (indexed.length > 0)
-			this.listing = await this.indexService.update(
-				this.listing,
-				indexed
-			);
+		if (indexed.length > 0) await this.index(indexed);
 		const projects = new Set(
 			changes.flatMap((change) => this.plan.compiledFor(change.path))
 		);

@@ -806,6 +806,25 @@ describe("where command", () => {
 			]);
 		});
 
+		it("should print the require of a module inside a mounted folder, and none for a script", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Packages: { $path: "Packages" } },
+				},
+			});
+			await write("Packages/Promise.luau", "Packages/Tool.server.luau");
+
+			await run({ _: ["Packages/Promise.luau"] });
+			await run({ _: ["Packages/Tool.server.luau"] });
+
+			expect(notes()).toEqual([
+				'  require(game:GetService("ReplicatedStorage").Packages.Promise)',
+				"  no require by this path: a script runs on its own and is not a module",
+			]);
+		});
+
 		it("should print a listing's requires under --verbose, as debug lines", async () => {
 			await write(
 				"src/Util.luau",

@@ -1353,6 +1353,36 @@ describe("WriteValidator rules", () => {
 				]);
 			});
 
+			it("should leave an init script alone when its folder is reached through a routing folder", async () => {
+				await write(
+					"src/Shop/server/init.luau",
+					"src/Shop/Ui@server.luau"
+				);
+
+				expect(await clashes()).toEqual([]);
+			});
+
+			it("should leave an init script alone when its folder sits in an invisible folder", async () => {
+				await write(
+					"src/Inv/(parts)/init.luau",
+					"src/Inv/Weapons.luau"
+				);
+
+				expect(await clashes()).toEqual([]);
+			});
+
+			it("should leave an init script alone when the same folder in another source path adds a child", async () => {
+				await write("src/Feat/init.luau", "dev/Feat/Child.luau");
+
+				const { warnings } = (
+					await route({}, [abs("src"), abs("dev")])
+				).unwrap();
+
+				expect(
+					warnings.filter(({ code }) => code === "tree.instanceClash")
+				).toEqual([]);
+			});
+
 			it("should leave a script beside a folder of its name alone", async () => {
 				await write(
 					"src/Inv/server/Dup.luau",

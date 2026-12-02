@@ -66,6 +66,8 @@ export const whereDocumentShape = S.object({
 			}),
 			fileEntryShape(S.enum("mounted"), {
 				instancePath: S.optional(instancePathShape),
+				require: S.optional(S.string),
+				requireNote: S.optional(S.string),
 				mount: instancePathShape,
 			}),
 			fileEntryShape(S.enum("ignored"), { pattern: S.string }),
@@ -130,6 +132,8 @@ type LocationFields =
 	| { readonly status: "displaced"; readonly instancePath: readonly string[] }
 	| {
 			readonly status: "mounted";
+			readonly require?: string;
+			readonly requireNote?: string;
 			readonly instancePath?: readonly string[];
 			readonly mount: readonly string[];
 	  }
@@ -166,25 +170,29 @@ interface WhereDocument {
 	readonly skipped?: readonly SkippedPathJson[];
 }
 
+function requireFieldsOf(
+	location: FileLocation,
+	requiring: boolean
+): { require?: string; requireNote?: string } {
+	const require = requiring ? requireExpressionOf(location) : undefined;
+	const requireNote = requiring ? requireReasonOf(location) : undefined;
+	return {
+		...(require && { require }),
+		...(requireNote && { requireNote }),
+	};
+}
+
 function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 	switch (location.status) {
-		case "placed": {
-			const require = requiring
-				? requireExpressionOf(location)
-				: undefined;
-			const requireNote = requiring
-				? requireReasonOf(location)
-				: undefined;
+		case "placed":
 			return {
 				status: "placed",
 				instancePath: location.instancePath,
-				...(require && { require }),
-				...(requireNote && { requireNote }),
+				...requireFieldsOf(location, requiring),
 				route: location.route,
 				routeMatch: location.routeMatch,
 				...(location.hoisted && { hoisted: true as const }),
 			};
-		}
 		case "compiled":
 			return {
 				status: "compiled",
@@ -211,6 +219,7 @@ function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 				...(location.instancePath && {
 					instancePath: location.instancePath,
 				}),
+				...requireFieldsOf(location, requiring),
 				mount: location.node,
 			};
 		case "inProject":

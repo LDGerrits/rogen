@@ -1040,6 +1040,32 @@ describe("serve command", () => {
 			]);
 		});
 
+		it("should start a server again on its address when its config stops ignoring a path", async () => {
+			const withIgnores = (globIgnorePaths: string[]) =>
+				memFs.writeFile(
+					"/repo/default.rogen.json",
+					JSON.stringify({
+						globIgnorePaths,
+						sourcePaths: ["src"],
+						routes: { "*": "ReplicatedStorage" },
+					})
+				);
+			await withIgnores(["src/A.luau"]);
+			void serve();
+			await settle();
+
+			await withIgnores([]);
+			await settle();
+
+			expect(logService.lines).toContainEqual(
+				"info: Stopped serving default.rogen.json: it no longer ignores a path, which Rojo only drops on a restart."
+			);
+			expect(processes.spawned.map(({ args }) => args)).toEqual([
+				["serve", "default.project.json", "--port", "34872"],
+				["serve", "default.project.json", "--port", "34872"],
+			]);
+		});
+
 		it("should end the JSON lines with the server running at shutdown, one moved while serving included", async () => {
 			void serve([], { json: true });
 			await settle();

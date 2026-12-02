@@ -321,6 +321,7 @@ describe("CoreWriteService.locate", () => {
 				exists: true,
 				node: ["ReplicatedStorage", "Vendor"],
 				instancePath: ["ReplicatedStorage", "Vendor", "Lib", "Init"],
+				code: "module",
 			},
 		]);
 	});

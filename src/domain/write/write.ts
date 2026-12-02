@@ -221,7 +221,8 @@ export class WrittenConfig extends AbstractConfigOutcome {
 		readonly kind: "wrote" | "unchanged",
 		findings: WriteFindings,
 		readonly summary: WriteSummary,
-		readonly readFiles: readonly string[]
+		readonly readFiles: readonly string[],
+		readonly ignores: readonly string[] = []
 	) {
 		super(config, findings);
 	}

@@ -289,6 +289,22 @@ describe("TreeAssembler", () => {
 				).toEqual({ $path: optional("lobby/Combat/server") });
 			});
 
+			it("should not collapse a folder whose node another source path's meta reaches too, which Rojo would refuse", async () => {
+				await write("src/a/M.luau", "dev/a/.gitkeep");
+				await writeMeta("src/a/init.meta.json", { className: "Actor" });
+				await writeMeta("dev/a/init.meta.json", { className: "Actor" });
+
+				const storage = await storageOf({
+					sourcePaths: [abs("src"), abs("dev")],
+				});
+
+				expect(storage.a).toEqual({
+					$className: "Actor",
+					$ignoreUnknownInstances: false,
+					M: { $path: optional("src/a/M.luau") },
+				});
+			});
+
 			it("should copy an id that reaches one node as $id", async () => {
 				await write("src/Combat/server/Hit.luau");
 				await writeMeta("src/Combat/init.meta.json", { id: "combat" });

@@ -66,8 +66,11 @@ const summary = {
 	displaced: 0,
 };
 
-const written = (config: ResolvedConfig): LoadedConfig =>
-	new WrittenConfig(config, "wrote", findings, summary, []);
+const written = (
+	config: ResolvedConfig,
+	ignores: readonly string[] = []
+): LoadedConfig =>
+	new WrittenConfig(config, "wrote", findings, summary, [], ignores);
 
 const failed = (config: ResolvedConfig): LoadedConfig =>
 	new FailedConfig(config, [
@@ -205,6 +208,48 @@ describe("RojoChildren", () => {
 				"retired a (moved)",
 				"started a",
 			]);
+		});
+
+		it("should restart a child when the project file drops an ignore glob, which Rojo keeps", async () => {
+			await apply(
+				update(written(configs.a, ["src/x/M.luau", "src/x/S"]))
+			);
+
+			await apply(update(written(configs.a, ["src/x/S"])));
+
+			expect(events).toEqual([
+				"started a",
+				"stopped a",
+				"retired a (restarted)",
+				"started a",
+			]);
+		});
+
+		it("should keep a child while the ignore globs only grow or stay", async () => {
+			await apply(update(written(configs.a, ["src/x/S"])));
+			await apply(update(written(configs.a, ["src/x/S", "src/x/T"])));
+			await apply(update(written(configs.a, ["src/x/S", "src/x/T"])));
+			await apply(update(failed(configs.a)));
+
+			expect(events).toEqual(["started a"]);
+		});
+
+		it("should hold a restarted child to the globs it started with", async () => {
+			await apply(update(written(configs.a, ["src/x/M.luau"])));
+			await apply(update(written(configs.a, [])));
+			await apply(update(written(configs.a, [])));
+
+			expect(
+				events.filter((event) => event.startsWith("started"))
+			).toHaveLength(2);
+		});
+
+		it("should keep the globs a child has seen when a later write adds one back", async () => {
+			await apply(update(written(configs.a, ["src/x/S"])));
+			await apply(update(written(configs.a, ["src/x/S", "src/x/T"])));
+			await apply(update(written(configs.a, ["src/x/T"])));
+
+			expect(events).toContain("retired a (restarted)");
 		});
 
 		it("should end and dispose a child it retires when the host leaves that to it", async () => {
