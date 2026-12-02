@@ -11,7 +11,11 @@ import {
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { AddedInstance } from "./added-instances.js";
-import { instanceNameOf, instancePathIn } from "./reverse-router.js";
+import {
+	instanceNameOf,
+	instancePathIn,
+	isInitName,
+} from "./reverse-router.js";
 import { GITKEEP } from "./syncback-layout.js";
 
 export interface RenamedInstance {
@@ -157,11 +161,18 @@ function renameOf(
 			files.set(key, { target: moved(old.source), keep: old.source });
 			continue;
 		}
-		const studioEdit = path.posix.join(
-			path.posix.dirname(moved(old.source)),
-			withMark(leaf, markOf(old))
-		);
-		files.set(key, { target: studioEdit });
+		const mark = markOf(old);
+		const asInit = isInitName(leaf);
+		const wasInit = isInitName(oldName);
+		if (mark !== "" && asInit !== wasInit) return undefined;
+		const oldDir = path.posix.dirname(moved(old.source));
+		const dir =
+			!asInit && wasInit
+				? path.posix.dirname(oldDir)
+				: asInit && !wasInit
+					? path.posix.join(oldDir, instanceNameOf(oldName))
+					: oldDir;
+		files.set(key, { target: path.posix.join(dir, withMark(leaf, mark)) });
 	}
 	for (const file of fresh) {
 		const leaf = file[file.length - 1];

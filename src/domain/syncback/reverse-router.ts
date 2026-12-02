@@ -45,7 +45,7 @@ export const instanceNameOf = (fileName: string): string =>
 	RojoFile.metaStemOf(fileName) ??
 	new RojoFile(fileName, SyncRules.DEFAULT).instanceName;
 
-const isInitName = (fileName: string) =>
+export const isInitName = (fileName: string) =>
 	fileName.startsWith(`${RojoFile.INIT_NAME}.`);
 
 export const instancePathIn = (
@@ -78,8 +78,8 @@ export class ReverseRouter {
 
 	constructor(private readonly layout: SyncbackLayout) {}
 
-	place(instance: NewInstance): NewPlacement {
-		const placing = this.placeInSources(instance);
+	place(instance: NewInstance, vanishedFrom?: string): NewPlacement {
+		const placing = this.placeInSources(instance, vanishedFrom);
 		if (placing.kind !== "placed") return placing;
 		return {
 			kind: "placed",
@@ -178,7 +178,10 @@ export class ReverseRouter {
 		return `${stem}${mark.text}${name.slice(stem.length)}`;
 	}
 
-	private placeInSources(instance: NewInstance): NewPlacement {
+	private placeInSources(
+		instance: NewInstance,
+		vanishedFrom?: string
+	): NewPlacement {
 		const { parent } = instance;
 		for (let depth = parent.length; depth >= 1; depth--) {
 			const node = parent.slice(0, depth);
@@ -208,7 +211,7 @@ export class ReverseRouter {
 					`${maker.source} makes ${node.join("/")}, and a file holds no other files; make it a folder with an init file${this.patternAdvice(maker)}`
 				);
 		}
-		return this.asNewFeature(instance);
+		return this.asNewFeature(instance, vanishedFrom);
 	}
 
 	private besideDonors(
@@ -305,7 +308,10 @@ export class ReverseRouter {
 			: { kind: "keyed", key: keyed[0].key, depth };
 	}
 
-	private asNewFeature(instance: NewInstance): NewPlacement {
+	private asNewFeature(
+		instance: NewInstance,
+		vanishedFrom?: string
+	): NewPlacement {
 		const { parent, name, folder } = instance;
 		const roots = this.layout.sourcePaths;
 		const route = this.routeTo(parent);
@@ -313,6 +319,7 @@ export class ReverseRouter {
 			route.kind === "conflict" ? [] : parent.slice(route.depth);
 		const root =
 			this.layout.sourcePathHolding(path.posix.join(...below, name)) ??
+			vanishedFrom ??
 			this.layout.ownSourcePath;
 		if (root === undefined)
 			return conflict(

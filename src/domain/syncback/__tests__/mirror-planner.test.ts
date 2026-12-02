@@ -1219,6 +1219,125 @@ describe("MirrorPlanner", () => {
 			expect(await fs.exists(abs("src/Trade"))).toBe(false);
 		});
 
+		it("should keep a feature renamed with a folder in it in the source path it was in", async () => {
+			await prepare(
+				["src/Pets/Client/Delta/Echo.luau", "lib/Other.luau"],
+				{
+					sourcePaths: [abs("lib"), abs("src")],
+				}
+			);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("StarterPlayer", "StarterPlayerScripts", "Pets"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Quark",
+						"Tide",
+						"Echo.luau"
+					),
+					""
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(
+				await fs.exists(abs("src/Quark/Client/Tide/Echo.luau"))
+			).toBe(true);
+			expect(await fs.exists(abs("src/Pets"))).toBe(false);
+		});
+
+		it("should carry a renamed shared feature, whose module gained a child, with its other files in its own source path", async () => {
+			await prepare(
+				["src/common/Shop/Victor.luau", "src/lobby/.gitkeep"],
+				{
+					sourcePaths: [abs("src/common"), abs("src/lobby")],
+				}
+			);
+			await writeFiles(fs, "src/common/Shop/README.md");
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Shop"),
+					true
+				);
+				for (const file of ["init.luau", "Kid.luau"])
+					await fs.writeFile(
+						mirror(
+							"ReplicatedStorage",
+							"Shared",
+							"ShopX",
+							"Victor",
+							file
+						),
+						""
+					);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			for (const file of [
+				"src/common/ShopX/Victor/init.luau",
+				"src/common/ShopX/Victor/Kid.luau",
+				"src/common/ShopX/README.md",
+			])
+				expect(await fs.exists(abs(file))).toBe(true);
+			expect(await fs.exists(abs("src/common/Shop"))).toBe(false);
+		});
+
+		it("should carry a renamed feature whose folder module lost its child back to a file", async () => {
+			await prepare([
+				"src/Shop/Victor/init.luau",
+				"src/Shop/Victor/Kid.luau",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Shop"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"ShopX",
+						"Victor.luau"
+					),
+					""
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.exists(abs("src/ShopX/Victor.luau"))).toBe(true);
+			expect(await fs.exists(abs("src/Shop"))).toBe(false);
+		});
+
+		it("should place a renamed feature by routing when a marked module changes its form", async () => {
+			await prepare(["src/Shop/Victor@Server.luau"]);
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				for (const file of ["init.luau", "Kid.luau"])
+					await fs.writeFile(
+						mirror("ServerScriptService", "ShopX", "Victor", file),
+						""
+					);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop"))).toBe(false);
+		});
+
 		it("should rename a feature whose old instance lost a script Studio deleted", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",

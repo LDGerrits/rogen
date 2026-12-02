@@ -202,7 +202,7 @@ export class SyncbackLayout {
 		return most[0];
 	}
 
-	private rootOf(source: string): string | undefined {
+	rootOf(source: string): string | undefined {
 		return this.roots.find((root) => containsPosix(root, source));
 	}
 

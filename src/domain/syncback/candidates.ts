@@ -271,7 +271,7 @@ export class Candidates {
 	): Promise<{ readonly candidates: Candidate[]; readonly reason: string }> {
 		const { router } = this;
 		const name = instanceKey([...instance.parent, instance.name]);
-		const placement = router.place(instance);
+		const placement = router.place(instance, this.vanishedFrom(instance));
 		if (placement.kind === "conflict") {
 			const [only] = instance.files;
 			const model =
@@ -332,6 +332,35 @@ export class Candidates {
 			candidates.push({ source, operations, landings });
 		}
 		return { candidates, reason: "routing places it nowhere" };
+	}
+
+	/**
+	 * The source path that held the siblings of the instance which the place
+	 * no longer has, when it held all their files: a renamed feature stays
+	 * there.
+	 */
+	private vanishedFrom(instance: AddedInstance): string | undefined {
+		const { layout } = this.workspace;
+		const { parent } = instance;
+		const siblings = layout.placed.filter(
+			({ instancePath }) =>
+				instancePath.length > parent.length &&
+				parent.every((name, at) => instancePath[at] === name) &&
+				instancePath[parent.length] !== instance.name
+		);
+		const gone = new Set(
+			siblings
+				.filter(({ source }) => this.removed.has(toNative(source)))
+				.map(({ instancePath }) => instancePath[parent.length])
+		);
+		const roots = new Set(
+			siblings
+				.filter(({ instancePath }) =>
+					gone.has(instancePath[parent.length])
+				)
+				.map(({ source }) => layout.rootOf(source))
+		);
+		return roots.size === 1 ? [...roots][0] : undefined;
 	}
 
 	private async forbidden(
