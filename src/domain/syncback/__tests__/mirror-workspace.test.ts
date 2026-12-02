@@ -505,4 +505,57 @@ describe("MirrorWorkspace", () => {
 			);
 		});
 	});
+
+	describe("the layout of the place", () => {
+		const opened = async (spec: Parameters<typeof configOf>[0] = {}) => {
+			const config = await prepared(
+				["src/Combat/Server/Combat.luau"],
+				spec
+			);
+			return (
+				await workspaceOpenerOf(fakes()).open(requestOf(config))
+			).unwrap();
+		};
+
+		it("should list the files Rojo writes into a folder for each service, as instances", async () => {
+			const workspace = await opened();
+			const run = jest.spyOn(rojo, "runOn");
+			rojo.say = async () => [
+				"Writing ReplicatedStorage/Shared/Holder/init.luau",
+				"Writing ReplicatedStorage/Shared/Holder/Alpha.luau",
+				"Writing ReplicatedStorage/Shared/Holder/Deep",
+				"Writing ReplicatedStorage/Shared/Holder/Deep/Beta.server.luau",
+				"Writing ReplicatedStorage/Shared/Holder/init.meta.json",
+				"Writing to the file system...",
+			];
+
+			const layout = await workspace.placeLayout(
+				new AbortController().signal
+			);
+
+			expect(layout?.scripts).toEqual(
+				new Set(["ReplicatedStorage/Shared/Holder"])
+			);
+			expect(layout?.instances).toEqual([
+				["ReplicatedStorage", "Shared", "Holder", "Alpha"],
+				["ReplicatedStorage", "Shared", "Holder", "Deep", "Beta"],
+			]);
+			expect(run.mock.calls[0][1].projectFile).toContain(
+				"probe.project.json"
+			);
+			expect(await fs.exists(abs(".rogen-syncback/probe"))).toBe(false);
+		});
+
+		it("should know nothing when Rojo can't list the place", async () => {
+			const workspace = await opened();
+			rojo.say = async () =>
+				new DiagnosticsError([
+					errorDiagnostic("rojo.failed", { resource: "/repo" }, "no"),
+				]);
+
+			expect(
+				await workspace.placeLayout(new AbortController().signal)
+			).toBeUndefined();
+		});
+	});
 });

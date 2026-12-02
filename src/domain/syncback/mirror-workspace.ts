@@ -16,7 +16,8 @@ import {
 import { isSyncbackFileName } from "../config/config.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
-import { RojoProjectFile } from "../rojo/rojo-project.js";
+import { RojoProjectFile, childNodes } from "../rojo/rojo-project.js";
+import { SyncRules } from "../rojo/sync-rules.js";
 import { ProjectText } from "../rojo/project-text.js";
 import { ServerMessage } from "../runner/rojo-server.js";
 import { AddedPath } from "./added-instances.js";
@@ -60,6 +61,15 @@ export interface Copied {
 }
 
 type CopySource = Pick<Copied, "mirror" | "target">;
+
+/** The instances the place holds that Rojo writes as files, by instance path. */
+export interface PlaceLayout {
+	readonly instances: readonly (readonly string[])[];
+	/** The instances Rojo writes as a folder with an init script. */
+	readonly scripts: ReadonlySet<string>;
+}
+
+const PROBE = "probe";
 
 export interface MirrorRun {
 	readonly copied: readonly Copied[];
@@ -171,6 +181,54 @@ export class MirrorWorkspace {
 					true
 				);
 		}
+	}
+
+	/**
+	 * What the place holds, found by listing what Rojo would write into empty
+	 * folders for each service of the project, which shows the children of a
+	 * script that Rojo can't write beside the file the mirror holds for it.
+	 */
+	async placeLayout(signal: AbortSignal): Promise<PlaceLayout | undefined> {
+		const { tree } = this.mirror.file;
+		const services = childNodes(tree);
+		if (services.length === 0) return undefined;
+		const dir = path.join(path.dirname(this.root), PROBE);
+		const file = path.join(dir, "probe.project.json");
+		const probe = {
+			name: this.mirror.file.name,
+			tree: {
+				$className: tree.$className,
+				...Object.fromEntries(
+					services.map(([name, node]) => [
+						name,
+						{ $className: node.$className ?? name, $path: name },
+					])
+				),
+			},
+		};
+		for (const [name] of services)
+			await this.fileSystemService.createDirectory(path.join(dir, name));
+		await this.fileSystemService.writeFile(file, ProjectText.of(probe));
+		const rojo = this.instantiationService.createInstance(
+			RojoSyncback,
+			this.request
+		);
+		const ran = await rojo.dryOn(file, signal);
+		await this.fileSystemService.delete(dir, true);
+		if (ran.isErr()) return undefined;
+		const instances: string[][] = [];
+		const scripts = new Set<string>();
+		for (const written of RojoSyncback.written(ran.value)) {
+			const names = written.split("/");
+			const name = names[names.length - 1];
+			const folder = names.slice(0, -1);
+			const kind = RojoFile.at(written, SyncRules.DEFAULT).kind;
+			if (RojoFile.INIT_FILES.has(name)) {
+				if (kind === "script") scripts.add(instanceKey(folder));
+			} else if (kind !== undefined)
+				instances.push([...folder, instanceNameOf(name)]);
+		}
+		return { instances, scripts };
 	}
 
 	walk(): Promise<Result<AddedPath[], Error>> {

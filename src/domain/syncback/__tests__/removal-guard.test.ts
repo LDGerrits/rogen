@@ -2,7 +2,7 @@ import { err, ok } from "../../../base/result.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { abs, configOf } from "../../write/__tests__/fixtures.js";
 import { MirrorPlan, Operation } from "../mirror-plan.js";
-import { Copied, MirrorWorkspace } from "../mirror-workspace.js";
+import { Copied, MirrorWorkspace, PlaceLayout } from "../mirror-workspace.js";
 import { RemovalGuard } from "../removal-guard.js";
 
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -31,6 +31,7 @@ describe("RemovalGuard", () => {
 	let place: Record<string, string>;
 	let walkFails: boolean;
 	let globbed: string[];
+	let layout: PlaceLayout | undefined;
 
 	const workspace = (): MirrorWorkspace =>
 		({
@@ -45,6 +46,11 @@ describe("RemovalGuard", () => {
 							}))
 						),
 			read: async (at: string) => bytes(place[at]),
+			placeLayout: async () => layout,
+			instanceAt: (at: string) =>
+				at
+					.replace(/^src\//, "ReplicatedStorage/")
+					.replace(/\.[^/]*$/, ""),
 			isIgnored: (target: string) =>
 				target.endsWith(".ignored") ||
 				globbed.some((name) => target.endsWith(name)),
@@ -68,7 +74,8 @@ describe("RemovalGuard", () => {
 			workspace(),
 			copied.map(
 				(target) => ({ mirror: target.slice(1), target }) as Copied
-			)
+			),
+			new AbortController().signal
 		);
 
 	beforeEach(async () => {
@@ -76,6 +83,7 @@ describe("RemovalGuard", () => {
 		place = {};
 		walkFails = false;
 		globbed = [];
+		layout = undefined;
 		await fs.writeFile(abs("src/Pets/Alpha.luau"), SCRIPT);
 	});
 
@@ -243,6 +251,106 @@ describe("RemovalGuard", () => {
 		]);
 
 		expect(plan.operations).toHaveLength(2);
+	});
+
+	describe("a script the place holds below a module stored as a file", () => {
+		beforeEach(() => {
+			place["src/Holder.luau"] = "return {}\n";
+			layout = {
+				instances: [["ReplicatedStorage", "Holder", "Alpha"]],
+				scripts: new Set(["ReplicatedStorage/Holder"]),
+			};
+		});
+
+		it("should keep its old file and say what to do", async () => {
+			const file = abs("src/Pets/Alpha.luau");
+
+			const plan = await kept([
+				remove(file, "ReplicatedStorage/Pets/Alpha"),
+			]);
+
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced).toEqual([
+				{
+					instance: "ReplicatedStorage/Holder/Alpha",
+					reason: `its new parent ReplicatedStorage/Holder is a module stored as a file, which Rojo can't give children, so its old file ${file} was kept. Make ReplicatedStorage/Holder a folder module (a folder holding init.luau) in the source, then run syncback again`,
+				},
+			]);
+		});
+
+		it("should keep the file of a data module as well", async () => {
+			const file = abs("src/Pets/Alpha.luau");
+			place["src/Data.json"] = "{}";
+			delete place["src/Holder.luau"];
+			layout = {
+				instances: [["ReplicatedStorage", "Data", "Alpha"]],
+				scripts: new Set(["ReplicatedStorage/Data"]),
+			};
+
+			const plan = await kept([remove(file)]);
+
+			expect(plan.operations).toEqual([]);
+		});
+
+		it("should keep the file of a folder module by its folder", async () => {
+			const file = abs("src/Pets/Alpha/init.luau");
+			await fs.writeFile(file, "return 1\n");
+
+			const plan = await kept([remove(file)]);
+
+			expect(plan.operations).toEqual([]);
+		});
+
+		it("should keep no .gitkeep in the folder of a kept file", async () => {
+			const plan = await kept([
+				remove(abs("src/Pets/Alpha.luau")),
+				write(abs("src/Pets/.gitkeep"), ""),
+				write(abs("src/Other/.gitkeep"), ""),
+			]);
+
+			expect(plan.operations.map(({ file }) => file)).toEqual([
+				abs("src/Other/.gitkeep"),
+			]);
+		});
+
+		it("should remove the file when the parent is a folder module", async () => {
+			delete place["src/Holder.luau"];
+			place["src/Holder/init.luau"] = "return {}\n";
+
+			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should remove the file when the parent is no script in the place", async () => {
+			layout = { instances: layout!.instances, scripts: new Set() };
+
+			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should remove the file of another name", async () => {
+			const plan = await kept([remove(abs("src/Pets/Beta.luau"))]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should remove the file when the layout is unknown", async () => {
+			layout = undefined;
+
+			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should remove the file when the mirror can't be read", async () => {
+			walkFails = true;
+
+			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
 	});
 
 	describe("a folder removed whole", () => {

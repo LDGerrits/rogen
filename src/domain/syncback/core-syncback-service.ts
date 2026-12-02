@@ -333,7 +333,7 @@ export class CoreSyncbackService implements SyncbackService {
 		return ok(
 			await this.instantiationService
 				.createInstance(RemovalGuard)
-				.keep(planned.value, workspace, ran.value.copied)
+				.keep(planned.value, workspace, ran.value.copied, signal)
 		);
 	}
 }

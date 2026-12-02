@@ -144,9 +144,18 @@ export class MirrorPlan implements SyncbackPlan {
 			);
 		const earlier = removing(this.operations);
 		const now = removing(operations);
-		const listed = this.listed.filter(
-			({ kind, file }) =>
-				kind !== "remove" || !earlier.has(file) || now.has(file)
+		const writing = (list: readonly Operation[]) =>
+			new Set(
+				list
+					.filter(({ kind }) => kind === "write")
+					.map(({ file }) => file)
+			);
+		const wrote = writing(this.operations);
+		const writes = writing(operations);
+		const listed = this.listed.filter(({ kind, file }) =>
+			kind === "remove"
+				? !earlier.has(file) || now.has(file)
+				: !wrote.has(file) || writes.has(file)
 		);
 		const shown = new Set(listed.map(({ file }) => file));
 		for (const file of now)
