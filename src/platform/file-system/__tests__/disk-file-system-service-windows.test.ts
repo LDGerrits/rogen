@@ -86,4 +86,36 @@ describe("DiskFileSystemService on Windows", () => {
 		).rejects.toMatchObject({ code: "ENOENT" });
 		expect(spy).toHaveBeenCalledTimes(1);
 	});
+
+	describe("readFile", () => {
+		const readFile = fs.promises.readFile;
+
+		it("should read a file another program held open for a moment", async () => {
+			const spy = jest
+				.spyOn(fs.promises, "readFile")
+				.mockRejectedValueOnce(failure("EBUSY"))
+				.mockRejectedValueOnce(failure("EPERM"))
+				.mockImplementation(readFile);
+
+			expect(await service.readFile(destination)).toBe("old");
+			expect(spy).toHaveBeenCalledTimes(3);
+		});
+
+		it("should fail with the error when the file stays held", async () => {
+			const spy = jest
+				.spyOn(fs.promises, "readFile")
+				.mockRejectedValue(failure("EBUSY"));
+
+			await expect(service.readFile(destination)).rejects.toMatchObject({
+				code: "EBUSY",
+			});
+			expect(spy).toHaveBeenCalledTimes(9);
+		});
+
+		it("should not retry a file that is missing", async () => {
+			await expect(
+				service.readFile(path.join(dir, "none.json"))
+			).rejects.toMatchObject({ code: "ENOENT" });
+		});
+	});
 });

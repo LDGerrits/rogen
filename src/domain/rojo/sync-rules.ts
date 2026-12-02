@@ -87,6 +87,9 @@ export const DEFAULT_SYNC_RULES: readonly SyncRule[] = [
 export class SyncRules {
 	static readonly DEFAULT = new SyncRules(DEFAULT_SYNC_RULES);
 
+	private lastDir: string | undefined;
+	private lastRelative = "";
+
 	constructor(
 		private readonly rules: readonly SyncRule[],
 		private readonly ownCount = 0,
@@ -143,8 +146,13 @@ export class SyncRules {
 		};
 	}
 
+	/** The files of a folder come one after another, so the last answer serves. */
 	relativeDir(dir: string): string {
-		return path.posix.relative(this.dir, dir);
+		if (dir !== this.lastDir) {
+			this.lastDir = dir;
+			this.lastRelative = path.posix.relative(this.dir, dir);
+		}
+		return this.lastRelative;
 	}
 
 	get own(): readonly SyncRule[] {

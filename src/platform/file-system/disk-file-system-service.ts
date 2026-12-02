@@ -56,21 +56,25 @@ export function isUnfollowableLink(target: string): boolean {
 }
 
 /**
- * The waits between tries of a replacing rename Windows refuses while another
- * program has either file open: about 2.5 seconds in all.
+ * The waits between tries of a rename that replaces, or a read, which Windows
+ * refuses while another program has the file open: about 2.5 seconds in all.
  */
 const BUSY_REPLACE_WAITS_MS = [10, 20, 40, 80, 160, 320, 640, 1280];
 
-async function replaceOnceFree(from: string, to: string): Promise<void> {
+async function onceFree<T>(attempt: () => Promise<T>): Promise<T> {
 	for (const wait of BUSY_REPLACE_WAITS_MS) {
 		try {
-			return await fs.promises.rename(from, to);
+			return await attempt();
 		} catch (error) {
 			if (!ErrorUtils.hasCode(error, "EPERM", "EBUSY")) throw error;
 		}
 		await timeout(wait);
 	}
-	await fs.promises.rename(from, to);
+	return attempt();
+}
+
+function replaceOnceFree(from: string, to: string): Promise<void> {
+	return onceFree(() => fs.promises.rename(from, to));
 }
 
 async function isCaseOnlyRename(
@@ -164,7 +168,8 @@ export class DiskFileSystemService implements FileSystemService {
 	}
 
 	async readFile(filePath: string): Promise<string> {
-		return fs.promises.readFile(filePath, "utf-8");
+		const read = () => fs.promises.readFile(filePath, "utf-8");
+		return isWindows ? onceFree(read) : read();
 	}
 
 	async readFileBytes(filePath: string): Promise<Uint8Array> {

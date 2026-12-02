@@ -1,3 +1,4 @@
+import { isWindows } from "../../base/platform.js";
 import { AbstractLogService, LogKind } from "./abstract-log-service.js";
 import { OutputStream } from "./log-service.js";
 
@@ -15,6 +16,9 @@ export class PlainLogService extends AbstractLogService {
 	private inStep = false;
 
 	protected write(kind: LogKind, stream: OutputStream, text: string): void {
+		// Windows PowerShell 5.1 decodes captured output as the OEM code page,
+		// which turns "·" into "┬╖".
+		if (isWindows) text = text.replaceAll(" · ", " - ");
 		const line = stream === "stderr" ? console.error : console.info;
 		switch (kind) {
 			case "intro":

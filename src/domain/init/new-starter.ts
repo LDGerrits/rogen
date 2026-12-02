@@ -1,4 +1,5 @@
 import path from "path";
+import { toNative } from "../../base/path.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
 import { DEFAULT_CONFIG_FILE, DEFAULT_PROJECT_FILE } from "../config/config.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
@@ -90,7 +91,7 @@ export class NewStarter implements SetupProject {
 	private sampleNote(builder: InitPlanBuilder): string {
 		const { places } = this;
 		const here = (...parts: string[]) =>
-			builder.fromHere(path.posix.join(...parts));
+			toNative(builder.fromHere(path.posix.join(...parts)));
 		const configFile = here(this.configFile);
 		return places
 			? `Greeter sample in ${here(places.commonSourcePath)}, Welcome in ${here(places.placeSourcePath)}, Rojo's Baseplate in ${configFile}.`

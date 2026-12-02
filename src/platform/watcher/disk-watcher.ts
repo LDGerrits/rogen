@@ -67,6 +67,11 @@ class WatchSession {
 	private readonly unfollowed = new Set<string>();
 	private ready = false;
 	private closed = false;
+	/**
+	 * What the filter answered while chokidar scanned, which asks about each
+	 * path three times: a folder of 15,000 files took seconds to look at.
+	 */
+	private readonly answers = new Map<string, boolean>();
 	private readonly seen = new Map<string, string | undefined>();
 	/**
 	 * Folders chokidar could not read; chokidar reports nothing when one
@@ -97,7 +102,7 @@ class WatchSession {
 			persistent: true,
 			followSymlinks: true,
 			ignored: (target: string) =>
-				filter.skips(target) || this.skipUnfollowable(target),
+				this.skips(target, () => filter.skips(target)),
 		});
 
 		for (const [event, type, fileType] of CHOKIDAR_EVENTS)
@@ -120,6 +125,7 @@ class WatchSession {
 		this.cancel = undefined;
 		if (cancelled || this.closed) return;
 		this.ready = true;
+		this.answers.clear();
 		this.watchForReturns();
 	}
 
@@ -212,6 +218,14 @@ class WatchSession {
 			this.unreportedUntilWatched.delete(target);
 			this.fireEvent(FileChangeType.ADDED, target, fileType);
 		}
+	}
+
+	private skips(target: string, filtered: () => boolean): boolean {
+		const known = this.answers.get(target);
+		if (known !== undefined) return known;
+		const skipped = filtered() || this.skipUnfollowable(target);
+		if (!this.ready) this.answers.set(target, skipped);
+		return skipped;
 	}
 
 	private skipUnfollowable(target: string): boolean {

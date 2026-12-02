@@ -169,6 +169,79 @@ describe("ServerRecords", () => {
 		});
 	});
 
+	describe("two servers of one port", () => {
+		const other = new ServeAddress("::1", 34872);
+		const otherInfo = { ...info, session: "s2" };
+
+		it("should keep each server's record when they bind different addresses", async () => {
+			await records.write(address, info, served);
+			await recordsOf(fs, "/tmp", 5000).write(other, otherInfo, served);
+
+			expect(await records.recordOf(address, info)).toEqual(
+				expect.objectContaining({ host: "127.0.0.1", owner: 4242 })
+			);
+			expect(await records.recordOf(other, otherInfo)).toEqual(
+				expect.objectContaining({ host: "::1", owner: 5000 })
+			);
+		});
+
+		it("should leave the other's record when one stops", async () => {
+			await records.write(address, info, served);
+			const second = recordsOf(fs, "/tmp", 5000);
+			await second.write(other, otherInfo, served);
+
+			await second.remove(other, otherInfo);
+
+			expect(await records.recordOf(address, info)).toBeDefined();
+			expect(await records.recordOf(other, otherInfo)).toBeUndefined();
+		});
+
+		it("should replace the record of a server that left the same address", async () => {
+			await records.write(address, info, served);
+			await fs.writeFile(
+				"/tmp/rogen-serve/34872.json",
+				JSON.stringify({
+					host: "127.0.0.1",
+					port: 34872,
+					project: "Game",
+					projectFile: "/repo/default.project.json",
+					session: "s0",
+				})
+			);
+
+			await recordsOf(fs, "/tmp", 5000).write(address, otherInfo, served);
+
+			expect(
+				(await fs.readDirectory("/tmp/rogen-serve")).map(
+					([name]) => name
+				)
+			).toEqual(["34872-s2.json"]);
+		});
+
+		it("should still write when it can't delete the record it replaces", async () => {
+			await records.write(address, info, served);
+			jest.spyOn(fs, "delete").mockRejectedValue(new Error("EBUSY"));
+
+			await recordsOf(fs, "/tmp", 5000).write(address, otherInfo, served);
+
+			expect(await records.recordOf(address, otherInfo)).toBeDefined();
+		});
+
+		it("should not touch a record being written or one of another port", async () => {
+			await fs.writeFile("/tmp/rogen-serve/34872-s1.json.4242.tmp", "{");
+			await fs.writeFile("/tmp/rogen-serve/3487-s1.json", "{");
+			await fs.writeFile("/tmp/rogen-serve/348721.json", "{");
+
+			await recordsOf(fs, "/tmp", 5000).write(address, otherInfo, served);
+
+			expect(
+				await fs.exists("/tmp/rogen-serve/34872-s1.json.4242.tmp")
+			).toBe(true);
+			expect(await fs.exists("/tmp/rogen-serve/3487-s1.json")).toBe(true);
+			expect(await fs.exists("/tmp/rogen-serve/348721.json")).toBe(true);
+		});
+	});
+
 	describe("remove", () => {
 		it("should forget a record it wrote for the session", async () => {
 			await records.write(address, info, served);
