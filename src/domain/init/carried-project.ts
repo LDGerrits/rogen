@@ -1,3 +1,4 @@
+import { commonFolderPosix } from "../../base/path.js";
 import { joinedBriefly, joinedWithAnd } from "../../base/strings.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
 import { WrittenTree } from "../rojo/project-text.js";
@@ -119,6 +120,11 @@ export class CarriedProject implements SetupProject {
 			builder.setAction("lift");
 		}
 		for (const note of code.notes) builder.addNote(note);
+		if (tree.kind === "lift" && this.processedPath)
+			builder.setProcessed({
+				folder: this.processedPath,
+				sourcePath: commonFolderPosix(sourcePaths),
+			});
 		if (tree.kind === "lift" && processed)
 			builder.addNote(
 				CarriedProject.processedNote(sourcePaths, processed)

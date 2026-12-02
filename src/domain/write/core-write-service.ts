@@ -36,6 +36,7 @@ import {
 	WriteService,
 	WriteDraft,
 	Diagnosis,
+	Landings,
 	LocateQuery,
 	LocatedDiagnosis,
 	Locations,
@@ -256,6 +257,17 @@ export class CoreWriteService implements WriteService {
 			errors,
 			skipped: skippedByEveryConfig(located.value.configs),
 		});
+	}
+
+	async landings(
+		selection: ConfigSelection,
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>> {
+		const { set } = WriteSet.partition(selection);
+		const listing = await this.indexService.list(set.indexedPaths);
+		return this.instantiationService
+			.createInstance(Locator, listing, this.syncTools)
+			.landings(set.configs, asked);
 	}
 
 	async diagnose(query: LocateQuery): Promise<Result<Diagnosis, Error>> {
