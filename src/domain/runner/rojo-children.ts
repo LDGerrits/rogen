@@ -1,3 +1,4 @@
+import path from "path";
 import { Sequencer } from "../../base/async.js";
 import { AbstractDisposable, Disposable } from "../../base/disposable.js";
 import { ErrorUtils } from "../../base/errors.js";
@@ -42,7 +43,7 @@ interface Running<C> {
  * The Rojo children of a watched Rojo run, one per config. A child starts once
  * its config is first written and restarts only when its place changes, since
  * Rojo reloads its own project file, or when the file drops a `globIgnorePaths`
- * entry, which Rojo keeps until it restarts. A config that replaces another
+ * entry that still matches a path, which Rojo keeps until it restarts. A config that replaces another
  * with the same place keeps its child. Like Rojo, an error before the first start ends
  * the run, and one after it is only reported.
  */
@@ -128,12 +129,16 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 		super[Symbol.dispose]();
 	}
 
-	private static drops(
+	private drops(
 		running: Running<RojoChild>,
+		config: ResolvedConfig,
 		ignores: readonly string[]
 	): boolean {
 		const kept = new Set(ignores);
-		return [...running.ignores].some((glob) => !kept.has(glob));
+		const base = path.dirname(config.projectFile);
+		return [...running.ignores].some(
+			(glob) => !kept.has(glob) && this.watch.hasPathMatching(base, glob)
+		);
 	}
 
 	private static async end(child: RojoChild): Promise<void> {
@@ -209,7 +214,7 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 		const running = this.running.get(config.id);
 		const ignores = this.ignores.get(config.id) ?? [];
 		const samePlace = running?.place === place;
-		if (running && samePlace && !RojoChildren.drops(running, ignores)) {
+		if (running && samePlace && !this.drops(running, config, ignores)) {
 			for (const glob of ignores) running.ignores.add(glob);
 			host.follow?.(running.child, config);
 			return;

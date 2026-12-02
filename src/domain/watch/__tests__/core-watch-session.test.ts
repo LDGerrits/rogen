@@ -141,6 +141,28 @@ describe("CoreWatchSession", () => {
 		expect(await fs.exists("/repo/default.project.json")).toBe(true);
 	});
 
+	describe("hasPathMatching", () => {
+		it("should match a listed file or folder under the base, and nothing that is gone", async () => {
+			await fs.writeFile("/repo/src/Shop/Util.luau", "");
+			const session = await start();
+
+			expect(session.hasPathMatching("/repo", "src/Shop/Util.luau")).toBe(
+				true
+			);
+			expect(session.hasPathMatching("/repo", "src/Shop")).toBe(true);
+			expect(session.hasPathMatching("/repo", "src/Shop/**")).toBe(true);
+			expect(
+				session.hasPathMatching("/repo", "!src/Shop/Util.luau")
+			).toBe(true);
+			expect(
+				session.hasPathMatching("/repo", "src/Shop/Helpers.luau")
+			).toBe(false);
+			expect(session.hasPathMatching("/repo/src/Shop", "src/Shop")).toBe(
+				false
+			);
+		});
+	});
+
 	it("should refuse to start twice, which would report every update twice", async () => {
 		const session = await start();
 

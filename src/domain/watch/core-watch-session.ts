@@ -1,3 +1,5 @@
+import { isGlobsetMatch, negationOf } from "../../base/glob.js";
+import { isInside, relativeTo, toPosix } from "../../base/path.js";
 import { Sequencer } from "../../base/async.js";
 import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, onUnexpectedError } from "../../base/errors.js";
@@ -68,6 +70,20 @@ export class CoreWatchSession
 
 	get configs(): readonly ResolvedConfig[] {
 		return this.writeSet.configs;
+	}
+
+	hasPathMatching(base: string, glob: string): boolean {
+		const { body } = negationOf(glob);
+		for (const [directory, entries] of this.listing.directories)
+			for (const name of entries.keys()) {
+				const path = `${directory}/${name}`;
+				if (
+					isInside(path, base) &&
+					isGlobsetMatch(toPosix(relativeTo(base, path)), body)
+				)
+					return true;
+			}
+		return false;
 	}
 
 	async start(): Promise<Result<void, Error>> {
