@@ -324,6 +324,19 @@ export class MemoryFileSystemService
 		copy.modified = source.modified;
 	}
 
+	async copyPermissions(): Promise<void> {}
+
+	async readLink(filePath: string): Promise<string> {
+		const { node, failure } = this.walk(filePath, false);
+		if (!node) throw walkError(failure!, "readlink", filePath);
+		if (node.type !== FileType.SymbolicLink)
+			throw fileSystemError(
+				"EINVAL",
+				`EINVAL: invalid argument, readlink '${filePath}'`
+			);
+		return node.target;
+	}
+
 	async writeFile(filePath: string, content: string): Promise<void> {
 		await this.store(filePath, content);
 	}

@@ -119,6 +119,42 @@ describe("DiskFileSystemService", () => {
 		});
 	});
 
+	describe("copyPermissions", () => {
+		const onPosix = process.platform === "win32" ? it.skip : it;
+
+		onPosix("should give a file the mode of another", async () => {
+			const from = path.join(dir, "a.md");
+			const to = path.join(dir, "b.md");
+			await disk.writeFile(from, "a");
+			await disk.writeFile(to, "b");
+			fs.chmodSync(from, 0o600);
+			fs.chmodSync(to, 0o644);
+
+			await disk.copyPermissions(from, to);
+
+			expect(fs.statSync(to).mode & 0o777).toBe(0o600);
+		});
+	});
+
+	describe("readLink", () => {
+		it("should give where a link points, from the link's folder", async () => {
+			fs.mkdirSync(path.join(dir, "docs"));
+			fs.writeFileSync(path.join(dir, "a.md"), "a");
+			fs.symlinkSync(
+				path.join("..", "a.md"),
+				path.join(dir, "docs", "b.md")
+			);
+			fs.symlinkSync("missing.md", path.join(dir, "c.md"));
+
+			expect(await disk.readLink(path.join(dir, "docs", "b.md"))).toBe(
+				path.join(dir, "a.md")
+			);
+			expect(await disk.readLink(path.join(dir, "c.md"))).toBe(
+				path.join(dir, "missing.md")
+			);
+		});
+	});
+
 	describe("readDirectory", () => {
 		const canDenyAccess =
 			process.platform !== "win32" && process.getuid?.() !== 0;

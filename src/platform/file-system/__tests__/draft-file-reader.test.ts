@@ -216,6 +216,16 @@ describe("DraftFileReader", () => {
 		);
 	});
 
+	it("should read a link of the disk and fail on a path it doesn't have", async () => {
+		await base.createSymbolicLink(at("src", "Old.luau"), at("Link"));
+		const reader = draftOf({});
+
+		expect(await reader.readLink(at("Link"))).toBe(at("src", "Old.luau"));
+		await expect(reader.readLink(at("Nope"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+	});
+
 	it("should refuse every write", async () => {
 		const reader = draftOf({});
 		const file = at("src", "Kept.luau");
@@ -224,6 +234,7 @@ describe("DraftFileReader", () => {
 			() => reader.createDirectory(),
 			() => reader.writeFileBytes(),
 			() => reader.copyFile(),
+			() => reader.copyPermissions(),
 			() => reader.writeFile(),
 			() => reader.createFile(),
 			() => reader.delete(),

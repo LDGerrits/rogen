@@ -195,6 +195,19 @@ export class DiskFileSystemService implements FileSystemService {
 		await fs.promises.utimes(to, atime, mtime);
 	}
 
+	async copyPermissions(from: string, to: string): Promise<void> {
+		if (isWindows) return;
+		const { mode } = await fs.promises.stat(from);
+		await fs.promises.chmod(to, mode & 0o7777);
+	}
+
+	async readLink(filePath: string): Promise<string> {
+		return path.resolve(
+			path.dirname(filePath),
+			await fs.promises.readlink(filePath)
+		);
+	}
+
 	async lastModified(filePath: string): Promise<number> {
 		return (await fs.promises.stat(filePath)).mtimeMs;
 	}

@@ -53,6 +53,14 @@ describe("DiskFileSystemService on Windows", () => {
 		expect(spy).toHaveBeenCalledTimes(3);
 	});
 
+	it("should leave permissions alone, which Windows has none of", async () => {
+		const chmod = jest.spyOn(fs.promises, "chmod");
+
+		await service.copyPermissions(source, destination);
+
+		expect(chmod).not.toHaveBeenCalled();
+	});
+
 	it("should fail with the error when the file stays held", async () => {
 		const spy = jest
 			.spyOn(fs.promises, "rename")
