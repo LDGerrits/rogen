@@ -100,7 +100,14 @@ export const serveLineShape = S.union(
 	S.object({
 		stopped: S.object({
 			...serverEventFields,
-			reason: S.enum("exited", "crashed", "removed", "moved", "shutdown"),
+			reason: S.enum(
+				"exited",
+				"crashed",
+				"removed",
+				"moved",
+				"restarted",
+				"shutdown"
+			),
 			code: S.optional(S.nullable(S.integer)),
 			signal: S.optional(S.nullable(S.string)),
 		}),
@@ -127,6 +134,8 @@ export interface ServeReporter {
 const RETIRED_BECAUSE = {
 	removed: "its config is gone",
 	moved: "its address changed",
+	restarted:
+		"it no longer ignores a path, which Rojo only drops on a restart",
 } as const;
 
 export class ServeLog implements ServeReporter {

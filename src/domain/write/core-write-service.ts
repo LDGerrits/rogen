@@ -559,7 +559,8 @@ export class CoreWriteService implements WriteService {
 							written.value ? "wrote" : "unchanged",
 							findings,
 							summary,
-							readFiles
+							readFiles,
+							projectFile.globIgnorePaths
 						)
 			);
 		}
@@ -633,7 +634,8 @@ export class CoreWriteService implements WriteService {
 					kind ?? outcome.kind,
 					findings,
 					summary,
-					readFiles
+					readFiles,
+					outcome.ignores
 				);
 		}
 	}
