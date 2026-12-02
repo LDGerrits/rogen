@@ -511,6 +511,72 @@ describe("CoreInitService", () => {
 			}
 		);
 
+		it.each(["CLAUDE.md", "GEMINI.md"])(
+			"should leave a %s that links to another missing file alone, and say so",
+			async (own) => {
+				await fileSystem.createSymbolicLink(
+					path.join(directory, "docs", "RULES.md"),
+					path.join(directory, own)
+				);
+
+				const plan = (
+					await serviceFor().plan({ choices: { sample: false } })
+				).unwrap();
+
+				expect(
+					plan?.files.filter(({ fileName }) =>
+						fileName.endsWith(".md")
+					)
+				).toEqual([{ fileName: "AGENTS.md", content: agentBlock }]);
+				expect(plan?.notes).toContain(
+					`Left ${own} alone: it links to docs/RULES.md, which doesn't exist, so the agent that reads ${own} gets no rules. Create docs/RULES.md, or link ${own} to AGENTS.md, then run 'rogen init --agent-rules'.`
+				);
+			}
+		);
+
+		it("should not take a link that points at an existing file for a broken one", async () => {
+			await write("docs/RULES.md", "# Rules\n");
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes.join("\n")).not.toContain("doesn't exist");
+		});
+
+		it("should leave a link named AGENTS.md that points nowhere out of the notes", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "AGENTS.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes.join("\n")).not.toContain("doesn't exist");
+		});
+
+		it("should fail rather than guess when it can't read where a link points", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "AGENTS.md"),
+				path.join(directory, "CLAUDE.md")
+			);
+			jest.spyOn(fileSystem, "readLink").mockRejectedValueOnce(
+				new Error("busy")
+			);
+
+			const result = await serviceFor().plan();
+
+			expect((result as ResultError<Error>).error.message).toBe(
+				"Failed to read the link CLAUDE.md: busy"
+			);
+		});
+
 		it("should add the block once when AGENTS.md is the link to CLAUDE.md", async () => {
 			await write("CLAUDE.md", "# Project\n");
 			await fileSystem.createSymbolicLink(

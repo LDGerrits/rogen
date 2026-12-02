@@ -119,6 +119,10 @@ export class AgentSetup implements Setup<AgentChoices> {
 			builder.addNote(
 				`Left ${joinedWithAnd(damaged)} alone: ${damaged.length === 1 ? "it isn't" : "they aren't"} valid UTF-8, and init would replace what it can't read. Convert ${damaged.length === 1 ? "it" : "them"} to UTF-8, then run 'rogen init --agent-rules'.`
 			);
+		for (const { fileName, target } of this.agentFile.brokenLinks)
+			builder.addNote(
+				`Left ${fileName} alone: it links to ${target}, which doesn't exist, so the agent that reads ${fileName} gets no rules. Create ${target}, or link ${fileName} to AGENTS.md, then run 'rogen init --agent-rules'.`
+			);
 		if (this.agentFile.hasBlock && this.questions.choices.agentRules)
 			builder.addNote(
 				`Rogen's rules are in ${this.agentFile.blockFileName} already. A 'rogen write' keeps them current.`
