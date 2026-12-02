@@ -106,6 +106,14 @@ export class MirrorWorkspace {
 		);
 	}
 
+	get trash(): string {
+		return this.staging.trash;
+	}
+
+	keepTrash(): void {
+		this.staging.keepTrash();
+	}
+
 	hold<T>(
 		work: (signal: AbortSignal) => Promise<Result<T, Error>>
 	): Promise<Result<T, Error>> {

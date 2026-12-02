@@ -43,7 +43,12 @@ describe("PlanWriter where the file system ignores case", () => {
 				new Map(),
 				[],
 				[]
-			)
+			),
+			{
+				trash: abs(".rogen-syncback/removed"),
+				signal: new AbortController().signal,
+				keepTrash: () => undefined,
+			}
 		);
 	};
 
@@ -57,7 +62,7 @@ describe("PlanWriter where the file system ignores case", () => {
 		expect(await fs.readFile(fresh)).toBe("return 2");
 	});
 
-	it("should keep what a renamed file held when its new content can't be written", async () => {
+	it("should give a renamed file its old name back when its new content can't be written", async () => {
 		const fs = new MemoryFileSystemService();
 		await fs.writeFile(old, "return 1");
 		fs.writeFileBytes = async () => {
@@ -66,7 +71,26 @@ describe("PlanWriter where the file system ignores case", () => {
 
 		const result = await writeRename(fs);
 
-		expect(await fs.readFile(fresh)).toBe("return 1");
+		expect(await fs.readFile(old)).toBe("return 1");
 		expect(result.isErr() && result.error.message).toContain("disk full");
+	});
+
+	it("should say so when a renamed file can't get its old name back", async () => {
+		const fs = new MemoryFileSystemService();
+		await fs.writeFile(old, "return 1");
+		const renamed = fs.rename.bind(fs);
+		fs.rename = async (from, to, overwrite) => {
+			if (from === fresh) throw new Error("locked");
+			return renamed(from, to, overwrite);
+		};
+		fs.writeFileBytes = async () => {
+			throw new Error("disk full");
+		};
+
+		const result = await writeRename(fs);
+
+		expect(result.isErr() && result.error.message).toContain(
+			`${fresh} could not be renamed back to ${old}`
+		);
 	});
 });

@@ -627,8 +627,39 @@ describe("CoreSyncbackService", () => {
 		const outcome = await syncback("apply");
 
 		expect(errorOf(outcome).message).toContain(
-			`Syncback stopped at ${abs("src/Inventory/Bag@Server.luau")}, which could not be changed: resource busy or locked.`
+			`Syncback could not change ${abs("src/Inventory/Bag@Server.luau")}: resource busy or locked. Nothing was changed.`
 		);
+	});
+
+	it("should keep its work folder, and say what is left, when a failed run can't be undone", async () => {
+		await prepare([
+			"src/Inventory/Bag@Server.luau",
+			"src/Inventory/Pouch@Server.luau",
+		]);
+		rojo.say = async () => {
+			for (const name of ["Bag", "Pouch"])
+				await fs.writeFile(
+					mirror("ServerScriptService", "Inventory", `${name}.luau`),
+					"return 2"
+				);
+			return [];
+		};
+		const writeBytes = fs.writeFileBytes.bind(fs);
+		let writes = 0;
+		jest.spyOn(fs, "writeFileBytes").mockImplementation(
+			async (file, bytes) => {
+				if (writes++ > 0) throw new Error("EBUSY: locked");
+				return writeBytes(file, bytes);
+			}
+		);
+
+		const outcome = await syncback("apply");
+
+		expect(errorOf(outcome).message).toContain(
+			"could not undo all of it, so the source tree is not as it was"
+		);
+		expect(await fs.exists(abs(".rogen-syncback"))).toBe(true);
+		expect(await fs.exists(abs(".rogen-syncback/lock"))).toBe(false);
 	});
 
 	it("should write nothing when a run is asked to shut down after Rojo ran and before it writes", async () => {

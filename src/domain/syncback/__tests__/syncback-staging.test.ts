@@ -302,6 +302,18 @@ describe("SyncbackStaging", () => {
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});
 
+	it("should leave the folder, but not its lock, when asked to keep the removed files", async () => {
+		const used = await staging.use(async () => {
+			await fs.writeFile(`${staging.trash}/0`, "kept");
+			staging.keepTrash();
+			return ok(undefined);
+		});
+
+		expect(used.isOk()).toBe(true);
+		expect(await fs.readFile(`${staging.trash}/0`)).toBe("kept");
+		expect(await fs.exists(LOCK)).toBe(false);
+	});
+
 	it("should take the folder when it was let go of while the lock was being made", async () => {
 		const create = fs.createFile.bind(fs);
 		let released = false;

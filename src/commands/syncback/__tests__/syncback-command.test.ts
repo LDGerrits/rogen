@@ -563,7 +563,7 @@ describe("syncback command", () => {
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});
 
-	it("should report what it wrote, write the project file and exit as a shell reports Ctrl+C, when Ctrl+C comes while it writes", async () => {
+	it("should undo what it wrote and exit as a shell reports Ctrl+C, when Ctrl+C comes while it writes", async () => {
 		const lifecycle = new MockLifecycleService();
 		const { running, log } = start(
 			{ input: "game.rbxl", "non-interactive": true },
@@ -583,15 +583,10 @@ describe("syncback command", () => {
 		rojo.exit({ code: 0, signal: null });
 
 		expect(exitCode(await running, lifecycle.signal)).toBe(130);
-		expect(log.lines).toEqual([
-			"success: Wrote default.project.json.",
-			"info: Syncback wrote 2 changes.",
-		]);
-		expect(await fs.readFile(abs("src/Combat/Server/Loot.luau"))).toBe(
-			"return 1"
-		);
+		expect(log.lines).toEqual(["success: Wrote default.project.json."]);
+		expect(await fs.exists(abs("src/Combat/Server/Loot.luau"))).toBe(false);
 		expect(await fs.exists(abs("src/Combat/Server/Combat.luau"))).toBe(
-			false
+			true
 		);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});

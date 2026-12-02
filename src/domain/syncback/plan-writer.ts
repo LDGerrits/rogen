@@ -1,5 +1,5 @@
 import path from "path";
-import { IoError, failureReason } from "../../base/errors.js";
+import { CancelledError, IoError, failureReason } from "../../base/errors.js";
 import { PathSet, ancestors, samePath, toNative } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
@@ -14,7 +14,21 @@ import { ConfigLocations, WriteService } from "../write/write-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { Expected, MirrorPlan, Operation } from "./mirror-plan.js";
 import { landingMiss } from "./draft-routing.js";
+import { PlanUndoLog } from "./plan-undo-log.js";
 import { SyncbackRequest, SyncbackResult } from "./syncback.js";
+
+interface Failure {
+	readonly cancelled: boolean;
+	readonly reason: string;
+}
+
+export interface ApplyHold {
+	/** A folder on the file system of the sources, where removed files wait. */
+	readonly trash: string;
+	readonly signal: AbortSignal;
+	/** Keeps `trash` when the run ends, because a file in it was not put back. */
+	keepTrash(): void;
+}
 
 export class PlanWriter {
 	constructor(
@@ -25,9 +39,10 @@ export class PlanWriter {
 
 	async write(
 		request: SyncbackRequest,
-		plan: MirrorPlan
+		plan: MirrorPlan,
+		hold: ApplyHold
 	): Promise<Result<SyncbackResult, Error>> {
-		const failure = await this.apply(plan);
+		const failure = await this.apply(plan, hold);
 		if (failure) return err(failure);
 		const warnings = await this.verify(request, plan.expected);
 		return ok({
@@ -42,10 +57,44 @@ export class PlanWriter {
 	}
 
 	/**
-	 * Stops at the first file it can't change, as Rojo does, since going on
-	 * would write a moved file's new copy beside an old one that stays.
+	 * All or nothing: at the first file it can't change, or when the run is
+	 * stopped, it undoes what it did, since going on would write a moved file's
+	 * new copy beside an old one that stays.
 	 */
-	private async apply(plan: MirrorPlan): Promise<IoError | undefined> {
+	private async apply(
+		plan: MirrorPlan,
+		hold: ApplyHold
+	): Promise<Error | undefined> {
+		const log = new PlanUndoLog(this.fileSystemService, hold.trash);
+		const failure = await this.applyAll(plan, hold.signal, log);
+		if (failure === undefined) {
+			await log.discard();
+			return undefined;
+		}
+		const left = await log.undo();
+		if (left.length === 0) {
+			await log.discard();
+			return failure.cancelled
+				? new CancelledError(
+						"Syncback stopped before it finished, so nothing was changed."
+					)
+				: new IoError(
+						`Syncback could not change ${failure.reason}. Nothing was changed.`,
+						"Close whatever holds that file, or fix its permissions, then run syncback again."
+					);
+		}
+		hold.keepTrash();
+		return new IoError(
+			`Syncback stopped (${failure.cancelled ? "it was interrupted" : failure.reason}) and could not undo all of it, so the source tree is not as it was: ${left.join("; ")}.`,
+			`Put these right by hand${left.some((state) => state.includes(hold.trash)) ? `: the removed files are in ${toNative(hold.trash)}` : ""}, then run syncback again.`
+		);
+	}
+
+	private async applyAll(
+		plan: MirrorPlan,
+		signal: AbortSignal,
+		log: PlanUndoLog
+	): Promise<Failure | undefined> {
 		const order = { write: 0, folder: 0, remove: 1, prune: 2 } as const;
 		const writes = plan.operations.filter(({ kind }) => kind === "write");
 		const created = new PathSet(
@@ -62,36 +111,27 @@ export class PlanWriter {
 		const operations = [...plan.operations].sort(
 			(a, b) => rank(a) - rank(b)
 		);
-		await this.respellFolders(operations);
+		await this.respellFolders(operations, log);
 		for (const operation of operations) {
+			if (signal.aborted) return { cancelled: true, reason: "" };
 			try {
 				if (operation.kind === "write")
-					await this.fileSystemService.writeFileBytes(
-						operation.file,
-						operation.bytes
-					);
+					await log.write(operation.file, operation.bytes);
 				else if (operation.kind === "folder")
-					await this.fileSystemService.createDirectory(
-						operation.file
-					);
+					await log.createFolder(operation.file);
 				else if (operation.kind === "remove") {
 					const renamed = writes.find(({ file }) =>
 						samePath(file, operation.file)
 					);
-					if (renamed)
-						await this.fileSystemService.rename(
-							operation.file,
-							renamed.file,
-							true
-						);
-					else await this.fileSystemService.delete(operation.file);
+					if (renamed) await log.rename(operation.file, renamed.file);
+					else await log.remove(operation.file);
 				} else if (await this.isEmptyFolder(operation.file))
-					await this.fileSystemService.delete(operation.file, true);
+					await log.prune(operation.file);
 			} catch (error) {
-				return new IoError(
-					`Syncback stopped at ${toNative(operation.file)}, which could not be changed: ${failureReason(error as Error)}.`,
-					"Close whatever holds it, then run syncback again: it finishes what this run left."
-				);
+				return {
+					cancelled: false,
+					reason: `${toNative(operation.file)}: ${failureReason(error as Error)}`,
+				};
 			}
 		}
 		return undefined;
@@ -102,7 +142,10 @@ export class PlanWriter {
 	 * is the folder to remove and the folder to write into at once, so it gets
 	 * its new spelling before anything is written.
 	 */
-	private async respellFolders(operations: readonly Operation[]) {
+	private async respellFolders(
+		operations: readonly Operation[],
+		log: PlanUndoLog
+	) {
 		const pruned = operations.filter(({ kind }) => kind === "prune");
 		const respelt = new Set<string>();
 		for (const { file } of operations.filter(
@@ -116,9 +159,7 @@ export class PlanWriter {
 						!respelt.has(dir)
 					) {
 						respelt.add(dir);
-						await tryWithAsync(() =>
-							this.fileSystemService.rename(old.file, dir, true)
-						);
+						await tryWithAsync(() => log.rename(old.file, dir));
 					}
 	}
 

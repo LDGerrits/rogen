@@ -22,6 +22,8 @@ export class SyncbackStaging {
 	readonly mirror: string;
 	private readonly folder: string;
 	private readonly lock: string;
+	private keeping = false;
+	readonly trash: string;
 
 	constructor(
 		private readonly pid: number,
@@ -35,6 +37,11 @@ export class SyncbackStaging {
 		this.folder = path.join(dir, SYNCBACK_FILES.staging);
 		this.mirror = path.join(dir, MIRROR);
 		this.lock = path.join(this.folder, LOCK);
+		this.trash = path.join(this.folder, `removed-${pid}-${Date.now()}`);
+	}
+
+	keepTrash(): void {
+		this.keeping = true;
 	}
 
 	async use<T>(
@@ -178,6 +185,6 @@ export class SyncbackStaging {
 
 	private async release(): Promise<void> {
 		await this.clean();
-		await this.remove(this.folder);
+		await this.remove(this.keeping ? this.lock : this.folder);
 	}
 }

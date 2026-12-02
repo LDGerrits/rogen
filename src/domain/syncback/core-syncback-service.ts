@@ -27,7 +27,7 @@ import {
 import { leftOutDiagnostics } from "./left-out-diagnostics.js";
 import { SyncbackService } from "./syncback-service.js";
 import { MirrorPlan } from "./mirror-plan.js";
-import { PlanWriter } from "./plan-writer.js";
+import { ApplyHold, PlanWriter } from "./plan-writer.js";
 import { RojoSyncback } from "./rojo-syncback.js";
 import { MirrorPlanner } from "./mirror-planner.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
@@ -241,7 +241,11 @@ export class CoreSyncbackService implements SyncbackService {
 						)
 					);
 			}
-			return this.writeUnlessStopped(request, plan, mode, signal);
+			return this.writeUnlessStopped(request, plan, mode, {
+				trash: workspace.value.trash,
+				signal,
+				keepTrash: () => workspace.value.keepTrash(),
+			});
 		});
 	}
 
@@ -249,12 +253,12 @@ export class CoreSyncbackService implements SyncbackService {
 		request: SyncbackRequest,
 		plan: MirrorPlan,
 		mode: SyncbackMode,
-		signal: AbortSignal
+		hold: ApplyHold
 	): Promise<Result<SyncbackOutcome, Error>> {
-		if (signal.aborted) return err(stopped());
+		if (hold.signal.aborted) return err(stopped());
 		const result = await this.instantiationService
 			.createInstance(PlanWriter)
-			.write(request, plan);
+			.write(request, plan, hold);
 		return result.isErr()
 			? result
 			: ok(written(result.value, mode, request.cwd));
