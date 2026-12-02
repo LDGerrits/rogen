@@ -520,14 +520,25 @@ describe("MirrorWorkspace", () => {
 		it("should list the files Rojo writes into a folder for each service, as instances", async () => {
 			const workspace = await opened();
 			const run = jest.spyOn(rojo, "runOn");
-			rojo.say = async () => [
-				"Writing ReplicatedStorage/Shared/Holder/init.luau",
-				"Writing ReplicatedStorage/Shared/Holder/Alpha.luau",
-				"Writing ReplicatedStorage/Shared/Holder/Deep",
-				"Writing ReplicatedStorage/Shared/Holder/Deep/Beta.server.luau",
-				"Writing ReplicatedStorage/Shared/Holder/init.meta.json",
-				"Writing to the file system...",
-			];
+			rojo.say = async () => {
+				const probe =
+					".rogen-syncback/probe/ReplicatedStorage/Shared/Holder";
+				await fs.writeFile(abs(`${probe}/init.luau`), "-- holder\n");
+				await fs.writeFile(abs(`${probe}/Alpha.luau`), "-- alpha\n");
+				await fs.writeFile(
+					abs(`${probe}/Deep/Beta.server.luau`),
+					"-- beta\n"
+				);
+				return [
+					"Writing ReplicatedStorage/Shared/Holder/init.luau",
+					"Writing ReplicatedStorage/Shared/Holder/Alpha.luau",
+					"Writing ReplicatedStorage/Shared/Holder/Deep",
+					"Writing ReplicatedStorage/Shared/Holder/Deep/Beta.server.luau",
+					"Writing ReplicatedStorage/Shared/Holder/init.meta.json",
+					"Writing ReplicatedStorage/Shared/Holder/Gone.luau",
+					"Writing to the file system...",
+				];
+			};
 
 			const layout = await workspace.placeLayout(
 				new AbortController().signal
@@ -536,9 +547,15 @@ describe("MirrorWorkspace", () => {
 			expect(layout?.scripts).toEqual(
 				new Set(["ReplicatedStorage/Shared/Holder"])
 			);
-			expect(layout?.instances).toEqual([
-				["ReplicatedStorage", "Shared", "Holder", "Alpha"],
-				["ReplicatedStorage", "Shared", "Holder", "Deep", "Beta"],
+			expect(
+				layout?.instances.map(({ names, bytes }) => [
+					names.join("/"),
+					Buffer.from(bytes).toString(),
+				])
+			).toEqual([
+				["ReplicatedStorage/Shared/Holder", "-- holder\n"],
+				["ReplicatedStorage/Shared/Holder/Alpha", "-- alpha\n"],
+				["ReplicatedStorage/Shared/Holder/Deep/Beta", "-- beta\n"],
 			]);
 			expect(run.mock.calls[0][1].projectFile).toContain(
 				"probe.project.json"

@@ -29,8 +29,14 @@ interface Entry {
 interface Kept {
 	readonly instance: string;
 	readonly foreign: boolean;
-	/** Where the place holds it: under a script that is a file in the tree. */
-	readonly under?: { readonly instance: string; readonly parent: string };
+	/** Where the place holds the script that Rojo wrote nothing for. */
+	readonly inPlace?: InPlace;
+}
+
+interface InPlace {
+	readonly instance: string;
+	/** The script that is one file in the tree, when the instance is below it. */
+	readonly parent?: string;
 }
 
 /** What a file holds, however its lines end; Rojo writes a script's as `\n`. */
@@ -72,29 +78,41 @@ function resembles(key: string, lines: ReadonlySet<string>): boolean {
 	);
 }
 
-/** What the place holds below scripts that the tree stores as one file. */
+const scriptKey = (name: string, text: string | undefined) =>
+	`${name}\0${text}`;
+
+/**
+ * The scripts the place holds that no file of the tree holds after the plan:
+ * Rojo wrote nothing for them, though the place has them.
+ */
 class ScriptFiles {
 	constructor(
-		private readonly layout: PlaceLayout | undefined,
+		private readonly layout: PlaceLayout,
 		private readonly modules: ReadonlySet<string>,
-		private readonly rules: SyncRules
+		private readonly unaccounted: Map<string, number>
 	) {}
 
-	/** Where the place holds the instance of a removed file, if below such a script. */
-	holding(file: string): Kept["under"] {
-		const name = instanceNameOfFile(file, this.rules);
-		for (const names of this.layout?.instances ?? []) {
-			if (names[names.length - 1] !== name) continue;
-			for (let depth = names.length - 1; depth > 0; depth--) {
-				const parent = instanceKey(names.slice(0, depth));
-				if (
-					this.layout!.scripts.has(parent) &&
-					this.modules.has(parent)
-				)
-					return { instance: instanceKey(names), parent };
-			}
+	/** Where the place holds the script a removed file held, if no file does. */
+	holding(name: string, text: string): InPlace | undefined {
+		const key = scriptKey(name, text);
+		const left = this.unaccounted.get(key) ?? 0;
+		if (left <= 0) return undefined;
+		const found = this.layout.instances.find(
+			({ names, bytes }) =>
+				names[names.length - 1] === name && textOf(bytes) === text
+		)!;
+		this.unaccounted.set(key, left - 1);
+		let parent: string | undefined;
+		for (
+			let depth = found.names.length - 1;
+			depth > 0 && !parent;
+			depth--
+		) {
+			const above = instanceKey(found.names.slice(0, depth));
+			if (this.layout.scripts.has(above) && this.modules.has(above))
+				parent = above;
 		}
-		return undefined;
+		return { instance: instanceKey(found.names), parent };
 	}
 }
 
@@ -186,7 +204,7 @@ export class RemovalGuard {
 			return movedFolders.get(folder)!;
 		};
 		let spare: Map<string, number> | undefined;
-		let scriptFiles: ScriptFiles | undefined;
+		let scriptFiles: ScriptFiles | undefined | null;
 		const kept = new Map<string, Kept>();
 		for (const { removal, entry } of found) {
 			const { file, foreign, text } = entry;
@@ -209,7 +227,7 @@ export class RemovalGuard {
 				stays = left > 0;
 				spare.set(text, left - 1);
 			} else stays = alike(text, file);
-			let under: Kept["under"];
+			let inPlace: InPlace | undefined;
 			if (
 				!stays &&
 				!foreign &&
@@ -218,15 +236,22 @@ export class RemovalGuard {
 				!written.has(text) &&
 				!place.has(text)
 			) {
-				scriptFiles ??= await this.scriptFiles(workspace, signal);
-				under = scriptFiles.holding(file);
-				stays = under !== undefined;
+				if (scriptFiles === undefined)
+					scriptFiles = await this.scriptFiles(
+						plan,
+						workspace,
+						copied,
+						removals,
+						signal
+					);
+				inPlace = scriptFiles?.holding(nameOf(file), text);
+				stays = inPlace !== undefined;
 			}
 			if (stays && !kept.has(file))
 				kept.set(file, {
-					instance: under?.instance ?? removal.instance,
+					instance: inPlace?.instance ?? removal.instance,
 					foreign,
-					under,
+					inPlace,
 				});
 		}
 		if (kept.size === 0) return plan;
@@ -257,10 +282,12 @@ export class RemovalGuard {
 				operations.push(operation);
 		}
 		const owned = [...kept].filter(
-			([, { foreign, under }]) => !foreign && !under
+			([, { foreign, inPlace }]) => !foreign && !inPlace?.parent
 		);
 		const left = [...kept].filter(([, { foreign }]) => foreign);
-		const inScripts = [...kept].filter(([, { under }]) => under);
+		const inScripts = [...kept].filter(
+			([, { inPlace }]) => inPlace?.parent
+		);
 		return plan.withOperations(
 			operations,
 			[
@@ -273,9 +300,9 @@ export class RemovalGuard {
 					instance,
 					reason: `syncback couldn't place it, so its old ${files.length === 1 ? "file" : "files"} ${joinedWithAnd(files)} ${files.length === 1 ? "was" : "were"} kept`,
 				})),
-				...inScripts.map(([file, { instance, under }]) => ({
+				...inScripts.map(([file, { instance, inPlace }]) => ({
 					instance,
-					reason: `its new parent ${under!.parent} is a module stored as a file, which Rojo can't give children, so its old file ${toNative(file)} was kept. Make ${under!.parent} a folder module (a folder holding init.luau) in the source, then run syncback again`,
+					reason: `its new parent ${inPlace!.parent} is a module stored as a file, which Rojo can't give children, so its old file ${toNative(file)} was kept. Make ${inPlace!.parent} a folder module (a folder holding init.luau) in the source, then run syncback again`,
 				})),
 			],
 			grouped(
@@ -291,14 +318,48 @@ export class RemovalGuard {
 	}
 
 	private async scriptFiles(
+		plan: MirrorPlan,
 		workspace: MirrorWorkspace,
+		copied: readonly Copied[],
+		removals: readonly Operation[],
 		signal: AbortSignal
-	): Promise<ScriptFiles> {
+	): Promise<ScriptFiles | null> {
 		const layout = await workspace.placeLayout(signal);
-		const walked = await workspace.walk();
+		if (!layout) return null;
 		const { syncRules } = workspace.request.project;
+		const unaccounted = new Map<string, number>();
+		const count = (key: string, by: number) =>
+			unaccounted.set(key, (unaccounted.get(key) ?? 0) + by);
+		for (const { names, bytes } of layout.instances)
+			count(scriptKey(names[names.length - 1], textOf(bytes)), 1);
+		for (const operation of plan.operations)
+			if (operation.kind === "write")
+				count(
+					scriptKey(
+						instanceNameOfFile(operation.file, syncRules),
+						textOf(operation.bytes)
+					),
+					-1
+				);
+		for (const { target } of copied) {
+			const file = toNative(target);
+			if (removals.some((removal) => contains(removal.file, file)))
+				continue;
+			const bytes = await tryWithAsync(() =>
+				this.fileSystemService.readFileBytes(file)
+			);
+			if (bytes.isOk())
+				count(
+					scriptKey(
+						instanceNameOfFile(file, syncRules),
+						textOf(bytes.value)
+					),
+					-1
+				);
+		}
 		const modules = new Set<string>();
-		if (layout && walked.isOk())
+		const walked = await workspace.walk();
+		if (walked.isOk())
 			for (const { path: at, folder } of walked.value) {
 				const file = RojoFile.at(at, syncRules);
 				if (
@@ -308,7 +369,7 @@ export class RemovalGuard {
 				)
 					modules.add(workspace.instanceAt(at));
 			}
-		return new ScriptFiles(layout, modules, syncRules);
+		return new ScriptFiles(layout, modules, unaccounted);
 	}
 
 	private async placeContent(

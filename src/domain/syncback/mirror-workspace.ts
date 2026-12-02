@@ -62,9 +62,12 @@ export interface Copied {
 
 type CopySource = Pick<Copied, "mirror" | "target">;
 
-/** The instances the place holds that Rojo writes as files, by instance path. */
+/** The scripts the place holds, with their source, by instance path. */
 export interface PlaceLayout {
-	readonly instances: readonly (readonly string[])[];
+	readonly instances: readonly {
+		readonly names: readonly string[];
+		readonly bytes: Uint8Array;
+	}[];
 	/** The instances Rojo writes as a folder with an init script. */
 	readonly scripts: ReadonlySet<string>;
 }
@@ -184,9 +187,10 @@ export class MirrorWorkspace {
 	}
 
 	/**
-	 * What the place holds, found by listing what Rojo would write into empty
-	 * folders for each service of the project, which shows the children of a
-	 * script that Rojo can't write beside the file the mirror holds for it.
+	 * The scripts the place holds, found by having Rojo write them into empty
+	 * folders for each service of the project. The mirror lacks the scripts
+	 * Rojo can't write there, such as the children of a script that is one
+	 * file, or a module it writes as a meta file without its source.
 	 */
 	async placeLayout(signal: AbortSignal): Promise<PlaceLayout | undefined> {
 		const { tree } = this.mirror.file;
@@ -213,22 +217,30 @@ export class MirrorWorkspace {
 			RojoSyncback,
 			this.request
 		);
-		const ran = await rojo.dryOn(file, signal);
-		await this.fileSystemService.delete(dir, true);
-		if (ran.isErr()) return undefined;
-		const instances: string[][] = [];
+		const ran = await rojo.listOn(file, signal);
+		const instances: { names: string[]; bytes: Uint8Array }[] = [];
 		const scripts = new Set<string>();
-		for (const written of RojoSyncback.written(ran.value)) {
+		for (const written of ran.isOk()
+			? RojoSyncback.written(ran.value)
+			: []) {
 			const names = written.split("/");
 			const name = names[names.length - 1];
 			const folder = names.slice(0, -1);
-			const kind = RojoFile.at(written, SyncRules.DEFAULT).kind;
-			if (RojoFile.INIT_FILES.has(name)) {
-				if (kind === "script") scripts.add(instanceKey(folder));
-			} else if (kind !== undefined)
-				instances.push([...folder, instanceNameOf(name)]);
+			if (RojoFile.at(written, SyncRules.DEFAULT).kind !== "script")
+				continue;
+			const isInit = RojoFile.INIT_FILES.has(name);
+			if (isInit) scripts.add(instanceKey(folder));
+			const read = await tryWithAsync(() =>
+				this.fileSystemService.readFileBytes(path.join(dir, written))
+			);
+			if (read.isOk())
+				instances.push({
+					names: isInit ? folder : [...folder, instanceNameOf(name)],
+					bytes: read.value,
+				});
 		}
-		return { instances, scripts };
+		await this.fileSystemService.delete(dir, true);
+		return ran.isOk() ? { instances, scripts } : undefined;
 	}
 
 	walk(): Promise<Result<AddedPath[], Error>> {

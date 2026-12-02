@@ -314,16 +314,26 @@ describe("RemovalGuard", () => {
 		expect(plan.operations).toHaveLength(2);
 	});
 
-	describe("a script the place holds below a module stored as a file", () => {
+	describe("a script the place holds that Rojo wrote nothing for", () => {
+		const held = (
+			text: string,
+			...names: string[]
+		): NonNullable<PlaceLayout["instances"][number]> => ({
+			names,
+			bytes: bytes(text),
+		});
+
 		beforeEach(() => {
 			place["src/Holder.luau"] = "return {}\n";
 			layout = {
-				instances: [["ReplicatedStorage", "Holder", "Alpha"]],
+				instances: [
+					held(SCRIPT, "ReplicatedStorage", "Holder", "Alpha"),
+				],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
 			};
 		});
 
-		it("should keep its old file and say what to do", async () => {
+		it("should keep its old file and say what to do when its parent is a module stored as a file", async () => {
 			const file = abs("src/Pets/Alpha.luau");
 
 			const plan = await kept([
@@ -339,23 +349,26 @@ describe("RemovalGuard", () => {
 			]);
 		});
 
-		it("should keep the file of a data module as well", async () => {
-			const file = abs("src/Pets/Alpha.luau");
-			place["src/Data.json"] = "{}";
+		it("should say the same of a parent that is a data module", async () => {
 			delete place["src/Holder.luau"];
-			layout = {
-				instances: [["ReplicatedStorage", "Data", "Alpha"]],
-				scripts: new Set(["ReplicatedStorage/Data"]),
-			};
+			place["src/Holder.json"] = "{}";
 
-			const plan = await kept([remove(file)]);
+			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
 
-			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced).toEqual([
+				expect.objectContaining({
+					instance: "ReplicatedStorage/Holder/Alpha",
+				}),
+			]);
 		});
 
 		it("should keep the file of a folder module by its folder", async () => {
 			const file = abs("src/Pets/Alpha/init.luau");
 			await fs.writeFile(file, "return 1\n");
+			layout = {
+				instances: [held("return 1\n", "ReplicatedStorage", "Alpha")],
+				scripts: new Set(),
+			};
 
 			const plan = await kept([remove(file)]);
 
@@ -374,22 +387,50 @@ describe("RemovalGuard", () => {
 			]);
 		});
 
-		it("should remove the file when the parent is a folder module", async () => {
-			delete place["src/Holder.luau"];
-			place["src/Holder/init.luau"] = "return {}\n";
+		it.each([
+			[
+				"is a folder module",
+				() => {
+					delete place["src/Holder.luau"];
+					place["src/Holder/init.luau"] = "return {}\n";
+				},
+			],
+			[
+				"is no script of the place",
+				() => {
+					layout = {
+						instances: layout!.instances,
+						scripts: new Set(),
+					};
+				},
+			],
+			[
+				"can't be listed",
+				() => {
+					walkFails = true;
+				},
+			],
+		])(
+			"should keep its old file without naming a parent when it %s",
+			async (_, set) => {
+				(set as () => void)();
 
-			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
+				const plan = await kept([
+					remove(
+						abs("src/Pets/Alpha.luau"),
+						"ReplicatedStorage/Pets"
+					),
+				]);
 
-			expect(plan.operations).toHaveLength(1);
-		});
-
-		it("should remove the file when the parent is no script in the place", async () => {
-			layout = { instances: layout!.instances, scripts: new Set() };
-
-			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
-
-			expect(plan.operations).toHaveLength(1);
-		});
+				expect(plan.operations).toEqual([]);
+				expect(plan.unplaced).toEqual([
+					{
+						instance: "ReplicatedStorage/Holder/Alpha",
+						reason: `syncback couldn't place it, so its old file ${abs("src/Pets/Alpha.luau")} was kept`,
+					},
+				]);
+			}
+		);
 
 		it("should remove the file of another name", async () => {
 			const plan = await kept([remove(abs("src/Pets/Beta.luau"))]);
@@ -397,16 +438,50 @@ describe("RemovalGuard", () => {
 			expect(plan.operations).toHaveLength(1);
 		});
 
-		it("should remove the file when the layout is unknown", async () => {
-			layout = undefined;
+		it("should remove the file of other content", async () => {
+			await fs.writeFile(
+				abs("src/Pets/Alpha.luau"),
+				"-- other\nreturn 5\n"
+			);
 
 			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
 
 			expect(plan.operations).toHaveLength(1);
 		});
 
-		it("should remove the file when the mirror can't be read", async () => {
-			walkFails = true;
+		it("should remove the file when a file that stays holds that script", async () => {
+			await fs.writeFile(abs("src/Other/Alpha.luau"), SCRIPT);
+
+			const plan = await kept(
+				[remove(abs("src/Pets/Alpha.luau"))],
+				[abs("src/Other/Alpha.luau"), abs("src/Other/Missing.luau")]
+			);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should keep one file for each script the place holds", async () => {
+			await fs.writeFile(abs("src/Pets/Copy/Alpha.luau"), SCRIPT);
+
+			const plan = await kept([
+				remove(abs("src/Pets/Alpha.luau")),
+				remove(abs("src/Pets/Copy/Alpha.luau")),
+			]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should remove the file when the plan writes the script", async () => {
+			const plan = await kept([
+				remove(abs("src/Pets/Alpha.luau")),
+				write(abs("src/Moved/Alpha.luau"), SCRIPT),
+			]);
+
+			expect(plan.operations).toHaveLength(2);
+		});
+
+		it("should remove the file when the layout is unknown", async () => {
+			layout = undefined;
 
 			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
 
