@@ -138,32 +138,23 @@ export class ProjectReader {
 		project: StarterProject,
 		folders: readonly string[]
 	): Promise<StarterProject> {
-		const found = await Promise.all(
+		const named = await Promise.all(
 			folders.map(async (folder) => {
-				const entries = await tryWithAsync(() =>
-					this.fileReader.readDirectory(
-						path.join(this.directory, folder)
-					)
-				);
-				const name = entries.isOk()
-					? entries.value.find(
-							([entry, type]) =>
-								isFileType(type) &&
-								RojoFile.DEFAULT_PROJECTS.includes(entry)
-						)?.[0]
-					: undefined;
-				if (name === undefined) return [];
-				const parsed = await this.read(joinPosix(folder, name));
-				return [
-					[
-						normalizeDir(folder),
-						(parsed.isOk() ? parsed.value.name : undefined) ??
-							path.posix.basename(normalizeDir(folder)),
-					] as const,
-				];
+				for (const file of RojoFile.DEFAULT_PROJECTS) {
+					const parsed = await this.read(joinPosix(folder, file));
+					if (parsed.isOk())
+						return [
+							normalizeDir(folder),
+							parsed.value.name ??
+								path.posix.basename(normalizeDir(folder)),
+						] as const;
+				}
+				return undefined;
 			})
 		);
-		return project.withProjectNames(new Map(found.flat()));
+		return project.withProjectNames(
+			new Map(named.filter((entry) => entry !== undefined))
+		);
 	}
 
 	private static foldersTo(target: string): string[] {

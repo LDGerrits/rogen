@@ -1670,6 +1670,26 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should mount a folder with a syntax name and a nameless project file under the name of the folder", async () => {
+			await lift({
+				ReplicatedStorage: { Shared: { $path: "src/shared" } },
+			});
+			await write("src/shared/Util.luau");
+			await write("src/shared/^Up/src/A.luau");
+			await write(
+				"src/shared/^Up/default.project.json",
+				JSON.stringify({ tree: { $path: "src" } })
+			);
+
+			const plan = await planOf();
+
+			expect(configOf(plan).tree).toMatchObject({
+				ReplicatedStorage: {
+					Shared: { "^Up": { $path: "src/shared/^Up" } },
+				},
+			});
+		});
+
 		it("should keep a lone mounted folder with a project file of its own in the tree and route nothing", async () => {
 			const tree = { ReplicatedStorage: { Thing: { $path: "pkg" } } };
 			await lift(tree);
