@@ -5,6 +5,7 @@ import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import {
 	FileSystemService,
+	isDirectoryType,
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
@@ -15,6 +16,8 @@ export const MIRROR = `${SYNCBACK_FILES.staging}/mirror`;
 
 const LOCK = "lock";
 
+const TRASH = "removed-";
+
 const NEW_LOCK_MS = 5000;
 
 export class SyncbackStaging {
@@ -23,6 +26,7 @@ export class SyncbackStaging {
 	private readonly folder: string;
 	private readonly lock: string;
 	private keeping = false;
+	private earlier: readonly string[] = [];
 	readonly trash: string;
 
 	constructor(
@@ -37,7 +41,12 @@ export class SyncbackStaging {
 		this.folder = path.join(dir, SYNCBACK_FILES.staging);
 		this.mirror = path.join(dir, MIRROR);
 		this.lock = path.join(this.folder, LOCK);
-		this.trash = path.join(this.folder, `removed-${pid}-${Date.now()}`);
+		this.trash = path.join(this.folder, `${TRASH}${pid}-${Date.now()}`);
+	}
+
+	/** The folders of removed files that earlier runs kept, which stay until the user deletes them. */
+	get keptByEarlierRuns(): readonly string[] {
+		return this.earlier;
 	}
 
 	keepTrash(): void {
@@ -56,6 +65,7 @@ export class SyncbackStaging {
 			cleaning = this.clean();
 		});
 		try {
+			this.earlier = await this.keptTrash();
 			const cleaned = await this.clean();
 			if (cleaned.isErr()) return cleaned;
 			return await work(stopping.signal);
@@ -183,8 +193,23 @@ export class SyncbackStaging {
 		]);
 	}
 
+	private async keptTrash(): Promise<string[]> {
+		const entries = await tryWithAsync(() =>
+			this.fileSystemService.readDirectory(this.folder)
+		);
+		return entries.isOk()
+			? entries.value
+					.filter(
+						([name, type]) =>
+							isDirectoryType(type) && name.startsWith(TRASH)
+					)
+					.map(([name]) => path.join(this.folder, name))
+			: [];
+	}
+
 	private async release(): Promise<void> {
 		await this.clean();
-		await this.remove(this.keeping ? this.lock : this.folder);
+		const keeping = this.keeping || (await this.keptTrash()).length > 0;
+		await this.remove(keeping ? this.lock : this.folder);
 	}
 }

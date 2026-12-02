@@ -872,6 +872,25 @@ describe("CoreSyncbackService", () => {
 		]);
 	});
 
+	it.each(["dryRun", "apply"] as const)(
+		"should say in a %s that an earlier run kept the files it removed, and leave them",
+		async (mode) => {
+			await prepare(["src/Combat/Server/Combat.luau"]);
+			const kept = abs(".rogen-syncback/removed-9-1");
+			await fs.writeFile(`${kept}/src/Gone.luau`, "kept");
+
+			const result = await planned(mode);
+
+			expect(result.warnings).toEqual([
+				expect.objectContaining({
+					code: "syncback.workFolder",
+					resource: kept,
+				}),
+			]);
+			expect(await fs.readFile(`${kept}/src/Gone.luau`)).toBe("kept");
+		}
+	);
+
 	it("should not list an init script's folder as removed while files of it routed elsewhere stay", async () => {
 		await prepare([
 			"src/Net/init.luau",

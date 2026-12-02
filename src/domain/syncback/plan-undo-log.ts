@@ -30,7 +30,6 @@ type Change =
  */
 export class PlanUndoLog {
 	private readonly changes: Change[] = [];
-	private kept = 0;
 
 	constructor(
 		private readonly fileSystemService: FileSystemService,
@@ -47,12 +46,20 @@ export class PlanUndoLog {
 			? await this.fileSystemService.readFileBytes(file)
 			: undefined;
 		await this.recordMissing(path.dirname(file));
-		this.changes.push(
+		const change: Change =
 			earlier === undefined
 				? { kind: "created", path: file }
-				: { kind: "changed", path: file, earlier }
-		);
-		await this.fileSystemService.writeFileBytes(file, bytes);
+				: { kind: "changed", path: file, earlier };
+		try {
+			await this.fileSystemService.writeFileBytes(file, bytes);
+		} catch (error) {
+			// A write that stops partway leaves a file to put back; one that
+			// never starts, because a file is where a folder goes, leaves none.
+			if (await this.fileSystemService.isFile(file))
+				this.changes.push(change);
+			throw error;
+		}
+		this.changes.push(change);
 	}
 
 	async createFolder(folder: string): Promise<void> {
@@ -62,15 +69,8 @@ export class PlanUndoLog {
 
 	async remove(file: string): Promise<void> {
 		if (!(await this.fileSystemService.exists(file))) return;
-		const kept = path.join(this.trash, String(this.kept++));
-		await this.fileSystemService.createDirectory(this.trash);
-		try {
-			await this.fileSystemService.rename(file, kept);
-		} catch (error) {
-			if (!ErrorUtils.hasCode(error, "EXDEV")) throw error;
-			await this.fileSystemService.copyFile(file, kept);
-			await this.fileSystemService.delete(file);
-		}
+		const kept = await this.placeInTrash(file);
+		await this.move(file, kept);
 		this.changes.push({ kind: "removed", path: file, kept });
 	}
 
@@ -112,12 +112,54 @@ export class PlanUndoLog {
 			);
 		}
 		if (change.kind === "removed")
-			return this.fileSystemService.rename(change.kept, change.path);
+			return this.move(change.kept, change.path);
 		if (change.kind === "pruned") return this.remake(change.folders);
 		if (!(await this.fileSystemService.exists(change.path))) return;
 		if (!(await this.isEmptyTree(change.path)))
 			throw new Error("it holds files");
 		return this.fileSystemService.delete(change.path, true);
+	}
+
+	/** Where a removed file waits, under the name of its place in the tree. */
+	private async placeInTrash(file: string): Promise<string> {
+		const root = path.dirname(path.dirname(this.trash));
+		const inside = path.relative(root, file);
+		const named =
+			inside !== "" &&
+			inside !== ".." &&
+			!inside.startsWith(`..${path.sep}`) &&
+			!path.isAbsolute(inside)
+				? inside
+				: path.join(
+						"outside",
+						file
+							.replace(/^([A-Za-z]):/, "$1")
+							.replace(/^[\\/]+/, "")
+					);
+		let kept = path.join(this.trash, named);
+		for (let copy = 1; await this.fileSystemService.exists(kept); copy++)
+			kept = path.join(this.trash, `${named}~${copy}`);
+		await this.fileSystemService.createDirectory(path.dirname(kept));
+		return kept;
+	}
+
+	/** Renames, or copies and deletes where the two places are on different file systems. */
+	private async move(from: string, to: string): Promise<void> {
+		try {
+			await this.fileSystemService.rename(from, to);
+		} catch (error) {
+			if (!ErrorUtils.hasCode(error, "EXDEV")) throw error;
+			await this.copyTree(from, to);
+			await this.fileSystemService.delete(from, true);
+		}
+	}
+
+	private async copyTree(from: string, to: string): Promise<void> {
+		if (!(await this.fileSystemService.isDirectory(from)))
+			return this.fileSystemService.copyFile(from, to);
+		await this.fileSystemService.createDirectory(to);
+		for (const [name] of await this.fileSystemService.readDirectory(from))
+			await this.copyTree(path.join(from, name), path.join(to, name));
 	}
 
 	private async remake(folders: readonly string[]): Promise<void> {
