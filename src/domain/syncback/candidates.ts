@@ -179,6 +179,7 @@ export class Candidates {
 			return undefined;
 		const at = `${instance.parentFolder}/${file.join("/")}`;
 		const landing = landingOf(instance, file, to, false);
+		if (landing === undefined) return undefined;
 		return {
 			source: "sibling",
 			operations: [
@@ -190,7 +191,7 @@ export class Candidates {
 					bytes: await this.workspace.read(at),
 				},
 			],
-			landings: landing ? [landing] : [],
+			landings: [landing],
 		};
 	}
 
@@ -226,11 +227,9 @@ export class Candidates {
 		const name = instanceKey([...instance.parent, instance.name]);
 		const operations: Operation[] = [];
 		const landings: Landing[] = [];
-		for (const file of instance.files) {
-			const renamedFile = files.get(file.join("/"));
-			if (renamedFile === undefined) continue;
-			const { target, keep } = renamedFile;
-			const at = `${instance.parentFolder}/${file.join("/")}`;
+		for (const [key, { target, keep }] of files) {
+			const file = key.split("/");
+			const at = `${instance.parentFolder}/${key}`;
 			const to = toNative(target);
 			const landing = landingOf(instance, file, to, folders.has(at));
 			if (landing) landings.push(landing);
@@ -498,8 +497,7 @@ export class Candidates {
 			const entries = await tryWithAsync(() =>
 				this.fileSystemService.readDirectory(toNative(dir))
 			);
-			if (entries.isErr()) return;
-			for (const [entry, type] of entries.value) {
+			for (const [entry, type] of entries.unwrapOr([])) {
 				const at = path.posix.join(dir, entry);
 				if (isDirectoryType(type)) {
 					await walk(at);

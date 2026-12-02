@@ -278,4 +278,77 @@ describe("Candidates", () => {
 			reason: `${abs("src/Shop/Server/Cart.spec.luau")} matches an ignore glob of the project, so it is left alone`,
 		});
 	});
+
+	describe("for an instance renamed in Studio", () => {
+		const shop = ["ServerScriptService", "Shop"];
+		const FILES = [
+			"src/Shop/Server/Main.luau",
+			"src/Shop/Server/Cart.luau",
+		];
+		const removing: Planned = {
+			written: [],
+			removed: [abs("src/Shop/Server/Cart.luau")],
+		};
+
+		it("should propose the folder of the file it replaces first", async () => {
+			const workspace = await opened(FILES);
+			await mirrored("ServerScriptService/Shop/Till.luau");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till")
+			);
+
+			expect(summary(found)[0]).toEqual({
+				source: "sibling",
+				files: [`write ${abs("src/Shop/Server/Till.luau")}`],
+			});
+		});
+
+		it("should not propose a file that is already there", async () => {
+			const workspace = await opened([
+				...FILES,
+				"src/Shop/Server/Till.txt",
+			]);
+			await mirrored("ServerScriptService/Shop/Till.txt");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till", "Till.txt")
+			);
+
+			expect(summary(found).map(({ source }) => source)).not.toContain(
+				"sibling"
+			);
+		});
+
+		it("should not propose a file an ignore glob matches", async () => {
+			const workspace = await opened(FILES, {
+				project: {
+					tree: { $className: "DataModel" },
+					globIgnorePaths: ["**/*.spec.luau"],
+				},
+			});
+			await mirrored("ServerScriptService/Shop/Till.spec.luau");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till.spec")
+			);
+
+			expect(summary(found).map(({ source }) => source)).not.toContain(
+				"sibling"
+			);
+		});
+
+		it("should not propose a meta file as the instance", async () => {
+			const workspace = await opened(FILES);
+			await mirrored("ServerScriptService/Shop/Till.meta.json", "{}");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till", "Till.meta.json")
+			);
+
+			expect(summary(found).map(({ source }) => source)).not.toContain(
+				"sibling"
+			);
+		});
+	});
 });

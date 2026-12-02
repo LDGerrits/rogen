@@ -467,4 +467,27 @@ describe("renamedInstances", () => {
 			],
 		]);
 	});
+
+	it("should drop a new empty folder when no file of the instance maps beside it", async () => {
+		const { placed } = await layoutOf(["src/Shop/Server/Hit.luau"]);
+
+		const [rename] = renamesOf(
+			[
+				renamedTo("server", "Store", [
+					["Store", "init.meta.json"],
+					["Store", "Bag", ".gitkeep"],
+				]),
+			],
+			new Map([
+				["m/server/Shop/Hit.luau", posix("src/Shop/Server/Hit.luau")],
+				[
+					"m/server/Shop/init.meta.json",
+					posix("src/Shop/Server/init.meta.json"),
+				],
+			]),
+			placed
+		);
+
+		expect([...rename.files.keys()]).toEqual(["Store/init.meta.json"]);
+	});
 });

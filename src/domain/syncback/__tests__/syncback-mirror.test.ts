@@ -347,6 +347,51 @@ describe("SyncbackMirror", () => {
 		});
 	});
 
+	it("should drop the node of a compiled instance with the mirror's paths it held", async () => {
+		const compiled = onDisk("/repo/out");
+		const mirror = await SyncbackMirror.of({
+			written: {
+				name: "G",
+				tree: {
+					$className: "DataModel",
+					ServerScriptService: {
+						$className: "ServerScriptService",
+						Combat: {
+							$path: "out/Combat.luau",
+							Hit: { $path: "out/Combat/Hit.luau" },
+						},
+					},
+				},
+			},
+			tree: { $className: "DataModel" },
+			routeTargets: [],
+			dir: onDisk("/repo"),
+			root: ROOT,
+			placed: [],
+			emptyFolders: [],
+			reads: [compiled],
+			compiled,
+			fileAt: (target) => RojoFile.at(target, SyncRules.DEFAULT),
+			isFolder: async () => false,
+			readText: async () => undefined,
+		});
+
+		expect(mirror.dropCompiled("Workspace", "Combat")).toBeUndefined();
+		expect(
+			mirror.dropCompiled("ServerScriptService", "Other")
+		).toBeUndefined();
+		expect(mirror.dropCompiled("ServerScriptService", "Combat")).toEqual(
+			expect.arrayContaining([expect.stringContaining("Combat.luau")])
+		);
+		expect(
+			mirror.dropCompiled("ServerScriptService", "Combat")
+		).toBeUndefined();
+		expect(
+			(mirror.file.tree.ServerScriptService as Record<string, unknown>)
+				.Combat
+		).toBeUndefined();
+	});
+
 	it("should add no node for a route's target in a service Studio fills, below a node with a $path, or below one that ignores unknown instances", async () => {
 		const tree: RojoNode = {
 			$className: "DataModel",
