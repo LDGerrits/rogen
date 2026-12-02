@@ -438,7 +438,7 @@ describe("RemovalGuard", () => {
 			expect(plan.operations).toHaveLength(1);
 		});
 
-		it("should remove the file of other content", async () => {
+		it("should keep the file of the same name and other content, which Studio edited below the module", async () => {
 			await fs.writeFile(
 				abs("src/Pets/Alpha.luau"),
 				"-- other\nreturn 5\n"
@@ -446,11 +446,41 @@ describe("RemovalGuard", () => {
 
 			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
 
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced).toEqual([
+				expect.objectContaining({
+					instance: "ReplicatedStorage/Holder/Alpha",
+				}),
+			]);
+		});
+
+		it("should keep the file of the same content and another name, which Studio renamed below the module", async () => {
+			await fs.writeFile(abs("src/Pets/Beta.luau"), SCRIPT);
+
+			const plan = await kept([remove(abs("src/Pets/Beta.luau"))]);
+
+			expect(plan.operations).toEqual([]);
+		});
+
+		it("should remove the file of another name and other content", async () => {
+			await fs.writeFile(
+				abs("src/Pets/Beta.luau"),
+				"-- other\nreturn 5\n"
+			);
+
+			const plan = await kept([remove(abs("src/Pets/Beta.luau"))]);
+
 			expect(plan.operations).toHaveLength(1);
 		});
 
 		it("should remove the file when a file that stays holds that script", async () => {
 			await fs.writeFile(abs("src/Other/Alpha.luau"), SCRIPT);
+			layout = {
+				instances: [
+					held(SCRIPT, "ReplicatedStorage", "Other", "Alpha"),
+				],
+				scripts: new Set(),
+			};
 
 			const plan = await kept(
 				[remove(abs("src/Pets/Alpha.luau"))],
@@ -552,6 +582,15 @@ describe("RemovalGuard", () => {
 				{ folder, files: ["README.md", "icon.png"] },
 				{ folder: abs("src/Pets/Deep"), files: ["x.ignored"] },
 			]);
+		});
+
+		it("should remove them with the folder when the new file of that name is another form", async () => {
+			const plan = await kept([
+				remove(abs("src/Pets")),
+				write(abs("src/PetsX/Alpha.server.luau"), "-- other\n"),
+			]);
+
+			expect(plan.leftBehind).toEqual([]);
 		});
 
 		it("should remove them with the folder when only an edited file is written", async () => {

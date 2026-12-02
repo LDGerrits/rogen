@@ -81,38 +81,71 @@ function resembles(key: string, lines: ReadonlySet<string>): boolean {
 const scriptKey = (name: string, text: string | undefined) =>
 	`${name}\0${text}`;
 
+type PlaceScript = PlaceLayout["instances"][number];
+
 /**
  * The scripts the place holds that no file of the tree holds after the plan:
  * Rojo wrote nothing for them, though the place has them.
  */
 class ScriptFiles {
+	private readonly used = new Set<PlaceScript>();
+
 	constructor(
 		private readonly layout: PlaceLayout,
 		private readonly modules: ReadonlySet<string>,
 		private readonly unaccounted: Map<string, number>
 	) {}
 
-	/** Where the place holds the script a removed file held, if no file does. */
+	/**
+	 * Where the place holds the script a removed file held, if no file does:
+	 * a script of that name and source, or else one that Studio edited or
+	 * renamed below a module that is a file, which no file can hold.
+	 */
 	holding(name: string, text: string): InPlace | undefined {
+		const found = this.exact(name, text) ?? this.below(name, text);
+		return (
+			found && {
+				instance: instanceKey(found.names),
+				parent: this.parentOf(found.names),
+			}
+		);
+	}
+
+	private exact(name: string, text: string): PlaceScript | undefined {
 		const key = scriptKey(name, text);
 		const left = this.unaccounted.get(key) ?? 0;
-		if (left <= 0) return undefined;
 		const found = this.layout.instances.find(
-			({ names, bytes }) =>
-				names[names.length - 1] === name && textOf(bytes) === text
-		)!;
+			(script) =>
+				!this.used.has(script) &&
+				script.names[script.names.length - 1] === name &&
+				textOf(script.bytes) === text
+		);
+		if (left <= 0 || !found) return undefined;
 		this.unaccounted.set(key, left - 1);
-		let parent: string | undefined;
-		for (
-			let depth = found.names.length - 1;
-			depth > 0 && !parent;
-			depth--
-		) {
-			const above = instanceKey(found.names.slice(0, depth));
+		this.used.add(found);
+		return found;
+	}
+
+	private below(name: string, text: string): PlaceScript | undefined {
+		const unfiled = this.layout.instances.filter(
+			(script) =>
+				!this.used.has(script) &&
+				this.parentOf(script.names) !== undefined
+		);
+		const found =
+			unfiled.find(({ names }) => names[names.length - 1] === name) ??
+			unfiled.find(({ bytes }) => textOf(bytes) === text);
+		if (found) this.used.add(found);
+		return found;
+	}
+
+	private parentOf(names: readonly string[]): string | undefined {
+		for (let depth = names.length - 1; depth > 0; depth--) {
+			const above = instanceKey(names.slice(0, depth));
 			if (this.layout.scripts.has(above) && this.modules.has(above))
-				parent = above;
+				return above;
 		}
-		return { instance: instanceKey(found.names), parent };
+		return undefined;
 	}
 }
 
@@ -122,6 +155,14 @@ function instanceNameOfFile(file: string, rules: SyncRules): string {
 	return made.isInit
 		? path.posix.basename(path.posix.dirname(toPosix(file)))
 		: made.instanceName;
+}
+
+/** The name of an instance's file with the name left out: `.luau`, `.server.luau`, `.txt`. */
+function formOfFile(file: string, rules: SyncRules): string {
+	const name = path.posix.basename(toPosix(file));
+	return RojoFile.at(toPosix(file), rules).isInit
+		? name
+		: name.slice(instanceNameOfFile(file, rules).length);
 }
 
 function grouped(
@@ -179,13 +220,15 @@ export class RemovalGuard {
 						({ lines, names: held }) =>
 							held.has(nameOf(file)) && resembles(text, lines)
 					);
+		const formedLike = (file: string) =>
+			`${nameOf(file)}\0${formOfFile(file, syncRules)}`;
 		const created = new Set<string>();
 		for (const operation of plan.operations)
 			if (
 				operation.kind === "write" &&
 				!(await this.fileSystemService.isFile(operation.file))
 			)
-				created.add(nameOf(operation.file));
+				created.add(formedLike(operation.file));
 		const found: { removal: Operation; entry: Entry }[] = [];
 		for (const removal of removals)
 			for (const entry of await this.entriesOf(removal.file, workspace))
@@ -197,7 +240,9 @@ export class RemovalGuard {
 			!foreign &&
 			text !== undefined &&
 			text !== "" &&
-			(place.has(text) || alike(text, file) || created.has(nameOf(file)));
+			(place.has(text) ||
+				alike(text, file) ||
+				created.has(formedLike(file)));
 		const movedFolders = new Map<string, boolean>();
 		const hasMoved = (folder: string) => {
 			if (!movedFolders.has(folder))
