@@ -175,6 +175,47 @@ describe("TreePlan", () => {
 				});
 			});
 
+			it("should mount a chain of nested folders once, at the outermost", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerStorage: {
+						Copy: { $path: "src/shared/A/B" },
+						Copy2: { $path: "src/shared/A" },
+					},
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { A: { $path: "src/shared/A" } },
+					},
+				});
+				expect(
+					configOf(files).tree!.ReplicatedStorage
+				).not.toMatchObject({
+					Shared: { A: { B: expect.anything() } },
+				});
+				expect(files.notes.join("\n")).not.toContain(
+					"src/shared/A/B at"
+				);
+			});
+
+			it("should name a mounted file as Rojo does, without its extension", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerStorage: {
+						Copy: { $path: "src/shared/Other/X.luau" },
+					},
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: {
+							Other: { X: { $path: "src/shared/Other/X.luau" } },
+						},
+					},
+				});
+			});
+
 			it("should add no second mount for a folder outside every routed folder", async () => {
 				const files = await planDerived({
 					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },
@@ -280,6 +321,28 @@ describe("TreePlan", () => {
 				);
 				expect(files.warnings).toEqual([]);
 			});
+
+			it.each(["StarterPlayerScripts", "StarterCharacterScripts"])(
+				"should leave the class of %s to Rojo when its node carried a setting",
+				async (name) => {
+					const files = await planDerived({
+						$className: "DataModel",
+						StarterPlayer: {
+							[name]: {
+								$ignoreUnknownInstances: true,
+								$path: "src/client",
+							},
+						},
+					});
+
+					expect(configOf(files).tree).toEqual({
+						$className: "DataModel",
+						StarterPlayer: {
+							[name]: { $ignoreUnknownInstances: true },
+						},
+					});
+				}
+			);
 
 			it("should keep a mount it can't route as a $path mount when it carried settings", async () => {
 				const files = await planDerived({

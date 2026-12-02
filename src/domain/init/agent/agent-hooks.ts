@@ -66,11 +66,10 @@ export class AgentHooks {
 		return this.registering.map(({ agent }) => agent.name);
 	}
 
-	files(registering: boolean): PlannedFile[] {
+	files(registering: boolean, requested: boolean): PlannedFile[] {
 		const additions = registering ? this.registering : [];
 		return [
-			...(!this.state.scriptExists &&
-			(additions.length > 0 || this.restoring.length > 0)
+			...(this.writesScript(registering, requested)
 				? [{ fileName: HOOK_SCRIPT_FILE, content: hookScript }]
 				: []),
 			...additions.map(({ agent, registration, text }) => ({
@@ -83,13 +82,31 @@ export class AgentHooks {
 		];
 	}
 
-	get notes(): string[] {
+	notes(registering: boolean, requested: boolean): string[] {
+		const script =
+			this.state.scriptExists ||
+			this.writesScript(registering, requested);
 		return this.statuses.flatMap(({ agent, registration }) =>
 			registration === "unreadable"
 				? [
-						`${agent.settingsFile} isn't plain JSON, so it was left alone. Register ${HOOK_SCRIPT_FILE} in it by hand: ${DOCS_URL}/agents`,
+						script
+							? `${agent.settingsFile} isn't plain JSON, so it was left alone. Register ${HOOK_SCRIPT_FILE} in it by hand: ${DOCS_URL}/agents`
+							: `${agent.settingsFile} isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: ${DOCS_URL}/agents`,
 					]
 				: []
+		);
+	}
+
+	private writesScript(registering: boolean, requested: boolean): boolean {
+		const additions = registering ? this.registering : [];
+		const unreadable = this.statuses.some(
+			({ registration }) => registration === "unreadable"
+		);
+		return (
+			!this.state.scriptExists &&
+			(additions.length > 0 ||
+				this.restoring.length > 0 ||
+				(requested && unreadable))
 		);
 	}
 

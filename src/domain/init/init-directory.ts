@@ -104,7 +104,9 @@ export class InitDirectory {
 		if (configured !== undefined) return configured;
 		if (this.has(DEFAULT_SOURCE_PATH)) return DEFAULT_SOURCE_PATH;
 		const { codeFolders } = this.layout;
-		return codeFolders.length === 1 && !StartingRoutes.isKey(codeFolders[0])
+		return codeFolders.length === 1 &&
+			!StartingRoutes.isKey(codeFolders[0]) &&
+			codeFolders[0] !== language.compiler?.outDir
 			? codeFolders[0]
 			: DEFAULT_SOURCE_PATH;
 	}

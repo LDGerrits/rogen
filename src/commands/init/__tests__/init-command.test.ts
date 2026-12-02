@@ -92,7 +92,7 @@ describe("init command", () => {
 		return jest
 			.spyOn(memFs, "writeFile")
 			.mockImplementation(async (file, content) => {
-				if (file.endsWith(suffix)) throw new Error("disk full");
+				if (file.includes(suffix)) throw new Error("disk full");
 				return writeFile(file, content);
 			});
 	};
@@ -115,6 +115,10 @@ describe("init command", () => {
 
 		it("should print only the files written, the projects and the next steps as one document", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const { result, logService } = await runJson();
 
@@ -171,7 +175,7 @@ describe("init command", () => {
 			const writeFile = memFs.writeFile.bind(memFs);
 			jest.spyOn(memFs, "writeFile").mockImplementation(
 				async (file, content) => {
-					if (file.endsWith("AGENTS.md"))
+					if (file.includes("AGENTS.md"))
 						throw new Error("disk full");
 					return writeFile(file, content);
 				}
@@ -919,7 +923,7 @@ describe("init command", () => {
 				const stuck = jest
 					.spyOn(memFs, "delete")
 					.mockImplementation(async (file, recursive) => {
-						if (file.endsWith("package.json"))
+						if (file.includes("package.json"))
 							throw new Error("Permission denied");
 						return remove(file, recursive);
 					});
@@ -1004,6 +1008,10 @@ describe("init command", () => {
 	describe("interactive", () => {
 		it("should write what plain init writes when every default is accepted", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			await write("Packages/x.luau");
 			await write("wally.toml");
 			const prompts = new MockPromptService({});
@@ -1215,7 +1223,7 @@ describe("init command", () => {
 		const refused = jest
 			.spyOn(memFs, "writeFile")
 			.mockImplementation(async (file, content) => {
-				if (file.endsWith(".gitignore")) throw new Error("disk full");
+				if (file.includes(".gitignore")) throw new Error("disk full");
 				return writeFile(file, content);
 			});
 
@@ -1278,7 +1286,7 @@ describe("init command", () => {
 				.spyOn(memFs, "writeFile")
 				.mockImplementation(async (file, content) => {
 					await writeFile(file, content);
-					if (file.endsWith(suffix)) lifecycle.shutdown("SIGINT");
+					if (file.includes(suffix)) lifecycle.shutdown("SIGINT");
 				});
 		};
 
@@ -1321,7 +1329,7 @@ describe("init command", () => {
 				.spyOn(memFs, "exists")
 				.mockImplementation(async (file) => {
 					const found = await exists(file);
-					if (file.endsWith(suffix)) lifecycle.shutdown("SIGINT");
+					if (file.includes(suffix)) lifecycle.shutdown("SIGINT");
 					return found;
 				});
 		};
@@ -1380,7 +1388,7 @@ describe("init command", () => {
 			const stuck = jest
 				.spyOn(memFs, "delete")
 				.mockImplementation(async (file, recursive) => {
-					if (file.endsWith(".gitignore"))
+					if (file.includes(".gitignore"))
 						throw new Error("Permission denied");
 					return remove(file, recursive);
 				});
@@ -1437,7 +1445,7 @@ describe("init command", () => {
 			const stuck = jest
 				.spyOn(memFs, "delete")
 				.mockImplementation(async (file, recursive) => {
-					if (file.endsWith(".gitignore"))
+					if (file.includes(".gitignore"))
 						throw new Error("Permission denied");
 					return remove(file, recursive);
 				});
@@ -1468,7 +1476,7 @@ describe("init command", () => {
 			const stuck = jest
 				.spyOn(memFs, "delete")
 				.mockImplementation(async (file, recursive) => {
-					if (file.endsWith(".gitignore"))
+					if (file.includes(".gitignore"))
 						throw new Error("Permission denied");
 					return remove(file, recursive);
 				});

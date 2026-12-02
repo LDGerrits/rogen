@@ -491,6 +491,26 @@ describe("CoreInitService", () => {
 			]);
 		});
 
+		it.each(["CLAUDE.md", "GEMINI.md"])(
+			"should write AGENTS.md and leave a %s that links to nothing yet alone",
+			async (own) => {
+				await fileSystem.createSymbolicLink(
+					path.join(directory, "AGENTS.md"),
+					path.join(directory, own)
+				);
+
+				const plan = (
+					await serviceFor().plan({ choices: { sample: false } })
+				).unwrap();
+
+				expect(
+					plan?.files.filter(({ fileName }) =>
+						fileName.endsWith(".md")
+					)
+				).toEqual([{ fileName: "AGENTS.md", content: agentBlock }]);
+			}
+		);
+
 		it("should add the block once when AGENTS.md is the link to CLAUDE.md", async () => {
 			await write("CLAUDE.md", "# Project\n");
 			await fileSystem.createSymbolicLink(
@@ -990,12 +1010,35 @@ describe("CoreInitService", () => {
 			]);
 		});
 
-		it("should not offer it when the only file is not plain JSON, but still say so", async () => {
+		it("should write the script when the only file is not plain JSON and the hook was asked for, and say to register it", async () => {
 			await write(CLAUDE, "{ // mine\n}");
 
 			const plan = await planned();
 
+			expect(names(plan)).toContain(SCRIPT);
+			expect(names(plan)).not.toContain(CLAUDE);
+			expect(plan?.notes).toEqual([
+				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
+			]);
+		});
+
+		it("should not write the script when the only file is not plain JSON and no hook was asked for, and say how to add it", async () => {
+			await write(CLAUDE, "{ // mine\n}");
+
+			const plan = await asking(answersEverything());
+
 			expect(names(plan)).not.toContain(SCRIPT);
+			expect(plan?.notes).toEqual([
+				".claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents",
+			]);
+		});
+
+		it("should say to register the script by hand when it is already there", async () => {
+			await write(CLAUDE, "{ // mine\n}");
+			await write(SCRIPT, "// hook");
+
+			const plan = await asking(answersEverything());
+
 			expect(plan?.notes).toEqual([
 				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
 			]);
@@ -1460,6 +1503,10 @@ describe("CoreInitService", () => {
 
 		it("should take roblox-ts's source path from the rootDir of tsconfig.json", async () => {
 			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
+			await write(
 				"tsconfig.json",
 				JSON.stringify({
 					compilerOptions: { rootDir: "game", outDir: "out" },
@@ -1491,6 +1538,37 @@ describe("CoreInitService", () => {
 					"init.codeOutsideSourcePaths",
 					{ resource: "default.rogen.json" },
 					`game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".`
+				),
+			]);
+		});
+
+		it("should not call a TypeScript file at the root code, since it is a tool's configuration", async () => {
+			await write("game/Main.server.luau");
+			await write("eslint.config.ts");
+			await write("vite.config.tsx");
+
+			const plan = await planOf();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+
+		it("should name no source path to move code into when a lifted project has none", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $className: "Folder", Inner: { $path: "lib" } },
+				},
+			});
+			await write("lib/init.luau");
+			await write("examples/demo.server.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).sourcePaths).toEqual([]);
+			expect(plan?.warnings).toEqual([
+				warningDiagnostic(
+					"init.codeOutsideSourcePaths",
+					{ resource: "default.rogen.json" },
+					`examples holds code outside the source paths and mounts, so it is not placed. Add its folder to "sourcePaths".`
 				),
 			]);
 		});
@@ -1542,7 +1620,7 @@ describe("CoreInitService", () => {
 				warningDiagnostic(
 					"init.commentsDropped",
 					{ resource: "default.project.json" },
-					"default.rogen.json keeps 1 of the 2 comments of default.project.json, and init writes default.project.json over it. Copy the others from it first."
+					"default.rogen.json keeps 1 of the 2 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this first."
 				),
 			]);
 		});
@@ -1564,7 +1642,7 @@ describe("CoreInitService", () => {
 					({ code }) => code === "init.commentsDropped"
 				)?.message
 			).toContain(
-				"Copy the others from it first, or take them from git later."
+				"so the others are lost from the folder, though git still has them."
 			);
 		});
 
@@ -2087,7 +2165,10 @@ describe("CoreInitService", () => {
 		});
 
 		it("should ignore what the compiler and npm write in a new .gitignore", async () => {
-			await write("package.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const plan = (await serviceFor().plan()).unwrap();
 
@@ -2330,6 +2411,10 @@ describe("CoreInitService", () => {
 
 		it("should not ask the language of a folder that has a tsconfig.json", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			const prompts = new MockPromptService({ [CREATE]: "yes" });
 
 			await review(prompts);

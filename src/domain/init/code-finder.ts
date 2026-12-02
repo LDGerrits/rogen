@@ -212,7 +212,12 @@ export class CodeFinder {
 					);
 				else if (await this.holdsCode(path.join(cwd, relative)))
 					found.push(relative);
-			} else if (isFileType(type) && isScript(name)) found.push(relative);
+			} else if (
+				isFileType(type) &&
+				isScript(name) &&
+				(folder !== "." || !isCompiledScript(name))
+			)
+				found.push(relative);
 		}
 		return found.sort();
 	}

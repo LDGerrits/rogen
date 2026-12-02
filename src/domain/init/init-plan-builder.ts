@@ -78,8 +78,12 @@ export class InitPlanBuilder {
 		this.agentImports = imports;
 	}
 
-	addAgentHook(hooks: AgentHooks, registering: boolean): void {
-		this.hookFiles = hooks.files(registering);
+	addAgentHook(
+		hooks: AgentHooks,
+		registering: boolean,
+		requested: boolean
+	): void {
+		this.hookFiles = hooks.files(registering, requested);
 		if (registering) this.addSetup(...hooks.setup);
 	}
 
