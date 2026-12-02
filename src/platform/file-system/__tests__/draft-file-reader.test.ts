@@ -224,6 +224,9 @@ describe("DraftFileReader", () => {
 		await expect(reader.readLink(at("Nope"))).rejects.toMatchObject({
 			code: "ENOENT",
 		});
+		await expect(
+			draftOf({ removed: [at("Link")] }).readLink(at("Link"))
+		).rejects.toMatchObject({ code: "ENOENT" });
 	});
 
 	it("should refuse every write", async () => {

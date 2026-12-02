@@ -119,10 +119,11 @@ describe("DiskFileSystemService", () => {
 		});
 	});
 
-	describe("copyPermissions", () => {
-		const onPosix = process.platform === "win32" ? it.skip : it;
+	const describeOnPosix =
+		process.platform === "win32" ? describe.skip : describe;
 
-		onPosix("should give a file the mode of another", async () => {
+	describeOnPosix("copyPermissions", () => {
+		it("should give a file the mode of another", async () => {
 			const from = path.join(dir, "a.md");
 			const to = path.join(dir, "b.md");
 			await disk.writeFile(from, "a");
