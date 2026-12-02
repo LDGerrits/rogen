@@ -359,6 +359,31 @@ describe("TreePlan", () => {
 				);
 			});
 
+			it("should keep the Folder of a routed folder that holds no instances, as Rojo made it", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Server: { $path: "src/server" },
+						},
+						StarterPlayer: {
+							StarterPlayerScripts: { $path: "src/client" },
+						},
+					},
+					{
+						"src/shared/README.md": "",
+						"src/server/Main.server.luau": "",
+						"src/client/README.md": "",
+					}
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: { Shared: { $className: "Folder" } },
+				});
+				expect(configOf(files).tree!.ServerScriptService).toEqual({});
+				expect(configOf(files).tree!.StarterPlayer).toEqual({});
+			});
+
 			it("should add no second mount for a folder outside every routed folder", async () => {
 				const files = await planDerived({
 					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },

@@ -212,6 +212,20 @@ export class CodeFinder {
 		return found;
 	}
 
+	async holdsNoInstances(dir: string): Promise<boolean> {
+		let entries: [string, FileType][];
+		try {
+			entries = await this.fileReader.readDirectory(dir);
+		} catch {
+			return false;
+		}
+		return entries.every(([name, type]) => {
+			if (isDirectoryType(type)) return false;
+			const file = new RojoFile(name, SyncRules.DEFAULT);
+			return file.kind === undefined && !file.isMeta;
+		});
+	}
+
 	async syntaxPaths(cwd: string, dirs: readonly string[]): Promise<string[]> {
 		const found: string[] = [];
 		const visit = async (dir: string): Promise<void> => {

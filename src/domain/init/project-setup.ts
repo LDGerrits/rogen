@@ -300,6 +300,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 					}),
 					keptCode,
 					unmounted,
+					bare: await this.bareFolders(finder, liftedMounts),
 					literal:
 						lifted && tree.kind === "lift" && !language.compiler
 							? await finder.syntaxPaths(
@@ -313,6 +314,18 @@ export class ProjectSetup implements Setup<SetupProject> {
 				}
 			)
 		);
+	}
+
+	private async bareFolders(
+		finder: CodeFinder,
+		mounted: readonly string[]
+	): Promise<string[]> {
+		const bare = await Promise.all(
+			mounted.map((folder) =>
+				finder.holdsNoInstances(path.join(this.directory.path, folder))
+			)
+		);
+		return mounted.filter((_, at) => bare[at]);
 	}
 
 	private async newStarter(
@@ -672,6 +685,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 		const routes = starting?.routes;
 		const tree = TreePlan.of({
 			literal: project.literal ?? [],
+			bare: project.bare ?? [],
 			tree: project.tree,
 			mounts: code.mounts,
 			dirs,

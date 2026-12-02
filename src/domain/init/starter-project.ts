@@ -196,6 +196,24 @@ export class StarterProject {
 		return this.derive(edited);
 	}
 
+	withEmptyFolders(mounts: readonly MountedPath[]): StarterProject {
+		const edited = this.copy();
+		for (const { instancePath } of mounts) {
+			const node = StarterProject.folderOf(instancePath, {
+				$className: "Folder",
+			});
+			if (
+				instancePath.length > 1 &&
+				!(
+					instancePath.length === 2 &&
+					isPlayerScriptContainer(instancePath)
+				)
+			)
+				edited.insertNodeReplacingFolder(instancePath, node);
+		}
+		return this.derive(edited);
+	}
+
 	withMountsAt(
 		places: readonly Pick<MountedPath, "instancePath" | "path">[]
 	): StarterProject {

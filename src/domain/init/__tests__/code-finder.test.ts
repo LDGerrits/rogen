@@ -281,3 +281,42 @@ describe("CodeFinder.syntaxPaths", () => {
 		]);
 	});
 });
+
+describe("CodeFinder.holdsNoInstances", () => {
+	const cwd = path.resolve("/mock/workspace");
+	let fs: MemoryFileSystemService;
+
+	const write = async (file: string) => {
+		await fs.writeFile(path.join(cwd, file), "");
+	};
+
+	beforeEach(async () => {
+		fs = new MemoryFileSystemService();
+		await fs.createDirectory(cwd);
+	});
+
+	it.each([
+		["a folder with only notes in it", ["a/README.md", "a/.gitkeep"], true],
+		["an empty folder", [], true],
+		["a folder with a script", ["a/M.luau"], false],
+		["a folder with a data file", ["a/Config.json"], false],
+		["a folder with a meta file", ["a/init.meta.json"], false],
+		["a folder with a folder in it", ["a/sub/README.md"], false],
+	])(
+		"should say for %s that it holds no instances: %s",
+		async (_, files, bare) => {
+			await fs.createDirectory(path.join(cwd, "a"));
+			for (const file of files) await write(file);
+
+			expect(
+				await codeFinderOf(fs).holdsNoInstances(path.join(cwd, "a"))
+			).toBe(bare);
+		}
+	);
+
+	it("should not take a folder that is missing for an empty one", async () => {
+		expect(
+			await codeFinderOf(fs).holdsNoInstances(path.join(cwd, "gone"))
+		).toBe(false);
+	});
+});

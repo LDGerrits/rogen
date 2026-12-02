@@ -32,6 +32,7 @@ export interface CarriedCode {
 	readonly keptCode: readonly string[];
 	readonly unmounted: readonly string[];
 	readonly literal: readonly string[];
+	readonly bare: readonly string[];
 	readonly comments?: number;
 }
 
@@ -72,6 +73,10 @@ export class CarriedProject implements SetupProject {
 
 	get unmounted(): readonly string[] {
 		return this.carried.unmounted;
+	}
+
+	get bare(): readonly string[] {
+		return this.carried.bare;
 	}
 
 	get literal(): readonly string[] {

@@ -57,6 +57,7 @@ interface TreeInputs {
 	readonly derived: DerivedRoutes | undefined;
 	readonly landings: readonly string[];
 	readonly literal: readonly string[];
+	readonly bare: readonly string[];
 }
 
 const describeMount = ({ instancePath }: MountedPath): string =>
@@ -77,6 +78,7 @@ export class TreePlan {
 		derived,
 		landings,
 		literal,
+		bare,
 	}: TreeInputs): TreePlan {
 		switch (tree.kind) {
 			case "lift":
@@ -87,7 +89,8 @@ export class TreePlan {
 					dirs,
 					derived,
 					landings,
-					literal
+					literal,
+					bare
 				);
 			case "template":
 				return new TreePlan(
@@ -112,7 +115,8 @@ export class TreePlan {
 		dirs: readonly string[],
 		derived: DerivedRoutes | undefined,
 		landings: readonly string[],
-		literal: readonly string[]
+		literal: readonly string[],
+		bare: readonly string[]
 	): TreePlan {
 		const { project } = tree;
 		const stripped = project.withoutNodesIn(dirs);
@@ -135,6 +139,13 @@ export class TreePlan {
 				!unroutedPlaces.has(placeOf(mount)) &&
 				landings.includes(placeOf(mount))
 		);
+		const emptyFolders = removed.filter(
+			(mount) =>
+				!carried(mount) &&
+				!unroutedPlaces.has(placeOf(mount)) &&
+				landings.includes(placeOf(mount)) &&
+				bare.includes(normalizeDir(rojoPathTarget(mount.path)))
+		);
 		const settled = stripped
 			? stripped.project
 					.withMountsReturned(
@@ -142,6 +153,7 @@ export class TreePlan {
 						true
 					)
 					.withMountsReturned(routedMounts, false)
+					.withEmptyFolders(emptyFolders)
 			: project;
 		const outers = removed.filter(
 			(other) =>
