@@ -28,6 +28,7 @@ const DEPENDENCY_FIELDS = [
 	"optionalDependencies",
 ] as const;
 const MAX_EXTENDS_DEPTH = 10;
+const MAX_CODE_DEPTH = 16;
 const INCLUDE_DIR = "include";
 const RUNTIME_LIB = "RuntimeLib.lua";
 const INCLUDE_LANDING = "ReplicatedStorage/rbxts_include";
@@ -184,6 +185,15 @@ export class RobloxTsDetector implements LanguageDetector {
 		const tsconfig = hasTsconfig
 			? await this.readTsconfig(cwd, path.join(cwd, TSCONFIG))
 			: undefined;
+		const root = path.resolve(cwd, tsconfig?.sourcePath ?? ".");
+		const code = tsconfig
+			? await this.countCode(
+					root,
+					root === cwd
+						? new Set([INCLUDE_DIR, firstSegment(tsconfig.outDir)])
+						: new Set()
+				)
+			: undefined;
 		return new RobloxTs(
 			{
 				rbxtsScopes: installed.filter((scope) => scope !== undefined),
@@ -195,40 +205,48 @@ export class RobloxTsDetector implements LanguageDetector {
 					}),
 				}),
 			},
-			hasTsconfig &&
-				(compilerFiles ||
-					manifest.compiles ||
-					(tsconfig?.sourcePath !== undefined &&
-						(await this.hasTypeScriptUnder(
-							path.resolve(cwd, tsconfig.sourcePath)
-						))))
+			code !== undefined &&
+				(code.typescript > code.luau ||
+					(code.typescript === 0 &&
+						code.luau === 0 &&
+						(compilerFiles || manifest.compiles)))
 		);
 	}
 
 	// A roblox-ts installed globally leaves no sign in the project but its
-	// TypeScript sources; a Luau package's tsconfig.json has none to compile.
-	private async hasTypeScriptUnder(folder: string): Promise<boolean> {
+	// TypeScript sources, and a Luau package keeps a tsconfig.json for the
+	// typings it ships, so the code under the source folder says which it is.
+	private async countCode(
+		folder: string,
+		skipped: ReadonlySet<string>,
+		depth = 0
+	): Promise<{ typescript: number; luau: number }> {
+		const counts = { typescript: 0, luau: 0 };
+		if (depth > MAX_CODE_DEPTH) return counts;
 		const entries = await this.fileSystemService
 			.readDirectory(folder)
 			.catch((): [string, FileType][] => []);
 		for (const [name, type] of entries) {
-			if (
-				isFileType(type) &&
-				/\.tsx?$/i.test(name) &&
-				!/\.d\.ts$/i.test(name)
-			)
-				return true;
-		}
-		for (const [name, type] of entries) {
-			if (
+			if (isFileType(type)) {
+				if (/\.tsx?$/i.test(name) && !/\.d\.ts$/i.test(name))
+					counts.typescript++;
+				else if (/\.luau?$/i.test(name)) counts.luau++;
+			} else if (
 				isDirectoryType(type) &&
-				(type & FileType.SymbolicLink) === 0 &&
 				name !== "node_modules" &&
-				(await this.hasTypeScriptUnder(path.join(folder, name)))
-			)
-				return true;
+				!name.startsWith(".") &&
+				!skipped.has(name)
+			) {
+				const inside = await this.countCode(
+					path.join(folder, name),
+					new Set(),
+					depth + 1
+				);
+				counts.typescript += inside.typescript;
+				counts.luau += inside.luau;
+			}
 		}
-		return false;
+		return counts;
 	}
 
 	private async readManifest(file: string): Promise<Manifest> {
