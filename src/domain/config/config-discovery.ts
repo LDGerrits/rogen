@@ -62,6 +62,9 @@ export const notFound = (ref: string): ProjectError =>
 const keepOne = (files: readonly string[]): DiagnosticsError =>
 	new DiagnosticsError([bothExtensions(files[0], files[1])]);
 
+const isNamelessConfig = (base: string): boolean =>
+	base === ".rogen.json" || base === ".rogen.jsonc";
+
 const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
 
@@ -224,12 +227,22 @@ export class ConfigDiscovery {
 		base: string,
 		ref: string
 	): Promise<Result<NamedConfig, Error>> {
-		if (!isConfigFileName(base))
+		if (!isConfigFileName(base)) {
+			const stale = isNamelessConfig(base)
+				? await this.staleConfigsIn(path.dirname(target))
+				: [];
+			if (stale.length > 0) return err(new DiagnosticsError(stale));
 			return err(
 				new ProjectError(
-					`"${ref}" is not a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, nor a *.project.json path.`
+					isNamelessConfig(base)
+						? `"${ref}" has no name before .rogen.json, so it is no config.`
+						: `"${ref}" is not a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, nor a *.project.json path.`,
+					isNamelessConfig(base)
+						? "A config is named <name>.rogen.json, such as lobby.rogen.json."
+						: undefined
 				)
 			);
+		}
 		const folder = path.dirname(target);
 		const beside = await this.configBeside(folder, configStem(base)!);
 		if (beside.isErr()) return err(beside.error);

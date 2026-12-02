@@ -560,6 +560,41 @@ describe("ConfigDiscovery", () => {
 			);
 		});
 
+		it("should say a config needs a name before .rogen.json when it is named as one", async () => {
+			await fs.writeFile("/repo/.rogen.json", "{}");
+
+			const error = errorOf(await discovery.discover([".rogen.json"]));
+
+			expect(error).toBeInstanceOf(ProjectError);
+			expect(error.message).toBe(
+				`".rogen.json" has no name before .rogen.json, so it is no config. A config is named <name>.rogen.json, such as lobby.rogen.json.`
+			);
+		});
+
+		it("should name the Rogen 1 config instead when .rogen.json is one", async () => {
+			await fs.writeFile("/repo/.rogen.json", "{}");
+			const checked = discoveryOf(
+				fs,
+				new MockEnvironmentService("/repo"),
+				new Set([
+					async (folder: string) => [
+						errorDiagnostic(
+							"legacy.config",
+							{ resource: path.join(folder, ".rogen.json") },
+							"is a Rogen 1 config."
+						),
+					],
+				])
+			);
+
+			const error = errorOf(await checked.discover([".rogen.json"]));
+
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{ code: "legacy.config" },
+			]);
+		});
+
 		it("should fail when the same config is named twice", async () => {
 			const result = await discovery.discover([
 				"places/lobby",
