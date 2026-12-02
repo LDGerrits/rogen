@@ -118,6 +118,61 @@ describe("CoreToolchainService.detect", () => {
 			);
 		});
 
+		it.each(["src/server/main.server.ts", "src/shared/ui/Button.tsx"])(
+			"should detect roblox-ts from %s under the rootDir when the compiler is installed elsewhere",
+			async (file) => {
+				await write(
+					"tsconfig.json",
+					JSON.stringify({ compilerOptions: { rootDir: "src" } })
+				);
+				await write(
+					"package.json",
+					JSON.stringify({
+						devDependencies: {
+							"@rbxts/compiler-types": "^3",
+							"@rbxts/types": "^1",
+							typescript: "^5",
+						},
+					})
+				);
+				await write(file);
+
+				expect((await toolchain().detect(cwd)).language.id).toBe(
+					"roblox-ts"
+				);
+			}
+		);
+
+		it("should read a Luau package with only typings under its rootDir as luau", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "lib" } })
+			);
+			await write(
+				"package.json",
+				JSON.stringify({
+					devDependencies: { "@rbxts/types": "^1", typescript: "^5" },
+				})
+			);
+			await write("lib/init.luau");
+			await write("lib/index.d.ts");
+			await write("lib/node_modules/dep/index.ts");
+			await write("lib/deep/types.d.ts");
+			await write("types.ts");
+			await fs.createSymbolicLink(cwd, path.join(cwd, "lib/back"));
+
+			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
+		});
+
+		it("should read a tsconfig.json whose rootDir is missing as luau", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "src" } })
+			);
+
+			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
+		});
+
 		it.each([
 			["no package.json", undefined],
 			["only typings in package.json", { types: "index.d.ts" }],
