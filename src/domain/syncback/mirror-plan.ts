@@ -135,7 +135,7 @@ export class MirrorPlan implements SyncbackPlan {
 		operations: readonly Operation[],
 		unplaced: readonly UnplacedInstance[],
 		leftBehind: readonly LeftBehind[],
-		kept: readonly string[] = []
+		kept: readonly string[]
 	): MirrorPlan {
 		const removing = (list: readonly Operation[]) =>
 			new Set(

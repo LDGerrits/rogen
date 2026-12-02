@@ -1394,6 +1394,31 @@ describe("MirrorPlanner", () => {
 			expect(await fs.exists(abs("src/Shop"))).toBe(false);
 		});
 
+		it("should keep a renamed feature's TOML data file as it was", async () => {
+			await prepare([
+				"src/Shop/Server/ShopService.luau",
+				"src/Shop/Server/Items.toml",
+			]);
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Store", "ShopService.luau"),
+					""
+				);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Store", "Items.luau"),
+					"return {}"
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.exists(abs("src/Store/Server/Items.toml"))).toBe(
+				true
+			);
+		});
+
 		it("should not move a renamed feature's data file as it was when the place changed it", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",

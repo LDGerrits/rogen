@@ -436,6 +436,37 @@ describe("retain files Rogen doesn't sync", () => {
 		expect(shown(retained.operations)).toEqual([]);
 	});
 
+	it("should not take a README it keeps beside a kept file for gone, when it prunes the folder", () => {
+		const intents: Intent[] = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/README.md"),
+			{
+				kind: "kept",
+				instance: SHOP,
+				file: abs("src/Shop/Cart.luau"),
+				from: `${SHOP}/Cart.luau`,
+				reason: "kept",
+			},
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "Cart.luau", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).not.toContain(
+			`prune ${abs("src/Shop")}`
+		);
+	});
+
 	it("should remove that README when nothing is written into its folder", () => {
 		const intents = [
 			gone("src/Shop/ShopService.luau", `${SHOP}/ShopService.luau`),
