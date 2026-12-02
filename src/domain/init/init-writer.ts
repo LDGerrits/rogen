@@ -1,7 +1,7 @@
 import path from "path";
 import { containsPosix } from "../../base/path.js";
 import { NullDisposable } from "../../base/disposable.js";
-import { firstLine, joinedWithAnd } from "../../base/strings.js";
+import { firstLine } from "../../base/strings.js";
 import {
 	CancelledError,
 	ErrorUtils,
@@ -10,6 +10,8 @@ import {
 	failureReason,
 } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
+import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { UndoLog } from "./undo-log.js";
 import { DraftFileReader } from "../../platform/file-system/draft-file-reader.js";
 import {
@@ -82,6 +84,21 @@ export class InitWriter {
 		onWritten: (written: InitWritten) => void,
 		dryRun: boolean
 	): Promise<Result<void, Error>> {
+		const held = plan.scaffold
+			? await this.held(plan.scaffold.refusesOver, plan.directory)
+			: [];
+		if (held.length > 0)
+			return err(
+				new DiagnosticsError(
+					held.map((name) =>
+						errorDiagnostic(
+							"init.fileExists",
+							{ resource: path.join(plan.directory, name) },
+							"create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again."
+						)
+					)
+				)
+			);
 		const log = this.instantiationService.createInstance(
 			UndoLog,
 			plan.directory
@@ -195,20 +212,12 @@ export class InitWriter {
 	}
 
 	private async scaffold(
-		{ command, replaces, refusesOver }: PlannedScaffold,
+		{ command, replaces }: PlannedScaffold,
 		directory: string,
 		log: UndoLog,
 		dryRun: boolean,
 		signal: AbortSignal
 	): Promise<Result<void, WriteFailure>> {
-		const held = await this.held(refusesOver, directory);
-		if (held.length > 0)
-			return err(
-				new ToolError(
-					`create-roblox-ts refuses to start here, since ${joinedWithAnd(held)} ${held.length === 1 ? "is" : "are"} already in the folder.`,
-					`Move ${held.length === 1 ? "it" : "them"} away, then run 'rogen init' again.`
-				)
-			);
 		if (dryRun) return ok(undefined);
 		const created = await attempt(`Failed to create ${directory}`, () =>
 			log.createDirectory(directory)

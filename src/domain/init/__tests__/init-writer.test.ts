@@ -229,7 +229,7 @@ describe("InitWriter", () => {
 				const result = await write(planOf({ scaffold }), dryRun);
 
 				expect(result.isErr() && result.error.message).toBe(
-					"create-roblox-ts refuses to start here, since src is already in the folder. Move it away, then run 'rogen init' again."
+					"/repo/src - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
 				);
 				expect(processes.execs).toEqual([]);
 				expect(
@@ -250,8 +250,8 @@ describe("InitWriter", () => {
 
 			const result = await write(planOf({ scaffold }));
 
-			expect(result.isErr() && result.error.message).toContain(
-				"since package.json and src are already in the folder."
+			expect(result.isErr() && result.error.message).toBe(
+				"/repo/package.json - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)\n/repo/src - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
 			);
 		});
 
@@ -273,8 +273,8 @@ describe("InitWriter", () => {
 				})
 			);
 
-			expect(result.isErr() && result.error.message).toContain(
-				"since src is already in the folder."
+			expect(result.isErr() && result.error.message).toBe(
+				"/repo/src - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
 			);
 		});
 
