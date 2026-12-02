@@ -128,6 +128,19 @@ describe("DiskFileSystemService on Windows", () => {
 		});
 	});
 
+	it("should fail with the rename's error when the read-only mark can't be put back either", async () => {
+		fs.chmodSync(destination, 0o444);
+		const chmod = fs.promises.chmod;
+		jest.spyOn(fs.promises, "chmod")
+			.mockImplementationOnce(chmod)
+			.mockRejectedValue(failure("EACCES"));
+		jest.spyOn(fs.promises, "rename").mockRejectedValue(failure("EPERM"));
+
+		await expect(
+			service.rename(source, destination, true)
+		).rejects.toMatchObject({ code: "EPERM" });
+	});
+
 	describe("writing a file", () => {
 		const writeFile = fs.promises.writeFile;
 
