@@ -59,6 +59,37 @@ describe("ProjectSetup plan, unmounted files", () => {
 		);
 	});
 
+	it("should ignore a folder that only another project file mounts, since Rojo built none of it into this place", async () => {
+		const planned = await plan(
+			lifting(
+				{
+					name: "g",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					},
+				},
+				{
+					files: {
+						"src/shared/S.luau": "",
+						"src/tests/Run.luau": "",
+						"test.project.json": JSON.stringify({
+							name: "t",
+							tree: {
+								$className: "DataModel",
+								ServerScriptService: {
+									Tests: { $path: "src" },
+								},
+							},
+						}),
+					},
+				}
+			)
+		);
+
+		expect(configOf(planned).globIgnorePaths).toEqual(["src/tests"]);
+	});
+
 	it("should say nothing when every file is mounted", async () => {
 		const planned = await lift([]);
 

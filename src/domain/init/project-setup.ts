@@ -196,7 +196,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 						.createInstance(UnmountedFiles, directory.path)
 						.find(
 							sourcePaths,
-							[...liftedMounts, ...alsoMounted],
+							liftedMounts,
 							lifted.toConfig().globIgnorePaths ?? [],
 							[compiledPath, processedFolder].filter(defined)
 						)
