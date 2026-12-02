@@ -408,9 +408,25 @@ export class CoreInitService implements InitService {
 					listing.value
 						.filter(([, type]) => isDirectoryType(type))
 						.map(([entry]) => entry)
-				)
+				),
+				await this.trackedAmong(directory, entries, [
+					...(workspace.packageManager?.installedDirs ?? []),
+					"node_modules",
+				])
 			)
 		);
+	}
+
+	private async trackedAmong(
+		directory: string,
+		entries: ReadonlySet<string>,
+		folders: readonly string[]
+	): Promise<string[]> {
+		const present = folders.filter((folder) => entries.has(folder));
+		const tracked = await Promise.all(
+			present.map((folder) => this.git.tracks(directory, folder))
+		);
+		return present.filter((_, at) => tracked[at]);
 	}
 
 	private async planIn(

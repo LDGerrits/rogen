@@ -77,7 +77,9 @@ function ignoredFilesOf(
 		installed: [
 			...(robloxTs || workspace.nodeModules ? ["node_modules"] : []),
 			...(workspace.packageManager?.installedDirs ?? []),
-		].map((dir) => `/${dir}`),
+		]
+			.filter((dir) => !directory.trackedFolders.includes(dir))
+			.map((dir) => `/${dir}`),
 		handWritten,
 	};
 }
@@ -763,6 +765,10 @@ export class ProjectSetup implements Setup<SetupProject> {
 		);
 		const { compiler } = language;
 		const configs = builder.configNames;
+		const { trackedFolders } = this.directory;
+		const writesIgnore = project.writes.files.some(
+			({ fileName }) => fileName === ".gitignore"
+		);
 		for (const file of project.writes.files) builder.addFile(file);
 		if (!project.writes.skipGit) builder.requestGitInit();
 		project.plan(builder, {
@@ -773,6 +779,11 @@ export class ProjectSetup implements Setup<SetupProject> {
 						]
 					: []),
 				...tree.notes,
+				...(writesIgnore && trackedFolders.length > 0
+					? [
+							`Left ${joinedWithAnd(trackedFolders.map((dir) => `/${dir}`))} out of .gitignore, since git tracks ${trackedFolders.length === 1 ? "it" : "them"}.`,
+						]
+					: []),
 				...(uninstalled
 					? [
 							`Didn't mount ${uninstalled.sharedMount.path}, since it isn't installed. Once you run ${uninstalled.id} install, mount it at ${uninstalled.sharedMount.landing}.`,

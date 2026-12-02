@@ -26,7 +26,8 @@ export class InitDirectory {
 		readonly layout: DirectoryLayout,
 		readonly tracksProjectFile: boolean,
 		caseInsensitive = ignoresPathCase,
-		folders: ReadonlySet<string> = new Set()
+		folders: ReadonlySet<string> = new Set(),
+		readonly trackedFolders: readonly string[] = []
 	) {
 		this.names = new PathSet(entries, caseInsensitive);
 		this.folderNames = new PathSet(folders, caseInsensitive);

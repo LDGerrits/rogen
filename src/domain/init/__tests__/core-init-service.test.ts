@@ -2841,6 +2841,41 @@ describe("CoreInitService", () => {
 			}
 		);
 
+		it.each([
+			[0, false],
+			[1, true],
+		])(
+			"should leave an installed packages folder out of the new .gitignore only when git tracks it (git ls-files exits %i)",
+			async (code, ignored) => {
+				await write("wally.toml", "");
+				await write("Packages/_Index/x.luau");
+				await write("src/Main.luau");
+				processes.installed.set("git", "/bin/git");
+				processes.outputs.set("/bin/git", {
+					code,
+					stdout: "",
+					stderr: "",
+				});
+
+				const plan = (
+					await serviceFor().plan({
+						ask: false,
+						choices: { language: "luau" },
+					})
+				).unwrap();
+				const gitignore = plan?.files.find(
+					({ fileName }) => fileName === ".gitignore"
+				)?.content;
+
+				expect(gitignore?.includes("/Packages\n")).toBe(ignored);
+				expect(
+					plan?.notes.includes(
+						"Left /Packages out of .gitignore, since git tracks it."
+					)
+				).toBe(!ignored);
+			}
+		);
+
 		it("should ask whether to add the agent files beside a config", async () => {
 			await write("default.rogen.json", "{}");
 			await fileSystem.createDirectory(path.join(directory, ".claude"));
