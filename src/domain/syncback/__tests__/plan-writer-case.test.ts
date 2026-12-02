@@ -96,7 +96,11 @@ describe("PlanWriter where the file system ignores case", () => {
 
 	describe("renaming a folder by letter case alone", () => {
 		const oldFolder = abs("src/Shop");
-		const rename = (fs: InstanceType<typeof MemoryFileSystemService>) => {
+		const rename = (
+			fs: InstanceType<typeof MemoryFileSystemService>,
+			below: string[] = [],
+			...pruned: string[]
+		) => {
 			const config = configOf();
 			return new PlanWriter(fs, writeServiceOf(fs)).write(
 				{
@@ -112,11 +116,17 @@ describe("PlanWriter where the file system ignores case", () => {
 					[
 						{
 							kind: "write",
-							file: abs("src/shop/A.luau"),
+							file: abs("src/shop", ...below, "A.luau"),
 							instance: "A",
 							bytes: new TextEncoder().encode("new"),
 						},
-						{ kind: "prune", file: oldFolder, instance: "Shop" },
+						...(pruned.length > 0 ? pruned : [oldFolder]).map(
+							(file) => ({
+								kind: "prune" as const,
+								file,
+								instance: "Shop",
+							})
+						),
 					],
 					new Map(),
 					[],
@@ -155,6 +165,26 @@ describe("PlanWriter where the file system ignores case", () => {
 			);
 			expect(await fs.exists(abs("src/shop/A.luau"))).toBe(false);
 			expect(await fs.readFile(abs("src/Shop/Keep.luau"))).toBe("old");
+		});
+
+		it("should leave a folder alone whose name is the same and only its parent was respelt", async () => {
+			const fs = new MemoryFileSystemService();
+			await fs.createDirectory(abs("src/Shop/shop"));
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (from, to, overwrite) => {
+				if (from === abs("src/Shop/shop"))
+					throw new Error("illegal operation on a directory");
+				return renamed(from, to, overwrite);
+			};
+
+			const result = await rename(
+				fs,
+				["shop"],
+				oldFolder,
+				abs("src/Shop/shop")
+			);
+
+			expect(result.isOk()).toBe(true);
 		});
 
 		it("should go on when the folder is already gone", async () => {

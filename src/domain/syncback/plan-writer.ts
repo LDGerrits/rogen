@@ -170,7 +170,7 @@ export class PlanWriter {
 			for (const dir of [...ancestors(file)].reverse())
 				for (const old of pruned)
 					if (
-						old.file !== dir &&
+						path.basename(old.file) !== path.basename(dir) &&
 						samePath(old.file, dir) &&
 						!respelt.has(dir)
 					) {
