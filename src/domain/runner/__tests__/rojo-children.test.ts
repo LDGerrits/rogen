@@ -23,7 +23,11 @@ class FakeWatch implements WatchSession {
 	readonly onDidUpdate = this.updates.event;
 	readonly errors = new Emitter<Error>();
 	readonly onDidError = this.errors.event;
+	readonly existing = new Set<string>();
 	constructor(private readonly events: string[]) {}
+	hasPathMatching(_base: string, glob: string): boolean {
+		return this.existing.has(glob);
+	}
 	async start(): Promise<Result<void, Error>> {
 		return ok(undefined);
 	}
@@ -210,7 +214,8 @@ describe("RojoChildren", () => {
 			]);
 		});
 
-		it("should restart a child when the project file drops an ignore glob, which Rojo keeps", async () => {
+		it("should restart a child when the project file drops an ignore glob that still matches a path, which Rojo keeps", async () => {
+			watch.existing.add("src/x/M.luau");
 			await apply(
 				update(written(configs.a, ["src/x/M.luau", "src/x/S"]))
 			);
@@ -225,6 +230,16 @@ describe("RojoChildren", () => {
 			]);
 		});
 
+		it("should keep a child when the project file drops an ignore glob that matches nothing", async () => {
+			await apply(
+				update(written(configs.a, ["src/x/M.luau", "src/x/S"]))
+			);
+
+			await apply(update(written(configs.a, ["src/x/S"])));
+
+			expect(events).toEqual(["started a"]);
+		});
+
 		it("should keep a child while the ignore globs only grow or stay", async () => {
 			await apply(update(written(configs.a, ["src/x/S"])));
 			await apply(update(written(configs.a, ["src/x/S", "src/x/T"])));
@@ -235,6 +250,7 @@ describe("RojoChildren", () => {
 		});
 
 		it("should hold a restarted child to the globs it started with", async () => {
+			watch.existing.add("src/x/M.luau");
 			await apply(update(written(configs.a, ["src/x/M.luau"])));
 			await apply(update(written(configs.a, [])));
 			await apply(update(written(configs.a, [])));
@@ -245,6 +261,7 @@ describe("RojoChildren", () => {
 		});
 
 		it("should keep the globs a child has seen when a later write adds one back", async () => {
+			watch.existing.add("src/x/S");
 			await apply(update(written(configs.a, ["src/x/S"])));
 			await apply(update(written(configs.a, ["src/x/S", "src/x/T"])));
 			await apply(update(written(configs.a, ["src/x/T"])));

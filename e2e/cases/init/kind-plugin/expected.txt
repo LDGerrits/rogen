@@ -27,6 +27,7 @@ written:
 
 sourcemap.json
 *.project.json
+/.rogen-syncback/
 
 README.md:
 # project

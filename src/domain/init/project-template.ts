@@ -43,7 +43,7 @@ export class ProjectTemplate {
 		const { compiled, installed, handWritten = [] } = this.ignored;
 		return {
 			fileName: ".gitignore",
-			content: `${project}\nsourcemap.json\n*.project.json\n${section(
+			content: `${project}\nsourcemap.json\n*.project.json\n/.rogen-syncback/\n${section(
 				"Project files Rogen doesn't write",
 				handWritten.map(keepLine)
 			)}${section("Compiler output", compiled)}${section("Installed packages", installed)}`,

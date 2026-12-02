@@ -63,6 +63,13 @@ interface TreeInputs {
 const describeMount = ({ instancePath }: MountedPath): string =>
 	instanceKey(instancePath);
 
+export interface NarrowedMountWarning extends Diagnostic {
+	readonly narrowedNode: string;
+}
+
+export const narrowedNodeOf = (warning: Diagnostic): string | undefined =>
+	(warning as Partial<NarrowedMountWarning>).narrowedNode;
+
 export class TreePlan {
 	private constructor(
 		readonly fields: RogenConfig,
@@ -325,6 +332,16 @@ export class TreePlan {
 				target: folder,
 			};
 		}
+		if (project.holdsProject(target))
+			return {
+				instancePath: [
+					...outer.instancePath,
+					...names.slice(0, -1),
+					project.projectNameOf(target),
+				],
+				path: mount.path,
+				target,
+			};
 		return {
 			instancePath: [
 				...outer.instancePath,
@@ -384,17 +401,20 @@ export class TreePlan {
 		from: string,
 		derived: DerivedRoutes | undefined,
 		landings: readonly string[]
-	): Diagnostic[] {
+	): NarrowedMountWarning[] {
 		const narrowed = derived?.narrowed;
 		if (!narrowed || !landings.includes(narrowed.node)) return [];
 		const { folders } = narrowed;
 		const one = folders.length === 1;
 		return [
-			warningDiagnostic(
-				"init.mountNarrowed",
-				{ resource: from },
-				`${narrowed.node} mounted all of ${narrowed.target}, which holds ${joinedWithAnd(folders.map(({ folder }) => folder))} too. Rogen routes ${one ? "it" : "them"} only to ${joinedWithAnd(folders.map(({ landing }) => landing))}, so a require through ${narrowed.node} breaks. Check with 'rogen where ${one ? folders[0].folder : narrowed.target}'.`
-			),
+			{
+				...warningDiagnostic(
+					"init.mountNarrowed",
+					{ resource: from },
+					`${narrowed.node} mounted all of ${narrowed.target}, which holds ${joinedWithAnd(folders.map(({ folder }) => folder))} too. Rogen routes ${one ? "it" : "them"} only to ${joinedWithAnd(folders.map(({ landing }) => landing))}, so a require through ${narrowed.node} breaks. Check with 'rogen where ${one ? folders[0].folder : narrowed.target}'.`
+				),
+				narrowedNode: narrowed.node,
+			},
 		];
 	}
 }

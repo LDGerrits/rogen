@@ -10,7 +10,7 @@ import {
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { JsoncComments } from "../../base/jsonc-comments.js";
-import { joinPosix } from "../../base/path.js";
+import { joinPosix, normalizeDir } from "../../base/path.js";
 import { isProjectFileName } from "../rojo/rojo-project.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { StarterProject } from "./starter-project.js";
@@ -131,6 +131,29 @@ export class ProjectReader {
 					named[at] ?? path.posix.basename(path.posix.dirname(file)),
 				])
 			)
+		);
+	}
+
+	async withProjectsIn(
+		project: StarterProject,
+		folders: readonly string[]
+	): Promise<StarterProject> {
+		const named = await Promise.all(
+			folders.map(async (folder) => {
+				for (const file of RojoFile.DEFAULT_PROJECTS) {
+					const parsed = await this.read(joinPosix(folder, file));
+					if (parsed.isOk())
+						return [
+							normalizeDir(folder),
+							parsed.value.name ??
+								path.posix.basename(normalizeDir(folder)),
+						] as const;
+				}
+				return undefined;
+			})
+		);
+		return project.withProjectNames(
+			new Map(named.filter((entry) => entry !== undefined))
 		);
 	}
 

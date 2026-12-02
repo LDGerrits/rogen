@@ -133,6 +133,15 @@ export class StarterProject {
 		);
 	}
 
+	withProjectNames(names: ReadonlyMap<string, string>): StarterProject {
+		return new StarterProject(
+			this.copy(),
+			this.holdingInit,
+			this.written,
+			new Map([...this.projectNames, ...names])
+		);
+	}
+
 	mountedPlaces(): MountedPath[] {
 		return this.project.mountedPaths();
 	}

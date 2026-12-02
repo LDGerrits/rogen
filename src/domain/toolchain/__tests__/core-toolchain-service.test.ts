@@ -222,6 +222,34 @@ describe("CoreToolchainService.detect", () => {
 			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
 		});
 
+		it.each([
+			["an installed compiler", undefined],
+			[
+				"a manifest that lists the compiler",
+				{ devDependencies: { "roblox-ts": "^3" } },
+			],
+			["a manifest that runs rbxtsc", { scripts: { build: "rbxtsc" } }],
+		])(
+			"should read a project with %s and a TypeScript file as roblox-ts, even with more Lua files than TypeScript",
+			async (_, manifest) => {
+				await write(
+					"tsconfig.json",
+					JSON.stringify({ compilerOptions: { rootDir: "src" } })
+				);
+				if (manifest)
+					await write("package.json", JSON.stringify(manifest));
+				else await write("node_modules/roblox-ts/package.json", "{}");
+				await write("src/main.server.ts");
+				await write("src/a.lua");
+				await write("src/b.lua");
+				await write("src/c.lua");
+
+				expect((await toolchain().detect(cwd)).language.id).toBe(
+					"roblox-ts"
+				);
+			}
+		);
+
 		it("should read Luau code beside the runtime of include as luau", async () => {
 			await write(
 				"tsconfig.json",

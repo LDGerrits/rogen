@@ -214,9 +214,8 @@ export class RobloxTsDetector implements LanguageDetector {
 			},
 			code !== undefined &&
 				(code.typescript > code.luau ||
-					(code.typescript === 0 &&
-						code.luau === 0 &&
-						(compilerFiles || manifest.compiles)))
+					((compilerFiles || manifest.compiles) &&
+						(code.typescript > 0 || code.luau === 0)))
 		);
 	}
 
