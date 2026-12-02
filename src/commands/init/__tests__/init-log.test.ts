@@ -416,6 +416,27 @@ describe("InitJsonLog", () => {
 		});
 	});
 
+	it("should give the file of a warning in the folder it sets up as an absolute path", () => {
+		const { logService, log } = jsonLog(true);
+
+		log.planned(
+			planOf({
+				directory: path.join(cwd, "lobby"),
+				warnings: [
+					warningDiagnostic(
+						"W",
+						{ resource: "default.rogen.json" },
+						"Careful."
+					),
+				],
+			})
+		);
+
+		expect(logService.json()).toMatchObject({
+			warnings: [{ file: path.join(cwd, "lobby", "default.rogen.json") }],
+		});
+	});
+
 	it("should count a written project file as a change", () => {
 		const { logService, log } = jsonLog();
 
