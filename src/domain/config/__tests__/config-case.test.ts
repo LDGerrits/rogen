@@ -1,3 +1,4 @@
+import path from "path";
 import { jest } from "@jest/globals";
 
 jest.unstable_mockModule("../../../base/platform.js", () => ({
@@ -51,7 +52,7 @@ describe("configs where the file system ignores case", () => {
 		const discovery = discoveryOf(fs, new MockEnvironmentService("/repo"));
 
 		expect(await discovery.adoptable("/repo")).toBe(
-			"/repo/default.project.json"
+			path.join("/repo", "default.project.json")
 		);
 	});
 });

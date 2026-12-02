@@ -58,9 +58,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - When a pinned Rojo fails to run, the error says to run `rokit install`, and a cut-off `rokit.toml` is named with its line.
 - A stray comma in a config is reported once, and a broken folder meta and a broken file meta are reported in one run.
 - `rogen init` keeps a file's permissions when it replaces it, and no longer takes a link to a missing file other than `AGENTS.md` for a link to `AGENTS.md`: it leaves the link alone and says what to do.
-- `rogen check` and `rogen where` note a path that doesn't exist once, however many configs sit in the folder. Plain output on Windows writes arrows and ellipses in ASCII too.
+- `rogen check` and `rogen where` note a path that doesn't exist once, however many configs sit in the folder.
 - Stopping one `rogen serve` no longer removes the record of another serve of the same project on another address.
-- On Windows, `rogen write` waits for a project file another program holds before reading it, as it does before replacing it. Plain output uses `-` where a terminal shows `·`, so Windows PowerShell doesn't garble it, `init` writes its paths with `\`, and the `cd` hint quotes a folder name with `$` for PowerShell.
+- On Windows, `rogen write` waits for a project file another program holds before reading it, as it does before replacing it, `init` writes its paths with `\`, and the `cd` hint quotes a folder name with `$` for PowerShell.
 - The docs' steps for moving a Rojo project and adding a place run as written, and the v1 docs install Rogen 1.
 - `rogen syncback` no longer removes a file it doesn't sync, such as a README, a `.luaurc`, an image or a file `globIgnorePaths` matches, from a folder it writes into, such as when Studio moves a feature to another side. When a folder is left holding only such files and the place no longer has its instance, it warns (`syncback.leftBehind`), since the next build would bring the instance back.
 - `rogen syncback` no longer writes an attribute of an emptied feature side into a meta file that applies to nothing, which lost the attribute. It no longer refuses an attribute on one side because of another side Studio deleted in the same edit.

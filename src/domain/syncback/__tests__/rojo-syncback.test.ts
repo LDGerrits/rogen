@@ -125,7 +125,9 @@ describe("RojoSyncback", () => {
 			) as DiagnosticsError;
 
 		it.each([
-			["Could not deserialize binary place file at /repo/game.rbxl"],
+			[
+				`Could not deserialize binary place file at ${path.resolve("/repo", "game.rbxl")}`,
+			],
 			[
 				"Could not detect what kind of file was inputted. Expected input file to end in .rbxl, .rbxlx, .rbxm, or .rbxmx.",
 			],
@@ -137,7 +139,10 @@ describe("RojoSyncback", () => {
 				resource: path.resolve("/repo", "game.rbxl"),
 				message: "Rojo couldn't read the input as a place or model:",
 				details: [
-					said.replace("/repo/game.rbxl", "game.rbxl"),
+					said.replace(
+						path.resolve("/repo", "game.rbxl"),
+						"game.rbxl"
+					),
 					"Caused by:",
 					"x",
 				],

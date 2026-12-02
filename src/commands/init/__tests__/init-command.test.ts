@@ -296,7 +296,7 @@ describe("init command", () => {
 
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
-				"info: Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json.",
+				`info: Greeter sample in ${path.join("src", "greeter")}, Rojo's Baseplate in default.rogen.json.`,
 				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
 				"success: Wrote default.project.json.",
 				"step: Next steps",
@@ -551,7 +551,7 @@ describe("init command", () => {
 			expect(await exists("default.project.json")).toBe(false);
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
-				"info: Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json.",
+				`info: Greeter sample in ${path.join("src", "greeter")}, Rojo's Baseplate in default.rogen.json.`,
 				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
 				"success: Would create .gitignore.",
 				"success: Would create src/greeter/shared/Greeting.luau.",
@@ -1654,7 +1654,7 @@ describe("init command", () => {
 		]);
 
 		expect(logService.lines).toContain(
-			"info: Greeter sample in lobby/src/greeter, Rojo's Baseplate in lobby/default.rogen.json."
+			`info: Greeter sample in ${path.join("lobby", "src", "greeter")}, Rojo's Baseplate in ${path.join("lobby", "default.rogen.json")}.`
 		);
 	});
 });

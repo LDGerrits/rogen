@@ -1,3 +1,4 @@
+import path from "path";
 import { err } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
@@ -420,7 +421,7 @@ describe("PlanWriter", () => {
 			const error = result.isErr() ? result.error : undefined;
 			expect(error?.message).toContain(
 				`Syncback stopped (${abs("src/Stuck.luau")}: locked) and could not undo all of it, so the source tree is not as it was: ` +
-					`${gone} was removed by this run and could not be put back; its content is kept at ${TRASH}/0; ` +
+					`${gone} was removed by this run and could not be put back; its content is kept at ${path.join(TRASH, "0")}; ` +
 					`${old} could not be set back to its earlier content; ` +
 					`${fresh} was made by this run and could not be removed.`
 			);

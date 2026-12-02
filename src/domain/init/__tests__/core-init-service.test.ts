@@ -2750,7 +2750,7 @@ describe("CoreInitService", () => {
 
 			for (const planned of [asked, unasked]) {
 				expect(planned?.notes).toContain(
-					"Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json."
+					`Greeter sample in ${path.join("src", "greeter")}, Rojo's Baseplate in default.rogen.json.`
 				);
 				expect(planned?.notes.join("\n")).not.toContain("--no-sample");
 			}
