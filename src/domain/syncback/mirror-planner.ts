@@ -570,7 +570,8 @@ class MirrorPlanRun {
 					!added.folder &&
 					name === GITKEEP &&
 					known.has(folder) &&
-					this.isRouteTarget(mirror.instancePathOf(folder))
+					(this.request.project.compiledPath !== undefined ||
+						this.isRouteTarget(mirror.instancePathOf(folder)))
 				)
 					continue;
 				if (

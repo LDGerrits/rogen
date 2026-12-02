@@ -284,6 +284,25 @@ describe("MirrorPlanner", () => {
 			]);
 		});
 
+		it("should list no instance for the .gitkeep Rojo wrote in a folder that it holds", async () => {
+			await writeFiles(fs, "dist/Map/Beta@Server.luau");
+			await prepare(["src/Map/Beta@Server.luau"], {
+				compiledPath: abs("dist"),
+			});
+			rojo.say = async () => {
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ServerScriptService/Map/.gitkeep"
+				);
+				return [];
+			};
+
+			const plan = await planned();
+
+			expect(plan.changes).toEqual([]);
+			expect(plan.compiled).toEqual([]);
+		});
+
 		it("should leave out a meta Rojo wrote only for Studio's empty serialized overrides", async () => {
 			await compiled();
 			rojo.say = async () => {
