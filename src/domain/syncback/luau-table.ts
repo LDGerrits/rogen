@@ -129,7 +129,7 @@ class TableReader {
 }
 
 function plain(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(plain);
+	if (Array.isArray(value)) return value.length === 0 ? {} : value.map(plain);
 	if (typeof value !== "object" || value === null) return value ?? undefined;
 	return Object.fromEntries(
 		Object.entries(value)

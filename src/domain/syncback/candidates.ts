@@ -25,7 +25,7 @@ import {
 	ReverseRouter,
 	instancePathIn,
 } from "./reverse-router.js";
-import { sameAsLuau } from "./luau-table.js";
+import { isSameData } from "./is-same-data.js";
 import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
 
 export type CandidateSource = "rojo" | "rename" | "sibling" | "route" | "mark";
@@ -224,18 +224,20 @@ export class Candidates {
 	}
 
 	/**
-	 * Whether the place changed a JSON data module that the rename keeps as
-	 * the file it was, which would lose the change: Rojo can't write it back.
+	 * Whether the place changed a data module that the rename keeps as the
+	 * file it was, which would lose the change: Rojo can't write it back.
 	 */
 	private async isEdited(old: string, written: string): Promise<boolean> {
-		if (path.posix.extname(old) !== ".json") return false;
-		const data = await tryWithAsync(async () =>
-			JSON.parse(await this.fileSystemService.readFile(toNative(old)))
+		const text = await tryWithAsync(() =>
+			this.fileSystemService.readFile(toNative(old))
 		);
 		return (
-			data.isOk() &&
-			sameAsLuau(data.value, await this.workspace.readText(written)) ===
-				false
+			text.isOk() &&
+			isSameData(
+				old,
+				text.value,
+				await this.workspace.readText(written)
+			) === false
 		);
 	}
 

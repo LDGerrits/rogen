@@ -208,6 +208,15 @@ describe("RemovalGuard", () => {
 		expect(plan.operations).toEqual([]);
 	});
 
+	it("should remove a data module when the unwritten module of its name holds other data", async () => {
+		await fs.writeFile(abs("src/Pets/Data.json"), '{"price":5}');
+		place["src/PetsX/Data.luau"] = "return {\n\tprice = 6,\n}";
+
+		const plan = await kept([remove(abs("src/Pets/Data.json"))]);
+
+		expect(plan.operations).toHaveLength(1);
+	});
+
 	it("should remove a data module whose module the plan writes", async () => {
 		await fs.writeFile(abs("src/Pets/Data.json"), '{"price":5}');
 		place["src/PetsX/Data.luau"] = "return {\n\tprice = 5,\n}";
@@ -582,6 +591,21 @@ describe("RemovalGuard", () => {
 				{ folder, files: ["README.md", "icon.png"] },
 				{ folder: abs("src/Pets/Deep"), files: ["x.ignored"] },
 			]);
+		});
+
+		it("should keep the files it doesn't own when a data module of the folder moved as a module", async () => {
+			await fs.writeFile(abs("src/Pets/Data.json"), '{"price":5}');
+			await fs.delete(abs("src/Pets/Alpha.luau"));
+
+			const plan = await kept([
+				remove(abs("src/Pets")),
+				write(abs("src/PetsX/Data.luau"), "return {}"),
+			]);
+
+			expect(plan.leftBehind).toContainEqual({
+				folder: abs("src/Pets"),
+				files: ["README.md", "icon.png"],
+			});
 		});
 
 		it("should remove them with the folder when the new file of that name is another form", async () => {

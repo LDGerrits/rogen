@@ -322,10 +322,13 @@ export function retain(
 	const held = intents.flatMap((intent) =>
 		intent.kind === "kept" ? [intent.file] : []
 	);
+	const holdsKept = (folder: string) =>
+		held.some((file) => file !== folder && contains(folder, file));
 	const operations = listed.filter((operation) =>
 		operation.kind === "prune"
 			? !(
 					fillsBelow(operation.file) ||
+					holdsKept(operation.file) ||
 					listed.some(
 						(other) =>
 							isFilling(other) && other.file === operation.file
@@ -333,11 +336,12 @@ export function retain(
 				)
 			: operation.kind !== "remove" ||
 				!(
-					disk.isForeign(operation.file) &&
-					(fillsBelow(path.dirname(operation.file)) ||
-						held.some((file) =>
-							contains(path.dirname(operation.file), file)
-						))
+					holdsKept(operation.file) ||
+					(disk.isForeign(operation.file) &&
+						(fillsBelow(path.dirname(operation.file)) ||
+							held.some((file) =>
+								contains(path.dirname(operation.file), file)
+							)))
 				)
 	);
 	const removed = new Set(
