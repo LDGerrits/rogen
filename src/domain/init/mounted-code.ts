@@ -76,7 +76,11 @@ export class MountedCode {
 			)
 				return { sourcePaths: [source], processed, folders };
 		}
-		const routable = folders.filter((folder) => !project.holdsInit(folder));
+		const remounted = project.remountedFolders();
+		const routable = folders.filter(
+			(folder) =>
+				!project.holdsInit(folder) && !remounted.includes(folder)
+		);
 		if (folders.length > 0 && routable.length === 0)
 			return { sourcePaths: [], folders, keptOnly: true };
 		const common = routable.length > 0 ? commonFolderPosix(routable) : ".";

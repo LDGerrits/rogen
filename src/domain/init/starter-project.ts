@@ -110,6 +110,17 @@ export class StarterProject {
 		];
 	}
 
+	remountedFolders(): string[] {
+		const counts = new Map<string, number>();
+		for (const { path } of this.project.mountedPaths()) {
+			const folder = normalizeDir(rojoPathTarget(path));
+			counts.set(folder, (counts.get(folder) ?? 0) + 1);
+		}
+		return [...counts]
+			.filter(([, count]) => count > 1)
+			.map(([folder]) => folder);
+	}
+
 	withInitIn(
 		folders: readonly string[],
 		projectNames: ReadonlyMap<string, string> = new Map()

@@ -558,16 +558,13 @@ describe("TreePlan", () => {
 				const files = await planDerived(
 					{
 						$className: "DataModel",
-						Custom: {
-							Library: { $path: "lib.v2" },
-							Common: { $path: "lib.v2" },
-						},
+						Custom: { Library: { $path: "lib.v2" } },
 					},
 					{ "lib.v2/Main.server.luau": "" }
 				);
 
 				expect(files.notes).toContain(
-					"Couldn't route Custom/Library or Custom/Common, and a mount of a whole source path can't stay in the tree: no service holds the node it lands on. Give each folder a marker file such as lib.v2/@server, or move them up into a source path."
+					"Couldn't route Custom/Library, and a mount of a whole source path can't stay in the tree: no service holds the node it lands on. Give its folder a marker file such as lib.v2/@server, or move it up into a source path."
 				);
 			});
 

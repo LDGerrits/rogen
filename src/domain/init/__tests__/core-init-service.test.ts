@@ -1515,6 +1515,44 @@ describe("CoreInitService", () => {
 			expect(plan?.warnings).toEqual([]);
 		});
 
+		it("should keep a lone folder that the tree mounts twice in the tree and route nothing", async () => {
+			const tree = {
+				ReplicatedStorage: { Code: { $path: "src" } },
+				ServerScriptService: { Code: { $path: "src" } },
+			};
+			await lift(tree);
+			await write("src/A/M.luau");
+			await write("src/N.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan)).toMatchObject({
+				sourcePaths: [],
+				tree: { $className: "DataModel", ...tree },
+			});
+			expect(plan?.notes).toContain(
+				"Kept the mounts of src in the tree, since a folder mounted more than once can't be routed."
+			);
+		});
+
+		it("should name both reasons when an init folder and a folder mounted twice stay in the tree", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "lib" },
+					Code: { $path: "src" },
+				},
+				ServerScriptService: { Code: { $path: "src" } },
+			});
+			await write("lib/init.luau");
+			await write("src/N.luau");
+
+			const plan = await planOf();
+
+			expect(plan?.notes).toContain(
+				"Kept the mounts of lib and src in the tree, since a folder with an init file is one instance and a folder mounted more than once can't be routed."
+			);
+		});
+
 		it("should leave out a standard route that folders in the lifted source path would move, with a note", async () => {
 			await lift({ ReplicatedStorage: { Lib: { $path: "src" } } });
 			await write("src/Signal.luau");
