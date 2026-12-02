@@ -2,6 +2,7 @@ import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
 import path from "path";
 import { compareByCodePoint } from "../../base/collections.js";
 import { ignoringGlob, literalGlob } from "../../base/glob.js";
+import { failureReason } from "../../base/errors.js";
 import { isSameJson } from "../../base/objects.js";
 import { toNative, toPosix } from "../../base/path.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
@@ -493,7 +494,13 @@ export class MirrorWorkspace {
 			await fileSystemService.copyFile(toNative(target), to);
 		} catch (error) {
 			if (isMissingPath(error as Error)) return undefined;
-			throw error;
+			throw Object.assign(
+				new Error(
+					`${toNative(target)}: ${failureReason(error as Error)}`,
+					{ cause: error }
+				),
+				{ code: (error as NodeJS.ErrnoException).code }
+			);
 		}
 		return {
 			mirror,

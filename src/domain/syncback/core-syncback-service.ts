@@ -1,6 +1,7 @@
 import path from "path";
 import {
 	CancelledError,
+	ErrorUtils,
 	IoError,
 	UsageError,
 	failureReason,
@@ -40,6 +41,14 @@ function stopped(): CancelledError {
 	return new CancelledError(
 		"Syncback stopped before it finished, so nothing was written."
 	);
+}
+
+function hintAfter(error: Error): string {
+	if (ErrorUtils.hasCode(error, "ENOSPC", "EDQUOT"))
+		return "Free some space on the disk, then run syncback again.";
+	return ErrorUtils.hasCode(error, "EACCES", "EPERM", "EBUSY")
+		? "Close whatever holds it, or fix its permissions, then run syncback again."
+		: "Run syncback again.";
 }
 
 const leftOut = (plan: SyncbackPlan, cwd: string) => ({
@@ -304,7 +313,7 @@ export class CoreSyncbackService implements SyncbackService {
 				? stopped()
 				: new IoError(
 						`Syncback could not finish: ${failureReason(planned.error)}.`,
-						"Run syncback again."
+						hintAfter(planned.error)
 					)
 		);
 	}

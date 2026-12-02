@@ -221,9 +221,33 @@ describe("MirrorWorkspace", () => {
 		};
 
 		expect(failureOf(await syncback(config)).message).toBe(
-			"Syncback could not finish: permission denied. Run syncback again."
+			"Syncback could not finish: permission denied. Close whatever holds it, or fix its permissions, then run syncback again."
 		);
 	});
+
+	it.each([
+		["EBUSY", "resource busy or locked", "Close whatever holds it"],
+		["ENOSPC", "no space left on device", "Free some space on the disk"],
+		["EIO", "i/o error", "Run syncback again."],
+	] as const)(
+		"should name the file it can't copy, when it fails with %s",
+		async (code, reason, hint) => {
+			const config = await prepared(["src/Combat/Server/Combat.luau"]);
+			const copyFile = fs.copyFile.bind(fs);
+			jest.spyOn(fs, "copyFile").mockImplementation(async (from, to) => {
+				if (from === abs("src/Combat/Server/Combat.luau"))
+					throw Object.assign(
+						new Error(`${code}: ${reason}, copyfile '${from}'`),
+						{ code }
+					);
+				return copyFile(from, to);
+			});
+
+			expect(failureOf(await syncback(config)).message).toContain(
+				`Syncback could not finish: ${abs("src/Combat/Server/Combat.luau")}: ${reason}. ${hint}`
+			);
+		}
+	);
 
 	describe("with a folder the tree mounts", () => {
 		const mountingKit = async () => {
@@ -257,7 +281,7 @@ describe("MirrorWorkspace", () => {
 			listingFails(fileSystemError("EACCES", "permission denied"));
 
 			expect(failureOf(await syncback(config)).message).toBe(
-				"Syncback could not finish: permission denied. Run syncback again."
+				"Syncback could not finish: permission denied. Close whatever holds it, or fix its permissions, then run syncback again."
 			);
 		});
 
