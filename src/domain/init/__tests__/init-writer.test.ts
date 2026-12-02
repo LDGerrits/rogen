@@ -229,7 +229,7 @@ describe("InitWriter", () => {
 				const result = await write(planOf({ scaffold }), dryRun);
 
 				expect(result.isErr() && result.error.message).toBe(
-					"/repo/src - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
+					`${path.join(directory, "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
 				);
 				expect(processes.execs).toEqual([]);
 				expect(
@@ -251,7 +251,7 @@ describe("InitWriter", () => {
 			const result = await write(planOf({ scaffold }));
 
 			expect(result.isErr() && result.error.message).toBe(
-				"/repo/package.json - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)\n/repo/src - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
+				`${path.join(directory, "package.json")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)\n${path.join(directory, "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
 			);
 		});
 
@@ -274,7 +274,7 @@ describe("InitWriter", () => {
 			);
 
 			expect(result.isErr() && result.error.message).toBe(
-				"/repo/src - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
+				`${path.join(directory, "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
 			);
 		});
 

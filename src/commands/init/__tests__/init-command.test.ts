@@ -827,7 +827,7 @@ describe("init command", () => {
 				);
 
 				expect(failed.isErr() && failed.error.message).toBe(
-					"/mock/my-game/src - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
+					`${path.resolve("/mock/my-game", "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
 				);
 				expect(processes.execs.map(({ file }) => file)).not.toContain(
 					"/bin/npm"
