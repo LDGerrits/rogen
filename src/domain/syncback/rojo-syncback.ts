@@ -37,6 +37,9 @@ const ONLY_IN_PROJECT =
 const DUPLICATED =
 	/The child '(?<child>[^']+)' of '(?<parent>[^']+)' is duplicated in the place file/;
 
+const DUPLICATE_CHILDREN =
+	/Failed to syncback (?<parent>.+) because Instance has children with duplicate name \(case may not exactly match\):\s+(?<child>\S.*)/;
+
 const NOT_A_FOLDER =
 	/^Could not syncback (?<instance>.+?) as a Directory because: (?<why>.+)$/;
 
@@ -259,7 +262,10 @@ export class RojoSyncback {
 	private unwritable(failure: Error): Error | undefined {
 		if (!(failure instanceof DiagnosticsError)) return undefined;
 		const lines = linesOf(failure);
-		const duplicate = DUPLICATED.exec(lines.join("\n"))?.groups;
+		const text = lines.join("\n");
+		const duplicate =
+			DUPLICATED.exec(text)?.groups ??
+			DUPLICATE_CHILDREN.exec(text)?.groups;
 		const long = lines.some((line) => /File name too long/.test(line))
 			? lines.map((line) => TOO_LONG.exec(line)?.groups).find(Boolean)
 			: undefined;

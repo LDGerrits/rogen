@@ -11,7 +11,11 @@ import {
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { AddedInstance } from "./added-instances.js";
-import { instanceNameOf, instancePathIn } from "./reverse-router.js";
+import {
+	instanceNameOf,
+	instancePathIn,
+	isInitName,
+} from "./reverse-router.js";
 import { GITKEEP } from "./syncback-layout.js";
 
 export interface RenamedInstance {
@@ -46,7 +50,7 @@ function renamedSegment(
 	return undefined;
 }
 
-function markOf(file: PlacedLocation): string {
+export function markOf(file: PlacedLocation): string {
 	const mark = routeMarkOf(file.route);
 	return file.routeMatch === "suffix" &&
 		file.routedBy === file.source &&
@@ -55,7 +59,7 @@ function markOf(file: PlacedLocation): string {
 		: "";
 }
 
-function withMark(fileName: string, mark: string): string {
+export function withMark(fileName: string, mark: string): string {
 	const stem = instanceNameOf(fileName);
 	return `${stem}${mark}${fileName.slice(stem.length)}`;
 }
@@ -157,11 +161,18 @@ function renameOf(
 			files.set(key, { target: moved(old.source), keep: old.source });
 			continue;
 		}
-		const studioEdit = path.posix.join(
-			path.posix.dirname(moved(old.source)),
-			withMark(leaf, markOf(old))
-		);
-		files.set(key, { target: studioEdit });
+		const mark = markOf(old);
+		const asInit = isInitName(leaf);
+		const wasInit = isInitName(oldName);
+		if (mark !== "" && asInit !== wasInit) return undefined;
+		const oldDir = path.posix.dirname(moved(old.source));
+		const dir =
+			!asInit && wasInit
+				? path.posix.dirname(oldDir)
+				: asInit && !wasInit
+					? path.posix.join(oldDir, instanceNameOf(oldName))
+					: oldDir;
+		files.set(key, { target: path.posix.join(dir, withMark(leaf, mark)) });
 	}
 	for (const file of fresh) {
 		const leaf = file[file.length - 1];
@@ -180,20 +191,26 @@ function renameOf(
 		});
 	}
 	for (const file of empty) {
-		for (let depth = file.length - 1; depth > 0; depth--) {
-			const dir = file.slice(0, depth).join("/");
-			const beside = [...siblings.keys()].find(
-				(other) => other.slice(0, other.lastIndexOf("/")) === dir
-			);
-			if (beside === undefined) continue;
-			files.set(file.join("/"), {
-				target: path.posix.join(
-					path.posix.dirname(files.get(beside)!.target),
-					...file.slice(depth)
-				),
-			});
-			break;
+		let nearest: { other: string; shared: number } | undefined;
+		for (const other of siblings.keys()) {
+			const names = other.split("/");
+			let shared = 0;
+			while (
+				shared < file.length - 1 &&
+				shared < names.length - 1 &&
+				file[shared] === names[shared]
+			)
+				shared++;
+			if (shared > (nearest?.shared ?? 0)) nearest = { other, shared };
 		}
+		if (nearest === undefined) continue;
+		const { other, shared } = nearest;
+		let dir = path.posix.dirname(files.get(other)!.target);
+		for (let up = other.split("/").length - 1; up > shared; up--)
+			dir = path.posix.dirname(dir);
+		files.set(file.join("/"), {
+			target: path.posix.join(dir, ...file.slice(shared)),
+		});
 	}
 	const lost = placed.some(
 		(file) =>

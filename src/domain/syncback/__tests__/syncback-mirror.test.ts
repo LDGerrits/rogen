@@ -1,6 +1,6 @@
 import path from "path";
 import { toPosix } from "../../../base/path.js";
-import { PlacedLocation } from "../../write/write-service.js";
+import { EmptyFolder, PlacedLocation } from "../../write/write-service.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { RojoNode, RojoProjectFile } from "../../rojo/rojo-project.js";
 import { SyncRules } from "../../rojo/sync-rules.js";
@@ -25,7 +25,8 @@ const mirrorOf = (
 	folders: readonly string[] = [],
 	texts: Readonly<Record<string, string>> = {},
 	tree: RojoNode = written.tree,
-	routeTargets: readonly (readonly string[])[] = []
+	routeTargets: readonly (readonly string[])[] = [],
+	emptyFolders: readonly EmptyFolder[] = []
 ) =>
 	SyncbackMirror.of({
 		written,
@@ -34,6 +35,7 @@ const mirrorOf = (
 		dir: onDisk("/repo"),
 		root: ROOT,
 		placed: files,
+		emptyFolders,
 		reads: [onDisk("/repo/src")],
 		fileAt: (target) => RojoFile.at(target, SyncRules.DEFAULT),
 		isFolder: async (target) => folders.map(onDisk).includes(target),
@@ -343,6 +345,51 @@ describe("SyncbackMirror", () => {
 			Workspace: { $className: "Workspace", Shared: {} },
 			ServerStorage: { $className: "ServerStorage" },
 		});
+	});
+
+	it("should drop the node of a compiled instance with the mirror's paths it held", async () => {
+		const compiled = onDisk("/repo/out");
+		const mirror = await SyncbackMirror.of({
+			written: {
+				name: "G",
+				tree: {
+					$className: "DataModel",
+					ServerScriptService: {
+						$className: "ServerScriptService",
+						Combat: {
+							$path: "out/Combat.luau",
+							Hit: { $path: "out/Combat/Hit.luau" },
+						},
+					},
+				},
+			},
+			tree: { $className: "DataModel" },
+			routeTargets: [],
+			dir: onDisk("/repo"),
+			root: ROOT,
+			placed: [],
+			emptyFolders: [],
+			reads: [compiled],
+			compiled,
+			fileAt: (target) => RojoFile.at(target, SyncRules.DEFAULT),
+			isFolder: async () => false,
+			readText: async () => undefined,
+		});
+
+		expect(mirror.dropCompiled("Workspace", "Combat")).toBeUndefined();
+		expect(
+			mirror.dropCompiled("ServerScriptService", "Other")
+		).toBeUndefined();
+		expect(mirror.dropCompiled("ServerScriptService", "Combat")).toEqual(
+			expect.arrayContaining([expect.stringContaining("Combat.luau")])
+		);
+		expect(
+			mirror.dropCompiled("ServerScriptService", "Combat")
+		).toBeUndefined();
+		expect(
+			(mirror.file.tree.ServerScriptService as Record<string, unknown>)
+				.Combat
+		).toBeUndefined();
 	});
 
 	it("should add no node for a route's target in a service Studio fills, below a node with a $path, or below one that ignores unknown instances", async () => {

@@ -1809,6 +1809,51 @@ describe("CoreSyncbackService", () => {
 			]);
 		});
 
+		it("should list as removed the module a project file defines when Studio removes it, and run Rojo again without its node", async () => {
+			await writeFiles(
+				fs,
+				"dist/Inventory/init@Server.luau",
+				"dist/Inventory/Bag@Server.luau"
+			);
+			await prepare(
+				[
+					"src/Inventory/init@Server.luau",
+					"src/Inventory/Bag@Server.luau",
+				],
+				{ compiledPath: abs("dist") }
+			);
+			rojo.say = async () =>
+				rojo.requests.length === 1
+					? new DiagnosticsError([
+							{
+								...errorDiagnostic(
+									"rojo.commandFailed",
+									{
+										resource: abs(
+											"rogen-syncback.project.json"
+										),
+									},
+									"Rojo couldn't sync back into this project:"
+								),
+								details: [
+									"Failed to syncback because The child 'Inventory' of Instance 'ServerScriptService' is present only in a project file, and not the provided file.",
+								],
+							},
+						])
+					: [];
+
+			const plan = await planned();
+
+			const tree = (at: number) =>
+				JSON.parse(rojo.projectTexts[at]).tree.ServerScriptService;
+			expect(tree(0).Inventory).toBeDefined();
+			expect(tree(1).Inventory).toBeUndefined();
+			expect(plan.changes).toEqual([]);
+			expect(plan.compiled).toEqual([
+				{ instance: "ServerScriptService/Inventory", kind: "removed" },
+			]);
+		});
+
 		it("should plan on when a tool rewrites compiled code while Rojo runs", async () => {
 			await compiled();
 			rojo.say = async () => {

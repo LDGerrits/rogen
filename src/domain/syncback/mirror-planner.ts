@@ -120,6 +120,7 @@ class MirrorPlanRun {
 	private readonly present: ReadonlySet<string>;
 	private readonly copiedPaths: ReadonlySet<string>;
 	private readonly place: PlaceView;
+	private readonly mountedFiles: ReadonlySet<string>;
 	private readonly edits: ConfigEdits;
 	private readonly routing: DraftRouting;
 	private readonly inPlace = new Map<
@@ -147,6 +148,11 @@ class MirrorPlanRun {
 		this.unplaced = [...run.skipped];
 		this.present = new Set(after.map(({ path: at }) => at));
 		this.copiedPaths = new Set(run.copied.map(({ mirror: at }) => at));
+		this.mountedFiles = new Set(
+			workspace.mirror.entries
+				.filter(({ kind }) => kind === "file")
+				.map(({ target }) => target)
+		);
 		this.place = this.placeView();
 		this.edits = instantiationService.createInstance(
 			ConfigEdits,
@@ -272,6 +278,7 @@ class MirrorPlanRun {
 		)
 			return false;
 		const posix = toPosix(file);
+		if (this.mountedFiles.has(posix)) return false;
 		return (
 			this.workspace.isIgnored(posix) ||
 			RojoFile.at(posix, this.request.project.syncRules).kind ===
@@ -362,7 +369,9 @@ class MirrorPlanRun {
 		);
 		const readByRojo = copied.filter(
 			({ target, mirror }) =>
-				mountedByThemselves.has(mirror) || !workspace.isIgnored(target)
+				mountedByThemselves.has(mirror) ||
+				workspace.mirror.isInEmptyFolder(mirror) ||
+				!workspace.isIgnored(target)
 		);
 		const compared = await inBatches(
 			readByRojo,
@@ -375,6 +384,12 @@ class MirrorPlanRun {
 					return { kind: "same", file, instance };
 				if (!this.isCompiled(file) && (await workspace.wasSaved(copy)))
 					return { kind: "saved", file, instance };
+				if (
+					!there &&
+					workspace.mirror.isInEmptyFolder(at) &&
+					this.isForeign(file, path.basename(file))
+				)
+					return { kind: "same", file, instance };
 				if (!there)
 					return {
 						kind: "remove",
@@ -426,13 +441,18 @@ class MirrorPlanRun {
 					"Run syncback again."
 				)
 			);
+		const clobbering = await this.clobberingInits(compared);
 		const leftAlone = new Map(
 			compared
 				.filter(({ kind }) => kind === "same")
 				.map(({ file, instance }) => [file, instance])
 		);
 		for (const operation of compared) {
-			if (operation.kind === "same" || operation.kind === "saved")
+			if (
+				operation.kind === "same" ||
+				operation.kind === "saved" ||
+				clobbering.has(operation)
+			)
 				continue;
 			if (
 				this.leftOut(
@@ -492,6 +512,55 @@ class MirrorPlanRun {
 		return ok(undefined);
 	}
 
+	/**
+	 * A child renamed `init` makes Rojo write its source over its parent's
+	 * init file, and remove the child's file; both are kept.
+	 */
+	private async clobberingInits(
+		compared: readonly (Operation | NoOperation)[]
+	): Promise<ReadonlySet<Operation | NoOperation>> {
+		const held = new Set<Operation | NoOperation>();
+		for (const write of compared) {
+			if (
+				write.kind !== "write" ||
+				!RojoFile.INIT_FILES.has(path.basename(write.file))
+			)
+				continue;
+			for (const gone of compared) {
+				if (
+					gone.kind !== "remove" ||
+					path.dirname(gone.file) !== path.dirname(write.file) ||
+					!sameBytes(
+						await bytesOf(this.fileSystemService, gone.file),
+						write.bytes
+					)
+				)
+					continue;
+				held.add(write).add(gone);
+				const instance = instanceKey([
+					...write.instance.split("/"),
+					RojoFile.INIT_NAME,
+				]);
+				const reason = `Rojo would write it as ${path.basename(write.file)}, the init script of ${write.instance}; rename it in Studio`;
+				this.hold({
+					kind: "kept",
+					instance,
+					file: write.file,
+					from: write.from!,
+					reason,
+				});
+				this.intents.push({
+					kind: "kept",
+					instance,
+					file: gone.file,
+					from: gone.from!,
+					reason,
+				});
+			}
+		}
+		return held;
+	}
+
 	private isRouteTarget(instancePath: readonly string[]): boolean {
 		return [...this.request.project.routes.values()].some((route) =>
 			isSameJson(route.instancePath, instancePath)
@@ -540,7 +609,7 @@ class MirrorPlanRun {
 		};
 		const stillHeld = new Set(
 			this.intents.flatMap((intent) =>
-				intent.kind === "kept" ? [path.posix.dirname(intent.from)] : []
+				intent.kind === "kept" ? foldersOf(intent.from) : []
 			)
 		);
 		for (const added of this.after) {
@@ -561,7 +630,8 @@ class MirrorPlanRun {
 					!added.folder &&
 					name === GITKEEP &&
 					known.has(folder) &&
-					this.isRouteTarget(mirror.instancePathOf(folder))
+					(this.request.project.compiledPath !== undefined ||
+						this.isRouteTarget(mirror.instancePathOf(folder)))
 				)
 					continue;
 				if (

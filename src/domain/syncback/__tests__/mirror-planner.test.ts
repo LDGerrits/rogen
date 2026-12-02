@@ -284,6 +284,25 @@ describe("MirrorPlanner", () => {
 			]);
 		});
 
+		it("should list no instance for the .gitkeep Rojo wrote in a folder that it holds", async () => {
+			await writeFiles(fs, "dist/Map/Beta@Server.luau");
+			await prepare(["src/Map/Beta@Server.luau"], {
+				compiledPath: abs("dist"),
+			});
+			rojo.say = async () => {
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ServerScriptService/Map/.gitkeep"
+				);
+				return [];
+			};
+
+			const plan = await planned();
+
+			expect(plan.changes).toEqual([]);
+			expect(plan.compiled).toEqual([]);
+		});
+
 		it("should leave out a meta Rojo wrote only for Studio's empty serialized overrides", async () => {
 			await compiled();
 			rojo.say = async () => {
@@ -805,6 +824,76 @@ describe("MirrorPlanner", () => {
 		]);
 	});
 
+	describe("an empty folder", () => {
+		it("should be removed with its .gitkeep when Studio deletes it", async () => {
+			await prepare([
+				"src/Shop/Server/Cart.luau",
+				"src/Shop/Server/Bag/.gitkeep",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Bag"),
+					true
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop/Server/Bag"))).toBe(false);
+			expect(await fs.exists(abs("src/Shop/Server/Cart.luau"))).toBe(
+				true
+			);
+		});
+
+		it("should be removed with its feature when a folder module in it is renamed with the feature", async () => {
+			await prepare([
+				"src/Shop/Cart/init.luau",
+				"src/Shop/Cart/Bag/.gitkeep",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Shop"),
+					true
+				);
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ReplicatedStorage/Shared/ShopX/Cart/init.luau",
+					".rogen-syncback/mirror/ReplicatedStorage/Shared/ShopX/Cart/Bag/.gitkeep"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop"))).toBe(false);
+			expect(await fs.exists(abs("src/ShopX/Cart/Bag/.gitkeep"))).toBe(
+				true
+			);
+		});
+	});
+
+	it("should leave a file that makes no instance in a folder Studio deleted where it is", async () => {
+		await prepare([
+			"src/Shop/Server/Cart.luau",
+			"src/Shop/Server/Bag/.gitkeep",
+		]);
+		await writeFiles(fs, "src/Shop/Server/Bag/notes.md");
+		rojo.say = async () => {
+			await fs.delete(mirror("ServerScriptService", "Shop", "Bag"), true);
+			return [];
+		};
+
+		await planned("apply");
+
+		expect(await fs.exists(abs("src/Shop/Server/Bag/notes.md"))).toBe(true);
+		expect(await fs.exists(abs("src/Shop/Server/Bag/.gitkeep"))).toBe(
+			false
+		);
+	});
+
 	describe("a file that stands in front of another source path's", () => {
 		const overlaid = () =>
 			prepare(
@@ -829,6 +918,34 @@ describe("MirrorPlanner", () => {
 					instance: "ServerScriptService/Shop/Cart",
 					reason: `${abs("src/Shop/Server/Cart.luau")} would take its place, so ${abs("dev/Shop/Server/Cart.luau")} was kept; delete both by hand`,
 				},
+			]);
+		});
+
+		it("should place no .gitkeep Rojo wrote in a folder above the file it kept", async () => {
+			await prepare(
+				[
+					"src/Shop/Server/Sub/Cart.luau",
+					"dev/Shop/Server/Sub/Cart.luau",
+				],
+				{ sourcePaths: [abs("src"), abs("dev")] }
+			);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Sub"),
+					true
+				);
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ServerScriptService/Shop/.gitkeep"
+				);
+				return [];
+			};
+
+			const plan = await planned();
+
+			expect(plan.changes).toEqual([]);
+			expect(plan.unplaced.map(({ instance }) => instance)).toEqual([
+				"ServerScriptService/Shop/Sub/Cart",
 			]);
 		});
 
@@ -934,6 +1051,165 @@ describe("MirrorPlanner", () => {
 				reason: `${abs("src/Shop/Server/Cart.spec.luau")} matches an ignore glob of the project, so it is left alone`,
 			},
 		]);
+	});
+
+	it("should remove the old file of a child renamed under a folder script that holds an ignored file", async () => {
+		await prepare(
+			[
+				"src/Hud/server/Fox/init.server.luau",
+				"src/Hud/server/Fox/India.luau",
+				"src/Hud/server/Fox/Echo.spec.luau",
+			],
+			{
+				routes: {
+					server: "ServerScriptService",
+					"*": "ReplicatedStorage/Shared",
+				},
+				ignored: ["**/*.spec.luau"],
+			}
+		);
+		rojo.say = async () => {
+			await fs.delete(
+				mirror("ServerScriptService", "Hud", "Fox", "India.luau")
+			);
+			await fs.writeFile(
+				mirror("ServerScriptService", "Hud", "Fox", "Umber.luau"),
+				""
+			);
+			return [];
+		};
+
+		await planned("apply");
+
+		expect(await fs.exists(abs("src/Hud/server/Fox/India.luau"))).toBe(
+			false
+		);
+		expect(await fs.exists(abs("src/Hud/server/Fox/Umber.luau"))).toBe(
+			true
+		);
+		expect(await fs.exists(abs("src/Hud/server/Fox/Echo.spec.luau"))).toBe(
+			true
+		);
+	});
+
+	describe("a renamed file", () => {
+		const renamed = async (
+			files: string[],
+			from: readonly string[],
+			to: readonly string[]
+		) => {
+			await prepare(files);
+			rojo.say = async () => {
+				await fs.delete(mirror(...from));
+				await fs.writeFile(mirror(...to), "");
+				return [];
+			};
+			await planned("apply");
+		};
+
+		it("should stay in the group folder of its old file", async () => {
+			await renamed(
+				[
+					"src/Shop/Server/(ui)/Button.luau",
+					"src/Shop/Server/Cart.luau",
+				],
+				["ServerScriptService", "Shop", "Button.luau"],
+				["ServerScriptService", "Shop", "Btn.luau"]
+			);
+
+			expect(await fs.exists(abs("src/Shop/Server/(ui)/Btn.luau"))).toBe(
+				true
+			);
+			expect(
+				await fs.exists(abs("src/Shop/Server/(ui)/Button.luau"))
+			).toBe(false);
+		});
+
+		it("should keep the route mark of its old file", async () => {
+			await renamed(
+				["src/Shop/Cart@Server.luau", "src/Shop/Bag@Server.luau"],
+				["ServerScriptService", "Shop", "Cart.luau"],
+				["ServerScriptService", "Shop", "Till.luau"]
+			);
+
+			expect(await fs.exists(abs("src/Shop/Till@Server.luau"))).toBe(
+				true
+			);
+			expect(await fs.exists(abs("src/Shop/Cart@Server.luau"))).toBe(
+				false
+			);
+		});
+
+		it("should keep the ^ of its old file", async () => {
+			await renamed(
+				["src/Shop/^Boot.luau", "src/Shop/Cart.luau"],
+				["ReplicatedStorage", "Shared", "Boot.luau"],
+				["ReplicatedStorage", "Shared", "Start.luau"]
+			);
+
+			expect(await fs.exists(abs("src/Shop/^Start.luau"))).toBe(true);
+			expect(await fs.exists(abs("src/Shop/^Boot.luau"))).toBe(false);
+		});
+
+		it("should be placed by routing when two old files of different forms could have been renamed", async () => {
+			await prepare([
+				"src/Shop/Server/(ui)/Button.luau",
+				"src/Shop/Server/Cart.luau",
+				"src/Shop/Server/Bag.luau",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Button.luau")
+				);
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Cart.luau")
+				);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Shop", "Btn.luau"),
+					""
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop/Server/Btn.luau"))).toBe(true);
+		});
+	});
+
+	it("should keep both files when Studio renames a child of a folder script to init", async () => {
+		await prepare([
+			"src/Shop/Server/Cart/init.luau",
+			"src/Shop/Server/Cart/Bag.luau",
+		]);
+		await fs.writeFile(abs("src/Shop/Server/Cart/init.luau"), "return 0");
+		await fs.writeFile(abs("src/Shop/Server/Cart/Bag.luau"), "return 1");
+		rojo.say = async () => {
+			await fs.delete(
+				mirror("ServerScriptService", "Shop", "Cart", "Bag.luau")
+			);
+			await fs.writeFile(
+				mirror("ServerScriptService", "Shop", "Cart", "init.luau"),
+				"return 1"
+			);
+			return [];
+		};
+
+		const plan = await planned("apply");
+
+		expect(plan.unplaced).toEqual([
+			{
+				instance: "ServerScriptService/Shop/Cart/init",
+				reason: "Rojo would write it as init.luau, the init script of ServerScriptService/Shop/Cart; rename it in Studio",
+			},
+		]);
+		expect(await fs.readFile(abs("src/Shop/Server/Cart/init.luau"))).toBe(
+			"return 0"
+		);
+		expect(await fs.exists(abs("src/Shop/Server/Cart/Bag.luau"))).toBe(
+			true
+		);
 	});
 
 	it("should add no .gitkeep to a folder whose only file was kept", async () => {
@@ -1162,6 +1438,358 @@ describe("MirrorPlanner", () => {
 			expect(await fs.exists(abs("src/Shop/Server"))).toBe(false);
 		});
 
+		it("should carry a side folder's meta of a feature renamed on every side", async () => {
+			await prepare([
+				"src/Trade/Server/Romeo/Alpha.luau",
+				"src/Trade/Shared/Juliet.luau",
+			]);
+			await fs.writeFile(
+				abs("src/Trade/Server/Romeo/init.meta.json"),
+				'{"attributes":{"Tier":1}}'
+			);
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Trade"), true);
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Trade"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"ServerScriptService",
+						"TradeX",
+						"Romeo",
+						"Alpha.luau"
+					),
+					""
+				);
+				await fs.writeFile(
+					mirror(
+						"ServerScriptService",
+						"TradeX",
+						"Romeo",
+						"init.meta.json"
+					),
+					'{\n  "attributes": {\n    "Tier": 1\n  }\n}\n'
+				);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"TradeX",
+						"Juliet.luau"
+					),
+					""
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			for (const file of [
+				"src/TradeX/Server/Romeo/Alpha.luau",
+				"src/TradeX/Server/Romeo/init.meta.json",
+				"src/TradeX/Shared/Juliet.luau",
+			])
+				expect(await fs.exists(abs(file))).toBe(true);
+			expect(await fs.exists(abs("src/Trade"))).toBe(false);
+		});
+
+		it("should keep a feature renamed with a folder in it in the source path it was in", async () => {
+			await prepare(
+				["src/Pets/Client/Delta/Echo.luau", "lib/Other.luau"],
+				{
+					sourcePaths: [abs("lib"), abs("src")],
+				}
+			);
+			await fs.writeFile(
+				abs("src/Pets/Client/Delta/Echo.luau"),
+				"return 1"
+			);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("StarterPlayer", "StarterPlayerScripts", "Pets"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Quark",
+						"Tide",
+						"Echo.luau"
+					),
+					"return 1"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(
+				await fs.exists(abs("src/Quark/Client/Tide/Echo.luau"))
+			).toBe(true);
+			expect(await fs.exists(abs("src/Pets"))).toBe(false);
+		});
+
+		it("should refuse a new feature in a project of several source paths when no vanished feature's file came again", async () => {
+			await prepare(
+				["src/Pets/Client/Delta/Echo.luau", "lib/Other.luau"],
+				{ sourcePaths: [abs("lib"), abs("src")] }
+			);
+			await fs.writeFile(
+				abs("src/Pets/Client/Delta/Echo.luau"),
+				"return 1"
+			);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("StarterPlayer", "StarterPlayerScripts", "Pets"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Quark",
+						"Tide",
+						"Echo.luau"
+					),
+					"return 2"
+				);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Quark",
+						"Empty",
+						"Dir.luau"
+					),
+					""
+				);
+				return [];
+			};
+
+			const plan = await planned();
+
+			expect(plan.unplaced.map(({ instance }) => instance)).toEqual([
+				"StarterPlayer/StarterPlayerScripts/Quark",
+			]);
+		});
+
+		it("should carry a renamed shared feature, whose module gained a child, with its other files in its own source path", async () => {
+			await prepare(
+				["src/common/Shop/Victor.luau", "src/lobby/.gitkeep"],
+				{
+					sourcePaths: [abs("src/common"), abs("src/lobby")],
+				}
+			);
+			await writeFiles(fs, "src/common/Shop/README.md");
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Shop"),
+					true
+				);
+				for (const file of ["init.luau", "Kid.luau"])
+					await fs.writeFile(
+						mirror(
+							"ReplicatedStorage",
+							"Shared",
+							"ShopX",
+							"Victor",
+							file
+						),
+						""
+					);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			for (const file of [
+				"src/common/ShopX/Victor/init.luau",
+				"src/common/ShopX/Victor/Kid.luau",
+				"src/common/ShopX/README.md",
+			])
+				expect(await fs.exists(abs(file))).toBe(true);
+			expect(await fs.exists(abs("src/common/Shop"))).toBe(false);
+		});
+
+		it("should carry a renamed feature whose folder module lost its child back to a file", async () => {
+			await prepare([
+				"src/Shop/Victor/init.luau",
+				"src/Shop/Victor/Kid.luau",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Shop"),
+					true
+				);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"ShopX",
+						"Victor.luau"
+					),
+					""
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.exists(abs("src/ShopX/Victor.luau"))).toBe(true);
+			expect(await fs.exists(abs("src/Shop"))).toBe(false);
+		});
+
+		it("should place a renamed feature by routing when a marked module changes its form", async () => {
+			await prepare(["src/Shop/Victor@Server.luau"]);
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				for (const file of ["init.luau", "Kid.luau"])
+					await fs.writeFile(
+						mirror("ServerScriptService", "ShopX", "Victor", file),
+						""
+					);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop"))).toBe(false);
+		});
+
+		it("should carry the files that make no instance of a feature moved to another route and renamed", async () => {
+			await prepare([
+				"src/Combat/@Server",
+				"src/Combat/Beta.luau",
+				"src/Combat/README.md",
+				"src/Combat/Art/icon.png",
+				"src/Combat/Art/.gitkeep",
+				"src/Other@Shared.luau",
+			]);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			await fs.writeFile(abs("src/Combat/README.md"), "notes");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Combat"), true);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"CombatX",
+						"Beta.luau"
+					),
+					"return 1"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.readFile(abs("src/CombatX/README.md"))).toBe(
+				"notes"
+			);
+			expect(await fs.exists(abs("src/CombatX/Art/icon.png"))).toBe(true);
+			expect(await fs.exists(abs("src/Combat/README.md"))).toBe(false);
+			expect(await fs.exists(abs("src/Combat/Beta.luau"))).toBe(false);
+		});
+
+		it("should write no file again for a feature moved to another route that keeps its folder", async () => {
+			await prepare([
+				"src/Combat/@Server",
+				"src/Combat/Beta.luau",
+				"src/Combat/README.md",
+				"src/Other@Client.luau",
+			]);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Combat"), true);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Combat",
+						"Beta.luau"
+					),
+					"return 1"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.changes.map(({ file }) => file)).not.toContain(
+				abs("src/Combat/README.md")
+			);
+			expect(await fs.exists(abs("src/Combat/README.md"))).toBe(true);
+		});
+
+		it("should leave a folder the tree mounts out of the files it carries", async () => {
+			await writeFiles(fs, "src/Combat/Vendor/Lib.luau");
+			await prepare(
+				[
+					"src/Combat/@Server",
+					"src/Combat/Beta.luau",
+					"src/Other@Shared.luau",
+				],
+				{
+					project: {
+						tree: {
+							$className: "DataModel",
+							ReplicatedStorage: {
+								Vendor: { $path: "src/Combat/Vendor" },
+							},
+						},
+					},
+				}
+			);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Combat"), true);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"CombatX",
+						"Beta.luau"
+					),
+					"return 1"
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.exists(abs("src/Combat/Vendor/Lib.luau"))).toBe(
+				true
+			);
+			expect(await fs.exists(abs("src/CombatX/Vendor"))).toBe(false);
+		});
+
+		it("should leave the files of an old folder where they are when the new feature's files did not come from it", async () => {
+			await prepare(["src/Combat/Beta.luau", "src/Combat/README.md"]);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ReplicatedStorage", "Shared", "Combat"),
+					true
+				);
+				await fs.writeFile(
+					mirror("ReplicatedStorage", "Shared", "Fresh", "Hit.luau"),
+					"return 2"
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.exists(abs("src/Fresh/README.md"))).toBe(false);
+		});
+
 		it("should rename a feature whose old instance lost a script Studio deleted", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",
@@ -1357,6 +1985,7 @@ describe("MirrorPlanner", () => {
 			dir: toPosix(abs()),
 			root: MIRROR,
 			placed: layout.placed,
+			emptyFolders: [],
 			reads: [toPosix(abs("src"))],
 			fileAt: (target) => RojoFile.at(target, SyncRules.DEFAULT),
 			isFolder: async () => false,

@@ -228,6 +228,39 @@ describe("RojoSyncback", () => {
 			]);
 		});
 
+		it("should name the instances of one name that Rojo can't write under a script", async () => {
+			const failure = new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: config.projectFile },
+						"Rojo couldn't sync back into this project:"
+					),
+					details: [
+						"Failed to syncback ReplicatedStorage/Shared/Combat/Oscar because Instance has children with duplicate name (case may not exactly match):",
+						"  Delta",
+					],
+				},
+			]);
+			const rojo = new RojoSyncback(
+				request,
+				new FakeRojo(failingWith(failure))
+			);
+
+			const explained = rojo.explain(
+				failure,
+				await layoutOf([])
+			) as DiagnosticsError;
+
+			expect(explained.diagnostics).toMatchObject([
+				{
+					code: "syncback.unwritableName",
+					message:
+						"ReplicatedStorage/Shared/Combat/Oscar holds two instances named Delta, which Rojo can't write as files. Rename one in Studio, then run syncback again.",
+				},
+			]);
+		});
+
 		it("should name the instance whose name is too long for a file", async () => {
 			const failure = new DiagnosticsError([
 				{

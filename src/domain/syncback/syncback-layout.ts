@@ -1,7 +1,11 @@
 import path from "path";
 import { isSameJson } from "../../base/objects.js";
 import { containsPosix, toPosix } from "../../base/path.js";
-import { FileLocation, PlacedLocation } from "../write/write-service.js";
+import {
+	EmptyFolder,
+	FileLocation,
+	PlacedLocation,
+} from "../write/write-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { configStem } from "../config/config.js";
 import { rojoPathTarget } from "../rojo/rojo-project.js";
@@ -44,7 +48,8 @@ export class SyncbackLayout {
 	constructor(
 		readonly config: ResolvedConfig,
 		locations: readonly FileLocation[],
-		others: readonly ResolvedConfig[]
+		others: readonly ResolvedConfig[],
+		readonly emptyFolders: readonly EmptyFolder[] = []
 	) {
 		this.placed = locations.filter(isPlaced);
 		this.roots = config.sourcePaths.map(toPosix);
@@ -86,6 +91,11 @@ export class SyncbackLayout {
 	/** Whether the config's tree mounts something in `folder`. */
 	holdsMount(folder: string): boolean {
 		return this.mounted.some((mount) => containsPosix(folder, mount));
+	}
+
+	/** Whether the config's tree mounts a folder that holds `file`. */
+	isMounted(file: string): boolean {
+		return this.mounted.some((mount) => containsPosix(mount, file));
 	}
 
 	/** The file of another source path that `source` stands in front of. */
@@ -202,7 +212,7 @@ export class SyncbackLayout {
 		return most[0];
 	}
 
-	private rootOf(source: string): string | undefined {
+	rootOf(source: string): string | undefined {
 		return this.roots.find((root) => containsPosix(root, source));
 	}
 

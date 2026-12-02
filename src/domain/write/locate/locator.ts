@@ -273,6 +273,10 @@ class ConfigLocator {
 								locator.locate(),
 								locator
 							),
+				...(paths.length === 0 &&
+					instances.length === 0 && {
+						emptyFolders: locator.emptyFolders(),
+					}),
 				instances: await Promise.all(
 					instances.map((reference) =>
 						this.locateInstance(

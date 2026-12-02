@@ -141,9 +141,16 @@ export interface RaisedDiagnostics {
 	readonly markers: readonly string[];
 }
 
+/** A folder that holds no instance, which the project file makes a Folder. */
+export interface EmptyFolder {
+	readonly folder: string;
+	readonly instancePath: readonly string[];
+}
+
 export interface ConfigLocations extends RaisedDiagnostics {
 	readonly config: ResolvedConfig;
 	readonly files: readonly FileLocation[];
+	readonly emptyFolders?: readonly EmptyFolder[];
 	readonly instances: readonly InstanceLocation[];
 	readonly queried: readonly string[];
 	readonly projectFile?: RojoProjectFile;
