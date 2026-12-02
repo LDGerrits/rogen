@@ -538,6 +538,41 @@ describe("WhereLog", () => {
 			).not.toHaveProperty("requireNote");
 		});
 
+		it("should give a mounted module its require, and say why when it has none", () => {
+			const mounted = (
+				node: string[],
+				instancePath: string[]
+			): FileLocation => ({
+				status: "mounted",
+				source: "/repo/Packages/Promise.luau",
+				exists: true,
+				node,
+				instancePath,
+				code: "module",
+			});
+
+			expect(
+				entry(
+					mounted(
+						["StarterPlayer", "StarterPlayerScripts"],
+						["StarterPlayer", "StarterPlayerScripts", "Promise"]
+					)
+				)
+			).toMatchObject({
+				requireNote: expect.stringContaining("StarterPlayerScripts"),
+			});
+			expect(
+				entry(
+					mounted(
+						["ReplicatedStorage"],
+						["ReplicatedStorage", "Promise"]
+					)
+				)
+			).toMatchObject({
+				require: 'game:GetService("ReplicatedStorage").Promise',
+			});
+		});
+
 		it("should give none for a location that isn't placed", () => {
 			expect(
 				entry({

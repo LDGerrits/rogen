@@ -66,6 +66,8 @@ export const whereDocumentShape = S.object({
 			}),
 			fileEntryShape(S.enum("mounted"), {
 				instancePath: S.optional(instancePathShape),
+				require: S.optional(S.string),
+				requireNote: S.optional(S.string),
 				mount: instancePathShape,
 			}),
 			fileEntryShape(S.enum("ignored"), { pattern: S.string }),
@@ -130,6 +132,8 @@ type LocationFields =
 	| { readonly status: "displaced"; readonly instancePath: readonly string[] }
 	| {
 			readonly status: "mounted";
+			readonly require?: string;
+			readonly requireNote?: string;
 			readonly instancePath?: readonly string[];
 			readonly mount: readonly string[];
 	  }
@@ -205,14 +209,23 @@ function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 			};
 		case "displaced":
 			return { status: "displaced", instancePath: location.node };
-		case "mounted":
+		case "mounted": {
+			const require = requiring
+				? requireExpressionOf(location)
+				: undefined;
+			const requireNote = requiring
+				? requireReasonOf(location)
+				: undefined;
 			return {
 				status: "mounted",
 				...(location.instancePath && {
 					instancePath: location.instancePath,
 				}),
+				...(require && { require }),
+				...(requireNote && { requireNote }),
 				mount: location.node,
 			};
+		}
 		case "inProject":
 			return { status: "inProject", project: toNative(location.project) };
 		case "ignored":

@@ -14,6 +14,7 @@ import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { DeclaredKeys } from "../../config/declared-keys.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { InstanceReference } from "../../roblox/roblox.js";
+import { RojoFile } from "../../rojo/rojo.js";
 import { SyncTool } from "../../toolchain/toolchain.js";
 import {
 	ConfigLocations,
@@ -336,12 +337,23 @@ class ConfigLocator {
 					return location;
 				const instancePath = await mounted.instanceOf(location.source);
 				if (!instancePath) return location;
+				const { isLuau, isLuauModule, isDataModule } = RojoFile.at(
+					location.source,
+					this.config.syncRules
+				);
+				const code =
+					isLuauModule || isDataModule
+						? "module"
+						: isLuau
+							? "script"
+							: undefined;
 				return {
 					...location,
 					instancePath:
 						location.node.length === 0
 							? [this.config.projectName, ...instancePath]
 							: instancePath,
+					...(code && { code }),
 				};
 			})
 		);

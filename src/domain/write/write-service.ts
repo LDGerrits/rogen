@@ -66,6 +66,7 @@ export interface MountedLocation extends Located {
 	readonly status: "mounted";
 	readonly node: readonly string[];
 	readonly instancePath?: readonly string[];
+	readonly code?: "module" | "script";
 }
 
 export interface CompiledLocation extends Located {
@@ -82,28 +83,39 @@ export type FileLocation =
 	| UnplacedLocation
 	| BlockedLocation;
 
+function requirable(
+	location: FileLocation
+): (PlacedLocation | MountedLocation) | undefined {
+	return location.status === "placed" || location.status === "mounted"
+		? location
+		: undefined;
+}
+
 export function requireExpressionOf(
 	location: FileLocation
 ): string | undefined {
-	return location.status === "placed" && location.code === "module"
-		? requireExpression(location.instancePath)
+	const { instancePath, code } = requirable(location) ?? {};
+	return instancePath && code === "module"
+		? requireExpression(instancePath)
 		: undefined;
 }
 
 export function requireReasonOf(location: FileLocation): string | undefined {
-	return location.status === "placed" && location.code === "module"
-		? whyNotRequirable(location.instancePath)
+	const { instancePath, code } = requirable(location) ?? {};
+	return instancePath && code === "module"
+		? whyNotRequirable(instancePath)
 		: undefined;
 }
 
 export function requireNoteOf(location: FileLocation): string | undefined {
-	if (location.status !== "placed" || !location.named) return undefined;
-	if (location.code === undefined) return undefined;
-	if (location.code === "script")
+	const { instancePath, code } = requirable(location) ?? {};
+	if (!instancePath || code === undefined) return undefined;
+	if (location.status === "placed" && !location.named) return undefined;
+	if (code === "script")
 		return "no require by this path: a script runs on its own and is not a module";
-	const expression = requireExpression(location.instancePath);
+	const expression = requireExpression(instancePath);
 	if (expression) return `require(${expression})`;
-	const reason = whyNotRequirable(location.instancePath);
+	const reason = whyNotRequirable(instancePath);
 	return reason && `no require by this path: ${reason}`;
 }
 
