@@ -411,6 +411,31 @@ describe("retain files Rogen doesn't sync", () => {
 		]);
 	});
 
+	it("should keep a README in a folder that still holds a file kept for another that would take its place", () => {
+		const intents: Intent[] = [
+			gone("src/Shop/README.md", `${SHOP}/README.md`),
+			{
+				kind: "kept",
+				instance: SHOP,
+				file: abs("src/Shop/Cart.luau"),
+				from: `${SHOP}/Cart.luau`,
+				reason: "kept",
+			},
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{ [abs("src/Shop")]: ["Cart.luau", "README.md"] },
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).toEqual([]);
+	});
+
 	it("should remove that README when nothing is written into its folder", () => {
 		const intents = [
 			gone("src/Shop/ShopService.luau", `${SHOP}/ShopService.luau`),

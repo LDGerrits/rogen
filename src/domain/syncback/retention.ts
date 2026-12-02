@@ -297,6 +297,9 @@ export function retain(
 		);
 	// Rojo lists no removal of a folder it writes into, and never removes a
 	// file it doesn't sync from a folder it keeps.
+	const held = intents.flatMap((intent) =>
+		intent.kind === "kept" ? [intent.file] : []
+	);
 	const operations = listed.filter((operation) =>
 		operation.kind === "prune"
 			? !(
@@ -309,7 +312,10 @@ export function retain(
 			: operation.kind !== "remove" ||
 				!(
 					disk.isForeign(operation.file) &&
-					fillsBelow(path.dirname(operation.file))
+					(fillsBelow(path.dirname(operation.file)) ||
+						held.some((file) =>
+							contains(path.dirname(operation.file), file)
+						))
 				)
 	);
 	const removed = new Set(

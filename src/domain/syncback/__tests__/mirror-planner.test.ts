@@ -902,6 +902,34 @@ describe("MirrorPlanner", () => {
 			]);
 		});
 
+		it("should place no .gitkeep Rojo wrote in a folder above the file it kept", async () => {
+			await prepare(
+				[
+					"src/Shop/Server/Sub/Cart.luau",
+					"dev/Shop/Server/Sub/Cart.luau",
+				],
+				{ sourcePaths: [abs("src"), abs("dev")] }
+			);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Sub"),
+					true
+				);
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ServerScriptService/Shop/.gitkeep"
+				);
+				return [];
+			};
+
+			const plan = await planned();
+
+			expect(plan.changes).toEqual([]);
+			expect(plan.unplaced.map(({ instance }) => instance)).toEqual([
+				"ServerScriptService/Shop/Sub/Cart",
+			]);
+		});
+
 		it("should keep every file of a refused rename that holds such a file", async () => {
 			await overlaid();
 			await fs.writeFile(abs("dev/Shop/Server/Cart.luau"), "return 2");

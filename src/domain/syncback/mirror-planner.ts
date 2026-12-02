@@ -549,7 +549,7 @@ class MirrorPlanRun {
 		};
 		const stillHeld = new Set(
 			this.intents.flatMap((intent) =>
-				intent.kind === "kept" ? [path.posix.dirname(intent.from)] : []
+				intent.kind === "kept" ? foldersOf(intent.from) : []
 			)
 		);
 		for (const added of this.after) {
