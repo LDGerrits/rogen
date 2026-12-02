@@ -278,10 +278,26 @@ export class ProjectSetup implements Setup<SetupProject> {
 						)),
 					]
 				: [];
+		const literal =
+			lifted && tree.kind === "lift" && !language.compiler
+				? await finder.syntaxPaths(
+						directory.path,
+						sourcePaths,
+						ignoredPaths
+					)
+				: [];
 		return ok(
 			new CarriedProject(
 				kind,
-				tree,
+				tree.kind === "lift" && literal.length > 0
+					? {
+							...tree,
+							project: await this.reader.withProjectsIn(
+								tree.project,
+								literal
+							),
+						}
+					: tree,
 				await this.codeOf(
 					language,
 					sourcePaths,
@@ -308,14 +324,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 					keptCode,
 					unmounted,
 					bare: await this.bareFolders(finder, liftedMounts),
-					literal:
-						lifted && tree.kind === "lift" && !language.compiler
-							? await finder.syntaxPaths(
-									directory.path,
-									sourcePaths,
-									ignoredPaths
-								)
-							: [],
+					literal,
 					...(tree.kind === "lift" && {
 						comments: await this.reader.commentsIn(tree.from),
 					}),

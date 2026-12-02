@@ -10,7 +10,7 @@ import {
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { JsoncComments } from "../../base/jsonc-comments.js";
-import { joinPosix } from "../../base/path.js";
+import { joinPosix, normalizeDir } from "../../base/path.js";
 import { isProjectFileName } from "../rojo/rojo-project.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { StarterProject } from "./starter-project.js";
@@ -132,6 +132,38 @@ export class ProjectReader {
 				])
 			)
 		);
+	}
+
+	async withProjectsIn(
+		project: StarterProject,
+		folders: readonly string[]
+	): Promise<StarterProject> {
+		const found = await Promise.all(
+			folders.map(async (folder) => {
+				const entries = await tryWithAsync(() =>
+					this.fileReader.readDirectory(
+						path.join(this.directory, folder)
+					)
+				);
+				const name = entries.isOk()
+					? entries.value.find(
+							([entry, type]) =>
+								isFileType(type) &&
+								RojoFile.DEFAULT_PROJECTS.includes(entry)
+						)?.[0]
+					: undefined;
+				if (name === undefined) return [];
+				const parsed = await this.read(joinPosix(folder, name));
+				return [
+					[
+						normalizeDir(folder),
+						(parsed.isOk() ? parsed.value.name : undefined) ??
+							path.posix.basename(normalizeDir(folder)),
+					] as const,
+				];
+			})
+		);
+		return project.withProjectNames(new Map(found.flat()));
 	}
 
 	private static foldersTo(target: string): string[] {

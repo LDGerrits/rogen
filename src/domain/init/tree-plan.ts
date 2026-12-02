@@ -325,6 +325,16 @@ export class TreePlan {
 				target: folder,
 			};
 		}
+		if (project.holdsProject(target))
+			return {
+				instancePath: [
+					...outer.instancePath,
+					...names.slice(0, -1),
+					project.projectNameOf(target),
+				],
+				path: mount.path,
+				target,
+			};
 		return {
 			instancePath: [
 				...outer.instancePath,
