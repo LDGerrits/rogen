@@ -288,7 +288,15 @@ function fileStep(
 }
 
 export function needsShell(name: string): boolean {
-	return WINDOWS && readSpec(path.join(CASES_DIR, name)).tools !== undefined;
+	const { tools, steps } = readSpec(path.join(CASES_DIR, name));
+	return (
+		WINDOWS &&
+		(tools !== undefined ||
+			(steps ?? []).some(
+				([step, program]) =>
+					step === EXTERNAL_STEP && program === "chmod"
+			))
+	);
 }
 
 const TOOLCHAIN = ["rokit", "aftman", "foreman", "rojo", "darklua"];

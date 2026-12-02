@@ -80,7 +80,7 @@ export class PlanWriter {
 					)
 				: new IoError(
 						`Syncback could not change ${failure.reason}. Nothing was changed.`,
-						"Close whatever holds that file, or fix its permissions, then run syncback again."
+						"Close whatever holds it, or fix its permissions, then run syncback again."
 					);
 		}
 		hold.keepTrash();

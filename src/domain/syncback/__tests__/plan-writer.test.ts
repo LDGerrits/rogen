@@ -238,7 +238,7 @@ describe("PlanWriter", () => {
 
 			expect(await treeOf()).toEqual(before);
 			expect(result.isErr() && result.error.message).toBe(
-				`Syncback could not change ${abs("src/Stuck.luau")}: busy. Nothing was changed. Close whatever holds that file, or fix its permissions, then run syncback again.`
+				`Syncback could not change ${abs("src/Stuck.luau")}: busy. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 			);
 			expect(await fs.exists(TRASH)).toBe(false);
 		});
