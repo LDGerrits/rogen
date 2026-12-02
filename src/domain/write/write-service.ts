@@ -328,7 +328,7 @@ export function skippedNotes(
 	ask: { readonly command: string; readonly lead: string }
 ): string[] {
 	const configs = named.map((file) => relativeTo(cwd, file));
-	return skipped.map((one) => {
+	const notes = skipped.map((one) => {
 		if (one.reason === "noFile")
 			return `note: ${one.path}: no file places it, so there is nothing to check.`;
 		const path = relativeTo(cwd, one.path);
@@ -351,6 +351,7 @@ export function skippedNotes(
 				: "";
 		return `note: ${path}: no config at or above it reads it.${hint}`;
 	});
+	return [...new Set(notes)];
 }
 
 export interface WriteDraft extends Disposable {

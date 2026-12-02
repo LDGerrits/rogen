@@ -251,6 +251,22 @@ describe("skippedNotes", () => {
 		]);
 	});
 
+	it("should say a path that is not there once, however many configs miss it", () => {
+		expect(
+			notesOf(
+				["/repo/default.rogen.json", "/repo/lobby.rogen.json"].map(
+					(config) => ({
+						path: "/repo/src/Shop/Nope",
+						reason: "notFound" as const,
+						config,
+					})
+				)
+			)
+		).toEqual([
+			"note: src/Shop/Nope: does not exist, so Rogen checked it as a new path. Check the spelling.",
+		]);
+	});
+
 	it("should point at the one config that reads a path", () => {
 		expect(
 			notesOf([
