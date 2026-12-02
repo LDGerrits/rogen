@@ -76,6 +76,10 @@ export class DraftFileReader implements FileSystemService {
 	private readonly landedIn = new Map<string, number[]>();
 	private readonly filesIn = new Map<string, string[]>();
 	private readonly foldersIn = new Map<string, string[]>();
+	private readonly listings = new Map<
+		string,
+		Promise<readonly [string, FileType][]>
+	>();
 	private readonly removed: PathSet;
 	private readonly anyRemoved: boolean;
 
@@ -179,6 +183,18 @@ export class DraftFileReader implements FileSystemService {
 
 	async readDirectory(filePath: string): Promise<[string, FileType][]> {
 		const resolved = path.resolve(filePath);
+		let listing = this.listings.get(resolved);
+		if (listing === undefined) {
+			listing = this.listDirectory(filePath, resolved);
+			this.listings.set(resolved, listing);
+		}
+		return [...(await listing)];
+	}
+
+	private async listDirectory(
+		filePath: string,
+		resolved: string
+	): Promise<readonly [string, FileType][]> {
 		const entries = new Map<string, FileType>();
 		const source = this.sourceOf(resolved);
 		const listed =

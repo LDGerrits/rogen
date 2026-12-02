@@ -78,6 +78,16 @@ const foldersOf = (at: string): string[] => {
 		.map((_, depth) => names.slice(0, depth + 1).join("/"));
 };
 
+const isBelowAny = (at: string, folders: ReadonlySet<string>) => {
+	for (
+		let slash = at.indexOf("/");
+		slash >= 0;
+		slash = at.indexOf("/", slash + 1)
+	)
+		if (folders.has(at.slice(0, slash))) return true;
+	return false;
+};
+
 function withLineEndings(before: Uint8Array, next: Uint8Array): Uint8Array {
 	const crlf = before.some(
 		(byte, at) => byte === CR && before[at + 1] === LF
@@ -127,6 +137,7 @@ class MirrorPlanRun {
 		private readonly workspace: MirrorWorkspace,
 		private readonly run: MirrorRun,
 		private readonly after: readonly AddedPath[],
+		private readonly signal: AbortSignal,
 		@FileSystemService
 		private readonly fileSystemService: FileSystemService,
 		@InstantiationService
@@ -194,11 +205,7 @@ class MirrorPlanRun {
 		);
 		for (const at of this.copiedPaths)
 			for (const folder of foldersOf(at))
-				if (
-					[...copiedFolders].some((entry) =>
-						folder.startsWith(`${entry}/`)
-					)
-				)
+				if (isBelowAny(folder, copiedFolders))
 					copiedFolders.add(folder);
 		return {
 			held,
@@ -299,12 +306,14 @@ class MirrorPlanRun {
 		const disk = await this.diskOf();
 		const known = this.knownFolders();
 		const { fresh, metaFiles } = await this.readAdded(known);
+		this.signal.throwIfAborted();
 		await this.writeFeatureMetas(metaFiles);
 		const additions = await this.placeInstances(
 			fresh,
 			known,
 			beforePlacement(this.intents, disk, this.place)
 		);
+		this.signal.throwIfAborted();
 		const edited = await this.edits.editTree(additions);
 		for (const operation of edited.operations) this.record(operation);
 		this.unplaced.push(...edited.unplaced);
@@ -834,6 +843,7 @@ class MirrorPlanRun {
 				...(await candidates.of(held.made, held)),
 			});
 		for (const instance of instances) {
+			this.signal.throwIfAborted();
 			const node = this.nodeAt(instance.parentFolder);
 			if (node) {
 				const addition = await this.nodeOf(instance, node, folders);
@@ -865,9 +875,10 @@ class MirrorPlanRun {
 		choices: readonly Placing[],
 		operations: readonly Operation[]
 	): Promise<void> {
-		const { placed, refused } = await settle(choices, (chosen) =>
-			this.routing.misses(operations, chosen)
-		);
+		const { placed, refused } = await settle(choices, (chosen) => {
+			this.signal.throwIfAborted();
+			return this.routing.misses(operations, chosen);
+		});
 		for (const { choice, reason } of refused)
 			this.hold({
 				kind: "refusedMove",
@@ -1020,7 +1031,10 @@ export class MirrorPlanner {
 		private readonly instantiationService: InstantiationService
 	) {}
 
-	async plan(run: MirrorRun): Promise<Result<MirrorPlan, Error>> {
+	async plan(
+		run: MirrorRun,
+		signal: AbortSignal
+	): Promise<Result<MirrorPlan, Error>> {
 		const { workspace } = this;
 		const { mirror, root } = workspace;
 		const walked = await workspace.walk();
@@ -1038,7 +1052,8 @@ export class MirrorPlanner {
 				MirrorPlanRun,
 				workspace,
 				run,
-				walked.isOk() ? walked.value : []
+				walked.isOk() ? walked.value : [],
+				signal
 			)
 			.make();
 	}

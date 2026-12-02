@@ -27,6 +27,8 @@ import {
 } from "../../runner/rojo-command-service.js";
 import { ServerMessage } from "../../runner/rojo-server.js";
 import { CoreSyncbackService } from "../core-syncback-service.js";
+import { ConfigEdits } from "../config-edits.js";
+import { DraftRouting } from "../draft-routing.js";
 import {
 	SyncbackMode,
 	SyncbackOutcome,
@@ -503,6 +505,32 @@ describe("CoreSyncbackService", () => {
 		expect(outcome.kind).toBe("failed");
 		expect(rojo.requests[0].signal?.aborted).toBe(true);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
+	});
+
+	it("should stop planning at the next step when the run is asked to shut down after it checked where files land", async () => {
+		await prepare(["src/Shop/Prices.luau"]);
+		rojo.say = async () => {
+			await fs.writeFile(
+				mirror("ReplicatedStorage", "Shared", "Shop", "Cart.luau"),
+				"return nil"
+			);
+			return [];
+		};
+		const misses = DraftRouting.prototype.misses;
+		jest.spyOn(DraftRouting.prototype, "misses").mockImplementation(
+			async function (this: DraftRouting, ...args) {
+				const found = await misses.apply(this, args);
+				lifecycle.shutdown("SIGINT");
+				return found;
+			}
+		);
+		const editTree = jest.spyOn(ConfigEdits.prototype, "editTree");
+
+		const outcome = await syncback("apply");
+
+		expect(errorOf(outcome)).toMatchObject({ kind: "cancelled" });
+		expect(editTree).not.toHaveBeenCalled();
+		expect(await fs.exists(abs("src/Shop/Cart.luau"))).toBe(false);
 	});
 
 	it("should write nothing when a run that writes is asked to shut down while Rojo runs", async () => {

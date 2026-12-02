@@ -287,7 +287,7 @@ export class CoreSyncbackService implements SyncbackService {
 		if (ran.isErr()) return ran;
 		const planned = await this.instantiationService
 			.createInstance(MirrorPlanner, workspace)
-			.plan(ran.value);
+			.plan(ran.value, signal);
 		return signal.aborted ? err(stopped()) : planned;
 	}
 }

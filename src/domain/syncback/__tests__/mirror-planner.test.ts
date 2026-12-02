@@ -1389,12 +1389,15 @@ describe("MirrorPlanner", () => {
 		await fs.writeFile(mirror("Bag.meta.json"), "{}");
 
 		const plan = (
-			await instantiation.createInstance(MirrorPlanner, workspace).plan({
-				copied: [],
-				started: Date.now(),
-				said: [],
-				skipped: [],
-			})
+			await instantiation.createInstance(MirrorPlanner, workspace).plan(
+				{
+					copied: [],
+					started: Date.now(),
+					said: [],
+					skipped: [],
+				},
+				new AbortController().signal
+			)
 		).unwrap();
 
 		expect(plan.changes).toEqual([
