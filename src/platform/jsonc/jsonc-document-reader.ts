@@ -39,15 +39,15 @@ export class JsoncDocumentReader {
 		const { root, value, errors } = parseJsonc(text);
 
 		if (errors.length > 0) {
-			return err(
-				errors.map(({ message, line, column }) =>
-					this.error(
-						"invalidSyntax",
-						{ resource: file, position: { line, column } },
-						`invalid JSONC: ${message}.`
-					)
-				)
-			);
+			// The parser reports what follows a first error as more errors.
+			const { message, line, column } = errors[0];
+			return err([
+				this.error(
+					"invalidSyntax",
+					{ resource: file, position: { line, column } },
+					`invalid JSONC: ${message}.`
+				),
+			]);
 		}
 
 		if (root?.kind !== "object") {

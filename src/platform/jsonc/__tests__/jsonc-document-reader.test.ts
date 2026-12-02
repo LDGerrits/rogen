@@ -45,6 +45,14 @@ describe("platform/jsonc/jsonc-document-reader", () => {
 				expect(diagnostics[0].position).toBeDefined();
 			});
 
+			it("should report only the first syntax error of a file that ends too soon", () => {
+				const diagnostics = failures(
+					'{\n\t"name": "x",\n\t"routes": {\n\t\t"serv'
+				);
+
+				expect(diagnostics).toHaveLength(1);
+			});
+
 			it("should say what the kind of file must be when the root isn't an object", () => {
 				const [diagnostic] = failures("[]");
 
