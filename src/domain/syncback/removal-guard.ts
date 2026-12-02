@@ -47,6 +47,9 @@ const MIN_LINE = 4;
 
 const MIN_SHARED = 2;
 
+/** Lines that most scripts have, which say nothing of which script this is. */
+const GENERIC = /^(local \w+ = \{\}|return \w+|return \{\}|end)$/;
+
 const linesOf = (key: string): Set<string> =>
 	new Set(
 		key
@@ -55,11 +58,18 @@ const linesOf = (key: string): Set<string> =>
 			.filter((line) => line.length >= MIN_LINE)
 	);
 
-/** Whether most of a file's lines are in another, which edits and moves leave. */
+/**
+ * Whether most of a file's lines are in another, which edits and moves
+ * leave, and some of them are its own and no boilerplate.
+ */
 function resembles(key: string, lines: ReadonlySet<string>): boolean {
 	const own = linesOf(key);
-	const shared = [...own].filter((line) => lines.has(line)).length;
-	return shared >= MIN_SHARED && shared * 5 >= own.size * 3;
+	const shared = [...own].filter((line) => lines.has(line));
+	return (
+		shared.length >= MIN_SHARED &&
+		shared.length * 5 >= own.size * 3 &&
+		shared.some((line) => !GENERIC.test(line))
+	);
 }
 
 /** What the place holds below scripts that the tree stores as one file. */
@@ -72,10 +82,7 @@ class ScriptFiles {
 
 	/** Where the place holds the instance of a removed file, if below such a script. */
 	holding(file: string): Kept["under"] {
-		const removed = RojoFile.at(toPosix(file), this.rules);
-		const name = removed.isInit
-			? path.basename(path.dirname(file))
-			: removed.instanceName;
+		const name = instanceNameOfFile(file, this.rules);
 		for (const names of this.layout?.instances ?? []) {
 			if (names[names.length - 1] !== name) continue;
 			for (let depth = names.length - 1; depth > 0; depth--) {
@@ -89,6 +96,14 @@ class ScriptFiles {
 		}
 		return undefined;
 	}
+}
+
+/** The name of the instance a file makes: a folder's init file makes the folder's. */
+function instanceNameOfFile(file: string, rules: SyncRules): string {
+	const made = RojoFile.at(toPosix(file), rules);
+	return made.isInit
+		? path.posix.basename(path.posix.dirname(toPosix(file)))
+		: made.instanceName;
 }
 
 function grouped(
@@ -122,7 +137,7 @@ export class RemovalGuard {
 			({ kind }) => kind === "remove"
 		);
 		if (removals.length === 0) return plan;
-		const place = await this.placeContent(workspace, copied);
+		const { place, names } = await this.placeContent(workspace, copied);
 		const written = new Set<string | undefined>();
 		const writtenFiles = new Set<string>();
 		for (const operation of plan.operations)
@@ -133,9 +148,19 @@ export class RemovalGuard {
 			}
 		const unwritten = [...place.keys()]
 			.filter((text) => !written.has(text))
-			.map(linesOf);
-		const alike = (text: string) =>
-			unwritten.some((lines) => resembles(text, lines));
+			.map((text) => ({ lines: linesOf(text), names: names.get(text)! }));
+		const { syncRules } = workspace.request.project;
+		const nameOf = (file: string) => instanceNameOfFile(file, syncRules);
+		const unwrittenNames = new Set(
+			unwritten.flatMap(({ names: held }) => [...held])
+		);
+		const alike = (text: string, file: string) =>
+			RojoFile.at(toPosix(file), syncRules).isDataModule
+				? unwrittenNames.has(nameOf(file))
+				: unwritten.some(
+						({ lines, names: held }) =>
+							held.has(nameOf(file)) && resembles(text, lines)
+					);
 		const found: { removal: Operation; entry: Entry }[] = [];
 		for (const removal of removals)
 			for (const entry of await this.entriesOf(removal.file, workspace))
@@ -143,11 +168,11 @@ export class RemovalGuard {
 		const holders = plan.operations.filter(
 			({ kind }) => kind === "remove" || kind === "prune"
 		);
-		const isMoved = ({ foreign, text }: Entry) =>
+		const isMoved = ({ file, foreign, text }: Entry) =>
 			!foreign &&
 			text !== undefined &&
 			text !== "" &&
-			(place.has(text) || alike(text));
+			(place.has(text) || alike(text, file));
 		const movedFolders = new Map<string, boolean>();
 		const hasMoved = (folder: string) => {
 			if (!movedFolders.has(folder))
@@ -183,7 +208,7 @@ export class RemovalGuard {
 				const left = spare.get(text)!;
 				stays = left > 0;
 				spare.set(text, left - 1);
-			} else stays = alike(text);
+			} else stays = alike(text, file);
 			let under: Kept["under"];
 			if (
 				!stays &&
@@ -288,18 +313,29 @@ export class RemovalGuard {
 	private async placeContent(
 		workspace: MirrorWorkspace,
 		copied: readonly Copied[]
-	): Promise<Map<string, number>> {
+	): Promise<{
+		place: Map<string, number>;
+		names: Map<string, Set<string>>;
+	}> {
 		const copies = new Set(copied.map(({ mirror }) => mirror));
 		const walked = await workspace.walk();
-		const content = new Map<string, number>();
-		if (walked.isErr()) return content;
+		const place = new Map<string, number>();
+		const names = new Map<string, Set<string>>();
+		if (walked.isErr()) return { place, names };
+		const { syncRules } = workspace.request.project;
 		for (const added of walked.value) {
 			if (added.folder || copies.has(added.path)) continue;
 			const text = textOf(await workspace.read(added.path));
-			if (text !== undefined && text !== "")
-				content.set(text, (content.get(text) ?? 0) + 1);
+			if (text === undefined || text === "") continue;
+			place.set(text, (place.get(text) ?? 0) + 1);
+			names.set(
+				text,
+				(names.get(text) ?? new Set()).add(
+					instanceNameOfFile(added.path, syncRules)
+				)
+			);
 		}
-		return content;
+		return { place, names };
 	}
 
 	/**

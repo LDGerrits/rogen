@@ -172,6 +172,67 @@ describe("RemovalGuard", () => {
 		expect(plan.operations).toEqual([]);
 	});
 
+	it("should remove a file whose lines are in an unwritten file of another name", async () => {
+		await fs.writeFile(
+			abs("src/Pets/Alpha.luau"),
+			"-- the pets module\nlocal pets = {}\nreturn pets\n"
+		);
+		place["src/PetsX/Beta.luau"] =
+			"-- the pets module\nlocal pets = {}\nreturn pets\n-- edited\n";
+
+		const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
+
+		expect(plan.operations).toHaveLength(1);
+		expect(plan.unplaced).toEqual([]);
+	});
+
+	it("should remove a file that shares only boilerplate lines with an unwritten file of its name", async () => {
+		await fs.writeFile(
+			abs("src/Pets/Alpha.luau"),
+			"local M = {}\nlocal pets = {}\nreturn M\n"
+		);
+		place["src/PetsX/Alpha.luau"] =
+			"local M = {}\nlocal other = 1\nreturn M\nreturn M\n";
+
+		const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
+
+		expect(plan.operations).toHaveLength(1);
+	});
+
+	it("should keep a data module whose module the plan doesn't write", async () => {
+		await fs.writeFile(abs("src/Pets/Data.json"), '{"price":5}');
+		place["src/PetsX/Data.luau"] = "return {\n\tprice = 5,\n}";
+
+		const plan = await kept([remove(abs("src/Pets/Data.json"))]);
+
+		expect(plan.operations).toEqual([]);
+	});
+
+	it("should remove a data module whose module the plan writes", async () => {
+		await fs.writeFile(abs("src/Pets/Data.json"), '{"price":5}');
+		place["src/PetsX/Data.luau"] = "return {\n\tprice = 5,\n}";
+
+		const plan = await kept([
+			remove(abs("src/Pets/Data.json")),
+			write(abs("src/PetsX/Data.luau"), "return {\n\tprice = 5,\n}"),
+		]);
+
+		expect(plan.operations).toHaveLength(2);
+	});
+
+	it("should name an init file by its folder", async () => {
+		await fs.writeFile(
+			abs("src/Pets/Alpha/init.luau"),
+			"-- the pets module\nlocal pets = {}\nreturn pets\n"
+		);
+		place["src/PetsX/Alpha/init.luau"] =
+			"-- the pets module\nlocal pets = {}\nreturn pets\n-- edited\n";
+
+		const plan = await kept([remove(abs("src/Pets/Alpha/init.luau"))]);
+
+		expect(plan.operations).toEqual([]);
+	});
+
 	it("should remove a file that shares one line with an unwritten file", async () => {
 		await fs.writeFile(
 			abs("src/Pets/Alpha.luau"),
