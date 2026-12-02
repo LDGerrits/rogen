@@ -99,10 +99,11 @@ const isCompiled = (folder: string, place: PlaceView) =>
 
 function pruningOf(
 	gone: readonly GoneIntent[],
+	carried: readonly string[],
 	disk: Disk,
 	place: PlaceView
 ): Pruning {
-	const removed = new Set(gone.map(({ file }) => file));
+	const removed = new Set([...gone.map(({ file }) => file), ...carried]);
 	const stillMounted = new Set(
 		[...place.folders]
 			.filter(([at]) => place.held.has(at))
@@ -241,11 +242,32 @@ function listingOf(
 	const changes = intents.filter(
 		(intent): intent is ChangeIntent => !isHold(intent)
 	);
+	const fills = changes.filter(
+		({ kind }) => kind === "write" || kind === "folder"
+	);
+	const held = intents.flatMap((intent) =>
+		intent.kind === "kept" ? [intent.file] : []
+	);
+	const staysInFolder = (file: string) =>
+		disk.isForeign(file) &&
+		(fills.some(({ file: filled }) =>
+			filled.startsWith(`${path.dirname(file)}${path.sep}`)
+		) ||
+			held.some((kept) => contains(path.dirname(file), kept)));
 	const pruning = pruningOf(
 		changes.filter(
 			(intent): intent is GoneIntent =>
 				intent.kind === "gone" && isCopy(intent, place)
 		),
+		changes
+			.filter(
+				(intent): intent is GoneIntent =>
+					intent.kind === "gone" &&
+					!intent.folder &&
+					!isCopy(intent, place) &&
+					!staysInFolder(intent.file)
+			)
+			.map(({ file }) => file),
 		disk,
 		place
 	);

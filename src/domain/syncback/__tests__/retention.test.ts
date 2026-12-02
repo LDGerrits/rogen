@@ -506,6 +506,62 @@ describe("retain files Rogen doesn't sync", () => {
 		expect(retained.leftBehind).toEqual([]);
 	});
 
+	it("should prune a folder whose files syncback carries elsewhere, and not name them", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/README.md"),
+			write("src/Orbit/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			write("src/Orbit/README.md"),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).toEqual(
+			expect.arrayContaining([
+				`remove ${abs("src/Shop/README.md")}`,
+				`prune ${abs("src/Shop")}`,
+			])
+		);
+		expect(retained.leftBehind).toEqual([]);
+	});
+
+	it("should leave the files of a folder that syncback writes into", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/README.md"),
+			write("src/Shop/Client/Cart.luau"),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).not.toContain(
+			`remove ${abs("src/Shop/README.md")}`
+		);
+		expect(retained.leftBehind).toEqual([]);
+	});
+
 	it("should not name a folder that no route would make an instance of", () => {
 		const intents = [
 			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
