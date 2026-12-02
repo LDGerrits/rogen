@@ -1,9 +1,9 @@
 $ rogen write dist
 exit 1
 stderr:
-  error: <dir> holds both dist.rogen.json and dist.rogen.jsonc. Keep one of them: both write the same project file.
+  dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)
 
 $ rogen write dist.rogen.jsonc
 exit 1
 stderr:
-  error: <dir> holds both dist.rogen.json and dist.rogen.jsonc. Keep one of them: both write the same project file.
+  dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)

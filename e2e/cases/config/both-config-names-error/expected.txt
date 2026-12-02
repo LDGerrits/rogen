@@ -1,9 +1,9 @@
 $ rogen write
 exit 1
 stderr:
-  error: <dir> holds both default.rogen.json and default.rogen.jsonc. Keep one of them: both write the same project file.
+  default.rogen.json - error: default.rogen.json and default.rogen.jsonc both write default.project.json. Keep one of them. (config.bothExtensions)
 
 $ rogen check
 exit 1
 stderr:
-  error: <dir> holds both default.rogen.json and default.rogen.jsonc. Keep one of them: both write the same project file.
+  default.rogen.json - error: default.rogen.json and default.rogen.jsonc both write default.project.json. Keep one of them. (config.bothExtensions)
