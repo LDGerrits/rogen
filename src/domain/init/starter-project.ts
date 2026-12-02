@@ -32,7 +32,8 @@ export class StarterProject {
 	private constructor(
 		private readonly project: RojoProject<ParsedProjectFile>,
 		private readonly holdingInit: ReadonlySet<string> = new Set(),
-		readonly written?: WrittenTree
+		readonly written?: WrittenTree,
+		private readonly projectNames: ReadonlyMap<string, string> = new Map()
 	) {}
 
 	static fromMounts(
@@ -109,12 +110,24 @@ export class StarterProject {
 		];
 	}
 
-	withInitIn(folders: readonly string[]): StarterProject {
+	withInitIn(
+		folders: readonly string[],
+		projectNames: ReadonlyMap<string, string> = new Map()
+	): StarterProject {
 		return new StarterProject(
 			this.copy(),
 			new Set(folders.map(normalizeDir)),
-			this.written
+			this.written,
+			projectNames
 		);
+	}
+
+	mountedPlaces(): MountedPath[] {
+		return this.project.mountedPaths();
+	}
+
+	projectNameOf(folder: string): string | undefined {
+		return this.projectNames.get(normalizeDir(folder));
 	}
 
 	keptMounts(dirs: readonly string[]): MountedPath[] {
@@ -145,7 +158,7 @@ export class StarterProject {
 				claimed.some((dir) => containsPosix(dir, normalizeDir(target)))
 		);
 		return {
-			project: new StarterProject(edited, this.holdingInit, this.written),
+			project: this.derive(edited),
 			removed,
 		};
 	}
@@ -162,7 +175,7 @@ export class StarterProject {
 			if (Object.keys(node).length > 0)
 				edited.insertNodeReplacingFolder(instancePath, node);
 		}
-		return new StarterProject(edited, this.holdingInit, this.written);
+		return this.derive(edited);
 	}
 
 	withMountsAt(
@@ -171,7 +184,7 @@ export class StarterProject {
 		const edited = this.copy();
 		for (const { instancePath, path } of places)
 			edited.insertNodeReplacingFolder(instancePath, { $path: path });
-		return new StarterProject(edited, this.holdingInit, this.written);
+		return this.derive(edited);
 	}
 
 	withMounts(mounts: readonly Mount[]): {
@@ -198,7 +211,7 @@ export class StarterProject {
 		const edited = this.copy();
 		const { added, skipped } = edited.mergeMissing(additions);
 		return {
-			project: new StarterProject(edited, this.holdingInit, this.written),
+			project: this.derive(edited),
 			added: added.map(describe),
 			skipped: skipped.map(describe),
 		};
@@ -227,6 +240,15 @@ export class StarterProject {
 	toConfig(): RogenConfig {
 		const { $schema: _schema, ...keys } = this.project.getFile();
 		return keys as RogenConfig;
+	}
+
+	private derive(project: RojoProject<ParsedProjectFile>): StarterProject {
+		return new StarterProject(
+			project,
+			this.holdingInit,
+			this.written,
+			this.projectNames
+		);
 	}
 
 	private copy(): RojoProject<ParsedProjectFile> {

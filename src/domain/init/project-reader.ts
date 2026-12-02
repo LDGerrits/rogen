@@ -81,7 +81,12 @@ export class ProjectReader {
 	}
 
 	async withInitFolders(project: StarterProject): Promise<StarterProject> {
-		const folders = project.mountedFolders();
+		const mounted = project.mountedFolders();
+		const folders = [
+			...new Set(
+				mounted.flatMap((folder) => ProjectReader.foldersTo(folder))
+			),
+		];
 		const holds = await Promise.all(
 			folders.map(async (folder) => {
 				const entries = await tryWithAsync(() =>
@@ -100,7 +105,36 @@ export class ProjectReader {
 				);
 			})
 		);
-		return project.withInitIn(folders.filter((_, at) => holds[at]));
+		const projects = mounted.filter((target) =>
+			isProjectFileName(path.posix.basename(target))
+		);
+		const named = await Promise.all(
+			projects.map(async (target) => {
+				const parsed = await this.read(target);
+				return parsed.isOk() ? parsed.value.name : undefined;
+			})
+		);
+		return project.withInitIn(
+			folders.filter((_, at) => holds[at]),
+			new Map(
+				projects.flatMap((target, at) =>
+					named[at] === undefined
+						? []
+						: [[path.posix.dirname(target), named[at]] as const]
+				)
+			)
+		);
+	}
+
+	private static foldersTo(target: string): string[] {
+		const folders = [target];
+		for (
+			let up = path.posix.dirname(target);
+			up !== "." && up !== "..";
+			up = path.posix.dirname(up)
+		)
+			folders.push(up);
+		return folders;
 	}
 
 	private unreadable(file: string, message: string): Diagnostic {

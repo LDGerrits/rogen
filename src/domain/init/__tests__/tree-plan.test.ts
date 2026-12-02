@@ -216,6 +216,120 @@ describe("TreePlan", () => {
 				});
 			});
 
+			it("should mount a folder with an init file at its first place too, since the route leaves it out", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Lib: { $path: "src/shared/Lib" },
+						},
+					},
+					{ "src/shared/Lib/init.luau": "", "src/shared/S.luau": "" }
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { Lib: { $path: "src/shared/Lib" } },
+					},
+					ServerScriptService: { Lib: { $path: "src/shared/Lib" } },
+				});
+			});
+
+			it("should mount a mount nested in a routed mount's settings at its first place too", async () => {
+				const files = await planDerived({
+					StarterGui: { $path: "src/StarterGui" },
+					ServerStorage: {
+						$path: "src/ServerStorage",
+						Shared: { $path: "src/StarterGui/Shared" },
+					},
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					StarterGui: { Shared: { $path: "src/StarterGui/Shared" } },
+					ServerStorage: {
+						Shared: { $path: "src/StarterGui/Shared" },
+					},
+				});
+			});
+
+			it("should mount the folder with an init file that holds a mount, not a Folder in its place", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Server: { $path: "src/server" },
+						},
+						ServerStorage: {
+							X: { $path: "src/server/Assets/X.luau" },
+						},
+					},
+					{
+						"src/shared/S.luau": "",
+						"src/server/Assets/init.server.luau": "",
+						"src/server/Assets/X.luau": "",
+					}
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ServerScriptService: {
+						Server: { Assets: { $path: "src/server/Assets" } },
+					},
+					ServerStorage: { X: { $path: "src/server/Assets/X.luau" } },
+				});
+			});
+
+			it("should mount a nested project file's folder under the name of its project", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Promise: {
+								$path: "src/shared/Pkg/default.project.json",
+							},
+						},
+					},
+					{
+						"src/shared/S.luau": "",
+						"src/shared/Pkg/lib/A.luau": "",
+						"src/shared/Pkg/default.project.json": JSON.stringify({
+							name: "Promise",
+							tree: { $className: "Folder" },
+						}),
+					}
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { Promise: { $path: "src/shared/Pkg" } },
+					},
+					ServerScriptService: {
+						Promise: {
+							$path: "src/shared/Pkg/default.project.json",
+						},
+					},
+				});
+			});
+
+			it("should name a nested project file's folder after itself when the project has no readable name", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Copy: {
+								$path: "src/shared/Pkg/default.project.json",
+							},
+						},
+					},
+					{ "src/shared/S.luau": "" }
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { Pkg: { $path: "src/shared/Pkg" } },
+					},
+				});
+			});
+
 			it("should add no second mount for a folder outside every routed folder", async () => {
 				const files = await planDerived({
 					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },

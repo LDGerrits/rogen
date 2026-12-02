@@ -1,5 +1,5 @@
 import path from "path";
-import { containsPosix, normalizeDir } from "../../base/path.js";
+import { containsPosix, joinPosix, normalizeDir } from "../../base/path.js";
 import { joinedWithAnd, joinedWithOr } from "../../base/strings.js";
 import {
 	Diagnostic,
@@ -14,6 +14,7 @@ import { instanceKey } from "../roblox/roblox.js";
 import {
 	MountedPath,
 	RemovedMount,
+	RojoPath,
 	rojoPathTarget,
 } from "../rojo/rojo-project.js";
 import { RojoFile } from "../rojo/rojo.js";
@@ -126,32 +127,32 @@ export class TreePlan {
 					)
 					.withMountsReturned(routedMounts, false)
 			: project;
+		const outers = removed.filter(
+			(other) =>
+				landings.includes(placeOf(other)) &&
+				!unroutedPlaces.has(placeOf(other))
+		);
 		const alsoMounted = TreePlan.withoutNested(
-			restored.flatMap(({ mount, target }) =>
-				removed
+			settled.mountedPlaces().flatMap((mount) => {
+				const target = normalizeDir(rojoPathTarget(mount.path));
+				return outers
 					.filter(
 						(other) =>
-							landings.includes(placeOf(other)) &&
-							!unroutedPlaces.has(placeOf(other)) &&
-							rojoPathTarget(other.path) !==
-								rojoPathTarget(mount.path) &&
+							normalizeDir(rojoPathTarget(other.path)) !==
+								target &&
 							containsPosix(
 								normalizeDir(rojoPathTarget(other.path)),
 								target
 							)
 					)
-					.map((other) => ({
-						instancePath: [
-							...other.instancePath,
-							...TreePlan.namesBelow(
-								normalizeDir(rojoPathTarget(other.path)),
-								target
-							),
-						],
-						path: mount.path,
-						target,
-					}))
-			)
+					.map((other) =>
+						TreePlan.firstPlace(project, other, mount, target)
+					)
+					.filter(
+						(place) =>
+							place.instancePath.join("/") !== placeOf(mount)
+					);
+			})
 		);
 		const mounted = settled.withMountsAt(alsoMounted).withMounts(mounts);
 		const kept = project.keptMounts(dirs).map(describeMount);
@@ -244,12 +245,52 @@ export class TreePlan {
 		);
 	}
 
-	private static namesBelow(from: string, target: string): string[] {
+	private static firstPlace(
+		project: StarterProject,
+		outer: RemovedMount,
+		mount: MountedPath,
+		target: string
+	): { instancePath: string[]; path: RojoPath; target: string } {
+		const from = normalizeDir(rojoPathTarget(outer.path));
 		const names = path.posix.relative(from, target).split("/");
+		const folderAt = (count: number) =>
+			joinPosix(from, ...names.slice(0, count));
+		const initAt = names.findIndex((_, at) =>
+			project.holdsInit(folderAt(at + 1))
+		);
+		if (initAt >= 0)
+			return {
+				instancePath: [
+					...outer.instancePath,
+					...names.slice(0, initAt + 1),
+				],
+				path: folderAt(initAt + 1),
+				target: folderAt(initAt + 1),
+			};
 		const file = RojoFile.at(target, SyncRules.DEFAULT);
-		return file.kind === undefined
-			? names
-			: [...names.slice(0, -1), file.instanceName];
+		if (file.isProject) {
+			const folder = path.posix.dirname(target);
+			return {
+				instancePath: [
+					...outer.instancePath,
+					...names.slice(0, -2),
+					project.projectNameOf(folder) ??
+						path.posix.basename(folder),
+				],
+				path: folder,
+				target: folder,
+			};
+		}
+		return {
+			instancePath: [
+				...outer.instancePath,
+				...(file.kind === undefined
+					? names
+					: [...names.slice(0, -1), file.instanceName]),
+			],
+			path: mount.path,
+			target,
+		};
 	}
 
 	private static withoutNested<
@@ -264,10 +305,11 @@ export class TreePlan {
 						place.instancePath.join("/") ===
 							[
 								...outer.instancePath,
-								...TreePlan.namesBelow(
-									outer.target,
-									place.target
-								),
+								...path.posix
+									.relative(outer.target, place.target)
+									.split("/")
+									.slice(0, -1),
+								place.instancePath.at(-1),
 							].join("/")
 				)
 		);
