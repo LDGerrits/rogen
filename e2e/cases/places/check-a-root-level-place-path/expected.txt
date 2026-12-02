@@ -1,16 +1,16 @@
 $ rogen check src/game/server/Match.Server.luau
 exit 1
 stdout:
-  src/game/server/Match.Server.luau - error: write "Match.server.luau" (route.dotRoute)
-  src/common/Stray.Server.luau - error: write "Stray.server.luau" (route.dotRoute)
+  src/game/server/Match.Server.luau - error: write "Match@server.luau", or "Match.server.luau" for a Script (route.dotRoute)
+  src/common/Stray.Server.luau - error: write "Stray@server.luau", or "Stray.server.luau" for a Script (route.dotRoute)
 stderr:
   warning: The write stops on the error above, so the paths were checked only as far as it gets; fix it and check again.
 
 $ rogen check src/common/Stray.Server.luau
 exit 1
 stdout:
-  src/common/Stray.Server.luau - error: write "Stray.server.luau" (route.dotRoute)
-  src/game/server/Match.Server.luau - error: write "Match.server.luau" (route.dotRoute)
+  src/common/Stray.Server.luau - error: write "Stray@server.luau", or "Stray.server.luau" for a Script (route.dotRoute)
+  src/game/server/Match.Server.luau - error: write "Match@server.luau", or "Match.server.luau" for a Script (route.dotRoute)
 stderr:
   warning: The write stops on the error above, so the paths were checked only as far as it gets; fix it and check again.
 
@@ -23,13 +23,13 @@ stdout:
         "file": "<dir>/src/common/Stray.Server.luau",
         "severity": "error",
         "code": "route.dotRoute",
-        "message": "write \"Stray.server.luau\"",
+        "message": "write \"Stray@server.luau\", or \"Stray.server.luau\" for a Script",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
         "fixes": [
           {
             "rename": {
               "from": "<dir>/src/common/Stray.Server.luau",
-              "to": "<dir>/src/common/Stray.server.luau"
+              "to": "<dir>/src/common/Stray@server.luau"
             }
           }
         ]
@@ -40,13 +40,13 @@ stdout:
         "file": "<dir>/src/game/server/Match.Server.luau",
         "severity": "error",
         "code": "route.dotRoute",
-        "message": "write \"Match.server.luau\"",
+        "message": "write \"Match@server.luau\", or \"Match.server.luau\" for a Script",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
         "fixes": [
           {
             "rename": {
               "from": "<dir>/src/game/server/Match.Server.luau",
-              "to": "<dir>/src/game/server/Match.server.luau"
+              "to": "<dir>/src/game/server/Match@server.luau"
             }
           }
         ]
@@ -57,8 +57,8 @@ stdout:
 $ rogen check src
 exit 1
 stdout:
-  src/common/Stray.Server.luau - error: write "Stray.server.luau" (route.dotRoute)
-  src/game/server/Match.Server.luau - error: write "Match.server.luau" (route.dotRoute)
+  src/common/Stray.Server.luau - error: write "Stray@server.luau", or "Stray.server.luau" for a Script (route.dotRoute)
+  src/game/server/Match.Server.luau - error: write "Match@server.luau", or "Match.server.luau" for a Script (route.dotRoute)
 
 $ rogen check README.md
 exit 0
@@ -68,5 +68,5 @@ stderr:
 $ rogen check
 exit 1
 stdout:
-  src/common/Stray.Server.luau - error: write "Stray.server.luau" (route.dotRoute)
-  src/game/server/Match.Server.luau - error: write "Match.server.luau" (route.dotRoute)
+  src/common/Stray.Server.luau - error: write "Stray@server.luau", or "Stray.server.luau" for a Script (route.dotRoute)
+  src/game/server/Match.Server.luau - error: write "Match@server.luau", or "Match.server.luau" for a Script (route.dotRoute)

@@ -357,7 +357,7 @@ describe("init command", () => {
 				await memFs.exists(path.join(cwd, "default.rogen.json"))
 			).toBe(true);
 			expect(logService.lines.join("\n")).toContain(
-				'src/Save.Server.luau (write "Save.server.luau")'
+				'src/Save.Server.luau (write "Save@server.luau", or "Save.server.luau" for a Script)'
 			);
 			expect(logService.lines.at(-1)).toContain(
 				"Fix the errors above and run 'rogen write'."

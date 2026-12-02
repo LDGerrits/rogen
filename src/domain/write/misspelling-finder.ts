@@ -16,6 +16,7 @@ interface DotRoute {
 	readonly text: string;
 	readonly key: string;
 	readonly respelling: Respelling;
+	readonly script: boolean;
 }
 
 export type Misspelling = StrayAt | DotRoute;
@@ -72,15 +73,17 @@ export class MisspellingFinder {
 	): DotRoute {
 		const rojo = text.toLowerCase();
 		const after = stem?.slice(start + text.length + 1) ?? "";
+		const onScript = stem !== undefined && RUN_SCRIPT_SUFFIXES.has(rojo);
 		const respelling =
-			stem !== undefined && RUN_SCRIPT_SUFFIXES.has(rojo)
+			onScript && after !== ""
 				? {
 						start,
 						written: `.${text}${after}`,
 						spelling: `${after}.${rojo}`,
 					}
 				: { start, written: `.${text}`, spelling: routeMarkOf(key) };
-		return { kind: "dotRoute", text, key, respelling };
+		const script = onScript && after === "";
+		return { kind: "dotRoute", text, key, respelling, script };
 	}
 
 	dotNameMisspelling(text: string): DotRoute | undefined {
