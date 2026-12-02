@@ -837,6 +837,30 @@ describe("CoreWriteService.locate", () => {
 		]);
 	});
 
+	it("should say a directory is empty when only files a glob ignores are in it, and name those files too", async () => {
+		await write("src/Docs/notes.md", "src/Other.luau");
+		const pattern = `${toPosix(abs("src"))}/**/*.md`;
+
+		expect(
+			await locate(["src/Docs", "src/Docs/notes.md"], {
+				ignored: [pattern],
+			})
+		).toEqual([
+			{
+				status: "empty",
+				source: abs("src/Docs"),
+				exists: true,
+				instancePath: ["ReplicatedStorage", "Shared", "Docs"],
+			},
+			{
+				status: "ignored",
+				source: abs("src/Docs/notes.md"),
+				exists: true,
+				pattern,
+			},
+		]);
+	});
+
 	describe("a file that doesn't exist yet", () => {
 		it("should be placed as if it did, with folders that don't exist either", async () => {
 			await write("src/Other.luau");

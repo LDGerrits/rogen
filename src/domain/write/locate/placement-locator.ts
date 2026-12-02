@@ -194,8 +194,15 @@ export class PlacementLocator {
 				...below,
 			];
 		const mountedBelow = this.mountsBelow(target);
+		const made = this.placement.emptyFolders.find(
+			({ folder }) => folder === target
+		);
 		if (below.length > 0 || mountedBelow.length > 0)
-			return [...below, ...mountedBelow].sort(this.bySource);
+			return [
+				...(made ? [this.emptyAt(target, made.instancePath)] : []),
+				...below,
+				...mountedBelow,
+			].sort(this.bySource);
 
 		if (!roots.some((root) => contains(toPosix(root.sourcePath), target)))
 			return this.outsideRoots(target);
@@ -212,19 +219,8 @@ export class PlacementLocator {
 				];
 		}
 
-		if (index.getEntries(target)) {
-			const made = this.placement.emptyFolders.find(
-				({ folder }) => folder === target
-			);
-			return [
-				{
-					status: "empty",
-					source: target,
-					exists: this.exists(target),
-					...(made && { instancePath: made.instancePath }),
-				},
-			];
-		}
+		if (index.getEntries(target))
+			return [this.emptyAt(target, made?.instancePath)];
 		const exists =
 			index.hasEntry(
 				path.posix.dirname(target),
@@ -239,6 +235,18 @@ export class PlacementLocator {
 				...(folder && { folder: true as const }),
 			},
 		];
+	}
+
+	private emptyAt(
+		target: string,
+		instancePath: readonly string[] | undefined
+	): FileLocation {
+		return {
+			status: "empty",
+			source: target,
+			exists: this.exists(target),
+			...(instancePath && { instancePath }),
+		};
 	}
 
 	private mountsBelow(target: string): MountedLocation[] {
