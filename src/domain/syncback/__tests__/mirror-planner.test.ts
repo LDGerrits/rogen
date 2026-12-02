@@ -1394,6 +1394,38 @@ describe("MirrorPlanner", () => {
 			expect(await fs.exists(abs("src/Shop"))).toBe(false);
 		});
 
+		it("should not move a renamed feature's data file as it was when the place changed it", async () => {
+			await prepare([
+				"src/Shop/Server/ShopService.luau",
+				"src/Shop/Server/Items.json",
+			]);
+			await fs.writeFile(abs("src/Shop/Server/Items.json"), "[1]");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Store", "ShopService.luau"),
+					""
+				);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Store", "Items.luau"),
+					"return {2}"
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.readFile(abs("src/Store/Server/Items.luau"))).toBe(
+				"return {2}"
+			);
+			expect(await fs.exists(abs("src/Store/Server/Items.json"))).toBe(
+				false
+			);
+			expect(await fs.exists(abs("src/Shop/Server/Items.json"))).toBe(
+				false
+			);
+		});
+
 		it("should move only the side Studio renamed, keeping its data files' form and leaving the other side's files", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",

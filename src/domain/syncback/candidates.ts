@@ -25,6 +25,7 @@ import {
 	ReverseRouter,
 	instancePathIn,
 } from "./reverse-router.js";
+import { sameAsLuau } from "./luau-table.js";
 import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
 
 export type CandidateSource = "rojo" | "rename" | "sibling" | "route" | "mark";
@@ -196,7 +197,7 @@ export class Candidates {
 	}
 
 	private async renameFits(
-		{ folder, files, renamed }: RenamedInstance,
+		{ instance, folder, files, renamed }: RenamedInstance,
 		removed: PathSet
 	): Promise<boolean> {
 		if (
@@ -205,15 +206,37 @@ export class Candidates {
 				(await this.fileSystemService.exists(toNative(renamed))))
 		)
 			return false;
-		for (const { target } of files.values()) {
+		for (const [key, { target, keep }] of files) {
 			const to = toNative(target);
 			if (
 				this.workspace.isIgnored(target) ||
-				(!removed.has(to) && (await this.fileSystemService.exists(to)))
+				(!removed.has(to) &&
+					(await this.fileSystemService.exists(to))) ||
+				(keep !== undefined &&
+					(await this.isEdited(
+						keep,
+						`${instance.parentFolder}/${key}`
+					)))
 			)
 				return false;
 		}
 		return true;
+	}
+
+	/**
+	 * Whether the place changed a JSON data module that the rename keeps as
+	 * the file it was, which would lose the change: Rojo can't write it back.
+	 */
+	private async isEdited(old: string, written: string): Promise<boolean> {
+		if (path.posix.extname(old) !== ".json") return false;
+		const data = await tryWithAsync(async () =>
+			JSON.parse(await this.fileSystemService.readFile(toNative(old)))
+		);
+		return (
+			data.isOk() &&
+			sameAsLuau(data.value, await this.workspace.readText(written)) ===
+				false
+		);
 	}
 
 	private async renamedCandidate({
