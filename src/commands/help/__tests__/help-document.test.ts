@@ -55,7 +55,7 @@ describe("rogen help --json", () => {
 			expect(
 				globalOptions.map(({ name }: { name: string }) => name)
 			).toEqual(["color", "help", "version", "verbose", "quiet"]);
-			expect(Object.keys(exitCodes)).toEqual(["0", "1", "2"]);
+			expect(Object.keys(exitCodes)).toEqual(["0", "1", "2", "128+N"]);
 			expect(Object.keys(errorKinds)).toEqual([
 				"usage",
 				"project",
