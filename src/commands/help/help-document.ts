@@ -63,6 +63,7 @@ const codeBriefShape = S.named(
 	S.object({
 		code: S.string,
 		severity: S.enum("error", "warning"),
+		severities: S.array(S.enum("error", "warning")),
 		summary: S.string,
 		url: S.string,
 	})
@@ -147,15 +148,17 @@ const argBrief = ({
 });
 
 const SECTION_OPENING =
-	/^(Error|Warning)(?:, or error)?[.,]\s+(.*?[.!?])(?:\s|$)/s;
+	/^(Error|Warning)(, or error)?[.,]\s+(.*?[.!?])(?:\s|$)/s;
 
 function codeBrief(code: string) {
 	const [, paragraph] = helpTexts.diagnostics[code].split("\n\n");
-	const [, severity, summary] = SECTION_OPENING.exec(paragraph)!;
+	const [, severity, orError, summary] = SECTION_OPENING.exec(paragraph)!;
+	const first =
+		severity === "Error" ? ("error" as const) : ("warning" as const);
 	return {
 		code,
-		severity:
-			severity === "Error" ? ("error" as const) : ("warning" as const),
+		severity: first,
+		severities: orError ? (["warning", "error"] as const) : [first],
 		summary: summary.replace(/\s+/g, " "),
 		url: diagnosticUrl(code),
 	};
