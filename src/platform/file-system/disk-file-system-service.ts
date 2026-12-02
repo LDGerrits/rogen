@@ -5,6 +5,7 @@ import { timeout } from "../../base/async.js";
 import { compareByCodePoint } from "../../base/collections.js";
 import { ErrorUtils } from "../../base/errors.js";
 import { isWindows } from "../../base/platform.js";
+import { copyWindowsAttributes } from "./copy-windows-attributes.js";
 import {
 	FileType,
 	FileSystemService,
@@ -75,6 +76,30 @@ async function onceFree<T>(attempt: () => Promise<T>): Promise<T> {
 
 function replaceOnceFree(from: string, to: string): Promise<void> {
 	return onceFree(() => fs.promises.rename(from, to));
+}
+
+/**
+ * Windows refuses to create over a hidden file, as `writeFile` does, so the
+ * file is written in place, which keeps its marks.
+ */
+async function writeKeepingMarks(
+	filePath: string,
+	data: string | Uint8Array
+): Promise<void> {
+	try {
+		await fs.promises.writeFile(filePath, data);
+	} catch (error) {
+		if (!isWindows || !ErrorUtils.hasCode(error, "EPERM")) throw error;
+		const file = await fs.promises.open(filePath, "r+").catch(() => {
+			throw error;
+		});
+		try {
+			await file.truncate(0);
+			await file.writeFile(data);
+		} finally {
+			await file.close();
+		}
+	}
 }
 
 async function isCaseOnlyRename(
@@ -178,7 +203,7 @@ export class DiskFileSystemService implements FileSystemService {
 
 	async writeFileBytes(filePath: string, bytes: Uint8Array): Promise<void> {
 		await this.createDirectory(path.dirname(filePath));
-		await fs.promises.writeFile(filePath, bytes);
+		await writeKeepingMarks(filePath, bytes);
 	}
 
 	async copyFile(from: string, to: string): Promise<void> {
@@ -196,9 +221,9 @@ export class DiskFileSystemService implements FileSystemService {
 	}
 
 	async copyPermissions(from: string, to: string): Promise<void> {
-		if (isWindows) return;
 		const { mode } = await fs.promises.stat(from);
 		await fs.promises.chmod(to, mode & 0o7777);
+		if (isWindows) await copyWindowsAttributes(from, to);
 	}
 
 	async readLink(filePath: string): Promise<string> {
@@ -216,7 +241,7 @@ export class DiskFileSystemService implements FileSystemService {
 		const dir = path.dirname(filePath);
 		if (!(await this.exists(dir))) await this.createDirectory(dir);
 
-		return fs.promises.writeFile(filePath, content, "utf-8");
+		return writeKeepingMarks(filePath, content);
 	}
 
 	async createFile(filePath: string, content: string): Promise<boolean> {
@@ -299,7 +324,28 @@ export class DiskFileSystemService implements FileSystemService {
 		);
 		if (refusal) throw refusal;
 		await this.createDirectory(path.dirname(destination));
-		if (overwrite && isWindows) await replaceOnceFree(source, destination);
+		if (overwrite && isWindows)
+			await this.replaceKeepingReadOnly(source, destination, existing);
 		else await fs.promises.rename(source, destination);
+	}
+
+	// Windows refuses to replace a read-only file, which the staged copy
+	// has the mark of again.
+	private async replaceKeepingReadOnly(
+		source: string,
+		destination: string,
+		existing: fs.Stats | undefined
+	): Promise<void> {
+		if (!existing?.isFile() || (existing.mode & 0o200) !== 0)
+			return replaceOnceFree(source, destination);
+		await fs.promises.chmod(destination, existing.mode | 0o200);
+		try {
+			await replaceOnceFree(source, destination);
+		} catch (error) {
+			await fs.promises
+				.chmod(destination, existing.mode & 0o7777)
+				.catch(() => undefined);
+			throw error;
+		}
 	}
 }
