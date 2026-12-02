@@ -163,6 +163,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 					)
 				)
 			: [];
+		const processorConfig = directory.workspace.darkluaConfig;
 		const code =
 			lifted && !language.compiler
 				? await this.instantiationService
@@ -170,7 +171,8 @@ export class ProjectSetup implements Setup<SetupProject> {
 						.find(
 							lifted,
 							[...directory.workspace.packageDirs],
-							directory.layout.codeFolders
+							directory.layout.codeFolders,
+							processorConfig !== undefined
 						)
 				: undefined;
 		const sourcePaths = !lifted
@@ -180,7 +182,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 				: [directory.defaultSourcePath(language)];
 		const processedFolder = code
 			? code.processed
-			: lifted
+			: lifted && processorConfig !== undefined
 				? await this.instantiationService
 						.createInstance(ProcessedFolder, directory.path)
 						.find(
@@ -189,7 +191,6 @@ export class ProjectSetup implements Setup<SetupProject> {
 							[compiledPath].filter(defined)
 						)
 				: undefined;
-		const processorConfig = directory.workspace.darkluaConfig;
 		const unmounted =
 			lifted && tree.kind === "lift"
 				? await this.instantiationService
@@ -294,7 +295,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 					...(processedFolder && {
 						processed: {
 							folder: processedFolder,
-							...(processorConfig && { config: processorConfig }),
+							config: processorConfig!,
 						},
 					}),
 					keptCode,

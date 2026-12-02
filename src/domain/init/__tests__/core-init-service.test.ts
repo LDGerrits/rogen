@@ -1245,19 +1245,18 @@ describe("CoreInitService", () => {
 				);
 			});
 
-			it("should keep the mounts, with a note, when no processor config says who writes the folder", async () => {
+			it("should route the mounted folder and warn about the other, when no processor config says who writes it", async () => {
 				const plan = await liftPlan();
 
 				expect(
-					configIn(plan, "default.rogen.json").tree
-						.ServerScriptService
-				).toEqual({ Server: { $path: "build/server" } });
+					configIn(plan, "default.rogen.json").sourcePaths
+				).toEqual(["build"]);
 				expect(configIn(plan, "dist.rogen.json")).toBeNull();
-				expect(plan?.notes).toContain(
-					'Kept the mounts of default.project.json into build, which repeat src, so Rojo syncs a script there twice. If a processor writes build, remove them and serve a copy of default.rogen.json with "compiledPath": "build".'
-				);
+				expect(plan?.notes.join("\n")).not.toContain("repeat");
 				expect(plan?.nextSteps.run).toEqual(["rogen serve"]);
-				expect(plan?.warnings).toEqual([]);
+				expect(plan?.warnings.map(({ code }) => code)).toEqual([
+					"init.codeOutsideSourcePaths",
+				]);
 			});
 
 			it("should leave a package folder alone", async () => {

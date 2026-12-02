@@ -33,7 +33,8 @@ export class MountedCode {
 	async find(
 		project: StarterProject,
 		excluded: readonly string[],
-		codeFolders: readonly string[]
+		codeFolders: readonly string[],
+		hasProcessor: boolean
 	): Promise<MountedCodeFolders> {
 		const targets = project.mountedFolders().map(normalizeDir);
 		const skipped = excluded.map(normalizeDir);
@@ -63,7 +64,7 @@ export class MountedCode {
 						containsPosix(folder, target)
 				)
 		);
-		for (const source of unmounted) {
+		for (const source of hasProcessor ? unmounted : []) {
 			const processed = await processedFolder.find(
 				[source],
 				targets,

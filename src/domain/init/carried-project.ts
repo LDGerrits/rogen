@@ -23,7 +23,7 @@ export type CarriedTree = Exclude<ProjectTree, { kind: "new" }>;
 
 export interface ProcessedOutput {
 	readonly folder: string;
-	readonly config?: string;
+	readonly config: string;
 }
 
 export interface CarriedCode {
@@ -81,7 +81,7 @@ export class CarriedProject implements SetupProject {
 
 	get processedPath(): string | undefined {
 		const { processed } = this.carried;
-		return processed?.config ? processed.folder : undefined;
+		return processed?.folder;
 	}
 
 	derivedRoutes(dirs: readonly string[]): DerivedRoutes | undefined {
@@ -111,7 +111,7 @@ export class CarriedProject implements SetupProject {
 		for (const note of code.notes) builder.addNote(note);
 		if (tree.kind === "lift" && processed)
 			builder.addNote(
-				CarriedProject.processedNote(tree.from, sourcePaths, processed)
+				CarriedProject.processedNote(sourcePaths, processed)
 			);
 		if (keptCode.length > 0)
 			builder.addNote(
@@ -169,13 +169,9 @@ export class CarriedProject implements SetupProject {
 	}
 
 	private static processedNote(
-		from: string,
 		sourcePaths: readonly string[],
 		{ folder, config }: ProcessedOutput
 	): string {
-		const source = joinedWithAnd(sourcePaths);
-		return config
-			? `Took ${folder} as Darklua's output, since ${config} is here. ${DEFAULT_CONFIG_FILE} reads ${source}, and ${configFileName(PROCESSED_OUTPUT)} reads ${folder}.`
-			: `Kept the mounts of ${from} into ${folder}, which repeat ${source}, so Rojo syncs a script there twice. If a processor writes ${folder}, remove them and serve a copy of ${DEFAULT_CONFIG_FILE} with "compiledPath": "${folder}".`;
+		return `Took ${folder} as Darklua's output, since ${config} is here. ${DEFAULT_CONFIG_FILE} reads ${joinedWithAnd(sourcePaths)}, and ${configFileName(PROCESSED_OUTPUT)} reads ${folder}.`;
 	}
 }
