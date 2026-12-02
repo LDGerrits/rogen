@@ -1,5 +1,10 @@
 import path from "path";
-import { CancelledError, IoError, failureReason } from "../../base/errors.js";
+import {
+	CancelledError,
+	ErrorUtils,
+	IoError,
+	failureReason,
+} from "../../base/errors.js";
 import { PathSet, ancestors, samePath, toNative } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
@@ -8,7 +13,9 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import {
 	FileSystemService,
+	FileType,
 	isDirectoryType,
+	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { ConfigLocations, WriteService } from "../write/write-service.js";
 import { instanceKey } from "../roblox/roblox.js";
@@ -20,7 +27,16 @@ import { SyncbackRequest, SyncbackResult } from "./syncback.js";
 interface Failure {
 	readonly cancelled: boolean;
 	readonly reason: string;
+	readonly full?: boolean;
 }
+
+const failureOf = (file: string, error: unknown): Failure => ({
+	cancelled: false,
+	reason: `${toNative(file)}: ${failureReason(error as Error)}`,
+	full: ErrorUtils.hasCode(error, "ENOSPC", "EDQUOT"),
+});
+
+const isLinkType = (type: FileType) => (type & FileType.SymbolicLink) !== 0;
 
 export interface ApplyHold {
 	/** A folder on the file system of the sources, where removed files wait. */
@@ -80,7 +96,9 @@ export class PlanWriter {
 					)
 				: new IoError(
 						`Syncback could not change ${failure.reason}. Nothing was changed.`,
-						"Close whatever holds it, or fix its permissions, then run syncback again."
+						failure.full
+							? "Free some space on the disk, then run syncback again."
+							: "Close whatever holds it, or fix its permissions, then run syncback again."
 					);
 		}
 		hold.keepTrash();
@@ -111,7 +129,8 @@ export class PlanWriter {
 		const operations = [...plan.operations].sort(
 			(a, b) => rank(a) - rank(b)
 		);
-		await this.respellFolders(operations, log);
+		const respelling = await this.respellFolders(operations, log);
+		if (respelling) return respelling;
 		for (const operation of operations) {
 			if (signal.aborted) return { cancelled: true, reason: "" };
 			try {
@@ -128,10 +147,7 @@ export class PlanWriter {
 				} else if (await this.isEmptyFolder(operation.file))
 					await log.prune(operation.file);
 			} catch (error) {
-				return {
-					cancelled: false,
-					reason: `${toNative(operation.file)}: ${failureReason(error as Error)}`,
-				};
+				return failureOf(operation.file, error);
 			}
 		}
 		return undefined;
@@ -145,7 +161,7 @@ export class PlanWriter {
 	private async respellFolders(
 		operations: readonly Operation[],
 		log: PlanUndoLog
-	) {
+	): Promise<Failure | undefined> {
 		const pruned = operations.filter(({ kind }) => kind === "prune");
 		const respelt = new Set<string>();
 		for (const { file } of operations.filter(
@@ -159,19 +175,38 @@ export class PlanWriter {
 						!respelt.has(dir)
 					) {
 						respelt.add(dir);
-						await tryWithAsync(() => log.rename(old.file, dir));
+						try {
+							await log.rename(old.file, dir);
+						} catch (error) {
+							if (!isMissingPath(error as Error))
+								return failureOf(old.file, error);
+						}
 					}
+		return undefined;
 	}
 
 	private async isEmptyFolder(dir: string): Promise<boolean> {
+		const beside = await tryWithAsync(() =>
+			this.fileSystemService.readDirectory(path.dirname(dir))
+		);
+		const name = path.basename(dir);
+		const self = beside.isOk()
+			? beside.value.find(([other]) => samePath(other, name))
+			: undefined;
+		if (self && isLinkType(self[1])) return false;
+		return this.isEmptyTree(dir);
+	}
+
+	private async isEmptyTree(dir: string): Promise<boolean> {
 		const entries = await tryWithAsync(() =>
 			this.fileSystemService.readDirectory(dir)
 		);
 		if (entries.isErr()) return false;
 		for (const [name, type] of entries.value)
 			if (
+				isLinkType(type) ||
 				!isDirectoryType(type) ||
-				!(await this.isEmptyFolder(path.join(dir, name)))
+				!(await this.isEmptyTree(path.join(dir, name)))
 			)
 				return false;
 		return true;

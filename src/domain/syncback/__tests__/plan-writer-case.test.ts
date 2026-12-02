@@ -93,4 +93,76 @@ describe("PlanWriter where the file system ignores case", () => {
 			`${fresh} could not be renamed back to ${old}`
 		);
 	});
+
+	describe("renaming a folder by letter case alone", () => {
+		const oldFolder = abs("src/Shop");
+		const rename = (fs: InstanceType<typeof MemoryFileSystemService>) => {
+			const config = configOf();
+			return new PlanWriter(fs, writeServiceOf(fs)).write(
+				{
+					selection: selectionOf(config),
+					project: config,
+					input: "game.rbxl",
+					cwd: "/repo",
+				},
+				new MirrorPlan(
+					config,
+					[],
+					[],
+					[
+						{
+							kind: "write",
+							file: abs("src/shop/A.luau"),
+							instance: "A",
+							bytes: new TextEncoder().encode("new"),
+						},
+						{ kind: "prune", file: oldFolder, instance: "Shop" },
+					],
+					new Map(),
+					[],
+					[]
+				),
+				{
+					trash: abs(".rogen-syncback/removed"),
+					signal: new AbortController().signal,
+					keepTrash: () => undefined,
+				}
+			);
+		};
+
+		it("should give the folder its new spelling before it writes into it", async () => {
+			const fs = new MemoryFileSystemService();
+			await fs.createDirectory(abs("src/Shop/Empty"));
+
+			(await rename(fs)).unwrap();
+
+			expect(await fs.readFile(abs("src/shop/A.luau"))).toBe("new");
+		});
+
+		it("should fail and put the tree back when the file system refuses the rename", async () => {
+			const fs = new MemoryFileSystemService();
+			await fs.writeFile(abs("src/Shop/Keep.luau"), "old");
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (from, to, overwrite) => {
+				if (from === oldFolder) throw new Error("busy");
+				return renamed(from, to, overwrite);
+			};
+
+			const result = await rename(fs);
+
+			expect(result.isErr() && result.error.message).toContain(
+				`Syncback could not change ${oldFolder}: busy. Nothing was changed.`
+			);
+			expect(await fs.exists(abs("src/shop/A.luau"))).toBe(false);
+			expect(await fs.readFile(abs("src/Shop/Keep.luau"))).toBe("old");
+		});
+
+		it("should go on when the folder is already gone", async () => {
+			const fs = new MemoryFileSystemService();
+
+			const result = await rename(fs);
+
+			expect(result.isOk()).toBe(true);
+		});
+	});
 });

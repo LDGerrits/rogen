@@ -311,6 +311,135 @@ describe("PlanWriter", () => {
 			expect(await fs.readFile(gone)).toBe("old gone");
 		});
 
+		const crossDevice = (folder: string) => {
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (source, to, overwrite) => {
+				if (source === folder || to === folder)
+					throw Object.assign(new Error("cross-device"), {
+						code: "EXDEV",
+					});
+				return renamed(source, to, overwrite);
+			};
+		};
+
+		it("should put back a file when the work folder is on another file system", async () => {
+			const gone = abs("src/Gone.luau");
+			await fs.writeFile(gone, "old gone");
+			crossDevice(gone);
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			const result = await written(
+				remove(gone),
+				remove(abs("src/Stuck.luau"))
+			);
+
+			expect(await fs.readFile(gone)).toBe("old gone");
+			expect(result.isErr() && result.error.message).toContain(
+				"Nothing was changed."
+			);
+		});
+
+		it("should put back a folder when the work folder is on another file system", async () => {
+			await fs.writeFile(abs("src/Old/Deep/A.luau"), "a");
+			await fs.writeFile(abs("src/Old/B.luau"), "b");
+			crossDevice(abs("src/Old"));
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			await written(
+				remove(abs("src/Old")),
+				remove(abs("src/Stuck.luau"))
+			);
+
+			expect(await fs.readFile(abs("src/Old/Deep/A.luau"))).toBe("a");
+			expect(await fs.readFile(abs("src/Old/B.luau"))).toBe("b");
+		});
+
+		it("should put back a folder and a file removed from it", async () => {
+			await fs.writeFile(abs("src/Old/A.luau"), "a");
+			await fs.writeFile(abs("src/Old/B.luau"), "b");
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			await written(
+				remove(abs("src/Old/A.luau")),
+				remove(abs("src/Old")),
+				remove(abs("src/Stuck.luau"))
+			);
+
+			expect(await fs.readFile(abs("src/Old/A.luau"))).toBe("a");
+			expect(await fs.readFile(abs("src/Old/B.luau"))).toBe("b");
+		});
+
+		it("should report a write under a file as a failed change, not a failed undo", async () => {
+			await fs.writeFile(abs("src/Store"), "mine");
+
+			const result = await written(write(abs("src/Store/Types.luau")));
+
+			expect(result.isErr() && result.error.message).toContain(
+				`Syncback could not change ${abs("src/Store/Types.luau")}: not a directory. Nothing was changed.`
+			);
+			expect(await fs.readFile(abs("src/Store"))).toBe("mine");
+			expect(trashKept).toBe(0);
+		});
+
+		it("should report a write onto a folder as a failed change, not a failed undo", async () => {
+			await fs.createDirectory(abs("src/Types.luau"));
+
+			const result = await written(write(abs("src/Types.luau")));
+
+			expect(result.isErr() && result.error.message).toContain(
+				"Nothing was changed."
+			);
+			expect(await fs.isDirectory(abs("src/Types.luau"))).toBe(true);
+		});
+
+		it("should remove a file a write left half made", async () => {
+			const file = abs("src/Part.luau");
+			const writeBytes = fs.writeFileBytes.bind(fs);
+			fs.writeFileBytes = async (at, content) => {
+				await writeBytes(at, content.slice(0, 1));
+				throw Object.assign(new Error("no space"), { code: "ENOSPC" });
+			};
+
+			const result = await written(write(file));
+
+			expect(await fs.exists(file)).toBe(false);
+			expect(result.isErr() && result.error.message).toContain(
+				`Syncback could not change ${file}: no space. Nothing was changed.`
+			);
+			expect(result.isErr() && result.error.hint).toBe(
+				"Free some space on the disk, then run syncback again."
+			);
+		});
+
+		it("should not prune a folder that is a link", async () => {
+			await fs.createDirectory(abs("elsewhere/Server"));
+			await fs.createSymbolicLink(
+				abs("elsewhere/Server"),
+				abs("src/Server")
+			);
+
+			(await written(prune(abs("src/Server")))).unwrap();
+
+			expect(await fs.isDirectory(abs("elsewhere/Server"))).toBe(true);
+			expect(await fs.exists(abs("src/Server"))).toBe(true);
+		});
+
+		it("should not prune a folder that holds a link", async () => {
+			await fs.createDirectory(abs("elsewhere/Server"));
+			await fs.createDirectory(abs("src/Old"));
+			await fs.createSymbolicLink(
+				abs("elsewhere/Server"),
+				abs("src/Old/Server")
+			);
+
+			(await written(prune(abs("src/Old")))).unwrap();
+
+			expect(await fs.exists(abs("src/Old/Server"))).toBe(true);
+		});
+
 		it("should put the tree back when the run is stopped between operations", async () => {
 			const a = abs("src/A.luau");
 			await fs.writeFile(a, "old a");
@@ -421,7 +550,7 @@ describe("PlanWriter", () => {
 			const error = result.isErr() ? result.error : undefined;
 			expect(error?.message).toContain(
 				`Syncback stopped (${abs("src/Stuck.luau")}: locked) and could not undo all of it, so the source tree is not as it was: ` +
-					`${gone} was removed by this run and could not be put back; its content is kept at ${path.join(TRASH, "0")}; ` +
+					`${gone} was removed by this run and could not be put back; its content is kept at ${path.join(TRASH, "src", "Gone.luau")}; ` +
 					`${old} could not be set back to its earlier content; ` +
 					`${fresh} was made by this run and could not be removed.`
 			);
@@ -429,7 +558,9 @@ describe("PlanWriter", () => {
 				`the removed files are in ${TRASH}`
 			);
 			expect(trashKept).toBe(1);
-			expect(await fs.readFile(`${TRASH}/0`)).toBe("old gone");
+			expect(
+				await fs.readFile(path.join(TRASH, "src", "Gone.luau"))
+			).toBe("old gone");
 		});
 
 		it("should say what is left when it can't undo a folder or a prune", async () => {
