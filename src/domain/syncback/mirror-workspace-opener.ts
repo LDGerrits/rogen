@@ -69,6 +69,10 @@ export class MirrorWorkspaceOpener {
 			root: MIRROR,
 			placed: layout.placed,
 			emptyFolders: layout.emptyFolders,
+			compiled:
+				project.compiledPath === undefined
+					? undefined
+					: toPosix(project.compiledPath),
 			reads: [
 				...project.sourcePaths,
 				...(project.compiledPath === undefined

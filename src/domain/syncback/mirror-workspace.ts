@@ -20,7 +20,7 @@ import { ProjectText } from "../rojo/project-text.js";
 import { ServerMessage } from "../runner/rojo-server.js";
 import { AddedPath } from "./added-instances.js";
 import { instanceNameOf, instancePathIn } from "./reverse-router.js";
-import { RojoSyncback } from "./rojo-syncback.js";
+import { RefusedNode, RojoSyncback } from "./rojo-syncback.js";
 import { SyncbackRequest, UnplacedInstance } from "./syncback.js";
 import { SyncbackLayout } from "./syncback-layout.js";
 import { SyncbackMirror } from "./syncback-mirror.js";
@@ -266,7 +266,7 @@ export class MirrorWorkspace {
 			const missing = RojoSyncback.refusedNode(ran.error);
 			const yaml = RojoSyncback.refusedYaml(ran.error);
 			const file = yaml && this.yamlFileOf(copied, yaml.instance);
-			if (missing && this.mirror.dropAdded(missing.parent, missing.child))
+			if (missing && (await this.dropRefused(missing)))
 				await this.writeProject(copied, skippedYaml);
 			else if (yaml && file && !skippedYaml.includes(file)) {
 				skippedYaml.push(file);
@@ -274,6 +274,26 @@ export class MirrorWorkspace {
 				await this.writeProject(copied, skippedYaml);
 			} else return err(rojo.explain(ran.error, this.layout));
 		}
+	}
+
+	/**
+	 * Takes a node Rojo refuses out of the project: one a route added that
+	 * the place lacks, or one for an instance that the project compiles, which
+	 * the plan then lists as removed.
+	 */
+	private async dropRefused({
+		parent,
+		child,
+	}: RefusedNode): Promise<boolean> {
+		if (this.mirror.dropAdded(parent, child)) return true;
+		const files = this.mirror.dropCompiled(parent, child);
+		if (files === undefined) return false;
+		for (const mirror of files)
+			await this.fileSystemService.delete(
+				path.join(this.root, mirror),
+				true
+			);
+		return true;
 	}
 
 	/**

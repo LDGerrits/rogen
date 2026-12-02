@@ -83,6 +83,7 @@ interface SyncbackMirrorInputs {
 	readonly placed: readonly PlacedLocation[];
 	readonly emptyFolders: readonly EmptyFolder[];
 	readonly reads: readonly string[];
+	readonly compiled?: string;
 	readonly fileAt: (target: string) => RojoFile;
 	readonly isFolder: (target: string) => Promise<boolean>;
 	readonly readText: (target: string) => Promise<string | undefined>;
@@ -96,7 +97,8 @@ export class SyncbackMirror {
 		readonly nodeFolders: readonly NodeFolder[],
 		private readonly kept: ReadonlyMap<string, readonly string[]>,
 		private readonly rules: readonly SyncRule[],
-		private readonly added: Map<RojoNode, readonly string[]>
+		private readonly added: Map<RojoNode, readonly string[]>,
+		private readonly compiledNodes: Map<RojoNode, CompiledNode>
 	) {}
 
 	static async of(inputs: SyncbackMirrorInputs): Promise<SyncbackMirror> {
@@ -121,7 +123,8 @@ export class SyncbackMirror {
 			walk.nodeFolders,
 			walk.keptNodes,
 			rules,
-			added
+			added,
+			walk.compiledNodes
 		);
 	}
 
@@ -189,6 +192,28 @@ export class SyncbackMirror {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Takes the node of an instance that the project compiles out of the
+	 * project file, returning the mirror's paths that held its files.
+	 */
+	dropCompiled(parent: string, child: string): readonly string[] | undefined {
+		for (const [node, { instancePath, mirrors }] of this.compiledNodes) {
+			const at = instancePath.length;
+			if (
+				instancePath[at - 1] !== child ||
+				(at > 1 && instancePath[at - 2] !== parent)
+			)
+				continue;
+			let holder: RojoNode | undefined = this.file.tree;
+			for (const name of instancePath.slice(0, -1))
+				holder = holder && (holder[name] as RojoNode | undefined);
+			if (holder?.[child] !== node) continue;
+			delete holder[child];
+			return mirrors;
+		}
+		return undefined;
 	}
 
 	rulesFor(
@@ -260,6 +285,11 @@ export class SyncbackMirror {
 	}
 }
 
+interface CompiledNode {
+	readonly instancePath: readonly string[];
+	readonly mirrors: readonly string[];
+}
+
 const KEPT = "~kept";
 
 type Placement =
@@ -274,6 +304,7 @@ class MirrorWalk {
 	readonly folders: string[] = [];
 	readonly nodeFolders: NodeFolder[] = [];
 	readonly keptNodes = new Map<string, readonly string[]>();
+	readonly compiledNodes = new Map<RojoNode, CompiledNode>();
 	private kept = 0;
 
 	private readonly made = new Set<string>();
@@ -469,6 +500,28 @@ class MirrorWalk {
 	}
 
 	async keep(
+		node: RojoNode,
+		instancePath: readonly string[],
+		at: string | undefined
+	): Promise<void> {
+		const { compiled, dir } = this.inputs;
+		const compiledNode =
+			compiled !== undefined &&
+			node.$path !== undefined &&
+			containsPosix(
+				compiled,
+				toPosix(path.resolve(dir, rojoPathTarget(node.$path)))
+			);
+		const from = this.entries.length;
+		await this.keepNode(node, instancePath, at);
+		if (compiledNode)
+			this.compiledNodes.set(node, {
+				instancePath,
+				mirrors: this.entries.slice(from).map(({ mirror }) => mirror),
+			});
+	}
+
+	private async keepNode(
 		node: RojoNode,
 		instancePath: readonly string[],
 		at: string | undefined
