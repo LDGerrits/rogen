@@ -521,8 +521,13 @@ describe("MirrorWorkspace", () => {
 			const workspace = await opened();
 			const run = jest.spyOn(rojo, "runOn");
 			rojo.say = async () => {
-				const probe =
-					".rogen-syncback/probe/ReplicatedStorage/Shared/Holder";
+				const { tree } = JSON.parse(
+					await fs.readFile(
+						abs(".rogen-syncback/probe/probe.project.json")
+					)
+				);
+				const mount = tree.ReplicatedStorage.Shared.$path;
+				const probe = `.rogen-syncback/probe/${mount}/Holder`;
 				await fs.writeFile(abs(`${probe}/init.luau`), "-- holder\n");
 				await fs.writeFile(abs(`${probe}/Alpha.luau`), "-- alpha\n");
 				await fs.writeFile(
@@ -530,12 +535,13 @@ describe("MirrorWorkspace", () => {
 					"-- beta\n"
 				);
 				return [
-					"Writing ReplicatedStorage/Shared/Holder/init.luau",
-					"Writing ReplicatedStorage/Shared/Holder/Alpha.luau",
-					"Writing ReplicatedStorage/Shared/Holder/Deep",
-					"Writing ReplicatedStorage/Shared/Holder/Deep/Beta.server.luau",
-					"Writing ReplicatedStorage/Shared/Holder/init.meta.json",
-					"Writing ReplicatedStorage/Shared/Holder/Gone.luau",
+					`Writing ${mount}/Holder/init.luau`,
+					`Writing ${mount}/Holder/Alpha.luau`,
+					`Writing ${mount}/Holder/Deep`,
+					`Writing ${mount}/Holder/Deep/Beta.server.luau`,
+					`Writing ${mount}/Holder/init.meta.json`,
+					`Writing ${mount}/Holder/Gone.luau`,
+					"Writing elsewhere/Stray.luau",
 					"Writing to the file system...",
 				];
 			};
@@ -561,6 +567,17 @@ describe("MirrorWorkspace", () => {
 				"probe.project.json"
 			);
 			expect(await fs.exists(abs(".rogen-syncback/probe"))).toBe(false);
+		});
+
+		it("should know nothing of a project that mounts a folder as its whole tree", async () => {
+			await fs.writeFile(abs("vendor/A.luau"), "return 1");
+			const workspace = await opened({
+				project: { tree: { $path: "vendor" } },
+			});
+
+			expect(
+				await workspace.placeLayout(new AbortController().signal)
+			).toBeUndefined();
 		});
 
 		it("should know nothing when Rojo can't list the place", async () => {

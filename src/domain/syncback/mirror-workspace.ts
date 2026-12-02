@@ -16,7 +16,7 @@ import {
 import { isSyncbackFileName } from "../config/config.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
-import { RojoProjectFile, childNodes } from "../rojo/rojo-project.js";
+import { RojoNode, RojoProjectFile, childNodes } from "../rojo/rojo-project.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { ProjectText } from "../rojo/project-text.js";
 import { ServerMessage } from "../runner/rojo-server.js";
@@ -194,24 +194,38 @@ export class MirrorWorkspace {
 	 */
 	async placeLayout(signal: AbortSignal): Promise<PlaceLayout | undefined> {
 		const { tree } = this.mirror.file;
-		const services = childNodes(tree);
-		if (services.length === 0) return undefined;
-		const dir = path.join(path.dirname(this.root), PROBE);
-		const file = path.join(dir, "probe.project.json");
+		const mounts: (readonly string[])[] = [];
+		const probed = (node: RojoNode, names: readonly string[]): RojoNode => {
+			const className = node.$className ?? names[names.length - 1];
+			if (node.$path !== undefined)
+				return {
+					$className: className,
+					$path: `${mounts.push(names) - 1}`,
+				};
+			return {
+				$className: className,
+				...Object.fromEntries(
+					childNodes(node).map(([name, child]) => [
+						name,
+						probed(child, [...names, name]),
+					])
+				),
+			};
+		};
 		const probe = {
 			name: this.mirror.file.name,
 			tree: {
+				...probed(tree, []),
 				$className: tree.$className,
-				...Object.fromEntries(
-					services.map(([name, node]) => [
-						name,
-						{ $className: node.$className ?? name, $path: name },
-					])
-				),
 			},
 		};
-		for (const [name] of services)
-			await this.fileSystemService.createDirectory(path.join(dir, name));
+		if (tree.$path !== undefined || mounts.length === 0) return undefined;
+		const dir = path.join(path.dirname(this.root), PROBE);
+		const file = path.join(dir, "probe.project.json");
+		for (const [at] of mounts.entries())
+			await this.fileSystemService.createDirectory(
+				path.join(dir, `${at}`)
+			);
 		await this.fileSystemService.writeFile(file, ProjectText.of(probe));
 		const rojo = this.instantiationService.createInstance(
 			RojoSyncback,
@@ -223,11 +237,14 @@ export class MirrorWorkspace {
 		for (const written of ran.isOk()
 			? RojoSyncback.written(ran.value)
 			: []) {
-			const names = written.split("/");
-			const name = names[names.length - 1];
-			const folder = names.slice(0, -1);
-			if (RojoFile.at(written, SyncRules.DEFAULT).kind !== "script")
+			const [mount, ...below] = written.split("/");
+			const name = below[below.length - 1];
+			if (
+				mounts[Number(mount)] === undefined ||
+				RojoFile.at(written, SyncRules.DEFAULT).kind !== "script"
+			)
 				continue;
+			const folder = [...mounts[Number(mount)], ...below.slice(0, -1)];
 			const isInit = RojoFile.INIT_FILES.has(name);
 			if (isInit) scripts.add(instanceKey(folder));
 			const read = await tryWithAsync(() =>
