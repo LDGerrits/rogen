@@ -28,6 +28,7 @@ import { leftOutDiagnostics } from "./left-out-diagnostics.js";
 import { SyncbackService } from "./syncback-service.js";
 import { MirrorPlan } from "./mirror-plan.js";
 import { ApplyHold, PlanWriter } from "./plan-writer.js";
+import { RemovalGuard } from "./removal-guard.js";
 import { RojoSyncback } from "./rojo-syncback.js";
 import { MirrorPlanner } from "./mirror-planner.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
@@ -292,6 +293,12 @@ export class CoreSyncbackService implements SyncbackService {
 		const planned = await this.instantiationService
 			.createInstance(MirrorPlanner, workspace)
 			.plan(ran.value, signal);
-		return signal.aborted ? err(stopped()) : planned;
+		if (signal.aborted) return err(stopped());
+		if (planned.isErr()) return planned;
+		return ok(
+			await this.instantiationService
+				.createInstance(RemovalGuard)
+				.keep(planned.value, workspace, ran.value.copied)
+		);
 	}
 }

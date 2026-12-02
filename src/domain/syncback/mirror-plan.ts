@@ -130,6 +130,39 @@ export class MirrorPlan implements SyncbackPlan {
 		);
 	}
 
+	/** The plan with other operations, and what the difference left out. */
+	withOperations(
+		operations: readonly Operation[],
+		unplaced: readonly UnplacedInstance[],
+		leftBehind: readonly LeftBehind[]
+	): MirrorPlan {
+		const removing = (list: readonly Operation[]) =>
+			new Set(
+				list
+					.filter(({ kind }) => kind === "remove" || kind === "prune")
+					.map(({ file }) => file)
+			);
+		const earlier = removing(this.operations);
+		const now = removing(operations);
+		const listed = this.listed.filter(
+			({ kind, file }) =>
+				kind !== "remove" || !earlier.has(file) || now.has(file)
+		);
+		const shown = new Set(listed.map(({ file }) => file));
+		for (const file of now)
+			if (!shown.has(file)) listed.push({ kind: "remove", file });
+		return new MirrorPlan(
+			this.project,
+			[...this.unplaced, ...unplaced],
+			this.compiled,
+			operations,
+			this.before,
+			this.expected,
+			withoutRemovedInside(listed),
+			[...this.leftBehind, ...leftBehind]
+		);
+	}
+
 	async isCurrent(fileSystemService: FileSystemService): Promise<boolean> {
 		for (const [file, bytes] of this.before)
 			if (!sameBytes(await bytesOf(fileSystemService, file), bytes))
