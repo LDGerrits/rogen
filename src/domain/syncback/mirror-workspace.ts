@@ -114,6 +114,10 @@ export class MirrorWorkspace {
 		this.staging.keepTrash();
 	}
 
+	get keptByEarlierRuns(): readonly string[] {
+		return this.staging.keptByEarlierRuns;
+	}
+
 	hold<T>(
 		work: (signal: AbortSignal) => Promise<Result<T, Error>>
 	): Promise<Result<T, Error>> {

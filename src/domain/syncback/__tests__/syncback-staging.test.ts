@@ -314,6 +314,42 @@ describe("SyncbackStaging", () => {
 		expect(await fs.exists(LOCK)).toBe(false);
 	});
 
+	it("should leave the removed files an earlier run kept alone, and name their folder", async () => {
+		const kept = abs(".rogen-syncback/removed-9-1");
+		await fs.writeFile(`${kept}/src/Gone.luau`, "kept");
+
+		const used = await staging.use(async () => {
+			await fs.writeFile(staging.file, "{}");
+			return ok(undefined);
+		});
+
+		expect(used.isOk()).toBe(true);
+		expect(staging.keptByEarlierRuns).toEqual([kept]);
+		expect(await fs.readFile(`${kept}/src/Gone.luau`)).toBe("kept");
+		expect(await fs.exists(staging.file)).toBe(false);
+		expect(await fs.exists(LOCK)).toBe(false);
+	});
+
+	it("should not name the folders of the files it removed itself, or other folders", async () => {
+		await fs.writeFile(abs(".rogen-syncback/removed-9-1"), "a file");
+		await fs.createDirectory(abs(".rogen-syncback/other"));
+
+		await staging.use(async () => ok(undefined));
+
+		expect(staging.keptByEarlierRuns).toEqual([]);
+		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
+	});
+
+	it("should let go of a folder that was removed under it", async () => {
+		const used = await staging.use(async () => {
+			await fs.delete(abs(".rogen-syncback"), true);
+			return ok(undefined);
+		});
+
+		expect(used.isOk()).toBe(true);
+		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
+	});
+
 	it("should take the folder when it was let go of while the lock was being made", async () => {
 		const create = fs.createFile.bind(fs);
 		let released = false;

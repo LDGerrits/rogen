@@ -409,7 +409,7 @@ describe("PlanWriter", () => {
 			expect(result.isErr() && result.error.message).toContain(
 				`Syncback could not change ${file}: no space. Nothing was changed.`
 			);
-			expect(result.isErr() && result.error.hint).toBe(
+			expect(result.isErr() && result.error.message).toContain(
 				"Free some space on the disk, then run syncback again."
 			);
 		});

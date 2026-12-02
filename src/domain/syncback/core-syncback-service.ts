@@ -6,6 +6,7 @@ import {
 	failureReason,
 } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
+import { warningDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { WriteService } from "../write/write-service.js";
 import {
@@ -70,6 +71,26 @@ async function declined(
 	)
 		return undefined;
 	return { kind: "declined", ...omitted, warnings: [], asked };
+}
+
+function withKeptTrash(
+	outcome: SyncbackOutcome,
+	folders: readonly string[]
+): SyncbackOutcome {
+	if (!("warnings" in outcome) || folders.length === 0) return outcome;
+	return {
+		...outcome,
+		warnings: [
+			...outcome.warnings,
+			...folders.map((folder) =>
+				warningDiagnostic(
+					"syncback.workFolder",
+					{ resource: folder },
+					"this folder holds the files an earlier syncback removed before it stopped. Check them, then delete the folder; syncback leaves it alone until you do."
+				)
+			),
+		],
+	};
 }
 
 const written = (
@@ -225,29 +246,34 @@ export class CoreSyncbackService implements SyncbackService {
 			.createInstance(MirrorWorkspaceOpener)
 			.open(request);
 		if (workspace.isErr()) return workspace;
-		return workspace.value.hold<SyncbackOutcome>(async (signal) => {
-			const planned = await this.planIn(workspace.value, signal);
-			if (planned.isErr()) return planned;
-			const plan = planned.value;
-			if (mode === "dryRun") return ok(listed(plan, request.cwd));
-			if (mode !== "apply") {
-				const no = await declined(mode, plan, request.cwd);
-				if (signal.aborted) return err(stopped());
-				if (no) return ok(no);
-				if (!(await plan.isCurrent(this.fileSystemService)))
-					return err(
-						new UsageError(
-							"The project or the place changed since the list was made, so nothing was written.",
-							"Run syncback again."
-						)
-					);
+		const held = await workspace.value.hold<SyncbackOutcome>(
+			async (signal) => {
+				const planned = await this.planIn(workspace.value, signal);
+				if (planned.isErr()) return planned;
+				const plan = planned.value;
+				if (mode === "dryRun") return ok(listed(plan, request.cwd));
+				if (mode !== "apply") {
+					const no = await declined(mode, plan, request.cwd);
+					if (signal.aborted) return err(stopped());
+					if (no) return ok(no);
+					if (!(await plan.isCurrent(this.fileSystemService)))
+						return err(
+							new UsageError(
+								"The project or the place changed since the list was made, so nothing was written.",
+								"Run syncback again."
+							)
+						);
+				}
+				return this.writeUnlessStopped(request, plan, mode, {
+					trash: workspace.value.trash,
+					signal,
+					keepTrash: () => workspace.value.keepTrash(),
+				});
 			}
-			return this.writeUnlessStopped(request, plan, mode, {
-				trash: workspace.value.trash,
-				signal,
-				keepTrash: () => workspace.value.keepTrash(),
-			});
-		});
+		);
+		return held.isOk()
+			? ok(withKeptTrash(held.value, workspace.value.keptByEarlierRuns))
+			: held;
 	}
 
 	private async writeUnlessStopped(

@@ -1271,6 +1271,14 @@ error: syncback could not make its working folder here: file already exists. Rem
 
 Remove the file or folder the diagnostic names, or fix its permissions, then run `rogen syncback` again.
 
+Syncback also uses this code as a warning. When a run stops and can't put every removed file back, or is killed while it writes, it keeps the files it removed in `.rogen-syncback/removed-<process>-<time>`, under the same path they had in the project. Every later run, a `--dry-run` too, leaves that folder alone and warns that it is there, until you delete it.
+
+```
+warning: .rogen-syncback/removed-4242-1764700000000 - this folder holds the files an earlier syncback removed before it stopped. Check them, then delete the folder; syncback leaves it alone until you do. (syncback.workFolder)
+```
+
+Move back what you need, then delete the folder.
+
 ### `syncback.compiledPath` [#syncback-compiledpath]
 
 Warning. The project has a `compiledPath`, and an instance that comes from it changed in the place, was removed, or is new: a script, or a folder or model the compiler copies there. A tool such as Darklua or `rbxtsc` writes the compiled path from your source files, so the next compile would replace anything syncback wrote there. Syncback leaves the instance out and writes the rest, such as the folders the tree mounts.
@@ -1291,7 +1299,7 @@ Warning. Syncback removed every instance file of a folder, but the folder still 
 warning: src/Shop still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
 ```
 
-Move the files to where they belong, or delete the folder, then run `rogen write`. Syncback does keep such a file when it writes into the same folder, as when Studio moves a feature to another side.
+Move the files to where they belong, or delete the folder, then run `rogen write`. Syncback does keep such a file when it writes into the same folder, as when Studio moves a feature to another side. It also keeps such a file, and warns, when the folder's instance moved or was renamed in Studio and the file was not carried to the new place.
 
 ### `syncback.removedFromProjectFile` [#syncback-removedfromprojectfile]
 
@@ -1337,6 +1345,7 @@ Syncback also uses this warning for changes that it can't write:
 - an instance named like an init file, such as `init` or `init.server`, in a folder that matches no single folder of the project, because Rojo reads its file as the folder itself (rename it in Studio)
 - a property set on a node that only routing made and no feature folder makes, because the `tree` has no node for it
 - a file the tree mounts at more than one node that was edited differently at two of them, or deleted at one while edited at another (Rogen writes the edit)
+- an instance that syncback couldn't place again, such as one Studio renamed or moved and that no folder of the project can take, whose old files syncback kept: the message names them, so check that the files still say what the place says, and delete them once you have placed the instance by hand
 - a change that Rojo itself can't sync back, such as a `.json` or `.toml` module, which Rojo skips, or a changed `.yaml` or `.yml` module, which makes Rojo's syncback fail
 
 ```
