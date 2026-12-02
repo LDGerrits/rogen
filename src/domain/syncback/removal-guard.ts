@@ -99,11 +99,21 @@ class ScriptFiles {
 
 	/**
 	 * Where the place holds the script a removed file held, if no file does:
-	 * a script of that name and source, or else one that Studio edited or
-	 * renamed below a module that is a file, which no file can hold.
+	 * a script of that name and source.
 	 */
 	holding(name: string, text: string): InPlace | undefined {
-		const found = this.exact(name, text) ?? this.below(name, text);
+		return this.placed(this.exact(name, text));
+	}
+
+	/**
+	 * Where the place holds a script that Studio edited or renamed, which
+	 * stands below a module that is a file, where no file can hold it.
+	 */
+	changed(name: string, text: string): InPlace | undefined {
+		return this.placed(this.below(name, text));
+	}
+
+	private placed(found: PlaceScript | undefined): InPlace | undefined {
 		return (
 			found && {
 				instance: instanceKey(found.names),
@@ -266,6 +276,7 @@ export class RemovalGuard {
 		let spare: Map<string, number> | undefined;
 		let scriptFiles: ScriptFiles | undefined | null;
 		const kept = new Map<string, Kept>();
+		const changed: Entry[] = [];
 		for (const { removal, entry } of found) {
 			const { file, foreign, text } = entry;
 			let stays: boolean;
@@ -306,11 +317,21 @@ export class RemovalGuard {
 					);
 				inPlace = scriptFiles?.holding(nameOf(file), text);
 				stays = inPlace !== undefined;
+				if (!stays && scriptFiles) changed.push(entry);
 			}
 			if (stays && !kept.has(file))
 				kept.set(file, {
 					instance: inPlace?.instance ?? removal.instance,
 					foreign,
+					inPlace,
+				});
+		}
+		for (const { file, text } of changed) {
+			const inPlace = scriptFiles?.changed(nameOf(file), text!);
+			if (inPlace && !kept.has(file))
+				kept.set(file, {
+					instance: inPlace.instance,
+					foreign: false,
 					inPlace,
 				});
 		}

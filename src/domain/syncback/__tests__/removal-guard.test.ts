@@ -499,6 +499,22 @@ describe("RemovalGuard", () => {
 			expect(plan.operations).toHaveLength(1);
 		});
 
+		it("should give the script of its source to the file of that source, not to a changed file of its name", async () => {
+			await fs.writeFile(
+				abs("src/Gone/Alpha.luau"),
+				"-- deleted\nreturn 0\n"
+			);
+
+			const plan = await kept([
+				remove(abs("src/Gone/Alpha.luau")),
+				remove(abs("src/Pets/Alpha.luau")),
+			]);
+
+			expect(plan.operations).toEqual([
+				remove(abs("src/Gone/Alpha.luau")),
+			]);
+		});
+
 		it("should keep one file for each script the place holds", async () => {
 			await fs.writeFile(abs("src/Pets/Copy/Alpha.luau"), SCRIPT);
 
