@@ -3,13 +3,13 @@ import { ProjectTemplate } from "../project-template.js";
 describe("ProjectTemplate", () => {
 	it("should write the .gitignore Rojo writes for each kind, with every place file ignored", () => {
 		expect(new ProjectTemplate("place", "game").gitignore.content).toBe(
-			"# Place files\n/*.rbxl\n/*.rbxlx\n\n# Roblox Studio lock files\n/*.rbxlx.lock\n/*.rbxl.lock\n\nsourcemap.json\n*.project.json\n"
+			"# Place files\n/*.rbxl\n/*.rbxlx\n\n# Roblox Studio lock files\n/*.rbxlx.lock\n/*.rbxl.lock\n\nsourcemap.json\n*.project.json\n/.rogen-syncback/\n"
 		);
 		expect(new ProjectTemplate("model", "lib").gitignore.content).toBe(
-			"# Roblox Studio lock files\n/*.rbxlx.lock\n/*.rbxl.lock\n\nsourcemap.json\n*.project.json\n"
+			"# Roblox Studio lock files\n/*.rbxlx.lock\n/*.rbxl.lock\n\nsourcemap.json\n*.project.json\n/.rogen-syncback/\n"
 		);
 		expect(new ProjectTemplate("plugin", "tool").gitignore.content).toBe(
-			"# Plugin model files\n/tool.rbxmx\n/tool.rbxm\n\nsourcemap.json\n*.project.json\n"
+			"# Plugin model files\n/tool.rbxmx\n/tool.rbxm\n\nsourcemap.json\n*.project.json\n/.rogen-syncback/\n"
 		);
 	});
 
@@ -20,7 +20,7 @@ describe("ProjectTemplate", () => {
 		}).gitignore;
 
 		expect(content).toBe(
-			"# Roblox Studio lock files\n/*.rbxlx.lock\n/*.rbxl.lock\n\nsourcemap.json\n*.project.json\n\n# Compiler output\n/out\n\n# Installed packages\n/node_modules\n/Packages\n"
+			"# Roblox Studio lock files\n/*.rbxlx.lock\n/*.rbxl.lock\n\nsourcemap.json\n*.project.json\n/.rogen-syncback/\n\n# Compiler output\n/out\n\n# Installed packages\n/node_modules\n/Packages\n"
 		);
 	});
 
@@ -32,7 +32,7 @@ describe("ProjectTemplate", () => {
 		}).gitignore;
 
 		expect(content).toContain(
-			"*.project.json\n\n# Project files Rogen doesn't write\n!/lobby.project.json\n!/src/Lib/default.project.json\n"
+			"*.project.json\n/.rogen-syncback/\n\n# Project files Rogen doesn't write\n!/lobby.project.json\n!/src/Lib/default.project.json\n"
 		);
 	});
 

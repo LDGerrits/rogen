@@ -8,6 +8,7 @@ import { WriteDraft } from "../write/write-service.js";
 import { ServerFinder } from "../runner/server-finder.js";
 import { InitPlan } from "./init-service.js";
 import { LiftComparison } from "./lift-comparison.js";
+import { narrowedNodeOf } from "./tree-plan.js";
 
 const SOURCEMAP_TIMEOUT_MS = 60_000;
 
@@ -52,9 +53,9 @@ export class LiftCheck {
 						]
 					: []),
 			],
-			plan.warnings.flatMap(({ code, message }) => {
-				const node = /^(.+?) mounted all of /.exec(message)?.[1];
-				return code === "init.mountNarrowed" && node ? [node] : [];
+			plan.warnings.flatMap((warning) => {
+				const node = narrowedNodeOf(warning);
+				return node === undefined ? [] : [node];
 			})
 		);
 		if (!comparison) return { kind: "same" };

@@ -572,6 +572,7 @@ describe("TreePlan", () => {
 				expect(files.warnings).toMatchObject([
 					{
 						code: "init.mountNarrowed",
+						narrowedNode: "ReplicatedStorage/Common",
 						message:
 							"ReplicatedStorage/Common mounted all of src, which holds src/server too. Rogen routes it only to ServerScriptService/Server, so a require through ReplicatedStorage/Common breaks. Check with 'rogen where src/server'.",
 					},
