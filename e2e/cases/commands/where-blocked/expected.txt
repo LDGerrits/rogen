@@ -5,7 +5,6 @@ stdout:
     require(game:GetService("ReplicatedStorage").shared.F.Good)
   src/F/shared/Bad@server.luau -> ReplicatedStorage/shared/F/Bad@server · route shared (folder)
     error: "@server" does nothing here: the "shared" route already governs this file. Move the file out of that route, or drop the @ to leave it in "shared". (route.ignoredAt)
-    require(game:GetService("ReplicatedStorage").shared.F["Bad@server"])
 
 $ rogen where src/F/shared/Good.luau --json
 exit 0
