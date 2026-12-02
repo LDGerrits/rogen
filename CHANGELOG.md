@@ -8,12 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `rogen syncback` stops at the first file it can't change, such as one another program holds open on Windows, names it and exits 1. It used to go on, leave both the old and the new copy of a renamed feature, and exit 0.
+- `rogen syncback` applies its changes all or nothing. When a file can't be changed, such as one another program holds open on Windows or a folder without write permission, it undoes what it had done, names the file and exits 1, with nothing changed. It used to go on, leave both the old and the new copy of a renamed feature, and exit 0. If undoing fails too, it lists each file left changed and keeps the removed files in `.rogen-syncback`. Ctrl+C while it writes undoes what it had written.
 - `rogen syncback --json` lists the folders in `changes`, as `--list` prints them, and a dry run says `wouldWrite` for a project file that doesn't exist yet.
 - `rogen where --json` has `notes`, the reasons a config lists no file, and `requireNote` for a module under a Starter container, where the text names the module's runtime path.
 - `rogen check` notes a path in a source path that nothing places, such as a typo, and lists it under `skipped` as `notFound` in `--json`.
 - A config that isn't UTF-8, such as one Windows PowerShell wrote as UTF-16, gets one `config.unreadable` error instead of a syntax error for each character.
 - `rogen init` reads a `tsconfig.json` as roblox-ts only when `roblox-ts` is in `package.json` or `node_modules`, or `include` holds its runtime, so a Luau package that keeps a `tsconfig.json` for its typings is lifted as Luau.
+- A `tsconfig.json` beside TypeScript sources under its `rootDir` is read as roblox-ts even when the compiler is installed globally.
 - `rogen init` writes each file through a staged copy, so a crash can't leave one empty, and refuses to start over beside a `.rogen.json.v1` that a stopped migration left (`legacy.migrationUnfinished`).
 - In a folder of Rojo places with no `default.project.json`, `rogen init` says it lifts only `default.project.json` and that its new default place is none of them, and doesn't suggest serving it.
 - `route.ignoredAt` suggests moving the file out of the route that governs it first, and says that dropping the `@` leaves it in that route. `route.dotRoute` renames a script such as `Main.Server.luau` to `Main@server.luau`, which stays a ModuleScript.
@@ -56,6 +57,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A file or folder whose name isn't valid UTF-8 is left out and reported (`scan.portableName`) instead of becoming a `$path` Rojo skips, and a pipe or socket named like a meta file no longer hangs `write`, `check` and `where`. A path too long for the file system is `scan.unreadable`.
 - When a pinned Rojo fails to run, the error says to run `rokit install`, and a cut-off `rokit.toml` is named with its line.
 - A stray comma in a config is reported once, and a broken folder meta and a broken file meta are reported in one run.
+- `rogen init` keeps a file's permissions when it replaces it, and no longer takes a link to a missing file other than `AGENTS.md` for a link to `AGENTS.md`: it leaves the link alone and says what to do.
+- `rogen check` and `rogen where` note a path that doesn't exist once, however many configs sit in the folder. Plain output on Windows writes arrows and ellipses in ASCII too.
 - Stopping one `rogen serve` no longer removes the record of another serve of the same project on another address.
 - On Windows, `rogen write` waits for a project file another program holds before reading it, as it does before replacing it. Plain output uses `-` where a terminal shows `·`, so Windows PowerShell doesn't garble it, `init` writes its paths with `\`, and the `cd` hint quotes a folder name with `$` for PowerShell.
 - The docs' steps for moving a Rojo project and adding a place run as written, and the v1 docs install Rogen 1.
