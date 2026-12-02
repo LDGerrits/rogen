@@ -120,6 +120,7 @@ class MirrorPlanRun {
 	private readonly present: ReadonlySet<string>;
 	private readonly copiedPaths: ReadonlySet<string>;
 	private readonly place: PlaceView;
+	private readonly mountedFiles: ReadonlySet<string>;
 	private readonly edits: ConfigEdits;
 	private readonly routing: DraftRouting;
 	private readonly inPlace = new Map<
@@ -147,6 +148,11 @@ class MirrorPlanRun {
 		this.unplaced = [...run.skipped];
 		this.present = new Set(after.map(({ path: at }) => at));
 		this.copiedPaths = new Set(run.copied.map(({ mirror: at }) => at));
+		this.mountedFiles = new Set(
+			workspace.mirror.entries
+				.filter(({ kind }) => kind === "file")
+				.map(({ target }) => target)
+		);
 		this.place = this.placeView();
 		this.edits = instantiationService.createInstance(
 			ConfigEdits,
@@ -272,6 +278,7 @@ class MirrorPlanRun {
 		)
 			return false;
 		const posix = toPosix(file);
+		if (this.mountedFiles.has(posix)) return false;
 		return (
 			this.workspace.isIgnored(posix) ||
 			RojoFile.at(posix, this.request.project.syncRules).kind ===

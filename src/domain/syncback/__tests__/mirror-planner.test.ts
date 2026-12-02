@@ -987,6 +987,45 @@ describe("MirrorPlanner", () => {
 		]);
 	});
 
+	it("should remove the old file of a child renamed under a folder script that holds an ignored file", async () => {
+		await prepare(
+			[
+				"src/Hud/server/Fox/init.server.luau",
+				"src/Hud/server/Fox/India.luau",
+				"src/Hud/server/Fox/Echo.spec.luau",
+			],
+			{
+				routes: {
+					server: "ServerScriptService",
+					"*": "ReplicatedStorage/Shared",
+				},
+				ignored: ["**/*.spec.luau"],
+			}
+		);
+		rojo.say = async () => {
+			await fs.delete(
+				mirror("ServerScriptService", "Hud", "Fox", "India.luau")
+			);
+			await fs.writeFile(
+				mirror("ServerScriptService", "Hud", "Fox", "Umber.luau"),
+				""
+			);
+			return [];
+		};
+
+		await planned("apply");
+
+		expect(await fs.exists(abs("src/Hud/server/Fox/India.luau"))).toBe(
+			false
+		);
+		expect(await fs.exists(abs("src/Hud/server/Fox/Umber.luau"))).toBe(
+			true
+		);
+		expect(await fs.exists(abs("src/Hud/server/Fox/Echo.spec.luau"))).toBe(
+			true
+		);
+	});
+
 	it("should add no .gitkeep to a folder whose only file was kept", async () => {
 		await prepare([
 			"src/Shop/Server/Cart.luau",
