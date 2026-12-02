@@ -1,5 +1,11 @@
 import path from "path";
-import { isInside, samePath, selfAndAncestors } from "../../base/path.js";
+import {
+	isInside,
+	relativeTo,
+	samePath,
+	selfAndAncestors,
+	toPosix,
+} from "../../base/path.js";
 import { ignoresPathCase } from "../../base/platform.js";
 import {
 	Diagnostic,
@@ -324,11 +330,15 @@ export class ConfigDiscovery {
 		const where = named === undefined ? "this folder" : `"${named}"`;
 		const holds =
 			others.length > 0 ? ` It holds ${others.join(", ")}.` : "";
+		const above =
+			others.length === 0 ? await this.coverOf(directory) : undefined;
 		return new ProjectError(
-			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where} (${directory}).${holds}`,
+			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where}.${holds}`,
 			others.length > 0
 				? "Name one of them."
-				: "Run 'rogen init' to create one."
+				: above
+					? `A project is in "${toPosix(relativeTo(this.environmentService.cwd, path.dirname(above.file)))}". Run Rogen there, or name that folder.`
+					: "Run 'rogen init' to create one."
 		);
 	}
 

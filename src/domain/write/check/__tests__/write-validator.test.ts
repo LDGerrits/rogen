@@ -42,7 +42,7 @@ describe("WriteValidator", () => {
 				.assemble()
 				.unwrap();
 
-			const warnings = new WriteValidator(assembled).validate();
+			const warnings = new WriteValidator(assembled, abs()).validate();
 
 			expect(warnings.map(({ code }) => code)).toEqual([
 				"scan.missingSourcePath",
@@ -61,7 +61,7 @@ describe("WriteValidator", () => {
 				.assemble()
 				.unwrap();
 
-			expect(new WriteValidator(assembled).validate()).toEqual([]);
+			expect(new WriteValidator(assembled, abs()).validate()).toEqual([]);
 		});
 	});
 });

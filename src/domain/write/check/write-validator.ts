@@ -54,7 +54,10 @@ export class WriteValidator {
 	private readonly placement: Placement;
 	private readonly config: ResolvedConfig;
 
-	constructor(private readonly assembly: Assembly) {
+	constructor(
+		private readonly assembly: Assembly,
+		private readonly cwd: string
+	) {
 		this.placement = assembly.placement;
 		this.config = assembly.placement.config;
 	}
@@ -235,7 +238,6 @@ export class WriteValidator {
 	}
 
 	private unwrittenNestedConfig(): Diagnostic[] {
-		const configDir = toPosix(path.dirname(this.config.file));
 		return this.placement.leftOut
 			.withStatus("ignored")
 			.map(([file]) => file)
@@ -258,14 +260,16 @@ export class WriteValidator {
 			.sort(compareByCodePoint)
 			.map((file) => {
 				const folder =
-					path.posix.relative(configDir, path.posix.dirname(file)) ||
-					".";
+					path.posix.relative(
+						toPosix(this.cwd),
+						path.posix.dirname(file)
+					) || ".";
 				const command = commandWith("rogen write", folder);
 				return warningDiagnostic(
 					"scan.unwrittenNestedConfig",
 					{ resource: file },
 					`Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs '${command}'. Run it now, or move the config out of the source paths.`,
-					[{ run: { command, cwd: path.dirname(this.config.file) } }]
+					[{ run: { command, cwd: this.cwd } }]
 				);
 			});
 	}

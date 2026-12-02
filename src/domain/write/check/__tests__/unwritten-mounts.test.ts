@@ -3,10 +3,17 @@ import { MemoryFileSystemService } from "../../../../platform/file-system/memory
 import { instantiationOf } from "../../../../platform/instantiation/__tests__/instantiation-of.js";
 import { FileSystemService } from "../../../../platform/file-system/file-system-service.js";
 import { abs, configOf, writeFiles } from "../../__tests__/fixtures.js";
+import { ConfigChecks } from "../../../config/config-checks.js";
+import { ConfigService } from "../../../config/config-service.js";
+import { CoreConfigService } from "../../../config/core-config-service.js";
+import { MockEnvironmentService } from "../../../../platform/environment/__tests__/mock-environment-service.js";
+import { EnvironmentService } from "../../../../platform/environment/environment-service.js";
+import { SyncDescriptor } from "../../../../platform/instantiation/sync-descriptor.js";
 import { UnwrittenMounts } from "../unwritten-mounts.js";
 
 describe("UnwrittenMounts", () => {
 	let fs: MemoryFileSystemService;
+	let cwd: string;
 
 	const mounting = (target: string | { optional: string }) =>
 		configOf({
@@ -21,12 +28,20 @@ describe("UnwrittenMounts", () => {
 		});
 
 	const warningsOf = (target: string | { optional: string }) =>
-		instantiationOf([FileSystemService, fs])
+		instantiationOf(
+			[FileSystemService, fs],
+			[EnvironmentService, new MockEnvironmentService(cwd)],
+			[
+				ConfigService,
+				new SyncDescriptor(CoreConfigService, [new ConfigChecks()]),
+			]
+		)
 			.createInstance(UnwrittenMounts)
 			.diagnostics(mounting(target));
 
 	beforeEach(() => {
 		fs = new MemoryFileSystemService();
+		cwd = abs();
 	});
 
 	it("should name the config that writes a mounted project file nobody wrote, and the write that fixes it", async () => {
@@ -50,7 +65,7 @@ describe("UnwrittenMounts", () => {
 		expect(await warningsOf("libs/a/default.project.json")).toMatchObject([
 			{
 				message:
-					"the tree mounts libs/a/default.project.json, which libs/a/default.rogen.jsonc writes and nobody has written yet, so Rojo can't read it. Run 'rogen write libs/a/default.rogen.jsonc'.",
+					"the tree mounts libs/a/default.project.json, which libs/a/default.rogen.jsonc writes and nobody has written yet, so Rojo can't read it. Run 'rogen write libs/a'.",
 			},
 		]);
 	});
@@ -86,6 +101,21 @@ describe("UnwrittenMounts", () => {
 				message:
 					"the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'.",
 				fixes: [{ run: { command: "rogen write sub", cwd: abs() } }],
+			},
+		]);
+	});
+
+	it("should give the write from the folder it is asked in, and name what it mounts from there", async () => {
+		await writeFiles(fs, "sub/default.rogen.json", "sub/x/X.luau");
+		cwd = abs("sub/x");
+
+		expect(await warningsOf("sub")).toMatchObject([
+			{
+				message:
+					"the tree mounts the folder .., whose project file ../default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write ..'.",
+				fixes: [
+					{ run: { command: "rogen write ..", cwd: abs("sub/x") } },
+				],
 			},
 		]);
 	});

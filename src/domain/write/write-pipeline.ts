@@ -17,6 +17,7 @@ import { TreeAssembler } from "./tree-assembler.js";
 import { OtherProjectMounts } from "./check/other-project-mounts.js";
 import { UnmountedSources } from "./check/unmounted-sources.js";
 import { Placeholder } from "./compiled-layout.js";
+import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 
 export interface PreparedConfig {
@@ -66,7 +67,9 @@ export class WritePipeline {
 	constructor(
 		private readonly index: IndexReader,
 		private readonly tools: readonly SyncTool[],
-		@InstantiationService instantiationService: InstantiationService
+		@InstantiationService instantiationService: InstantiationService,
+		@EnvironmentService
+		private readonly environmentService: EnvironmentService
 	) {
 		this.metaReader = instantiationService.createInstance(MetaReader);
 		this.projectNames = instantiationService.createInstance(
@@ -128,7 +131,10 @@ export class WritePipeline {
 		const raised = [
 			...config.warnings,
 			...meta.warnings,
-			...new WriteValidator(assembly).validate(),
+			...new WriteValidator(
+				assembly,
+				this.environmentService.cwd
+			).validate(),
 			...(await this.mountClashes.diagnostics(placement.value)),
 			...new UnmountedSources(
 				config,

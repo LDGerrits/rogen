@@ -71,9 +71,20 @@ describe("ConfigDiscovery", () => {
 			const result = await discovery.discover([]);
 
 			expect(errorOf(result).message).toEqual(
-				"No default.rogen.json or default.project.json in this folder (/repo). Run 'rogen init' to create one."
+				"No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one."
 			);
 			expect(errorOf(result)).toBeInstanceOf(ProjectError);
+		});
+
+		it("should point at the project above instead of init when run in a folder inside it", async () => {
+			await fs.writeFile("/repo/default.rogen.json", "{}");
+			await fs.createDirectory("/repo/src/deep");
+
+			const result = await from("/repo/src/deep").discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. A project is in "../..". Run Rogen there, or name that folder.'
+			);
 		});
 
 		it("should name the other configs of the folder when there is no default", async () => {
@@ -83,7 +94,7 @@ describe("ConfigDiscovery", () => {
 			const result = await discovery.discover([]);
 
 			expect(errorOf(result).message).toEqual(
-				"No default.rogen.json or default.project.json in this folder (/repo). It holds dist.rogen.json, release.rogen.jsonc. Name one of them."
+				"No default.rogen.json or default.project.json in this folder. It holds dist.rogen.json, release.rogen.jsonc. Name one of them."
 			);
 		});
 
@@ -393,7 +404,7 @@ describe("ConfigDiscovery", () => {
 			const result = await discovery.discover(["pkg"]);
 
 			expect(errorOf(result).message).toEqual(
-				'No default.rogen.json or default.project.json in "pkg" (/repo/pkg). It holds dist.rogen.json. Name one of them.'
+				'No default.rogen.json or default.project.json in "pkg". It holds dist.rogen.json. Name one of them.'
 			);
 		});
 	});
@@ -466,7 +477,7 @@ describe("ConfigDiscovery", () => {
 
 			expect(errorOf(result)).toBeInstanceOf(ProjectError);
 			expect(errorOf(result).message).toEqual(
-				`No default.rogen.json or default.project.json in "places/arena" (/repo/places/arena). Run 'rogen init' to create one.`
+				`No default.rogen.json or default.project.json in "places/arena". Run 'rogen init' to create one.`
 			);
 		});
 
