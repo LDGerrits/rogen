@@ -540,6 +540,31 @@ describe("RemovalGuard", () => {
 			expect(plan.unplaced).toEqual([]);
 		});
 
+		it("should keep the files it doesn't own when an instance of the folder moved and changed", async () => {
+			const folder = abs("src/Pets");
+
+			const plan = await kept([
+				remove(folder),
+				write(abs("src/PetsX/Alpha.luau"), "-- edited\nreturn 9\n"),
+			]);
+
+			expect(plan.leftBehind).toEqual([
+				{ folder, files: ["README.md", "icon.png"] },
+				{ folder: abs("src/Pets/Deep"), files: ["x.ignored"] },
+			]);
+		});
+
+		it("should remove them with the folder when only an edited file is written", async () => {
+			await fs.writeFile(abs("src/PetsX/Alpha.luau"), SCRIPT);
+
+			const plan = await kept([
+				remove(abs("src/Pets")),
+				write(abs("src/PetsX/Alpha.luau"), "-- edited\nreturn 9\n"),
+			]);
+
+			expect(plan.leftBehind).toEqual([]);
+		});
+
 		it("should keep a script a glob ignores in a folder whose instance moved", async () => {
 			globbed = ["Types.luau"];
 			await fs.writeFile(abs("src/Pets/Types.luau"), "return 1");

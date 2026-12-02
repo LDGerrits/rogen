@@ -179,6 +179,13 @@ export class RemovalGuard {
 						({ lines, names: held }) =>
 							held.has(nameOf(file)) && resembles(text, lines)
 					);
+		const created = new Set<string>();
+		for (const operation of plan.operations)
+			if (
+				operation.kind === "write" &&
+				!(await this.fileSystemService.isFile(operation.file))
+			)
+				created.add(nameOf(operation.file));
 		const found: { removal: Operation; entry: Entry }[] = [];
 		for (const removal of removals)
 			for (const entry of await this.entriesOf(removal.file, workspace))
@@ -190,7 +197,7 @@ export class RemovalGuard {
 			!foreign &&
 			text !== undefined &&
 			text !== "" &&
-			(place.has(text) || alike(text, file));
+			(place.has(text) || alike(text, file) || created.has(nameOf(file)));
 		const movedFolders = new Map<string, boolean>();
 		const hasMoved = (folder: string) => {
 			if (!movedFolders.has(folder))
