@@ -325,6 +325,22 @@ describe("write command", () => {
 		});
 	});
 
+	it("should say a default config that is a folder can't be read, though a plain project sits beside it", async () => {
+		await fs.createDirectory(abs("default.rogen.json"));
+		await fs.writeFile(
+			abs("default.project.json"),
+			'{"name":"P","tree":{}}'
+		);
+		const { run } = commandHarness({ fs });
+
+		const result = await run("write");
+
+		expect(result.isErr()).toBe(true);
+		expect((result as ResultError<Error>).error.message).toContain(
+			"it is a folder"
+		);
+	});
+
 	it("should write nothing and succeed in a folder with only a plain project", async () => {
 		await fs.writeFile(
 			abs("default.project.json"),

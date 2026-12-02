@@ -60,7 +60,11 @@ export class MetaReader {
 		placement: Placement
 	): Promise<Result<PlacementMeta, Diagnostic[]>> {
 		const folders = await this.readFolderMetas(placement);
-		if (folders.isErr()) return folders;
+		if (folders.isErr())
+			return err([
+				...folders.error,
+				...(await this.errorsOfFileMetas(placement)),
+			]);
 		const folderMeta = folders.value.metas;
 
 		const sources = this.fileMetaSources(placement, folderMeta);
@@ -134,6 +138,20 @@ export class MetaReader {
 				uniqueDiagnostics(typos)
 			)
 		);
+	}
+
+	private async errorsOfFileMetas(
+		placement: Placement
+	): Promise<Diagnostic[]> {
+		const files = new Set(
+			this.fileMetaSources(placement, []).flatMap(
+				({ siblings }) => siblings
+			)
+		);
+		const read = await Promise.all(
+			[...files].map((file) => this.readMeta(file))
+		);
+		return read.flatMap((meta) => (meta.isErr() ? meta.error : []));
 	}
 
 	private checkClassNames(
@@ -254,6 +272,12 @@ export class MetaReader {
 	private async readMeta(
 		file: string
 	): Promise<Result<ParsedMeta, Diagnostic[]>> {
+		// A pipe or socket never ends a read, and Rojo skips it as no meta.
+		if (
+			(await this.fileSystemService.exists(file)) &&
+			!(await this.fileSystemService.isFile(file))
+		)
+			return RojoMeta.parse("{}", file);
 		const text = await tryWithAsync(() =>
 			this.fileSystemService.readFile(file)
 		);

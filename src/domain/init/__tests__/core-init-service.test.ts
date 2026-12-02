@@ -1592,6 +1592,28 @@ describe("CoreInitService", () => {
 				),
 			]);
 		});
+
+		it("should not warn of code that another project file of the folder mounts, since a demo place or a test runner places it", async () => {
+			await lift({
+				ReplicatedStorage: { Lib: { $path: "src/lib" } },
+			});
+			await write("src/lib/Util.luau");
+			await write("ci/RunTests.luau");
+			await write(
+				"test.project.json",
+				JSON.stringify({
+					name: "test",
+					tree: {
+						$className: "DataModel",
+						ServerStorage: { CI: { $path: "ci" } },
+					},
+				})
+			);
+
+			const plan = await planOf();
+
+			expect(plan?.warnings.map(({ message }) => message)).toEqual([]);
+		});
 	});
 
 	describe("comments of a lifted project file", () => {

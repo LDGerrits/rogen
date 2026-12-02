@@ -216,6 +216,10 @@ export class CoreConfigService implements ConfigService {
 		return this.discovery.list(folder);
 	}
 
+	defaultFolderHere(): Promise<Error | undefined> {
+		return this.discovery.defaultFolderIn(this.environmentService.cwd);
+	}
+
 	plainProjectsHere(): Promise<string[]> {
 		return this.discovery.plainProjects(this.environmentService.cwd);
 	}

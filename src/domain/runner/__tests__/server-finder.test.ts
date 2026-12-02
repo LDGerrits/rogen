@@ -162,6 +162,27 @@ describe("ServerFinder", () => {
 		]);
 	});
 
+	it("should name a toolchain file that is cut off, which its manager skips", async () => {
+		await fs.writeFile("/repo/rokit.toml", '[tools]\nrojo = "rojo-rbx/ro');
+		processes.installed.set("rojo", "/home/me/.rokit/bin/rojo");
+		processes.outputs.set("/home/me/.rokit/bin/rojo", {
+			code: 1,
+			stdout: "",
+			stderr: "ERROR Failed to find tool 'rojo' in any project manifest file.",
+		});
+
+		const unusable = await diagnosticOf();
+		processes.installed.clear();
+		const notFound = await diagnosticOf();
+
+		for (const diagnostic of [unusable, notFound]) {
+			expect(diagnostic.resource).toEqual("/repo/rokit.toml");
+			expect(diagnostic.message).toContain(
+				"rokit.toml is cut off at line 2, so rokit can't read it. Fix it first."
+			);
+		}
+	});
+
 	it("should report a server that fails to run, with what it printed", async () => {
 		processes.installed.set("rojo", "/home/me/.rokit/bin/rojo");
 		processes.outputs.set("/home/me/.rokit/bin/rojo", {
@@ -181,7 +202,7 @@ describe("ServerFinder", () => {
 		]);
 	});
 
-	it("should offer no pin for a pinned server that fails to run", async () => {
+	it("should offer the install, not a pin, for a pinned server that fails to run", async () => {
 		await fs.writeFile(
 			"/repo/game/rokit.toml",
 			'[tools]\nrojo = "rojo-rbx/rojo@7.7.1"\n'
@@ -192,9 +213,11 @@ describe("ServerFinder", () => {
 
 		expect(diagnostic.resource).toEqual("/repo/game/rokit.toml");
 		expect(diagnostic.message).toEqual(
-			"'rojo --version' failed: spawn /bin/rojo ENOENT. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
+			"'rojo --version' failed: spawn /bin/rojo ENOENT. If rokit.toml pins a version that isn't installed here yet, run 'rokit install'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
 		);
-		expect(diagnostic.fixes).toBeUndefined();
+		expect(diagnostic.fixes).toEqual([
+			{ run: { command: "rokit install", cwd: "/repo/game" } },
+		]);
 	});
 
 	it("should say that a server which exits cleanly printed no version", async () => {

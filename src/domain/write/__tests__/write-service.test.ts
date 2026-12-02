@@ -237,6 +237,20 @@ describe("skippedNotes", () => {
 		]);
 	});
 
+	it("should say a path that is not there was checked as a new path", () => {
+		expect(
+			notesOf([
+				{
+					path: "/repo/src/sever",
+					reason: "notFound",
+					config: "/repo/default.rogen.json",
+				},
+			])
+		).toEqual([
+			"note: src/sever: does not exist, so Rogen checked it as a new path. Check the spelling.",
+		]);
+	});
+
 	it("should point at the one config that reads a path", () => {
 		expect(
 			notesOf([

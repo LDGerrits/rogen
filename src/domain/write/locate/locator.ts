@@ -30,6 +30,7 @@ import {
 	diagnosticsOf,
 } from "../write-pipeline.js";
 import { ProjectFileStaleness } from "../check/project-file-staleness.js";
+import { ConfigSpelling } from "../check/config-spelling.js";
 import { UnwrittenMounts } from "../check/unwritten-mounts.js";
 import { CheckedConfig, FailedConfig, SyncWarnings } from "../write.js";
 import { MountedInstances } from "./mounted-instances.js";
@@ -100,6 +101,9 @@ export class Locator {
 							...prepared.findings.warnings,
 							...(await this.instantiationService
 								.createInstance(UnwrittenMounts)
+								.diagnostics(config)),
+							...(await this.instantiationService
+								.createInstance(ConfigSpelling)
 								.diagnostics(config)),
 							...(stale ? [stale] : []),
 						],
@@ -331,7 +335,14 @@ class ConfigLocator {
 				if (location.status !== "mounted" || location.instancePath)
 					return location;
 				const instancePath = await mounted.instanceOf(location.source);
-				return instancePath ? { ...location, instancePath } : location;
+				if (!instancePath) return location;
+				return {
+					...location,
+					instancePath:
+						location.node.length === 0
+							? [this.config.projectName, ...instancePath]
+							: instancePath,
+				};
 			})
 		);
 	}

@@ -466,14 +466,20 @@ describe("whyNotRequirable", () => {
 	it.each([
 		[
 			["StarterPlayer", "StarterPlayerScripts", "Net", "Http"],
-			"StarterPlayerScripts is cloned into each player",
+			'StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.Net.Http',
 		],
 		[
 			["StarterPlayer", "StarterCharacterScripts", "Animate"],
 			"StarterCharacterScripts is cloned into each character",
 		],
-		[["StarterGui", "Hud"], "StarterGui is cloned into each player"],
-		[["StarterPack", "Tool"], "StarterPack is cloned into each player"],
+		[
+			["StarterGui", "Hud"],
+			'StarterGui is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerGui.Hud',
+		],
+		[
+			["StarterPack", "Tool"],
+			'StarterPack is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.Backpack.Tool',
+		],
 	])("should say why %j has none", (path, reason) => {
 		expect(whyNotRequirable(path)).toBe(reason);
 	});
@@ -510,6 +516,17 @@ describe("requireExpression", () => {
 		);
 		expect(requireExpression(["ReplicatedStorage", "ending"])).toBe(
 			'game:GetService("ReplicatedStorage").ending'
+		);
+	});
+
+	it("should reach a module named like a member of Instance by WaitForChild, since an index would give the member", () => {
+		expect(
+			requireExpression(["ReplicatedStorage", "Shared", "Name", "Parent"])
+		).toBe(
+			'game:GetService("ReplicatedStorage").Shared:WaitForChild("Name"):WaitForChild("Parent")'
+		);
+		expect(requireExpression(["ReplicatedStorage", "Clone", "X"])).toBe(
+			'game:GetService("ReplicatedStorage"):WaitForChild("Clone").X'
 		);
 	});
 

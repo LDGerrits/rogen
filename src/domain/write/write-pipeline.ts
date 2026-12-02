@@ -14,6 +14,7 @@ import { Placement } from "./placement.js";
 import { Placer } from "./placer.js";
 import { CompiledPathCheck } from "./check/compiled-path-check.js";
 import { TreeAssembler } from "./tree-assembler.js";
+import { OtherProjectMounts } from "./check/other-project-mounts.js";
 import { UnmountedSources } from "./check/unmounted-sources.js";
 import { Placeholder } from "./compiled-layout.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
@@ -60,6 +61,7 @@ export class WritePipeline {
 	private readonly projectNames: NestedProjectNames;
 	private readonly compiledPathCheck: CompiledPathCheck;
 	private readonly mountClashes: MountClashes;
+	private readonly otherProjectMounts: OtherProjectMounts;
 
 	constructor(
 		private readonly index: IndexReader,
@@ -74,6 +76,8 @@ export class WritePipeline {
 		this.compiledPathCheck =
 			instantiationService.createInstance(CompiledPathCheck);
 		this.mountClashes = instantiationService.createInstance(MountClashes);
+		this.otherProjectMounts =
+			instantiationService.createInstance(OtherProjectMounts);
 	}
 
 	async place(
@@ -126,7 +130,11 @@ export class WritePipeline {
 			...meta.warnings,
 			...new WriteValidator(assembly).validate(),
 			...(await this.mountClashes.diagnostics(placement.value)),
-			...new UnmountedSources(config, this.index).diagnostics(),
+			...new UnmountedSources(
+				config,
+				this.index,
+				await this.otherProjectMounts.of(config)
+			).diagnostics(),
 		];
 		const warnings = raised.filter((diagnostic) => !isError(diagnostic));
 		const stopping = [...errors, ...raised.filter(isError)];

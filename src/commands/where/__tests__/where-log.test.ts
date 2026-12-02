@@ -85,7 +85,7 @@ describe("WhereLog", () => {
 					source: "/repo/src/init.luau",
 					exists: true,
 					node: [],
-					instancePath: [],
+					instancePath: ["default"],
 				})
 			).toEqual("src/init.luau -> default · mounted, which Rojo reads");
 			expect(
@@ -94,10 +94,10 @@ describe("WhereLog", () => {
 					source: "/repo/src/a/X.luau",
 					exists: true,
 					node: [],
-					instancePath: ["a", "X"],
+					instancePath: ["default", "a", "X"],
 				})
 			).toEqual(
-				"src/a/X.luau -> a/X · inside the mount at default, which Rojo reads"
+				"src/a/X.luau -> default/a/X · inside the mount at default, which Rojo reads"
 			);
 		});
 
@@ -514,6 +514,30 @@ describe("WhereLog", () => {
 			);
 		});
 
+		it("should say why a module in StarterPlayerScripts has none, and where it is at runtime", () => {
+			expect(
+				entry(
+					placedAt("/repo/src/Http.luau", [
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"hud",
+						"Http",
+					])
+				)
+			).toMatchObject({
+				requireNote:
+					'StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.hud.Http',
+			});
+			expect(
+				entry(
+					placedAt("/repo/src/Hit.server.luau", [
+						"ServerScriptService",
+						"Hit",
+					])
+				)
+			).not.toHaveProperty("requireNote");
+		});
+
 		it("should give none for a location that isn't placed", () => {
 			expect(
 				entry({
@@ -579,8 +603,26 @@ describe("WhereLog", () => {
 					placed(["StarterPlayer", "StarterPlayerScripts", "Util"]),
 				])
 			).toEqual([
-				"  no require by this path: StarterPlayerScripts is cloned into each player",
+				'  no require by this path: StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.Util',
 			]);
+		});
+
+		it("should give no require for a file that has an error about it, since the write stops on it", () => {
+			const location = placed(["ReplicatedStorage", "Util"]);
+			const error = errorDiagnostic(
+				"route.caseMismatch",
+				{ resource: location.source },
+				"Spell it server."
+			);
+			const [block] = reportOf([
+				["default", [location], [], [error]],
+			]).blocks();
+
+			expect(block.requireLines).toEqual([]);
+			expect(block.requires).toEqual([]);
+			expect(
+				documentOf([["default", [location], [], [error]]]).locations[0]
+			).not.toHaveProperty("require");
 		});
 
 		it("should give a module's require, and none for a file found in a folder", () => {
@@ -798,6 +840,44 @@ describe("WhereLog", () => {
 
 			expect(report.emptyLine()).toEqual(
 				"a.rogen.json, b.rogen.json have no routes, so they place no file. Name a file to see how Rojo reads it."
+			);
+		});
+
+		it("should name what the tree of a config without routes mounts, since that places its files", () => {
+			const report = new WhereLog(
+				"/repo",
+				new WhereAnswers({
+					everyFile: true,
+					asked: [],
+					errors: [],
+					skipped: [],
+					configs: [
+						{
+							config: mockConfig({
+								file: "/repo/lib.rogen.json",
+								sourcePaths: [],
+								routes: {},
+								project: {
+									tree: {
+										$className: "DataModel",
+										ReplicatedStorage: {
+											Lib: { $path: "src" },
+										},
+									},
+								},
+							}),
+							files: [],
+							instances: [],
+							queried: [],
+							diagnostics: [],
+							markers: [],
+						},
+					],
+				})
+			);
+
+			expect(report.emptyLine()).toEqual(
+				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it."
 			);
 		});
 

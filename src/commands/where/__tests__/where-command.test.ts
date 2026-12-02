@@ -412,6 +412,45 @@ describe("where command", () => {
 		]);
 	});
 
+	describe("a config without routes", () => {
+		beforeEach(async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+			});
+			await writeConfig("lib.rogen.json", {
+				name: "Lib",
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Lib: { $path: "src" } },
+				},
+			});
+			await write("src/Util.luau");
+		});
+
+		it("should say why it lists nothing for the config, though another path is named", async () => {
+			const result = await run({ _: ["lib", "src/Util.luau"] });
+
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"default.rogen.json: src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
+			]);
+			expect(logService.texts("notice")).toEqual([
+				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it.",
+			]);
+		});
+
+		it("should carry the reason in the JSON document", async () => {
+			await run({ _: ["lib"], json: true });
+
+			expect(JSON.parse(printed().join("\n"))).toMatchObject({
+				locations: [],
+				notes: [
+					"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it.",
+				],
+			});
+		});
+	});
+
 	describe("when the source path is not there", () => {
 		beforeEach(() => writeConfig("default.rogen.json", { routes: ROUTES }));
 

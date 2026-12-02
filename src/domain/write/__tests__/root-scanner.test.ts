@@ -62,6 +62,39 @@ describe("RootScanner", () => {
 			fs = new MemoryFileSystemService();
 		});
 
+		describe("a name that is not valid UTF-8", () => {
+			it("should be left out and reported, as Rojo can't read it", async () => {
+				const index = new Listing(
+					new Map([
+						[
+							toPosix(abs("src")),
+							new Map([
+								["Fine.luau", FileType.File],
+								["Svc\uFFFD@server.luau", FileType.File],
+							]),
+						],
+					])
+				);
+				const config = configOf({
+					sourcePaths: [abs("src")],
+					ignored: [],
+				});
+
+				const [root] = (
+					await pipelineOf(fs, index).place(config)
+				).unwrap().roots;
+
+				expect(files(root)).toEqual(["script:Fine.luau"]);
+				expect(root.oddNames).toEqual([
+					{
+						source: `${toPosix(abs("src"))}/Svc\uFFFD@server.luau`,
+						reason: expect.stringContaining("not valid UTF-8"),
+						leftOut: true,
+					},
+				]);
+			});
+		});
+
 		describe("a name with a backslash", () => {
 			it("should be left out and reported, though only a Linux file system can hold it", async () => {
 				const index = new Listing(

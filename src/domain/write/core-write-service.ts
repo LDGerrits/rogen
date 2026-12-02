@@ -40,11 +40,13 @@ import {
 	LocatedDiagnosis,
 	Locations,
 } from "./write-service.js";
+import { ConfigSpelling } from "./check/config-spelling.js";
 import { UnwrittenMounts } from "./check/unwritten-mounts.js";
 import {
 	AskedPaths,
 	outsideEveryConfig,
 	skippedByEveryConfig,
+	skippedMissing,
 	skippedOutside,
 	skippedUnplaced,
 } from "./asked-paths.js";
@@ -424,7 +426,9 @@ export class CoreWriteService implements WriteService {
 					.filter(({ warnings }) => warnings.length === 0)
 					.map(({ source }) => source),
 				configs
-			).concat(skippedUnplaced(configs)),
+			)
+				.concat(skippedMissing(configs))
+				.concat(skippedUnplaced(configs)),
 		});
 	}
 
@@ -505,7 +509,10 @@ export class CoreWriteService implements WriteService {
 		const unwritten = await this.instantiationService
 			.createInstance(UnwrittenMounts)
 			.diagnostics(attempt.config);
-		const added = [...unwritten, ...(stale ? [stale] : [])];
+		const spelling = await this.instantiationService
+			.createInstance(ConfigSpelling)
+			.diagnostics(attempt.config);
+		const added = [...unwritten, ...spelling, ...(stale ? [stale] : [])];
 		if (added.length === 0) return attempt;
 		return {
 			...attempt,

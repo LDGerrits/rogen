@@ -206,6 +206,18 @@ describe("WriteValidator rules", () => {
 				).toEqual([]);
 			});
 
+			it("should not warn for a config in a folder that globIgnorePaths hides, where writing it changes nothing", async () => {
+				await write("src/pkg/default.rogen.json", "src/pkg/src/P.luau");
+
+				expect(
+					(await route({ ignored: [toPosix(abs("src/pkg/**"))] }))
+						.unwrap()
+						.warnings.filter(
+							({ code }) => code === "scan.unwrittenNestedConfig"
+						)
+				).toEqual([]);
+			});
+
 			it("should not warn for a named config, which Rojo never reads as a folder's project", async () => {
 				expect(await unwritten("src/pkg/lobby.rogen.json")).toEqual([]);
 			});
