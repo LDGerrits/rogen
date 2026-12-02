@@ -14,6 +14,7 @@ import {
 	LanguageCopy,
 	LanguageDetector,
 	Mount,
+	PackageManager,
 	SyncTool,
 } from "./toolchain.js";
 
@@ -190,7 +191,13 @@ export class RobloxTsDetector implements LanguageDetector {
 			? await this.countCode(
 					root,
 					root === cwd
-						? new Set([INCLUDE_DIR, firstSegment(tsconfig.outDir)])
+						? new Set([
+								INCLUDE_DIR,
+								firstSegment(tsconfig.outDir),
+								...PackageManager.PRIORITY.flatMap(
+									({ installedDirs }) => installedDirs
+								),
+							])
 						: new Set()
 				)
 			: undefined;

@@ -1259,6 +1259,34 @@ describe("CoreInitService", () => {
 				]);
 			});
 
+			it("should not take a mirrored folder for the processor's output when a mounted folder lies outside it", async () => {
+				await write(".darklua.json", "{}");
+				await write(
+					"default.project.json",
+					JSON.stringify({
+						name: "mine",
+						tree: {
+							$className: "DataModel",
+							ReplicatedStorage: {
+								Shared: { $path: "build/shared" },
+								Lib: { $path: "lib" },
+							},
+						},
+					})
+				);
+				await write("src/shared/Util.luau");
+				await write("build/shared/Util.luau");
+				await write("lib/A.luau");
+
+				const plan = await serviceFor()
+					.plan({ ask: false, choices: { agentRules: false } })
+					.then((planned) => planned.unwrap());
+
+				expect(plan?.notes.join("\n")).not.toContain(
+					"Darklua's output"
+				);
+			});
+
 			it("should leave a package folder alone", async () => {
 				await write(".darklua.json", "{}");
 				await write(
@@ -1513,6 +1541,21 @@ describe("CoreInitService", () => {
 				"Kept the mounts of src in the tree, since a folder with an init file is one instance."
 			);
 			expect(plan?.warnings).toEqual([]);
+		});
+
+		it("should mount a folder with a syntax name only once when the tree mounts the folder that holds it", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Shared: { $path: "src/shared" },
+					Lib: { $path: "src/lib/a" },
+				},
+			});
+			await write("src/shared/Util.luau");
+			await write("src/lib/a/^X/Y.luau");
+
+			const plan = await planOf();
+
+			expect(plan?.notes.join("\n")).not.toContain("route syntax");
 		});
 
 		it("should keep a lone folder that the tree mounts twice in the tree and route nothing", async () => {
@@ -2379,6 +2422,33 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should take the folder a processor writes from the compiled code of a lifted project", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({
+					compilerOptions: { rootDir: "src", outDir: "build" },
+				})
+			);
+			await write(".darklua.json", "{}");
+			await write("dist/Shop/Util.luau");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "n",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "dist" } },
+					},
+				})
+			);
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Took dist as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads dist."
+			);
+		});
+
 		it("should keep hand-written project files out of the ignored project files", async () => {
 			await write("src/shared/Lib/default.project.json", "{}");
 			await write("src/shared/Lib/src/init.luau", "return 1");
@@ -2875,6 +2945,30 @@ describe("CoreInitService", () => {
 				).toBe(!ignored);
 			}
 		);
+
+		it("should name every installed folder that the repository tracks as left out of the new .gitignore", async () => {
+			await write("wally.toml", "");
+			await write("Packages/_Index/x.luau");
+			await write("ServerPackages/_Index/y.luau");
+			await write("src/Main.luau");
+			processes.installed.set("git", "/bin/git");
+			processes.outputs.set("/bin/git", {
+				code: 0,
+				stdout: "",
+				stderr: "",
+			});
+
+			const plan = (
+				await serviceFor().plan({
+					ask: false,
+					choices: { language: "luau" },
+				})
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left /Packages and /ServerPackages out of .gitignore, since git tracks them."
+			);
+		});
 
 		it("should ask whether to add the agent files beside a config", async () => {
 			await write("default.rogen.json", "{}");

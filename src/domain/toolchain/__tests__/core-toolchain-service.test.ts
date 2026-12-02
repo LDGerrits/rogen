@@ -256,6 +256,8 @@ describe("CoreToolchainService.detect", () => {
 			await write("build/a.luau");
 			await write("build/b.luau");
 			await write("include/RuntimeLib.lua");
+			await write("Packages/Dep/init.luau");
+			await write("roblox_packages/dep.luau");
 			await write(".cache/x.luau");
 			await write("node_modules/dep/y.luau");
 
