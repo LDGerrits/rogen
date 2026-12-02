@@ -182,6 +182,36 @@ export class CodeFinder {
 		);
 	}
 
+	async scriptSuffixKeys(
+		cwd: string,
+		dirs: readonly string[],
+		routed: readonly string[],
+		skipped: readonly string[]
+	): Promise<Set<string>> {
+		const found = new Set<string>();
+		const visit = async (dir: string): Promise<void> => {
+			for (const [name, type] of await this.entriesOf(dir)) {
+				if (
+					isHiddenOrVendored(name) ||
+					skipped.includes(
+						toPosix(path.relative(cwd, path.join(dir, name)))
+					)
+				)
+					continue;
+				if (isDirectoryType(type)) {
+					if (!routed.includes(name))
+						await visit(path.join(dir, name));
+					continue;
+				}
+				const file = new RojoFile(name, SyncRules.DEFAULT);
+				if (file.isLuau && file.scriptSuffix !== undefined)
+					found.add(file.scriptSuffix);
+			}
+		};
+		for (const dir of dirs) await visit(path.join(cwd, dir));
+		return found;
+	}
+
 	async codeOutside(
 		cwd: string,
 		held: readonly string[],

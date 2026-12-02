@@ -193,3 +193,57 @@ describe("CodeFinder.keySpellings", () => {
 		expect(await spellings()).toEqual(new Map());
 	});
 });
+
+describe("CodeFinder.scriptSuffixKeys", () => {
+	const cwd = path.resolve("/mock/workspace");
+	let fs: MemoryFileSystemService;
+
+	const write = async (file: string) => {
+		await fs.writeFile(path.join(cwd, file), "");
+	};
+
+	beforeEach(async () => {
+		fs = new MemoryFileSystemService();
+		await fs.createDirectory(cwd);
+	});
+
+	it("should name the script suffixes that Luau scripts in the code carry", async () => {
+		await write("src/Boot.server.luau");
+		await write("src/Hud/Ui.client.lua");
+		await write("src/Hud/Util.luau");
+		await write("src/Hud/node_modules/Skip.server.luau");
+		await write("src/Hud/data.server.json");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(cwd, ["src"], [], [])
+		).toEqual(new Set(["server", "client"]));
+	});
+
+	it("should leave out the folders it is told to skip", async () => {
+		await write("src/Pkg/Boot.server.luau");
+		await write("src/Hud/Util.luau");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(
+				cwd,
+				["src"],
+				[],
+				["src/Pkg"]
+			)
+		).toEqual(new Set());
+	});
+
+	it("should leave out the folders a route governs", async () => {
+		await write("src/server/Boot.server.luau");
+		await write("src/Hud/Ui.client.luau");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(
+				cwd,
+				["src"],
+				["server"],
+				[]
+			)
+		).toEqual(new Set(["client"]));
+	});
+});

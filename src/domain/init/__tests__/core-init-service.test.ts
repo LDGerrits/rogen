@@ -1534,6 +1534,40 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should leave out the server and client routes that a script suffix in a mounted source path would follow", async () => {
+			await lift({ ReplicatedStorage: { Game: { $path: "src" } } });
+			await write("src/Boot.server.luau");
+			await write("src/Systems/Ui.client.luau");
+			await write("src/Systems/Util.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).routes).toEqual({
+				shared: "ReplicatedStorage/Shared",
+				"*": "ReplicatedStorage/Game",
+			});
+			expect(plan?.notes).toContain(
+				"Left out the routes server and client, which would move folders and files of src named so. Rename them to route them."
+			);
+		});
+
+		it("should keep the standard routes when a derived route folder holds the script suffixes", async () => {
+			await lift({
+				ReplicatedStorage: { Shared: { $path: "src/shared" } },
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write("src/shared/Util.luau");
+			await write("src/server/Boot.server.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).routes).toMatchObject({
+				shared: "ReplicatedStorage/Shared",
+				server: "ServerScriptService/Server",
+				client: "StarterPlayer/StarterPlayerScripts",
+			});
+		});
+
 		it("should take the project's only code folder when the folder above a route-named one cannot route the mounts inside", async () => {
 			const tree = {
 				ReplicatedStorage: {

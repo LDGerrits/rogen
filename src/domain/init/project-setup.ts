@@ -40,6 +40,7 @@ import { RobloxTsStarter } from "./roblox-ts-starter.js";
 import { STANDARD_ROUTE_IDS, StartingRoutes } from "./starting-routes.js";
 import { StarterPlaces, StartingPlaces } from "./starter-places.js";
 import { ProcessedFolder } from "./processed-folder.js";
+import { DerivedRoutes } from "./derived-routes.js";
 import { MountedCode } from "./mounted-code.js";
 import { CodeFinder } from "./code-finder.js";
 import { UnmountedFiles } from "./unmounted-files.js";
@@ -254,6 +255,19 @@ export class ProjectSetup implements Setup<SetupProject> {
 								liftedMounts
 							)
 						).keys(),
+						...(await finder.scriptSuffixKeys(
+							directory.path,
+							sourcePaths,
+							[
+								...((lifted &&
+									DerivedRoutes.of(
+										lifted,
+										sourcePaths
+									)?.routes.keys()) ??
+									[]),
+							],
+							liftedMounts
+						)),
 					]
 				: [];
 		return ok(
