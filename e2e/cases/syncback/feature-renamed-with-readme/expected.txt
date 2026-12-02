@@ -2,8 +2,8 @@ $ rogen syncback -i place.rbxl -y --list
 exit 0
 stdout:
   Writing src/Store/Server/S.luau
-  Writing src/Store/README.md
   Removing src/Shop
+  Writing src/Store/README.md
 stderr:
   Wrote default.project.json.
   Syncback wrote 3 changes.
