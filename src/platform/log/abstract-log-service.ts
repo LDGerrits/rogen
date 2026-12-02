@@ -229,7 +229,8 @@ export abstract class AbstractLogService implements LogService {
 	failure(error: Error, command?: string): void {
 		if (error instanceof ReportedError) return;
 		if (error instanceof CancelledError) {
-			this.closeFrame(error.message);
+			if (this.frameOpen) this.closeFrame(error.message);
+			else this.notice(error.message);
 			return;
 		}
 		if (error instanceof DiagnosticsError)
