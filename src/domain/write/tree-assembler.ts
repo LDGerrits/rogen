@@ -125,9 +125,9 @@ export class TreeAssembler {
 				...new Set([
 					...tree.globIgnorePaths,
 					...ignored.map((source) => this.ignoreGlobOf(source)),
-					...[...initDirs].flatMap(([dir, init]) =>
-						this.besideInit(dir, init)
-					),
+					...[...initDirs]
+						.flatMap(([dir, init]) => this.besideInit(dir, init))
+						.sort(compareByCodePoint),
 				]),
 			],
 		};
