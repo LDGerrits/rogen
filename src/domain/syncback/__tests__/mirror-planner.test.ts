@@ -1045,6 +1045,92 @@ describe("MirrorPlanner", () => {
 		);
 	});
 
+	describe("a renamed file", () => {
+		const renamed = async (
+			files: string[],
+			from: readonly string[],
+			to: readonly string[]
+		) => {
+			await prepare(files);
+			rojo.say = async () => {
+				await fs.delete(mirror(...from));
+				await fs.writeFile(mirror(...to), "");
+				return [];
+			};
+			await planned("apply");
+		};
+
+		it("should stay in the group folder of its old file", async () => {
+			await renamed(
+				[
+					"src/Shop/Server/(ui)/Button.luau",
+					"src/Shop/Server/Cart.luau",
+				],
+				["ServerScriptService", "Shop", "Button.luau"],
+				["ServerScriptService", "Shop", "Btn.luau"]
+			);
+
+			expect(await fs.exists(abs("src/Shop/Server/(ui)/Btn.luau"))).toBe(
+				true
+			);
+			expect(
+				await fs.exists(abs("src/Shop/Server/(ui)/Button.luau"))
+			).toBe(false);
+		});
+
+		it("should keep the route mark of its old file", async () => {
+			await renamed(
+				["src/Shop/Cart@Server.luau", "src/Shop/Bag@Server.luau"],
+				["ServerScriptService", "Shop", "Cart.luau"],
+				["ServerScriptService", "Shop", "Till.luau"]
+			);
+
+			expect(await fs.exists(abs("src/Shop/Till@Server.luau"))).toBe(
+				true
+			);
+			expect(await fs.exists(abs("src/Shop/Cart@Server.luau"))).toBe(
+				false
+			);
+		});
+
+		it("should keep the ^ of its old file", async () => {
+			await renamed(
+				["src/Shop/^Boot.luau", "src/Shop/Cart.luau"],
+				["ReplicatedStorage", "Shared", "Boot.luau"],
+				["ReplicatedStorage", "Shared", "Start.luau"]
+			);
+
+			expect(await fs.exists(abs("src/Shop/^Start.luau"))).toBe(true);
+			expect(await fs.exists(abs("src/Shop/^Boot.luau"))).toBe(false);
+		});
+
+		it("should be placed by routing when two old files of different forms could have been renamed", async () => {
+			await prepare([
+				"src/Shop/Server/(ui)/Button.luau",
+				"src/Shop/Server/Cart.luau",
+				"src/Shop/Server/Bag.luau",
+			]);
+			rojo.say = async () => {
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Button.luau")
+				);
+				await fs.delete(
+					mirror("ServerScriptService", "Shop", "Cart.luau")
+				);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Shop", "Btn.luau"),
+					""
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(await fs.exists(abs("src/Shop/Server/Btn.luau"))).toBe(true);
+		});
+	});
+
 	it("should add no .gitkeep to a folder whose only file was kept", async () => {
 		await prepare([
 			"src/Shop/Server/Cart.luau",

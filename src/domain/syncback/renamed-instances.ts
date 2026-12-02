@@ -50,7 +50,7 @@ function renamedSegment(
 	return undefined;
 }
 
-function markOf(file: PlacedLocation): string {
+export function markOf(file: PlacedLocation): string {
 	const mark = routeMarkOf(file.route);
 	return file.routeMatch === "suffix" &&
 		file.routedBy === file.source &&
@@ -59,7 +59,7 @@ function markOf(file: PlacedLocation): string {
 		: "";
 }
 
-function withMark(fileName: string, mark: string): string {
+export function withMark(fileName: string, mark: string): string {
 	const stem = instanceNameOf(fileName);
 	return `${stem}${mark}${fileName.slice(stem.length)}`;
 }

@@ -18,16 +18,16 @@ import { AddedInstance } from "./added-instances.js";
 import { Landing, Proposal } from "./draft-routing.js";
 import { Operation } from "./mirror-plan.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
-import { RenamedInstance } from "./renamed-instances.js";
+import { RenamedInstance, markOf, withMark } from "./renamed-instances.js";
 import {
 	Mark,
 	NewHome,
 	ReverseRouter,
 	instancePathIn,
 } from "./reverse-router.js";
-import { GITKEEP } from "./syncback-layout.js";
+import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
 
-export type CandidateSource = "rojo" | "rename" | "route" | "mark";
+export type CandidateSource = "rojo" | "rename" | "sibling" | "route" | "mark";
 
 export interface Candidate extends Proposal {
 	readonly source: CandidateSource;
@@ -110,6 +110,7 @@ export class Candidates {
 			!inPlace && rename && (await this.renameFits(rename, removed))
 				? [await this.renamedCandidate(rename)]
 				: [];
+		const sibling = inPlace ? undefined : await this.siblingRenamed(made);
 		const routed = await this.routedCandidates(
 			made,
 			inPlace
@@ -127,8 +128,69 @@ export class Candidates {
 				]
 			: [];
 		return {
-			candidates: [...rojo, ...renamed, ...routed.candidates],
+			candidates: [
+				...rojo,
+				...renamed,
+				...(sibling ? [sibling] : []),
+				...routed.candidates,
+			],
 			reason: routed.reason,
+		};
+	}
+
+	/**
+	 * A file instance renamed in Studio stays where its old file was, in the
+	 * old file's folder and form: a `(group)` folder, a `^` or a route mark.
+	 */
+	private async siblingRenamed(
+		instance: AddedInstance
+	): Promise<Candidate | undefined> {
+		const { parent } = instance;
+		const [file] = instance.files;
+		if (instance.folder || instance.files.length !== 1) return undefined;
+		const olds = this.workspace.layout.placed.filter(
+			(old) =>
+				old.instancePath.length === parent.length + 1 &&
+				parent.every((name, at) => old.instancePath[at] === name) &&
+				old.instancePath[parent.length] !== instance.name &&
+				!SyncbackLayout.makesItsFolder(old) &&
+				this.removed.has(toNative(old.source))
+		);
+		const forms = new Set(
+			olds.map(
+				(old) =>
+					`${path.posix.dirname(old.source)}\0${old.hoisted === true}\0${markOf(old)}`
+			)
+		);
+		if (forms.size !== 1) return undefined;
+		const [old] = olds;
+		const leaf = file[file.length - 1];
+		const to = toNative(
+			path.posix.join(
+				path.posix.dirname(old.source),
+				`${old.hoisted ? "^" : ""}${withMark(leaf, markOf(old))}`
+			)
+		);
+		if (
+			(!this.removed.has(to) &&
+				(await this.fileSystemService.exists(to))) ||
+			this.workspace.isIgnored(toPosix(to))
+		)
+			return undefined;
+		const at = `${instance.parentFolder}/${file.join("/")}`;
+		const landing = landingOf(instance, file, to, false);
+		return {
+			source: "sibling",
+			operations: [
+				{
+					kind: "write",
+					file: to,
+					instance: instanceKey([...parent, instance.name]),
+					from: at,
+					bytes: await this.workspace.read(at),
+				},
+			],
+			landings: landing ? [landing] : [],
 		};
 	}
 
