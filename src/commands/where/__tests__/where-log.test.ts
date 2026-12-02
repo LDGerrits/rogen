@@ -573,6 +573,18 @@ describe("WhereLog", () => {
 			});
 		});
 
+		it("should give a mounted file whose instance isn't known no require", () => {
+			expect(
+				entry({
+					status: "mounted",
+					source: "/repo/Packages/Promise.luau",
+					exists: true,
+					node: ["ReplicatedStorage", "Packages"],
+					code: "module",
+				})
+			).not.toHaveProperty("require");
+		});
+
 		it("should give none for a location that isn't placed", () => {
 			expect(
 				entry({

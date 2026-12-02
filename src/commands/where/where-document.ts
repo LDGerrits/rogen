@@ -170,25 +170,29 @@ interface WhereDocument {
 	readonly skipped?: readonly SkippedPathJson[];
 }
 
+function requireFieldsOf(
+	location: FileLocation,
+	requiring: boolean
+): { require?: string; requireNote?: string } {
+	const require = requiring ? requireExpressionOf(location) : undefined;
+	const requireNote = requiring ? requireReasonOf(location) : undefined;
+	return {
+		...(require && { require }),
+		...(requireNote && { requireNote }),
+	};
+}
+
 function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 	switch (location.status) {
-		case "placed": {
-			const require = requiring
-				? requireExpressionOf(location)
-				: undefined;
-			const requireNote = requiring
-				? requireReasonOf(location)
-				: undefined;
+		case "placed":
 			return {
 				status: "placed",
 				instancePath: location.instancePath,
-				...(require && { require }),
-				...(requireNote && { requireNote }),
+				...requireFieldsOf(location, requiring),
 				route: location.route,
 				routeMatch: location.routeMatch,
 				...(location.hoisted && { hoisted: true as const }),
 			};
-		}
 		case "compiled":
 			return {
 				status: "compiled",
@@ -209,23 +213,15 @@ function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 			};
 		case "displaced":
 			return { status: "displaced", instancePath: location.node };
-		case "mounted": {
-			const require = requiring
-				? requireExpressionOf(location)
-				: undefined;
-			const requireNote = requiring
-				? requireReasonOf(location)
-				: undefined;
+		case "mounted":
 			return {
 				status: "mounted",
 				...(location.instancePath && {
 					instancePath: location.instancePath,
 				}),
-				...(require && { require }),
-				...(requireNote && { requireNote }),
+				...requireFieldsOf(location, requiring),
 				mount: location.node,
 			};
-		}
 		case "inProject":
 			return { status: "inProject", project: toNative(location.project) };
 		case "ignored":

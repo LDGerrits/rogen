@@ -91,20 +91,23 @@ function requirable(
 		: undefined;
 }
 
+function moduleInstanceOf(
+	location: FileLocation
+): readonly string[] | undefined {
+	const { instancePath, code } = requirable(location) ?? {};
+	return code === "module" ? instancePath : undefined;
+}
+
 export function requireExpressionOf(
 	location: FileLocation
 ): string | undefined {
-	const { instancePath, code } = requirable(location) ?? {};
-	return instancePath && code === "module"
-		? requireExpression(instancePath)
-		: undefined;
+	const instancePath = moduleInstanceOf(location);
+	return instancePath && requireExpression(instancePath);
 }
 
 export function requireReasonOf(location: FileLocation): string | undefined {
-	const { instancePath, code } = requirable(location) ?? {};
-	return instancePath && code === "module"
-		? whyNotRequirable(instancePath)
-		: undefined;
+	const instancePath = moduleInstanceOf(location);
+	return instancePath && whyNotRequirable(instancePath);
 }
 
 export function requireNoteOf(location: FileLocation): string | undefined {
