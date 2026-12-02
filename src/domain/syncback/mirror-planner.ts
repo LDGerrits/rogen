@@ -384,6 +384,12 @@ class MirrorPlanRun {
 					return { kind: "same", file, instance };
 				if (!this.isCompiled(file) && (await workspace.wasSaved(copy)))
 					return { kind: "saved", file, instance };
+				if (
+					!there &&
+					workspace.mirror.isInEmptyFolder(at) &&
+					this.isForeign(file, path.basename(file))
+				)
+					return { kind: "same", file, instance };
 				if (!there)
 					return {
 						kind: "remove",

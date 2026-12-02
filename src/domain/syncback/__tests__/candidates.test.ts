@@ -351,4 +351,56 @@ describe("Candidates", () => {
 			);
 		});
 	});
+
+	describe("for a feature moved to another route and renamed", () => {
+		const moved: AddedInstance = {
+			parent: ["ReplicatedStorage", "Shared"],
+			parentFolder: "ReplicatedStorage/Shared",
+			name: "CombatX",
+			folder: true,
+			files: [["CombatX", "Beta.luau"]],
+		};
+		const FILES = [
+			"src/Combat/@Server",
+			"src/Combat/Beta.luau",
+			"src/Combat/README.md",
+			"src/Other@Shared.luau",
+		];
+
+		it("should carry a file that makes no instance, and remove it from the old folder unless the plan does", async () => {
+			const workspace = await opened(FILES);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			await mirrored("ReplicatedStorage/Shared/CombatX/Beta.luau");
+
+			const planned: Planned = {
+				written: [],
+				removed: [abs("src/Combat/Beta.luau")],
+			};
+			const [first] = summary(
+				await candidatesOf(workspace, [], planned).of(moved)
+			).filter(({ source }) => source === "route");
+			const [again] = summary(
+				await candidatesOf(workspace, [], {
+					written: [],
+					removed: [
+						abs("src/Combat/Beta.luau"),
+						abs("src/Combat/README.md"),
+					],
+				}).of(moved)
+			).filter(({ source }) => source === "route");
+
+			expect(first.files).toContain(
+				`write ${abs("src/CombatX/README.md")}`
+			);
+			expect(first.files).toContain(
+				`remove ${abs("src/Combat/README.md")}`
+			);
+			expect(again.files).toContain(
+				`write ${abs("src/CombatX/README.md")}`
+			);
+			expect(again.files).not.toContain(
+				`remove ${abs("src/Combat/README.md")}`
+			);
+		});
+	});
 });

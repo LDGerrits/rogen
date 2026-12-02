@@ -479,7 +479,9 @@ export class Candidates {
 			const into = home.contents
 				? path.posix.dirname(toPosix(home.dir))
 				: path.posix.join(toPosix(home.dir), instance.name);
-			return this.foreignOf(folder, into, instance);
+			return into === folder
+				? []
+				: this.foreignOf(folder, into, instance);
 		}
 		return [];
 	}
@@ -508,6 +510,7 @@ export class Candidates {
 				);
 				if (
 					sources.has(at) ||
+					layout.isMounted(at) ||
 					entry === GITKEEP ||
 					entry.startsWith("@") ||
 					RojoFile.metaStemOf(entry) !== undefined ||

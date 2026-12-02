@@ -875,6 +875,25 @@ describe("MirrorPlanner", () => {
 		});
 	});
 
+	it("should leave a file that makes no instance in a folder Studio deleted where it is", async () => {
+		await prepare([
+			"src/Shop/Server/Cart.luau",
+			"src/Shop/Server/Bag/.gitkeep",
+		]);
+		await writeFiles(fs, "src/Shop/Server/Bag/notes.md");
+		rojo.say = async () => {
+			await fs.delete(mirror("ServerScriptService", "Shop", "Bag"), true);
+			return [];
+		};
+
+		await planned("apply");
+
+		expect(await fs.exists(abs("src/Shop/Server/Bag/notes.md"))).toBe(true);
+		expect(await fs.exists(abs("src/Shop/Server/Bag/.gitkeep"))).toBe(
+			false
+		);
+	});
+
 	describe("a file that stands in front of another source path's", () => {
 		const overlaid = () =>
 			prepare(
@@ -1629,6 +1648,78 @@ describe("MirrorPlanner", () => {
 			expect(await fs.exists(abs("src/CombatX/Art/icon.png"))).toBe(true);
 			expect(await fs.exists(abs("src/Combat/README.md"))).toBe(false);
 			expect(await fs.exists(abs("src/Combat/Beta.luau"))).toBe(false);
+		});
+
+		it("should write no file again for a feature moved to another route that keeps its folder", async () => {
+			await prepare([
+				"src/Combat/@Server",
+				"src/Combat/Beta.luau",
+				"src/Combat/README.md",
+				"src/Other@Client.luau",
+			]);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Combat"), true);
+				await fs.writeFile(
+					mirror(
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"Combat",
+						"Beta.luau"
+					),
+					"return 1"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.changes.map(({ file }) => file)).not.toContain(
+				abs("src/Combat/README.md")
+			);
+			expect(await fs.exists(abs("src/Combat/README.md"))).toBe(true);
+		});
+
+		it("should leave a folder the tree mounts out of the files it carries", async () => {
+			await writeFiles(fs, "src/Combat/Vendor/Lib.luau");
+			await prepare(
+				[
+					"src/Combat/@Server",
+					"src/Combat/Beta.luau",
+					"src/Other@Shared.luau",
+				],
+				{
+					project: {
+						tree: {
+							$className: "DataModel",
+							ReplicatedStorage: {
+								Vendor: { $path: "src/Combat/Vendor" },
+							},
+						},
+					},
+				}
+			);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Combat"), true);
+				await fs.writeFile(
+					mirror(
+						"ReplicatedStorage",
+						"Shared",
+						"CombatX",
+						"Beta.luau"
+					),
+					"return 1"
+				);
+				return [];
+			};
+
+			await planned("apply");
+
+			expect(await fs.exists(abs("src/Combat/Vendor/Lib.luau"))).toBe(
+				true
+			);
+			expect(await fs.exists(abs("src/CombatX/Vendor"))).toBe(false);
 		});
 
 		it("should leave the files of an old folder where they are when the new feature's files did not come from it", async () => {
