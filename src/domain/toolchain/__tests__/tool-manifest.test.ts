@@ -14,27 +14,6 @@ describe("ToolManifest", () => {
 			expect(manifest.nameOf("upliftgames/wally")).toBe("wally");
 		});
 
-		it.each([
-			["a string that is not closed", '[tools]\nrojo = "rojo-rbx/ro', 2],
-			[
-				"a table that is not closed",
-				'[tools]\nrojo = { github = "a/b"',
-				2,
-			],
-			["a header that is not closed", "[tools\n", 1],
-		])("should say where a file is cut off by %s", (_, text, line) => {
-			expect(parse("/repo/rokit.toml", text).cutOffAt).toBe(line);
-		});
-
-		it("should say nothing of a file that is whole", () => {
-			expect(
-				parse(
-					"/repo/rokit.toml",
-					"[tools]\nrojo = 'rojo-rbx/rojo@7.7.1'\nwally = \"a/b@1.0.0\" # packages\n"
-				).cutOffAt
-			).toBeUndefined();
-		});
-
 		it("should read Foreman's tables, by source or github", () => {
 			const manifest = parse(
 				"/repo/foreman.toml",

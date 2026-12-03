@@ -138,17 +138,10 @@ export class CoreWatchSession
 		let announced: Promise<void> | undefined;
 		const listed = this.rounds.queue(
 			this.guarded(async () => {
-				const batchers = [this.batcher, this.compiledBatcher];
-				const queuedBefore = batchers.map(({ queued }) => queued);
-				const buffered = batchers.some(({ isPending }) => isPending);
 				this.listing = await this.indexService.list(this.plan.roots);
 				// A buffered create and delete of one path cancel out, which
 				// would leave a file the listing saw but no change removes.
-				if (
-					buffered ||
-					batchers.some(({ queued }, i) => queued !== queuedBefore[i])
-				)
-					this.relistNext = true;
+				this.relistNext = true;
 				announced = this.announce(
 					{ kind: "refresh" },
 					this.selection.configs.map(({ projectFile }) =>

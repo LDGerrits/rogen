@@ -168,6 +168,15 @@ interface CommandDescriptor<
 	readonly metadata: CommandMetadata<O>;
 }
 
+export function untilShutdown(
+	lifecycleService: LifecycleService,
+	store: DisposableStore
+): AbortSignal {
+	const shutdown = new AbortController();
+	store.add(lifecycleService.onWillShutdown(() => shutdown.abort()));
+	return shutdown.signal;
+}
+
 export abstract class AbstractCommand<
 	O extends readonly OptionDescriptor[] = readonly [],
 > {
@@ -182,9 +191,7 @@ export abstract class AbstractCommand<
 		lifecycleService: LifecycleService,
 		store: DisposableStore
 	): AbortSignal {
-		const shutdown = new AbortController();
-		store.add(lifecycleService.onWillShutdown(() => shutdown.abort()));
-		return shutdown.signal;
+		return untilShutdown(lifecycleService, store);
 	}
 
 	protected reported(failure: Error): Result<void, Error> {

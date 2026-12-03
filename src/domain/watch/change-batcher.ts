@@ -22,7 +22,6 @@ const DEFAULT_OPTIONS: ChangeBatcherOptions = {
 export class ChangeBatcher extends AbstractDisposable {
 	private buffer: FileChange[] = [];
 	private droppedInBurst: number | undefined;
-	private received = 0;
 	private readonly flush: RunOnceScheduler;
 
 	private readonly _onDidEmitChanges = this._register(
@@ -49,17 +48,7 @@ export class ChangeBatcher extends AbstractDisposable {
 		);
 	}
 
-	/** How many changes have been queued, flushed or not. */
-	get queued(): number {
-		return this.received;
-	}
-
-	get isPending(): boolean {
-		return this.buffer.length > 0;
-	}
-
 	queueEvents(changes: readonly FileChange[]): void {
-		this.received += changes.length;
 		if (this.droppedInBurst !== undefined) {
 			this.droppedInBurst += changes.length;
 			this.flush.schedule();

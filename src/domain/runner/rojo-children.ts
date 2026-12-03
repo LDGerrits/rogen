@@ -43,9 +43,10 @@ interface Running<C> {
  * The Rojo children of a watched Rojo run, one per config. A child starts once
  * its config is first written and restarts only when its place changes, since
  * Rojo reloads its own project file, or when the file drops a `globIgnorePaths`
- * entry that still matches a path, which Rojo keeps until it restarts. A config that replaces another
- * with the same place keeps its child. Like Rojo, an error before the first start ends
- * the run, and one after it is only reported.
+ * entry that still matches a path, which Rojo keeps until it restarts. A config
+ * that replaces another with the same place keeps its child. Like Rojo, an
+ * error before the first start ends the run, and one after it is only
+ * reported.
  */
 export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 	private readonly _onDidUpdate = this._register(new Emitter<WatchUpdate>());

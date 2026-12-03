@@ -1,5 +1,5 @@
 import { DisposableStore } from "../../base/disposable.js";
-import { CancelledError, ReportedError } from "../../base/errors.js";
+import { ReportedError, stoppedBeforeFinishing } from "../../base/errors.js";
 import { formatJsonDocument } from "../../base/json.js";
 import { Result, err, ok } from "../../base/result.js";
 import {
@@ -8,6 +8,7 @@ import {
 	RojoRunRequest,
 } from "../../domain/runner/rojo-command-service.js";
 import { ServerMessage } from "../../domain/runner/rojo-server.js";
+import { untilShutdown } from "../../platform/commands/commands.js";
 import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { LogService } from "../../platform/log/log-service.js";
@@ -56,17 +57,15 @@ export class RojoRunReport {
 		json: boolean
 	): Promise<Result<void, Error>> {
 		const { logService, target } = this;
-		const stop = new AbortController();
 		const store = new DisposableStore();
-		if (json)
-			store.add(this.lifecycleService.onWillShutdown(() => stop.abort()));
+		const stop = json
+			? untilShutdown(this.lifecycleService, store)
+			: undefined;
 		const finished = await this.rojoCommandService
-			.run({ ...request, signal: stop.signal })
+			.run({ ...request, signal: stop })
 			.finally(() => store[Symbol.dispose]());
-		const cancelled = stop.signal.aborted
-			? new CancelledError(
-					`${target.command} was stopped before it finished.`
-				)
+		const cancelled = stop?.aborted
+			? stoppedBeforeFinishing(target.command)
 			: undefined;
 		if (cancelled && finished.isErr()) return err(cancelled);
 		const done = cancelled

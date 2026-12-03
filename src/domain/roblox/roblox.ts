@@ -242,62 +242,12 @@ const RESERVED_WORDS: ReadonlySet<string> = new Set([
 	"while",
 ]);
 
-const INSTANCE_MEMBERS: ReadonlySet<string> = new Set([
-	"AddTag",
-	"AncestryChanged",
-	"Archivable",
-	"AttributeChanged",
-	"Changed",
-	"ChildAdded",
-	"ChildRemoved",
-	"ClassName",
-	"ClearAllChildren",
-	"Clone",
-	"DescendantAdded",
-	"DescendantRemoving",
-	"Destroy",
-	"Destroying",
-	"FindFirstAncestor",
-	"FindFirstAncestorOfClass",
-	"FindFirstAncestorWhichIsA",
-	"FindFirstChild",
-	"FindFirstChildOfClass",
-	"FindFirstChildWhichIsA",
-	"FindFirstDescendant",
-	"GetActor",
-	"GetAttribute",
-	"GetAttributeChangedSignal",
-	"GetAttributes",
-	"GetChildren",
-	"GetDebugId",
-	"GetDescendants",
-	"GetFullName",
-	"GetPropertyChangedSignal",
-	"GetTags",
-	"HasTag",
-	"IsA",
-	"IsAncestorOf",
-	"IsDescendantOf",
-	"IsPropertyModified",
-	"Name",
-	"Parent",
-	"QueryDescendants",
-	"RemoveTag",
-	"ResetPropertyToDefault",
-	"SetAttribute",
-	"UniqueId",
-	"WaitForChild",
-]);
-
 const indexedNames = (names: readonly string[]): string =>
 	names
 		.map((name) =>
-			INSTANCE_MEMBERS.has(name)
-				? `:WaitForChild(${JSON.stringify(name)})`
-				: /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&
-					  !RESERVED_WORDS.has(name)
-					? `.${name}`
-					: `[${JSON.stringify(name)}]`
+			/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !RESERVED_WORDS.has(name)
+				? `.${name}`
+				: `[${JSON.stringify(name)}]`
 		)
 		.join("");
 
