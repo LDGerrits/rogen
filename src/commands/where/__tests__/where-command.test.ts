@@ -1191,7 +1191,7 @@ describe("where command", () => {
 				`${toNative("src/Inventory/Server/Save.luau")} -> ServerScriptService/Inventory/Save · route Server (folder)`,
 			]);
 			expect(logService.texts("notice")).toEqual([
-				"ServerScriptService.Inventory is a folder, so it has no line 4.",
+				"ServerScriptService.Inventory is not a script, so it has no line 4. Name a script inside it to place a line.",
 			]);
 		});
 
@@ -1206,9 +1206,36 @@ describe("where command", () => {
 					},
 				],
 				notes: [
-					"ServerScriptService.Inventory is a folder, so it has no line 4.",
+					"ServerScriptService.Inventory is not a script, so it has no line 4. Name a script inside it to place a line.",
 				],
 			});
+		});
+
+		it("should answer a line on a mounted folder as the mount does, with no line in the JSON", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Packages: { $path: "Packages" } },
+				},
+			});
+			await write("Packages/Net.luau");
+
+			await run({ _: ["ReplicatedStorage.Packages:4"], json: true });
+
+			const document = JSON.parse(printed().join("\n"));
+			expect(document.locations[0]).not.toHaveProperty("line");
+			expect(document.notes).toEqual([
+				"ReplicatedStorage.Packages is not a script, so it has no line 4. Name a script inside it to place a line.",
+			]);
+		});
+
+		it("should say a service has no lines either", async () => {
+			await run({ _: ["ServerScriptService:4"] });
+
+			expect(logService.texts("notice")).toEqual([
+				"ServerScriptService is not a script, so it has no line 4. Name a script inside it to place a line.",
+			]);
 		});
 
 		it("should still say no file places an instance with a line that nothing places", async () => {

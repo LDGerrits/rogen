@@ -6,5 +6,10 @@ if (major < 20 || (major === 20 && minor < 12)) {
 	);
 	process.exit(1);
 } else {
-	void import("../src/main.js").then(({ default: run }) => run());
+	import("../src/main.js")
+		.then(({ default: run }) => run())
+		.catch((error: unknown) => {
+			console.error(error instanceof Error ? error.message : error);
+			process.exit(1);
+		});
 }

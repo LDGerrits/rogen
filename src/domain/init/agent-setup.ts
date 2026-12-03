@@ -78,10 +78,10 @@ export class AgentSetup implements Setup<AgentChoices> {
 				this.hooks.uses(settingsFile)
 			).map(({ fileName }) => fileName)
 		);
-		const importing =
-			this.agentFile.hasBlock && this.questions.choices.agentRules
-				? imports
-				: [];
+		const rulesPresent =
+			this.agentFile.hasBlock &&
+			this.questions.choices.agentRules === true;
+		const importing = rulesPresent ? imports : [];
 		if (rules) builder.addAgentFile(this.agentFile, imports);
 		else builder.addAgentImports(importing);
 		builder.addAgentHook(this.hooks, hook);
@@ -125,10 +125,10 @@ export class AgentSetup implements Setup<AgentChoices> {
 			builder.addNote(
 				`Left ${fileName} alone: it links to a file that doesn't exist, so the agent that reads ${fileName} gets no rules. Create that file, or ${fileName === "AGENTS.md" ? "remove the link" : `link ${fileName} to AGENTS.md`}, then run 'rogen init --agent-rules'.`
 			);
-		if (this.agentFile.hasBlock && this.questions.choices.agentRules)
+		if (rulesPresent)
 			builder.addNote(
 				importing.length > 0
-					? `Rogen's rules are in ${this.agentFile.blockFileName} already. Added an import of AGENTS.md to ${joinedWithAnd(importing.map(({ fileName }) => fileName))}.`
+					? `Rogen's rules are in ${this.agentFile.blockFileName} already. Added an import of ${this.agentFile.fileName} to ${joinedWithAnd(importing.map(({ fileName }) => fileName))}.`
 					: `Rogen's rules are in ${this.agentFile.blockFileName} already. A 'rogen write' keeps them current.`
 			);
 		const { registered } = this.hooks;
