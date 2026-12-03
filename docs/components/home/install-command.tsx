@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 const installs = {
 	rokit: {
 		label: "Rokit",
-		command: "rokit add ldgerrits/rogen@2.0.0-rc.2",
+		command: "rokit add ldgerrits/rogen@2.0.0-rc.3",
 	},
 	npm: { label: "npm", command: "npm i @ldgerrits/rogen@next" },
 };
