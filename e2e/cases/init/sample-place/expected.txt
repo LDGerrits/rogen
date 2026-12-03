@@ -16,9 +16,9 @@ written:
   default.rogen.json
   place.rbxl
   place.txt
-  src/greeter/client/Greeter.client.luau
-  src/greeter/server/Greeter.server.luau
-  src/greeter/shared/Greeting.luau
+  src/Greeter/client/Greeter.client.luau
+  src/Greeter/server/Greeter.server.luau
+  src/Greeter/shared/Greeting.luau
 
 default.rogen.json:
 {
@@ -91,18 +91,18 @@ Lighting (Lighting)
   GlobalShadows = true
 ReplicatedStorage (ReplicatedStorage)
 ReplicatedStorage/Shared (Folder)
-ReplicatedStorage/Shared/greeter (Folder)
-ReplicatedStorage/Shared/greeter/Greeting (ModuleScript)
+ReplicatedStorage/Shared/Greeter (Folder)
+ReplicatedStorage/Shared/Greeter/Greeting (ModuleScript)
   Source = return function(who: string): string
 	return `Hello, {who}!`
 end
 
 ServerScriptService (ServerScriptService)
-ServerScriptService/greeter (Folder)
-ServerScriptService/greeter/Greeter (Script)
+ServerScriptService/Greeter (Folder)
+ServerScriptService/Greeter/Greeter (Script)
   Source = local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Greeting = require(ReplicatedStorage.Shared.greeter.Greeting)
+local Greeting = require(ReplicatedStorage.Shared.Greeter.Greeting)
 
 print(Greeting("server"))
 
@@ -110,11 +110,11 @@ SoundService (SoundService)
   RespectFilteringEnabled = true
 StarterPlayer (StarterPlayer)
 StarterPlayer/StarterPlayerScripts (StarterPlayerScripts)
-StarterPlayer/StarterPlayerScripts/greeter (Folder)
-StarterPlayer/StarterPlayerScripts/greeter/Greeter (LocalScript)
+StarterPlayer/StarterPlayerScripts/Greeter (Folder)
+StarterPlayer/StarterPlayerScripts/Greeter/Greeter (LocalScript)
   Source = local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Greeting = require(ReplicatedStorage.Shared.greeter.Greeting)
+local Greeting = require(ReplicatedStorage.Shared.Greeter.Greeting)
 
 print(Greeting("client"))
 
@@ -132,15 +132,15 @@ project: DataModel
   Lighting: Lighting
   ReplicatedStorage: ReplicatedStorage
     Shared: Folder
-      greeter: Folder
-        Greeting: ModuleScript  <- src/greeter/shared/Greeting.luau
+      Greeter: Folder
+        Greeting: ModuleScript  <- src/Greeter/shared/Greeting.luau
   ServerScriptService: ServerScriptService
-    greeter: Folder
-      Greeter: Script  <- src/greeter/server/Greeter.server.luau
+    Greeter: Folder
+      Greeter: Script  <- src/Greeter/server/Greeter.server.luau
   SoundService: SoundService
   StarterPlayer: StarterPlayer
     StarterPlayerScripts: StarterPlayerScripts
-      greeter: Folder
-        Greeter: LocalScript  <- src/greeter/client/Greeter.client.luau
+      Greeter: Folder
+        Greeter: LocalScript  <- src/Greeter/client/Greeter.client.luau
   Workspace: Workspace
     Baseplate: Part

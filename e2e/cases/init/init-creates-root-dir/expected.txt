@@ -13,9 +13,9 @@ written:
   README.md
   default.project.json
   default.rogen.json
-  src/greeter/client/Greeter.client.luau
-  src/greeter/server/Greeter.server.luau
-  src/greeter/shared/Greeting.luau
+  src/Greeter/client/Greeter.client.luau
+  src/Greeter/server/Greeter.server.luau
+  src/Greeter/shared/Greeting.luau
 
 default.rogen.json:
 {
@@ -86,15 +86,15 @@ project: DataModel
   Lighting: Lighting
   ReplicatedStorage: ReplicatedStorage
     Shared: Folder
-      greeter: Folder
-        Greeting: ModuleScript  <- src/greeter/shared/Greeting.luau
+      Greeter: Folder
+        Greeting: ModuleScript  <- src/Greeter/shared/Greeting.luau
   ServerScriptService: ServerScriptService
-    greeter: Folder
-      Greeter: Script  <- src/greeter/server/Greeter.server.luau
+    Greeter: Folder
+      Greeter: Script  <- src/Greeter/server/Greeter.server.luau
   SoundService: SoundService
   StarterPlayer: StarterPlayer
     StarterPlayerScripts: StarterPlayerScripts
-      greeter: Folder
-        Greeter: LocalScript  <- src/greeter/client/Greeter.client.luau
+      Greeter: Folder
+        Greeter: LocalScript  <- src/Greeter/client/Greeter.client.luau
   Workspace: Workspace
     Baseplate: Part

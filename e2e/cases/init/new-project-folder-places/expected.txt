@@ -20,10 +20,10 @@ written:
   game/README.md
   game/lobby.project.json
   game/lobby.rogen.json
-  game/src/common/greeter/client/Greeter.client.luau
-  game/src/common/greeter/server/Greeter.server.luau
-  game/src/common/greeter/shared/Greeting.luau
-  game/src/lobby/welcome/server/Welcome.server.luau
+  game/src/common/Greeter/client/Greeter.client.luau
+  game/src/common/Greeter/server/Greeter.server.luau
+  game/src/common/Greeter/shared/Greeting.luau
+  game/src/lobby/Welcome/server/Welcome.server.luau
 
 game/lobby.rogen.json:
 {
@@ -95,17 +95,17 @@ lobby: DataModel
   Lighting: Lighting
   ReplicatedStorage: ReplicatedStorage
     Shared: Folder
-      greeter: Folder
-        Greeting: ModuleScript  <- src/common/greeter/shared/Greeting.luau
+      Greeter: Folder
+        Greeting: ModuleScript  <- src/common/Greeter/shared/Greeting.luau
   ServerScriptService: ServerScriptService
-    greeter: Folder
-      Greeter: Script  <- src/common/greeter/server/Greeter.server.luau
-    welcome: Folder
-      Welcome: Script  <- src/lobby/welcome/server/Welcome.server.luau
+    Greeter: Folder
+      Greeter: Script  <- src/common/Greeter/server/Greeter.server.luau
+    Welcome: Folder
+      Welcome: Script  <- src/lobby/Welcome/server/Welcome.server.luau
   SoundService: SoundService
   StarterPlayer: StarterPlayer
     StarterPlayerScripts: StarterPlayerScripts
-      greeter: Folder
-        Greeter: LocalScript  <- src/common/greeter/client/Greeter.client.luau
+      Greeter: Folder
+        Greeter: LocalScript  <- src/common/Greeter/client/Greeter.client.luau
   Workspace: Workspace
     Baseplate: Part

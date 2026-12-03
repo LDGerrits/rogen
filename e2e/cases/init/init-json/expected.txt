@@ -9,15 +9,15 @@ stdout:
         "outcome": "wrote"
       },
       {
-        "file": "<dir>/src/greeter/shared/Greeting.luau",
+        "file": "<dir>/src/Greeter/shared/Greeting.luau",
         "outcome": "wrote"
       },
       {
-        "file": "<dir>/src/greeter/server/Greeter.server.luau",
+        "file": "<dir>/src/Greeter/server/Greeter.server.luau",
         "outcome": "wrote"
       },
       {
-        "file": "<dir>/src/greeter/client/Greeter.client.luau",
+        "file": "<dir>/src/Greeter/client/Greeter.client.luau",
         "outcome": "wrote"
       },
       {
@@ -76,7 +76,7 @@ stdout:
       }
     ],
     "notes": [
-      "Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json."
+      "Greeter sample in src/Greeter, Rojo's Baseplate in default.rogen.json."
     ],
     "nextSteps": {
       "setup": [],
@@ -96,9 +96,9 @@ written:
   README.md
   default.project.json
   default.rogen.json
-  src/greeter/client/Greeter.client.luau
-  src/greeter/server/Greeter.server.luau
-  src/greeter/shared/Greeting.luau
+  src/Greeter/client/Greeter.client.luau
+  src/Greeter/server/Greeter.server.luau
+  src/Greeter/shared/Greeting.luau
 
 default.rogen.json:
 {
