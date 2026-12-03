@@ -1,9 +1,9 @@
 import { ErrorUtils } from "../../base/errors.js";
 import path from "path";
-import { samePath, shownFrom } from "../../base/path.js";
+import { samePath } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { utf8TextOf } from "../../base/strings.js";
-import { AgentFile, BrokenLink } from "./agent/agent-file.js";
+import { AgentFile, OwnFile } from "./agent/agent-file.js";
 import { AgentHooks, AgentInUse } from "./agent/agent-hooks.js";
 import { HOOK_SCRIPT_FILE, CODING_AGENTS } from "./agent/coding-agent.js";
 import { InitDirectory } from "./init-directory.js";
@@ -12,8 +12,6 @@ import {
 	FileType,
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
-
-const MAX_LINK_HOPS = 40;
 
 const OWN_FILES = ["CLAUDE.md", "GEMINI.md"] as const;
 
@@ -26,8 +24,7 @@ export class AgentReader {
 		const texts = new Map<string, string | undefined>();
 		const notUtf8: string[] = [];
 		const symlinks = await this.symlinksIn(directory);
-		const dangling = new Set<string>();
-		const broken: BrokenLink[] = [];
+		const broken: string[] = [];
 		for (const fileName of AgentFile.FILE_NAMES) {
 			const bytes = await this.bytesIfThere(
 				directory,
@@ -36,12 +33,7 @@ export class AgentReader {
 			);
 			if (bytes.isErr()) return bytes;
 			if (bytes.value === undefined) {
-				if (symlinks.has(fileName)) {
-					const target = await this.targetOf(directory, fileName);
-					if (target.isErr()) return target;
-					if (target.value === undefined) dangling.add(fileName);
-					else broken.push({ fileName, target: target.value });
-				}
+				if (symlinks.has(fileName)) broken.push(fileName);
 				continue;
 			}
 			const text = utf8TextOf(bytes.value);
@@ -54,54 +46,49 @@ export class AgentReader {
 					)
 			);
 		}
-		const agents = texts.get("AGENTS.md");
+		const linked = await this.linkedToAgents(directory, texts);
+		if (linked.isErr()) return linked;
 		return ok(
 			AgentFile.choose(
 				(fileName) => texts.get(fileName),
-				// A link to AGENTS.md reads as AGENTS.md, so the same text
-				// beside it, in a link, is one file.
-				OWN_FILES.filter(
-					(fileName) =>
-						dangling.has(fileName) ||
-						(agents !== undefined &&
-							texts.get(fileName) === agents &&
-							(symlinks.has(fileName) ||
-								symlinks.has("AGENTS.md")))
-				),
+				linked.value,
 				notUtf8,
 				broken
 			)
 		);
 	}
 
-	// Only a chain of links that ends at AGENTS.md is the one file; a link
-	// elsewhere is the user's, and what it points at is theirs to create.
-	private async targetOf(
+	// A file that leads to the file AGENTS.md leads to is that file.
+	private async linkedToAgents(
 		directory: InitDirectory,
-		fileName: string
-	): Promise<Result<string | undefined, Error>> {
-		const agents = path.join(directory.path, "AGENTS.md");
-		let link = path.join(directory.path, fileName);
-		let shown: string | undefined;
-		for (let hops = 0; hops < MAX_LINK_HOPS; hops++) {
-			const target = await tryWithAsync(() =>
-				this.fileSystemService.readLink(link)
+		texts: ReadonlyMap<string, string | undefined>
+	): Promise<Result<OwnFile[], Error>> {
+		const own = OWN_FILES.filter((fileName) => texts.has(fileName));
+		if (!texts.has("AGENTS.md") || own.length === 0) return ok([]);
+		const real = async (fileName: string) =>
+			tryWithAsync(() =>
+				this.fileSystemService.realPath(
+					path.join(directory.path, fileName)
+				)
 			);
-			if (target.isErr()) {
-				if (shown === undefined)
-					return err(
-						ErrorUtils.wrap(
-							`Failed to read the link ${fileName}`,
-							target.error
-						)
-					);
-				break;
-			}
-			shown = shownFrom(directory.path, target.value);
-			if (samePath(target.value, agents)) return ok(undefined);
-			link = target.value;
+		const agents = await real("AGENTS.md");
+		if (agents.isErr())
+			return err(
+				ErrorUtils.wrap("Failed to resolve AGENTS.md", agents.error)
+			);
+		const linked: OwnFile[] = [];
+		for (const fileName of own) {
+			const resolved = await real(fileName);
+			if (resolved.isErr())
+				return err(
+					ErrorUtils.wrap(
+						`Failed to resolve ${fileName}`,
+						resolved.error
+					)
+				);
+			if (samePath(resolved.value, agents.value)) linked.push(fileName);
 		}
-		return ok(shown);
+		return ok(linked);
 	}
 
 	private async symlinksIn(directory: InitDirectory): Promise<Set<string>> {

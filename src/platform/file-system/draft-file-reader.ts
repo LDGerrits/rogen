@@ -145,10 +145,13 @@ export class DraftFileReader implements FileSystemService {
 		return DraftFileReader.readOnly();
 	}
 
-	async readLink(filePath: string): Promise<string> {
-		const source = this.sourceOf(path.resolve(filePath));
+	async realPath(filePath: string): Promise<string> {
+		const resolved = path.resolve(filePath);
+		if (this.files.has(resolved) || this.folders.has(resolved))
+			return resolved;
+		const source = this.sourceOf(resolved);
 		if (source === undefined) throw DraftFileReader.missing(filePath);
-		return this.base.readLink(source);
+		return this.base.realPath(source);
 	}
 
 	async writeFile(): Promise<void> {

@@ -137,8 +137,8 @@ describe("DiskFileSystemService", () => {
 		});
 	});
 
-	describe("readLink", () => {
-		it("should give where a link points, from the link's folder", async () => {
+	describe("realPath", () => {
+		it("should give the file a link leads to, and fail on a link that leads nowhere", async () => {
 			fs.mkdirSync(path.join(dir, "docs"));
 			fs.writeFileSync(path.join(dir, "a.md"), "a");
 			fs.symlinkSync(
@@ -147,12 +147,12 @@ describe("DiskFileSystemService", () => {
 			);
 			fs.symlinkSync("missing.md", path.join(dir, "c.md"));
 
-			expect(await disk.readLink(path.join(dir, "docs", "b.md"))).toBe(
-				path.join(dir, "a.md")
+			expect(await disk.realPath(path.join(dir, "docs", "b.md"))).toBe(
+				fs.realpathSync(path.join(dir, "a.md"))
 			);
-			expect(await disk.readLink(path.join(dir, "c.md"))).toBe(
-				path.join(dir, "missing.md")
-			);
+			await expect(
+				disk.realPath(path.join(dir, "c.md"))
+			).rejects.toMatchObject({ code: "ENOENT" });
 		});
 	});
 

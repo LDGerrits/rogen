@@ -1,3 +1,4 @@
+import path from "path";
 import {
 	FileType,
 	FileSystemService,
@@ -326,15 +327,10 @@ export class MemoryFileSystemService
 
 	async copyPermissions(): Promise<void> {}
 
-	async readLink(filePath: string): Promise<string> {
-		const { node, failure } = this.walk(filePath, false);
-		if (!node) throw walkError(failure!, "readlink", filePath);
-		if (node.type !== FileType.SymbolicLink)
-			throw fileSystemError(
-				"EINVAL",
-				`EINVAL: invalid argument, readlink '${filePath}'`
-			);
-		return node.target;
+	async realPath(filePath: string): Promise<string> {
+		const { node, realParts, failure } = this.walk(filePath, true);
+		if (!node) throw walkError(failure!, "realpath", filePath);
+		return path.resolve("/", ...realParts);
 	}
 
 	async writeFile(filePath: string, content: string): Promise<void> {

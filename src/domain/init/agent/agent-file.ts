@@ -14,11 +14,6 @@ export const RULES_BLOCK =
 const hasBlock = (text: string | undefined): boolean =>
 	text !== undefined && RULES_BLOCK.test(text);
 
-export interface BrokenLink {
-	readonly fileName: string;
-	readonly target: string;
-}
-
 export type OwnFile = typeof CLAUDE_MD | typeof GEMINI_MD;
 
 function appended(text: string, addition: string): string {
@@ -41,14 +36,14 @@ export class AgentFile {
 		private readonly geminiText: string | undefined,
 		private readonly linked: readonly OwnFile[],
 		private readonly notUtf8: readonly string[],
-		readonly brokenLinks: readonly BrokenLink[]
+		readonly brokenLinks: readonly string[]
 	) {}
 
 	static choose(
 		textOf: (fileName: string) => string | undefined,
 		linked: readonly OwnFile[] = [],
 		notUtf8: readonly string[] = [],
-		brokenLinks: readonly BrokenLink[] = []
+		brokenLinks: readonly string[] = []
 	): AgentFile {
 		const agentsText = textOf(AGENTS_MD);
 		const claudeText = textOf(CLAUDE_MD);
@@ -77,9 +72,7 @@ export class AgentFile {
 	}
 
 	get blocked(): boolean {
-		return this.brokenLinks.some(
-			({ fileName }) => fileName === this.fileName
-		);
+		return this.brokenLinks.includes(this.fileName);
 	}
 
 	get blockFileName(): string {
@@ -127,7 +120,7 @@ export class AgentFile {
 			if (
 				this.linked.includes(fileName) ||
 				this.notUtf8.includes(fileName) ||
-				this.brokenLinks.some((link) => link.fileName === fileName)
+				this.brokenLinks.includes(fileName)
 			)
 				return [];
 			if (text === undefined)

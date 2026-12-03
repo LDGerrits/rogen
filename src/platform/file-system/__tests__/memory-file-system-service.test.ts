@@ -1,3 +1,4 @@
+import path from "path";
 import { FileReplacer } from "../file-replacer.js";
 import { jest } from "@jest/globals";
 import { failureReason } from "../../../base/errors.js";
@@ -161,15 +162,16 @@ describe("MemoryFileSystemService: core operations", () => {
 			return changes;
 		};
 
-		it("should read where a link points, and refuse a path that is no link", async () => {
+		it("should give the file a chain of links leads to, and refuse a link that leads nowhere", async () => {
 			await memFs.writeFile("/repo/a.md", "");
 			await memFs.createSymbolicLink("/repo/a.md", "/repo/b.md");
+			await memFs.createSymbolicLink("/repo/b.md", "/repo/c.md");
+			await memFs.createSymbolicLink("/repo/none.md", "/repo/d.md");
 
-			expect(await memFs.readLink("/repo/b.md")).toBe("/repo/a.md");
-			await expect(memFs.readLink("/repo/a.md")).rejects.toMatchObject({
-				code: "EINVAL",
-			});
-			await expect(memFs.readLink("/repo/c.md")).rejects.toMatchObject({
+			const real = await memFs.realPath("/repo/c.md");
+			expect(real).toBe(await memFs.realPath("/repo/a.md"));
+			expect(real).toBe(path.resolve("/repo/a.md"));
+			await expect(memFs.realPath("/repo/d.md")).rejects.toMatchObject({
 				code: "ENOENT",
 			});
 			await memFs.copyPermissions();
