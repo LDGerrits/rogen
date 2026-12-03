@@ -148,7 +148,7 @@ describe("DiskFileSystemService", () => {
 			fs.symlinkSync("missing.md", path.join(dir, "c.md"));
 
 			expect(await disk.realPath(path.join(dir, "docs", "b.md"))).toBe(
-				fs.realpathSync(path.join(dir, "a.md"))
+				fs.realpathSync.native(path.join(dir, "a.md"))
 			);
 			await expect(
 				disk.realPath(path.join(dir, "c.md"))
