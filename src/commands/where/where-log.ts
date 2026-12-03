@@ -43,10 +43,17 @@ function absentNote(location: FileLocation): string {
 function describeLocation(
 	location: FileLocation,
 	cwd: string,
-	root: string
+	root: string,
+	line?: number
 ): string {
 	const relative = (file: string) => relativeTo(cwd, file);
-	return `${relative(location.source)} -> ${outcomeOf(location, cwd, root)}`;
+	const synced = location.status === "placed" ? location.synced : undefined;
+	const at = line === undefined || synced !== undefined ? "" : `:${line}`;
+	const inCompiled =
+		line !== undefined && synced !== undefined
+			? ` · line ${line} is in ${relative(synced)}`
+			: "";
+	return `${relative(location.source)}${at} -> ${outcomeOf(location, cwd, root)}${inCompiled}`;
 }
 
 function outcomeOf(location: FileLocation, cwd: string, root: string): string {
@@ -277,7 +284,12 @@ export class WhereLog {
 
 	private describe(answer: Answer): string {
 		return answer.kind === "file"
-			? describeLocation(answer.location, this.cwd, answer.root)
+			? describeLocation(
+					answer.location,
+					this.cwd,
+					answer.root,
+					answer.line
+				)
 			: `${answer.instance} -> no file places it${this.whereToAdd(answer.folders, answer.fixes)}`;
 	}
 }

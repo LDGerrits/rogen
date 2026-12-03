@@ -1143,6 +1143,54 @@ describe("where command", () => {
 		});
 	});
 
+	describe("an instance path with a line", () => {
+		beforeEach(async () => {
+			await writeConfig("default.rogen.json", { routes: ROUTES });
+			await write("src/Inventory/Server/Save.luau");
+		});
+
+		it("should give the file with the line Studio named", async () => {
+			await run({ _: ["ServerScriptService.Inventory.Save:12"] });
+
+			expect(printed()).toEqual([
+				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+			]);
+		});
+
+		it("should give the instance and the line in the JSON document", async () => {
+			await run({
+				_: ["Script 'ServerScriptService.Inventory.Save', Line 7"],
+				json: true,
+			});
+
+			expect(JSON.parse(printed().join("\n"))).toMatchObject({
+				locations: [
+					{
+						instance: "ServerScriptService.Inventory.Save",
+						line: 7,
+					},
+				],
+			});
+		});
+
+		it("should name the compiled file the line is in for a script a config compiles", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "out",
+				syncRules: [
+					{ pattern: "*.lang", use: "moduleScript", suffix: ".lang" },
+				],
+			});
+			await write("src/Inventory/Server/Cart.lang");
+
+			await run({ _: ["ServerScriptService.Inventory.Cart:3"] });
+
+			expect(printed()).toEqual([
+				`${toNative("src/Inventory/Server/Cart.lang")} -> ServerScriptService/Inventory/Cart · route Server (folder) · line 3 is in ${toNative("out/Inventory/Server/Cart.luau")}`,
+			]);
+		});
+	});
+
 	describe("reading text on stdin", () => {
 		const pipe = async (text: string, ...more: string[]) => {
 			const harness = commandHarness({

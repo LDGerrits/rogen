@@ -1,3 +1,4 @@
+import { InstanceReference } from "../../domain/roblox/roblox.js";
 import { groupBy } from "../../base/collections.js";
 import { containsPath } from "../../base/path.js";
 import { joinedBriefly } from "../../base/strings.js";
@@ -24,6 +25,7 @@ interface FileAnswer {
 	readonly location: FileLocation;
 	readonly root: string;
 	readonly instance?: string;
+	readonly line?: number;
 	readonly diagnostics: readonly Diagnostic[];
 }
 
@@ -200,12 +202,16 @@ function answersOf(
 ): Answer[] {
 	const { config, files: locations, instances } = located;
 	const { file } = config;
-	const answer = (location: FileLocation, instance?: string): FileAnswer => ({
+	const answer = (
+		location: FileLocation,
+		reference?: InstanceReference
+	): FileAnswer => ({
 		kind: "file",
 		config: file,
 		location,
 		root: config.projectName,
-		...(instance !== undefined && { instance }),
+		...(reference && { instance: reference.text }),
+		...(reference?.line !== undefined && { line: reference.line }),
 		diagnostics: diagnosis.of(location),
 	});
 	return [
@@ -213,7 +219,7 @@ function answersOf(
 		...instances.flatMap(
 			({ reference, files, folders, fixes }): Answer[] =>
 				files.length > 0
-					? files.map((file) => answer(file, reference.text))
+					? files.map((file) => answer(file, reference))
 					: [
 							{
 								kind: "instance",
