@@ -24,7 +24,7 @@ import { disk, Name, studio, studioClass, type DiskRow } from "./inventory";
 import { useLang, type Lang } from "./lang";
 import { delay } from "./more-link";
 
-type ViewId = "name" | "folder";
+type ViewId = "folder" | "name" | "mixed";
 type Row = DiskRow;
 
 function viewsOf(lang: Lang) {
@@ -32,26 +32,20 @@ function viewsOf(lang: Lang) {
 	const shared = rows.filter(
 		([, , , colour]) => colour !== "server" && colour !== "client"
 	);
+	const named = (colour: Service) => rows.filter((row) => row[3] === colour);
 	const routed = (colour: Service, folder: string): Row[] => [
 		[folder, 2, "", colour],
-		...rows
-			.filter((row) => row[3] === colour)
-			.map(([name, , key]): Row => [
-				name.replace(/@\w+/, ""),
-				3,
-				key,
-				colour,
-			]),
+		...named(colour).map(([name, , key]): Row => [
+			name.replace(/@\w+/, ""),
+			3,
+			key,
+			colour,
+		]),
 	];
 	const views: Record<ViewId, { label: string; desc: string; rows: Row[] }> =
 		{
-			name: {
-				label: "Route by name",
-				desc: "Mark only the files that belong on one side. Everything else goes to ReplicatedStorage through the * route.",
-				rows,
-			},
 			folder: {
-				label: "Route by folder",
+				label: "By folder",
 				desc: "Put files in a client or server folder. In Studio, that folder disappears and its files sit directly in the feature's folder.",
 				rows: [
 					...shared.slice(0, 5),
@@ -60,10 +54,25 @@ function viewsOf(lang: Lang) {
 					...shared.slice(5),
 				],
 			},
+			name: {
+				label: "By name",
+				desc: "Mark only the files that belong on one side. Everything else goes to ReplicatedStorage through the * route.",
+				rows,
+			},
+			mixed: {
+				label: "Both",
+				desc: "Mix them in one feature: a server folder for the server's files, and @client on a client file.",
+				rows: [
+					...shared.slice(0, 5),
+					...routed("server", "server/"),
+					...named("client"),
+					...shared.slice(5),
+				],
+			},
 		};
 	return views;
 }
-const ids: ViewId[] = ["name", "folder"];
+const ids: ViewId[] = ["folder", "name", "mixed"];
 const MAX_ROWS = Math.max(...ids.map((id) => viewsOf("luau")[id].rows.length));
 
 function DiskRows({ rows }: { rows: Row[] }) {
@@ -97,8 +106,8 @@ function DiskRows({ rows }: { rows: Row[] }) {
 export function RouteViews({ guide }: { guide: ReactNode }) {
 	const lang = useLang();
 	const views = viewsOf(lang);
-	const [view, setView] = useState<ViewId>("name");
-	const [shown, setShown] = useState<ViewId>("name");
+	const [view, setView] = useState<ViewId>("folder");
+	const [shown, setShown] = useState<ViewId>("folder");
 	const [entering, setEntering] = useState(false);
 	const toggle = useRef<HTMLDivElement>(null);
 	const knob = useRef<HTMLSpanElement>(null);
@@ -140,7 +149,8 @@ export function RouteViews({ guide }: { guide: ReactNode }) {
 
 	const onKeyDown = (e: KeyboardEvent, i: number) => {
 		if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-		const n = 1 - i;
+		const n =
+			(i + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length;
 		buttons.current[n]?.focus();
 		select(ids[n]);
 	};
@@ -233,7 +243,7 @@ export function RouteViews({ guide }: { guide: ReactNode }) {
 					</StudioWindow>
 					<p className="vdesc">
 						<span data-on>
-							The result in Studio is the same for both.
+							Studio shows the same result for each.
 						</span>
 					</p>
 				</div>
