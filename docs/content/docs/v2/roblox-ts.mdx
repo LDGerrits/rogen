@@ -7,11 +7,13 @@ description: Compile with roblox-ts while Rogen routes your TypeScript files
 
 ## Start a Project
 
-Start a new project with the command below. In a folder that already has a `tsconfig.json` and uses roblox-ts (it is in `package.json` or `node_modules`, or `include` holds its runtime), a bare `rogen init` sets Rogen up beside it instead. A `tsconfig.json` alone, as a Luau package keeps for its typings, makes it a Luau project.
+Start a new project with:
 
 ```bash
 rogen init --language roblox-ts
 ```
+
+In an existing roblox-ts project, a bare `rogen init` sets Rogen up beside it.
 
 ## Compile and Serve
 
@@ -24,7 +26,7 @@ rogen serve
 
 ## Add a Feature
 
-The routes that `init` writes for roblox-ts are lowercase. Code imports by relative file path, as in any TypeScript project:
+Code imports by relative path, as in any TypeScript project:
 
 <RouteFigure
 	disk={`
@@ -54,7 +56,7 @@ The routes that `init` writes for roblox-ts are lowercase. Code imports by relat
 
 ## Packages
 
-Packages in `@rbxts` reach the game by themselves. Another scope, such as `@rbxts-js` for React, needs a mount of its own, and with pnpm the scopes must be hoisted side by side, such as with `publicHoistPattern: ["@rbxts*"]` in `pnpm-workspace.yaml`:
+`init` mounts `@rbxts`. Another scope, such as `@rbxts-js` for React, needs a mount of its own, and with pnpm, hoist the scopes side by side with `publicHoistPattern: ["@rbxts*"]` in `pnpm-workspace.yaml`:
 
 ```json title="default.rogen.json"
 "node_modules": {

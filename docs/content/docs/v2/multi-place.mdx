@@ -41,13 +41,13 @@ mkdir src/match && touch src/match/.gitkeep
 
 ## Move Rojo Places
 
-A Rojo game with places has a project file for each, such as `lobby.project.json`, and no `default.project.json`. `rogen init` lifts only `default.project.json`, so it leaves those files alone, and the `default.rogen.json` it writes there is a new place that routes all of `src`, which holds the code of every place at once. Don't serve it. Rojo's places keep working as they are: `rogen serve lobby` runs `lobby.project.json`.
+A Rojo game with places has a project file for each, such as `lobby.project.json`. `rogen init` lifts only `default.project.json` and leaves these alone, so `rogen serve lobby` still runs `lobby.project.json`.
 
-To move a place to Rogen, copy its project file to `lobby.rogen.json`, add its `sourcePaths` and `routes` as in the config above, and take out the nodes of its tree that mount those source paths. `rogen write lobby` then writes `lobby.project.json` from it, so stop tracking that file in git.
+To move a place, copy its project file to `lobby.rogen.json`, add `sourcePaths` and `routes` as above, and remove the tree nodes that mount those source paths. `rogen write lobby` then writes `lobby.project.json`.
 
 ## Editor
 
-With Luau, `rogen init --places` also writes `.vscode/settings.json`, which pins luau-lsp to the first place. luau-lsp reads one place at a time, `lobby` here. To switch, change the name in the `generatorCommand` in `.vscode/settings.json`.
+luau-lsp reads one place at a time, so with Luau, `rogen init --places` pins it to the first place in `.vscode/settings.json`. To switch, change the place in its `generatorCommand`.
 
 ## Places in roblox-ts
 
@@ -67,7 +67,7 @@ With `--language roblox-ts`, each place also gets a tsconfig that compiles the s
 }
 ```
 
-Keep `rootDir` at `src`, the folder that holds both source paths, so the compiled files keep the folders they have in `src`; TypeScript 6 and later also refuse to compile without it. The root `tsconfig.json` holds the options every place shares and lists each place under `references`, so the editor checks a file against its own place.
+Keep `rootDir` at `src`, which holds both source paths, so the compiled files keep their folders. The root `tsconfig.json` holds the shared options and lists each place under `references`, so the editor checks a file against its own place.
 
 To add a place, after copying the config as above:
 

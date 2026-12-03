@@ -16,7 +16,7 @@ Your config's `routes` name the places your code can go in the game:
 }
 ```
 
-A route's name in a file's path sends the file there. A `server/` folder sends everything inside it, and `@client` at the end of a name sends one file:
+A route's name in a file's path sends the file there. A `server/` folder sends everything in it, and `@client` at the end of a name sends one file:
 
 <RouteFigure
 	disk={`
@@ -43,13 +43,11 @@ A route's name in a file's path sends the file there. A `server/` folder sends e
 `}
 />
 
-Everything else in the path stays, so `Shop` shows up under each service. The route's name must be spelled exactly as its key: a `Server/` folder or `save@Sever.luau` under a `server` route is an error, so a typo never sends server code somewhere else.
-
-Each way to route has its own page: [Routing Folders](/docs/v2/routing/folders), [Routing by Name](/docs/v2/routing/names) and [Routing by Pattern](/docs/v2/routing/patterns). [Skipping Folders](/docs/v2/routing/skipping-folders) shows how to leave a folder out of the game.
+The rest of the path stays, so `Shop` shows up under each service. A route's name must match its key exactly: `Server/` or `Save@sever.luau` is an error, so a typo never sends server code somewhere else.
 
 ## Files Without a Route
 
-The `*` route takes every file that no other route matches, so `src/Shop/Prices.luau` lands in `ReplicatedStorage/Shared/Shop`. A [pattern route](/docs/v2/routing/patterns) such as `*.tsx` takes a file by its name before `*` does. `rogen init` writes it. Without `*`, Rogen leaves such a file out and warns about it, so a server file that forgets its route never reaches clients. That suits a project where every file names its side.
+The `*` route takes every file no other route matches, so `src/Shop/Prices.luau` lands in `ReplicatedStorage/Shared/Shop`. Without `*`, Rogen leaves such a file out and warns, so a server file that forgets its route never reaches clients.
 
 ## The Outermost Route Wins
 
@@ -70,7 +68,7 @@ A route inside another route is an ordinary folder. Server code under `shared/` 
 `}
 />
 
-The same holds under `server/`, or in a folder with an `@server` marker: a `client/` folder there is an ordinary folder, so its code stays on the server and the client can never require it. Move it out of that route's folder to send it to the client. An `@client` in the same place is an error.
+Likewise, a `client/` folder under `server/` stays on the server, and an `@client` there is an error.
 
 ## Check Where a File Lands
 

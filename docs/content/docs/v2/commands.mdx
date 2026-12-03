@@ -19,18 +19,18 @@ Each command writes the project file first, so Rojo always reads what your confi
 | `rogen fmt-project` | Formats the config |
 | `rogen plugin install` | Installs Rojo's Studio plugin, matching the Rojo your project pins |
 
-In a folder with a plain `default.project.json` and no config, these commands run on that file as Rojo would, and write nothing, except that `fmt-project` formats the file.
+Beside a plain `default.project.json` and no config, they run on that file as Rojo would.
 
 ## Rogen's Commands
 
-Rogen's own commands write and inspect the project file. To sync with Argon or another tool instead of Rojo, run `rogen write --watch` beside it:
+To sync with Argon or another tool instead of Rojo, run `rogen write --watch` beside it:
 
 | Command | What it does |
 |---|---|
 | `rogen init` | Starts a project |
 | `rogen write` | Writes the project file, and with `--watch` on every change |
 | `rogen check` | Prints every error and warning |
-| `rogen where` | Prints where a file lands in the game, and with one file named how to require it |
+| `rogen where` | Prints where a file lands in the game, and how to require it |
 | `rogen help` | Prints a command's flags, or what a [diagnostic](/docs/v2/diagnostics) code means |
 | `rogen doc` | Opens these docs, or prints a topic offline |
 
@@ -42,7 +42,7 @@ With `--json`, a command prints one JSON document on one line of stdout and noth
 
 ## Running in CI
 
-This workflow installs the tools that `rokit.toml` pins, which must include Rogen, then checks and builds the game. Under GitHub Actions, `rogen check` also shows each diagnostic on the file in the pull request:
+This workflow installs the tools `rokit.toml` pins, Rogen among them, then checks and builds the game. `rogen check` shows each diagnostic on its file in the pull request:
 
 ```yaml title=".github/workflows/ci.yml"
 name: CI

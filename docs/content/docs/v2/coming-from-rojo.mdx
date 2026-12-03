@@ -3,11 +3,11 @@ title: Coming from Rojo
 description: Move a Rojo project to Rogen, then sort it by feature
 ---
 
-Use Rogen when you want each feature's server, client and shared code in one folder. If your folders already match Roblox's services and you don't mind writing the tree by hand, Rojo alone does the job. Rogen runs Rojo underneath, so Rojo's keys and flags keep their meaning.
+Use Rogen when you want each feature's server, client and shared code in one folder. If your folders already match Roblox's services, Rojo alone does the job. Rogen runs Rojo underneath, so Rojo's keys and flags keep their meaning.
 
 ## Run `rogen init`
 
-In the folder that holds `default.project.json`, run `rogen init`. It moves no files, and turns your project file into `default.rogen.json`. For the project `rojo init` makes, that looks like this:
+In the folder with `default.project.json`, run `rogen init`. It moves no files and turns the project file into `default.rogen.json`. For the project `rojo init` makes:
 
 ```json title="default.rogen.json"
 {
@@ -34,18 +34,11 @@ In the folder that holds `default.project.json`, run `rogen init`. It moves no f
 }
 ```
 
-The `tree` also keeps the `Workspace` with its Baseplate, `Lighting` and `SoundService` nodes of Rojo's template, left out above. `src/shared` becomes a route, each key spelled as its folder is, and every file lands where Rojo put it, so your requires keep working. `init` checks this against `rojo sourcemap` before it writes anything, and stops with [`init.liftDiffers`](/docs/v2/diagnostics#init-liftdiffers) when a file would land elsewhere. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it, so stop tracking the written file:
-
-```bash
-echo '*.project.json' >> .gitignore
-git rm --cached default.project.json
-```
-
-That line also ignores a project file you write by hand, such as a package's `lib.project.json`. Add a `!` line for each, as `!src/shared/Lib/default.project.json`, so it stays tracked. The `.gitignore` that `init` creates has them already.
+`src/shared` becomes a route, and every file lands where Rojo put it, so your requires keep working. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it.
 
 ## Sort by Feature
 
-Then move code into [feature folders](/docs/v2/routing/folders), one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it; `rogen where <file>` prints the new one:
+Then move code into [feature folders](/docs/v2/routing/folders) one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it. `rogen where <file>` prints the new one:
 
 ```bash
 mkdir -p src/Inventory/server src/Inventory/client src/Inventory/shared
