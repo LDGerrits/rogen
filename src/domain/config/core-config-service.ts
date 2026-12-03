@@ -342,11 +342,6 @@ export class CoreConfigService implements ConfigService {
 		return (await this.configAbove(cover.file)) ?? cover;
 	}
 
-	async readersOf(target: string): Promise<string[]> {
-		const { readers, unreadable } = await this.readersBeside(target);
-		return readers.length > 0 ? readers : unreadable;
-	}
-
 	private async readersBeside(
 		target: string
 	): Promise<{ readers: string[]; unreadable: string[] }> {

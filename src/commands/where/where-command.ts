@@ -215,11 +215,11 @@ registerCommand(
 				cwd,
 			});
 			if (asked.isErr()) return asked;
-			const located = ok(asked.value.locations);
+			const located = asked.value.locations;
 			const files = new Map<string, string>();
 			const compiledFrom = new Map<string, string>();
 			for (const [instance, byFile] of new WhereAnswers(
-				located.value
+				located
 			).byInstance()) {
 				if (byFile.size === 1) {
 					const [[file, placing]] = byFile;
@@ -256,7 +256,7 @@ registerCommand(
 				);
 			return ok({
 				files,
-				failure: DiagnosticsError.of(located.value.errors),
+				failure: DiagnosticsError.of(located.errors),
 			});
 		}
 	}

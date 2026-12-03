@@ -262,7 +262,6 @@ export class CheckedConfig extends AbstractConfigOutcome {
 		super(config, findings);
 	}
 
-	/** Whether a write would change the project file: it is out of date or not there. */
 	get differs(): boolean {
 		return (
 			this.missing ||

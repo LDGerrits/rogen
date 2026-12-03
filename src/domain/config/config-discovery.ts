@@ -70,7 +70,6 @@ const isNamelessConfig = (base: string): boolean =>
 const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
 
-/** What marks the root of a project's repository, where a search stops. */
 const REPOSITORY_MARKERS = [
 	".git",
 	"rokit.toml",
