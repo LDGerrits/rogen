@@ -332,6 +332,7 @@ export interface Locations {
 	readonly configs: readonly ConfigLocations[];
 	readonly errors: readonly Diagnostic[];
 	readonly skipped: readonly SkippedPath[];
+	readonly named?: boolean;
 }
 
 export interface LocateQuery {
@@ -362,7 +363,7 @@ export function skippedNotes({ skipped }: Skips, cwd: string): string[] {
 			return `note: ${path}: does not exist, so there is nothing to check. Check the spelling.`;
 		if (one.reason === "outsideSourcePaths")
 			return `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;
-		return `note: ${path}: no config reads it, so it is in no project file.`;
+		return `note: ${path}: no config reads it.`;
 	});
 	return [...new Set(notes)];
 }

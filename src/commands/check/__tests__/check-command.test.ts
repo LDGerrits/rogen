@@ -352,7 +352,7 @@ describe("check command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/Stray.client.luau: no config reads it, so it is in no project file.",
+				"note: places/shared/Stray.client.luau: no config reads it.",
 			]);
 		});
 

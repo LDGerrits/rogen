@@ -37,6 +37,7 @@ import { DefaultFolder } from "./default-folder.js";
 import { ManagedConfig } from "./managed-config.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ConfigChecks } from "./config-checks.js";
+import { rojoPathTarget } from "../rojo/rojo-project.js";
 
 export class CoreConfigService implements ConfigService {
 	declare readonly _serviceBrand: undefined;
@@ -44,6 +45,8 @@ export class CoreConfigService implements ConfigService {
 	private readonly discovery: ConfigDiscovery;
 	private readonly loader: ConfigLoader;
 	private readonly formatter: ConfigFormatter;
+
+	private entries: Map<string, Promise<ConfigEntry>> | undefined;
 
 	constructor(
 		private readonly checks: ConfigChecks,
@@ -118,7 +121,12 @@ export class CoreConfigService implements ConfigService {
 		const here = await this.select([]);
 		const { cwd } = this.environmentService;
 		if (here.isOk()) {
-			const all = await this.discovery.list(cwd);
+			const all = [
+				...new Set([
+					...here.value.entries.map(({ file }) => file),
+					...(await this.discovery.list(cwd)),
+				]),
+			];
 			return all.length > 1 ? this.select(all) : here;
 		}
 		if (
@@ -166,17 +174,46 @@ export class CoreConfigService implements ConfigService {
 		);
 	}
 
-	async selectCovering(
+	selectCovering(
 		targets: readonly (string | undefined)[],
 		namedScopePaths = false
+	): Promise<Result<CoveredTargets, Error>> {
+		return this.discovery.withListingsKept(async () => {
+			this.entries = new Map();
+			try {
+				return await this.cover(targets, namedScopePaths);
+			} finally {
+				this.entries = undefined;
+			}
+		});
+	}
+
+	private async cover(
+		targets: readonly (string | undefined)[],
+		namedScopePaths: boolean
 	): Promise<Result<CoveredTargets, Error>> {
 		const selections = new Map<string, ReloadableSelection>();
 		const found = new Map<string, { indexes: number[]; whole: boolean }>();
 		const uncovered: number[] = [];
 		const coversAt = new Map<number, ConfigCover[]>();
-		for (const [index, target] of targets.entries())
-			if (target !== undefined)
-				coversAt.set(index, await this.coversOf(target));
+		const byFolder = new Map<string, ConfigCover[]>();
+		for (const [index, target] of targets.entries()) {
+			if (target === undefined) continue;
+			const name = path.basename(target);
+			const folder =
+				isConfigFileName(name) ||
+				isProjectFileConfig(target) ||
+				(await this.fileSystemService.isDirectory(target))
+					? undefined
+					: path.dirname(target);
+			let covers =
+				folder === undefined ? undefined : byFolder.get(folder);
+			if (!covers) {
+				covers = await this.coversOf(target);
+				if (folder !== undefined) byFolder.set(folder, covers);
+			}
+			coversAt.set(index, covers);
+		}
 		const isNamed = (index: number) =>
 			coversAt.get(index)?.some(({ whole }) => whole) ?? false;
 		const scoped = targets.some(
@@ -190,7 +227,7 @@ export class CoreConfigService implements ConfigService {
 					.map(({ file }) => ({ file, whole: false }))
 			: [];
 		for (const [index, target] of targets.entries()) {
-			if (scoped && isNamed(index)) continue;
+			if (namedScopePaths && scoped && isNamed(index)) continue;
 			let covers: ConfigCover[];
 			if (named.length > 0 && (namedScopePaths || target === undefined))
 				covers = named;
@@ -229,6 +266,7 @@ export class CoreConfigService implements ConfigService {
 				whole,
 			})),
 			uncovered,
+			named: named.length > 0,
 		});
 	}
 
@@ -329,12 +367,8 @@ export class CoreConfigService implements ConfigService {
 			: path.dirname(target);
 		const stop = commonAncestor([folder, this.environmentService.cwd]);
 		const readers: string[] = [];
-		for (const file of await this.discovery.configsBeside(target, stop)) {
-			const sourcePaths = validFile(await this.read(file))?.config
-				.sourcePaths;
-			if (sourcePaths && (await this.covers(sourcePaths, target)))
-				readers.push(file);
-		}
+		for (const file of await this.discovery.configsBeside(target, stop))
+			if (await this.reads(file, target)) readers.push(file);
 		return readers;
 	}
 
@@ -362,12 +396,20 @@ export class CoreConfigService implements ConfigService {
 				? entry.config.sourcePaths
 				: entry.sourcePaths;
 		if (!sourcePaths || (orNone && sourcePaths.length === 0)) return true;
-		const compiledPath = config?.compiledPath;
+		const holds = (folder: string) =>
+			samePath(target, folder) || isInside(target, folder);
 		return (
 			(await this.covers(sourcePaths, target)) ||
-			(compiledPath !== undefined &&
-				(samePath(target, compiledPath) ||
-					isInside(target, compiledPath)))
+			(config?.compiledPath !== undefined &&
+				holds(config.compiledPath)) ||
+			(config?.project
+				.mountedPaths()
+				.some(({ path: mounted }) =>
+					holds(
+						path.resolve(config.projectDir, rojoPathTarget(mounted))
+					)
+				) ??
+				false)
 		);
 	}
 
@@ -403,7 +445,12 @@ export class CoreConfigService implements ConfigService {
 	}
 
 	async read(file: string): Promise<ConfigEntry> {
-		return (await ManagedConfig.open(file, this.loader)).entry;
+		const open = async () =>
+			(await ManagedConfig.open(file, this.loader)).entry;
+		if (!this.entries) return open();
+		let entry = this.entries.get(file);
+		if (!entry) this.entries.set(file, (entry = open()));
+		return entry;
 	}
 
 	registerFolderCheck(check: ConfigFolderCheck): Disposable {

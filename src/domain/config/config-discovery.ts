@@ -69,6 +69,9 @@ const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
 
 export class ConfigDiscovery {
+	private listings:
+		Map<string, Promise<Result<[string, FileType][], Error>>> | undefined;
+
 	constructor(
 		private readonly checks: ReadonlySet<ConfigFolderCheck>,
 		@FileSystemService
@@ -380,10 +383,30 @@ export class ConfigDiscovery {
 		);
 	}
 
+	/** Reads each folder once while `run` looks for the configs of many paths. */
+	async withListingsKept<T>(run: () => Promise<T>): Promise<T> {
+		if (this.listings) return run();
+		this.listings = new Map();
+		try {
+			return await run();
+		} finally {
+			this.listings = undefined;
+		}
+	}
+
+	private listing(
+		folder: string
+	): Promise<Result<[string, FileType][], Error>> {
+		const read = () =>
+			tryWithAsync(() => this.fileSystemService.readDirectory(folder));
+		if (!this.listings) return read();
+		let kept = this.listings.get(folder);
+		if (!kept) this.listings.set(folder, (kept = read()));
+		return kept;
+	}
+
 	async list(directory: string): Promise<string[]> {
-		const listing = await tryWithAsync(() =>
-			this.fileSystemService.readDirectory(directory)
-		);
+		const listing = await this.listing(directory);
 		return listing.isErr()
 			? []
 			: configFileNames(listing.value).map((name) =>
@@ -511,10 +534,8 @@ export class ConfigDiscovery {
 	async nearestConfigs(start: string): Promise<string[]> {
 		for (const directory of await this.foldersUp(start)) {
 			if ((await this.defaultConfigs(directory)).length > 1) return [];
-			const configs = await this.list(directory);
+			const configs = await this.configsIn(directory);
 			if (configs.length > 0) return configs;
-			const plain = await this.adoptable(directory);
-			if (plain) return [plain];
 		}
 		return [];
 	}
@@ -522,27 +543,36 @@ export class ConfigDiscovery {
 	async configsBelow(directory: string): Promise<string[]> {
 		const configs: string[] = [];
 		for (const folder of await this.configFoldersBelow(directory))
-			configs.push(...(await this.list(folder)));
+			configs.push(...(await this.configsIn(folder)));
 		return configs;
 	}
 
-	private async configFoldersBelow(directory: string): Promise<string[]> {
+	private async configsIn(folder: string): Promise<string[]> {
+		const configs = await this.list(folder);
+		if (configs.length > 0) return configs;
+		const plain = await this.adoptable(folder);
+		return plain ? [plain] : [];
+	}
+
+	private async configFoldersBelow(
+		directory: string,
+		skip: (folder: string) => boolean = () => false,
+		budget = { left: 200 }
+	): Promise<string[]> {
 		const found: string[] = [];
-		let budget = 200;
 		const visit = async (folder: string, depth: number) => {
-			const listing = await tryWithAsync(() =>
-				this.fileSystemService.readDirectory(folder)
-			);
+			const listing = await this.listing(folder);
 			for (const [name, type] of listing.isOk() ? listing.value : []) {
+				const child = path.join(folder, name);
 				if (
-					budget-- <= 0 ||
 					!isDirectoryType(type) ||
 					name.startsWith(".") ||
-					name === "node_modules"
+					name === "node_modules" ||
+					skip(child) ||
+					budget.left-- <= 0
 				)
 					continue;
-				const child = path.join(folder, name);
-				if ((await this.list(child)).length > 0) found.push(child);
+				if ((await this.configsIn(child)).length > 0) found.push(child);
 				else if (depth > 1) await visit(child, depth - 1);
 			}
 		};
@@ -573,22 +603,16 @@ export class ConfigDiscovery {
 				break;
 			}
 		const found: string[] = [];
-		for (const directory of folders.slice(0, last + 1)) {
-			const listing = await tryWithAsync(() =>
-				this.fileSystemService.readDirectory(directory)
-			);
-			for (const [name, type] of listing.isOk() ? listing.value : []) {
-				const child = path.join(directory, name);
-				if (
-					isDirectoryType(type) &&
-					!name.startsWith(".") &&
-					name !== "node_modules" &&
-					!samePath(child, target) &&
-					!isInside(target, child)
-				)
-					found.push(...(await this.list(child)));
-			}
-		}
+		const budget = { left: 200 };
+		const onTargetsWay = (child: string) =>
+			samePath(child, target) || isInside(target, child);
+		for (const directory of folders.slice(0, last + 1))
+			for (const folder of await this.configFoldersBelow(
+				directory,
+				onTargetsWay,
+				budget
+			))
+				found.push(...(await this.configsIn(folder)));
 		return found;
 	}
 

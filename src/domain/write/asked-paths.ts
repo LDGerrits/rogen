@@ -62,6 +62,7 @@ export class AskedPaths {
 		const configs = parts.flatMap((part) => part.configs);
 		return {
 			everyFile: false,
+			named: this.covering.named,
 			asked: this.covered,
 			configs,
 			errors: uniqueDiagnostics(parts.flatMap((part) => part.errors)),

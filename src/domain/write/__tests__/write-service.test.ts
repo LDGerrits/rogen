@@ -263,11 +263,11 @@ describe("skippedNotes", () => {
 		]);
 	});
 
-	it("should say a path no config reads is in no project file", () => {
+	it("should say no config reads a path", () => {
 		expect(
 			notesOf([{ path: "/repo/shared/A.luau", reason: "noConfig" }])
 		).toEqual([
-			"note: shared/A.luau: no config reads it, so it is in no project file.",
+			"note: shared/A.luau: no config reads it.",
 		]);
 	});
 });

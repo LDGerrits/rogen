@@ -747,6 +747,17 @@ describe("where command", () => {
 			expect(logService.texts("notice")).toEqual([]);
 		});
 
+		it("should keep the answer of each place named for an instance, though only one has it", async () => {
+			await write("src/game/Server/Only.luau");
+
+			await run({ _: ["game", "lobby", "ServerScriptService.Only"] });
+
+			expect(printed()).toEqual([
+				"game.rogen.json: src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"lobby.rogen.json: ServerScriptService.Only -> no file places it · a new file goes in src/lobby/Server/",
+			]);
+		});
+
 		it("should answer an instance no place has through each place, by where a new file goes", async () => {
 			const result = await run({ _: ["ServerScriptService.None"] });
 

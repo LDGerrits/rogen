@@ -112,6 +112,8 @@ export interface CoveredTargets {
 		readonly whole: boolean;
 	}[];
 	readonly uncovered: readonly number[];
+	/** Whether a config was named among the targets, which then answers them. */
+	readonly named: boolean;
 }
 
 export interface FailedConfigFile {

@@ -232,6 +232,7 @@ export class MockConfigService implements ConfigService {
 				whole,
 			})),
 			uncovered,
+			named: false,
 		});
 	}
 

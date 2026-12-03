@@ -203,6 +203,42 @@ describe("CoreConfigService selectCovering", () => {
 		]);
 	});
 
+	it("should name a place whose config is broken among the readers, since it may read the file", async () => {
+		await write("/repo/places/arena/default.rogen.json", "{ nope");
+		await start();
+
+		expect(
+			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should name the places that mount a folder through their tree as its readers", async () => {
+		await fs.createDirectory("/repo/Packages");
+		for (const name of ["lobby", "arena"])
+			await write(`/repo/places/${name}/default.rogen.json`, {
+				name,
+				sourcePaths: ["src"],
+				routes: ROUTES,
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: {
+						Packages: { $path: "../../Packages" },
+					},
+				},
+			});
+		await start();
+
+		expect(
+			await service.readersOf(onDisk("/repo/Packages/Promise.luau"))
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
 	it("should name the readers of a folder by the folder itself", async () => {
 		expect(
 			await service.readersOf(onDisk("/repo/places/shared/src"))
@@ -306,11 +342,14 @@ describe("CoreConfigService selectCovering", () => {
 
 	it("should answer an undefined target by the configs named with it, which then answer only for it", async () => {
 		const covered = (
-			await service.selectCovering([
-				onDisk("/repo/places/lobby/default.rogen.json"),
-				undefined,
-				onDisk("/repo/places/arena/default.rogen.json"),
-			])
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/lobby/default.rogen.json"),
+					undefined,
+					onDisk("/repo/places/arena/default.rogen.json"),
+				],
+				true
+			)
 		).unwrap();
 
 		expect(
@@ -334,13 +373,29 @@ describe("CoreConfigService selectCovering", () => {
 		expect(covered.uncovered).toEqual([]);
 	});
 
-	it("should keep a path given beside a config named for an undefined target", async () => {
+	it("should still read a named config whole beside an undefined target when not scoping", async () => {
 		const covered = (
 			await service.selectCovering([
 				onDisk("/repo/places/lobby/default.rogen.json"),
 				undefined,
-				onDisk("/repo/places/lobby/src/B.luau"),
 			])
+		).unwrap();
+
+		expect(covered.groups).toMatchObject([
+			{ indexes: [0, 1], whole: true },
+		]);
+	});
+
+	it("should keep a path given beside a config named for an undefined target", async () => {
+		const covered = (
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/lobby/default.rogen.json"),
+					undefined,
+					onDisk("/repo/places/lobby/src/B.luau"),
+				],
+				true
+			)
 		).unwrap();
 
 		expect(covered.groups).toMatchObject([
@@ -484,6 +539,36 @@ describe("CoreConfigService selectCovering for an instance", () => {
 
 		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
 			"/repo/default.project.json",
+		]);
+	});
+
+	it("should answer through a plain project file and the configs beside it", async () => {
+		await write("/repo/default.project.json", {
+			name: "Game",
+			tree: { $className: "DataModel" },
+		});
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/default.project.json",
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should answer through plain project files in the folders below", async () => {
+		for (const name of ["lobby", "match"]) {
+			await fs.delete(`/repo/${name}.rogen.json`);
+			await write(`/repo/places/${name}/default.project.json`, {
+				name,
+				tree: { $className: "DataModel" },
+			});
+		}
+		for (let index = 0; index < 250; index++)
+			await write(`/repo/assets/${index}.png`, "");
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/places/lobby/default.project.json",
+			"/repo/places/match/default.project.json",
 		]);
 	});
 
