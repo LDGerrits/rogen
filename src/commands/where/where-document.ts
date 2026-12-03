@@ -70,7 +70,6 @@ export const whereDocumentShape = S.object({
 				require: S.optional(S.string),
 				requireNote: S.optional(S.string),
 				mount: instancePathShape,
-				synced: S.optional(S.string),
 			}),
 			fileEntryShape(S.enum("ignored"), { pattern: S.string }),
 			fileEntryShape(S.enum("inProject"), { project: S.string }),
@@ -139,7 +138,6 @@ type LocationFields =
 			readonly requireNote?: string;
 			readonly instancePath?: readonly string[];
 			readonly mount: readonly string[];
-			readonly synced?: string;
 	  }
 	| { readonly status: "ignored"; readonly pattern: string }
 	| { readonly status: "inProject"; readonly project: string }
@@ -226,7 +224,6 @@ function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 				}),
 				...requireFieldsOf(location, requiring),
 				mount: location.node,
-				...(location.synced && { synced: toNative(location.synced) }),
 			};
 		case "inProject":
 			return { status: "inProject", project: toNative(location.project) };

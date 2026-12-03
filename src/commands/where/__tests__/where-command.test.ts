@@ -654,7 +654,46 @@ describe("where command", () => {
 			);
 		});
 
+		it("should not read the places beside when the place's own config answers, so their errors stay out", async () => {
+			await fs.createDirectory("/repo/.git");
+			await fs.writeFile(
+				"/repo/places/lobby/default.rogen.json",
+				"{ nope"
+			);
+			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });
+
+			const result = await harness.run("where", {
+				positionals: ["ServerScriptService.Main"],
+				options: {},
+			});
+
+			expect(result.isOk()).toBe(true);
+			expect(harness.log.texts("result")).toEqual([
+				"src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+			]);
+		});
+
+		it("should not answer by the places beside when the place's own config is broken", async () => {
+			await fs.createDirectory("/repo/.git");
+			await fs.writeFile(
+				"/repo/places/lobby/default.rogen.json",
+				"{ nope"
+			);
+			const harness = commandHarness({ fs, cwd: "/repo/places/lobby" });
+
+			const result = await harness.run("where", {
+				positionals: ["ServerScriptService.Main"],
+				options: {},
+			});
+
+			expect(result.isErr()).toBe(true);
+			expect(harness.log.texts("result").join("\n")).not.toContain(
+				"arena"
+			);
+		});
+
 		it("should answer an instance from a place's folder by that place first, else by the places beside it", async () => {
+			await fs.createDirectory("/repo/.git");
 			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });
 
 			await harness.run("where", {
@@ -1118,18 +1157,59 @@ describe("where command", () => {
 				syncRules: [
 					{ pattern: "*.lang", use: "moduleScript", suffix: ".lang" },
 				],
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Lib: { $path: "lib" } },
+				},
 			});
+			await write("lib/Thing.luau");
 			await write("src/Inventory/Server/Save.lang");
 			await write("out/Inventory/Server/Save.luau");
 
 			const result = await pipe(
-				"ServerScriptService.Inventory.Save:12: x"
+				"ServerScriptService.Inventory.Save:12: x\nReplicatedStorage.Lib.Thing:3: y"
 			);
 
 			expect(result.isOk()).toBe(true);
-			expect(text()).toBe("out/Inventory/Server/Save.luau:12: x");
+			expect(text()).toBe(
+				"out/Inventory/Server/Save.luau:12: x\nlib/Thing.luau:3: y"
+			);
 			expect(logService.texts("notice")).toEqual([
 				"note: out/Inventory/Server/Save.luau is compiled from src/Inventory/Server/Save.lang, which has the code to change.",
+			]);
+		});
+
+		it("should give the compiled file of an instance a config compiles in the JSON document", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "out",
+				syncRules: [
+					{ pattern: "*.lang", use: "moduleScript", suffix: ".lang" },
+				],
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Lib: { $path: "lib" } },
+				},
+			});
+			await write("src/Inventory/Server/Save.lang");
+			await write("lib/Thing.luau");
+
+			await run({
+				_: [
+					"ServerScriptService.Inventory.Save",
+					"ReplicatedStorage.Lib.Thing",
+				],
+				json: true,
+			});
+
+			const { locations } = JSON.parse(printed().join("\n")) as {
+				locations: { status: string; synced?: string }[];
+			};
+			expect(
+				locations.map(({ status, synced }) => [status, synced])
+			).toEqual([
+				["placed", "/repo/out/Inventory/Server/Save.luau"],
+				["mounted", undefined],
 			]);
 		});
 
@@ -1277,6 +1357,26 @@ describe("where command", () => {
 					options: {},
 				});
 			};
+
+			it("should fail before it rewrites when a config named beside '-' can't be read", async () => {
+				await writeJson("places/lobby/default.rogen.jsonc", {});
+
+				const result = await pipe(
+					"ServerScriptService.Only:5: b",
+					"places/lobby"
+				);
+
+				expect(result.isErr()).toBe(true);
+				expect(text()).toBe("ServerScriptService.Only:5: b");
+			});
+
+			it("should refuse a name that is no config and no file where no config is", async () => {
+				const result = await run({ _: ["lobbby"] });
+
+				expect((result as { error: Error }).error.message).toBe(
+					'"lobbby" is not a config here, and no file or folder has that name. Name a config or a path.'
+				);
+			});
 
 			it("should rewrite by the places below the root, and leave a line two places place apart", async () => {
 				const result = await pipe(

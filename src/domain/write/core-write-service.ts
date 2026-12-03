@@ -322,11 +322,66 @@ export class CoreWriteService implements WriteService {
 			if (located.isErr()) return located;
 			parts.push(located.value);
 		}
-		const locations = asking.value.mergeLocations(parts);
+		const nearer = asking.value.mergeLocations(parts);
+		const beside = await this.placingBeside(
+			asking.value,
+			nearer,
+			query.cwd
+		);
+		const locations =
+			beside.length > 0
+				? {
+						...asking.value.mergeLocations([...parts, ...beside]),
+						tierOf: new Map(
+							beside.flatMap(({ configs }) =>
+								configs.map(
+									({ config }) => [config.file, 1] as const
+								)
+							)
+						),
+					}
+				: nearer;
 		return ok({
 			locations,
 			skipped: locations.skipped,
 		});
+	}
+
+	/**
+	 * The configs around the nearest ones that place an instance those don't,
+	 * read only then and without their errors, which are about other places.
+	 */
+	private async placingBeside(
+		asking: AskedPaths,
+		nearer: Locations,
+		cwd: string
+	): Promise<Locations[]> {
+		if (asking.around.length === 0 || nearer.errors.length > 0) return [];
+		const placed = new Set(
+			nearer.configs.flatMap(({ instances }) =>
+				instances
+					.filter(({ files }) => files.length > 0)
+					.map(({ reference }) => reference.text)
+			)
+		);
+		const args = asking.instanceArgs
+			.filter(([instance]) => !placed.has(instance))
+			.map(([, arg]) => arg);
+		if (args.length === 0) return [];
+		const found: Locations[] = [];
+		for (const file of asking.around) {
+			const selection = await this.configService.select([file]);
+			if (selection.isErr()) continue;
+			const located = await this.locate(selection.value, { args, cwd });
+			if (
+				located.isOk() &&
+				located.value.configs.some(({ instances }) =>
+					instances.some(({ files }) => files.length > 0)
+				)
+			)
+				found.push({ ...located.value, errors: [] });
+		}
+		return found;
 	}
 
 	private async ask(
@@ -360,8 +415,7 @@ export class CoreWriteService implements WriteService {
 				!(await this.fileSystemService.exists(one.path))
 			) {
 				const names = (await this.configService.configsHere()).map(
-					(file) =>
-						configStem(path.basename(file)) ?? path.basename(file)
+					(file) => configStem(path.basename(file))!
 				);
 				return new UsageError(
 					`"${args[index]}" is not a config here, and no file or folder has that name.`,

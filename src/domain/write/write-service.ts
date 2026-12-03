@@ -67,7 +67,6 @@ export interface MountedLocation extends Located {
 	readonly node: readonly string[];
 	readonly instancePath?: readonly string[];
 	readonly code?: "module" | "script";
-	readonly synced?: string;
 }
 
 export interface CompiledLocation extends Located {

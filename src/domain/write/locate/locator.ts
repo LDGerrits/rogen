@@ -454,10 +454,11 @@ class ConfigLocator {
 		const layout = new CompiledLayout(this.config.compiled, this.tools);
 		return {
 			...found,
-			files: found.files.map((file) => ({
-				...file,
-				synced: layout.emittedPath(file.source),
-			})),
+			files: found.files.map((file) =>
+				file.status === "placed"
+					? { ...file, synced: layout.emittedPath(file.source) }
+					: file
+			),
 		};
 	}
 

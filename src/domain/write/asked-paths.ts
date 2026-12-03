@@ -24,6 +24,16 @@ export class AskedPaths {
 		return this.covering.groups;
 	}
 
+	get around(): readonly string[] {
+		return this.covering.around ?? [];
+	}
+
+	get instanceArgs(): (readonly [string, string])[] {
+		return this.asked.flatMap((one, index) =>
+			"instance" in one ? [[one.instance, this.args[index]] as const] : []
+		);
+	}
+
 	argsAt(indexes: readonly number[]): string[] {
 		return indexes.map((index) => this.args[index]);
 	}
@@ -63,7 +73,6 @@ export class AskedPaths {
 		return {
 			everyFile: false,
 			named: this.covering.named,
-			tierOf: this.covering.tierOf,
 			asked: this.covered,
 			configs,
 			errors: uniqueDiagnostics(parts.flatMap((part) => part.errors)),

@@ -225,7 +225,9 @@ registerCommand(
 					const [[file, placing]] = byFile;
 					const synced = new Set(
 						placing.map(({ location }) =>
-							"synced" in location ? location.synced : undefined
+							location.status === "placed"
+								? location.synced
+								: undefined
 						)
 					);
 					const [only] = synced;

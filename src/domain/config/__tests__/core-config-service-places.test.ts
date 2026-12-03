@@ -314,7 +314,16 @@ describe("CoreConfigService selectCovering", () => {
 		]);
 	});
 
-	it("should find the readers from inside the shared folder outside a repository too", async () => {
+	it("should look no higher than the folder shared with the working directory outside a repository", async () => {
+		await start({}, "/repo/places/shared");
+
+		expect(
+			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+		).toEqual([]);
+	});
+
+	it("should take a rokit.toml as the root of a repository without git", async () => {
+		await fs.writeFile("/repo/rokit.toml", "");
 		await start({}, "/repo/places/shared");
 
 		expect(
@@ -346,6 +355,7 @@ describe("CoreConfigService selectCovering", () => {
 	});
 
 	it("should read the working directory's config once for a path in it and an undefined target", async () => {
+		await fs.createDirectory("/repo/.git");
 		await start({}, "/repo/places/arena");
 
 		const covered = (
@@ -360,16 +370,10 @@ describe("CoreConfigService selectCovering", () => {
 				selection.entries[0].file,
 				indexes,
 			])
-		).toEqual([
-			["/repo/places/arena/default.rogen.json", [0, 1]],
-			["/repo/places/lobby/default.rogen.json", [0]],
+		).toEqual([["/repo/places/arena/default.rogen.json", [0, 1]]]);
+		expect(covered.around).toEqual([
+			"/repo/places/lobby/default.rogen.json",
 		]);
-		expect(covered.tierOf).toEqual(
-			new Map([
-				["/repo/places/arena/default.rogen.json", 0],
-				["/repo/places/lobby/default.rogen.json", 1],
-			])
-		);
 	});
 
 	it("should answer an undefined target through the places below a working directory without a config", async () => {
@@ -384,6 +388,7 @@ describe("CoreConfigService selectCovering", () => {
 	});
 
 	it("should answer an undefined target through the places beside a folder without a config", async () => {
+		await fs.createDirectory("/repo/.git");
 		await start({}, "/repo/places/shared");
 
 		const covered = (await service.selectCovering([undefined])).unwrap();

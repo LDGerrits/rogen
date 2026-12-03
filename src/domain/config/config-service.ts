@@ -113,7 +113,7 @@ export interface CoveredTargets {
 	}[];
 	readonly uncovered: readonly number[];
 	readonly named: boolean;
-	readonly tierOf?: ReadonlyMap<string, number>;
+	readonly around?: readonly string[];
 }
 
 export interface FailedConfigFile {

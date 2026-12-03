@@ -4,6 +4,7 @@ import {
 	isInside,
 	relativeTo,
 	samePath,
+	commonAncestor,
 	selfAndAncestors,
 	toPosix,
 } from "../../base/path.js";
@@ -68,6 +69,14 @@ const isNamelessConfig = (base: string): boolean =>
 
 const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
+
+/** What marks the root of a project's repository, where a search stops. */
+const REPOSITORY_MARKERS = [
+	".git",
+	"rokit.toml",
+	"aftman.toml",
+	"foreman.toml",
+];
 
 export class ConfigDiscovery {
 	private kept: Map<string, Promise<unknown>> | undefined;
@@ -612,28 +621,54 @@ export class ConfigDiscovery {
 	}
 
 	async configsAround(target: string, fromItsOwn = false): Promise<string[]> {
-		const onTargetsWay = (child: string) =>
-			samePath(child, target) || isInside(target, child);
-		for (const [index, directory] of (
-			await this.foldersUp(target)
-		).entries()) {
+		const start = (await this.fileSystemService.isDirectory(target))
+			? target
+			: path.dirname(target);
+		return this.remembered(`around\0${start}\0${fromItsOwn}`, () =>
+			this.searchAround(start, fromItsOwn)
+		);
+	}
+
+	private async searchAround(
+		start: string,
+		fromItsOwn: boolean
+	): Promise<string[]> {
+		const folders = [...selfAndAncestors(start)];
+		const root =
+			(await this.repositoryRoot(folders)) ??
+			commonAncestor([start, this.environmentService.cwd]);
+		const onTheWay = (child: string) =>
+			samePath(child, start) || isInside(start, child);
+		for (const [index, directory] of folders.entries()) {
 			const found: string[] = [];
 			for (const folder of await this.configFoldersBelow(
 				directory,
-				onTargetsWay
+				onTheWay
 			))
 				found.push(...(await this.configsIn(folder)));
 			if (
 				found.length > 0 ||
-				(await this.fileSystemService.exists(
-					path.join(directory, ".git")
-				)) ||
+				samePath(directory, root) ||
 				((index > 0 || !fromItsOwn) &&
 					(await this.configsIn(directory)).length > 0)
 			)
 				return found;
 		}
 		return [];
+	}
+
+	private async repositoryRoot(
+		folders: readonly string[]
+	): Promise<string | undefined> {
+		for (const folder of folders)
+			for (const marker of REPOSITORY_MARKERS)
+				if (
+					await this.remembered(`exists\0${folder}\0${marker}`, () =>
+						this.fileSystemService.exists(path.join(folder, marker))
+					)
+				)
+					return folder;
+		return undefined;
 	}
 
 	private async foldersUp(target: string): Promise<string[]> {

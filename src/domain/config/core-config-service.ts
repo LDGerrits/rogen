@@ -109,7 +109,9 @@ export class CoreConfigService implements ConfigService {
 		);
 	}
 
-	private async instanceTiers(): Promise<Result<string[][], Error>> {
+	private async instanceConfigs(): Promise<
+		Result<{ near: string[]; around: string[] }, Error>
+	> {
 		const here = await this.select([]);
 		const { cwd } = this.environmentService;
 		let near: string[];
@@ -131,8 +133,11 @@ export class CoreConfigService implements ConfigService {
 			near.length > 0 ? path.dirname(near[0]) : cwd,
 			near.length > 0
 		);
-		const tiers = [near, around].filter((tier) => tier.length > 0);
-		return tiers.length > 0 ? ok(tiers) : here.map(() => []);
+		if (near.length === 0 && around.length === 0 && here.isErr())
+			return here;
+		return ok(
+			near.length > 0 ? { near, around } : { near: around, around: [] }
+		);
 	}
 
 	async selectHere(): Promise<ReloadableSelection> {
@@ -200,8 +205,7 @@ export class CoreConfigService implements ConfigService {
 					.filter(({ whole }) => whole)
 					.map(({ file }) => ({ file, whole: false }))
 			: [];
-		let instances: string[] | undefined;
-		const tierOf = new Map<string, number>();
+		let instances: { near: string[]; around: string[] } | undefined;
 		for (const [index, target] of targets.entries()) {
 			if (namedScopePaths && scoped && isNamed(index)) continue;
 			let covers: ConfigCover[];
@@ -209,13 +213,11 @@ export class CoreConfigService implements ConfigService {
 				covers = named;
 			else if (target === undefined) {
 				if (!instances) {
-					const tiers = await this.instanceTiers();
-					if (tiers.isErr()) return tiers;
-					instances = tiers.value.flat();
-					for (const [tier, files] of tiers.value.entries())
-						for (const file of files) tierOf.set(file, tier);
+					const found = await this.instanceConfigs();
+					if (found.isErr()) return found;
+					instances = found.value;
 				}
-				covers = instances.map((file) => ({ file, whole: false }));
+				covers = instances.near.map((file) => ({ file, whole: false }));
 			} else covers = coversAt.get(index)!;
 			if (covers.length === 0) {
 				uncovered.push(index);
@@ -245,7 +247,7 @@ export class CoreConfigService implements ConfigService {
 			})),
 			uncovered,
 			named: named.length > 0,
-			tierOf,
+			around: instances?.around ?? [],
 		});
 	}
 
