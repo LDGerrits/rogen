@@ -112,7 +112,6 @@ export interface CoveredTargets {
 		readonly whole: boolean;
 	}[];
 	readonly uncovered: readonly number[];
-	/** Whether a config was named among the targets, which then answers them. */
 	readonly named: boolean;
 }
 
@@ -150,10 +149,6 @@ export interface ConfigService {
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;
 	selectNearest(): Promise<Result<ReloadableSelection, Error>>;
-	/**
-	 * With `namedScopePaths`, a config named among the targets answers the
-	 * other paths alone instead of being read whole.
-	 */
 	selectCovering(
 		targets: readonly (string | undefined)[],
 		namedScopePaths?: boolean

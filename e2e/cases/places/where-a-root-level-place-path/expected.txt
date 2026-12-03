@@ -62,7 +62,7 @@ stdout:
 $ rogen where README.md
 exit 0
 stderr:
-  note: README.md: no config reads it, so it is in no project file.
+  note: README.md: no config reads it.
 
 $ rogen where
 exit 0

@@ -383,9 +383,7 @@ export class ConfigDiscovery {
 		);
 	}
 
-	/** Reads each folder once while `run` looks for the configs of many paths. */
 	async withListingsKept<T>(run: () => Promise<T>): Promise<T> {
-		if (this.listings) return run();
 		this.listings = new Map();
 		try {
 			return await run();

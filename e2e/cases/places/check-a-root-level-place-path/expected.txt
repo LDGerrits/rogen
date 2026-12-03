@@ -63,7 +63,7 @@ stdout:
 $ rogen check README.md
 exit 0
 stderr:
-  note: README.md: no config reads it, so it is in no project file.
+  note: README.md: no config reads it.
 
 $ rogen check
 exit 1
