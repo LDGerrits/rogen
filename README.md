@@ -72,7 +72,7 @@ A file goes where its [folder or `@` suffix](https://rogen-roblox.vercel.app/doc
 
 ```bash
 rokit init   # only in a folder with no rokit.toml
-rokit add ldgerrits/rogen@2.0.0-rc.2
+rokit add ldgerrits/rogen@2.0.0-rc.3
 rogen init
 ```
 
