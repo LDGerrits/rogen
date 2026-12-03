@@ -19,11 +19,11 @@ export type StudioRow = [
 const luauDisk: DiskRow[] = [
 	["src/", 0],
 	["Inventory/", 1],
-	["UI/", 2],
-	["InventoryHud.luau", 3, "hud", "replicated"],
-	["ItemSlot.luau", 3, "slot", "replicated"],
-	["InventoryController@client.luau", 2, "ctrl", "client"],
-	["InventoryInput@client.luau", 2, "input", "client"],
+	["client/", 2, "", "client"],
+	["InventoryController.luau", 3, "ctrl", "client"],
+	["InventoryHud.luau", 3, "hud", "client"],
+	["InventoryInput.luau", 3, "input", "client"],
+	["ItemTooltip.luau", 3, "tip", "client"],
 	["InventoryService@server.luau", 2, "svc", "server"],
 	["InventoryStore@server.luau", 2, "store", "server"],
 	["InventoryTypes.luau", 2, "types", "replicated"],
@@ -34,11 +34,11 @@ const luauDisk: DiskRow[] = [
 const tsDisk: DiskRow[] = [
 	["src/", 0],
 	["inventory/", 1],
-	["ui/", 2],
-	["inventory-hud.tsx", 3, "hud", "replicated"],
-	["item-slot.tsx", 3, "slot", "replicated"],
-	["inventory-controller@client.ts", 2, "ctrl", "client"],
-	["inventory-input@client.ts", 2, "input", "client"],
+	["client/", 2, "", "client"],
+	["inventory-controller.ts", 3, "ctrl", "client"],
+	["inventory-hud.tsx", 3, "hud", "client"],
+	["inventory-input.ts", 3, "input", "client"],
+	["item-tooltip.tsx", 3, "tip", "client"],
 	["inventory-service@server.ts", 2, "svc", "server"],
 	["inventory-store@server.ts", 2, "store", "server"],
 	["inventory-types.ts", 2, "types", "replicated"],
@@ -53,9 +53,6 @@ const luauStudio: StudioRow[] = [
 	["types", "InventoryTypes", 3, "script", "replicated"],
 	["cat", "ItemCatalog", 3, "script", "replicated"],
 	["icons", "ItemIcons", 3, "model", "replicated"],
-	["", "UI", 3, "folder", "replicated"],
-	["hud", "InventoryHud", 4, "script", "replicated"],
-	["slot", "ItemSlot", 4, "script", "replicated"],
 	["", "ServerScriptService", 0, "service", "server"],
 	["", "Inventory", 1, "folder", "server"],
 	["svc", "InventoryService", 2, "script", "server"],
@@ -64,7 +61,9 @@ const luauStudio: StudioRow[] = [
 	["", "StarterPlayerScripts", 1, "service", "client"],
 	["", "Inventory", 2, "folder", "client"],
 	["ctrl", "InventoryController", 3, "script", "client"],
+	["hud", "InventoryHud", 3, "script", "client"],
 	["input", "InventoryInput", 3, "script", "client"],
+	["tip", "ItemTooltip", 3, "script", "client"],
 ];
 
 const tsStudio: StudioRow[] = [
@@ -74,9 +73,6 @@ const tsStudio: StudioRow[] = [
 	["types", "inventory-types", 3, "script", "replicated"],
 	["cat", "item-catalog", 3, "script", "replicated"],
 	["icons", "item-icons", 3, "script", "replicated"],
-	["", "ui", 3, "folder", "replicated"],
-	["hud", "inventory-hud", 4, "script", "replicated"],
-	["slot", "item-slot", 4, "script", "replicated"],
 	["", "ServerScriptService", 0, "service", "server"],
 	["", "inventory", 1, "folder", "server"],
 	["svc", "inventory-service", 2, "script", "server"],
@@ -85,7 +81,9 @@ const tsStudio: StudioRow[] = [
 	["", "StarterPlayerScripts", 1, "service", "client"],
 	["", "inventory", 2, "folder", "client"],
 	["ctrl", "inventory-controller", 3, "script", "client"],
+	["hud", "inventory-hud", 3, "script", "client"],
 	["input", "inventory-input", 3, "script", "client"],
+	["tip", "item-tooltip", 3, "script", "client"],
 ];
 
 export const disk: Record<Lang, DiskRow[]> = { luau: luauDisk, ts: tsDisk };
@@ -103,7 +101,17 @@ export function L({ luau, ts }: { luau: ReactNode; ts: ReactNode }) {
 	);
 }
 
-export function Name({ name, colour }: { name: string; colour?: Service }) {
+export function Name({
+	name,
+	colour,
+	folder,
+}: {
+	name: string;
+	colour?: Service;
+	folder?: boolean;
+}) {
+	if (folder && (colour === "server" || colour === "client"))
+		return <span className={`nm c-${colour}`}>{name}</span>;
 	const at = name.indexOf("@");
 	if (at < 0) return <span className="nm">{name}</span>;
 	const dot = name.lastIndexOf(".");

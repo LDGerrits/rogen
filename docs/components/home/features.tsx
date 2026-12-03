@@ -22,23 +22,17 @@ const tree: TreeRow[] = [
 	{ luau: "src/", ts: "src/", depth: 0 },
 	{ luau: "Combat/", ts: "combat/", depth: 1 },
 	{ luau: "Inventory/", ts: "inventory/", depth: 1, selected: true },
-	{ luau: "UI/", ts: "ui/", depth: 2, colour: "replicated" },
+	{ luau: "client/", ts: "client/", depth: 2, colour: "client" },
+	{
+		luau: "InventoryController.luau",
+		ts: "inventory-controller.ts",
+		depth: 3,
+		colour: "client",
+	},
 	{
 		luau: "InventoryHud.luau",
 		ts: "inventory-hud.tsx",
 		depth: 3,
-		colour: "replicated",
-	},
-	{
-		luau: "ItemSlot.luau",
-		ts: "item-slot.tsx",
-		depth: 3,
-		colour: "replicated",
-	},
-	{
-		luau: "InventoryController@client.luau",
-		ts: "inventory-controller@client.ts",
-		depth: 2,
 		colour: "client",
 	},
 	{
@@ -90,7 +84,11 @@ function TreeName({ name, colour }: { name: string; colour?: Service }) {
 	return (
 		<>
 			{!folder && <FileIcon name={name} />}
-			<Name name={name.replace(/\/$/, "")} colour={colour} />
+			<Name
+				name={name.replace(/\/$/, "")}
+				colour={colour}
+				folder={folder}
+			/>
 		</>
 	);
 }

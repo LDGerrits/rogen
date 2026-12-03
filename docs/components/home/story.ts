@@ -23,9 +23,7 @@ const WORDS: Record<Lang, Words> = {
 		suffix: "@server",
 		ext: ".luau",
 		disk: [
-			"UI/",
-			"InventoryController@client.luau",
-			"InventoryInput@client.luau",
+			"client/",
 			"InventoryService@server.luau",
 			"InventoryStore@server.luau",
 			"InventoryTypes.luau",
@@ -47,9 +45,7 @@ const WORDS: Record<Lang, Words> = {
 		suffix: "@server",
 		ext: ".ts",
 		disk: [
-			"ui/",
-			"inventory-controller@client.ts",
-			"inventory-input@client.ts",
+			"client/",
 			"inventory-service@server.ts",
 			"inventory-store@server.ts",
 			"inventory-types.ts",
@@ -67,7 +63,7 @@ const WORDS: Record<Lang, Words> = {
 	},
 };
 let W = WORDS.luau;
-const FILE = 3;
+const FILE = 1;
 
 const STEPS: { kicker: string; line: () => string; tracks: Track[] }[] = [
 	{
@@ -179,7 +175,7 @@ const explorer = (): ExplorerRow[] => [
 	},
 	{ name: W.file, depth: 2, icon: "script", roles: ["file"] },
 	{
-		name: W.disk[4].replace(/@.*/, ""),
+		name: W.disk[FILE + 1].replace(/@.*/, ""),
 		depth: 2,
 		icon: "script",
 		roles: ["arrive", "dim"],

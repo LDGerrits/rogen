@@ -24,62 +24,69 @@ import { disk, Name, studio, studioClass, type DiskRow } from "./inventory";
 import { useLang, type Lang } from "./lang";
 import { delay } from "./more-link";
 
-type ViewId = "folder" | "name" | "mixed";
+type ViewId = "mixed" | "folder" | "name";
 type Row = DiskRow;
+
+const sided = (colour?: Service) => colour === "server" || colour === "client";
+const bare = (name: string) => name.replace(/@\w+/, "");
+const marked = (name: string, colour: Service) => {
+	const dot = name.lastIndexOf(".");
+	return `${name.slice(0, dot)}@${colour}${name.slice(dot)}`;
+};
 
 function viewsOf(lang: Lang) {
 	const rows = disk[lang];
-	const shared = rows.filter(
-		([, , , colour]) => colour !== "server" && colour !== "client"
+	const head = rows.slice(0, 2);
+	const files = rows.filter(
+		([name, depth]) => depth > 1 && !name.endsWith("/")
 	);
-	const named = (colour: Service) => rows.filter((row) => row[3] === colour);
-	const routed = (colour: Service, folder: string): Row[] => [
-		[folder, 2, "", colour],
-		...named(colour).map(([name, , key]): Row => [
-			name.replace(/@\w+/, ""),
-			3,
+	const shared = files.filter(([, , , colour]) => !sided(colour));
+	const folder = (colour: Service): Row[] => [
+		[`${colour}/`, 2, "", colour],
+		...files
+			.filter((row) => row[3] === colour)
+			.map(([name, , key]): Row => [bare(name), 3, key, colour]),
+	];
+	const named = files
+		.map(([name, , key, colour]): Row => [
+			sided(colour) ? marked(bare(name), colour!) : name,
+			2,
 			key,
 			colour,
-		]),
-	];
+		])
+		.sort((a, b) => a[0].localeCompare(b[0]));
 	const views: Record<ViewId, { label: string; desc: string; rows: Row[] }> =
 		{
+			mixed: {
+				label: "Folder and name",
+				desc: "The client scripts share a client folder, and the two server scripts carry @server. Everything else goes to ReplicatedStorage through the * route.",
+				rows,
+			},
 			folder: {
-				label: "By folder",
-				desc: "Put files in a client or server folder. In Studio, that folder disappears and its files sit directly in the feature's folder.",
+				label: "Folders",
+				desc: "Each side gets a folder. In Studio, that folder disappears and its files sit directly in the feature's folder.",
 				rows: [
-					...shared.slice(0, 5),
-					...routed("client", "client/"),
-					...routed("server", "server/"),
-					...shared.slice(5),
+					...head,
+					...folder("client"),
+					...folder("server"),
+					...shared,
 				],
 			},
 			name: {
-				label: "By name",
-				desc: "Mark only the files that belong on one side. Everything else goes to ReplicatedStorage through the * route.",
-				rows,
-			},
-			mixed: {
-				label: "Both",
-				desc: "Mix them in one feature: a server folder for the server's files, and @client on a client file.",
-				rows: [
-					...shared.slice(0, 5),
-					...routed("server", "server/"),
-					...named("client"),
-					...shared.slice(5),
-				],
+				label: "Names",
+				desc: "Each file that belongs on one side says so in its name.",
+				rows: [...head, ...named],
 			},
 		};
 	return views;
 }
-const ids: ViewId[] = ["folder", "name", "mixed"];
+const ids: ViewId[] = ["mixed", "folder", "name"];
 const MAX_ROWS = Math.max(...ids.map((id) => viewsOf("luau")[id].rows.length));
 
 function DiskRows({ rows }: { rows: Row[] }) {
 	const depths = rows.map((row) => ({ depth: row[1] }));
 	return rows.map(([name, depth, key, colour], i) => {
 		const folder = name.endsWith("/");
-		const bare = name.replace(/\/$/, "");
 		return (
 			<li
 				key={`${name}${depth}`}
@@ -93,11 +100,11 @@ function DiskRows({ rows }: { rows: Row[] }) {
 				<IndentGuides depth={depth} />
 				{folder && <Chevron open={hasChildren(depths, i)} />}
 				{!folder && <FileIcon name={name} />}
-				{folder && colour ? (
-					<span className={`nm c-${colour}`}>{bare}</span>
-				) : (
-					<Name name={bare} colour={key ? colour : undefined} />
-				)}
+				<Name
+					name={name.replace(/\/$/, "")}
+					colour={folder || key ? colour : undefined}
+					folder={folder}
+				/>
 			</li>
 		);
 	});
@@ -106,8 +113,8 @@ function DiskRows({ rows }: { rows: Row[] }) {
 export function RouteViews({ guide }: { guide: ReactNode }) {
 	const lang = useLang();
 	const views = viewsOf(lang);
-	const [view, setView] = useState<ViewId>("folder");
-	const [shown, setShown] = useState<ViewId>("folder");
+	const [view, setView] = useState<ViewId>("mixed");
+	const [shown, setShown] = useState<ViewId>("mixed");
 	const [entering, setEntering] = useState(false);
 	const toggle = useRef<HTMLDivElement>(null);
 	const knob = useRef<HTMLSpanElement>(null);
