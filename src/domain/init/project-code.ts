@@ -49,7 +49,6 @@ export interface SetupProject {
 	readonly processedPath?: string;
 	readonly capturedKeys?: readonly string[];
 	readonly unmounted?: readonly string[];
-	readonly literal?: readonly string[];
 	readonly bare?: readonly string[];
 	readonly liftedComments?: number;
 	derivedRoutes?(dirs: readonly string[]): DerivedRoutes | undefined;

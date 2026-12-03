@@ -1612,104 +1612,6 @@ describe("CoreInitService", () => {
 			expect(plan?.warnings).toEqual([]);
 		});
 
-		it("should mount a folder with a syntax name only once when the tree mounts the folder that holds it", async () => {
-			await lift({
-				ReplicatedStorage: {
-					Shared: { $path: "src/shared" },
-					Lib: { $path: "src/lib/a" },
-				},
-			});
-			await write("src/shared/Util.luau");
-			await write("src/lib/a/^X/Y.luau");
-
-			const plan = await planOf();
-
-			expect(plan?.notes.join("\n")).not.toContain("route syntax");
-		});
-
-		it("should keep a lone folder that the tree mounts twice in the tree and route nothing", async () => {
-			const tree = {
-				ReplicatedStorage: { Code: { $path: "src" } },
-				ServerScriptService: { Code: { $path: "src" } },
-			};
-			await lift(tree);
-			await write("src/A/M.luau");
-			await write("src/N.luau");
-
-			const plan = await planOf();
-
-			expect(configOf(plan)).toMatchObject({
-				sourcePaths: [],
-				tree: { $className: "DataModel", ...tree },
-			});
-			expect(plan?.notes).toContain(
-				"Kept the mounts of src in the tree, since a folder mounted more than once can't be routed."
-			);
-		});
-
-		it("should mount a folder with a syntax name and a project file of its own under the name of that project", async () => {
-			await lift({
-				ReplicatedStorage: { Shared: { $path: "src/shared" } },
-			});
-			await write("src/shared/Util.luau");
-			await write("src/shared/^Up/src/A.luau");
-			await write(
-				"src/shared/^Up/default.project.json",
-				JSON.stringify({ name: "Net", tree: { $path: "src" } })
-			);
-
-			const plan = await planOf();
-
-			expect(configOf(plan).tree).toMatchObject({
-				ReplicatedStorage: {
-					Shared: { Net: { $path: "src/shared/^Up" } },
-				},
-			});
-			expect(configOf(plan).tree?.ReplicatedStorage).not.toHaveProperty(
-				"Shared.^Up"
-			);
-		});
-
-		it("should mount a folder with a syntax name and a nameless project file under the name of the folder", async () => {
-			await lift({
-				ReplicatedStorage: { Shared: { $path: "src/shared" } },
-			});
-			await write("src/shared/Util.luau");
-			await write("src/shared/^Up/src/A.luau");
-			await write(
-				"src/shared/^Up/default.project.json",
-				JSON.stringify({ tree: { $path: "src" } })
-			);
-
-			const plan = await planOf();
-
-			expect(configOf(plan).tree).toMatchObject({
-				ReplicatedStorage: {
-					Shared: { "^Up": { $path: "src/shared/^Up" } },
-				},
-			});
-		});
-
-		it("should keep a lone mounted folder with a project file of its own in the tree and route nothing", async () => {
-			const tree = { ReplicatedStorage: { Thing: { $path: "pkg" } } };
-			await lift(tree);
-			await write("pkg/lib/A.luau");
-			await write(
-				"pkg/default.project.json",
-				JSON.stringify({ name: "P", tree: { $className: "Folder" } })
-			);
-
-			const plan = await planOf();
-
-			expect(configOf(plan)).toMatchObject({
-				sourcePaths: [],
-				tree: { $className: "DataModel", ...tree },
-			});
-			expect(plan?.notes).toContain(
-				"Kept the mounts of pkg in the tree, since a folder with a project file of its own is one instance."
-			);
-		});
-
 		it("should keep a folder inside a mounted folder with an init file in the tree, not make it the source path", async () => {
 			const tree = {
 				ReplicatedStorage: { Game: { $path: "src" } },
@@ -1727,24 +1629,6 @@ describe("CoreInitService", () => {
 			});
 			expect(plan?.notes).toContain(
 				"Kept the mounts of src and src/Sub in the tree, since a folder with an init file is one instance."
-			);
-		});
-
-		it("should name both reasons when an init folder and a folder mounted twice stay in the tree", async () => {
-			await lift({
-				ReplicatedStorage: {
-					Lib: { $path: "lib" },
-					Code: { $path: "src" },
-				},
-				ServerScriptService: { Code: { $path: "src" } },
-			});
-			await write("lib/init.luau");
-			await write("src/N.luau");
-
-			const plan = await planOf();
-
-			expect(plan?.notes).toContain(
-				"Kept the mounts of lib and src in the tree, since a folder with an init file is one instance and a folder mounted more than once can't be routed."
 			);
 		});
 

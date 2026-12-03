@@ -76,13 +76,7 @@ export class MountedCode {
 			)
 				return { sourcePaths: [source], processed, folders };
 		}
-		const remounted = project.remountedFolders();
-		const whole = folders.filter(
-			(folder) =>
-				project.holdsInit(folder) ||
-				project.holdsProject(folder) ||
-				remounted.includes(folder)
-		);
+		const whole = folders.filter((folder) => project.holdsInit(folder));
 		const routable = folders.filter(
 			(folder) => !whole.some((kept) => containsPosix(kept, folder))
 		);

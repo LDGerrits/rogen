@@ -14,7 +14,6 @@ import {
 	UnloadedConfig,
 	WrittenConfig,
 	routeWordsOf,
-	hasRouteSyntax,
 	folderNameOf,
 	readFolderName,
 	routeMarkOf,
@@ -353,30 +352,5 @@ describe("folderNameOf", () => {
 describe("routeMarkOf", () => {
 	it("should put an at sign before the route", () => {
 		expect(routeMarkOf("client")).toBe("@client");
-	});
-});
-
-describe("hasRouteSyntax", () => {
-	it.each([
-		["^Up", "folder"],
-		["(Hidden)", "folder"],
-		["Ui@client", "folder"],
-		["Net.client", "folder"],
-		["Net.server", "folder"],
-		["^Save.luau", "file"],
-		["Save@server.luau", "file"],
-	] as const)("should read %s as route syntax", (name, kind) => {
-		expect(hasRouteSyntax(name, kind)).toBe(true);
-	});
-
-	it.each([
-		["Ui", "folder"],
-		["Net.clients", "folder"],
-		["icon@2x", "folder"],
-		["Save.luau", "file"],
-		["Boot.server.luau", "file"],
-		["icon@2x.model.json", "file"],
-	] as const)("should read %s as a plain name", (name, kind) => {
-		expect(hasRouteSyntax(name, kind)).toBe(false);
 	});
 });

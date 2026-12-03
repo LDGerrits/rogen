@@ -52,10 +52,7 @@ stdout:
     "notes": [
       "Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.",
       "Left out Workspace/Map and Workspace/Level/Props, since they point into src and Rogen generates that code now.",
-      "Kept what Workspace/Map and Workspace/Level/Props set in the tree, on the node the route lands on.",
-      "Kept ReplicatedStorage/Deep in the tree as a $path mount, since a route can't carry its settings.",
-      "Mounted src/props/deep at Workspace/Map/props/deep too, where Rojo had it inside Workspace/Map/props, since a route leaves out a folder that the tree mounts.",
-      "Mounted src/props/deep at Workspace/Level/Props/deep too, where Rojo had it inside Workspace/Level/Props, since a route leaves out a folder that the tree mounts."
+      "Kept what Workspace/Map and Workspace/Level/Props set in the tree, on the node the route lands on."
     ],
     "warnings": [
       {
@@ -89,14 +86,6 @@ default.project.json:
   "name": "game",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {
-      "Deep": {
-        "$properties": {
-          "Archivable": false
-        },
-        "$path": "src/props/deep"
-      }
-    },
     "Workspace": {
       "Level": {
         "$className": "Folder",
@@ -108,7 +97,9 @@ default.project.json:
             }
           },
           "deep": {
-            "$path": "src/props/deep"
+            "$path": {
+              "optional": "src/props/deep"
+            }
           },
           "$attributes": {
             "Kind": "prop"
@@ -120,12 +111,6 @@ default.project.json:
         "A": {
           "$path": {
             "optional": "src/A.luau"
-          }
-        },
-        "props": {
-          "$className": "Folder",
-          "deep": {
-            "$path": "src/props/deep"
           }
         },
         "$properties": {
@@ -154,29 +139,14 @@ default.rogen.json:
     "Workspace": {
       "Map": {
         "$className": "Folder",
-        "props": {
-          "$className": "Folder",
-          "deep": {
-            "$path": "src/props/deep"
-          }
-        },
         "$properties": { "Archivable": false }
       },
       "Level": {
         "$className": "Folder",
         "Props": {
           "$className": "Model",
-          "deep": {
-            "$path": "src/props/deep"
-          },
           "$attributes": { "Kind": "prop" }
         }
-      }
-    },
-    "ReplicatedStorage": {
-      "Deep": {
-        "$path": "src/props/deep",
-        "$properties": { "Archivable": false }
       }
     }
   }
@@ -184,9 +154,6 @@ default.rogen.json:
 
 $ rojo sourcemap default.project.json
 game: DataModel
-  ReplicatedStorage: ReplicatedStorage
-    Deep: Folder
-      C: ModuleScript  <- src/props/deep/C.luau
   Workspace: Workspace
     Level: Folder
       Props: Model
@@ -195,6 +162,3 @@ game: DataModel
           C: ModuleScript  <- src/props/deep/C.luau
     Map: Folder
       A: ModuleScript  <- src/A.luau
-      props: Folder
-        deep: Folder
-          C: ModuleScript  <- src/props/deep/C.luau

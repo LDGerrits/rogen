@@ -32,7 +32,6 @@ export interface CarriedCode {
 	readonly processed?: ProcessedOutput;
 	readonly keptCode: readonly string[];
 	readonly unmounted: readonly string[];
-	readonly literal: readonly string[];
 	readonly bare: readonly string[];
 	readonly comments?: number;
 }
@@ -78,10 +77,6 @@ export class CarriedProject implements SetupProject {
 
 	get bare(): readonly string[] {
 		return this.carried.bare;
-	}
-
-	get literal(): readonly string[] {
-		return this.carried.literal;
 	}
 
 	get written(): WrittenTree | undefined {
@@ -132,7 +127,7 @@ export class CarriedProject implements SetupProject {
 		if (keptCode.length > 0)
 			builder.addNote(
 				sourcePaths.length === 0
-					? `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree, since ${this.keptBecause(keptCode)}.`
+					? `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree, since a folder with an init file is one instance.`
 					: `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree. To route their code, move the folders into ${sourcePaths[0]}.`
 			);
 		if (code.othersNote) builder.addNote(code.othersNote);
@@ -144,23 +139,6 @@ export class CarriedProject implements SetupProject {
 		}
 		if (code.compilerNote) builder.addNote(code.compilerNote);
 		this.planNextSteps(builder, code);
-	}
-
-	private keptBecause(kept: readonly string[]): string {
-		const { project } = this.tree;
-		const remounted = project.remountedFolders();
-		const reasons = [
-			...(kept.some((folder) => project.holdsInit(folder))
-				? ["a folder with an init file is one instance"]
-				: []),
-			...(kept.some((folder) => project.holdsProject(folder))
-				? ["a folder with a project file of its own is one instance"]
-				: []),
-			...(kept.some((folder) => remounted.includes(folder))
-				? ["a folder mounted more than once can't be routed"]
-				: []),
-		];
-		return joinedWithAnd(reasons);
 	}
 
 	private planNextSteps(builder: InitPlanBuilder, code: CodePlan): void {

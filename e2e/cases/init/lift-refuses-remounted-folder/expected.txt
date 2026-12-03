@@ -1,0 +1,6 @@
+$ rogen init --non-interactive
+exit 1
+stdout: (not shown)
+stderr:
+  default.project.json - error: the config init would write builds a different place than default.project.json (1 instance differs), so init writes nothing. Keep using default.project.json, which Rogen runs as Rojo does, or report this project. (init.liftDiffers)
+    ServerScriptService/Server/Admin/A: Rojo puts src/server/Admin/A.server.luau here; the lifted config puts it at ServerScriptService/Admin/A.

@@ -265,49 +265,6 @@ describe("CodeFinder.scriptSuffixKeys", () => {
 	});
 });
 
-describe("CodeFinder.syntaxPaths", () => {
-	const cwd = path.resolve("/mock/workspace");
-	let fs: MemoryFileSystemService;
-
-	const write = async (file: string) => {
-		await fs.writeFile(path.join(cwd, file), "");
-	};
-
-	beforeEach(async () => {
-		fs = new MemoryFileSystemService();
-		await fs.createDirectory(cwd);
-	});
-
-	it("should leave out what globIgnorePaths ignores", async () => {
-		await write("src/Old/^Up/A.luau");
-		await write("src/New/^Down/B.luau");
-
-		expect(
-			await codeFinderOf(fs).syntaxPaths(cwd, ["src"], ["src/Old"])
-		).toEqual(["src/New/^Down"]);
-	});
-
-	it("should list the folders and instance files whose names Rogen reads as syntax, without what is inside them", async () => {
-		await write("src/shared/^Up/A.luau");
-		await write("src/shared/(Hidden)/B.luau");
-		await write("src/shared/Deep/Net.client/C.luau");
-		await write("src/shared/Deep/Save@server.luau");
-		await write("src/shared/^Hoist.luau");
-		await write("src/shared/Plain/D.luau");
-		await write("src/shared/node_modules/^Skip/E.luau");
-		await write("src/shared/icon@2x.png");
-		await write("src/shared/Meta@x.meta.json");
-
-		expect(await codeFinderOf(fs).syntaxPaths(cwd, ["src"], [])).toEqual([
-			"src/shared/(Hidden)",
-			"src/shared/Deep/Net.client",
-			"src/shared/Deep/Save@server.luau",
-			"src/shared/^Hoist.luau",
-			"src/shared/^Up",
-		]);
-	});
-});
-
 describe("CodeFinder.holdsNoInstances", () => {
 	const cwd = path.resolve("/mock/workspace");
 	let fs: MemoryFileSystemService;
