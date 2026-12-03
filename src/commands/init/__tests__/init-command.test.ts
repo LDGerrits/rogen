@@ -225,6 +225,23 @@ describe("init command", () => {
 			);
 		});
 
+		it("should import AGENTS.md into the files made since its rules were added", async () => {
+			await write("AGENTS.md", "<!-- rogen -->\n<!-- /rogen -->\n");
+			await write("CLAUDE.md", "Use tabs.\n");
+			const logService = new MockLogService();
+
+			await runInit(new MockPromptService([], false), logService, {
+				"agent-rules": true,
+			});
+
+			expect(await memFs.readFile(path.join(cwd, "CLAUDE.md"))).toBe(
+				"Use tabs.\n\n@AGENTS.md\n"
+			);
+			expect(logService.lines).toContain(
+				"info: Rogen's rules are in AGENTS.md already. Added an import of AGENTS.md to CLAUDE.md."
+			);
+		});
+
 		it("should mark an appended agent file in JSON", async () => {
 			await write("CLAUDE.md", "Use tabs.\n");
 			const logService = new MockLogService();

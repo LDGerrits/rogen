@@ -73,15 +73,17 @@ export class AgentSetup implements Setup<AgentChoices> {
 	}
 
 	plan({ rules, hook }: AgentChoices, builder: InitPlanBuilder): void {
-		if (rules)
-			builder.addAgentFile(
-				this.agentFile,
-				this.agentFile.imports(
-					OWN_FILES.filter(({ settingsFile }) =>
-						this.hooks.uses(settingsFile)
-					).map(({ fileName }) => fileName)
-				)
-			);
+		const imports = this.agentFile.imports(
+			OWN_FILES.filter(({ settingsFile }) =>
+				this.hooks.uses(settingsFile)
+			).map(({ fileName }) => fileName)
+		);
+		const importing =
+			this.agentFile.hasBlock && this.questions.choices.agentRules
+				? imports
+				: [];
+		if (rules) builder.addAgentFile(this.agentFile, imports);
+		else builder.addAgentImports(importing);
 		builder.addAgentHook(this.hooks, hook);
 		if (
 			!hook &&
@@ -125,7 +127,9 @@ export class AgentSetup implements Setup<AgentChoices> {
 			);
 		if (this.agentFile.hasBlock && this.questions.choices.agentRules)
 			builder.addNote(
-				`Rogen's rules are in ${this.agentFile.blockFileName} already. A 'rogen write' keeps them current.`
+				importing.length > 0
+					? `Rogen's rules are in ${this.agentFile.blockFileName} already. Added an import of AGENTS.md to ${joinedWithAnd(importing.map(({ fileName }) => fileName))}.`
+					: `Rogen's rules are in ${this.agentFile.blockFileName} already. A 'rogen write' keeps them current.`
 			);
 		const { registered } = this.hooks;
 		if (this.questions.choices.agentHook && registered.length > 0)

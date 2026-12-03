@@ -80,6 +80,10 @@ export class InitPlanBuilder {
 		this.agentImports = imports;
 	}
 
+	addAgentImports(imports: readonly PlannedFile[]): void {
+		this.agentImports = imports;
+	}
+
 	addAgentHook(hooks: AgentHooks, registering: boolean): void {
 		this.hookFiles = hooks.files(registering);
 		if (registering) this.addSetup(...hooks.setup);
