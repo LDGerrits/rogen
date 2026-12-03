@@ -3,7 +3,7 @@ title: Routing by Pattern
 description: Route files by what they're called, such as every controller to the client
 ---
 
-When your files are named for their role, a pattern route sends each one where it belongs, without a routing folder or an `@` on every file. A route key with a `*` is a pattern:
+When files are named for their role, a pattern route sends each one where it belongs, with no routing folder or `@`. A route key with a `*` is a pattern:
 
 ```json title="default.rogen.json"
 {
@@ -44,13 +44,13 @@ When your files are named for their role, a pattern route sends each one where i
 `}
 />
 
-`*Controller` matches the name of the instance a file makes, so `ShopController.luau` needs no `.*` after it. The file keeps its whole name, and its feature folder comes along as it does with any route. In roblox-ts, where file names are kebab-case, the keys are `*-controller` and `*-service`.
+A pattern matches the instance's name, so `*Controller` takes `ShopController.luau`, and the file keeps its feature folder. In roblox-ts the keys are `*-controller` and `*-service`.
 
-A routing folder or `@` name still beats a pattern, which is why `shared/PriceService.luau` stays shared. When two patterns match one file, the longer one wins, so `*.story.luau` beats `*.luau`. A pattern matches files, never folders, so route a folder script such as `InputController/init.luau` by its folder's name, as `InputController@client/`.
+A routing folder or `@` name beats a pattern, so `shared/PriceService.luau` stays shared. Of two patterns, the longer wins, so `*.story.luau` beats `*.luau`. A pattern matches files, never folders, so route a folder script such as `InputController/init.luau` by its folder, as `InputController@client/`.
 
 ## File Extensions
 
-A pattern with a dot matches the file's name with its extension, so it can route a kind of file, such as every story or, in roblox-ts, every React component:
+A pattern with a dot matches the extension too, so it can route every story or, in roblox-ts, every React component:
 
 ```json title="default.rogen.json"
 {
@@ -74,4 +74,4 @@ Patterns use Rojo's glob syntax, on a file's name:
 | `[!_]` | one character not in the set | `[!_]*-util` matches `math-util`, not `_math-util` |
 | `{ui,menu}` | either word | `{ui,menu}-kit` matches `ui-kit` and `menu-kit` |
 
-Everything else is matched as written, letter case included, and may be a letter, a digit, `.`, `_` or `-`. A pattern never holds `/` or `**`, since it matches a file's name, not its path.
+Other characters match as written, letter case included. A pattern matches a name, not a path, so it never holds `/`.

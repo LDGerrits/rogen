@@ -42,7 +42,7 @@ The inventory is spread over six folders, mixed in with the shop, so changing or
 
 ## Feature Folders in Rojo
 
-Sorting each side by feature helps, but the inventory still has three folders, one each in `client`, `server` and `shared`. A single `src/Inventory` folder is better, and Rojo can do it if you give every side of every feature its own entry in `default.project.json`:
+Sorting each side by feature still leaves the inventory in three folders. A single `src/Inventory` folder is better, and Rojo can do it if every side of every feature gets its own entry in `default.project.json`:
 
 ```json title="default.project.json"
 {
@@ -125,11 +125,11 @@ Rogen writes those entries for you when you put each feature in one folder, with
 `}
 />
 
-Studio gets the same tree as the hand-written project file, while everything about the inventory sits in `src/Inventory` and you remove it by deleting one folder.
+Studio gets the same tree as the hand-written project file, and you remove the inventory by deleting one folder.
 
 ## How Rogen Does It
 
-You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/config) added, where each route names a folder and where its files go. Rogen adds the routed files to the [`tree`](/docs/v2/routing/tree), which holds what folder names can't place, such as your packages:
+You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/config): each names a folder and where its files go. The [`tree`](/docs/v2/routing/tree) holds what folder names can't place, such as your packages:
 
 ```json title="default.rogen.json"
 {
