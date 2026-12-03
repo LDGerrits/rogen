@@ -229,7 +229,7 @@ export class MockConfigService implements ConfigService {
 			})),
 			uncovered,
 			named: false,
-			around: [],
+			around: async () => [],
 		});
 	}
 

@@ -346,7 +346,7 @@ export class CoreWriteService implements WriteService {
 		nearer: Locations,
 		cwd: string
 	): Promise<Locations[]> {
-		if (asking.around.length === 0 || nearer.errors.length > 0) return [];
+		if (nearer.errors.length > 0) return [];
 		const placed = new Set(
 			nearer.configs.flatMap(({ instances }) =>
 				instances
@@ -359,7 +359,7 @@ export class CoreWriteService implements WriteService {
 			.map(([, arg]) => arg);
 		if (args.length === 0) return [];
 		const found: Locations[] = [];
-		for (const file of asking.around) {
+		for (const file of await asking.around()) {
 			const selection = await this.configService.select([file]);
 			const located = selection.isOk()
 				? await this.locate(selection.value, { args, cwd })

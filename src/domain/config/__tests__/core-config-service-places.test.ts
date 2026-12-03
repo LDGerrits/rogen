@@ -370,7 +370,7 @@ describe("CoreConfigService selectCovering", () => {
 				indexes,
 			])
 		).toEqual([["/repo/places/arena/default.rogen.json", [0, 1]]]);
-		expect(covered.around).toEqual([
+		expect(await covered.around()).toEqual([
 			"/repo/places/lobby/default.rogen.json",
 		]);
 	});

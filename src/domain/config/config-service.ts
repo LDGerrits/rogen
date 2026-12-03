@@ -113,7 +113,7 @@ export interface CoveredTargets {
 	}[];
 	readonly uncovered: readonly number[];
 	readonly named: boolean;
-	readonly around: readonly string[];
+	around(): Promise<readonly string[]>;
 }
 
 export interface FailedConfigFile {

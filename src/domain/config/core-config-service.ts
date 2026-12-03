@@ -33,6 +33,13 @@ import { InstantiationService } from "../../platform/instantiation/instantiation
 import { ConfigChecks } from "./config-checks.js";
 import { rojoPathTarget } from "../rojo/rojo-project.js";
 
+interface InstanceConfigs {
+	readonly near: string[];
+	readonly around: () => Promise<string[]>;
+}
+
+const noneAround = async (): Promise<string[]> => [];
+
 export class CoreConfigService implements ConfigService {
 	declare readonly _serviceBrand: undefined;
 
@@ -109,9 +116,7 @@ export class CoreConfigService implements ConfigService {
 		);
 	}
 
-	private async instanceConfigs(): Promise<
-		Result<{ near: string[]; around: string[] }, Error>
-	> {
+	private async instanceConfigs(): Promise<Result<InstanceConfigs, Error>> {
 		const here = await this.select([]);
 		const { cwd } = this.environmentService;
 		let near: string[];
@@ -128,15 +133,19 @@ export class CoreConfigService implements ConfigService {
 		)
 			return here;
 		else near = await this.discovery.nearestConfigs(cwd);
-		const around = await this.discovery.configsAround(
-			near.length > 0 ? path.dirname(near[0]) : cwd,
-			near.length > 0
-		);
-		if (near.length === 0 && around.length === 0 && here.isErr())
-			return here;
-		return ok(
-			near.length > 0 ? { near, around } : { near: around, around: [] }
-		);
+		if (near.length > 0) {
+			const folder = path.dirname(near[0]);
+			return ok({
+				near,
+				around: () =>
+					this.discovery.whileLookingUp(() =>
+						this.discovery.configsAround(folder, true)
+					),
+			});
+		}
+		const around = await this.discovery.configsAround(cwd, false);
+		if (around.length === 0 && here.isErr()) return here;
+		return ok({ near: around, around: noneAround });
 	}
 
 	async selectHere(): Promise<ReloadableSelection> {
@@ -204,7 +213,7 @@ export class CoreConfigService implements ConfigService {
 					.filter(({ whole }) => whole)
 					.map(({ file }) => ({ file, whole: false }))
 			: [];
-		let instances: { near: string[]; around: string[] } | undefined;
+		let instances: InstanceConfigs | undefined;
 		for (const [index, target] of targets.entries()) {
 			if (namedScopePaths && scoped && isNamed(index)) continue;
 			let covers: ConfigCover[];
@@ -246,7 +255,7 @@ export class CoreConfigService implements ConfigService {
 			})),
 			uncovered,
 			named: named.length > 0,
-			around: instances?.around ?? [],
+			around: instances?.around ?? noneAround,
 		});
 	}
 
