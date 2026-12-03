@@ -548,7 +548,7 @@ describeWithRojo("end to end serve", () => {
 
 			expect(await second.exited).toBe(1);
 			expect(second.output).toContain(
-				`Port ${serve.port} is taken by Rojo serving Game, which rogen serve started for ${serve.dir.replaceAll("\\", "/")}/default.rogen.json`
+				`Port ${serve.port} is taken by Rojo serving Game, which rogen serve started for ${fs.realpathSync(serve.dir).replaceAll("\\", "/")}/default.rogen.json`
 			);
 		} finally {
 			checkout.dispose();

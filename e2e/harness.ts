@@ -148,7 +148,9 @@ export function invocation(
 	cli: string,
 	args: readonly string[]
 ): readonly [string, readonly string[]] {
-	return BINARY ? [cli, args] : [process.execPath, [cli, ...args]];
+	return BINARY && !cli.endsWith(".cjs")
+		? [cli, args]
+		: [process.execPath, [cli, ...args]];
 }
 
 export function bundleCli(): { readonly cli: string; dispose(): void } {
