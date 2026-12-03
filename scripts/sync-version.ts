@@ -8,23 +8,35 @@ export interface VersionedFile {
 	readonly path: string;
 	readonly pattern: RegExp;
 	readonly keepsStableOverPrereleases: boolean;
+	readonly stableOnly?: readonly (readonly [RegExp, string])[];
 }
+
+const NPM_NEXT = [/(npm i @ldgerrits\/rogen)@next/g, "$1"] as const;
 
 export const VERSIONED_FILES: readonly VersionedFile[] = [
 	{
 		path: "docs/content/docs/v2/installation.mdx",
 		pattern: /(ldgerrits\/rogen@)(\d[^"]*)(")/g,
 		keepsStableOverPrereleases: true,
+		stableOnly: [NPM_NEXT],
 	},
 	{
 		path: "docs/components/home/install-command.tsx",
 		pattern: /(ldgerrits\/rogen@)(\d[^"]*)(")/g,
 		keepsStableOverPrereleases: true,
+		stableOnly: [NPM_NEXT],
 	},
 	{
 		path: "README.md",
 		pattern: /(ldgerrits\/rogen@)(\d[^\s`"]*)()/g,
 		keepsStableOverPrereleases: true,
+		stableOnly: [
+			NPM_NEXT,
+			[
+				/<img alt="Release candidate" src="(https:\/\/img\.shields\.io\/npm\/v\/@ldgerrits\/rogen)\/next\?style=flat-square&label=rc"/,
+				'<img alt="npm version" src="$1/latest?style=flat-square&label=npm"',
+			],
+		],
 	},
 ];
 
@@ -42,7 +54,10 @@ export function syncVersion(root: string, version: string): string[] {
 		if (prerelease && file.keepsStableOverPrereleases && pinsStable)
 			continue;
 
-		const next = text.replace(file.pattern, `$1${version}$3`);
+		let next = text.replace(file.pattern, `$1${version}$3`);
+		if (!prerelease)
+			for (const [from, to] of file.stableOnly ?? [])
+				next = next.replace(from, to);
 		if (next === text) continue;
 		fs.writeFileSync(target, next);
 		changed.push(file.path);
