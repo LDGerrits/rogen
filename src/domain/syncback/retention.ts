@@ -257,7 +257,9 @@ function listingOf(
 	const pruning = pruningOf(
 		changes.filter(
 			(intent): intent is GoneIntent =>
-				intent.kind === "gone" && isCopy(intent, place)
+				intent.kind === "gone" &&
+				isCopy(intent, place) &&
+				!disk.isForeign(intent.file)
 		),
 		changes
 			.filter(
@@ -290,7 +292,13 @@ function listingOf(
 		) ||
 			keptFiles.some((at) => contains(operation.file, at)));
 	const listed = withoutRepeats([
-		...changes.filter((intent) => isCopy(intent, place)).map(operationOf),
+		...changes
+			.filter((intent) => isCopy(intent, place))
+			.filter(
+				(intent) =>
+					intent.kind !== "gone" || !disk.isForeign(intent.file)
+			)
+			.map(operationOf),
 		...pruning.prunes,
 		...changes.filter((intent) => !isCopy(intent, place)).map(operationOf),
 	]).filter((operation) => !isKept(operation));
@@ -324,7 +332,7 @@ export function retain(
 	);
 	const holdsKept = (folder: string) =>
 		held.some((file) => file !== folder && contains(folder, file));
-	const operations = listed.filter((operation) =>
+	const remaining = listed.filter((operation) =>
 		operation.kind === "prune"
 			? !(
 					fillsBelow(operation.file) ||
@@ -345,7 +353,16 @@ export function retain(
 				)
 	);
 	const removed = new Set(
-		operations.filter(isRemoving).map(({ file }) => file)
+		remaining.filter(isRemoving).map(({ file }) => file)
+	);
+	// Rojo writes a .gitkeep into a folder it sees empty, but Rogen's folder
+	// may still hold files Rojo doesn't sync.
+	const operations = remaining.filter(
+		({ kind, file }) =>
+			kind !== "write" ||
+			path.basename(file) !== GITKEEP ||
+			disk.entriesOf(path.dirname(file)) === undefined ||
+			isEmptiedBy(new Set([...removed, file]), path.dirname(file), disk)
 	);
 	const gitkeeps: Operation[] = [];
 	for (const [folder, instance] of pruning.keeps)

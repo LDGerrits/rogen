@@ -1,0 +1,35 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Removing src/Shop/Server/Admin/Ban.luau
+stderr:
+  Wrote default.project.json.
+  src/Shop/Server/Admin - warning: src/Shop/Server/Admin still holds NOTES.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
+  Syncback wrote 1 change.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen syncback -i place.rbxl --dry-run
+exit 0
+stderr:
+  Syncback would change nothing.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Lib: Folder
+        Types: ModuleScript  <- src/Lib/Types.luau
+  ServerScriptService: ServerScriptService
+    Shop: Folder
+      Admin: Folder
+      ShopService: ModuleScript  <- src/Shop/Server/ShopService.luau
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      Shop: Folder
+        ShopUi: ModuleScript  <- src/Shop/Client/ShopUi.luau

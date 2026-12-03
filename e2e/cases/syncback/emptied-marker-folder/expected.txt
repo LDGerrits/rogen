@@ -1,11 +1,10 @@
 $ rogen syncback -i place.rbxl -y --list
 exit 0
 stdout:
-  Writing src/Inventory/.gitkeep
   Removing src/Inventory/Bag.server.luau
 stderr:
   Wrote default.project.json.
-  Syncback wrote 2 changes.
+  Syncback wrote 1 change.
 
 $ rogen write
 exit 0
@@ -18,7 +17,6 @@ stderr:
 
 written:
   default.project.json
-  src/Inventory/.gitkeep
 
 $ rojo sourcemap default.project.json
 Game: DataModel

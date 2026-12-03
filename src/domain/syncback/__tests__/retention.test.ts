@@ -494,7 +494,7 @@ describe("retain files Rogen doesn't sync", () => {
 		}
 	);
 
-	it("should remove that README when nothing is written into its folder", () => {
+	it("should keep that README and name its folder when nothing is written into it", () => {
 		const intents = [
 			gone("src/Shop/ShopService.luau", `${SHOP}/ShopService.luau`),
 			gone("src/Shop/README.md", `${SHOP}/README.md`),
@@ -510,10 +510,121 @@ describe("retain files Rogen doesn't sync", () => {
 			placeOf(intents)
 		);
 
-		expect(shown(retained.operations)).toContain(
-			`remove ${abs("src/Shop/README.md")}`
+		expect(shown(retained.operations)).toEqual([
+			`remove ${abs("src/Shop/ShopService.luau")}`,
+		]);
+		expect(retained.leftBehind).toEqual([
+			{ folder: abs("src/Shop"), files: ["README.md"] },
+		]);
+	});
+
+	it("should keep a folder the place no longer holds with only the files Rogen doesn't sync", () => {
+		const intents = [
+			gone("src/Shop/Client/ShopUi.luau", `${SHOP}/Client/ShopUi.luau`),
+			gone("src/Shop/Client/NOTES.md", `${SHOP}/Client/NOTES.md`),
+		];
+		const place = placeOf(intents, {
+			folders: new Map([[`${SHOP}/Client`, posix("src/Shop/Client")]]),
+		});
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Client")]: ["ShopUi.luau", "NOTES.md"],
+					[abs("src/Shop")]: ["Client"],
+				},
+				{},
+				["src/Shop/Client/NOTES.md"]
+			),
+			place
 		);
-		expect(retained.leftBehind).toEqual([]);
+
+		expect(shown(retained.operations)).toEqual([
+			`remove ${abs("src/Shop/Client/ShopUi.luau")}`,
+		]);
+		expect(retained.leftBehind).toEqual([
+			{ folder: abs("src/Shop/Client"), files: ["NOTES.md"] },
+		]);
+	});
+
+	it("should write no placeholder into a folder the place still holds that keeps such a file", () => {
+		const intents = [
+			gone("src/Shop/Client/ShopUi.luau", `${SHOP}/Client/ShopUi.luau`),
+			gone("src/Shop/Client/NOTES.md", `${SHOP}/Client/NOTES.md`),
+		];
+		const place = placeOf(intents, {
+			held: new Set([SHOP]),
+			folders: new Map([[SHOP, posix("src/Shop/Client")]]),
+		});
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{ [abs("src/Shop/Client")]: ["ShopUi.luau", "NOTES.md"] },
+				{},
+				["src/Shop/Client/NOTES.md"]
+			),
+			place
+		);
+
+		expect(shown(retained.operations)).toEqual([
+			`remove ${abs("src/Shop/Client/ShopUi.luau")}`,
+		]);
+		expect(retained.gitkeeps).toEqual([]);
+	});
+
+	it("should drop a placeholder Rojo writes into a folder that keeps such a file", () => {
+		const intents = [
+			gone("src/Shop/Client/ShopUi.luau", `${SHOP}/Client/ShopUi.luau`),
+			write("src/Shop/Client/.gitkeep", `${SHOP}/Client/.gitkeep`, ""),
+		];
+		const place = placeOf(intents, { held: new Set([SHOP]) });
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{ [abs("src/Shop/Client")]: ["ShopUi.luau", "NOTES.md"] },
+				{},
+				["src/Shop/Client/NOTES.md"]
+			),
+			place
+		);
+
+		expect(shown(retained.operations)).toEqual([
+			`remove ${abs("src/Shop/Client/ShopUi.luau")}`,
+		]);
+	});
+
+	it("should keep a placeholder Rojo writes into a folder that ends up empty", () => {
+		const intents = [
+			gone("src/Shop/Client/ShopUi.luau", `${SHOP}/Client/ShopUi.luau`),
+			write("src/Shop/Client/.gitkeep", `${SHOP}/Client/.gitkeep`, ""),
+		];
+		const place = placeOf(intents, { held: new Set([SHOP]) });
+
+		const retained = retain(
+			intents,
+			diskOf({ [abs("src/Shop/Client")]: ["ShopUi.luau"] }),
+			place
+		);
+
+		expect(shown(retained.operations)).toEqual([
+			`remove ${abs("src/Shop/Client/ShopUi.luau")}`,
+			`write ${abs("src/Shop/Client/.gitkeep")}`,
+		]);
+	});
+
+	it("should keep a placeholder Rojo writes into a folder it never read", () => {
+		const intents = [
+			write("src/Shop/Client/.gitkeep", `${SHOP}/Client/.gitkeep`, ""),
+		];
+
+		const retained = retain(intents, diskOf({}), placeOf(intents));
+
+		expect(shown(retained.operations)).toEqual([
+			`write ${abs("src/Shop/Client/.gitkeep")}`,
+		]);
 	});
 
 	it("should name a folder that is left holding only such files, once its instances are gone", () => {
