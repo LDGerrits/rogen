@@ -1184,6 +1184,40 @@ describe("where command", () => {
 			);
 		});
 
+		it("should answer a line on a folder as the folder does, and say a folder has no lines", async () => {
+			await run({ _: ["ServerScriptService.Inventory:4"] });
+
+			expect(printed()).toEqual([
+				`${toNative("src/Inventory/Server/Save.luau")} -> ServerScriptService/Inventory/Save · route Server (folder)`,
+			]);
+			expect(logService.texts("notice")).toEqual([
+				"ServerScriptService.Inventory is a folder, so it has no line 4.",
+			]);
+		});
+
+		it("should give the same answer and note for a line on a folder in the JSON document", async () => {
+			await run({ _: ["ServerScriptService.Inventory:4"], json: true });
+
+			expect(JSON.parse(printed().join("\n"))).toMatchObject({
+				locations: [
+					{
+						instance: "ServerScriptService.Inventory",
+						status: "placed",
+					},
+				],
+				notes: [
+					"ServerScriptService.Inventory is a folder, so it has no line 4.",
+				],
+			});
+		});
+
+		it("should still say no file places an instance with a line that nothing places", async () => {
+			await run({ _: ["ServerScriptService.Shop:4"] });
+
+			expect(printed()[0]).toContain("no file places it");
+			expect(logService.texts("notice")).toEqual([]);
+		});
+
 		it("should give the instance and the line in the JSON document", async () => {
 			await run({
 				_: ["Script 'ServerScriptService.Inventory.Save', Line 7"],

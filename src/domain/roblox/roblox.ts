@@ -351,6 +351,10 @@ export class InstanceReference {
 		return this.line !== undefined;
 	}
 
+	get withoutLine(): InstanceReference {
+		return new InstanceReference(this.text, this.separator);
+	}
+
 	static parse(input: string): InstanceReference | undefined {
 		const quote = InstanceReference.QUOTED.exec(input);
 		const unquoted = input

@@ -63,6 +63,7 @@ export class WhereAnswers {
 	readonly configCount: number;
 	readonly sourcePaths: readonly string[];
 	private readonly routeless: readonly Routeless[];
+	private readonly folderLines: readonly string[];
 	private readonly answers: Answer[];
 	private readonly sorted: boolean;
 	private readonly asked: readonly Asked[];
@@ -93,6 +94,19 @@ export class WhereAnswers {
 					.mountedPaths()
 					.map(({ path }) => rojoPathTarget(path)),
 			}));
+		this.folderLines = [
+			...new Set(
+				configs.flatMap(({ instances }) =>
+					instances.flatMap(({ reference, folderLine }) =>
+						folderLine === undefined
+							? []
+							: [
+									`${reference.text} is a folder, so it has no line ${folderLine}.`,
+								]
+					)
+				)
+			),
+		];
 		this.stops = verdict.stops;
 		this.errors = verdict.errors;
 		this.failing = verdict.failing;
@@ -107,9 +121,10 @@ export class WhereAnswers {
 					);
 	}
 
-	routelessNotes(cwd: string): string[] {
+	notes(cwd: string): string[] {
 		const bare = this.routeless.filter(({ mounts }) => mounts.length === 0);
 		return [
+			...this.folderLines,
 			...(bare.length > 0
 				? [
 						`${bare.map(({ file }) => configPath(cwd, file)).join(", ")} ${bare.length === 1 ? "has" : "have"} no routes, so ${bare.length === 1 ? "it places" : "they place"} no file. Name a file to see how Rojo reads it.`,

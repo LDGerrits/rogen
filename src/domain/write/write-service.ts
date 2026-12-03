@@ -145,6 +145,8 @@ export interface InstanceLocation {
 	readonly files: readonly (PlacedLocation | MountedLocation)[];
 	readonly folders: readonly string[];
 	readonly fixes: readonly InstanceFix[];
+	/** The line asked of an instance that turned out to be a folder, which has none. */
+	readonly folderLine?: number;
 }
 
 export interface InstanceFix {

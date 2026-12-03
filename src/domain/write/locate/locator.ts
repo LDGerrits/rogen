@@ -480,6 +480,18 @@ class ConfigLocator {
 		const copied = character ? locator.locateInstance(character) : [];
 		if (copied.length > 0)
 			return { reference, files: copied, folders: [], fixes: [] };
+		if (reference.line !== undefined) {
+			const folder = reference.withoutLine;
+			const below = locator.locateInstance(folder);
+			if (below.length > 0)
+				return {
+					reference: folder,
+					files: below,
+					folders: [],
+					fixes: [],
+					folderLine: reference.line,
+				};
+		}
 		const fixes = await this.renamesPlacing(diagnostics, reference);
 		const known = locator.foldersFor(reference);
 		return {

@@ -280,7 +280,7 @@ export function whereDocument(
 	cwd: string,
 	skipped: readonly SkippedPath[] = []
 ): WhereDocument {
-	const notes = answers.routelessNotes(cwd);
+	const notes = answers.notes(cwd);
 	return {
 		locations: answers
 			.bySource()
