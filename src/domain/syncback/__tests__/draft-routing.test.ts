@@ -289,8 +289,19 @@ describe("DraftRouting", () => {
 	});
 
 	it("should say what stops the write when a new file clashes with one beside it", async () => {
-		await writeFiles(fs, "src/Inventory/Server/Types.lua");
-		const file = abs("src/Inventory/Server/Types.luau");
+		const config = configOf({
+			routes: {
+				server: "ServerScriptService",
+				"*": "ReplicatedStorage/Shared",
+			},
+		});
+		request = {
+			...request,
+			selection: selectionOf(config),
+			project: config,
+		};
+		await writeFiles(fs, "src/Inventory/server/Types.lua");
+		const file = abs("src/Inventory/server/Types.luau");
 		const proposal: Proposal = {
 			operations: [write(file)],
 			landings: [

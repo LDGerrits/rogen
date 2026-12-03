@@ -119,9 +119,9 @@ describe("init choices given as flags", () => {
 			});
 			expect(await fileNames({})).toEqual([
 				".gitignore",
-				"src/greeter/shared/Greeting.luau",
-				"src/greeter/server/Greeter.server.luau",
-				"src/greeter/client/Greeter.client.luau",
+				"src/Greeter/shared/Greeting.luau",
+				"src/Greeter/server/Greeter.server.luau",
+				"src/Greeter/client/Greeter.client.luau",
 				"README.md",
 			]);
 		});

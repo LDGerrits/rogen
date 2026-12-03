@@ -135,6 +135,10 @@ export class RobloxTs implements Language {
 		);
 	}
 
+	featureName(word: string): string {
+		return word;
+	}
+
 	routeKey(id: string): string {
 		return id;
 	}

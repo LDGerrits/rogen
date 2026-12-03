@@ -11,33 +11,35 @@ describe("GreeterSample", () => {
 		};
 
 	it("should put the feature in the folders its routes are named after", () => {
-		expect(sample.feature("src").map(({ fileName }) => fileName)).toEqual([
-			"src/greeter/shared/Greeting.luau",
-			"src/greeter/server/Greeter.server.luau",
-			"src/greeter/client/Greeter.client.luau",
+		expect(
+			sample.featureFiles("src").map(({ fileName }) => fileName)
+		).toEqual([
+			"src/Greeter/shared/Greeting.luau",
+			"src/Greeter/server/Greeter.server.luau",
+			"src/Greeter/client/Greeter.client.luau",
 		]);
 	});
 
 	it("should have both scripts require the module at the path rogen where prints", () => {
-		const files = sample.feature("src");
+		const files = sample.featureFiles("src");
 
 		for (const name of [
-			"src/greeter/server/Greeter.server.luau",
-			"src/greeter/client/Greeter.client.luau",
+			"src/Greeter/server/Greeter.server.luau",
+			"src/Greeter/client/Greeter.client.luau",
 		])
 			expect(fileNamed(files, name).content).toContain(
-				'local ReplicatedStorage = game:GetService("ReplicatedStorage")\n\nlocal Greeting = require(ReplicatedStorage.Shared.greeter.Greeting)'
+				'local ReplicatedStorage = game:GetService("ReplicatedStorage")\n\nlocal Greeting = require(ReplicatedStorage.Shared.Greeter.Greeting)'
 			);
 	});
 
 	it("should greet from each side", () => {
-		const files = sample.feature("src");
+		const files = sample.featureFiles("src");
 
 		expect(
-			fileNamed(files, "src/greeter/server/Greeter.server.luau").content
+			fileNamed(files, "src/Greeter/server/Greeter.server.luau").content
 		).toContain('print(Greeting("server"))');
 		expect(
-			fileNamed(files, "src/greeter/client/Greeter.client.luau").content
+			fileNamed(files, "src/Greeter/client/Greeter.client.luau").content
 		).toContain('print(Greeting("client"))');
 	});
 
@@ -45,7 +47,7 @@ describe("GreeterSample", () => {
 		const files = sample.place("src/lobby");
 
 		expect(files.map(({ fileName }) => fileName)).toEqual([
-			"src/lobby/welcome/server/Welcome.server.luau",
+			"src/lobby/Welcome/server/Welcome.server.luau",
 		]);
 		expect(files[0].content).toContain('print(Greeting("lobby"))');
 	});
@@ -55,7 +57,7 @@ describe("GreeterSample", () => {
 
 		expect(content).toContain("# lobby\n");
 		expect(content).toContain(
-			"rogen where src/greeter/shared/Greeting.luau"
+			"rogen where src/Greeter/shared/Greeting.luau"
 		);
 		expect(content).toContain('rogen build -o "lobby.rbxlx"');
 		expect(content).toContain("rogen serve");
@@ -69,7 +71,7 @@ describe("GreeterSample", () => {
 		);
 
 		expect(content).toContain(
-			"rogen where src/common/greeter/shared/Greeting.luau"
+			"rogen where src/common/Greeter/shared/Greeting.luau"
 		);
 		expect(content).toContain("`lobby.rogen.json`");
 		expect(content).toContain("`src/lobby`");
@@ -98,7 +100,7 @@ describe("GreeterSample", () => {
 
 		it("should write TypeScript in the folders its routes are named after", () => {
 			expect(
-				typescript.feature("src").map(({ fileName }) => fileName)
+				typescript.featureFiles("src").map(({ fileName }) => fileName)
 			).toEqual([
 				"src/greeter/shared/greeting.ts",
 				"src/greeter/server/greeter.server.ts",
@@ -107,7 +109,7 @@ describe("GreeterSample", () => {
 		});
 
 		it("should have both scripts import the module by relative path", () => {
-			for (const { content } of typescript.feature("src").slice(1))
+			for (const { content } of typescript.featureFiles("src").slice(1))
 				expect(content).toContain(
 					'import { greeting } from "../shared/greeting";'
 				);
@@ -129,7 +131,7 @@ describe("GreeterSample", () => {
 		});
 
 		it("should export the greeting", () => {
-			expect(typescript.feature("src")[0].content).toBe(
+			expect(typescript.featureFiles("src")[0].content).toBe(
 				"export function greeting(who: string): string {\n\treturn `Hello, ${who}!`;\n}\n"
 			);
 		});
@@ -166,7 +168,7 @@ describe("GreeterSample", () => {
 			"should name the feature's folders after the routes of $id",
 			(language) => {
 				const folders = new GreeterSample(language, "lobby")
-					.feature("src")
+					.featureFiles("src")
 					.map(({ fileName }) => fileName.split("/")[2]);
 
 				expect(folders.sort()).toEqual(
@@ -182,7 +184,7 @@ describe("GreeterSample", () => {
 			(language) => {
 				const sample = new GreeterSample(language, "lobby");
 				const scripts = [
-					...sample.feature("src"),
+					...sample.featureFiles("src"),
 					...sample.place("src/lobby"),
 				];
 
@@ -199,7 +201,7 @@ describe("GreeterSample", () => {
 			(language) => {
 				const sample = new GreeterSample(language, "lobby");
 				const files = [
-					...sample.feature("lib"),
+					...sample.featureFiles("lib"),
 					...sample.place("src/lobby"),
 					sample.readme("lib", "rogen serve"),
 					sample.readme("src/common", "rogen serve lobby", "lobby"),
@@ -211,7 +213,7 @@ describe("GreeterSample", () => {
 		);
 
 		it("should leave a Luau interpolation alone", () => {
-			expect(sample.feature("src")[0].content).toContain(
+			expect(sample.featureFiles("src")[0].content).toContain(
 				"`Hello, {who}!`"
 			);
 		});

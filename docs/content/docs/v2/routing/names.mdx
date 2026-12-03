@@ -12,7 +12,7 @@ When a feature is too small for routing folders, route by name instead.
 <RouteFigure
 	disk={`
   src/
-    trade/
+    Trade/
       admin@server/
         Ban.luau
       TradeService@server.luau
@@ -21,17 +21,17 @@ When a feature is too small for routing folders, route by name instead.
 `}
 	studio={`
   ReplicatedStorage
-    shared/
-      trade/
+    Shared/
+      Trade/
         TradeTypes
   ServerScriptService
-    trade/
-      admin/
+    Trade/
+      Admin/
         Ban
       TradeService
   StarterPlayer
     StarterPlayerScripts
-      trade/
+      Trade/
         TradeUI
 `}
 />
@@ -43,14 +43,14 @@ An empty file named `@server` routes the folder it's in, and the folder keeps it
 <RouteFigure
 	disk={`
   src/
-    anticheat/
+    Anticheat/
       @server
       Check.luau
       Report.luau
 `}
 	studio={`
   ServerScriptService
-    anticheat/
+    Anticheat/
       Check
       Report
 `}
@@ -67,7 +67,7 @@ A route in an init script's name places only the script, not the folder around i
 <RouteFigure
 	disk={`
   src/
-    shop/
+    Shop/
       init@server.luau
       init@client.luau
       ShopService@server.luau
@@ -75,13 +75,13 @@ A route in an init script's name places only the script, not the folder around i
 `}
 	studio={`
   ServerScriptService
-    shop
+    Shop
       ShopService
   StarterPlayer
     StarterPlayerScripts
-      shop
+      Shop
         ShopUI
 `}
 />
 
-A plain `init.luau` routes the same way: it is its folder only where its own route puts it, which is `*` unless something routes it. On every other side the folder's files sit in a plain folder of the same name, so the init script reaches a server-only child by its full path, as `ServerScriptService.shop.ShopService`, rather than through `script`.
+A plain `init.luau` routes the same way: it is its folder only where its own route puts it, which is `*` unless something routes it. On every other side the folder's files sit in a plain folder of the same name, so the init script reaches a server-only child by its full path, as `ServerScriptService.Shop.ShopService`, rather than through `script`.

@@ -85,7 +85,7 @@ Remove one of the entries.
 Error. A route key, or one of Rogen's own keys such as `routes`, is written more than once in one object. JSON keeps only the last copy, so the first is lost without a word, and a `Server` route written twice sends the folder wherever the second one says.
 
 ```
-error: route "Server" is written more than once, and only the last counts. Remove this one. (config.duplicateKey)
+error: route "server" is written more than once, and only the last counts. Remove this one. (config.duplicateKey)
 ```
 
 The error points at each copy JSON drops, so remove the copies you don't mean or merge them into the last. Rojo keeps the last copy of its own keys, such as `name` or a child of the `tree`, without a word, so Rogen leaves those as Rojo reads them.
@@ -218,7 +218,7 @@ Remove the extra slash, or name the folder. See [Routes](/docs/v2/config#routes)
 Warning. No route matches the file, and the config has no `*` route, so Rogen leaves the file out of the project file.
 
 ```
-warning: matched no route, so it is left out. Move it into a routing folder such as src/shop/server, end its name with @server, or declare a "*" route. (route.unrouted)
+warning: matched no route, so it is left out. Move it into a routing folder such as src/Shop/server, end its name with @server, or declare a "*" route. (route.unrouted)
 ```
 
 Do one of these:
@@ -295,12 +295,12 @@ Make the pattern that should win more specific, as in `*Ui.ts`, or route the fil
 Warning. A folder with an init script goes to `*` though its name matches a pattern route, as `InputController/init.luau` under a `*Controller` pattern. A pattern routes files by name and never a folder, and an init script is its folder, so the script and every file in the folder go to `*`, which can ship server code to clients.
 
 ```
-warning: matches the pattern "*Controller", but a pattern never routes a folder or its init script, so it goes to "*". Name it InputController@Client to route it there. (route.folderPattern)
+warning: matches the pattern "*Controller", but a pattern never routes a folder or its init script, so it goes to "*". Name it InputController@client to route it there. (route.folderPattern)
 ```
 
 A folder of plain files gets this warning too when a pattern without a `*` matches its name, as `server/` under `[Ss]erver`. Such a pattern names a whole word, so a folder spelled that way was most likely meant to route its files, and those that no route takes go to `*` instead. Only the outermost such folder warns, and a folder that already has an error for its name, such as [`route.caseMismatch`](#route-casemismatch), doesn't. A pattern with a `*`, such as `*Controller`, doesn't warn about a folder of plain files, since `ShopController/` may just be a feature's name.
 
-Rename the folder with the `@` of the route key that has the pattern's target, as `InputController@Client/`. In `--json`, `fixes` holds that rename when one route key has the target. When no name key has the target, add one to `routes` and name the folder for it, as a `Server` key and a `Server/` folder. See [Routing by Pattern](/docs/v2/routing/patterns).
+Rename the folder with the `@` of the route key that has the pattern's target, as `InputController@client/`. In `--json`, `fixes` holds that rename when one route key has the target. When no name key has the target, add one to `routes` and name the folder for it, as a `server` key and a `server/` folder. See [Routing by Pattern](/docs/v2/routing/patterns).
 
 ### `route.ignoredAt` [#route-ignoredat]
 
@@ -315,7 +315,7 @@ error: "@client" does nothing here: the "server" route already governs this file
 
 Move the file out of the governing route's folder to send it where the `@key` says. Dropping the `@key` instead leaves the file in the governing route, so under `shared` or `client` it ships to every client, whatever the `@key` named. Rogen offers no automatic fix, because the right choice depends on where the code should run.
 
-An `@` that restates the governing route is fine, as in `Shared/Net/Remote@Shared.luau`. Rogen also reports a file that another file replaces, because its name is wrong either way. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
+An `@` that restates the governing route is fine, as in `shared/Net/Remote@shared.luau`. Rogen also reports a file that another file replaces, because its name is wrong either way. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
 
 ### `route.scriptSuffixBeforeAt` [#route-scriptsuffixbeforeat]
 
@@ -363,21 +363,21 @@ Error. A folder matches a declared key except for letter case. Keys match exactl
 error: "SHARED" differs from the route "shared" only in letter case, so it routes nothing. Spell it "shared". (route.caseMismatch)
 ```
 
-Rename the folder to the key. In `--json`, `fixes` holds that rename unless a folder of that name is already beside it. To keep the folder's spelling, rename the key in `routes` instead, and every folder spelled the old way with it, since two keys can't differ only in case. In a script folder, such as a library's `Net/server/` beside `Net/init.luau`, the folder may be a child the script requires, so the message also names the marker file that keeps it with the script, as `@Shared` in it, and `fixes` holds no rename. A marker needs a key that routes where `*` does; when no key does, the message says to add one to `routes` with the marker, and names it when the target's last name can be a key. `rogen init` renames a project's folders to one spelling when it lifts it. See [How Routing Works](/docs/v2/routing).
+Rename the folder to the key. In `--json`, `fixes` holds that rename unless a folder of that name is already beside it. To keep the folder's spelling, rename the key in `routes` instead, and every folder spelled the old way with it, since two keys can't differ only in case. In a script folder, such as a library's `Net/server/` beside `Net/init.luau`, the folder may be a child the script requires, so the message also names the marker file that keeps it with the script, as `@shared` in it, and `fixes` holds no rename. A marker needs a key that routes where `*` does; when no key does, the message says to add one to `routes` with the marker, and names it when the target's last name can be a key. `rogen init` renames a project's folders to one spelling when it lifts it. See [How Routing Works](/docs/v2/routing).
 
 ### `route.serverCodeShipped` [#route-servercodeshipped]
 
-Warning. A file is in a plain folder named after a server route in any letter case, such as `Server/`, `server/` or `(Server)/`, but an outer route outranks that folder. The outer route places the file, and that route replicates to clients. Server code under `Shared/` ships to every client.
+Warning. A file is in a plain folder named after a server route in any letter case, such as `Server/`, `server/` or `(Server)/`, but an outer route outranks that folder. The outer route places the file, and that route replicates to clients. Server code under `shared/` ships to every client.
 
 ```
-warning: ships to clients as ReplicatedStorage/Shared/Server/Datastore: move it out of the "Shared" route's files if it's server code, or keep it there with a "@Shared" marker file in its folder (route.serverCodeShipped)
+warning: ships to clients as ReplicatedStorage/Shared/server/Datastore: move it out of the "shared" route's files if it's server code, or keep it there with a "@shared" marker file in its folder (route.serverCodeShipped)
 ```
 
-Move the file out of the replicating route's folder, for example from `Shared/Server/` to `Server/`.
+Move the file out of the replicating route's folder, for example from `shared/server/` to `server/`.
 
-If the folder should replicate, put a marker file in it for the route that places it, such as `Shared/Server/@Shared`, or `@Shared` in a library's `Net/server/`. The marker covers every file below it. To cover one file, name it like `Secret@Shared.luau`.
+If the folder should replicate, put a marker file in it for the route that places it, such as `shared/server/@shared`, or `@shared` in a library's `Net/server/`. The marker covers every file below it. To cover one file, name it like `Secret@shared.luau`.
 
-A route written with `@`, as in `Shared/Data@Server.luau`, gets the [`route.ignoredAt`](#route-ignoredat) error instead. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
+A route written with `@`, as in `shared/Data@server.luau`, gets the [`route.ignoredAt`](#route-ignoredat) error instead. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
 
 ## Tree
 
@@ -425,10 +425,10 @@ Rojo reads one init file per folder, such as `init.luau` before `init.server.lua
 warning: is an init file of src/Net, like src/Net/init.luau, and Rojo reads only one. To give each side its own init script, name them with @, as init@server.server.luau. (tree.instanceClash)
 ```
 
-It also warns when a file becomes an instance that files from elsewhere land in, so they become its children. That happens when a loose file, such as `src/Server/Inv.luau`, has the name of a feature folder, or when a `^` file hoists into a feature's name.
+It also warns when a file becomes an instance that files from elsewhere land in, so they become its children. That happens when a loose file, such as `src/server/Inv.luau`, has the name of a feature folder, or when a `^` file hoists into a feature's name.
 
 ```
-warning: becomes "ServerScriptService/Inv", and src/Inv/Server/Save.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
+warning: becomes "ServerScriptService/Inv", and src/Inv/server/Save.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
 ```
 
 Rename the file. A script beside a folder of its own name, such as `Dup.luau` beside `Dup/`, is one script with the folder's files as its children, and raises no warning.
@@ -484,7 +484,7 @@ Warning. A Script or LocalScript lands in a service where Roblox never runs it, 
 
 ```
 warning: 1 script will never run where it lands: (tree.deadScript)
-  src/Shared/Secret.server.luau (a Script never runs in ReplicatedStorage)
+  src/shared/Secret.server.luau (a Script never runs in ReplicatedStorage)
 A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterPlayerScripts, StarterCharacterScripts, StarterGui, StarterPack or ReplicatedFirst. A Script with RunContext Client never runs in ServerScriptService, which clients can't see.
 ```
 
@@ -1326,7 +1326,7 @@ error: Workspace/Map is gone from the place, but the tree of the config defines 
 
 Remove the node from the `tree` of the `.rogen.json`, or put the instance back in the place. Then run `rogen syncback` again.
 
-Rogen syncs the files it placed through a mirror, so it can remove them, except where the project file it writes holds the instance as a node of its own: a folder with a nested project file in it, such as `src/Shop/Server/Lib.project.json`, and a service that a route makes when the place holds nothing in it. For those, the message says the project file holds the instance as a node of its own, names the files to delete, and renaming or deleting that feature in Studio has to wait until they are gone.
+Rogen syncs the files it placed through a mirror, so it can remove them, except where the project file it writes holds the instance as a node of its own: a folder with a nested project file in it, such as `src/Shop/server/Lib.project.json`, and a service that a route makes when the place holds nothing in it. For those, the message says the project file holds the instance as a node of its own, names the files to delete, and renaming or deleting that feature in Studio has to wait until they are gone.
 
 ### `syncback.unwritableName` [#syncback-unwritablename]
 
@@ -1355,7 +1355,7 @@ Syncback also uses this warning for changes that it can't write:
 
 - an instance where an ignore glob would put it
 - an instance removed in Studio whose file stands in front of one in another source path, which would take its place; both are kept, so delete them by hand
-- a property set on one of the instances a feature folder makes, such as `ServerScriptService/Inventory` for `src/Inventory/Server` beside `src/Inventory/Shared`, because the feature folder's `init.meta.json` sets it on each of them (a property set alike on all of them, or on a feature's only instance, goes into that `init.meta.json`)
+- a property set on one of the instances a feature folder makes, such as `ServerScriptService/Inventory` for `src/Inventory/server` beside `src/Inventory/shared`, because the feature folder's `init.meta.json` sets it on each of them (a property set alike on all of them, or on a feature's only instance, goes into that `init.meta.json`)
 - a property set on a folder that matches no single folder of the project and that no feature folder makes
 - an instance named like an init file, such as `init` or `init.server`, in a folder that matches no single folder of the project, because Rojo reads its file as the folder itself (rename it in Studio)
 - a property set on a node that only routing made and no feature folder makes, because the `tree` has no node for it
@@ -1364,8 +1364,8 @@ Syncback also uses this warning for changes that it can't write:
 - a change that Rojo itself can't sync back, such as a `.json` or `.toml` module, which Rojo skips, or a changed `.yaml` or `.yml` module, which makes Rojo's syncback fail
 
 ```
-warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: src/Inventory/Server, lib/Inventory/Server. (syncback.unplaced)
-warning: ServerScriptService/Inventory/Types was left out: the write would stop on src/Inventory/Server/Types.lua (tree.instanceClash, like src/Inventory/Server/Types.luau); rename it in Studio. (syncback.unplaced)
+warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: src/Inventory/server, lib/Inventory/server. (syncback.unplaced)
+warning: ServerScriptService/Inventory/Types was left out: the write would stop on src/Inventory/server/Types.lua (tree.instanceClash, like src/Inventory/server/Types.luau); rename it in Studio. (syncback.unplaced)
 ```
 
 Create the file where you want it, by hand, and run `rogen syncback` again. The other changes from the same run were written.

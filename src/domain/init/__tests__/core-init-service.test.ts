@@ -2527,7 +2527,9 @@ describe("CoreInitService", () => {
 		const sampleFiles = (plan: InitPlan | undefined) =>
 			(plan?.files ?? [])
 				.map(({ fileName }) => fileName)
-				.filter((fileName) => /greeter|^place\//.test(fileName));
+				.filter((fileName) =>
+					/greeter|Greeter\/|^place\//.test(fileName)
+				);
 
 		it("should be left out where a script lies at the root of the folder", async () => {
 			await write("Main.server.luau", "print(1)");
@@ -2629,9 +2631,9 @@ describe("CoreInitService", () => {
 
 			expect(plan?.files.map(({ fileName }) => fileName)).toEqual([
 				".gitignore",
-				"src/greeter/shared/Greeting.luau",
-				"src/greeter/server/Greeter.server.luau",
-				"src/greeter/client/Greeter.client.luau",
+				"src/Greeter/shared/Greeting.luau",
+				"src/Greeter/server/Greeter.server.luau",
+				"src/Greeter/client/Greeter.client.luau",
 				"README.md",
 				"AGENTS.md",
 				"default.rogen.json",
@@ -2800,7 +2802,9 @@ describe("CoreInitService", () => {
 				prompts.prompts[2].description
 			);
 			expect(
-				plan?.files.some(({ fileName }) => fileName.includes("greeter"))
+				plan?.files.some(({ fileName }) =>
+					fileName.includes("Greeter/")
+				)
 			).toBe(true);
 		});
 
@@ -2820,7 +2824,9 @@ describe("CoreInitService", () => {
 			const plan = (await review(prompts)).unwrap();
 
 			expect(
-				plan?.files.some(({ fileName }) => fileName.includes("greeter"))
+				plan?.files.some(({ fileName }) =>
+					fileName.includes("Greeter/")
+				)
 			).toBe(true);
 		});
 
@@ -2869,7 +2875,9 @@ describe("CoreInitService", () => {
 				"Project"
 			);
 			expect(
-				plan?.files.some(({ fileName }) => fileName.includes("greeter"))
+				plan?.files.some(({ fileName }) =>
+					fileName.includes("Greeter/")
+				)
 			).toBe(false);
 		});
 
@@ -3020,7 +3028,7 @@ describe("CoreInitService", () => {
 
 			for (const planned of [asked, unasked]) {
 				expect(planned?.notes).toContain(
-					`Greeter sample in ${path.join("src", "greeter")}, Rojo's Baseplate in default.rogen.json.`
+					`Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`
 				);
 				expect(planned?.notes.join("\n")).not.toContain("--no-sample");
 			}

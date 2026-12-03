@@ -43,8 +43,6 @@ function viewsOf(lang: Lang) {
 				colour,
 			]),
 	];
-	const [client, server] =
-		lang === "ts" ? ["client", "server"] : ["Client", "Server"];
 	const views: Record<ViewId, { label: string; desc: string; rows: Row[] }> =
 		{
 			name: {
@@ -54,11 +52,11 @@ function viewsOf(lang: Lang) {
 			},
 			folder: {
 				label: "Route by folder",
-				desc: `Put files in a ${client} or ${server} folder. In Studio, that folder disappears and its files sit directly in the feature's folder.`,
+				desc: "Put files in a client or server folder. In Studio, that folder disappears and its files sit directly in the feature's folder.",
 				rows: [
 					...shared.slice(0, 5),
-					...routed("client", `${client}/`),
-					...routed("server", `${server}/`),
+					...routed("client", "client/"),
+					...routed("server", "server/"),
 					...shared.slice(5),
 				],
 			},

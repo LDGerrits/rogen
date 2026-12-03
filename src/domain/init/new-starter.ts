@@ -95,7 +95,10 @@ export class NewStarter implements SetupProject {
 		const configFile = here(this.configFile);
 		return places
 			? `Greeter sample in ${here(places.commonSourcePath)}, Welcome in ${here(places.placeSourcePath)}, Rojo's Baseplate in ${configFile}.`
-			: `Greeter sample in ${here(this.code.sourcePaths[0], "greeter")}, Rojo's Baseplate in ${configFile}.`;
+			: `Greeter sample in ${here(
+					this.code.sourcePaths[0],
+					this.code.language.featureName("greeter")
+				)}, Rojo's Baseplate in ${configFile}.`;
 	}
 
 	private planNextSteps(builder: InitPlanBuilder, code: CodePlan): void {

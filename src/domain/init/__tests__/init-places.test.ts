@@ -69,8 +69,8 @@ describe("init for several places", () => {
 			expect(names(planned)).toEqual(
 				expect.arrayContaining([
 					"lobby.rogen.json",
-					"src/common/greeter/shared/Greeting.luau",
-					"src/lobby/welcome/server/Welcome.server.luau",
+					"src/common/Greeter/shared/Greeting.luau",
+					"src/lobby/Welcome/server/Welcome.server.luau",
 				])
 			);
 			expect(names(planned)).not.toContain("default.rogen.json");
