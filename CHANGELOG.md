@@ -6,10 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [2.0.0-rc.3] - 2026-12-03
+## [2.0.0-rc.3] - 2026-12-04
 
 ### Changed
 
+- **Breaking:** `--json` uses one key and one value for one concept: Rojo's run names its `projectFile` (was `project`) and prints lines as `message` (was `text`), `syncback` says `wrote` (was `written`) and gives `input` as an absolute path, `fmt-project` says `notWritten` (was `failed`), `upload` says `uploaded` (was `built`), and `where` gives a blocked file's `by` and `code` (was `blockedBy`).
+- `rogen init` pins Rojo whenever a tool manager is installed and nothing pins it, even when Rojo already runs, and `--sample` answers the sample question yes.
+- Rogen needs Node 20.12 or newer, and says so on an older Node.
 - The Luau starter names its features in PascalCase, as the instances they become (`src/Greeter`, `src/lobby/Welcome`), so a require reads `ReplicatedStorage.Shared.Greeter.Greeting`. Route folders and keys are lowercase in both languages.
 - `rogen where` and `rogen check` answer a path through the config that reads it, such as shared code read by the places beside it or a compiled file, and `rogen where <instance>` and `rogen where -` through the nearest configs that place it, also at the root of a project of places. `rogen where lobby src/common/Util.luau` answers for `lobby`. A word that is neither a config nor a file is a usage error (exit code 2).
 - `rogen where -` and `rogen where ServerScriptService.X:12` give the file and line, and for a compiled script the compiled file Studio counts lines in.
@@ -24,6 +27,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `rogen init` lifts more Rojo projects without changing the place, and handles linked or copied agent files.
 - `serve` and the watch modes no longer lose a renamed file after Rojo restarts.
 - Where the file system ignores case, `rogen build LOBBY` takes `lobby.rogen.json`.
+- `rogen syncback` keeps the files Rojo doesn't sync, such as notes, in a folder it would remove, and names the folder.
+- `rogen init --agent-rules` imports the rules into a `CLAUDE.md` or `GEMINI.md` added after them.
+- `rogen where ServerScriptService.Shop:4` answers for the folder.
+- The agent hook says once when `rogen check` fails without output, instead of passing.
 - Many diagnostic fixes.
 
 ## [2.0.0-rc.2] - 2026-11-23
