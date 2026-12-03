@@ -692,6 +692,31 @@ describe("where command", () => {
 			);
 		});
 
+		it("should answer a path and an instance only a place beside has together, passing over places beside it can't read", async () => {
+			await fs.createDirectory("/repo/.git");
+			await fs.writeFile(
+				"/repo/places/broken/default.rogen.json",
+				"{ nope"
+			);
+			await writeConfig("places/twice/default.rogen.json", {});
+			await writeConfig("places/twice/default.rogen.jsonc", {});
+			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });
+
+			const result = await harness.run("where", {
+				positionals: [
+					"src/Server/Main.luau",
+					"ServerScriptService.Only",
+				],
+				options: {},
+			});
+
+			expect(result.isOk()).toBe(true);
+			expect(harness.log.texts("result")).toEqual([
+				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+			]);
+		});
+
 		it("should answer an instance from a place's folder by that place first, else by the places beside it", async () => {
 			await fs.createDirectory("/repo/.git");
 			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });

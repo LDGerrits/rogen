@@ -334,7 +334,6 @@ export interface Locations {
 	readonly errors: readonly Diagnostic[];
 	readonly skipped: readonly SkippedPath[];
 	readonly named?: boolean;
-	readonly tierOf?: ReadonlyMap<string, number>;
 }
 
 export interface LocateQuery {

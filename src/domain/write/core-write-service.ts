@@ -330,16 +330,7 @@ export class CoreWriteService implements WriteService {
 		);
 		const locations =
 			beside.length > 0
-				? {
-						...asking.value.mergeLocations([...parts, ...beside]),
-						tierOf: new Map(
-							beside.flatMap(({ configs }) =>
-								configs.map(
-									({ config }) => [config.file, 1] as const
-								)
-							)
-						),
-					}
+				? asking.value.mergeLocations([...parts, ...beside])
 				: nearer;
 		return ok({
 			locations,
@@ -371,8 +362,9 @@ export class CoreWriteService implements WriteService {
 		const found: Locations[] = [];
 		for (const file of asking.around) {
 			const selection = await this.configService.select([file]);
-			if (selection.isErr()) continue;
-			const located = await this.locate(selection.value, { args, cwd });
+			const located = selection.isOk()
+				? await this.locate(selection.value, { args, cwd })
+				: selection;
 			if (
 				located.isOk() &&
 				located.value.configs.some(({ instances }) =>

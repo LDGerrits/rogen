@@ -639,7 +639,8 @@ export class ConfigDiscovery {
 			commonAncestor([start, this.environmentService.cwd]);
 		const onTheWay = (child: string) =>
 			samePath(child, start) || isInside(start, child);
-		for (const [index, directory] of folders.entries()) {
+		const last = folders.findIndex((folder) => samePath(folder, root));
+		for (const [index, directory] of folders.slice(0, last + 1).entries()) {
 			const found: string[] = [];
 			for (const folder of await this.configFoldersBelow(
 				directory,
@@ -648,7 +649,6 @@ export class ConfigDiscovery {
 				found.push(...(await this.configsIn(folder)));
 			if (
 				found.length > 0 ||
-				samePath(directory, root) ||
 				((index > 0 || !fromItsOwn) &&
 					(await this.configsIn(directory)).length > 0)
 			)

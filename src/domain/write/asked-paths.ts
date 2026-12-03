@@ -25,7 +25,7 @@ export class AskedPaths {
 	}
 
 	get around(): readonly string[] {
-		return this.covering.around ?? [];
+		return this.covering.around;
 	}
 
 	get instanceArgs(): (readonly [string, string])[] {

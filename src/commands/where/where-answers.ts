@@ -73,9 +73,7 @@ export class WhereAnswers {
 		const answers = configs.flatMap((located, at) =>
 			answersOf(located, diagnoses[at])
 		);
-		this.answers = locations.named
-			? answers
-			: closestPlacing(answers, locations.tierOf);
+		this.answers = locations.named ? answers : placingFirst(answers);
 		this.configCount =
 			new Set(this.answers.map(({ config }) => config)).size ||
 			configs.length;
@@ -182,30 +180,17 @@ export class WhereAnswers {
 	}
 }
 
-/**
- * For each instance, the answers of the nearest configs that place it, or of
- * the nearest configs when none does.
- */
-function closestPlacing(
-	answers: readonly Answer[],
-	tierOf: ReadonlyMap<string, number> = new Map()
-): Answer[] {
-	const instanceOf = (answer: Answer) =>
-		answer.kind === "instance" ? answer.instance : answer.instance;
-	const tier = (answer: Answer) => tierOf.get(answer.config) ?? 0;
-	const kept = new Set<Answer>();
-	for (const all of groupBy(
-		answers.filter((answer) => instanceOf(answer) !== undefined),
-		(answer) => instanceOf(answer)!
-	).values()) {
-		const placing = all.filter((answer) => answer.kind === "file");
-		const pool = placing.length > 0 ? placing : all;
-		const nearest = Math.min(...pool.map(tier));
-		for (const answer of pool)
-			if (tier(answer) === nearest) kept.add(answer);
-	}
+/** For each instance, the answers that place it, or all when none does. */
+function placingFirst(answers: readonly Answer[]): Answer[] {
+	const placed = new Set(
+		answers.flatMap((answer) =>
+			answer.kind === "file" && answer.instance !== undefined
+				? [answer.instance]
+				: []
+		)
+	);
 	return answers.filter(
-		(answer) => instanceOf(answer) === undefined || kept.has(answer)
+		(answer) => answer.kind !== "instance" || !placed.has(answer.instance)
 	);
 }
 
