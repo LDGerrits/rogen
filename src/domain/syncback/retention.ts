@@ -26,8 +26,6 @@ export interface PlaceView {
 	readonly sourcePaths: readonly string[];
 	readonly compiledPath?: string;
 	instanceAt(at: string): string;
-	/** Whether a route, `*` or a pattern, takes a folder no other route does. */
-	readonly takesAnyFolder: boolean;
 }
 
 export interface Retention {
@@ -76,6 +74,9 @@ function withoutRepeats(operations: readonly Operation[]): Operation[] {
 
 const isCopy = (intent: ChangeIntent, place: PlaceView) =>
 	intent.from !== undefined && place.copied.has(intent.from);
+
+const isForeignGone = (intent: ChangeIntent, disk: Disk) =>
+	intent.kind === "gone" && disk.isForeign(intent.file);
 
 const isBelowSource = (folder: string, place: PlaceView) =>
 	place.sourcePaths.some(
@@ -259,7 +260,7 @@ function listingOf(
 			(intent): intent is GoneIntent =>
 				intent.kind === "gone" &&
 				isCopy(intent, place) &&
-				!disk.isForeign(intent.file)
+				!isForeignGone(intent, disk)
 		),
 		changes
 			.filter(
@@ -293,10 +294,9 @@ function listingOf(
 			keptFiles.some((at) => contains(operation.file, at)));
 	const listed = withoutRepeats([
 		...changes
-			.filter((intent) => isCopy(intent, place))
 			.filter(
 				(intent) =>
-					intent.kind !== "gone" || !disk.isForeign(intent.file)
+					isCopy(intent, place) && !isForeignGone(intent, disk)
 			)
 			.map(operationOf),
 		...pruning.prunes,
@@ -382,7 +382,6 @@ export function retain(
 		leftBehind: pruning.leftBehind.filter(
 			({ folder }) =>
 				!fillsBelow(folder) &&
-				place.takesAnyFolder &&
 				!operations.some(
 					(operation) =>
 						operation.kind === "prune" &&

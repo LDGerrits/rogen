@@ -55,7 +55,6 @@ const placeOf = (
 	folders: new Map<string, string>(),
 	sourcePaths: [abs("src")],
 	instanceAt: (at: string) => at,
-	takesAnyFolder: true,
 	...over,
 });
 
@@ -728,27 +727,6 @@ describe("retain files Rogen doesn't sync", () => {
 		expect(shown(retained.operations)).not.toContain(
 			`remove ${abs("src/Shop/README.md")}`
 		);
-		expect(retained.leftBehind).toEqual([]);
-	});
-
-	it("should not name a folder that no route would make an instance of", () => {
-		const intents = [
-			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
-		];
-
-		const retained = retain(
-			intents,
-			diskOf(
-				{
-					[abs("src/Shop/Server")]: ["Cart.luau"],
-					[abs("src/Shop")]: ["Server", "README.md"],
-				},
-				{},
-				foreign
-			),
-			placeOf(intents, { takesAnyFolder: false })
-		);
-
 		expect(retained.leftBehind).toEqual([]);
 	});
 
