@@ -437,6 +437,15 @@ describe("where command", () => {
 			expect(logService.texts("notice")).toEqual([]);
 		});
 
+		it("should say why it lists nothing for the config, though another config is named", async () => {
+			const result = await run({ _: ["lib", "default"] });
+
+			expect(result.isOk()).toBe(true);
+			expect(logService.texts("notice")).toEqual([
+				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it.",
+			]);
+		});
+
 		it("should carry the reason in the JSON document", async () => {
 			await run({ _: ["lib"], json: true });
 
@@ -724,6 +733,18 @@ describe("where command", () => {
 			expect(printed()).toEqual([
 				"game.rogen.json: src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
 			]);
+		});
+
+		it("should not call a place without routes empty when another place has the instance", async () => {
+			await writeConfig("world.rogen.json", {
+				name: "world",
+				tree: { $className: "DataModel" },
+			});
+			await write("src/game/Server/Only.luau");
+
+			await run({ _: ["ServerScriptService.Only"] });
+
+			expect(logService.texts("notice")).toEqual([]);
 		});
 
 		it("should answer an instance no place has through each place, by where a new file goes", async () => {

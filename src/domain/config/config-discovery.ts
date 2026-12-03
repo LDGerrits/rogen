@@ -362,7 +362,12 @@ export class ConfigDiscovery {
 				: above
 					? `A project is in ${folderOf(path.dirname(above.file))}. Run Rogen there, or name that folder.`
 					: places.length > 0
-						? `The configs nearest above are in ${folderOf(path.dirname(places[0]))}: ${places.map((file) => path.basename(file)).join(", ")}. Run Rogen there, or name one.`
+						? samePath(
+								path.dirname(places[0]),
+								this.environmentService.cwd
+							)
+							? `The folder you are in holds ${places.map((file) => path.basename(file)).join(", ")}. Name one of them.`
+							: `The configs nearest above are in ${folderOf(path.dirname(places[0]))}: ${places.map((file) => path.basename(file)).join(", ")}. Run Rogen there, or name one.`
 						: below.length > 0
 							? `Configs are in ${below.map(folderOf).join(", ")}. Run Rogen there, or name one.`
 							: "Run 'rogen init' to create one."
@@ -503,11 +508,6 @@ export class ConfigDiscovery {
 		return undefined;
 	}
 
-	/**
-	 * The configs of the nearest folder at or above `start` that holds any:
-	 * its default alone, else every config in it. None when a folder holds two
-	 * defaults, which only naming one settles.
-	 */
 	async nearestConfigs(start: string): Promise<string[]> {
 		for (const directory of await this.foldersUp(start)) {
 			const defaults = await this.defaultConfigs(directory);
@@ -520,29 +520,27 @@ export class ConfigDiscovery {
 		return [];
 	}
 
-	/** The folders up to two levels below `directory` that hold a config. */
-	private async configFoldersBelow(
-		directory: string,
-		depth = 2
-	): Promise<string[]> {
-		const listing = await tryWithAsync(() =>
-			this.fileSystemService.readDirectory(directory)
-		);
+	private async configFoldersBelow(directory: string): Promise<string[]> {
 		const found: string[] = [];
-		for (const [name, type] of listing.isOk() ? listing.value : []) {
-			if (
-				!isDirectoryType(type) ||
-				name.startsWith(".") ||
-				name === "node_modules"
-			)
-				continue;
-			const child = path.join(directory, name);
-			if ((await this.list(child)).length > 0) found.push(child);
-			else if (depth > 1)
-				found.push(
-					...(await this.configFoldersBelow(child, depth - 1))
-				);
-		}
+		let budget = 200;
+		const visit = async (folder: string, depth: number) => {
+			const listing = await tryWithAsync(() =>
+				this.fileSystemService.readDirectory(folder)
+			);
+			for (const [name, type] of listing.isOk() ? listing.value : []) {
+				if (
+					budget-- <= 0 ||
+					!isDirectoryType(type) ||
+					name.startsWith(".") ||
+					name === "node_modules"
+				)
+					continue;
+				const child = path.join(folder, name);
+				if ((await this.list(child)).length > 0) found.push(child);
+				else if (depth > 1) await visit(child, depth - 1);
+			}
+		};
+		await visit(directory, 2);
 		return found;
 	}
 

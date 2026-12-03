@@ -53,7 +53,7 @@ registerCommand(
 								"A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.",
 								"- Instance: a path as Studio prints it (ServerScriptService.inventory.Save:12) gives the files behind it.",
 								"- '-': reads text on stdin and prints it with each Studio instance path (Service.Feature.Name:12 or Script 'Service.Feature.Name', Line 12) written as file:line; an instance that several files place stays as it is, and is listed on stderr.",
-								"- Config: the default config of the nearest folder at or above the path; with none, every config whose source paths cover it. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.",
+								"- Config: the default config of the nearest folder at or above the path if it reads the path, else every config there or beside it that does. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.",
 								"- Several configs: each answer that differs names its config.",
 								"- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.",
 								"- No path: every file of every config of the working directory. An instance or '-': the configs named beside it, else the nearest folder's.",

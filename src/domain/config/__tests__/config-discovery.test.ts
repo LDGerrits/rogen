@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import path from "path";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
@@ -108,6 +109,49 @@ describe("ConfigDiscovery", () => {
 
 			expect(errorOf(result).message).toEqual(
 				'No default.rogen.json or default.project.json in this folder. Configs are in "places/arena", "places/lobby". Run Rogen there, or name one.'
+			);
+		});
+
+		it("should name the configs of the working directory for a folder in it without one", async () => {
+			await fs.writeFile("/repo/lobby.rogen.json", "{}");
+			await fs.writeFile("/repo/match.rogen.json", "{}");
+			await fs.createDirectory("/repo/src/lobby");
+
+			const result = await discovery.discover(["src"]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in "src". The folder you are in holds lobby.rogen.json, match.rogen.json. Name one of them.'
+			);
+		});
+
+		it("should pass over a folder below that can't be read", async () => {
+			await fs.createDirectory("/repo/locked/inner");
+			await fs.writeFile("/repo/places/lobby/default.rogen.json", "{}");
+			const read = fs.readDirectory.bind(fs);
+			jest.spyOn(fs, "readDirectory").mockImplementation((folder) =>
+				folder === path.resolve("/repo/locked")
+					? Promise.reject(new Error("EACCES"))
+					: read(folder)
+			);
+
+			const result = await discovery.discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. Configs are in "places/lobby". Run Rogen there, or name one.'
+			);
+		});
+
+		it("should look in no more than 200 folders below for a config", async () => {
+			for (let index = 0; index < 201; index++)
+				await fs.createDirectory(
+					`/repo/f${String(index).padStart(3, "0")}`
+				);
+			await fs.writeFile("/repo/f200/default.rogen.json", "{}");
+
+			const result = await discovery.discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				"No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one."
 			);
 		});
 

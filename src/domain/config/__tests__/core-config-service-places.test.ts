@@ -1,3 +1,4 @@
+import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import path from "path";
 import {
 	errors,
@@ -335,10 +336,13 @@ describe("CoreConfigService selectCovering", () => {
 	});
 	it("should answer a path through the config named with it, not the one that covers it", async () => {
 		const covered = (
-			await service.selectCovering([
-				onDisk("/repo/places/arena/default.rogen.json"),
-				onDisk("/repo/places/lobby/src/B.luau"),
-			])
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/arena/default.rogen.json"),
+					onDisk("/repo/places/lobby/src/B.luau"),
+				],
+				true
+			)
 		).unwrap();
 
 		expect(
@@ -356,13 +360,36 @@ describe("CoreConfigService selectCovering", () => {
 		]);
 	});
 
-	it("should answer a path through each config named with it", async () => {
+	it("should read a named config whole, and each path by its own config, unless asked to scope", async () => {
 		const covered = (
 			await service.selectCovering([
 				onDisk("/repo/places/arena/default.rogen.json"),
-				onDisk("/repo/places/lobby/default.rogen.json"),
-				onDisk("/repo/places/shared/src/A.luau"),
+				onDisk("/repo/places/lobby/src/B.luau"),
 			])
+		).unwrap();
+
+		expect(
+			covered.groups.map(({ selection, indexes, whole }) => [
+				selection.entries[0].file,
+				indexes,
+				whole,
+			])
+		).toEqual([
+			["/repo/places/arena/default.rogen.json", [0], true],
+			["/repo/places/lobby/default.rogen.json", [1], false],
+		]);
+	});
+
+	it("should answer a path through each config named with it", async () => {
+		const covered = (
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/arena/default.rogen.json"),
+					onDisk("/repo/places/lobby/default.rogen.json"),
+					onDisk("/repo/places/shared/src/A.luau"),
+				],
+				true
+			)
 		).unwrap();
 
 		expect(
@@ -420,6 +447,36 @@ describe("CoreConfigService selectCovering for an instance", () => {
 		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
 			"/repo/default.rogen.json",
 		]);
+	});
+
+	it("should fail as before when the working directory holds a folder named as the default", async () => {
+		await fs.createDirectory("/repo/src/match/default.rogen.json");
+
+		expect((await filesOf("/repo/src/match")).isErr()).toBe(true);
+	});
+
+	it("should fail as before when the working directory holds a config that needs migrating", async () => {
+		await start({}, "/repo/src/match").catch(() => undefined);
+		service.registerFolderCheck(async (folder) =>
+			folder === "/repo/src/match"
+				? [
+						errorDiagnostic(
+							"legacy.config",
+							{ resource: folder },
+							"old"
+						),
+					]
+				: []
+		);
+
+		expect((await service.selectCovering([undefined])).isErr()).toBe(true);
+	});
+
+	it("should fail as before when the working directory holds two defaults", async () => {
+		await write("/repo/src/match/default.rogen.json", { routes: ROUTES });
+		await write("/repo/src/match/default.rogen.jsonc", { routes: ROUTES });
+
+		expect((await filesOf("/repo/src/match")).isErr()).toBe(true);
 	});
 
 	it("should fail as before when a folder holds two defaults", async () => {

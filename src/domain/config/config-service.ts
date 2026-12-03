@@ -147,13 +147,14 @@ export interface ConfigService {
 
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;
-	/**
-	 * The default of the working directory, else the configs of the nearest
-	 * folder at or above it that holds any.
-	 */
 	selectNearest(): Promise<Result<ReloadableSelection, Error>>;
+	/**
+	 * With `namedScopePaths`, a config named among the targets answers the
+	 * other paths alone instead of being read whole.
+	 */
 	selectCovering(
-		targets: readonly (string | undefined)[]
+		targets: readonly (string | undefined)[],
+		namedScopePaths?: boolean
 	): Promise<Result<CoveredTargets, Error>>;
 	read(file: string): Promise<ConfigEntry>;
 	format(file: string): Promise<Result<boolean, Diagnostic[]>>;

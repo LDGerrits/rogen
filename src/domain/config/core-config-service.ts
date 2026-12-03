@@ -116,10 +116,15 @@ export class CoreConfigService implements ConfigService {
 
 	async selectNearest(): Promise<Result<ReloadableSelection, Error>> {
 		const here = await this.select([]);
-		if (here.isOk()) return here;
-		const nearest = await this.discovery.nearestConfigs(
-			this.environmentService.cwd
-		);
+		const { cwd } = this.environmentService;
+		if (
+			here.isOk() ||
+			(await this.discovery.defaultConfigs(cwd)).length > 0 ||
+			(await this.discovery.defaultFolderIn(cwd)) !== undefined ||
+			(await this.discovery.staleConfigsIn(cwd)).length > 0
+		)
+			return here;
+		const nearest = await this.discovery.nearestConfigs(cwd);
 		return nearest.length > 0 ? this.select(nearest) : here;
 	}
 
@@ -157,7 +162,8 @@ export class CoreConfigService implements ConfigService {
 	}
 
 	async selectCovering(
-		targets: readonly (string | undefined)[]
+		targets: readonly (string | undefined)[],
+		namedScopePaths = false
 	): Promise<Result<CoveredTargets, Error>> {
 		const selections = new Map<string, ReloadableSelection>();
 		const found = new Map<string, { indexes: number[]; whole: boolean }>();
@@ -168,7 +174,10 @@ export class CoreConfigService implements ConfigService {
 				coversAt.set(index, await this.coversOf(target));
 		const isNamed = (index: number) =>
 			coversAt.get(index)?.some(({ whole }) => whole) ?? false;
-		const scoped = targets.some((_, index) => !isNamed(index));
+		const scoped = targets.some(
+			(target, index) =>
+				target === undefined || (namedScopePaths && !isNamed(index))
+		);
 		const named = scoped
 			? [...coversAt.values()]
 					.flat()
@@ -178,7 +187,8 @@ export class CoreConfigService implements ConfigService {
 		for (const [index, target] of targets.entries()) {
 			if (scoped && isNamed(index)) continue;
 			let covers: ConfigCover[];
-			if (named.length > 0) covers = named;
+			if (named.length > 0 && (namedScopePaths || target === undefined))
+				covers = named;
 			else if (target === undefined) {
 				const here = await this.selectNearest();
 				if (here.isErr()) return here;

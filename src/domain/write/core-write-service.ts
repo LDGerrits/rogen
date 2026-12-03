@@ -307,7 +307,7 @@ export class CoreWriteService implements WriteService {
 				skipped: [],
 			}));
 		}
-		const asking = await this.ask(query);
+		const asking = await this.ask(query, true);
 		if (asking.isErr()) return asking;
 		const parts: Locations[] = [];
 		for (const { selection, indexes, whole } of asking.value.groups) {
@@ -325,10 +325,10 @@ export class CoreWriteService implements WriteService {
 		});
 	}
 
-	private async ask({
-		args: given,
-		cwd,
-	}: LocateQuery): Promise<Result<AskedPaths, Error>> {
+	private async ask(
+		{ args: given, cwd }: LocateQuery,
+		namedScopePaths = false
+	): Promise<Result<AskedPaths, Error>> {
 		const resolved = await this.configService.resolveNames(given);
 		if (resolved.isErr()) return resolved;
 		const args = resolved.value;
@@ -336,7 +336,8 @@ export class CoreWriteService implements WriteService {
 			.createInstance(LocateTargets)
 			.classify({ args, cwd });
 		const covering = await this.configService.selectCovering(
-			asked.map((one) => ("path" in one ? one.path : undefined))
+			asked.map((one) => ("path" in one ? one.path : undefined)),
+			namedScopePaths
 		);
 		if (covering.isErr()) return covering;
 		return ok(new AskedPaths(args, asked, covering.value));

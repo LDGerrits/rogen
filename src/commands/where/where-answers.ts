@@ -85,7 +85,7 @@ export class WhereAnswers {
 			(answer) =>
 				answer.kind !== "instance" || !placed.has(answer.instance)
 		);
-		const answered = new Set(this.answers.map(({ config }) => config));
+		const answered = new Set(answers.map(({ config }) => config));
 		this.routeless = configs
 			.filter(
 				({ config }) =>
