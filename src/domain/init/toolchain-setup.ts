@@ -62,10 +62,6 @@ export class ToolchainSetup implements Setup<ToolState> {
 		const manifest = manifests.find((one) =>
 			samePath(path.dirname(one.file), directory)
 		);
-		const rojoReady =
-			ToolchainSetup.isPinned(manifests) ||
-			manifest?.uses(RojoServer.COMMAND) === true ||
-			(await finder.find(existing, existing)).isOk();
 		const own = manifest?.managerId as ToolManager | undefined;
 		let found: ToolManager | undefined;
 		for (const id of own ? [own] : MANAGERS) {
@@ -75,6 +71,11 @@ export class ToolchainSetup implements Setup<ToolState> {
 			}
 		}
 		const id = found ?? own ?? "rokit";
+		const rojoReady =
+			ToolchainSetup.isPinned(manifests) ||
+			manifest?.uses(RojoServer.COMMAND) === true ||
+			(found === undefined &&
+				(await finder.find(existing, existing)).isOk());
 		return {
 			rojoReady,
 			manager: { id, manifest, installed: found !== undefined },
