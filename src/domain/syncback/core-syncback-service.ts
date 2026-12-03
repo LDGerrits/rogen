@@ -29,7 +29,12 @@ import {
 import { leftOutDiagnostics } from "./left-out-diagnostics.js";
 import { SyncbackService } from "./syncback-service.js";
 import { MirrorPlan } from "./mirror-plan.js";
-import { ApplyHold, PlanWriter } from "./plan-writer.js";
+import {
+	ApplyHold,
+	BUSY_FILE_HINT,
+	FULL_DISK_HINT,
+	PlanWriter,
+} from "./plan-writer.js";
 import { RemovalGuard } from "./removal-guard.js";
 import { RojoSyncback } from "./rojo-syncback.js";
 import { MirrorPlanner } from "./mirror-planner.js";
@@ -44,10 +49,9 @@ function stopped(): CancelledError {
 }
 
 function hintAfter(error: Error): string {
-	if (ErrorUtils.hasCode(error, "ENOSPC", "EDQUOT"))
-		return "Free some space on the disk, then run syncback again.";
+	if (ErrorUtils.hasCode(error, "ENOSPC", "EDQUOT")) return FULL_DISK_HINT;
 	return ErrorUtils.hasCode(error, "EACCES", "EPERM", "EBUSY")
-		? "Close whatever holds it, or fix its permissions, then run syncback again."
+		? BUSY_FILE_HINT
 		: "Run syncback again.";
 }
 

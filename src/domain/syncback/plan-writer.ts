@@ -38,6 +38,12 @@ const failureOf = (file: string, error: unknown): Failure => ({
 
 const isLinkType = (type: FileType) => (type & FileType.SymbolicLink) !== 0;
 
+export const FULL_DISK_HINT =
+	"Free some space on the disk, then run syncback again.";
+
+export const BUSY_FILE_HINT =
+	"Close whatever holds it, or fix its permissions, then run syncback again.";
+
 export interface ApplyHold {
 	/** A folder on the file system of the sources, where removed files wait. */
 	readonly trash: string;
@@ -96,9 +102,7 @@ export class PlanWriter {
 					)
 				: new IoError(
 						`Syncback could not change ${failure.reason}. Nothing was changed.`,
-						failure.full
-							? "Free some space on the disk, then run syncback again."
-							: "Close whatever holds it, or fix its permissions, then run syncback again."
+						failure.full ? FULL_DISK_HINT : BUSY_FILE_HINT
 					);
 		}
 		hold.keepTrash();
