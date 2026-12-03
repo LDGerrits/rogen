@@ -1,8 +1,5 @@
 $ rogen init --agent-rules --language luau
 exit 2
-stdout:
-  rogen init
-  init failed.
 stderr:
   error: --language luau shapes a new config, and default.rogen.json is here already. Beside a config, --agent-rules and --agent-hook add only the agent files. To change the config, edit it and run 'rogen check'.
 

@@ -1,5 +1,5 @@
 import path from "path";
-import { containsPosix, normalizeDir } from "../../base/path.js";
+import { containsPosix, joinPosix, normalizeDir } from "../../base/path.js";
 import { joinedWithAnd, joinedWithOr } from "../../base/strings.js";
 import {
 	Diagnostic,
@@ -14,8 +14,11 @@ import { instanceKey } from "../roblox/roblox.js";
 import {
 	MountedPath,
 	RemovedMount,
+	RojoPath,
 	rojoPathTarget,
 } from "../rojo/rojo-project.js";
+import { RojoFile } from "../rojo/rojo.js";
+import { SyncRules } from "../rojo/sync-rules.js";
 import { Mount } from "../toolchain/toolchain.js";
 import { DerivedRoutes } from "./derived-routes.js";
 import { InitKind } from "./init-service.js";
@@ -53,10 +56,19 @@ interface TreeInputs {
 	readonly dirs: readonly string[];
 	readonly derived: DerivedRoutes | undefined;
 	readonly landings: readonly string[];
+	readonly literal: readonly string[];
+	readonly bare: readonly string[];
 }
 
 const describeMount = ({ instancePath }: MountedPath): string =>
 	instanceKey(instancePath);
+
+export interface NarrowedMountWarning extends Diagnostic {
+	readonly narrowedNode: string;
+}
+
+export const narrowedNodeOf = (warning: Diagnostic): string | undefined =>
+	(warning as Partial<NarrowedMountWarning>).narrowedNode;
 
 export class TreePlan {
 	private constructor(
@@ -66,11 +78,27 @@ export class TreePlan {
 		readonly warnings: readonly Diagnostic[] = []
 	) {}
 
-	static of({ tree, mounts, dirs, derived, landings }: TreeInputs): TreePlan {
+	static of({
+		tree,
+		mounts,
+		dirs,
+		derived,
+		landings,
+		literal,
+		bare,
+	}: TreeInputs): TreePlan {
 		switch (tree.kind) {
 			case "lift":
 			case "rojoTemplate":
-				return TreePlan.lifted(tree, mounts, dirs, derived, landings);
+				return TreePlan.lifted(
+					tree,
+					mounts,
+					dirs,
+					derived,
+					landings,
+					literal,
+					bare
+				);
 			case "template":
 				return new TreePlan(
 					tree.project.toConfig(),
@@ -93,7 +121,9 @@ export class TreePlan {
 		mounts: readonly Mount[],
 		dirs: readonly string[],
 		derived: DerivedRoutes | undefined,
-		landings: readonly string[]
+		landings: readonly string[],
+		literal: readonly string[],
+		bare: readonly string[]
 	): TreePlan {
 		const { project } = tree;
 		const stripped = project.withoutNodesIn(dirs);
@@ -116,6 +146,13 @@ export class TreePlan {
 				!unroutedPlaces.has(placeOf(mount)) &&
 				landings.includes(placeOf(mount))
 		);
+		const emptyFolders = removed.filter(
+			(mount) =>
+				!carried(mount) &&
+				!unroutedPlaces.has(placeOf(mount)) &&
+				landings.includes(placeOf(mount)) &&
+				bare.includes(normalizeDir(rojoPathTarget(mount.path)))
+		);
 		const settled = stripped
 			? stripped.project
 					.withMountsReturned(
@@ -123,8 +160,52 @@ export class TreePlan {
 						true
 					)
 					.withMountsReturned(routedMounts, false)
+					.withEmptyFolders(emptyFolders)
 			: project;
-		const mounted = settled.withMounts(mounts);
+		const outers = removed.filter(
+			(other) =>
+				landings.includes(placeOf(other)) &&
+				!unroutedPlaces.has(placeOf(other))
+		);
+		const treeMounts = settled.mountedPlaces();
+		const syntaxMounts = literal
+			.filter(
+				(folder) =>
+					!treeMounts.some(({ path: mounted }) =>
+						containsPosix(
+							normalizeDir(rojoPathTarget(mounted)),
+							folder
+						)
+					)
+			)
+			.map((folder) => ({ path: folder, instancePath: [] }));
+		const alsoMounted = TreePlan.withoutNested(
+			[
+				...treeMounts.map((mount) => ({ mount, syntax: false })),
+				...syntaxMounts.map((mount) => ({ mount, syntax: true })),
+			].flatMap(({ mount, syntax }) => {
+				const target = normalizeDir(rojoPathTarget(mount.path));
+				return outers
+					.filter(
+						(other) =>
+							normalizeDir(rojoPathTarget(other.path)) !==
+								target &&
+							containsPosix(
+								normalizeDir(rojoPathTarget(other.path)),
+								target
+							)
+					)
+					.map((other) => ({
+						...TreePlan.firstPlace(project, other, mount, target),
+						syntax,
+					}))
+					.filter(
+						(place) =>
+							place.instancePath.join("/") !== placeOf(mount)
+					);
+			})
+		);
+		const mounted = settled.withMountsAt(alsoMounted).withMounts(mounts);
 		const kept = project.keptMounts(dirs).map(describeMount);
 		const restoredPlaces = new Set(
 			restored.map(({ mount }) => placeOf(mount))
@@ -170,6 +251,11 @@ export class TreePlan {
 					({ node, mount, reason }) =>
 						`Kept ${node} in the tree as a $path mount, since ${carried(mount) ? "a route can't carry its settings" : `no route can make it: ${reason}`}.`
 				),
+				...alsoMounted.map(({ instancePath, path: mounted, syntax }) =>
+					syntax
+						? `Mounted ${normalizeDir(rojoPathTarget(mounted))} at ${instanceKey(instancePath)}, since Rogen reads its name as route syntax.`
+						: `Mounted ${normalizeDir(rojoPathTarget(mounted))} at ${instanceKey(instancePath)} too, where Rojo had it inside ${instanceKey(instancePath.slice(0, -1))}, since a route leaves out a folder that the tree mounts.`
+				),
 				...(kept.length > 0
 					? [
 							`Kept ${joinedWithAnd(kept)} in the tree as ${kept.length === 1 ? "a $path mount" : "$path mounts"}, since ${kept.length === 1 ? "its folder holds an init file, which Rojo reads" : "their folders hold an init file, which Rojo reads"} as the instance of the folder itself and a route can't.`,
@@ -179,7 +265,7 @@ export class TreePlan {
 					? [
 							`Couldn't route ${joinedWithOr(
 								unroutable.map(({ node }) => node)
-							)}, and a mount of a whole source path can't stay in the tree: ${unroutable[0].reason}. Give ${unroutable.length === 1 ? "its folder" : "each folder"} a marker file such as ${path.posix.basename(unroutable[0].target)}/@server, or move ${unroutable.length === 1 ? "it" : "them"} up into a source path.`,
+							)}, and a mount of a whole source path can't stay in the tree: ${unroutable[0].reason}. Give its folder a marker file such as ${path.posix.basename(unroutable[0].target)}/@server, or move it up into a source path.`,
 						]
 					: []),
 				...(added.length > 0
@@ -211,6 +297,85 @@ export class TreePlan {
 		);
 	}
 
+	private static firstPlace(
+		project: StarterProject,
+		outer: RemovedMount,
+		mount: MountedPath,
+		target: string
+	): { instancePath: string[]; path: RojoPath; target: string } {
+		const from = normalizeDir(rojoPathTarget(outer.path));
+		const names = path.posix.relative(from, target).split("/");
+		const folderAt = (count: number) =>
+			joinPosix(from, ...names.slice(0, count));
+		const initAt = names.findIndex((_, at) =>
+			project.holdsInit(folderAt(at + 1))
+		);
+		if (initAt >= 0)
+			return {
+				instancePath: [
+					...outer.instancePath,
+					...names.slice(0, initAt + 1),
+				],
+				path: folderAt(initAt + 1),
+				target: folderAt(initAt + 1),
+			};
+		const file = RojoFile.at(target, SyncRules.DEFAULT);
+		if (file.isProject) {
+			const folder = path.posix.dirname(target);
+			return {
+				instancePath: [
+					...outer.instancePath,
+					...names.slice(0, -2),
+					project.projectNameOf(folder),
+				],
+				path: folder,
+				target: folder,
+			};
+		}
+		if (project.holdsProject(target))
+			return {
+				instancePath: [
+					...outer.instancePath,
+					...names.slice(0, -1),
+					project.projectNameOf(target),
+				],
+				path: mount.path,
+				target,
+			};
+		return {
+			instancePath: [
+				...outer.instancePath,
+				...(file.kind === undefined
+					? names
+					: [...names.slice(0, -1), file.instanceName]),
+			],
+			path: mount.path,
+			target,
+		};
+	}
+
+	private static withoutNested<
+		T extends { instancePath: readonly string[]; target: string },
+	>(places: readonly T[]): T[] {
+		return places.filter(
+			(place) =>
+				!places.some(
+					(outer) =>
+						outer.target !== place.target &&
+						containsPosix(outer.target, place.target) &&
+						place.instancePath.join("/") ===
+							[
+								...outer.instancePath,
+								...path.posix
+									.relative(outer.target, place.target)
+									.split("/")
+									.slice(0, -1),
+								place.instancePath.at(-1),
+							].join("/")
+				)
+		);
+	}
+
 	private static liftNotes(
 		from: string,
 		project: StarterProject,
@@ -236,17 +401,20 @@ export class TreePlan {
 		from: string,
 		derived: DerivedRoutes | undefined,
 		landings: readonly string[]
-	): Diagnostic[] {
+	): NarrowedMountWarning[] {
 		const narrowed = derived?.narrowed;
 		if (!narrowed || !landings.includes(narrowed.node)) return [];
 		const { folders } = narrowed;
 		const one = folders.length === 1;
 		return [
-			warningDiagnostic(
-				"init.mountNarrowed",
-				{ resource: from },
-				`${narrowed.node} mounted all of ${narrowed.target}, which holds ${joinedWithAnd(folders.map(({ folder }) => folder))} too. Rogen routes ${one ? "it" : "them"} only to ${joinedWithAnd(folders.map(({ landing }) => landing))}, so a require through ${narrowed.node} breaks. Check with 'rogen where ${one ? folders[0].folder : narrowed.target}'.`
-			),
+			{
+				...warningDiagnostic(
+					"init.mountNarrowed",
+					{ resource: from },
+					`${narrowed.node} mounted all of ${narrowed.target}, which holds ${joinedWithAnd(folders.map(({ folder }) => folder))} too. Rogen routes ${one ? "it" : "them"} only to ${joinedWithAnd(folders.map(({ landing }) => landing))}, so a require through ${narrowed.node} breaks. Check with 'rogen where ${one ? folders[0].folder : narrowed.target}'.`
+				),
+				narrowedNode: narrowed.node,
+			},
 		];
 	}
 }

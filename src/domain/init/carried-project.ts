@@ -1,3 +1,4 @@
+import { commonFolderPosix } from "../../base/path.js";
 import { joinedBriefly, joinedWithAnd } from "../../base/strings.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
 import { WrittenTree } from "../rojo/project-text.js";
@@ -23,7 +24,7 @@ export type CarriedTree = Exclude<ProjectTree, { kind: "new" }>;
 
 export interface ProcessedOutput {
 	readonly folder: string;
-	readonly config?: string;
+	readonly config: string;
 }
 
 export interface CarriedCode {
@@ -31,6 +32,9 @@ export interface CarriedCode {
 	readonly processed?: ProcessedOutput;
 	readonly keptCode: readonly string[];
 	readonly unmounted: readonly string[];
+	readonly literal: readonly string[];
+	readonly bare: readonly string[];
+	readonly comments?: number;
 }
 
 const BUILD_COMMANDS: Readonly<
@@ -64,8 +68,20 @@ export class CarriedProject implements SetupProject {
 		return this.carried.capturedKeys;
 	}
 
+	get liftedComments(): number {
+		return this.carried.comments ?? 0;
+	}
+
 	get unmounted(): readonly string[] {
 		return this.carried.unmounted;
+	}
+
+	get bare(): readonly string[] {
+		return this.carried.bare;
+	}
+
+	get literal(): readonly string[] {
+		return this.carried.literal;
 	}
 
 	get written(): WrittenTree | undefined {
@@ -76,7 +92,7 @@ export class CarriedProject implements SetupProject {
 
 	get processedPath(): string | undefined {
 		const { processed } = this.carried;
-		return processed?.config ? processed.folder : undefined;
+		return processed?.folder;
 	}
 
 	derivedRoutes(dirs: readonly string[]): DerivedRoutes | undefined {
@@ -104,14 +120,19 @@ export class CarriedProject implements SetupProject {
 			builder.setAction("lift");
 		}
 		for (const note of code.notes) builder.addNote(note);
+		if (tree.kind === "lift" && this.processedPath)
+			builder.setProcessed({
+				folder: this.processedPath,
+				sourcePath: commonFolderPosix(sourcePaths),
+			});
 		if (tree.kind === "lift" && processed)
 			builder.addNote(
-				CarriedProject.processedNote(tree.from, sourcePaths, processed)
+				CarriedProject.processedNote(sourcePaths, processed)
 			);
 		if (keptCode.length > 0)
 			builder.addNote(
 				sourcePaths.length === 0
-					? `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree, since a folder with an init file is one instance.`
+					? `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree, since ${this.keptBecause(keptCode)}.`
 					: `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree. To route their code, move the folders into ${sourcePaths[0]}.`
 			);
 		if (code.othersNote) builder.addNote(code.othersNote);
@@ -125,6 +146,23 @@ export class CarriedProject implements SetupProject {
 		this.planNextSteps(builder, code);
 	}
 
+	private keptBecause(kept: readonly string[]): string {
+		const { project } = this.tree;
+		const remounted = project.remountedFolders();
+		const reasons = [
+			...(kept.some((folder) => project.holdsInit(folder))
+				? ["a folder with an init file is one instance"]
+				: []),
+			...(kept.some((folder) => project.holdsProject(folder))
+				? ["a folder with a project file of its own is one instance"]
+				: []),
+			...(kept.some((folder) => remounted.includes(folder))
+				? ["a folder mounted more than once can't be routed"]
+				: []),
+		];
+		return joinedWithAnd(reasons);
+	}
+
 	private planNextSteps(builder: InitPlanBuilder, code: CodePlan): void {
 		const { tree, writes } = this;
 		if (tree.kind === "template") {
@@ -136,6 +174,10 @@ export class CarriedProject implements SetupProject {
 		if (tree.kind === "lift" && code.tracksProjectFile)
 			builder.addEdit(
 				`Rogen writes ${tree.from} now, so git can stop tracking it: git rm --cached ${tree.from}`
+			);
+		if (tree.kind === "lift" && this.processedPath)
+			builder.addEdit(
+				`${tree.from} built ${this.processedPath} before, and now builds ${joinedWithAnd(this.code.sourcePaths)}, which Darklua hasn't processed. Build releases with 'rogen build ${PROCESSED_OUTPUT}'.`
 			);
 		builder.addEdit(
 			this.takesRoutes
@@ -160,13 +202,9 @@ export class CarriedProject implements SetupProject {
 	}
 
 	private static processedNote(
-		from: string,
 		sourcePaths: readonly string[],
 		{ folder, config }: ProcessedOutput
 	): string {
-		const source = joinedWithAnd(sourcePaths);
-		return config
-			? `Took ${folder} as Darklua's output, since ${config} is here. ${DEFAULT_CONFIG_FILE} reads ${source}, and ${configFileName(PROCESSED_OUTPUT)} reads ${folder}.`
-			: `Kept the mounts of ${from} into ${folder}, which repeat ${source}, so Rojo syncs a script there twice. If a processor writes ${folder}, remove them and serve a copy of ${DEFAULT_CONFIG_FILE} with "compiledPath": "${folder}".`;
+		return `Took ${folder} as Darklua's output, since ${config} is here. ${DEFAULT_CONFIG_FILE} reads ${joinedWithAnd(sourcePaths)}, and ${configFileName(PROCESSED_OUTPUT)} reads ${folder}.`;
 	}
 }

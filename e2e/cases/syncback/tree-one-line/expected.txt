@@ -23,7 +23,7 @@ default.rogen.json:
     "$className": "DataModel",
     "Lighting": {
       "$properties": {
-        "ClockTime": 6
+        "ClockTime": 6.0
       },
       "$attributes": {
         "Season": "winter"

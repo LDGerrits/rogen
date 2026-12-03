@@ -1,5 +1,5 @@
 import { DiagnosticSeverity } from "../../../platform/diagnostics/diagnostic.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import {
 	RojoFile,
 	RojoMeta,

@@ -103,8 +103,9 @@ stdout:
       -q, --quiet               Only print errors.
           --no-sample           Leave the Greeter sample out: empty source folders, and no Baseplate
                                 in the tree. The sample is a Greeter feature folder of three
-                                hello-world scripts, a README, and Rojo's Baseplate and lighting in
-                                the tree. A new place in a folder with no code gets it.
+                                hello-world scripts, a README at the project root, and Rojo's
+                                Baseplate and lighting in the tree. A new place in a folder with no
+                                code gets it.
           --skip-git            Leave git out of a new project: write no .gitignore and run no git
                                 init. Otherwise a .gitignore is written where none is, and git init
                                 runs where no work tree holds the folder.
@@ -138,7 +139,7 @@ stdout:
       <PATH>...    A file, a directory, a Studio instance path, or '-' for text on stdin. A directory
                    gives the files in it, and a file that doesn't exist yet is placed as if it did. A
                    :line or :line:col after a file is ignored.
-                   - Instance: a path as Studio prints it (ServerScriptService.Inventory.Save:12)
+                   - Instance: a path as Studio prints it (ServerScriptService.inventory.Save:12)
                      gives the files behind it.
                    - '-': reads text on stdin and prints it with each Studio instance path
                      (Service.Feature.Name:12 or Script 'Service.Feature.Name', Line 12) written as
@@ -163,13 +164,14 @@ stdout:
       -V, --version          Print the version.
   
   EXIT CODES:
-      0    every path answered, one that no file places included
-      1    the config has errors, or an error about what you asked stops its write
-      2    the command line is wrong
+      0        every path answered, one that no file places included
+      1        the config has errors, or an error about what you asked stops its write
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   
   EXAMPLES:
-      rogen where src/Inventory/Server/Save.luau
-      rogen where ServerScriptService.Inventory.Save:12
+      rogen where src/inventory/server/Save.luau
+      rogen where ServerScriptService.inventory.Save:12
       rogen where src --json
       pbpaste | rogen where -
 

@@ -14,7 +14,7 @@ stdout:
 $ rogen sourcemap places/arena places/lobby
 exit 2
 stderr:
-  error: unexpected argument 'places/lobby' found: sourcemap takes one [PROJECT]. Usage: rogen sourcemap [OPTIONS] [PROJECT]
+  error: sourcemap takes one [PROJECT], and 'places/lobby' is a second. Usage: rogen sourcemap [OPTIONS] [PROJECT]
 
 $ rogen sourcemap places/lobby --json
 exit 2

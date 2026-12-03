@@ -11,7 +11,7 @@ const { DiagnosticsError } =
 const { errorDiagnostic } =
 	await import("../../../platform/diagnostics/diagnostic.js");
 const { MemoryFileSystemService } =
-	await import("../../../platform/fs/memory-file-system-service.js");
+	await import("../../../platform/file-system/memory-file-system-service.js");
 const { MockEnvironmentService } =
 	await import("../../../platform/environment/__tests__/mock-environment-service.js");
 const { MockProcessService } =

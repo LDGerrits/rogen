@@ -1,5 +1,8 @@
 import { groupBy } from "../../base/collections.js";
 import { containsPath } from "../../base/path.js";
+import { joinedBriefly } from "../../base/strings.js";
+import { configPath } from "../../platform/config/config-path.js";
+import { rojoPathTarget } from "../../domain/rojo/rojo-project.js";
 import {
 	Asked,
 	ConfigLocations,
@@ -11,6 +14,7 @@ import {
 } from "../../domain/write/write-service.js";
 import {
 	Diagnostic,
+	isError,
 	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 
@@ -18,6 +22,7 @@ interface FileAnswer {
 	readonly kind: "file";
 	readonly config: string;
 	readonly location: FileLocation;
+	readonly root: string;
 	readonly instance?: string;
 	readonly diagnostics: readonly Diagnostic[];
 }
@@ -32,6 +37,16 @@ interface InstanceAnswer {
 
 export type Answer = FileAnswer | InstanceAnswer;
 
+interface Routeless {
+	readonly file: string;
+	readonly mounts: readonly string[];
+}
+
+const MOUNTS_LISTED = 3;
+
+export const hasError = (answer: Answer): boolean =>
+	answer.kind === "file" && answer.diagnostics.some(isError);
+
 const sourceOf = (answer: Answer): string =>
 	answer.kind === "file" ? answer.location.source : answer.instance;
 
@@ -43,6 +58,7 @@ export class WhereAnswers {
 	readonly whyEmpty: readonly Diagnostic[];
 	readonly configCount: number;
 	readonly sourcePaths: readonly string[];
+	private readonly routeless: readonly Routeless[];
 	private readonly answers: Answer[];
 	private readonly sorted: boolean;
 	private readonly asked: readonly Asked[];
@@ -58,6 +74,18 @@ export class WhereAnswers {
 		this.answers = configs.flatMap((located, at) =>
 			answersOf(located, diagnoses[at])
 		);
+		const answered = new Set(this.answers.map(({ config }) => config));
+		this.routeless = configs
+			.filter(
+				({ config }) =>
+					config.routes.size === 0 && !answered.has(config.file)
+			)
+			.map(({ config }) => ({
+				file: config.file,
+				mounts: config.project
+					.mountedPaths()
+					.map(({ path }) => rojoPathTarget(path)),
+			}));
 		this.stops = verdict.stops;
 		this.errors = verdict.errors;
 		this.failing = verdict.failing;
@@ -70,6 +98,23 @@ export class WhereAnswers {
 							({ placingNothing }) => placingNothing
 						)
 					);
+	}
+
+	routelessNotes(cwd: string): string[] {
+		const bare = this.routeless.filter(({ mounts }) => mounts.length === 0);
+		return [
+			...(bare.length > 0
+				? [
+						`${bare.map(({ file }) => configPath(cwd, file)).join(", ")} ${bare.length === 1 ? "has" : "have"} no routes, so ${bare.length === 1 ? "it places" : "they place"} no file. Name a file to see how Rojo reads it.`,
+					]
+				: []),
+			...this.routeless
+				.filter(({ mounts }) => mounts.length > 0)
+				.map(
+					({ file, mounts }) =>
+						`${configPath(cwd, file)} has no routes; its tree mounts ${joinedBriefly(mounts, MOUNTS_LISTED)}. Name a file to see how Rojo reads it.`
+				),
+		];
 	}
 
 	bySource(): Answer[][] {
@@ -142,6 +187,7 @@ function answersOf(
 		kind: "file",
 		config: file,
 		location,
+		root: config.projectName,
 		...(instance !== undefined && { instance }),
 		diagnostics: diagnosis.of(location),
 	});

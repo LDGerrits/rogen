@@ -1,7 +1,7 @@
 import path from "path";
 import { ancestors, isInside, toPosix } from "../../../base/path.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
-import { IndexReader } from "../../../platform/fs/index-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { FileAt } from "../root-scanner.js";
 
 export class PlannedFilesIndex implements IndexReader {

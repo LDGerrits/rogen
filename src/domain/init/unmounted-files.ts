@@ -11,7 +11,7 @@ import {
 	FileSystemService,
 	isDirectoryType,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 

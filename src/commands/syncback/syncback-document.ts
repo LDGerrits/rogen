@@ -20,7 +20,13 @@ const S = OutputShape;
 const syncbackEntryShape = S.named(
 	"SyncbackEntry",
 	S.object({
-		outcome: S.enum("written", "wouldWrite", "failed", "notRun"),
+		outcome: S.enum(
+			"written",
+			"wouldWrite",
+			"unchanged",
+			"failed",
+			"notRun"
+		),
 		config: S.nullable(S.string),
 		input: S.string,
 		changes: S.array(
@@ -39,7 +45,8 @@ export const syncbackDocumentShape = S.object({
 });
 
 interface SyncbackEntry {
-	readonly outcome: "written" | "wouldWrite" | "failed" | "notRun";
+	readonly outcome:
+		"written" | "wouldWrite" | "unchanged" | "failed" | "notRun";
 	readonly config: string | null;
 	readonly input: string;
 	readonly changes: readonly SyncbackChange[];
@@ -65,12 +72,21 @@ export function syncbackEntry(
 			unplaced: [],
 			...(outcome.kind === "failed" && failureToJson(outcome.error)),
 		};
-	const diagnostics = [...outcome.compiled, ...outcome.warnings];
+	const diagnostics = [
+		...outcome.compiled,
+		...outcome.leftBehind,
+		...outcome.warnings,
+	];
 	return {
-		outcome: outcome.kind === "written" ? "written" : "wouldWrite",
+		outcome:
+			outcome.plan.changes.length === 0
+				? "unchanged"
+				: outcome.kind === "written"
+					? "written"
+					: "wouldWrite",
 		config: configPath(cwd, outcome.plan.project.file),
 		input,
-		changes: outcome.plan.changes.map(({ kind, file }) => ({ kind, file })),
+		changes: outcome.plan.listed.map(({ kind, file }) => ({ kind, file })),
 		unplaced: outcome.plan.unplaced,
 		...(diagnostics.length > 0 && {
 			diagnostics: diagnostics.map((diagnostic) =>
@@ -88,7 +104,12 @@ export function syncbackDocument(
 ) {
 	return {
 		changed,
-		configs: configsDocument(outcomes, cwd).configs,
+		configs: configsDocument(outcomes, cwd).configs.map((entry, at) => {
+			const outcome = outcomes[at];
+			return outcome.kind === "wouldWrite" && !outcome.differs
+				? { ...entry, outcome: "unchanged" as const }
+				: entry;
+		}),
 		syncback,
 	};
 }

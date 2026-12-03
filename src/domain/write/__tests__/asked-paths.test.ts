@@ -1,5 +1,10 @@
 import { FileLocation, ConfigLocations } from "../write-service.js";
-import { AskedPaths, outsideEveryConfig } from "../asked-paths.js";
+import {
+	AskedPaths,
+	outsideEveryConfig,
+	skippedUnplaced,
+} from "../asked-paths.js";
+import { InstanceReference } from "../../roblox/roblox.js";
 import { abs, configOf } from "./fixtures.js";
 
 const located = (files: readonly FileLocation[]): ConfigLocations => ({
@@ -35,6 +40,35 @@ describe("outsideEveryConfig", () => {
 		]);
 
 		expect(outsideEveryConfig([lobby, arena])).toEqual([abs("a.luau")]);
+	});
+});
+
+describe("skippedUnplaced", () => {
+	const askedOf = (text: string, placed: boolean): ConfigLocations => ({
+		...located([]),
+		instances: [
+			{
+				reference: InstanceReference.parse(text)!,
+				files: placed ? [at("a.luau", "placed") as never] : [],
+				folders: [],
+				fixes: [],
+			},
+		],
+	});
+
+	it("should skip an instance only when no config has a file for it", () => {
+		const nowhere = "ServerScriptService.Nowhere";
+
+		expect(skippedUnplaced([askedOf(nowhere, false)])).toEqual([
+			{ path: nowhere, reason: "noFile" },
+		]);
+		expect(
+			skippedUnplaced([askedOf(nowhere, false), askedOf(nowhere, false)])
+		).toEqual([{ path: nowhere, reason: "noFile" }]);
+		expect(
+			skippedUnplaced([askedOf(nowhere, false), askedOf(nowhere, true)])
+		).toEqual([]);
+		expect(skippedUnplaced([])).toEqual([]);
 	});
 });
 

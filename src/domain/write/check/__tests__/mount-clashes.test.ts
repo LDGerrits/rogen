@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { abs, assembleFilesOf, writeFiles } from "../../__tests__/fixtures.js";
 
 describe("MountClashes", () => {

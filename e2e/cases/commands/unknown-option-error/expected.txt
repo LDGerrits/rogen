@@ -52,4 +52,4 @@ stderr:
 $ rogen --out-file x
 exit 2
 stderr:
-  error: Unknown command "x". To write a project file, run 'rogen write x'; run 'rogen help' to see the commands.
+  error: Unknown command "x". If it names a config, to write its project file, run 'rogen write x'; run 'rogen help' to see the commands.

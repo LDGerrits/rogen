@@ -1,9 +1,9 @@
 import { jest } from "@jest/globals";
 import path from "path";
-import { Result, ok } from "../../../base/result.js";
+import { Result, ResultError, ok } from "../../../base/result.js";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
@@ -27,6 +27,8 @@ import {
 } from "../../runner/rojo-command-service.js";
 import { ServerMessage } from "../../runner/rojo-server.js";
 import { CoreSyncbackService } from "../core-syncback-service.js";
+import { ConfigEdits } from "../config-edits.js";
+import { DraftRouting } from "../draft-routing.js";
 import {
 	SyncbackMode,
 	SyncbackOutcome,
@@ -175,21 +177,75 @@ describe("CoreSyncbackService", () => {
 
 	describe("prepare", () => {
 		it("should take one project and the input", async () => {
-			const prepared = await service.prepare([], "game.rbxl");
+			await fs.writeFile(abs("game.rbxl"), "place");
+
+			const prepared = await service.prepare([], "game.rbxl", "/repo");
 
 			expect(prepared.unwrap().input).toBe("game.rbxl");
 		});
 
+		it("should say the input file does not exist, as an error of the file and not the project", async () => {
+			const prepared = await service.prepare([], "nope.rbxl", "/repo");
+
+			const error = (prepared as ResultError<Error>).error;
+			expect(error).toMatchObject({ kind: "io" });
+			expect(error.message).toBe(
+				"The input file nope.rbxl does not exist. Save the place from Studio, and pass its path as --input."
+			);
+		});
+
+		it("should refuse a folder as the input", async () => {
+			await fs.createDirectory(abs("game.rbxl"));
+
+			const prepared = await service.prepare([], "game.rbxl", "/repo");
+
+			const error = (prepared as ResultError<Error>).error;
+			expect(error).toMatchObject({ kind: "io" });
+			expect(error.message).toBe(
+				"The input game.rbxl is not a file. Pass the place or model file saved from Studio as --input."
+			);
+		});
+
+		it("should refuse a file that is not a place or model", async () => {
+			await fs.writeFile(abs("game.txt"), "place");
+
+			const prepared = await service.prepare([], "game.txt", "/repo");
+
+			const error = (prepared as ResultError<Error>).error;
+			expect(error).toMatchObject({ kind: "io" });
+			expect(error.message).toContain(
+				"The input file game.txt is not a place or model file."
+			);
+		});
+
+		it("should refuse an upper-case extension, which Rojo does not read", async () => {
+			await fs.writeFile(abs("GAME.RBXL"), "place");
+
+			const prepared = await service.prepare([], "GAME.RBXL", "/repo");
+
+			expect(prepared.isErr() && prepared.error.message).toContain(
+				"The input file GAME.RBXL is not a place or model file."
+			);
+		});
+
 		it("should refuse a second project", async () => {
-			const prepared = await service.prepare(["a", "b"], "game.rbxl");
+			const prepared = await service.prepare(
+				["a", "b"],
+				"game.rbxl",
+				"/repo"
+			);
 
 			expect(prepared.isErr() && prepared.error.message).toBe(
-				"unexpected argument 'b' found: syncback takes one [PROJECT]. Usage: rogen syncback [OPTIONS] [PROJECT]"
+				"syncback takes one [PROJECT], and 'b' is a second. Usage: rogen syncback [OPTIONS] [PROJECT]"
 			);
 		});
 
 		it("should say to pass a place file as --input when it is given as the project", async () => {
-			const prepared = await service.prepare(["game.rbxl"], undefined);
+			const prepared = await service.prepare(
+				["game.rbxl"],
+				undefined,
+				"/repo"
+			);
 
 			expect(prepared.isErr() && prepared.error).toMatchObject({
 				hint: "'game.rbxl' is a place or model file, not a project: pass it as --input game.rbxl.",
@@ -323,6 +379,120 @@ describe("CoreSyncbackService", () => {
 		expect(planOf(outcome).changes).toEqual([]);
 	});
 
+	it("should remove a file a model's root folder holds, when the place no longer has it", async () => {
+		await prepare(["src/A.luau", "src/B.luau"], {
+			sourcePaths: [],
+			routes: {},
+			project: { name: "Lib", tree: { $path: "src" } },
+		});
+		rojo.say = async () => {
+			await fs.delete(mirror("~kept", "0", "A.luau"));
+			return [];
+		};
+
+		const plan = await planned("apply");
+
+		expect(plan.changes).toEqual([
+			{ kind: "remove", file: abs("src/A.luau") },
+		]);
+	});
+
+	it.each(["init", "init.server"])(
+		"should write an edit Rojo staged as %s.luau into the %s.lua that was read",
+		async (stem) => {
+			await prepare([`src/Shop/Server/Boot/${stem}.lua`]);
+			await fs.writeFile(abs(`src/Shop/Server/Boot/${stem}.lua`), "old");
+			rojo.say = async () => {
+				await fs.writeFile(
+					mirror(
+						"ServerScriptService",
+						"Shop",
+						"Boot",
+						`${stem}.luau`
+					),
+					"new"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(plan.unplaced).toEqual([]);
+			expect(plan.changes).toEqual([
+				{
+					kind: "write",
+					file: abs(`src/Shop/Server/Boot/${stem}.lua`),
+				},
+			]);
+			expect(
+				await fs.readFile(abs(`src/Shop/Server/Boot/${stem}.lua`))
+			).toBe("new");
+			expect(
+				await fs.exists(abs(`src/Shop/Server/Boot/${stem}.luau`))
+			).toBe(false);
+		}
+	);
+
+	it("should keep both files when the folder already holds an init.luau beside its init.lua", async () => {
+		await prepare([
+			"src/Shop/Server/Boot/init.lua",
+			"src/Shop/Server/Boot/init.luau",
+		]);
+
+		const plan = await planned("apply");
+
+		expect(plan.changes).toEqual([]);
+		expect(await fs.exists(abs("src/Shop/Server/Boot/init.lua"))).toBe(
+			true
+		);
+		expect(await fs.exists(abs("src/Shop/Server/Boot/init.luau"))).toBe(
+			true
+		);
+	});
+
+	describe("a folder left holding a file Rojo doesn't sync", () => {
+		const SERVER = { Server: "ServerScriptService" };
+		const WHOLE = ["src/Shop/Server/Cart.luau"];
+
+		it.each([
+			["a * route", ROUTES, true],
+			[
+				"a pattern route",
+				{ ...SERVER, "**/*Service": "ServerStorage" },
+				true,
+			],
+			["only routes that name a folder", SERVER, false],
+		])(
+			"should %s decide whether to name it",
+			async (_name, routes, warns) => {
+				await prepare(WHOLE, { routes });
+				await fs.writeFile(abs("src/Shop/README.md"), "notes");
+				rojo.say = async () => {
+					await fs.delete(
+						mirror("ServerScriptService", "Shop"),
+						true
+					);
+					return [];
+				};
+
+				const plan = await planned("apply");
+
+				expect(plan.leftBehind.map(({ folder }) => folder)).toEqual(
+					warns ? [abs("src/Shop")] : []
+				);
+			}
+		);
+	});
+
+	it("should read the config again before it writes the project file, since syncback may have edited it", async () => {
+		await prepare(["src/A.luau"]);
+		const reload = jest.spyOn(request.selection, "reload");
+
+		await syncback("apply");
+
+		expect(reload).toHaveBeenCalledWith([config.file]);
+	});
+
 	it("should fail, and stop Rojo, when the run is asked to shut down while Rojo runs", async () => {
 		await prepare(["src/Combat/Server/Combat.luau"]);
 		rojo.say = async () => {
@@ -335,6 +505,32 @@ describe("CoreSyncbackService", () => {
 		expect(outcome.kind).toBe("failed");
 		expect(rojo.requests[0].signal?.aborted).toBe(true);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
+	});
+
+	it("should stop planning at the next step when the run is asked to shut down after it checked where files land", async () => {
+		await prepare(["src/Shop/Prices.luau"]);
+		rojo.say = async () => {
+			await fs.writeFile(
+				mirror("ReplicatedStorage", "Shared", "Shop", "Cart.luau"),
+				"return nil"
+			);
+			return [];
+		};
+		const misses = DraftRouting.prototype.misses;
+		jest.spyOn(DraftRouting.prototype, "misses").mockImplementation(
+			async function (this: DraftRouting, ...args) {
+				const found = await misses.apply(this, args);
+				lifecycle.shutdown("SIGINT");
+				return found;
+			}
+		);
+		const editTree = jest.spyOn(ConfigEdits.prototype, "editTree");
+
+		const outcome = await syncback("apply");
+
+		expect(errorOf(outcome)).toMatchObject({ kind: "cancelled" });
+		expect(editTree).not.toHaveBeenCalled();
+		expect(await fs.exists(abs("src/Shop/Cart.luau"))).toBe(false);
 	});
 
 	it("should write nothing when a run that writes is asked to shut down while Rojo runs", async () => {
@@ -413,6 +609,57 @@ describe("CoreSyncbackService", () => {
 		expect(outcome.kind).toBe("written");
 		expect(locked).toEqual([true]);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
+	});
+
+	it("should fail, naming the file, when a file can't be written", async () => {
+		await prepare(["src/Inventory/Bag@Server.luau"]);
+		rojo.say = async () => {
+			await fs.writeFile(
+				mirror("ServerScriptService", "Inventory", "Bag.luau"),
+				"return 2"
+			);
+			return [];
+		};
+		jest.spyOn(fs, "writeFileBytes").mockRejectedValue(
+			new Error("EBUSY: resource busy or locked")
+		);
+
+		const outcome = await syncback("apply");
+
+		expect(errorOf(outcome).message).toContain(
+			`Syncback could not change ${abs("src/Inventory/Bag@Server.luau")}: resource busy or locked. Nothing was changed.`
+		);
+	});
+
+	it("should keep its work folder, and say what is left, when a failed run can't be undone", async () => {
+		await prepare([
+			"src/Inventory/Bag@Server.luau",
+			"src/Inventory/Pouch@Server.luau",
+		]);
+		rojo.say = async () => {
+			for (const name of ["Bag", "Pouch"])
+				await fs.writeFile(
+					mirror("ServerScriptService", "Inventory", `${name}.luau`),
+					"return 2"
+				);
+			return [];
+		};
+		const writeBytes = fs.writeFileBytes.bind(fs);
+		let writes = 0;
+		jest.spyOn(fs, "writeFileBytes").mockImplementation(
+			async (file, bytes) => {
+				if (writes++ > 0) throw new Error("EBUSY: locked");
+				return writeBytes(file, bytes);
+			}
+		);
+
+		const outcome = await syncback("apply");
+
+		expect(errorOf(outcome).message).toContain(
+			"could not undo all of it, so the source tree is not as it was"
+		);
+		expect(await fs.exists(abs(".rogen-syncback"))).toBe(true);
+		expect(await fs.exists(abs(".rogen-syncback/lock"))).toBe(false);
 	});
 
 	it("should write nothing when a run is asked to shut down after Rojo ran and before it writes", async () => {
@@ -624,6 +871,25 @@ describe("CoreSyncbackService", () => {
 			},
 		]);
 	});
+
+	it.each(["dryRun", "apply"] as const)(
+		"should say in a %s that an earlier run kept the files it removed, and leave them",
+		async (mode) => {
+			await prepare(["src/Combat/Server/Combat.luau"]);
+			const kept = abs(".rogen-syncback/removed-9-1");
+			await fs.writeFile(`${kept}/src/Gone.luau`, "kept");
+
+			const result = await planned(mode);
+
+			expect(result.warnings).toEqual([
+				expect.objectContaining({
+					code: "syncback.workFolder",
+					resource: kept,
+				}),
+			]);
+			expect(await fs.readFile(`${kept}/src/Gone.luau`)).toBe("kept");
+		}
+	);
 
 	it("should not list an init script's folder as removed while files of it routed elsewhere stay", async () => {
 		await prepare([
@@ -1543,6 +1809,51 @@ describe("CoreSyncbackService", () => {
 			]);
 		});
 
+		it("should list as removed the module a project file defines when Studio removes it, and run Rojo again without its node", async () => {
+			await writeFiles(
+				fs,
+				"dist/Inventory/init@Server.luau",
+				"dist/Inventory/Bag@Server.luau"
+			);
+			await prepare(
+				[
+					"src/Inventory/init@Server.luau",
+					"src/Inventory/Bag@Server.luau",
+				],
+				{ compiledPath: abs("dist") }
+			);
+			rojo.say = async () =>
+				rojo.requests.length === 1
+					? new DiagnosticsError([
+							{
+								...errorDiagnostic(
+									"rojo.commandFailed",
+									{
+										resource: abs(
+											"rogen-syncback.project.json"
+										),
+									},
+									"Rojo couldn't sync back into this project:"
+								),
+								details: [
+									"Failed to syncback because The child 'Inventory' of Instance 'ServerScriptService' is present only in a project file, and not the provided file.",
+								],
+							},
+						])
+					: [];
+
+			const plan = await planned();
+
+			const tree = (at: number) =>
+				JSON.parse(rojo.projectTexts[at]).tree.ServerScriptService;
+			expect(tree(0).Inventory).toBeDefined();
+			expect(tree(1).Inventory).toBeUndefined();
+			expect(plan.changes).toEqual([]);
+			expect(plan.compiled).toEqual([
+				{ instance: "ServerScriptService/Inventory", kind: "removed" },
+			]);
+		});
+
 		it("should plan on when a tool rewrites compiled code while Rojo runs", async () => {
 			await compiled();
 			rojo.say = async () => {
@@ -2072,6 +2383,7 @@ describe("CoreSyncbackService", () => {
 				],
 				unplaced: [],
 				compiled: [],
+				leftBehind: [],
 				warnings: [],
 			});
 		});

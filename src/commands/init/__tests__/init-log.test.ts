@@ -258,6 +258,28 @@ describe("InitLog", () => {
 		]);
 	});
 
+	it("should not send a project file that could not be written back to its config", () => {
+		const { logService, log } = textLog();
+
+		log.done(
+			planOf(),
+			new WriteRun([
+				new FailedConfig(mockConfig(), [
+					errorDiagnostic(
+						"output.writeFailed",
+						{ resource: "/repo/default.project.json" },
+						"the project file could not be written: permission denied."
+					),
+				]),
+			]),
+			false
+		);
+
+		expect(logService.texts("outro")).toEqual([
+			"Wrote 0 files, but writing the project file failed. Fix the errors above and run 'rogen write'.",
+		]);
+	});
+
 	it("should name each config that failed to write", () => {
 		const { logService, log } = textLog();
 		const failed = (file: string) =>
@@ -413,6 +435,27 @@ describe("InitJsonLog", () => {
 
 		expect(logService.json()).toMatchObject({
 			warnings: [{ code: "W", message: "Careful." }],
+		});
+	});
+
+	it("should give the file of a warning in the folder it sets up as an absolute path", () => {
+		const { logService, log } = jsonLog(true);
+
+		log.planned(
+			planOf({
+				directory: path.join(cwd, "lobby"),
+				warnings: [
+					warningDiagnostic(
+						"W",
+						{ resource: "default.rogen.json" },
+						"Careful."
+					),
+				],
+			})
+		);
+
+		expect(logService.json()).toMatchObject({
+			warnings: [{ file: path.join(cwd, "lobby", "default.rogen.json") }],
 		});
 	});
 

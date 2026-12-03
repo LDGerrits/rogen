@@ -12,7 +12,7 @@ import {
 	rojoPathTarget,
 } from "../rojo/rojo-project.js";
 import { Mount } from "../toolchain/toolchain.js";
-import { instanceKey } from "../roblox/roblox.js";
+import { instanceKey, isPlayerScriptContainer } from "../roblox/roblox.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import { SampleGame } from "./sample-game.js";
 
@@ -32,7 +32,8 @@ export class StarterProject {
 	private constructor(
 		private readonly project: RojoProject<ParsedProjectFile>,
 		private readonly holdingInit: ReadonlySet<string> = new Set(),
-		readonly written?: WrittenTree
+		readonly written?: WrittenTree,
+		private readonly projectNames: ReadonlyMap<string, string> = new Map()
 	) {}
 
 	static fromMounts(
@@ -109,11 +110,50 @@ export class StarterProject {
 		];
 	}
 
-	withInitIn(folders: readonly string[]): StarterProject {
+	remountedFolders(): string[] {
+		const counts = new Map<string, number>();
+		for (const { path } of this.project.mountedPaths()) {
+			const folder = normalizeDir(rojoPathTarget(path));
+			counts.set(folder, (counts.get(folder) ?? 0) + 1);
+		}
+		return [...counts]
+			.filter(([, count]) => count > 1)
+			.map(([folder]) => folder);
+	}
+
+	withInitIn(
+		folders: readonly string[],
+		projectNames: ReadonlyMap<string, string> = new Map()
+	): StarterProject {
 		return new StarterProject(
 			this.copy(),
 			new Set(folders.map(normalizeDir)),
-			this.written
+			this.written,
+			projectNames
+		);
+	}
+
+	withProjectNames(names: ReadonlyMap<string, string>): StarterProject {
+		return new StarterProject(
+			this.copy(),
+			this.holdingInit,
+			this.written,
+			new Map([...this.projectNames, ...names])
+		);
+	}
+
+	mountedPlaces(): MountedPath[] {
+		return this.project.mountedPaths();
+	}
+
+	holdsProject(folder: string): boolean {
+		return this.projectNames.has(normalizeDir(folder));
+	}
+
+	projectNameOf(folder: string): string {
+		return (
+			this.projectNames.get(normalizeDir(folder)) ??
+			path.posix.basename(normalizeDir(folder))
 		);
 	}
 
@@ -145,7 +185,7 @@ export class StarterProject {
 				claimed.some((dir) => containsPosix(dir, normalizeDir(target)))
 		);
 		return {
-			project: new StarterProject(edited, this.holdingInit, this.written),
+			project: this.derive(edited),
 			removed,
 		};
 	}
@@ -162,7 +202,34 @@ export class StarterProject {
 			if (Object.keys(node).length > 0)
 				edited.insertNodeReplacingFolder(instancePath, node);
 		}
-		return new StarterProject(edited, this.holdingInit, this.written);
+		return this.derive(edited);
+	}
+
+	withEmptyFolders(mounts: readonly MountedPath[]): StarterProject {
+		const edited = this.copy();
+		for (const { instancePath } of mounts) {
+			const node = StarterProject.folderOf(instancePath, {
+				$className: "Folder",
+			});
+			if (
+				instancePath.length > 1 &&
+				!(
+					instancePath.length === 2 &&
+					isPlayerScriptContainer(instancePath)
+				)
+			)
+				edited.insertNodeReplacingFolder(instancePath, node);
+		}
+		return this.derive(edited);
+	}
+
+	withMountsAt(
+		places: readonly Pick<MountedPath, "instancePath" | "path">[]
+	): StarterProject {
+		const edited = this.copy();
+		for (const { instancePath, path } of places)
+			edited.insertNodeReplacingFolder(instancePath, { $path: path });
+		return this.derive(edited);
 	}
 
 	withMounts(mounts: readonly Mount[]): {
@@ -189,7 +256,7 @@ export class StarterProject {
 		const edited = this.copy();
 		const { added, skipped } = edited.mergeMissing(additions);
 		return {
-			project: new StarterProject(edited, this.holdingInit, this.written),
+			project: this.derive(edited),
 			added: added.map(describe),
 			skipped: skipped.map(describe),
 		};
@@ -202,7 +269,11 @@ export class StarterProject {
 		const carried = Object.keys(settings).length > 0;
 		return carried &&
 			settings.$className === undefined &&
-			instancePath.length > 1
+			instancePath.length > 1 &&
+			!(
+				instancePath.length === 2 &&
+				isPlayerScriptContainer(instancePath)
+			)
 			? { $className: "Folder", ...settings }
 			: { ...settings };
 	}
@@ -214,6 +285,15 @@ export class StarterProject {
 	toConfig(): RogenConfig {
 		const { $schema: _schema, ...keys } = this.project.getFile();
 		return keys as RogenConfig;
+	}
+
+	private derive(project: RojoProject<ParsedProjectFile>): StarterProject {
+		return new StarterProject(
+			project,
+			this.holdingInit,
+			this.written,
+			this.projectNames
+		);
 	}
 
 	private copy(): RojoProject<ParsedProjectFile> {

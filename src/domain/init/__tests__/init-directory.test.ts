@@ -27,6 +27,31 @@ describe("domain/init/init-directory", () => {
 			});
 		});
 
+		describe("a config that is a folder", () => {
+			const target = new InitDirectory(
+				directory,
+				new Set(["default.rogen.json", "lobby.rogen.json"]),
+				workspaceOf(),
+				layoutOf(),
+				false,
+				false,
+				new Set(["default.rogen.json"])
+			);
+
+			it("should not count as a config", () => {
+				expect(target.configFiles).toEqual(["lobby.rogen.json"]);
+			});
+
+			it("should say it can't be read, not that it exists", () => {
+				expect(target.checkFree(["default.rogen.json"])).toMatchObject([
+					{ code: "config.unreadable" },
+				]);
+				expect(target.checkFree(["lobby.rogen.json"])).toMatchObject([
+					{ code: "init.configExists" },
+				]);
+			});
+		});
+
 		describe("checkFree", () => {
 			const target = directoryOf({
 				existing: ["default.rogen.json", "tsconfig.json"],
@@ -167,6 +192,23 @@ describe("domain/init/init-directory", () => {
 					workspace: { codeFolders: ["server"] },
 				}).defaultSourcePath(luau)
 			).toBe("src");
+		});
+
+		it("should not be the folder a compiler writes to", () => {
+			const robloxTs = workspaceOf({
+				language: "roblox-ts",
+			}).language;
+
+			expect(
+				directoryOf({
+					workspace: { codeFolders: ["out"] },
+				}).defaultSourcePath(robloxTs)
+			).toBe("src");
+			expect(
+				directoryOf({
+					workspace: { codeFolders: ["out"] },
+				}).defaultSourcePath(luau)
+			).toBe("out");
 		});
 
 		it("should fall back to src", () => {

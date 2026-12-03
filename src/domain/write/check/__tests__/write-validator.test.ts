@@ -1,8 +1,8 @@
 import { toPosix } from "../../../../base/path.js";
 import { DiagnosticSeverity } from "../../../../platform/diagnostics/diagnostic.js";
-import { FileType } from "../../../../platform/fs/file-system-service.js";
-import { Listing } from "../../../../platform/fs/index-service.js";
-import { MemoryFileSystemService } from "../../../../platform/fs/memory-file-system-service.js";
+import { FileType } from "../../../../platform/file-system/file-system-service.js";
+import { Listing } from "../../../../platform/file-system/index-service.js";
+import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../../config/__tests__/mock-config-service.js";
 import { WriteValidator } from "../write-validator.js";
 import { TreeAssembler } from "../../tree-assembler.js";
@@ -42,7 +42,7 @@ describe("WriteValidator", () => {
 				.assemble()
 				.unwrap();
 
-			const warnings = new WriteValidator(assembled).validate();
+			const warnings = new WriteValidator(assembled, abs()).validate();
 
 			expect(warnings.map(({ code }) => code)).toEqual([
 				"scan.missingSourcePath",
@@ -61,7 +61,7 @@ describe("WriteValidator", () => {
 				.assemble()
 				.unwrap();
 
-			expect(new WriteValidator(assembled).validate()).toEqual([]);
+			expect(new WriteValidator(assembled, abs()).validate()).toEqual([]);
 		});
 	});
 });
@@ -143,6 +143,83 @@ describe("WriteValidator rules", () => {
 				expect(
 					await nested("src/A.luau", "default.project.json")
 				).toEqual([]);
+			});
+		});
+
+		describe("a config in a source path", () => {
+			const unwritten = async (...files: string[]) => {
+				await write(...files);
+				return (await route())
+					.unwrap()
+					.warnings.filter(
+						({ code }) => code === "scan.unwrittenNestedConfig"
+					);
+			};
+
+			it("should warn that Rojo reads its folder as a plain folder until the project file exists, and give the write", async () => {
+				const warnings = await unwritten(
+					"src/pkg/default.rogen.json",
+					"src/pkg/src/P.luau"
+				);
+
+				expect(warnings).toMatchObject([
+					{
+						severity: DiagnosticSeverity.Warning,
+						resource: at("src", "pkg", "default.rogen.json"),
+						message:
+							"Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs 'rogen write src/pkg'. Run it now, or move the config out of the source paths.",
+						fixes: [
+							{
+								run: {
+									command: "rogen write src/pkg",
+									cwd: abs(),
+								},
+							},
+						],
+					},
+				]);
+			});
+
+			it("should give the write of the folder itself as . for a config beside the one it checks", async () => {
+				await write("default.rogen.jsonc", "A.luau");
+
+				const warnings = (await route({}, [abs()]))
+					.unwrap()
+					.warnings.filter(
+						({ code }) => code === "scan.unwrittenNestedConfig"
+					);
+
+				expect(warnings).toMatchObject([
+					{
+						resource: at("default.rogen.jsonc"),
+						fixes: [{ run: { command: "rogen write ." } }],
+					},
+				]);
+			});
+
+			it("should not warn once the folder has its project file", async () => {
+				expect(
+					await unwritten(
+						"src/pkg/default.rogen.jsonc",
+						"src/pkg/default.project.json"
+					)
+				).toEqual([]);
+			});
+
+			it("should not warn for a config in a folder that globIgnorePaths hides, where writing it changes nothing", async () => {
+				await write("src/pkg/default.rogen.json", "src/pkg/src/P.luau");
+
+				expect(
+					(await route({ ignored: [toPosix(abs("src/pkg/**"))] }))
+						.unwrap()
+						.warnings.filter(
+							({ code }) => code === "scan.unwrittenNestedConfig"
+						)
+				).toEqual([]);
+			});
+
+			it("should not warn for a named config, which Rojo never reads as a folder's project", async () => {
+				expect(await unwritten("src/pkg/lobby.rogen.json")).toEqual([]);
 			});
 		});
 
@@ -1274,6 +1351,36 @@ describe("WriteValidator rules", () => {
 						related: [{ resource: abs("src/Shop/server/S.luau") }],
 					},
 				]);
+			});
+
+			it("should leave an init script alone when its folder is reached through a routing folder", async () => {
+				await write(
+					"src/Shop/server/init.luau",
+					"src/Shop/Ui@server.luau"
+				);
+
+				expect(await clashes()).toEqual([]);
+			});
+
+			it("should leave an init script alone when its folder sits in an invisible folder", async () => {
+				await write(
+					"src/Inv/(parts)/init.luau",
+					"src/Inv/Weapons.luau"
+				);
+
+				expect(await clashes()).toEqual([]);
+			});
+
+			it("should leave an init script alone when the same folder in another source path adds a child", async () => {
+				await write("src/Feat/init.luau", "dev/Feat/Child.luau");
+
+				const { warnings } = (
+					await route({}, [abs("src"), abs("dev")])
+				).unwrap();
+
+				expect(
+					warnings.filter(({ code }) => code === "tree.instanceClash")
+				).toEqual([]);
 			});
 
 			it("should leave a script beside a folder of its name alone", async () => {

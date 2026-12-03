@@ -4,8 +4,7 @@ stdout:
   src/F/shared/Good.luau -> ReplicatedStorage/shared/F/Good · route shared (folder)
     require(game:GetService("ReplicatedStorage").shared.F.Good)
   src/F/shared/Bad@server.luau -> ReplicatedStorage/shared/F/Bad@server · route shared (folder)
-    error: "@server" does nothing here: the "shared" route already governs this file. Remove it, or move the file out of that route. (route.ignoredAt)
-    require(game:GetService("ReplicatedStorage").shared.F["Bad@server"])
+    error: "@server" does nothing here: the "shared" route already governs this file. Move the file out of that route, or drop the @ to leave it in "shared". (route.ignoredAt)
 
 $ rogen where src/F/shared/Good.luau --json
 exit 0
@@ -35,7 +34,7 @@ stdout:
         "file": "<dir>/src/F/shared/Bad@server.luau",
         "severity": "error",
         "code": "route.ignoredAt",
-        "message": "\"@server\" does nothing here: the \"shared\" route already governs this file. Remove it, or move the file out of that route.",
+        "message": "\"@server\" does nothing here: the \"shared\" route already governs this file. Move the file out of that route, or drop the @ to leave it in \"shared\".",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-ignoredat"
       }
     ]

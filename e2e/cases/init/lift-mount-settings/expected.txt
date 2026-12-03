@@ -53,11 +53,13 @@ stdout:
       "Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.",
       "Left out Workspace/Map and Workspace/Level/Props, since they point into src and Rogen generates that code now.",
       "Kept what Workspace/Map and Workspace/Level/Props set in the tree, on the node the route lands on.",
-      "Kept ReplicatedStorage/Deep in the tree as a $path mount, since a route can't carry its settings."
+      "Kept ReplicatedStorage/Deep in the tree as a $path mount, since a route can't carry its settings.",
+      "Mounted src/props/deep at Workspace/Map/props/deep too, where Rojo had it inside Workspace/Map/props, since a route leaves out a folder that the tree mounts.",
+      "Mounted src/props/deep at Workspace/Level/Props/deep too, where Rojo had it inside Workspace/Level/Props, since a route leaves out a folder that the tree mounts."
     ],
     "warnings": [
       {
-        "file": "default.project.json",
+        "file": "<dir>/default.project.json",
         "severity": "warning",
         "code": "init.mountNarrowed",
         "message": "Workspace/Map mounted all of src, which holds src/props too. Rogen routes it only to Workspace/Level/Props, so a require through Workspace/Map breaks. Check with 'rogen where src/props'.",
@@ -105,6 +107,9 @@ default.project.json:
               "optional": "src/props/B.luau"
             }
           },
+          "deep": {
+            "$path": "src/props/deep"
+          },
           "$attributes": {
             "Kind": "prop"
           }
@@ -115,6 +120,12 @@ default.project.json:
         "A": {
           "$path": {
             "optional": "src/A.luau"
+          }
+        },
+        "props": {
+          "$className": "Folder",
+          "deep": {
+            "$path": "src/props/deep"
           }
         },
         "$properties": {
@@ -143,12 +154,21 @@ default.rogen.json:
     "Workspace": {
       "Map": {
         "$className": "Folder",
+        "props": {
+          "$className": "Folder",
+          "deep": {
+            "$path": "src/props/deep"
+          }
+        },
         "$properties": { "Archivable": false }
       },
       "Level": {
         "$className": "Folder",
         "Props": {
           "$className": "Model",
+          "deep": {
+            "$path": "src/props/deep"
+          },
           "$attributes": { "Kind": "prop" }
         }
       }
@@ -171,5 +191,10 @@ game: DataModel
     Level: Folder
       Props: Model
         B: ModuleScript  <- src/props/B.luau
+        deep: Folder
+          C: ModuleScript  <- src/props/deep/C.luau
     Map: Folder
       A: ModuleScript  <- src/A.luau
+      props: Folder
+        deep: Folder
+          C: ModuleScript  <- src/props/deep/C.luau

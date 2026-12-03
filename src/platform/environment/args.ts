@@ -225,7 +225,7 @@ function findOptionProblem(
 	ownersOf: (name: string, negated: boolean) => string[],
 	command: string | undefined
 ): UsageError | undefined {
-	const given = new Set<string>();
+	const given = new Map<string, string>();
 	for (const token of tokens) {
 		if (token.kind !== "option") continue;
 		const option = options.find(({ name }) => name === token.name);
@@ -249,13 +249,19 @@ function findOptionProblem(
 			? `--no-${option.name}`
 			: `--${option.name}`;
 		if (!option.multiple && !REPEATABLE.has(option.name)) {
-			if (given.has(spelled))
+			const before = given.get(option.name);
+			if (before !== undefined && before !== spelled)
+				return new UsageError(
+					`'${before}' and '${spelled}' contradict each other.`,
+					"Give only one of them."
+				);
+			if (before !== undefined)
 				return new UsageError(
 					option.type === "string"
 						? `'${spelled}' was given more than once, but takes one value.`
 						: `'${spelled}' was given more than once, but can be given only once.`
 				);
-			given.add(spelled);
+			given.set(option.name, spelled);
 		}
 		if (
 			option.type === "string" &&

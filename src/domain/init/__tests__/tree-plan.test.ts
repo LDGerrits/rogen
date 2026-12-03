@@ -149,6 +149,249 @@ describe("TreePlan", () => {
 				);
 			});
 
+			it("should mount a folder below a routed folder where the route puts it too, as Rojo placed it in both", async () => {
+				const files = await planDerived(tree);
+
+				expect(configOf(files).tree).toMatchObject({
+					ServerScriptService: {
+						Server: { Admin: { $path: "src/server/Admin" } },
+					},
+				});
+				expect(files.notes).toContain(
+					"Mounted src/server/Admin at ServerScriptService/Server/Admin too, where Rojo had it inside ServerScriptService/Server, since a route leaves out a folder that the tree mounts."
+				);
+			});
+
+			it("should mount a deeper folder at its path inside the routed folder", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerStorage: { Copy: { $path: "src/shared/a/b" } },
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { a: { b: { $path: "src/shared/a/b" } } },
+					},
+				});
+			});
+
+			it("should mount a chain of nested folders once, at the outermost", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerStorage: {
+						Copy: { $path: "src/shared/A/B" },
+						Copy2: { $path: "src/shared/A" },
+					},
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { A: { $path: "src/shared/A" } },
+					},
+				});
+				expect(
+					configOf(files).tree!.ReplicatedStorage
+				).not.toMatchObject({
+					Shared: { A: { B: expect.anything() } },
+				});
+				expect(files.notes.join("\n")).not.toContain(
+					"src/shared/A/B at"
+				);
+			});
+
+			it("should name a mounted file as Rojo does, without its extension", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerStorage: {
+						Copy: { $path: "src/shared/Other/X.luau" },
+					},
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: {
+							Other: { X: { $path: "src/shared/Other/X.luau" } },
+						},
+					},
+				});
+			});
+
+			it("should mount a folder with an init file at its first place too, since the route leaves it out", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Lib: { $path: "src/shared/Lib" },
+						},
+					},
+					{ "src/shared/Lib/init.luau": "", "src/shared/S.luau": "" }
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { Lib: { $path: "src/shared/Lib" } },
+					},
+					ServerScriptService: { Lib: { $path: "src/shared/Lib" } },
+				});
+			});
+
+			it("should mount a mount nested in a routed mount's settings at its first place too", async () => {
+				const files = await planDerived({
+					StarterGui: { $path: "src/StarterGui" },
+					ServerStorage: {
+						$path: "src/ServerStorage",
+						Shared: { $path: "src/StarterGui/Shared" },
+					},
+				});
+
+				expect(configOf(files).tree).toMatchObject({
+					StarterGui: { Shared: { $path: "src/StarterGui/Shared" } },
+					ServerStorage: {
+						Shared: { $path: "src/StarterGui/Shared" },
+					},
+				});
+			});
+
+			it("should mount the folder with an init file that holds a mount, not a Folder in its place", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Server: { $path: "src/server" },
+						},
+						ServerStorage: {
+							X: { $path: "src/server/Assets/X.luau" },
+						},
+					},
+					{
+						"src/shared/S.luau": "",
+						"src/server/Assets/init.server.luau": "",
+						"src/server/Assets/X.luau": "",
+					}
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ServerScriptService: {
+						Server: { Assets: { $path: "src/server/Assets" } },
+					},
+					ServerStorage: { X: { $path: "src/server/Assets/X.luau" } },
+				});
+			});
+
+			it("should mount a nested project file's folder under the name of its project", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Promise: {
+								$path: "src/shared/Pkg/default.project.json",
+							},
+						},
+					},
+					{
+						"src/shared/S.luau": "",
+						"src/shared/Pkg/lib/A.luau": "",
+						"src/shared/Pkg/default.project.json": JSON.stringify({
+							name: "Promise",
+							tree: { $className: "Folder" },
+						}),
+					}
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { Promise: { $path: "src/shared/Pkg" } },
+					},
+					ServerScriptService: {
+						Promise: {
+							$path: "src/shared/Pkg/default.project.json",
+						},
+					},
+				});
+			});
+
+			it("should name a nested project file's folder after itself when the project has no readable name", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Copy: {
+								$path: "src/shared/Pkg/default.project.json",
+							},
+						},
+					},
+					{ "src/shared/S.luau": "" }
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: { Pkg: { $path: "src/shared/Pkg" } },
+					},
+				});
+			});
+
+			it("should mount a folder whose name Rogen would read as route syntax at its place in the Rojo tree", async () => {
+				const folders = [
+					"src/shared/^Up",
+					"src/shared/Deep/Net.client",
+				];
+				const files = await planDerived(
+					{ ReplicatedStorage: { Shared: { $path: "src/shared" } } },
+					Object.fromEntries(
+						folders.map((folder) => [`${folder}/A.luau`, ""])
+					)
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: {
+						Shared: {
+							"^Up": { $path: "src/shared/^Up" },
+							Deep: {
+								"Net.client": {
+									$path: "src/shared/Deep/Net.client",
+								},
+							},
+						},
+					},
+				});
+				expect(files.notes).toContain(
+					"Mounted src/shared/^Up at ReplicatedStorage/Shared/^Up, since Rogen reads its name as route syntax."
+				);
+			});
+
+			it("should keep the Folder of a routed folder that holds no instances, as Rojo made it", async () => {
+				const files = await planDerived(
+					{
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Server: { $path: "src/server" },
+						},
+						StarterPlayer: {
+							StarterPlayerScripts: { $path: "src/client" },
+						},
+					},
+					{
+						"src/shared/README.md": "",
+						"src/server/Main.server.luau": "",
+						"src/client/README.md": "",
+					}
+				);
+
+				expect(configOf(files).tree).toMatchObject({
+					ReplicatedStorage: { Shared: { $className: "Folder" } },
+				});
+				expect(configOf(files).tree!.ServerScriptService).toEqual({});
+				expect(configOf(files).tree!.StarterPlayer).toEqual({});
+			});
+
+			it("should add no second mount for a folder outside every routed folder", async () => {
+				const files = await planDerived({
+					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },
+				});
+
+				expect(files.notes.join("\n")).not.toContain("too");
+			});
+
 			it("should name the cause for a folder whose name is no route name", async () => {
 				const files = await planDerived({
 					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },
@@ -247,6 +490,28 @@ describe("TreePlan", () => {
 				expect(files.warnings).toEqual([]);
 			});
 
+			it.each(["StarterPlayerScripts", "StarterCharacterScripts"])(
+				"should leave the class of %s to Rojo when its node carried a setting",
+				async (name) => {
+					const files = await planDerived({
+						$className: "DataModel",
+						StarterPlayer: {
+							[name]: {
+								$ignoreUnknownInstances: true,
+								$path: "src/client",
+							},
+						},
+					});
+
+					expect(configOf(files).tree).toEqual({
+						$className: "DataModel",
+						StarterPlayer: {
+							[name]: { $ignoreUnknownInstances: true },
+						},
+					});
+				}
+			);
+
 			it("should keep a mount it can't route as a $path mount when it carried settings", async () => {
 				const files = await planDerived({
 					$className: "DataModel",
@@ -307,6 +572,7 @@ describe("TreePlan", () => {
 				expect(files.warnings).toMatchObject([
 					{
 						code: "init.mountNarrowed",
+						narrowedNode: "ReplicatedStorage/Common",
 						message:
 							"ReplicatedStorage/Common mounted all of src, which holds src/server too. Rogen routes it only to ServerScriptService/Server, so a require through ReplicatedStorage/Common breaks. Check with 'rogen where src/server'.",
 					},
@@ -347,16 +613,13 @@ describe("TreePlan", () => {
 				const files = await planDerived(
 					{
 						$className: "DataModel",
-						Custom: {
-							Library: { $path: "lib.v2" },
-							Common: { $path: "lib.v2" },
-						},
+						Custom: { Library: { $path: "lib.v2" } },
 					},
 					{ "lib.v2/Main.server.luau": "" }
 				);
 
 				expect(files.notes).toContain(
-					"Couldn't route Custom/Library or Custom/Common, and a mount of a whole source path can't stay in the tree: no service holds the node it lands on. Give each folder a marker file such as lib.v2/@server, or move them up into a source path."
+					"Couldn't route Custom/Library, and a mount of a whole source path can't stay in the tree: no service holds the node it lands on. Give its folder a marker file such as lib.v2/@server, or move it up into a source path."
 				);
 			});
 

@@ -1,7 +1,9 @@
 import path from "path";
+import { JsoncComments } from "../../base/jsonc-comments.js";
 import { UsageError } from "../../base/errors.js";
 import { containsPosix, normalizeDir } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
+import { DOCS_URL } from "../../platform/product/product-service.js";
 import { joinedBriefly, joinedWithAnd } from "../../base/strings.js";
 import {
 	Diagnostic,
@@ -9,8 +11,10 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import {
 	DEFAULT_PROJECT_FILE,
+	projectStem,
 	DEFAULT_SOURCE_PATH,
 	RogenConfig,
+	configFileContent,
 	configFileName,
 } from "../config/config.js";
 import { RojoFile } from "../rojo/rojo.js";
@@ -21,7 +25,7 @@ import { GreeterSample } from "./greeter-sample.js";
 import { SampleGame } from "./sample-game.js";
 import { InitDirectory } from "./init-directory.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
-import { OutputConfigs } from "./output-configs.js";
+import { OutputConfigs, RELEASE_OUTPUT } from "./output-configs.js";
 import { InitQuestions, UnplacedCode } from "./init-questions.js";
 import { InitSummary } from "./init-summary.js";
 import { InitKind } from "./init-service.js";
@@ -36,12 +40,13 @@ import { RobloxTsStarter } from "./roblox-ts-starter.js";
 import { STANDARD_ROUTE_IDS, StartingRoutes } from "./starting-routes.js";
 import { StarterPlaces, StartingPlaces } from "./starter-places.js";
 import { ProcessedFolder } from "./processed-folder.js";
+import { DerivedRoutes } from "./derived-routes.js";
 import { MountedCode } from "./mounted-code.js";
 import { CodeFinder } from "./code-finder.js";
 import { UnmountedFiles } from "./unmounted-files.js";
 import { ProjectTree, TreeChoice, TreePlan } from "./tree-plan.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 type ReadChoice =
 	| { readonly kind: "new" }
@@ -60,7 +65,8 @@ function mountsOf(directory: InitDirectory, language: Language): Mount[] {
 
 function ignoredFilesOf(
 	directory: InitDirectory,
-	language: Language
+	language: Language,
+	handWritten: readonly string[]
 ): IgnoredFiles {
 	const { workspace } = directory;
 	const robloxTs = RobloxTsStarter.of(language) !== undefined;
@@ -71,7 +77,10 @@ function ignoredFilesOf(
 		installed: [
 			...(robloxTs || workspace.nodeModules ? ["node_modules"] : []),
 			...(workspace.packageManager?.installedDirs ?? []),
-		].map((dir) => `/${dir}`),
+		]
+			.filter((dir) => !directory.trackedFolders.includes(dir))
+			.map((dir) => `/${dir}`),
+		handWritten,
 	};
 }
 
@@ -148,6 +157,15 @@ export class ProjectSetup implements Setup<SetupProject> {
 				? tree.project
 				: undefined;
 		const liftedMounts = lifted?.mountedFolders() ?? [];
+		const alsoMounted = lifted
+			? await this.reader.mountedBy(
+					directory.otherProjectFiles(
+						DEFAULT_PROJECT_FILE,
+						...(tree.kind === "lift" ? [tree.from] : [])
+					)
+				)
+			: [];
+		const processorConfig = directory.workspace.darkluaConfig;
 		const code =
 			lifted && !language.compiler
 				? await this.instantiationService
@@ -155,7 +173,8 @@ export class ProjectSetup implements Setup<SetupProject> {
 						.find(
 							lifted,
 							[...directory.workspace.packageDirs],
-							directory.layout.codeFolders
+							directory.layout.codeFolders,
+							processorConfig !== undefined
 						)
 				: undefined;
 		const sourcePaths = !lifted
@@ -165,7 +184,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 				: [directory.defaultSourcePath(language)];
 		const processedFolder = code
 			? code.processed
-			: lifted
+			: lifted && processorConfig !== undefined
 				? await this.instantiationService
 						.createInstance(ProcessedFolder, directory.path)
 						.find(
@@ -174,7 +193,6 @@ export class ProjectSetup implements Setup<SetupProject> {
 							[compiledPath].filter(defined)
 						)
 				: undefined;
-		const processorConfig = directory.workspace.darkluaConfig;
 		const unmounted =
 			lifted && tree.kind === "lift"
 				? await this.instantiationService
@@ -186,6 +204,10 @@ export class ProjectSetup implements Setup<SetupProject> {
 							[compiledPath, processedFolder].filter(defined)
 						)
 				: [];
+		const ignoredPaths = [
+			...(lifted?.toConfig().globIgnorePaths ?? []),
+			...unmounted,
+		];
 		const keptCode =
 			code && !code.processed
 				? code.folders.filter(
@@ -197,13 +219,26 @@ export class ProjectSetup implements Setup<SetupProject> {
 				: [];
 		const outside = lifted
 			? await this.codeOutside(
-					[...sourcePaths, ...liftedMounts],
+					[
+						...sourcePaths,
+						...liftedMounts,
+						...(await this.reader.mountedBy(liftedMounts)),
+						...alsoMounted,
+					],
 					language,
 					[compiledPath, processedFolder]
 				)
 			: [];
 		const skipGit = questions.skipGit();
-		const template = this.templateOf(kind, language);
+		const template = await this.templateOf(
+			kind,
+			language,
+			[
+				DEFAULT_PROJECT_FILE,
+				...(tree.kind === "lift" ? [tree.from] : []),
+			],
+			compiledPath
+		);
 		const readme = tree.kind === "lift" ? undefined : template.readme;
 		const script =
 			tree.kind === "template" && directory.moduleRoot === undefined
@@ -227,12 +262,42 @@ export class ProjectSetup implements Setup<SetupProject> {
 								liftedMounts
 							)
 						).keys(),
+						...(await finder.scriptSuffixKeys(
+							directory.path,
+							sourcePaths,
+							[
+								...((lifted &&
+									DerivedRoutes.of(
+										lifted,
+										sourcePaths
+									)?.routes.keys()) ??
+									[]),
+							],
+							liftedMounts,
+							ignoredPaths
+						)),
 					]
+				: [];
+		const literal =
+			lifted && tree.kind === "lift" && !language.compiler
+				? await finder.syntaxPaths(
+						directory.path,
+						sourcePaths,
+						ignoredPaths
+					)
 				: [];
 		return ok(
 			new CarriedProject(
 				kind,
-				tree,
+				tree.kind === "lift" && literal.length > 0
+					? {
+							...tree,
+							project: await this.reader.withProjectsIn(
+								tree.project,
+								literal
+							),
+						}
+					: tree,
 				await this.codeOf(
 					language,
 					sourcePaths,
@@ -244,21 +309,40 @@ export class ProjectSetup implements Setup<SetupProject> {
 					files,
 					emptyFolders: await this.emptyFolders(sourcePaths, files),
 					skipGit,
-					projectFilesHint: await this.files.projectFilesHint(),
+					projectFilesHint: await this.files.projectFilesHint(
+						template.ignored.handWritten
+					),
 				},
 				{
 					capturedKeys,
 					...(processedFolder && {
 						processed: {
 							folder: processedFolder,
-							...(processorConfig && { config: processorConfig }),
+							config: processorConfig!,
 						},
 					}),
 					keptCode,
 					unmounted,
+					bare: await this.bareFolders(finder, liftedMounts),
+					literal,
+					...(tree.kind === "lift" && {
+						comments: await this.reader.commentsIn(tree.from),
+					}),
 				}
 			)
 		);
+	}
+
+	private async bareFolders(
+		finder: CodeFinder,
+		mounted: readonly string[]
+	): Promise<string[]> {
+		const bare = await Promise.all(
+			mounted.map((folder) =>
+				finder.holdsNoInstances(path.join(this.directory.path, folder))
+			)
+		);
+		return mounted.filter((_, at) => bare[at]);
 	}
 
 	private async newStarter(
@@ -285,8 +369,14 @@ export class ProjectSetup implements Setup<SetupProject> {
 		const sample = await this.wantsSample(language, starter !== undefined);
 		if (sample === undefined) return ok(undefined);
 		const skipGit = questions.skipGit();
+		const template = await this.templateOf(
+			"place",
+			language,
+			[],
+			compiledPath
+		);
 		const files = await this.absent([
-			...(skipGit ? [] : [this.templateOf("place", language).gitignore]),
+			...(skipGit ? [] : [template.gitignore]),
 			...(sample ? this.sampleFiles(language, sourcePaths, places) : []),
 			...(places?.files ?? []),
 		]);
@@ -303,15 +393,29 @@ export class ProjectSetup implements Setup<SetupProject> {
 					files,
 					emptyFolders: await this.emptyFolders(sourcePaths, files),
 					skipGit,
-					projectFilesHint: await this.files.projectFilesHint(),
+					projectFilesHint: await this.files.projectFilesHint(
+						template.ignored.handWritten
+					),
 				},
 				places,
 				sample ? new SampleGame() : undefined,
 				starter && {
 					tool: starter.scaffold(places !== undefined),
 					after: places ? [starter.scripts(places.place)] : [],
-				}
+				},
+				places
+					? []
+					: await this.placesAmong(directory.otherProjectFiles())
 			)
+		);
+	}
+
+	private async placesAmong(files: readonly string[]): Promise<string[]> {
+		const read = await Promise.all(
+			files.map((file) => this.reader.read(file))
+		);
+		return files.filter(
+			(_, at) => read[at].isOk() && read[at].unwrap().takesRoutes
 		);
 	}
 
@@ -339,11 +443,22 @@ export class ProjectSetup implements Setup<SetupProject> {
 		};
 	}
 
-	private templateOf(kind: InitKind, language: Language): ProjectTemplate {
+	private async templateOf(
+		kind: InitKind,
+		language: Language,
+		generated: readonly string[],
+		compiledPath: string | undefined
+	): Promise<ProjectTemplate> {
+		const { directory } = this;
+		const handWritten = await this.files.handWritten(generated, [
+			...directory.workspace.packageDirs,
+			...(directory.workspace.packageManager?.installedDirs ?? []),
+			...[compiledPath].filter(defined),
+		]);
 		return new ProjectTemplate(
 			kind,
-			path.basename(this.directory.path),
-			ignoredFilesOf(this.directory, language)
+			path.basename(directory.path),
+			ignoredFilesOf(directory, language, handWritten)
 		);
 	}
 
@@ -586,6 +701,8 @@ export class ProjectSetup implements Setup<SetupProject> {
 			: undefined;
 		const routes = starting?.routes;
 		const tree = TreePlan.of({
+			literal: project.literal ?? [],
+			bare: project.bare ?? [],
 			tree: project.tree,
 			mounts: code.mounts,
 			dirs,
@@ -610,19 +727,34 @@ export class ProjectSetup implements Setup<SetupProject> {
 			...(compiledPath && { compiledPath }),
 		};
 		builder.setConfig(config, written, project.configFile);
+		const liftedComments = project.liftedComments ?? 0;
+		const keptComments =
+			liftedComments > 0
+				? JsoncComments.of(configFileContent(config, written))!.count
+				: 0;
+		if (keptComments < liftedComments && project.tree.kind === "lift")
+			builder.addWarning(
+				warningDiagnostic(
+					"init.commentsDropped",
+					{ resource: project.tree.from },
+					`${project.configFile} keeps ${keptComments} of the ${liftedComments} comments of ${project.tree.from}, and init writes ${project.projectFile} over it, so the others are lost${this.directory.tracksProjectFile ? " from the folder, though git still has them" : `. 'rogen init --dry-run' shows this first`}.`
+				)
+			);
 		for (const { stem, config: output } of OutputConfigs.of(config, {
 			processedPath,
 			releasePath: processedPath ?? compiledPath,
 			releaseIgnore: this.directory.workspace.testRunner
 				? `**/*.spec.${language.extension}`
 				: undefined,
-		}))
-			builder.setConfig(
-				output,
-				written,
-				configFileName(`${project.outputPrefix ?? ""}${stem}`),
-				false
-			);
+		})) {
+			const name = `${project.outputPrefix ?? ""}${stem}`;
+			const file = configFileName(name);
+			builder.setConfig(output, written, file, false);
+			if (stem === RELEASE_OUTPUT)
+				builder.addNote(
+					`Wrote ${file}, which is ${project.configFile} that also leaves out **/*.spec.${language.extension}. Build it with 'rogen build ${name}'.`
+				);
+		}
 		this.summarise(builder, project, routes);
 		for (const sourcePath of sourcePaths)
 			if (project.writes.emptyFolders.includes(sourcePath))
@@ -648,6 +780,10 @@ export class ProjectSetup implements Setup<SetupProject> {
 		);
 		const { compiler } = language;
 		const configs = builder.configNames;
+		const { trackedFolders } = this.directory;
+		const writesIgnore = project.writes.files.some(
+			({ fileName }) => fileName === ".gitignore"
+		);
 		for (const file of project.writes.files) builder.addFile(file);
 		if (!project.writes.skipGit) builder.requestGitInit();
 		project.plan(builder, {
@@ -658,6 +794,11 @@ export class ProjectSetup implements Setup<SetupProject> {
 						]
 					: []),
 				...tree.notes,
+				...(writesIgnore && trackedFolders.length > 0
+					? [
+							`Left ${joinedWithAnd(trackedFolders.map((dir) => `/${dir}`))} out of .gitignore, since git tracks ${trackedFolders.length === 1 ? "it" : "them"}.`,
+						]
+					: []),
 				...(uninstalled
 					? [
 							`Didn't mount ${uninstalled.sharedMount.path}, since it isn't installed. Once you run ${uninstalled.id} install, mount it at ${uninstalled.sharedMount.landing}.`,
@@ -665,7 +806,12 @@ export class ProjectSetup implements Setup<SetupProject> {
 					: []),
 			],
 			...(others.length > 0 && {
-				othersNote: `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is.`,
+				othersNote: ProjectSetup.othersNote(
+					others,
+					project.leftPlaces ?? [],
+					project.configFile,
+					sourcePaths
+				),
 			}),
 			...(compiler &&
 				compiledPath && {
@@ -711,15 +857,26 @@ export class ProjectSetup implements Setup<SetupProject> {
 			);
 	}
 
+	private static othersNote(
+		others: readonly string[],
+		places: readonly string[],
+		configFile: string,
+		sourcePaths: readonly string[]
+	): string {
+		const left = `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is`;
+		if (places.length === 0) return `${left}.`;
+		return `${left}, and init lifts only ${DEFAULT_PROJECT_FILE}. ${configFile} is a new place that routes all of ${joinedWithAnd(sourcePaths)}, so it holds the code of ${joinedWithAnd(places)} together and is none of them. Serve ${places.length === 1 ? "it" : "one"} with 'rogen serve ${projectStem(places[0])}', and move a place to Rogen as ${DOCS_URL}/multi-place#move-rojo-places says.`;
+	}
+
 	private static outsideWarning(
 		configFile: string,
-		sourcePath: string,
+		sourcePath: string | undefined,
 		found: readonly string[]
 	): Diagnostic {
 		return warningDiagnostic(
 			"init.codeOutsideSourcePaths",
 			{ resource: configFile },
-			`${joinedBriefly(found, LISTED_SHOWN)} ${found.length === 1 ? "holds" : "hold"} code outside the source paths and mounts, so it is not placed. Move it into ${sourcePath}, or add its folder to "sourcePaths".`
+			`${joinedBriefly(found, LISTED_SHOWN)} ${found.length === 1 ? "holds" : "hold"} code outside the source paths and mounts, so it is not placed. ${sourcePath === undefined ? "Add its folder" : `Move it into ${sourcePath}, or add its folder`} to "sourcePaths".`
 		);
 	}
 }

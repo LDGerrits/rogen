@@ -1,4 +1,5 @@
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { jest } from "@jest/globals";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
 import { RojoNode } from "../../rojo/rojo-project.js";
 import { SyncTool } from "../../toolchain/toolchain.js";
@@ -423,7 +424,10 @@ describe("TreeAssembler", () => {
 			});
 
 			it("should ignore .d.ts files when deciding to collapse and never list them", async () => {
-				await write("src/Inventory/Save.luau", "src/Inventory/Save.d.ts");
+				await write(
+					"src/Inventory/Save.luau",
+					"src/Inventory/Save.d.ts"
+				);
 
 				const { projectFile: value } = await assemble({
 					ignored: [abs("**/*.d.ts")],
@@ -485,6 +489,28 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.globIgnorePaths).toEqual(["dist/net.ts"]);
+			});
+
+			it("should list the folders beside an init script in path order, however the directory lists them", async () => {
+				await write(
+					"src/x/init.luau",
+					"src/x/b/server/S.luau",
+					"src/x/a/server/T.luau"
+				);
+
+				const list = fs.readDirectory.bind(fs);
+				jest.spyOn(fs, "readDirectory").mockImplementation(
+					async (dir) => (await list(dir)).reverse()
+				);
+
+				const { projectFile: value } = await assemble({
+					routes: {
+						server: "ServerScriptService",
+						"*": "ReplicatedStorage",
+					},
+				});
+
+				expect(value.globIgnorePaths).toEqual(["src/x/a", "src/x/b"]);
 			});
 
 			it("should list ignored files in path order, translated to compiled paths", async () => {

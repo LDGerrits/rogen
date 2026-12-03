@@ -18,6 +18,7 @@ import {
 	InitPlan,
 	PlannedCommand,
 	PlannedScaffold,
+	ProcessedFolder,
 	SummaryRow,
 } from "./init-service.js";
 import { PlannedMove } from "./project-migration.js";
@@ -46,6 +47,7 @@ export class InitPlanBuilder {
 	private readonly notes: string[] = [];
 	private readonly warnings: Diagnostic[] = [];
 	private liftedFrom: string | undefined;
+	private processed: ProcessedFolder | undefined;
 	private action: InitAction = "create";
 	private readonly setup = new Set<string>();
 	private readonly run: string[] = [];
@@ -78,8 +80,12 @@ export class InitPlanBuilder {
 		this.agentImports = imports;
 	}
 
-	addAgentHook(hooks: AgentHooks, registering: boolean): void {
-		this.hookFiles = hooks.files(registering);
+	addAgentHook(
+		hooks: AgentHooks,
+		registering: boolean,
+		requested: boolean
+	): void {
+		this.hookFiles = hooks.files(registering, requested);
 		if (registering) this.addSetup(...hooks.setup);
 	}
 
@@ -135,6 +141,10 @@ export class InitPlanBuilder {
 
 	setLiftedFrom(fileName: string): void {
 		this.liftedFrom = fileName;
+	}
+
+	setProcessed(processed: ProcessedFolder): void {
+		this.processed = processed;
 	}
 
 	addWarning(warning: Diagnostic): void {
@@ -205,6 +215,7 @@ export class InitPlanBuilder {
 			...(this.liftedFrom !== undefined && {
 				liftedFrom: this.liftedFrom,
 			}),
+			...(this.processed && { processed: this.processed }),
 			nextSteps: {
 				...(this.fromHere("") && { directory: this.fromHere("") }),
 				setup: [...this.setup],

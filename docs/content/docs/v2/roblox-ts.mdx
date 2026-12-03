@@ -7,7 +7,7 @@ description: Compile with roblox-ts while Rogen routes your TypeScript files
 
 ## Start a Project
 
-Start a new project with the command below. In a folder that already has a `tsconfig.json`, a bare `rogen init` sets Rogen up beside it instead.
+Start a new project with the command below. In a folder that already has a `tsconfig.json` and uses roblox-ts (it is in `package.json` or `node_modules`, or `include` holds its runtime), a bare `rogen init` sets Rogen up beside it instead. A `tsconfig.json` alone, as a Luau package keeps for its typings, makes it a Luau project.
 
 ```bash
 rogen init --language roblox-ts

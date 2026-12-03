@@ -53,8 +53,17 @@ describe("JsonLogService", () => {
 			[warningDiagnostic("x.y", { resource: "/repo/a" }, "w")],
 			{ asResult: true }
 		);
+		logService.annotate([
+			warningDiagnostic("x.y", { resource: "/repo/a" }, "w"),
+		]);
 		logService.result('{"changed":true}');
 
+		expect(
+			logService.diagnosticText(
+				warningDiagnostic("x.y", { resource: "/repo/a" }, "w"),
+				true
+			)
+		).toBe("");
 		expect(out).toEqual(['{"changed":true}']);
 		expect(errors).toEqual([]);
 	});

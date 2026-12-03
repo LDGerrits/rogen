@@ -99,22 +99,40 @@ function uniqueSkipped(skipped: readonly SkippedPath[]): SkippedPath[] {
 	});
 }
 
-export function outsideEveryConfig(
-	configs: readonly ConfigLocations[]
+function withStatusInEveryConfig(
+	configs: readonly ConfigLocations[],
+	wanted: "outside" | "missing"
 ): string[] {
 	const [first, ...others] = configs;
 	if (!first) return [];
 	return first.files
-		.filter(({ status }) => status === "outside")
+		.filter(({ status }) => status === wanted)
 		.map(({ source }) => source)
 		.filter((source) =>
 			others.every(({ files }) =>
 				files.some(
-					(file) =>
-						file.source === source && file.status === "outside"
+					(file) => file.source === source && file.status === wanted
 				)
 			)
 		);
+}
+
+export function outsideEveryConfig(
+	configs: readonly ConfigLocations[]
+): string[] {
+	return withStatusInEveryConfig(configs, "outside");
+}
+
+export function skippedMissing(
+	configs: readonly ConfigLocations[]
+): SkippedPath[] {
+	return withStatusInEveryConfig(configs, "missing").flatMap((path) =>
+		configs.map(({ config }) => ({
+			path,
+			reason: "notFound" as const,
+			config: toPosix(config.file),
+		}))
+	);
 }
 
 export function skippedOutside(
@@ -134,4 +152,23 @@ export function skippedByEveryConfig(
 	configs: readonly ConfigLocations[]
 ): SkippedPath[] {
 	return skippedOutside(outsideEveryConfig(configs), configs);
+}
+
+export function skippedUnplaced(
+	configs: readonly ConfigLocations[]
+): SkippedPath[] {
+	const [first, ...others] = configs;
+	if (!first) return [];
+	return first.instances
+		.filter(({ files }) => files.length === 0)
+		.map(({ reference }) => reference.text)
+		.filter((text) =>
+			others.every(({ instances }) =>
+				instances.some(
+					({ reference, files }) =>
+						reference.text === text && files.length === 0
+				)
+			)
+		)
+		.map((path) => ({ path, reason: "noFile" as const }));
 }

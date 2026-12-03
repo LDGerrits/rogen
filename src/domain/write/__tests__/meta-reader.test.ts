@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
-import { fileSystemError } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { fileSystemError } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { abs, configOf, indexOf, placeFiles, syncTools } from "./fixtures.js";
 import { metaReaderOf } from "./write-of.js";
@@ -45,6 +45,72 @@ describe("MetaReader", () => {
 					message: expect.stringContaining(
 						"was removed while the write ran"
 					),
+				},
+			]);
+		});
+
+		it("should not read a meta file that is no regular file, such as a pipe, which never ends a read", async () => {
+			await fs.writeFile(abs("src/Combat/init.meta.json"), "{}");
+			await fs.writeFile(abs("src/Combat/A.luau"), "");
+			jest.spyOn(fs, "isFile").mockResolvedValue(false);
+			const reading = jest.spyOn(fs, "readFile");
+
+			const result = await read();
+
+			expect(result.isOk()).toBe(true);
+			expect(reading).not.toHaveBeenCalledWith(
+				abs("src/Combat/init.meta.json")
+			);
+		});
+
+		it.each([
+			["a script", "src/Save.luau", "src/Save.meta.json"],
+			["a script's jsonc", "src/Save.luau", "src/Save.meta.jsonc"],
+			["a folder", "src/Combat/A.luau", "src/Combat/init.meta.json"],
+		])(
+			"should fail on a folder where Rojo reads the meta of %s, as Rojo does",
+			async (_, file, folder) => {
+				await fs.writeFile(abs(file), "");
+				await fs.createDirectory(abs(folder));
+
+				const result = await read();
+
+				expect(result.isErr() ? result.error : []).toMatchObject([
+					{
+						code: "meta.unreadable",
+						resource: abs(folder),
+						message:
+							"the meta file could not be read: it is a folder.",
+					},
+				]);
+			}
+		);
+
+		it("should build a folder named like a meta file that nothing reads, as Rojo does", async () => {
+			await fs.writeFile(abs("src/Other.luau"), "");
+			await fs.createDirectory(abs("src/Lonely.meta.json"));
+
+			expect((await read()).isOk()).toBe(true);
+		});
+
+		it("should report a broken folder meta and a broken file meta together, not in two rounds", async () => {
+			await fs.writeFile(abs("src/Combat/init.meta.json"), "[1]");
+			await fs.writeFile(abs("src/Combat/A.luau"), "");
+			await fs.writeFile(abs("src/Save.luau"), "");
+			await fs.writeFile(abs("src/Save.meta.json"), '{"id": }');
+			await fs.writeFile(abs("src/Load.luau"), "");
+			await fs.writeFile(abs("src/Load.meta.json"), "{}");
+
+			const result = await read();
+
+			expect(result.isErr() ? result.error : []).toMatchObject([
+				{
+					code: "meta.notAnObject",
+					resource: abs("src/Combat/init.meta.json"),
+				},
+				{
+					code: "meta.invalidSyntax",
+					resource: abs("src/Save.meta.json"),
 				},
 			]);
 		});

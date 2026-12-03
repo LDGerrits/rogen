@@ -2,7 +2,7 @@ import { Disposable } from "../../base/disposable.js";
 import { UsageError } from "../../base/errors.js";
 import { Result } from "../../base/result.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { FileReader } from "../../platform/fs/file-system-service.js";
+import { FileReader } from "../../platform/file-system/file-system-service.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { createDecorator } from "../../platform/instantiation/instantiation.js";
 import { ResolvedConfig, ResolvedConfigFile } from "./resolved-config.js";
@@ -21,7 +21,7 @@ export function singleProjectError(
 ): UsageError | undefined {
 	return refs.length > 1
 		? new UsageError(
-				`unexpected argument '${refs[1]}' found: ${command} takes one [PROJECT].`,
+				`${command} takes one [PROJECT], and '${refs[1]}' is a second.`,
 				hint ?? `Usage: rogen ${command} [OPTIONS] [PROJECT]`
 			)
 		: undefined;
@@ -142,6 +142,7 @@ export interface ConfigService {
 	configsHere(): Promise<string[]>;
 	configsIn(folder: string): Promise<string[]>;
 	plainProjectsHere(): Promise<string[]>;
+	defaultFolderHere(): Promise<Error | undefined>;
 	resolveNames(args: readonly string[]): Promise<Result<string[], Error>>;
 	referenceTo(file: string, folder: string): Promise<string>;
 

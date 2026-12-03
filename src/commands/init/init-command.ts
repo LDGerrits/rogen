@@ -16,6 +16,7 @@ import {
 import { CommandLine, JsonOption } from "../../platform/environment/args.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
+import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { ServicesAccessor } from "../../platform/instantiation/instantiation.js";
 import {
 	InitJsonLog,
@@ -66,7 +67,7 @@ const InitOptions = [
 		type: "boolean",
 		negation: "only",
 		description:
-			"Leave the Greeter sample out: empty source folders, and no Baseplate in the tree. The sample is a Greeter feature folder of three hello-world scripts, a README, and Rojo's Baseplate and lighting in the tree. A new place in a folder with no code gets it.",
+			"Leave the Greeter sample out: empty source folders, and no Baseplate in the tree. The sample is a Greeter feature folder of three hello-world scripts, a README at the project root, and Rojo's Baseplate and lighting in the tree. A new place in a folder with no code gets it.",
 	},
 	{
 		name: "places",
@@ -128,7 +129,7 @@ registerCommand(
 					],
 					options: InitOptions,
 					output: { document: initDocumentShape },
-					effects: ["writesFiles"],
+					effects: ["writesFiles", "runsProcesses"],
 					exitCodes: {
 						"1": "the folder can't be set up as asked, you cancelled, or errors in the code stop the project file (init still writes its own files)",
 						"128+N":
@@ -150,7 +151,11 @@ registerCommand(
 			line: CommandLine<typeof InitOptions>
 		): Promise<Result<void, Error>> {
 			if (line.positionals.length > 1)
-				return err(new UsageError("init takes one folder."));
+				return err(
+					new UsageError(
+						`init takes one folder, and '${line.positionals[1]}' is a second.`
+					)
+				);
 			const initService = accessor.get(InitService);
 			const { cwd } = accessor.get(EnvironmentService);
 			const configService = accessor.get(ConfigService);
@@ -164,12 +169,18 @@ registerCommand(
 			);
 			const ask = !line.options["non-interactive"] && !line.options.json;
 
-			log.intro();
+			const asking = ask && accessor.get(PromptService).isInteractive;
+			if (asking) log.intro();
 			const planned = await initService.plan({
 				ask,
 				place: line.positionals[0],
 				choices: choicesOf(line.options),
 			});
+			if (!asking) {
+				if (planned.isErr() && planned.error instanceof UsageError)
+					return planned;
+				log.intro();
+			}
 			if (planned.isErr()) return planned;
 			const plan = planned.value;
 			if (!plan) return err(new CancelledError("init cancelled."));

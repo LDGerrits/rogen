@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { DiskFileSystemService } from "../../../platform/fs/disk-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { DiskFileSystemService } from "../../../platform/file-system/disk-file-system-service.js";
 import {
 	ResolvedConfigSpec,
 	mockConfig,

@@ -1,6 +1,17 @@
 import path from "path";
-import { isInside, samePath, selfAndAncestors } from "../../base/path.js";
-import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
+import {
+	isInside,
+	relativeTo,
+	samePath,
+	selfAndAncestors,
+	toPosix,
+} from "../../base/path.js";
+import { ignoresPathCase } from "../../base/platform.js";
+import {
+	Diagnostic,
+	errorDiagnostic,
+} from "../../platform/diagnostics/diagnostic.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { IoError, ProjectError, UsageError } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
@@ -8,7 +19,7 @@ import {
 	FileType,
 	isDirectoryType,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { RojoFile } from "../rojo/rojo.js";
 import {
 	RojoProject,
@@ -18,8 +29,8 @@ import {
 } from "../rojo/rojo-project.js";
 import {
 	DEFAULT_CONFIG_FILE,
-	DEFAULT_CONFIG_FILE_NAMES,
 	DEFAULT_PROJECT,
+	bothExtensions,
 	configStem,
 	isConfigFileName,
 	isDefaultConfigFileName,
@@ -28,7 +39,7 @@ import {
 	projectStem,
 } from "./config.js";
 import { ConfigCover, ConfigFolderCheck } from "./config-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export interface DiscoveredConfigs {
 	readonly home: string;
@@ -42,17 +53,17 @@ interface NamedConfig {
 	readonly note?: string;
 }
 
-const notFound = (ref: string): ProjectError =>
+export const notFound = (ref: string): ProjectError =>
 	new ProjectError(
 		`"${ref}" not found.`,
 		`Name a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, or a *.project.json path.`
 	);
 
-const keepOne = (directory: string, names: readonly string[]): ProjectError =>
-	new ProjectError(
-		`${directory} holds both ${names.join(" and ")}.`,
-		"Keep one of them: both write the same project file."
-	);
+const keepOne = (files: readonly string[]): DiagnosticsError =>
+	new DiagnosticsError([bothExtensions(files[0], files[1])]);
+
+const isNamelessConfig = (base: string): boolean =>
+	base === ".rogen.json" || base === ".rogen.jsonc";
 
 const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
@@ -120,7 +131,8 @@ export class ConfigDiscovery {
 			if (files.includes(file))
 				return err(
 					new UsageError(
-						`"${refs[index]}" was named more than once; each config can only be built once per invocation.`
+						`"${refs[index]}" was named more than once.`,
+						"Name each config once."
 					)
 				);
 			files.push(file);
@@ -147,7 +159,35 @@ export class ConfigDiscovery {
 		if (!isBareName(ref)) return err(notFound(ref));
 		const file = await this.fileNamed(this.environmentService.cwd, ref);
 		if (file.isErr()) return err(file.error);
-		return file.value ? ok({ file: file.value }) : err(notFound(ref));
+		if (file.value) return ok({ file: file.value });
+		return err(
+			(await this.configFolder(this.environmentService.cwd, ref)) ??
+				notFound(ref)
+		);
+	}
+
+	private async configFolder(
+		directory: string,
+		stem: string
+	): Promise<DiagnosticsError | undefined> {
+		for (const extension of ["json", "jsonc"]) {
+			const folder = path.join(directory, `${stem}.rogen.${extension}`);
+			if (await this.fileSystemService.isDirectory(folder))
+				return new DiagnosticsError([
+					errorDiagnostic(
+						"config.unreadable",
+						{ resource: folder },
+						"the config could not be read: it is a folder."
+					),
+				]);
+		}
+		return undefined;
+	}
+
+	async defaultFolderIn(
+		directory: string
+	): Promise<DiagnosticsError | undefined> {
+		return this.configFolder(directory, "default");
 	}
 
 	private async folderRef(
@@ -187,12 +227,22 @@ export class ConfigDiscovery {
 		base: string,
 		ref: string
 	): Promise<Result<NamedConfig, Error>> {
-		if (!isConfigFileName(base))
+		if (!isConfigFileName(base)) {
+			const stale = isNamelessConfig(base)
+				? await this.staleConfigsIn(path.dirname(target))
+				: [];
+			if (stale.length > 0) return err(new DiagnosticsError(stale));
 			return err(
-				new UsageError(
-					`"${ref}" is not a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, nor a *.project.json path.`
+				new ProjectError(
+					isNamelessConfig(base)
+						? `"${ref}" has no name before .rogen.json, so it is no config.`
+						: `"${ref}" is not a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, nor a *.project.json path.`,
+					isNamelessConfig(base)
+						? "A config is named <name>.rogen.json, such as lobby.rogen.json."
+						: undefined
 				)
 			);
+		}
 		const folder = path.dirname(target);
 		const beside = await this.configBeside(folder, configStem(base)!);
 		if (beside.isErr()) return err(beside.error);
@@ -208,14 +258,7 @@ export class ConfigDiscovery {
 			const file = path.join(folder, `${stem}.rogen.${extension}`);
 			if (await this.fileSystemService.isFile(file)) present.push(file);
 		}
-		return present.length > 1
-			? err(
-					keepOne(
-						folder,
-						present.map((file) => path.basename(file))
-					)
-				)
-			: ok(present[0]);
+		return present.length > 1 ? err(keepOne(present)) : ok(present[0]);
 	}
 
 	async fileNamedHere(
@@ -279,9 +322,10 @@ export class ConfigDiscovery {
 		named: string | undefined
 	): Promise<Result<string, Error>> {
 		const configs = await this.defaultConfigs(directory);
-		if (configs.length > 1)
-			return err(keepOne(directory, DEFAULT_CONFIG_FILE_NAMES));
+		if (configs.length > 1) return err(keepOne(configs));
 		if (configs.length === 1) return ok(configs[0]);
+		const folder = await this.defaultFolderIn(directory);
+		if (folder) return err(folder);
 		const adopted = await this.adoptable(directory);
 		if (adopted) return ok(adopted);
 		return err(await this.noDefault(directory, named));
@@ -290,30 +334,24 @@ export class ConfigDiscovery {
 	private async noDefault(
 		directory: string,
 		named: string | undefined
-	): Promise<ProjectError> {
+	): Promise<ProjectError | DiagnosticsError> {
 		const stale = await this.staleConfigsIn(directory);
-		if (stale.length > 0)
-			return new ProjectError(
-				stale
-					.map(
-						(found) =>
-							`${path.basename(found.resource)} in ${directory}: ${found.message}`
-					)
-					.join("\n")
-			);
+		if (stale.length > 0) return new DiagnosticsError(stale);
 		const others = (await this.list(directory)).map((file) =>
 			path.basename(file)
 		);
 		const where = named === undefined ? "this folder" : `"${named}"`;
 		const holds =
 			others.length > 0 ? ` It holds ${others.join(", ")}.` : "";
+		const above =
+			others.length === 0 ? await this.coverOf(directory) : undefined;
 		return new ProjectError(
-			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where} (${directory}).${holds}`,
+			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where}.${holds}`,
 			others.length > 0
-				? named === undefined
-					? "Name one of them, or run 'rogen write' to write them all."
-					: "Name one of them."
-				: "Run 'rogen init' to create one."
+				? "Name one of them."
+				: above
+					? `A project is in "${toPosix(relativeTo(this.environmentService.cwd, path.dirname(above.file)))}". Run Rogen there, or name that folder.`
+					: "Run 'rogen init' to create one."
 		);
 	}
 
@@ -355,11 +393,23 @@ export class ConfigDiscovery {
 	}
 
 	async adoptable(directory: string): Promise<string | undefined> {
+		if (ignoresPathCase && (await this.holdsMisspelledDefault(directory)))
+			return undefined;
 		for (const name of RojoFile.DEFAULT_PROJECTS) {
 			const file = path.join(directory, name);
 			if (await this.fileSystemService.isFile(file)) return file;
 		}
 		return undefined;
+	}
+
+	private async holdsMisspelledDefault(directory: string): Promise<boolean> {
+		return (await this.list(directory)).some((file) => {
+			const name = path.basename(file);
+			return (
+				!isDefaultConfigFileName(name) &&
+				isDefaultConfigFileName(name.toLowerCase())
+			);
+		});
 	}
 
 	async writersNestedIn(projectFile: string): Promise<string[]> {

@@ -158,7 +158,9 @@ export function kindRoundTrip(
 					return [
 						file,
 						ignoresWritten
-							? text.replace("*.project.json\n", "")
+							? text
+									.replace("*.project.json\n", "")
+									.replace("/.rogen-syncback/\n", "")
 							: text,
 					];
 				})

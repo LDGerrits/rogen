@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { InstanceReference } from "../../roblox/roblox.js";
 import { SyncRules } from "../../rojo/sync-rules.js";
 import { MountedInstances } from "../locate/mounted-instances.js";

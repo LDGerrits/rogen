@@ -12,8 +12,9 @@ import { isObject, isSameJson } from "../../base/objects.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	FileSystemService,
+	isDirectoryType,
 	isMissingPath,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { AddedInstance, AddedPath, addedInstances } from "./added-instances.js";
@@ -45,6 +46,7 @@ import {
 	ignoredReason,
 	landingOf,
 } from "./candidates.js";
+import { DeclaredKeys } from "../config/declared-keys.js";
 import { Choice, settle } from "./placements.js";
 import {
 	Disk,
@@ -74,6 +76,16 @@ const foldersOf = (at: string): string[] => {
 	return names
 		.slice(1)
 		.map((_, depth) => names.slice(0, depth + 1).join("/"));
+};
+
+const isBelowAny = (at: string, folders: ReadonlySet<string>) => {
+	for (
+		let slash = at.indexOf("/");
+		slash >= 0;
+		slash = at.indexOf("/", slash + 1)
+	)
+		if (folders.has(at.slice(0, slash))) return true;
+	return false;
 };
 
 function withLineEndings(before: Uint8Array, next: Uint8Array): Uint8Array {
@@ -108,6 +120,7 @@ class MirrorPlanRun {
 	private readonly present: ReadonlySet<string>;
 	private readonly copiedPaths: ReadonlySet<string>;
 	private readonly place: PlaceView;
+	private readonly mountedFiles: ReadonlySet<string>;
 	private readonly edits: ConfigEdits;
 	private readonly routing: DraftRouting;
 	private readonly inPlace = new Map<
@@ -125,6 +138,7 @@ class MirrorPlanRun {
 		private readonly workspace: MirrorWorkspace,
 		private readonly run: MirrorRun,
 		private readonly after: readonly AddedPath[],
+		private readonly signal: AbortSignal,
 		@FileSystemService
 		private readonly fileSystemService: FileSystemService,
 		@InstantiationService
@@ -134,6 +148,11 @@ class MirrorPlanRun {
 		this.unplaced = [...run.skipped];
 		this.present = new Set(after.map(({ path: at }) => at));
 		this.copiedPaths = new Set(run.copied.map(({ mirror: at }) => at));
+		this.mountedFiles = new Set(
+			workspace.mirror.entries
+				.filter(({ kind }) => kind === "file")
+				.map(({ target }) => target)
+		);
 		this.place = this.placeView();
 		this.edits = instantiationService.createInstance(
 			ConfigEdits,
@@ -192,11 +211,7 @@ class MirrorPlanRun {
 		);
 		for (const at of this.copiedPaths)
 			for (const folder of foldersOf(at))
-				if (
-					[...copiedFolders].some((entry) =>
-						folder.startsWith(`${entry}/`)
-					)
-				)
+				if (isBelowAny(folder, copiedFolders))
 					copiedFolders.add(folder);
 		return {
 			held,
@@ -207,19 +222,31 @@ class MirrorPlanRun {
 			sourcePaths: request.project.sourcePaths,
 			compiledPath: request.project.compiledPath,
 			instanceAt: (at) => workspace.instanceAt(at),
+			takesAnyFolder: [...request.project.routes.keys()].some(
+				(key) =>
+					key === DeclaredKeys.FALLBACK_ROUTE ||
+					!DeclaredKeys.isName(key)
+			),
 		};
 	}
 
 	private async diskOf(): Promise<Disk> {
 		const entries = new Map<string, readonly string[]>();
+		const foreign = new Set<string>();
 		for (const folder of foldersRead(this.intents, this.place)) {
 			const read = await tryWithAsync(() =>
 				this.fileSystemService.readDirectory(folder)
 			);
+			const found = read.isOk() ? read.value : [];
 			entries.set(
 				folder,
-				read.isOk() ? read.value.map(([name]) => name) : []
+				found.map(([name]) => name)
 			);
+			for (const [name, type] of found) {
+				const file = path.join(folder, name);
+				if (!isDirectoryType(type) && this.isForeign(file, name))
+					foreign.add(file);
+			}
 		}
 		const bytes = new Map<string, Uint8Array | undefined>();
 		for (const intent of this.intents)
@@ -235,7 +262,28 @@ class MirrorPlanRun {
 		return {
 			entriesOf: (folder) => entries.get(folder),
 			bytesOf: (file) => bytes.get(file),
+			isForeign: (file) => foreign.has(file),
 		};
+	}
+
+	/**
+	 * Whether Rogen leaves a file alone: Rojo reads no instance from it, or a
+	 * `globIgnorePaths` glob matches it. A route marker is Rogen's own.
+	 */
+	private isForeign(file: string, name: string): boolean {
+		if (
+			name === GITKEEP ||
+			name.startsWith("@") ||
+			RojoFile.metaStemOf(name) !== undefined
+		)
+			return false;
+		const posix = toPosix(file);
+		if (this.mountedFiles.has(posix)) return false;
+		return (
+			this.workspace.isIgnored(posix) ||
+			RojoFile.at(posix, this.request.project.syncRules).kind ===
+				undefined
+		);
 	}
 
 	private async readBefore(files: readonly string[]): Promise<void> {
@@ -265,12 +313,14 @@ class MirrorPlanRun {
 		const disk = await this.diskOf();
 		const known = this.knownFolders();
 		const { fresh, metaFiles } = await this.readAdded(known);
+		this.signal.throwIfAborted();
 		await this.writeFeatureMetas(metaFiles);
 		const additions = await this.placeInstances(
 			fresh,
 			known,
 			beforePlacement(this.intents, disk, this.place)
 		);
+		this.signal.throwIfAborted();
 		const edited = await this.edits.editTree(additions);
 		for (const operation of edited.operations) this.record(operation);
 		this.unplaced.push(...edited.unplaced);
@@ -301,7 +351,8 @@ class MirrorPlanRun {
 				operations,
 				this.before,
 				this.expected,
-				this.listed(operations)
+				this.listed(operations),
+				retained.leftBehind
 			)
 		);
 	}
@@ -318,7 +369,9 @@ class MirrorPlanRun {
 		);
 		const readByRojo = copied.filter(
 			({ target, mirror }) =>
-				mountedByThemselves.has(mirror) || !workspace.isIgnored(target)
+				mountedByThemselves.has(mirror) ||
+				workspace.mirror.isInEmptyFolder(mirror) ||
+				!workspace.isIgnored(target)
 		);
 		const compared = await inBatches(
 			readByRojo,
@@ -331,6 +384,12 @@ class MirrorPlanRun {
 					return { kind: "same", file, instance };
 				if (!this.isCompiled(file) && (await workspace.wasSaved(copy)))
 					return { kind: "saved", file, instance };
+				if (
+					!there &&
+					workspace.mirror.isInEmptyFolder(at) &&
+					this.isForeign(file, path.basename(file))
+				)
+					return { kind: "same", file, instance };
 				if (!there)
 					return {
 						kind: "remove",
@@ -382,13 +441,18 @@ class MirrorPlanRun {
 					"Run syncback again."
 				)
 			);
+		const clobbering = await this.clobberingInits(compared);
 		const leftAlone = new Map(
 			compared
 				.filter(({ kind }) => kind === "same")
 				.map(({ file, instance }) => [file, instance])
 		);
 		for (const operation of compared) {
-			if (operation.kind === "same" || operation.kind === "saved")
+			if (
+				operation.kind === "same" ||
+				operation.kind === "saved" ||
+				clobbering.has(operation)
+			)
 				continue;
 			if (
 				this.leftOut(
@@ -448,6 +512,55 @@ class MirrorPlanRun {
 		return ok(undefined);
 	}
 
+	/**
+	 * A child renamed `init` makes Rojo write its source over its parent's
+	 * init file, and remove the child's file; both are kept.
+	 */
+	private async clobberingInits(
+		compared: readonly (Operation | NoOperation)[]
+	): Promise<ReadonlySet<Operation | NoOperation>> {
+		const held = new Set<Operation | NoOperation>();
+		for (const write of compared) {
+			if (
+				write.kind !== "write" ||
+				!RojoFile.INIT_FILES.has(path.basename(write.file))
+			)
+				continue;
+			for (const gone of compared) {
+				if (
+					gone.kind !== "remove" ||
+					path.dirname(gone.file) !== path.dirname(write.file) ||
+					!sameBytes(
+						await bytesOf(this.fileSystemService, gone.file),
+						write.bytes
+					)
+				)
+					continue;
+				held.add(write).add(gone);
+				const instance = instanceKey([
+					...write.instance.split("/"),
+					RojoFile.INIT_NAME,
+				]);
+				const reason = `Rojo would write it as ${path.basename(write.file)}, the init script of ${write.instance}; rename it in Studio`;
+				this.hold({
+					kind: "kept",
+					instance,
+					file: write.file,
+					from: write.from!,
+					reason,
+				});
+				this.intents.push({
+					kind: "kept",
+					instance,
+					file: gone.file,
+					from: gone.from!,
+					reason,
+				});
+			}
+		}
+		return held;
+	}
+
 	private isRouteTarget(instancePath: readonly string[]): boolean {
 		return [...this.request.project.routes.values()].some((route) =>
 			isSameJson(route.instancePath, instancePath)
@@ -496,7 +609,7 @@ class MirrorPlanRun {
 		};
 		const stillHeld = new Set(
 			this.intents.flatMap((intent) =>
-				intent.kind === "kept" ? [path.posix.dirname(intent.from)] : []
+				intent.kind === "kept" ? foldersOf(intent.from) : []
 			)
 		);
 		for (const added of this.after) {
@@ -517,7 +630,8 @@ class MirrorPlanRun {
 					!added.folder &&
 					name === GITKEEP &&
 					known.has(folder) &&
-					this.isRouteTarget(mirror.instancePathOf(folder))
+					(this.request.project.compiledPath !== undefined ||
+						this.isRouteTarget(mirror.instancePathOf(folder)))
 				)
 					continue;
 				if (
@@ -679,14 +793,26 @@ class MirrorPlanRun {
 		return false;
 	}
 
+	/** Whether the place no longer holds the instance, so a meta needn't set it. */
+	private isGone(instance: readonly string[]): boolean {
+		const key = instanceKey(instance);
+		const { mirror } = this.workspace;
+		return ![...this.place.held].some(
+			(at) => instanceKey(mirror.instancePathOf(at)) === key
+		);
+	}
+
 	private async writeFeatureMetas(
 		metaFiles: readonly MetaRequest<{ from: string; bytes: Uint8Array }>[]
 	): Promise<void> {
 		const { unplaced } = this;
 		const compilerMakesFeatures =
 			this.request.project.compiledPath !== undefined;
-		const metas = featureMetas(this.workspace.layout, metaFiles, (a, b) =>
-			sameBytes(a.bytes, b.bytes)
+		const metas = featureMetas(
+			this.workspace.layout,
+			metaFiles,
+			(a, b) => sameBytes(a.bytes, b.bytes),
+			(instance) => this.isGone(instance)
 		);
 		for (const { folder, instance, edit } of metas.placed) {
 			const key = instanceKey(instance);
@@ -707,9 +833,11 @@ class MirrorPlanRun {
 		}
 		unplaced.push(
 			...metas.unplaced,
-			...metas.homeless.map(({ instance }) => ({
+			...metas.homeless.map(({ instance, edit }) => ({
 				instance: instanceKey(instance),
-				reason: `a property or attribute changed in Studio, and no one folder holds this instance; set it on its node in the tree of the config`,
+				reason: changesClass(edit.bytes)
+					? `its class changed in Studio, and no one folder holds this instance; set the class on its node in the tree of the config`
+					: `a property or attribute changed in Studio, and no one folder holds this instance; set it on its node in the tree of the config`,
 			}))
 		);
 	}
@@ -785,6 +913,7 @@ class MirrorPlanRun {
 				...(await candidates.of(held.made, held)),
 			});
 		for (const instance of instances) {
+			this.signal.throwIfAborted();
 			const node = this.nodeAt(instance.parentFolder);
 			if (node) {
 				const addition = await this.nodeOf(instance, node, folders);
@@ -816,9 +945,10 @@ class MirrorPlanRun {
 		choices: readonly Placing[],
 		operations: readonly Operation[]
 	): Promise<void> {
-		const { placed, refused } = await settle(choices, (chosen) =>
-			this.routing.misses(operations, chosen)
-		);
+		const { placed, refused } = await settle(choices, (chosen) => {
+			this.signal.throwIfAborted();
+			return this.routing.misses(operations, chosen);
+		});
 		for (const { choice, reason } of refused)
 			this.hold({
 				kind: "refusedMove",
@@ -959,6 +1089,11 @@ class MirrorPlanRun {
 	}
 }
 
+function changesClass(bytes: Uint8Array): boolean {
+	const meta = parse(decoder.decode(bytes)).unwrapOr(undefined);
+	return isObject(meta) && Object.hasOwn(meta, "className");
+}
+
 export class MirrorPlanner {
 	constructor(
 		private readonly workspace: MirrorWorkspace,
@@ -966,7 +1101,10 @@ export class MirrorPlanner {
 		private readonly instantiationService: InstantiationService
 	) {}
 
-	async plan(run: MirrorRun): Promise<Result<MirrorPlan, Error>> {
+	async plan(
+		run: MirrorRun,
+		signal: AbortSignal
+	): Promise<Result<MirrorPlan, Error>> {
 		const { workspace } = this;
 		const { mirror, root } = workspace;
 		const walked = await workspace.walk();
@@ -984,7 +1122,8 @@ export class MirrorPlanner {
 				MirrorPlanRun,
 				workspace,
 				run,
-				walked.isOk() ? walked.value : []
+				walked.isOk() ? walked.value : [],
+				signal
 			)
 			.make();
 	}

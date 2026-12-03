@@ -13,7 +13,7 @@ import {
 import {
 	FileType,
 	isDirectoryType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { JsoncDocumentReader } from "../../platform/jsonc/jsonc-document-reader.js";
 import { ScriptRun } from "../roblox/roblox.js";
 import { PropertyValues } from "./property-values.js";

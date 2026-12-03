@@ -6,8 +6,6 @@ stdout:
   Wrote 1 of 2 project files.
 stderr:
   error: lobby.rogen.json · not loaded
-  lobby.rogen.json:3:1 - error: invalid JSONC: expected a property name. (config.invalidSyntax)
-  lobby.rogen.json:3:1 - error: invalid JSONC: expected a value. (config.invalidSyntax)
   lobby.rogen.json:3:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
 
 $ rogen write --json
@@ -27,24 +25,6 @@ stdout:
         "projectFile": null,
         "outcome": "notWritten",
         "diagnostics": [
-          {
-            "file": "<dir>/lobby.rogen.json",
-            "line": 3,
-            "column": 1,
-            "severity": "error",
-            "code": "config.invalidSyntax",
-            "message": "invalid JSONC: expected a property name.",
-            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-invalidsyntax"
-          },
-          {
-            "file": "<dir>/lobby.rogen.json",
-            "line": 3,
-            "column": 1,
-            "severity": "error",
-            "code": "config.invalidSyntax",
-            "message": "invalid JSONC: expected a value.",
-            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-invalidsyntax"
-          },
           {
             "file": "<dir>/lobby.rogen.json",
             "line": 3,

@@ -1,10 +1,10 @@
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { isInside, toPosix } from "../../base/path.js";
+import { isInside, samePath, toPosix } from "../../base/path.js";
 import path from "path";
 import {
 	FileType,
 	isDirectoryType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
@@ -141,8 +141,10 @@ export class Placement {
 	}
 
 	listing(dir: string): ReadonlyMap<string, FileType> {
-		const root = this.roots.find((candidate) =>
-			isInside(dir, toPosix(candidate.sourcePath))
+		const root = this.roots.find(
+			(candidate) =>
+				samePath(dir, candidate.sourcePath) ||
+				isInside(dir, toPosix(candidate.sourcePath))
 		);
 		return root?.listing(path.normalize(dir)) ?? new Map();
 	}

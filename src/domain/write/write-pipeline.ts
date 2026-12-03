@@ -1,6 +1,6 @@
 import { Result, err, ok } from "../../base/result.js";
 import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
-import { IndexReader } from "../../platform/fs/index-service.js";
+import { IndexReader } from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";
 import { SyncTool } from "../toolchain/toolchain.js";
@@ -14,8 +14,10 @@ import { Placement } from "./placement.js";
 import { Placer } from "./placer.js";
 import { CompiledPathCheck } from "./check/compiled-path-check.js";
 import { TreeAssembler } from "./tree-assembler.js";
+import { OtherProjectMounts } from "./check/other-project-mounts.js";
 import { UnmountedSources } from "./check/unmounted-sources.js";
 import { Placeholder } from "./compiled-layout.js";
+import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 
 export interface PreparedConfig {
@@ -60,11 +62,14 @@ export class WritePipeline {
 	private readonly projectNames: NestedProjectNames;
 	private readonly compiledPathCheck: CompiledPathCheck;
 	private readonly mountClashes: MountClashes;
+	private readonly otherProjectMounts: OtherProjectMounts;
 
 	constructor(
 		private readonly index: IndexReader,
 		private readonly tools: readonly SyncTool[],
-		@InstantiationService instantiationService: InstantiationService
+		@InstantiationService instantiationService: InstantiationService,
+		@EnvironmentService
+		private readonly environmentService: EnvironmentService
 	) {
 		this.metaReader = instantiationService.createInstance(MetaReader);
 		this.projectNames = instantiationService.createInstance(
@@ -74,6 +79,8 @@ export class WritePipeline {
 		this.compiledPathCheck =
 			instantiationService.createInstance(CompiledPathCheck);
 		this.mountClashes = instantiationService.createInstance(MountClashes);
+		this.otherProjectMounts =
+			instantiationService.createInstance(OtherProjectMounts);
 	}
 
 	async place(
@@ -124,9 +131,16 @@ export class WritePipeline {
 		const raised = [
 			...config.warnings,
 			...meta.warnings,
-			...new WriteValidator(assembly).validate(),
+			...new WriteValidator(
+				assembly,
+				this.environmentService.cwd
+			).validate(),
 			...(await this.mountClashes.diagnostics(placement.value)),
-			...new UnmountedSources(config, this.index).diagnostics(),
+			...new UnmountedSources(
+				config,
+				this.index,
+				await this.otherProjectMounts.of(config)
+			).diagnostics(),
 		];
 		const warnings = raised.filter((diagnostic) => !isError(diagnostic));
 		const stopping = [...errors, ...raised.filter(isError)];

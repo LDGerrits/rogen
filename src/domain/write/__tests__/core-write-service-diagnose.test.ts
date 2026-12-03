@@ -1,5 +1,5 @@
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { Diagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import path from "path";
 import { toPosix } from "../../../base/path.js";
@@ -147,6 +147,43 @@ describe("CoreWriteService.diagnose", () => {
 			).toEqual(["output.differs"]);
 		});
 
+		it("should give the write that updates it from the folder it is asked in", async () => {
+			await fs.writeFile(abs("default.project.json"), "{}");
+			const environment = new MockEnvironmentService(abs("src"));
+
+			const { diagnostics } = (
+				await writeServiceOf(
+					fs,
+					new CoreIndexService(fs),
+					[],
+					configServiceOf(fs, environment),
+					abs("src")
+				).diagnose({ args: ["H/New.luau"], cwd: abs("src") })
+			).unwrap();
+
+			expect(diagnostics).toMatchObject([
+				{
+					code: "output.differs",
+					message:
+						"this file differs from what its config writes. Run 'rogen write ..'; to change it, edit ../default.rogen.json.",
+					fixes: [
+						{ run: { command: "rogen write ..", cwd: abs("src") } },
+					],
+				},
+			]);
+		});
+
+		it("should skip a folder or file no source path holds and nothing would place", async () => {
+			expect((await diagnose("src/G/sever")).skipped).toEqual([
+				{
+					path: abs("src/G/sever"),
+					reason: "notFound",
+					config: toPosix(abs("default.rogen.json")),
+				},
+			]);
+			expect((await diagnose("src/G/C.luau")).skipped).toEqual([]);
+		});
+
 		it("should not give a project file that only it would change", async () => {
 			await writeProjectFile();
 
@@ -235,6 +272,23 @@ describe("CoreWriteService.diagnose", () => {
 
 		it("should fail on an instance when no config is here to place it", async () => {
 			expect((await ask("ReplicatedStorage.A")).isErr()).toBe(true);
+		});
+
+		it("should skip an instance no file places, and keep one a file places", async () => {
+			await configure({ routes: { server: "ServerScriptService" } });
+			await fs.writeFile(abs("src/server/A.luau"), "");
+
+			const found = await diagnose(
+				"Workspace",
+				"ServerScriptService.Nothing",
+				"ServerScriptService.A"
+			);
+
+			expect(found.skipped).toEqual([
+				{ path: "Workspace", reason: "noFile" },
+				{ path: "ServerScriptService.Nothing", reason: "noFile" },
+			]);
+			expect(found.failing).toEqual([]);
 		});
 
 		it("should skip a path no config lies above, naming the configs that read it", async () => {

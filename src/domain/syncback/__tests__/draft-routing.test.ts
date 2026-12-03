@@ -2,8 +2,8 @@ import path from "path";
 import { exampleMessage } from "../../../__tests__/diagnostic-examples.js";
 import { ResultError } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { selectionOf } from "../../config/__tests__/mock-config-service.js";
 import {
@@ -114,6 +114,18 @@ describe("landingMiss", () => {
 			])
 		).toBe(
 			`routing would read ${folder} as ReplicatedStorage/Shared/Quest; rename it in Studio`
+		);
+	});
+
+	it("should say to rename an instance whose file is an init file, as no script type fixes it", () => {
+		const file = posix("src/Quest/Server/init.server.luau");
+
+		expect(
+			missOf({ file, instance: [...quest, "init"] }, [
+				placed(file, quest),
+			])
+		).toBe(
+			`routing would read ${file} as ServerScriptService/Quest; rename it in Studio`
 		);
 	});
 
@@ -351,6 +363,32 @@ describe("DraftRouting", () => {
 
 		expect(misses.get(proposal)).toMatch(
 			/^the write would stop on .*server \(route\.caseMismatch\); rename it in Studio$/
+		);
+	});
+
+	it("should miss a meta file that would sit in a routing folder, where it applies to nothing", async () => {
+		await writeFiles(
+			fs,
+			"src/BagX/Item.luau",
+			"src/BagX/@Server/Gear.luau"
+		);
+		await fs.delete(abs("src/BagX/@Server/Gear.luau"));
+		const file = abs("src/BagX/@Server/init.meta.json");
+		const proposal: Proposal = {
+			operations: [write(file, '{"attributes":{"A":1}}')],
+			landings: [
+				{
+					file: abs("src/BagX/@Server"),
+					instance: ["ServerScriptService", "BagX"],
+					folder: true,
+				},
+			],
+		};
+
+		const misses = await routingOf().misses([], [proposal]);
+
+		expect(misses.get(proposal)).toContain(
+			"would apply to nothing, because"
 		);
 	});
 

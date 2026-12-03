@@ -4,6 +4,7 @@ import { toNative } from "../../base/path.js";
 import {
 	FileLocation,
 	requireExpressionOf,
+	requireReasonOf,
 } from "../../domain/write/write-service.js";
 import {
 	OptionalKey,
@@ -22,7 +23,7 @@ import {
 	skippedJson,
 	skippedPathShape,
 } from "../../domain/write/write-service.js";
-import { Answer, WhereAnswers } from "./where-answers.js";
+import { Answer, WhereAnswers, hasError } from "./where-answers.js";
 
 const S = OutputShape;
 
@@ -46,6 +47,7 @@ export const whereDocumentShape = S.object({
 			fileEntryShape(S.enum("placed"), {
 				instancePath: instancePathShape,
 				require: S.optional(S.string),
+				requireNote: S.optional(S.string),
 				route: S.string,
 				routeMatch: S.string,
 				hoisted: S.optional(S.boolean),
@@ -64,6 +66,8 @@ export const whereDocumentShape = S.object({
 			}),
 			fileEntryShape(S.enum("mounted"), {
 				instancePath: S.optional(instancePathShape),
+				require: S.optional(S.string),
+				requireNote: S.optional(S.string),
 				mount: instancePathShape,
 			}),
 			fileEntryShape(S.enum("ignored"), { pattern: S.string }),
@@ -89,6 +93,7 @@ export const whereDocumentShape = S.object({
 		)
 	),
 	diagnostics: S.array(diagnosticShape),
+	notes: S.optional(S.array(S.string)),
 	stoppedBy: S.optional(S.array(diagnosticShape)),
 	skipped: S.optional(S.array(skippedPathShape)),
 });
@@ -105,6 +110,7 @@ type LocationFields =
 			readonly status: "placed";
 			readonly instancePath: readonly string[];
 			readonly require?: string;
+			readonly requireNote?: string;
 			readonly route: string;
 			readonly routeMatch: string;
 			readonly hoisted?: true;
@@ -126,6 +132,8 @@ type LocationFields =
 	| { readonly status: "displaced"; readonly instancePath: readonly string[] }
 	| {
 			readonly status: "mounted";
+			readonly require?: string;
+			readonly requireNote?: string;
 			readonly instancePath?: readonly string[];
 			readonly mount: readonly string[];
 	  }
@@ -157,23 +165,34 @@ type WhereEntry = WhereFileEntry | WhereInstanceEntry;
 interface WhereDocument {
 	readonly locations: readonly WhereEntry[];
 	readonly diagnostics: readonly DiagnosticJson[];
+	readonly notes?: readonly string[];
 	readonly stoppedBy?: readonly DiagnosticJson[];
 	readonly skipped?: readonly SkippedPathJson[];
 }
 
-function fieldsOf(location: FileLocation): LocationFields {
+function requireFieldsOf(
+	location: FileLocation,
+	requiring: boolean
+): { require?: string; requireNote?: string } {
+	const require = requiring ? requireExpressionOf(location) : undefined;
+	const requireNote = requiring ? requireReasonOf(location) : undefined;
+	return {
+		...(require && { require }),
+		...(requireNote && { requireNote }),
+	};
+}
+
+function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 	switch (location.status) {
-		case "placed": {
-			const require = requireExpressionOf(location);
+		case "placed":
 			return {
 				status: "placed",
 				instancePath: location.instancePath,
-				...(require && { require }),
+				...requireFieldsOf(location, requiring),
 				route: location.route,
 				routeMatch: location.routeMatch,
 				...(location.hoisted && { hoisted: true as const }),
 			};
-		}
 		case "compiled":
 			return {
 				status: "compiled",
@@ -200,6 +219,7 @@ function fieldsOf(location: FileLocation): LocationFields {
 				...(location.instancePath && {
 					instancePath: location.instancePath,
 				}),
+				...requireFieldsOf(location, requiring),
 				mount: location.node,
 			};
 		case "inProject":
@@ -222,7 +242,8 @@ function fieldsOf(location: FileLocation): LocationFields {
 function entryOf(answer: Answer, cwd: string): WhereEntry {
 	if (answer.kind === "file") {
 		const { location } = answer;
-		const { status, ...fields } = fieldsOf(location);
+		const { status, ...fields } = fieldsOf(location, !hasError(answer));
+
 		return {
 			config: configPath(cwd, answer.config),
 			source: toNative(location.source),
@@ -253,6 +274,7 @@ export function whereDocument(
 	cwd: string,
 	skipped: readonly SkippedPath[] = []
 ): WhereDocument {
+	const notes = answers.routelessNotes(cwd);
 	return {
 		locations: answers
 			.bySource()
@@ -264,6 +286,7 @@ export function whereDocument(
 			),
 			...answers.whyEmpty,
 		].map((diagnostic) => diagnosticToJson(diagnostic, cwd)),
+		...(notes.length > 0 && { notes }),
 		...(answers.elsewhere.length > 0 && {
 			stoppedBy: answers.elsewhere.map((diagnostic) =>
 				diagnosticToJson(diagnostic, cwd)

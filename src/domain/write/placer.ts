@@ -12,8 +12,8 @@ import {
 	Diagnostic,
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import { FileType } from "../../platform/fs/file-system-service.js";
-import { IndexReader } from "../../platform/fs/index-service.js";
+import { FileType } from "../../platform/file-system/file-system-service.js";
+import { IndexReader } from "../../platform/file-system/index-service.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
@@ -212,7 +212,7 @@ export class Placer {
 				errorDiagnostic(
 					"scan.unreadable",
 					{ resource: folder },
-					'this folder could not be read: permission denied. Fix the folder\'s permissions, or add it to "globIgnorePaths".'
+					'this folder could not be read: permission denied, or its path is too long for the file system. Fix its permissions or shorten the path, or add it to "globIgnorePaths".'
 				)
 			)
 		);

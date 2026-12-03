@@ -7,7 +7,7 @@ import path from "path";
 import { ResultError, err, ok } from "../../../base/result.js";
 import { UsageError } from "../../../base/errors.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import {
 	ACCEPT_DEFAULT,
 	CANCEL,
@@ -39,7 +39,10 @@ const directory = path.resolve("/mock/my-game");
 
 const ROJO_VERSION = { code: 0, stdout: "Rojo 7.7.1\n", stderr: "" };
 
-const SUMMARY_QUESTIONS = ["Create this project?"];
+const SUMMARY_QUESTIONS = [
+	"Create this project?",
+	"Set up Rogen in this project?",
+];
 
 class CustomiseFirst implements PromptService {
 	declare readonly _serviceBrand: undefined;
@@ -469,6 +472,297 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should add the block once when CLAUDE.md is a link to AGENTS.md", async () => {
+			await write("AGENTS.md", "# Project\n");
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "AGENTS.md"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([
+				{
+					fileName: "AGENTS.md",
+					content: `# Project\n\n${agentBlock}`,
+					addition: "Rogen's rules",
+				},
+			]);
+		});
+
+		it.each(["CLAUDE.md", "GEMINI.md"])(
+			"should write AGENTS.md and leave a %s that links to nothing yet alone",
+			async (own) => {
+				await fileSystem.createSymbolicLink(
+					path.join(directory, "AGENTS.md"),
+					path.join(directory, own)
+				);
+
+				const plan = (
+					await serviceFor().plan({ choices: { sample: false } })
+				).unwrap();
+
+				expect(
+					plan?.files.filter(({ fileName }) =>
+						fileName.endsWith(".md")
+					)
+				).toEqual([{ fileName: "AGENTS.md", content: agentBlock }]);
+			}
+		);
+
+		it.each(["CLAUDE.md", "GEMINI.md"])(
+			"should leave a %s that links to another missing file alone, and say so",
+			async (own) => {
+				await fileSystem.createSymbolicLink(
+					path.join(directory, "docs", "RULES.md"),
+					path.join(directory, own)
+				);
+
+				const plan = (
+					await serviceFor().plan({ choices: { sample: false } })
+				).unwrap();
+
+				expect(
+					plan?.files.filter(({ fileName }) =>
+						fileName.endsWith(".md")
+					)
+				).toEqual([{ fileName: "AGENTS.md", content: agentBlock }]);
+				expect(plan?.notes).toContain(
+					`Left ${own} alone: it links to docs/RULES.md, which doesn't exist, so the agent that reads ${own} gets no rules. Create docs/RULES.md, or link ${own} to AGENTS.md, then run 'rogen init --agent-rules'.`
+				);
+			}
+		);
+
+		it("should not take a link that points at an existing file for a broken one", async () => {
+			await write("docs/RULES.md", "# Rules\n");
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes.join("\n")).not.toContain("doesn't exist");
+		});
+
+		it("should leave a link named AGENTS.md that points nowhere alone, and say so", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "AGENTS.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([]);
+			expect(plan?.notes).toContain(
+				"Left AGENTS.md alone: it links to docs/RULES.md, which doesn't exist, so the agent that reads AGENTS.md gets no rules. Create docs/RULES.md, or remove the link, then run 'rogen init --agent-rules'."
+			);
+		});
+
+		it("should not ask for rules to put in a link named AGENTS.md that points nowhere", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "AGENTS.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({
+					choices: { sample: false, agentRules: true },
+				})
+			).unwrap();
+
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([]);
+		});
+
+		it("should take a chain of links that ends at AGENTS.md for a link to it", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "AGENTS.md"),
+				path.join(directory, "link2")
+			);
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "link2"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes.join("\n")).not.toContain("doesn't exist");
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([{ fileName: "AGENTS.md", content: agentBlock }]);
+		});
+
+		it("should name where a chain of links that ends nowhere ends", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "docs", "RULES.md"),
+				path.join(directory, "link2")
+			);
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "link2"),
+				path.join(directory, "CLAUDE.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left CLAUDE.md alone: it links to docs/RULES.md, which doesn't exist, so the agent that reads CLAUDE.md gets no rules. Create docs/RULES.md, or link CLAUDE.md to AGENTS.md, then run 'rogen init --agent-rules'."
+			);
+		});
+
+		it("should fail rather than guess when it can't read where a link points", async () => {
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "AGENTS.md"),
+				path.join(directory, "CLAUDE.md")
+			);
+			jest.spyOn(fileSystem, "readLink").mockRejectedValueOnce(
+				new Error("busy")
+			);
+
+			const result = await serviceFor().plan();
+
+			expect((result as ResultError<Error>).error.message).toBe(
+				"Failed to read the link CLAUDE.md: busy"
+			);
+		});
+
+		it("should add the block once when AGENTS.md is the link to CLAUDE.md", async () => {
+			await write("CLAUDE.md", "# Project\n");
+			await fileSystem.createSymbolicLink(
+				path.join(directory, "CLAUDE.md"),
+				path.join(directory, "AGENTS.md")
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files
+					.filter(({ fileName }) => fileName.endsWith(".md"))
+					.map(({ fileName }) => fileName)
+			).toEqual(["AGENTS.md"]);
+		});
+
+		it("should still import AGENTS.md into a CLAUDE.md that only reads the same, as a file of its own", async () => {
+			await write("AGENTS.md", "# Project\n");
+			await write("CLAUDE.md", "# Project\n");
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files
+					.filter(({ fileName }) => fileName.endsWith(".md"))
+					.map(({ fileName }) => fileName)
+			).toEqual(["AGENTS.md", "CLAUDE.md"]);
+		});
+
+		it("should leave an AGENTS.md alone that isn't valid UTF-8, and say so", async () => {
+			await fileSystem.writeFileBytes(
+				path.join(directory, "AGENTS.md"),
+				Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a])
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files.filter(({ fileName }) => fileName.endsWith(".md"))
+			).toEqual([]);
+			expect(plan?.notes).toContain(
+				"Left AGENTS.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'."
+			);
+		});
+
+		it("should name a CLAUDE.md it leaves alone once when it is the only agent file", async () => {
+			await fileSystem.writeFileBytes(
+				path.join(directory, "CLAUDE.md"),
+				Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a])
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left CLAUDE.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'."
+			);
+		});
+
+		it("should add the block to an AGENTS.md in UTF-8 that holds the replacement character", async () => {
+			await fileSystem.writeFile(
+				path.join(directory, "AGENTS.md"),
+				"# Team \uFFFD\n"
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files.find(({ fileName }) => fileName === "AGENTS.md")
+					?.content
+			).toContain(agentBlock);
+			expect(plan?.notes.join("\n")).not.toContain("UTF-8");
+		});
+
+		it("should add the block to AGENTS.md but not an import to a CLAUDE.md that isn't valid UTF-8", async () => {
+			await write("AGENTS.md", "# Rules\n");
+			await fileSystem.writeFileBytes(
+				path.join(directory, "CLAUDE.md"),
+				Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a])
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(
+				plan?.files
+					.filter(({ fileName }) => fileName.endsWith(".md"))
+					.map(({ fileName }) => fileName)
+			).toEqual(["AGENTS.md"]);
+			expect(plan?.notes.join("\n")).toContain("Left CLAUDE.md alone");
+		});
+
+		it("should name each agent file it leaves alone that isn't valid UTF-8", async () => {
+			const latin1 = Uint8Array.from([0x43, 0x61, 0x66, 0xe9, 0x0a]);
+			await fileSystem.writeFileBytes(
+				path.join(directory, "AGENTS.md"),
+				latin1
+			);
+			await fileSystem.writeFileBytes(
+				path.join(directory, "CLAUDE.md"),
+				latin1
+			);
+
+			const plan = (
+				await serviceFor().plan({ choices: { sample: false } })
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left AGENTS.md and CLAUDE.md alone: they aren't valid UTF-8, and init would replace what it can't read. Convert them to UTF-8, then run 'rogen init --agent-rules'."
+			);
+		});
+
 		it("should import AGENTS.md into a CLAUDE.md that doesn't", async () => {
 			await write("AGENTS.md", "");
 			await write("CLAUDE.md", "Use tabs.\n");
@@ -846,12 +1140,35 @@ describe("CoreInitService", () => {
 			]);
 		});
 
-		it("should not offer it when the only file is not plain JSON, but still say so", async () => {
+		it("should write the script when the only file is not plain JSON and the hook was asked for, and say to register it", async () => {
 			await write(CLAUDE, "{ // mine\n}");
 
 			const plan = await planned();
 
+			expect(names(plan)).toContain(SCRIPT);
+			expect(names(plan)).not.toContain(CLAUDE);
+			expect(plan?.notes).toEqual([
+				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
+			]);
+		});
+
+		it("should not write the script when the only file is not plain JSON and no hook was asked for, and say how to add it", async () => {
+			await write(CLAUDE, "{ // mine\n}");
+
+			const plan = await asking(answersEverything());
+
 			expect(names(plan)).not.toContain(SCRIPT);
+			expect(plan?.notes).toEqual([
+				".claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents",
+			]);
+		});
+
+		it("should say to register the script by hand when it is already there", async () => {
+			await write(CLAUDE, "{ // mine\n}");
+			await write(SCRIPT, "// hook");
+
+			const plan = await asking(answersEverything());
+
 			expect(plan?.notes).toEqual([
 				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
 			]);
@@ -980,21 +1297,63 @@ describe("CoreInitService", () => {
 					"Took build as Darklua's output, since .darklua.json5 is here. default.rogen.json reads src, and dist.rogen.json reads build."
 				);
 				expect(plan?.nextSteps.run).toEqual(["rogen serve dist"]);
+				expect(plan?.processed).toEqual({
+					folder: "build",
+					sourcePath: "src",
+				});
 			});
 
-			it("should keep the mounts, with a note, when no processor config says who writes the folder", async () => {
+			it("should say the project file now builds the unprocessed code, and how to build the processed", async () => {
+				await write(".darklua.json5", "{}");
+
+				const plan = await liftPlan();
+
+				expect(plan?.nextSteps.edits).toContain(
+					"default.project.json built build before, and now builds src, which Darklua hasn't processed. Build releases with 'rogen build dist'."
+				);
+			});
+
+			it("should route the mounted folder and warn about the other, when no processor config says who writes it", async () => {
 				const plan = await liftPlan();
 
 				expect(
-					configIn(plan, "default.rogen.json").tree
-						.ServerScriptService
-				).toEqual({ Server: { $path: "build/server" } });
+					configIn(plan, "default.rogen.json").sourcePaths
+				).toEqual(["build"]);
 				expect(configIn(plan, "dist.rogen.json")).toBeNull();
-				expect(plan?.notes).toContain(
-					'Kept the mounts of default.project.json into build, which repeat src, so Rojo syncs a script there twice. If a processor writes build, remove them and serve a copy of default.rogen.json with "compiledPath": "build".'
-				);
+				expect(plan?.notes.join("\n")).not.toContain("repeat");
+				expect(plan?.processed).toBeUndefined();
 				expect(plan?.nextSteps.run).toEqual(["rogen serve"]);
-				expect(plan?.warnings).toEqual([]);
+				expect(plan?.warnings.map(({ code }) => code)).toEqual([
+					"init.codeOutsideSourcePaths",
+				]);
+			});
+
+			it("should not take a mirrored folder for the processor's output when a mounted folder lies outside it", async () => {
+				await write(".darklua.json", "{}");
+				await write(
+					"default.project.json",
+					JSON.stringify({
+						name: "mine",
+						tree: {
+							$className: "DataModel",
+							ReplicatedStorage: {
+								Shared: { $path: "build/shared" },
+								Lib: { $path: "lib" },
+							},
+						},
+					})
+				);
+				await write("src/shared/Util.luau");
+				await write("build/shared/Util.luau");
+				await write("lib/A.luau");
+
+				const plan = await serviceFor()
+					.plan({ ask: false, choices: { agentRules: false } })
+					.then((planned) => planned.unwrap());
+
+				expect(plan?.notes.join("\n")).not.toContain(
+					"Darklua's output"
+				);
 			});
 
 			it("should leave a package folder alone", async () => {
@@ -1253,6 +1612,142 @@ describe("CoreInitService", () => {
 			expect(plan?.warnings).toEqual([]);
 		});
 
+		it("should mount a folder with a syntax name only once when the tree mounts the folder that holds it", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Shared: { $path: "src/shared" },
+					Lib: { $path: "src/lib/a" },
+				},
+			});
+			await write("src/shared/Util.luau");
+			await write("src/lib/a/^X/Y.luau");
+
+			const plan = await planOf();
+
+			expect(plan?.notes.join("\n")).not.toContain("route syntax");
+		});
+
+		it("should keep a lone folder that the tree mounts twice in the tree and route nothing", async () => {
+			const tree = {
+				ReplicatedStorage: { Code: { $path: "src" } },
+				ServerScriptService: { Code: { $path: "src" } },
+			};
+			await lift(tree);
+			await write("src/A/M.luau");
+			await write("src/N.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan)).toMatchObject({
+				sourcePaths: [],
+				tree: { $className: "DataModel", ...tree },
+			});
+			expect(plan?.notes).toContain(
+				"Kept the mounts of src in the tree, since a folder mounted more than once can't be routed."
+			);
+		});
+
+		it("should mount a folder with a syntax name and a project file of its own under the name of that project", async () => {
+			await lift({
+				ReplicatedStorage: { Shared: { $path: "src/shared" } },
+			});
+			await write("src/shared/Util.luau");
+			await write("src/shared/^Up/src/A.luau");
+			await write(
+				"src/shared/^Up/default.project.json",
+				JSON.stringify({ name: "Net", tree: { $path: "src" } })
+			);
+
+			const plan = await planOf();
+
+			expect(configOf(plan).tree).toMatchObject({
+				ReplicatedStorage: {
+					Shared: { Net: { $path: "src/shared/^Up" } },
+				},
+			});
+			expect(configOf(plan).tree?.ReplicatedStorage).not.toHaveProperty(
+				"Shared.^Up"
+			);
+		});
+
+		it("should mount a folder with a syntax name and a nameless project file under the name of the folder", async () => {
+			await lift({
+				ReplicatedStorage: { Shared: { $path: "src/shared" } },
+			});
+			await write("src/shared/Util.luau");
+			await write("src/shared/^Up/src/A.luau");
+			await write(
+				"src/shared/^Up/default.project.json",
+				JSON.stringify({ tree: { $path: "src" } })
+			);
+
+			const plan = await planOf();
+
+			expect(configOf(plan).tree).toMatchObject({
+				ReplicatedStorage: {
+					Shared: { "^Up": { $path: "src/shared/^Up" } },
+				},
+			});
+		});
+
+		it("should keep a lone mounted folder with a project file of its own in the tree and route nothing", async () => {
+			const tree = { ReplicatedStorage: { Thing: { $path: "pkg" } } };
+			await lift(tree);
+			await write("pkg/lib/A.luau");
+			await write(
+				"pkg/default.project.json",
+				JSON.stringify({ name: "P", tree: { $className: "Folder" } })
+			);
+
+			const plan = await planOf();
+
+			expect(configOf(plan)).toMatchObject({
+				sourcePaths: [],
+				tree: { $className: "DataModel", ...tree },
+			});
+			expect(plan?.notes).toContain(
+				"Kept the mounts of pkg in the tree, since a folder with a project file of its own is one instance."
+			);
+		});
+
+		it("should keep a folder inside a mounted folder with an init file in the tree, not make it the source path", async () => {
+			const tree = {
+				ReplicatedStorage: { Game: { $path: "src" } },
+				ServerStorage: { Sub: { $path: "src/Sub" } },
+			};
+			await lift(tree);
+			await write("src/init.luau");
+			await write("src/Sub/X.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan)).toMatchObject({
+				sourcePaths: [],
+				tree: { $className: "DataModel", ...tree },
+			});
+			expect(plan?.notes).toContain(
+				"Kept the mounts of src and src/Sub in the tree, since a folder with an init file is one instance."
+			);
+		});
+
+		it("should name both reasons when an init folder and a folder mounted twice stay in the tree", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "lib" },
+					Code: { $path: "src" },
+				},
+				ServerScriptService: { Code: { $path: "src" } },
+			});
+			await write("lib/init.luau");
+			await write("src/N.luau");
+
+			const plan = await planOf();
+
+			expect(plan?.notes).toContain(
+				"Kept the mounts of lib and src in the tree, since a folder with an init file is one instance and a folder mounted more than once can't be routed."
+			);
+		});
+
 		it("should leave out a standard route that folders in the lifted source path would move, with a note", async () => {
 			await lift({ ReplicatedStorage: { Lib: { $path: "src" } } });
 			await write("src/Signal.luau");
@@ -1269,6 +1764,40 @@ describe("CoreInitService", () => {
 			expect(plan?.notes).toContain(
 				"Left out the routes Server and Client, which would move folders and files of src named so. Rename them to route them."
 			);
+		});
+
+		it("should leave out the server and client routes that a script suffix in a mounted source path would follow", async () => {
+			await lift({ ReplicatedStorage: { Game: { $path: "src" } } });
+			await write("src/Boot.server.luau");
+			await write("src/Systems/Ui.client.luau");
+			await write("src/Systems/Util.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).routes).toEqual({
+				shared: "ReplicatedStorage/Shared",
+				"*": "ReplicatedStorage/Game",
+			});
+			expect(plan?.notes).toContain(
+				"Left out the routes server and client, which would move folders and files of src named so. Rename them to route them."
+			);
+		});
+
+		it("should keep the standard routes when a derived route folder holds the script suffixes", async () => {
+			await lift({
+				ReplicatedStorage: { Shared: { $path: "src/shared" } },
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write("src/shared/Util.luau");
+			await write("src/server/Boot.server.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).routes).toMatchObject({
+				shared: "ReplicatedStorage/Shared",
+				server: "ServerScriptService/Server",
+				client: "StarterPlayer/StarterPlayerScripts",
+			});
 		});
 
 		it("should take the project's only code folder when the folder above a route-named one cannot route the mounts inside", async () => {
@@ -1306,6 +1835,10 @@ describe("CoreInitService", () => {
 
 		it("should take roblox-ts's source path from the rootDir of tsconfig.json", async () => {
 			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
+			await write(
 				"tsconfig.json",
 				JSON.stringify({
 					compilerOptions: { rootDir: "game", outDir: "out" },
@@ -1341,6 +1874,37 @@ describe("CoreInitService", () => {
 			]);
 		});
 
+		it("should not call a TypeScript file at the root code, since it is a tool's configuration", async () => {
+			await write("game/Main.server.luau");
+			await write("eslint.config.ts");
+			await write("vite.config.tsx");
+
+			const plan = await planOf();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+
+		it("should name no source path to move code into when a lifted project has none", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $className: "Folder", Inner: { $path: "lib" } },
+				},
+			});
+			await write("lib/init.luau");
+			await write("examples/demo.server.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).sourcePaths).toEqual([]);
+			expect(plan?.warnings).toEqual([
+				warningDiagnostic(
+					"init.codeOutsideSourcePaths",
+					{ resource: "default.rogen.json" },
+					`examples holds code outside the source paths and mounts, so it is not placed. Add its folder to "sourcePaths".`
+				),
+			]);
+		});
+
 		it("should warn of code that neither a source path holds nor the tree mounts in a lifted project", async () => {
 			await lift({
 				ServerScriptService: { Admin: { $path: "src/server/Admin" } },
@@ -1359,6 +1923,179 @@ describe("CoreInitService", () => {
 					/^src\/server\/Main\.server\.luau holds code outside the source paths/
 				),
 			]);
+		});
+
+		it("should not warn of code that another project file of the folder mounts, since a demo place or a test runner places it", async () => {
+			await lift({
+				ReplicatedStorage: { Lib: { $path: "src/lib" } },
+			});
+			await write("src/lib/Util.luau");
+			await write("ci/RunTests.luau");
+			await write(
+				"test.project.json",
+				JSON.stringify({
+					name: "test",
+					tree: {
+						$className: "DataModel",
+						ServerStorage: { CI: { $path: "ci" } },
+					},
+				})
+			);
+
+			const plan = await planOf();
+
+			expect(plan?.warnings.map(({ message }) => message)).toEqual([]);
+		});
+	});
+
+	describe("comments of a lifted project file", () => {
+		const commented = `{
+  // why this game exists
+  "name": "mine",
+  "tree": {
+    "$className": "DataModel",
+    // keep in sync with wally.toml
+    "ReplicatedStorage": { "Packages": { "$path": "Packages" } }
+  }
+}`;
+
+		it("should warn which comments the config doesn't keep, before it writes over the project file", async () => {
+			await write("default.project.json", commented);
+			await write("Packages/P.luau", "return 1");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(
+				plan?.warnings.filter(
+					({ code }) => code === "init.commentsDropped"
+				)
+			).toEqual([
+				warningDiagnostic(
+					"init.commentsDropped",
+					{ resource: "default.project.json" },
+					"default.rogen.json keeps 1 of the 2 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this first."
+				),
+			]);
+		});
+
+		it("should say git has the comments when it tracks the project file", async () => {
+			await write("default.project.json", commented);
+			await write("Packages/P.luau", "return 1");
+			processes.installed.set("git", "/bin/git");
+			processes.outputs.set("/bin/git", {
+				code: 0,
+				stdout: "",
+				stderr: "",
+			});
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(
+				plan?.warnings.find(
+					({ code }) => code === "init.commentsDropped"
+				)?.message
+			).toContain(
+				"so the others are lost from the folder, though git still has them."
+			);
+		});
+
+		it("should not warn of a project file with no comments, or one whose comments all stay", async () => {
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: { $className: "DataModel" },
+				})
+			);
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+	});
+
+	describe("code mounted through a project file", () => {
+		const lift = (tree: object) =>
+			write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: { $className: "DataModel", ...tree },
+				})
+			);
+
+		it("should not warn of code that a project file the tree mounts mounts", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "vendor/lib/lib.project.json" },
+				},
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write(
+				"vendor/lib/lib.project.json",
+				JSON.stringify({ name: "Lib", tree: { $path: "src" } })
+			);
+			await write("vendor/lib/src/init.luau", "return 1");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings).toEqual([]);
+		});
+
+		it("should follow a project file that mounts another, and still warn of code neither mounts", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "vendor/lib/lib.project.json" },
+				},
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write(
+				"vendor/lib/lib.project.json",
+				JSON.stringify({
+					name: "Lib",
+					tree: {
+						$className: "Folder",
+						Inner: { $path: "inner/inner.project.json" },
+					},
+				})
+			);
+			await write(
+				"vendor/lib/inner/inner.project.json",
+				JSON.stringify({
+					name: "Inner",
+					tree: {
+						$className: "Folder",
+						Src: { $path: "src" },
+						Back: { $path: "../lib.project.json" },
+					},
+				})
+			);
+			await write("vendor/lib/inner/src/init.luau", "return 1");
+			await write("vendor/lib/stray/Stray.luau", "return 2");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings.map(({ message }) => message)).toEqual([
+				expect.stringMatching(/^vendor\/lib\/stray holds code outside/),
+			]);
+		});
+
+		it("should not read a project file it can't parse", async () => {
+			await lift({
+				ReplicatedStorage: {
+					Lib: { $path: "vendor/lib.project.json" },
+				},
+				ServerScriptService: { Server: { $path: "src/server" } },
+			});
+			await write("vendor/lib.project.json", "{ not json");
+			await write("src/server/a.server.luau", "print(1)");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.warnings).toEqual([]);
 		});
 	});
 
@@ -1782,7 +2519,10 @@ describe("CoreInitService", () => {
 		});
 
 		it("should ignore what the compiler and npm write in a new .gitignore", async () => {
-			await write("package.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const plan = (await serviceFor().plan()).unwrap();
 
@@ -1792,6 +2532,62 @@ describe("CoreInitService", () => {
 			).toContain(
 				"/build\n/include\n*.tsbuildinfo\n\n# Installed packages\n/node_modules\n"
 			);
+		});
+
+		it("should take the folder a processor writes from the compiled code of a lifted project", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({
+					compilerOptions: { rootDir: "src", outDir: "build" },
+				})
+			);
+			await write(".darklua.json", "{}");
+			await write("dist/Shop/Util.luau");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "n",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "dist" } },
+					},
+				})
+			);
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Took dist as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads dist."
+			);
+		});
+
+		it("should keep hand-written project files out of the ignored project files", async () => {
+			await write("src/shared/Lib/default.project.json", "{}");
+			await write("src/shared/Lib/src/init.luau", "return 1");
+			await write("lobby.project.json", "{}");
+			await write("src/server/a.server.luau", "print(1)");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "n",
+					tree: {
+						$className: "DataModel",
+						ServerScriptService: {
+							Server: { $path: "src/server" },
+						},
+					},
+				})
+			);
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			const ignore = plan?.files.find(
+				({ fileName }) => fileName === ".gitignore"
+			)?.content;
+			expect(ignore).toContain(
+				"# Project files Rogen doesn't write\n!/lobby.project.json\n!/src/shared/Lib/default.project.json\n"
+			);
+			expect(ignore).not.toContain("!/default.project.json");
 		});
 
 		it("should watch with the project's own watch script", async () => {
@@ -1996,6 +2792,10 @@ describe("CoreInitService", () => {
 
 		it("should not ask the language of a folder that has a tsconfig.json", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			const prompts = new MockPromptService({ [CREATE]: "yes" });
 
 			await review(prompts);
@@ -2223,6 +3023,65 @@ describe("CoreInitService", () => {
 			}
 		);
 
+		it.each([
+			[0, false],
+			[1, true],
+		])(
+			"should leave an installed packages folder out of the new .gitignore only when git tracks it (git ls-files exits %i)",
+			async (code, ignored) => {
+				await write("wally.toml", "");
+				await write("Packages/_Index/x.luau");
+				await write("src/Main.luau");
+				processes.installed.set("git", "/bin/git");
+				processes.outputs.set("/bin/git", {
+					code,
+					stdout: "",
+					stderr: "",
+				});
+
+				const plan = (
+					await serviceFor().plan({
+						ask: false,
+						choices: { language: "luau" },
+					})
+				).unwrap();
+				const gitignore = plan?.files.find(
+					({ fileName }) => fileName === ".gitignore"
+				)?.content;
+
+				expect(gitignore?.includes("/Packages\n")).toBe(ignored);
+				expect(
+					plan?.notes.includes(
+						"Left /Packages out of .gitignore, since git tracks it."
+					)
+				).toBe(!ignored);
+			}
+		);
+
+		it("should name every installed folder that the repository tracks as left out of the new .gitignore", async () => {
+			await write("wally.toml", "");
+			await write("Packages/_Index/x.luau");
+			await write("ServerPackages/_Index/y.luau");
+			await write("src/Main.luau");
+			processes.installed.set("git", "/bin/git");
+			processes.outputs.set("/bin/git", {
+				code: 0,
+				stdout: "",
+				stderr: "",
+			});
+
+			const plan = (
+				await serviceFor().plan({
+					ask: false,
+					choices: { language: "luau" },
+				})
+			).unwrap();
+
+			expect(plan?.notes).toContain(
+				"Left /Packages and /ServerPackages out of .gitignore, since git tracks them."
+			);
+		});
+
 		it("should ask whether to add the agent files beside a config", async () => {
 			await write("default.rogen.json", "{}");
 			await fileSystem.createDirectory(path.join(directory, ".claude"));
@@ -2243,7 +3102,7 @@ describe("CoreInitService", () => {
 
 			for (const planned of [asked, unasked]) {
 				expect(planned?.notes).toContain(
-					"Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json."
+					`Greeter sample in ${path.join("src", "greeter")}, Rojo's Baseplate in default.rogen.json.`
 				);
 				expect(planned?.notes.join("\n")).not.toContain("--no-sample");
 			}
@@ -2549,6 +3408,323 @@ describe("CoreInitService", () => {
 				"Failed to rename old.rogen.json to old.rogen.json.v1: busy"
 			);
 			expect(onWritten).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("a lifted project file compared with Rojo's", () => {
+		const sourcemap = (folder: string) =>
+			JSON.stringify({
+				name: "mine",
+				className: "DataModel",
+				filePaths: ["default.project.json"],
+				children: [
+					{
+						name: "ReplicatedStorage",
+						className: "ReplicatedStorage",
+						children: [
+							{
+								name: folder,
+								className: "Folder",
+								children: [
+									{
+										name: "Util",
+										className: "ModuleScript",
+										filePaths: ["src/Util.luau"],
+									},
+								],
+							},
+						],
+					},
+				],
+			});
+
+		const sourcemaps = () =>
+			processes.execs.filter(({ args }) => args[0] === "sourcemap");
+
+		const answer = (stdout: string, code = 0) =>
+			jest
+				.spyOn(processes, "exec")
+				.mockImplementation(async (file, args, options) => {
+					processes.execs.push({ file, args, cwd: options.cwd });
+					return ok(
+						args[0] === "sourcemap"
+							? { code, stdout, stderr: "" }
+							: ROJO_VERSION
+					);
+				});
+
+		const planned = async () => (await serviceFor().plan()).unwrap();
+
+		beforeEach(async () => {
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "src" } },
+					},
+				})
+			);
+			await write("src/Util.luau", "return 1");
+		});
+
+		it("should plan the lift when every file lands where Rojo put it", async () => {
+			answer(sourcemap("Game"));
+
+			const plan = await planned();
+
+			expect(plan?.action).toBe("lift");
+			expect(plan?.notes.join("\n")).not.toContain(
+				"Rojo isn't available"
+			);
+			expect(sourcemaps()).toMatchObject([
+				{
+					args: [
+						"sourcemap",
+						"--include-non-scripts",
+						"default.project.json",
+					],
+					cwd: directory,
+				},
+			]);
+		});
+
+		it("should refuse the lift, and name what differs, when a file lands elsewhere", async () => {
+			answer(sourcemap("Other"));
+
+			const result = await serviceFor().plan();
+
+			expect(
+				result.isErr() &&
+					result.error instanceof DiagnosticsError &&
+					result.error.diagnostics
+			).toMatchObject([
+				{
+					code: "init.liftDiffers",
+					resource: path.join(directory, "default.project.json"),
+					message:
+						"the config init would write builds a different place than default.project.json (1 instance differs), so init writes nothing. Keep using default.project.json, which Rogen runs as Rojo does, or report this project.",
+					details: [
+						"ReplicatedStorage/Other/Util: Rojo puts src/Util.luau here; the lifted config puts it at ReplicatedStorage/Game/Util.",
+					],
+				},
+			]);
+		});
+
+		it("should show the first differences and count the rest", async () => {
+			const files = Array.from(
+				{ length: 10 },
+				(_, at) => `src/F${at}.luau`
+			);
+			for (const file of files) await write(file, "return 1");
+			answer(
+				JSON.stringify({
+					name: "mine",
+					className: "DataModel",
+					children: files.map((file, at) => ({
+						name: `Gone${at}`,
+						className: "ModuleScript",
+						filePaths: [file],
+					})),
+				})
+			);
+
+			const result = await serviceFor().plan();
+
+			const [{ message, details }] =
+				result.isErr() && result.error instanceof DiagnosticsError
+					? result.error.diagnostics
+					: [];
+			expect(message).toContain("(11 instances differ)");
+			expect(details).toHaveLength(9);
+			expect(details?.at(-1)).toBe("and 3 more");
+		});
+
+		it("should say it didn't compare when Rojo isn't there", async () => {
+			processes.installed.delete("rojo");
+
+			const plan = await planned();
+
+			expect(plan?.notes.at(-1)).toBe(
+				"Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json."
+			);
+		});
+
+		it("should not compare when Rojo can't read the project file", async () => {
+			answer("", 1);
+
+			const plan = await planned();
+
+			expect(plan?.action).toBe("lift");
+			expect(plan?.notes.join("\n")).not.toContain(
+				"Rojo isn't available"
+			);
+		});
+
+		it("should not compare when Rojo prints no sourcemap", async () => {
+			answer("not a sourcemap");
+
+			expect((await planned())?.action).toBe("lift");
+		});
+
+		it("should compare the processed folder with the source it mirrors", async () => {
+			await write(".darklua.json", "{}");
+			await write("build/Util.luau", "return 1");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "build" } },
+					},
+				})
+			);
+			answer(
+				JSON.stringify({
+					name: "mine",
+					className: "DataModel",
+					children: [
+						{
+							name: "ReplicatedStorage",
+							className: "ReplicatedStorage",
+							children: [
+								{
+									name: "Game",
+									className: "Folder",
+									children: [
+										{
+											name: "Util",
+											className: "ModuleScript",
+											filePaths: ["build/Util.luau"],
+										},
+									],
+								},
+							],
+						},
+					],
+				})
+			);
+
+			const plan = await planned();
+
+			expect(plan?.processed).toEqual({
+				folder: "build",
+				sourcePath: "src",
+			});
+		});
+
+		it("should not hold it against a lift that the plan warned narrows a mount", async () => {
+			await write("src/props/B.luau", "return 2");
+			await write(
+				"default.project.json",
+				JSON.stringify({
+					name: "mine",
+					tree: {
+						$className: "DataModel",
+						Workspace: {
+							Map: { $path: "src" },
+							Props: { $path: "src/props" },
+						},
+					},
+				})
+			);
+			answer(
+				JSON.stringify({
+					name: "mine",
+					className: "DataModel",
+					children: [
+						{
+							name: "Workspace",
+							className: "Workspace",
+							children: [
+								{
+									name: "Map",
+									className: "Folder",
+									children: [
+										{
+											name: "Util",
+											className: "ModuleScript",
+											filePaths: ["src/Util.luau"],
+										},
+										{
+											name: "props",
+											className: "Folder",
+											children: [
+												{
+													name: "B",
+													className: "ModuleScript",
+													filePaths: [
+														"src/props/B.luau",
+													],
+												},
+											],
+										},
+									],
+								},
+								{
+									name: "Props",
+									className: "Folder",
+									children: [
+										{
+											name: "B",
+											className: "ModuleScript",
+											filePaths: ["src/props/B.luau"],
+										},
+									],
+								},
+							],
+						},
+					],
+				})
+			);
+
+			const plan = await planned();
+
+			expect(plan?.warnings).toMatchObject([
+				{ code: "init.mountNarrowed" },
+			]);
+		});
+
+		it("should not compare when the config can't be selected", async () => {
+			answer(sourcemap("Other"));
+			jest.spyOn(CoreConfigService.prototype, "select").mockResolvedValue(
+				err(new UsageError("no such config"))
+			);
+
+			expect((await planned())?.action).toBe("lift");
+		});
+
+		it("should not compare when the routes stop at an error", async () => {
+			answer(sourcemap("Other"));
+			jest.spyOn(
+				CoreWriteService.prototype,
+				"landings"
+			).mockResolvedValue(err(new DiagnosticsError([])));
+
+			expect((await planned())?.action).toBe("lift");
+		});
+
+		it("should not compare a project it doesn't lift", async () => {
+			await fileSystem.delete(
+				path.join(directory, "default.project.json")
+			);
+			answer("");
+
+			await planned();
+
+			expect(sourcemaps()).toEqual([]);
+		});
+
+		it("should read Rojo's sourcemap once for a plan that is made again", async () => {
+			answer(sourcemap("Game"));
+
+			await serviceFor(
+				askingEach(new MockPromptService({ Language: "luau" }))
+			).plan();
+
+			expect(sourcemaps()).toHaveLength(1);
 		});
 	});
 

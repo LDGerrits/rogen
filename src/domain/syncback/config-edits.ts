@@ -3,7 +3,7 @@ import { toNative, toPosix } from "../../base/path.js";
 import { setJsoncValue } from "../../base/jsonc.js";
 import { isSameJson } from "../../base/objects.js";
 import { tryWithAsync } from "../../base/result.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { featureMetas } from "./feature-metas.js";

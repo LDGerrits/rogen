@@ -229,6 +229,44 @@ describe("skippedNotes", () => {
 		named: string[] = []
 	) => skippedNotes({ skipped, named }, "/repo", ask);
 
+	it("should say an instance no file places has nothing to check", () => {
+		expect(
+			notesOf([{ path: "ServerScriptService.Nothing", reason: "noFile" }])
+		).toEqual([
+			"note: ServerScriptService.Nothing: no file places it, so there is nothing to check.",
+		]);
+	});
+
+	it("should say a path that is not there was checked as a new path", () => {
+		expect(
+			notesOf([
+				{
+					path: "/repo/src/sever",
+					reason: "notFound",
+					config: "/repo/default.rogen.json",
+				},
+			])
+		).toEqual([
+			"note: src/sever: does not exist, so there is nothing to check. Check the spelling.",
+		]);
+	});
+
+	it("should say a path that is not there once, however many configs miss it", () => {
+		expect(
+			notesOf(
+				["/repo/default.rogen.json", "/repo/lobby.rogen.json"].map(
+					(config) => ({
+						path: "/repo/src/Shop/Nope",
+						reason: "notFound" as const,
+						config,
+					})
+				)
+			)
+		).toEqual([
+			"note: src/Shop/Nope: does not exist, so there is nothing to check. Check the spelling.",
+		]);
+	});
+
 	it("should point at the one config that reads a path", () => {
 		expect(
 			notesOf([
@@ -239,7 +277,7 @@ describe("skippedNotes", () => {
 				},
 			])
 		).toEqual([
-			"note: shared/A.luau: no config at or above it reads it, but another config lists it in its source paths. Check it through that config: 'rogen check lobby/default.rogen.json'.",
+			"note: shared/A.luau: no config at or above it reads it, but another config's source paths overlap it. Check it through that config: 'rogen check lobby/default.rogen.json'.",
 		]);
 	});
 

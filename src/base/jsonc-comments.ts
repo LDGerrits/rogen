@@ -57,6 +57,13 @@ export class JsoncComments {
 		return comments;
 	}
 
+	get count(): number {
+		let total = 0;
+		for (const marks of this.marks.values())
+			for (const bucket of Object.values(marks)) total += bucket.length;
+		return total;
+	}
+
 	get isEmpty(): boolean {
 		return this.marks.size === 0;
 	}

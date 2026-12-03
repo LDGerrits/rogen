@@ -70,6 +70,8 @@ A route inside another route is an ordinary folder. Server code under `shared/` 
 `}
 />
 
+The same holds under `server/`, or in a folder with an `@server` marker: a `client/` folder there is an ordinary folder, so its code stays on the server and the client can never require it. Move it out of that route's folder to send it to the client. An `@client` in the same place is an error.
+
 ## Check Where a File Lands
 
 `rogen where` prints where a file lands in the game, and the require that reaches it:

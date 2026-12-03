@@ -1,9 +1,9 @@
 import { jest } from "@jest/globals";
 import path from "path";
 import { toPosix } from "../../../base/path.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { PlannedFilesIndex } from "../locate/planned-files-index.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
@@ -321,7 +321,24 @@ describe("CoreWriteService.locate", () => {
 				exists: true,
 				node: ["ReplicatedStorage", "Vendor"],
 				instancePath: ["ReplicatedStorage", "Vendor", "Lib", "Init"],
+				code: "module",
 			},
+		]);
+	});
+
+	it("should start the instance path of a file inside the root mount at the root, as Rojo's sourcemap does", async () => {
+		await write("src/A/X.luau");
+
+		expect(
+			await locate(["src/A/X.luau", "src"], {
+				name: "lib",
+				routes: {},
+				sourcePaths: [],
+				project: { name: "lib", tree: { $path: "src" } },
+			})
+		).toMatchObject([
+			{ status: "mounted", node: [], instancePath: ["lib", "A", "X"] },
+			{ status: "mounted", node: [], instancePath: ["lib"] },
 		]);
 	});
 
@@ -816,6 +833,30 @@ describe("CoreWriteService.locate", () => {
 				source: abs("src/Docs"),
 				exists: true,
 				instancePath: ["ReplicatedStorage", "Shared", "Docs"],
+			},
+		]);
+	});
+
+	it("should say a directory is empty when only files a glob ignores are in it, and name those files too", async () => {
+		await write("src/Docs/notes.md", "src/Other.luau");
+		const pattern = `${toPosix(abs("src"))}/**/*.md`;
+
+		expect(
+			await locate(["src/Docs", "src/Docs/notes.md"], {
+				ignored: [pattern],
+			})
+		).toEqual([
+			{
+				status: "empty",
+				source: abs("src/Docs"),
+				exists: true,
+				instancePath: ["ReplicatedStorage", "Shared", "Docs"],
+			},
+			{
+				status: "ignored",
+				source: abs("src/Docs/notes.md"),
+				exists: true,
+				pattern,
 			},
 		]);
 	});
@@ -1410,7 +1451,7 @@ describe("CoreWriteService.locate", () => {
 					code: "route.dotRoute",
 					rename: {
 						from: abs("src/Shop/Buy.Server.luau"),
-						to: abs("src/Shop/Buy.server.luau"),
+						to: abs("src/Shop/Buy@Server.luau"),
 					},
 				},
 			]);

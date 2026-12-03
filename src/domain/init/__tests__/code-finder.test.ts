@@ -1,5 +1,5 @@
 import path from "path";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { toolchainOf } from "../../toolchain/__tests__/toolchain-of.js";
 import { codeFinderOf } from "./init-of.js";
 
@@ -191,5 +191,158 @@ describe("CodeFinder.keySpellings", () => {
 		await write("src/Servers/A.luau");
 
 		expect(await spellings()).toEqual(new Map());
+	});
+});
+
+describe("CodeFinder.scriptSuffixKeys", () => {
+	const cwd = path.resolve("/mock/workspace");
+	let fs: MemoryFileSystemService;
+
+	const write = async (file: string) => {
+		await fs.writeFile(path.join(cwd, file), "");
+	};
+
+	beforeEach(async () => {
+		fs = new MemoryFileSystemService();
+		await fs.createDirectory(cwd);
+	});
+
+	it("should name the script suffixes that Luau scripts in the code carry", async () => {
+		await write("src/Boot.server.luau");
+		await write("src/Hud/Ui.client.lua");
+		await write("src/Hud/Util.luau");
+		await write("src/Hud/node_modules/Skip.server.luau");
+		await write("src/Hud/data.server.json");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(cwd, ["src"], [], [], [])
+		).toEqual(new Set(["server", "client"]));
+	});
+
+	it("should leave out the folders it is told to skip", async () => {
+		await write("src/Pkg/Boot.server.luau");
+		await write("src/Hud/Util.luau");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(
+				cwd,
+				["src"],
+				[],
+				["src/Pkg"],
+				[]
+			)
+		).toEqual(new Set());
+	});
+
+	it("should leave out what globIgnorePaths ignores", async () => {
+		await write("src/Combat/Damage.server.luau");
+		await write("src/Hud/Ui.client.luau");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(
+				cwd,
+				["src"],
+				[],
+				[],
+				["src/Combat"]
+			)
+		).toEqual(new Set(["client"]));
+	});
+
+	it("should leave out the folders a route governs", async () => {
+		await write("src/server/Boot.server.luau");
+		await write("src/Hud/Ui.client.luau");
+
+		expect(
+			await codeFinderOf(fs).scriptSuffixKeys(
+				cwd,
+				["src"],
+				["server"],
+				[],
+				[]
+			)
+		).toEqual(new Set(["client"]));
+	});
+});
+
+describe("CodeFinder.syntaxPaths", () => {
+	const cwd = path.resolve("/mock/workspace");
+	let fs: MemoryFileSystemService;
+
+	const write = async (file: string) => {
+		await fs.writeFile(path.join(cwd, file), "");
+	};
+
+	beforeEach(async () => {
+		fs = new MemoryFileSystemService();
+		await fs.createDirectory(cwd);
+	});
+
+	it("should leave out what globIgnorePaths ignores", async () => {
+		await write("src/Old/^Up/A.luau");
+		await write("src/New/^Down/B.luau");
+
+		expect(
+			await codeFinderOf(fs).syntaxPaths(cwd, ["src"], ["src/Old"])
+		).toEqual(["src/New/^Down"]);
+	});
+
+	it("should list the folders and instance files whose names Rogen reads as syntax, without what is inside them", async () => {
+		await write("src/shared/^Up/A.luau");
+		await write("src/shared/(Hidden)/B.luau");
+		await write("src/shared/Deep/Net.client/C.luau");
+		await write("src/shared/Deep/Save@server.luau");
+		await write("src/shared/^Hoist.luau");
+		await write("src/shared/Plain/D.luau");
+		await write("src/shared/node_modules/^Skip/E.luau");
+		await write("src/shared/icon@2x.png");
+		await write("src/shared/Meta@x.meta.json");
+
+		expect(await codeFinderOf(fs).syntaxPaths(cwd, ["src"], [])).toEqual([
+			"src/shared/(Hidden)",
+			"src/shared/Deep/Net.client",
+			"src/shared/Deep/Save@server.luau",
+			"src/shared/^Hoist.luau",
+			"src/shared/^Up",
+		]);
+	});
+});
+
+describe("CodeFinder.holdsNoInstances", () => {
+	const cwd = path.resolve("/mock/workspace");
+	let fs: MemoryFileSystemService;
+
+	const write = async (file: string) => {
+		await fs.writeFile(path.join(cwd, file), "");
+	};
+
+	beforeEach(async () => {
+		fs = new MemoryFileSystemService();
+		await fs.createDirectory(cwd);
+	});
+
+	it.each([
+		["a folder with only notes in it", ["a/README.md", "a/.gitkeep"], true],
+		["an empty folder", [], true],
+		["a folder with a script", ["a/M.luau"], false],
+		["a folder with a data file", ["a/Config.json"], false],
+		["a folder with a meta file", ["a/init.meta.json"], false],
+		["a folder with a folder in it", ["a/sub/README.md"], false],
+	])(
+		"should say for %s that it holds no instances: %s",
+		async (_, files, bare) => {
+			await fs.createDirectory(path.join(cwd, "a"));
+			for (const file of files) await write(file);
+
+			expect(
+				await codeFinderOf(fs).holdsNoInstances(path.join(cwd, "a"))
+			).toBe(bare);
+		}
+	);
+
+	it("should not take a folder that is missing for an empty one", async () => {
+		expect(
+			await codeFinderOf(fs).holdsNoInstances(path.join(cwd, "gone"))
+		).toBe(false);
 	});
 });

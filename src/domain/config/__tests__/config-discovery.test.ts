@@ -1,8 +1,9 @@
 import path from "path";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
+import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import { ConfigDiscovery } from "../config-discovery.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ProjectError } from "../../../base/errors.js";
 import { Result, ResultError } from "../../../base/result.js";
 import { discoveryOf } from "./config-of.js";
@@ -70,9 +71,20 @@ describe("ConfigDiscovery", () => {
 			const result = await discovery.discover([]);
 
 			expect(errorOf(result).message).toEqual(
-				"No default.rogen.json or default.project.json in this folder (/repo). Run 'rogen init' to create one."
+				"No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one."
 			);
 			expect(errorOf(result)).toBeInstanceOf(ProjectError);
+		});
+
+		it("should point at the project above instead of init when run in a folder inside it", async () => {
+			await fs.writeFile("/repo/default.rogen.json", "{}");
+			await fs.createDirectory("/repo/src/deep");
+
+			const result = await from("/repo/src/deep").discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. A project is in "../..". Run Rogen there, or name that folder.'
+			);
 		});
 
 		it("should name the other configs of the folder when there is no default", async () => {
@@ -82,8 +94,37 @@ describe("ConfigDiscovery", () => {
 			const result = await discovery.discover([]);
 
 			expect(errorOf(result).message).toEqual(
-				"No default.rogen.json or default.project.json in this folder (/repo). It holds dist.rogen.json, release.rogen.jsonc. Name one of them, or run 'rogen write' to write them all."
+				"No default.rogen.json or default.project.json in this folder. It holds dist.rogen.json, release.rogen.jsonc. Name one of them."
 			);
+		});
+
+		it("should say a default config that is a folder can't be read", async () => {
+			await fs.createDirectory("/repo/default.rogen.json");
+			await fs.writeFile("/repo/default.project.json", "{}");
+
+			const error = errorOf(await discovery.discover([]));
+
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{
+					code: "config.unreadable",
+					resource: path.join("/repo", "default.rogen.json"),
+				},
+			]);
+		});
+
+		it("should say a named config that is a folder can't be read", async () => {
+			await fs.createDirectory("/repo/lobby.rogen.json");
+
+			const error = errorOf(await discovery.discover(["lobby"]));
+
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{
+					code: "config.unreadable",
+					resource: path.join("/repo", "lobby.rogen.json"),
+				},
+			]);
 		});
 
 		it("should name the stale config a registered check finds", async () => {
@@ -104,10 +145,11 @@ describe("ConfigDiscovery", () => {
 
 			const result = await checked.discover([]);
 
-			expect(errorOf(result)).toBeInstanceOf(ProjectError);
-			expect(errorOf(result).message).toEqual(
-				".rogen.json in /repo: is old."
-			);
+			const error = errorOf(result);
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{ code: "stale", resource: path.join("/repo", ".rogen.json") },
+			]);
 		});
 
 		it("should not search the folders above", async () => {
@@ -176,9 +218,9 @@ describe("ConfigDiscovery", () => {
 
 			const result = await discovery.discover([]);
 
-			expect(errorOf(result)).toBeInstanceOf(ProjectError);
+			expect(errorOf(result)).toBeInstanceOf(DiagnosticsError);
 			expect(errorOf(result).message).toEqual(
-				"/repo holds both default.rogen.json and default.rogen.jsonc. Keep one of them: both write the same project file."
+				"/repo/default.rogen.json - error: default.rogen.json and default.rogen.jsonc both write default.project.json. Keep one of them. (config.bothExtensions)"
 			);
 		});
 
@@ -310,9 +352,9 @@ describe("ConfigDiscovery", () => {
 			]) {
 				const result = await discovery.discover([ref]);
 
-				expect(errorOf(result)).toBeInstanceOf(ProjectError);
+				expect(errorOf(result)).toBeInstanceOf(DiagnosticsError);
 				expect(errorOf(result).message).toEqual(
-					"/repo holds both dist.rogen.json and dist.rogen.jsonc. Keep one of them: both write the same project file."
+					"/repo/dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)"
 				);
 			}
 		});
@@ -362,7 +404,7 @@ describe("ConfigDiscovery", () => {
 			const result = await discovery.discover(["pkg"]);
 
 			expect(errorOf(result).message).toEqual(
-				'No default.rogen.json or default.project.json in "pkg" (/repo/pkg). It holds dist.rogen.json. Name one of them.'
+				'No default.rogen.json or default.project.json in "pkg". It holds dist.rogen.json. Name one of them.'
 			);
 		});
 	});
@@ -435,7 +477,7 @@ describe("ConfigDiscovery", () => {
 
 			expect(errorOf(result)).toBeInstanceOf(ProjectError);
 			expect(errorOf(result).message).toEqual(
-				`No default.rogen.json or default.project.json in "places/arena" (/repo/places/arena). Run 'rogen init' to create one.`
+				`No default.rogen.json or default.project.json in "places/arena". Run 'rogen init' to create one.`
 			);
 		});
 
@@ -512,9 +554,45 @@ describe("ConfigDiscovery", () => {
 
 			const result = await discovery.discover(["README.md"]);
 
+			expect(errorOf(result)).toBeInstanceOf(ProjectError);
 			expect(errorOf(result).message).toBe(
 				`"README.md" is not a folder with a default.rogen.json, a .rogen.json file, nor a *.project.json path.`
 			);
+		});
+
+		it("should say a config needs a name before .rogen.json when it is named as one", async () => {
+			await fs.writeFile("/repo/.rogen.json", "{}");
+
+			const error = errorOf(await discovery.discover([".rogen.json"]));
+
+			expect(error).toBeInstanceOf(ProjectError);
+			expect(error.message).toBe(
+				`".rogen.json" has no name before .rogen.json, so it is no config. A config is named <name>.rogen.json, such as lobby.rogen.json.`
+			);
+		});
+
+		it("should name the Rogen 1 config instead when .rogen.json is one", async () => {
+			await fs.writeFile("/repo/.rogen.json", "{}");
+			const checked = discoveryOf(
+				fs,
+				new MockEnvironmentService("/repo"),
+				new Set([
+					async (folder: string) => [
+						errorDiagnostic(
+							"legacy.config",
+							{ resource: path.join(folder, ".rogen.json") },
+							"is a Rogen 1 config."
+						),
+					],
+				])
+			);
+
+			const error = errorOf(await checked.discover([".rogen.json"]));
+
+			expect(error).toBeInstanceOf(DiagnosticsError);
+			expect((error as DiagnosticsError).diagnostics).toMatchObject([
+				{ code: "legacy.config" },
+			]);
 		});
 
 		it("should fail when the same config is named twice", async () => {
@@ -722,7 +800,7 @@ describe("ConfigDiscovery.fileNamedHere", () => {
 		await fs.writeFile("/repo/game.rogen.json", "{}");
 		await fs.writeFile("/repo/game.rogen.jsonc", "{}");
 
-		expect(errorOf(await named("game"))).toBeInstanceOf(ProjectError);
+		expect(errorOf(await named("game"))).toBeInstanceOf(DiagnosticsError);
 	});
 });
 

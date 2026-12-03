@@ -4,4 +4,35 @@ stdout:
   Writing src/Net/init.luau
   Writing src/Net
 stderr:
-  Syncback would change 1 file (1 to write).
+  Syncback would change 2 paths (2 to write).
+
+$ rogen syncback -i place.rbxl --dry-run --json
+exit 0
+stdout:
+  {
+    "changed": false,
+    "configs": [
+      {
+        "config": "default.rogen.json",
+        "projectFile": "<dir>/default.project.json",
+        "outcome": "wouldWrite",
+        "diagnostics": []
+      }
+    ],
+    "syncback": {
+      "outcome": "wouldWrite",
+      "config": "default.rogen.json",
+      "input": "place.rbxl",
+      "changes": [
+        {
+          "kind": "write",
+          "file": "<dir>/src/Net/init.luau"
+        },
+        {
+          "kind": "write",
+          "file": "<dir>/src/Net"
+        }
+      ],
+      "unplaced": []
+    }
+  }

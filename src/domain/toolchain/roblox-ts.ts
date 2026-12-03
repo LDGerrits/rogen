@@ -2,21 +2,36 @@ import path from "path";
 import { parse } from "../../base/jsonc.js";
 import { isObject } from "../../base/objects.js";
 import { ancestors, normalizeDir } from "../../base/path.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import {
+	FileSystemService,
+	FileType,
+	isDirectoryType,
+	isFileType,
+} from "../../platform/file-system/file-system-service.js";
 import {
 	Compiler,
 	Language,
 	LanguageCopy,
 	LanguageDetector,
 	Mount,
+	PackageManager,
 	SyncTool,
 } from "./toolchain.js";
 
 const TSCONFIG = "tsconfig.json";
 const PACKAGE_JSON = "package.json";
 const DEFAULT_OUT_DIR = "out";
+const COMPILER_PACKAGE = "roblox-ts";
+const DEPENDENCY_FIELDS = [
+	"dependencies",
+	"devDependencies",
+	"peerDependencies",
+	"optionalDependencies",
+] as const;
 const MAX_EXTENDS_DEPTH = 10;
+const MAX_CODE_DEPTH = 16;
 const INCLUDE_DIR = "include";
+const RUNTIME_LIB = "RuntimeLib.lua";
 const INCLUDE_LANDING = "ReplicatedStorage/rbxts_include";
 const SCOPES = ["@rbxts", "@flamework", "@rbxts-js"] as const;
 const ALWAYS_MOUNTED_SCOPES: readonly string[] = ["@rbxts"];
@@ -30,6 +45,11 @@ export interface RobloxTsFacts {
 	readonly sourcePath?: string;
 	readonly rbxtsScopes?: readonly string[];
 	readonly watchScript?: boolean;
+}
+
+interface Manifest {
+	readonly watchScript: boolean;
+	readonly compiles: boolean;
 }
 
 interface TsconfigFacts {
@@ -87,7 +107,7 @@ export class RobloxTs implements Language {
 	readonly id = "roblox-ts";
 	readonly copy: LanguageCopy = {
 		label: "roblox-ts",
-		detectedHint: "found tsconfig.json",
+		detectedHint: "found tsconfig.json and roblox-ts",
 	};
 	readonly extension = "ts";
 	readonly compiler: RobloxTsCompiler;
@@ -148,17 +168,38 @@ export class RobloxTsDetector implements LanguageDetector {
 	async detect(cwd: string): Promise<RobloxTs> {
 		const has = (...segments: string[]) =>
 			this.fileSystemService.exists(path.join(cwd, ...segments));
-		const [isTs, installed, watchScript] = await Promise.all([
-			has(TSCONFIG),
-			Promise.all(
-				SCOPES.map(async (scope) =>
-					(await has("node_modules", scope)) ? scope : undefined
-				)
-			),
-			this.hasWatchScript(path.join(cwd, PACKAGE_JSON)),
-		]);
-		const tsconfig = isTs
+		const [hasTsconfig, installed, compilerFiles, manifest] =
+			await Promise.all([
+				has(TSCONFIG),
+				Promise.all(
+					SCOPES.map(async (scope) =>
+						(await has("node_modules", scope)) ? scope : undefined
+					)
+				),
+				Promise.all([
+					has("node_modules", COMPILER_PACKAGE),
+					has(INCLUDE_DIR, RUNTIME_LIB),
+				]).then((found) => found.includes(true)),
+				this.readManifest(path.join(cwd, PACKAGE_JSON)),
+			]);
+		const { watchScript } = manifest;
+		const tsconfig = hasTsconfig
 			? await this.readTsconfig(cwd, path.join(cwd, TSCONFIG))
+			: undefined;
+		const root = path.resolve(cwd, tsconfig?.sourcePath ?? ".");
+		const code = tsconfig
+			? await this.countCode(
+					root,
+					root === cwd
+						? new Set([
+								INCLUDE_DIR,
+								firstSegment(tsconfig.outDir),
+								...PackageManager.PRIORITY.flatMap(
+									({ installedDirs }) => installedDirs
+								),
+							])
+						: new Set()
+				)
 			: undefined;
 		return new RobloxTs(
 			{
@@ -171,22 +212,73 @@ export class RobloxTsDetector implements LanguageDetector {
 					}),
 				}),
 			},
-			isTs
+			code !== undefined &&
+				(code.typescript > code.luau ||
+					((compilerFiles || manifest.compiles) &&
+						(code.typescript > 0 || code.luau === 0)))
 		);
 	}
 
-	private async hasWatchScript(file: string): Promise<boolean> {
-		if (!(await this.fileSystemService.exists(file))) return false;
+	// A roblox-ts installed globally leaves no sign in the project but its
+	// TypeScript sources, and a Luau package keeps a tsconfig.json for the
+	// typings it ships, so the code under the source folder says which it is.
+	private async countCode(
+		folder: string,
+		skipped: ReadonlySet<string>,
+		depth = 0
+	): Promise<{ typescript: number; luau: number }> {
+		const counts = { typescript: 0, luau: 0 };
+		if (depth > MAX_CODE_DEPTH) return counts;
+		const entries = await this.fileSystemService
+			.readDirectory(folder)
+			.catch((): [string, FileType][] => []);
+		for (const [name, type] of entries) {
+			if (isFileType(type)) {
+				if (/\.tsx?$/i.test(name) && !/\.d\.ts$/i.test(name))
+					counts.typescript++;
+				else if (/\.luau?$/i.test(name)) counts.luau++;
+			} else if (
+				isDirectoryType(type) &&
+				name !== "node_modules" &&
+				!name.startsWith(".") &&
+				!skipped.has(name)
+			) {
+				const inside = await this.countCode(
+					path.join(folder, name),
+					new Set(),
+					depth + 1
+				);
+				counts.typescript += inside.typescript;
+				counts.luau += inside.luau;
+			}
+		}
+		return counts;
+	}
+
+	private async readManifest(file: string): Promise<Manifest> {
+		const none = { watchScript: false, compiles: false };
+		if (!(await this.fileSystemService.exists(file))) return none;
 		try {
 			const parsed = parse(await this.fileSystemService.readFile(file));
-			return (
-				parsed.isOk() &&
-				isObject(parsed.value) &&
-				isObject(parsed.value.scripts) &&
-				typeof parsed.value.scripts.watch === "string"
-			);
+			if (parsed.isErr() || !isObject(parsed.value)) return none;
+			const manifest = parsed.value;
+			const scripts = isObject(manifest.scripts) ? manifest.scripts : {};
+			return {
+				watchScript: typeof scripts.watch === "string",
+				compiles:
+					DEPENDENCY_FIELDS.some(
+						(field) =>
+							isObject(manifest[field]) &&
+							COMPILER_PACKAGE in manifest[field]
+					) ||
+					Object.values(scripts).some(
+						(script) =>
+							typeof script === "string" &&
+							/\brbxtsc\b/.test(script)
+					),
+			};
 		} catch {
-			return false;
+			return none;
 		}
 	}
 

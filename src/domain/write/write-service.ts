@@ -11,9 +11,9 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { OutputShape } from "../../platform/output/output-shape.js";
-import { FileChange } from "../../platform/fs/file-changes.js";
-import { FileDraft } from "../../platform/fs/draft-file-reader.js";
-import { IndexReader } from "../../platform/fs/index-service.js";
+import { FileChange } from "../../platform/file-system/file-changes.js";
+import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
+import { IndexReader } from "../../platform/file-system/index-service.js";
 import { createDecorator } from "../../platform/instantiation/instantiation.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";
@@ -66,6 +66,7 @@ export interface MountedLocation extends Located {
 	readonly status: "mounted";
 	readonly node: readonly string[];
 	readonly instancePath?: readonly string[];
+	readonly code?: "module" | "script";
 }
 
 export interface CompiledLocation extends Located {
@@ -82,23 +83,60 @@ export type FileLocation =
 	| UnplacedLocation
 	| BlockedLocation;
 
-export function requireExpressionOf(
+function requirable(
 	location: FileLocation
-): string | undefined {
-	return location.status === "placed" && location.code === "module"
-		? requireExpression(location.instancePath)
+): (PlacedLocation | MountedLocation) | undefined {
+	return location.status === "placed" || location.status === "mounted"
+		? location
 		: undefined;
 }
 
+function moduleInstanceOf(
+	location: FileLocation
+): readonly string[] | undefined {
+	const { instancePath, code } = requirable(location) ?? {};
+	return code === "module" ? instancePath : undefined;
+}
+
+export function requireExpressionOf(
+	location: FileLocation
+): string | undefined {
+	const instancePath = moduleInstanceOf(location);
+	return instancePath && requireExpression(instancePath);
+}
+
+export function requireReasonOf(location: FileLocation): string | undefined {
+	const instancePath = moduleInstanceOf(location);
+	return instancePath && whyNotRequirable(instancePath);
+}
+
 export function requireNoteOf(location: FileLocation): string | undefined {
-	if (location.status !== "placed" || !location.named) return undefined;
-	if (location.code === undefined) return undefined;
-	if (location.code === "script")
+	const { instancePath, code } = requirable(location) ?? {};
+	if (!instancePath || code === undefined) return undefined;
+	if (location.status === "placed" && !location.named) return undefined;
+	if (code === "script")
 		return "no require by this path: a script runs on its own and is not a module";
-	const expression = requireExpression(location.instancePath);
+	const expression = requireExpression(instancePath);
 	if (expression) return `require(${expression})`;
-	const reason = whyNotRequirable(location.instancePath);
+	const reason = whyNotRequirable(instancePath);
 	return reason && `no require by this path: ${reason}`;
+}
+
+export interface LandedFile {
+	readonly source: string;
+	readonly instancePath: readonly string[];
+	readonly code?: "module" | "script";
+}
+
+/**
+ * What the project file of a config puts in the game: the files it mounts
+ * below the source paths, each asked file with every instance the project file
+ * puts it at, and the asked files that it may put elsewhere than this says.
+ */
+export interface Landings {
+	readonly placed: readonly LandedFile[];
+	readonly mounted: readonly LandedFile[];
+	readonly unsure: readonly string[];
 }
 
 export interface InstanceLocation {
@@ -118,9 +156,16 @@ export interface RaisedDiagnostics {
 	readonly markers: readonly string[];
 }
 
+/** A folder that holds no instance, which the project file makes a Folder. */
+export interface EmptyFolder {
+	readonly folder: string;
+	readonly instancePath: readonly string[];
+}
+
 export interface ConfigLocations extends RaisedDiagnostics {
 	readonly config: ResolvedConfig;
 	readonly files: readonly FileLocation[];
+	readonly emptyFolders?: readonly EmptyFolder[];
 	readonly instances: readonly InstanceLocation[];
 	readonly queried: readonly string[];
 	readonly projectFile?: RojoProjectFile;
@@ -236,7 +281,7 @@ export type Asked = { readonly path: string } | { readonly instance: string };
 
 export interface SkippedPath {
 	readonly path: string;
-	readonly reason: "outsideSourcePaths" | "noConfig";
+	readonly reason: "outsideSourcePaths" | "noConfig" | "noFile" | "notFound";
 	readonly config?: string;
 	readonly readers?: readonly string[];
 }
@@ -252,7 +297,12 @@ export const skippedPathShape = OutputShape.named(
 	"SkippedPath",
 	OutputShape.object({
 		path: OutputShape.string,
-		reason: OutputShape.enum("outsideSourcePaths", "noConfig"),
+		reason: OutputShape.enum(
+			"outsideSourcePaths",
+			"noConfig",
+			"noFile",
+			"notFound"
+		),
 		config: OutputShape.optional(OutputShape.string),
 		readers: OutputShape.optional(OutputShape.array(OutputShape.string)),
 	})
@@ -317,8 +367,12 @@ export function skippedNotes(
 	ask: { readonly command: string; readonly lead: string }
 ): string[] {
 	const configs = named.map((file) => relativeTo(cwd, file));
-	return skipped.map((one) => {
+	const notes = skipped.map((one) => {
+		if (one.reason === "noFile")
+			return `note: ${one.path}: no file places it, so there is nothing to check.`;
 		const path = relativeTo(cwd, one.path);
+		if (one.reason === "notFound")
+			return `note: ${path}: does not exist, so there is nothing to check. Check the spelling.`;
 		if (one.reason === "outsideSourcePaths")
 			return `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;
 		const readers = one.readers ?? [];
@@ -327,8 +381,8 @@ export function skippedNotes(
 				(file) => `'rogen ${ask.command} ${relativeTo(cwd, file)}'`
 			);
 			return readers.length === 1
-				? `note: ${path}: no config at or above it reads it, but another config lists it in its source paths. ${ask.lead} through that config: ${commands[0]}.`
-				: `note: ${path}: no config at or above it reads it, but other configs list it in their source paths. ${ask.lead} through one: ${joinedWithOr(commands)}.`;
+				? `note: ${path}: no config at or above it reads it, but another config's source paths overlap it. ${ask.lead} through that config: ${commands[0]}.`
+				: `note: ${path}: no config at or above it reads it, but other configs' source paths overlap it. ${ask.lead} through one: ${joinedWithOr(commands)}.`;
 		}
 		const hint =
 			configs.length > 0
@@ -336,6 +390,7 @@ export function skippedNotes(
 				: "";
 		return `note: ${path}: no config at or above it reads it.${hint}`;
 	});
+	return [...new Set(notes)];
 }
 
 export interface WriteDraft extends Disposable {
@@ -377,6 +432,11 @@ export interface WriteService {
 		selection: ConfigSelection,
 		targets?: LocateQuery
 	): Promise<Result<Locations, DiagnosticsError>>;
+
+	landings(
+		selection: ConfigSelection,
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>>;
 
 	openDraft(draft: FileDraft): WriteDraft;
 }

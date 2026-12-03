@@ -4,8 +4,8 @@ import { DeferredPromise } from "../../../base/async.js";
 import { DisposableStore } from "../../../base/disposable.js";
 import { toPosix } from "../../../base/path.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
 import { MemoryWatcher } from "../../../platform/watcher/memory-watcher.js";
 import { ReloadableSelection, validFile } from "../../config/config-service.js";
@@ -141,6 +141,28 @@ describe("CoreWatchSession", () => {
 		expect(await fs.exists("/repo/default.project.json")).toBe(true);
 	});
 
+	describe("hasPathMatching", () => {
+		it("should match a listed file or folder under the base, and nothing that is gone", async () => {
+			await fs.writeFile("/repo/src/Shop/Util.luau", "");
+			const session = await start();
+
+			expect(session.hasPathMatching("/repo", "src/Shop/Util.luau")).toBe(
+				true
+			);
+			expect(session.hasPathMatching("/repo", "src/Shop")).toBe(true);
+			expect(session.hasPathMatching("/repo", "src/Shop/**")).toBe(true);
+			expect(
+				session.hasPathMatching("/repo", "!src/Shop/Util.luau")
+			).toBe(true);
+			expect(
+				session.hasPathMatching("/repo", "src/Shop/Helpers.luau")
+			).toBe(false);
+			expect(session.hasPathMatching("/repo/src/Shop", "src/Shop")).toBe(
+				false
+			);
+		});
+	});
+
 	it("should refuse to start twice, which would report every update twice", async () => {
 		const session = await start();
 
@@ -157,6 +179,43 @@ describe("CoreWatchSession", () => {
 
 		expect(await placed("default")).toEqual(["B"]);
 		expect(updates).toHaveLength(2);
+	});
+
+	it("should not keep a file a refresh listed when its create and delete are still buffered", async () => {
+		const session = await start();
+		const output = async () =>
+			await fs.readFile("/repo/default.project.json");
+
+		await fs.writeFile("/repo/src/Util.txt", "");
+		await session.refresh();
+		await fs.rename("/repo/src/Util.txt", "/repo/src/Util.luau");
+		await settle();
+
+		expect(await output()).toContain("Util.luau");
+		expect(await output()).not.toContain("Util.txt");
+	});
+
+	it("should not keep a file a refresh listed when the changes arrive while it lists", async () => {
+		const indexService = new CoreIndexService(fs);
+		const list = indexService.list.bind(indexService);
+		const session = await create(["."], indexService);
+		await session.start();
+		await settle();
+		jest.spyOn(indexService, "list").mockImplementationOnce(
+			async (roots) => {
+				await fs.writeFile("/repo/src/Util.txt", "");
+				const listed = await list(roots);
+				await fs.rename("/repo/src/Util.txt", "/repo/src/Util.luau");
+				return listed;
+			}
+		);
+
+		await session.refresh();
+		await settle();
+
+		const output = await fs.readFile("/repo/default.project.json");
+		expect(output).toContain("Util.luau");
+		expect(output).not.toContain("Util.txt");
 	});
 
 	it("should report the rewrite of a refresh as a round of its own", async () => {

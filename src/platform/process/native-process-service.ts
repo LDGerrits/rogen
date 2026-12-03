@@ -115,6 +115,19 @@ function signalTree(
 	}
 }
 
+// Ends the child and what it started, then kills what outlives the grace.
+function endTree(
+	pid: number,
+	child: childProcess.ChildProcess
+): NodeJS.Timeout | undefined {
+	if (isWindows) {
+		void killWindowsTree(pid);
+		return undefined;
+	}
+	signalTree(pid, "SIGTERM", child);
+	return setTimeout(() => signalTree(pid, "SIGKILL", child), KILL_GRACE_MS);
+}
+
 function groupExists(pid: number): boolean {
 	try {
 		process.kill(-pid, 0);
@@ -328,32 +341,69 @@ export class NativeProcessService implements ProcessService {
 		const launched = launch(file, args, this.env);
 		if (launched.isErr()) return Promise.resolve(launched);
 		const run = launched.value;
+		const { signal } = options;
 		return new Promise((resolve) => {
-			childProcess.execFile(
-				run.command,
-				run.args,
-				{
-					cwd: options.cwd,
-					env: this.env,
-					windowsVerbatimArguments: run.windowsVerbatimArguments,
-					timeout: options.timeout,
-					signal: options.signal,
-					windowsHide: true,
-				},
-				(error, stdout, stderr) => {
-					if (error && typeof error.code !== "number") {
-						resolve(err(ErrorUtils.fromUnknown(error)));
-						return;
-					}
-					resolve(
-						ok({
-							code: error ? (error.code as number) : 0,
-							stdout,
-							stderr,
-						})
-					);
-				}
+			let stdout = "";
+			let stderr = "";
+			let stopped: string | undefined;
+			let killer: NodeJS.Timeout | undefined;
+			const child = childProcess.spawn(run.command, run.args, {
+				cwd: options.cwd,
+				env: this.env,
+				windowsVerbatimArguments: run.windowsVerbatimArguments,
+				stdio: ["ignore", "pipe", "pipe"],
+				detached: !isWindows,
+				windowsHide: true,
+			});
+			const stop = (reason: string) => {
+				if (child.pid === undefined || stopped !== undefined) return;
+				stopped = reason;
+				killer = endTree(child.pid, child);
+			};
+			const onAbort = () => stop("was cancelled");
+			let done = false;
+			const finish = (result: Result<ProcessOutput, Error>) => {
+				if (done) return;
+				done = true;
+				clearTimeout(timer);
+				clearTimeout(killer);
+				signal?.removeEventListener("abort", onAbort);
+				resolve(result);
+			};
+			child.stdout?.setEncoding("utf8");
+			child.stderr?.setEncoding("utf8");
+			child.stdout?.on("data", (text: string) => (stdout += text));
+			child.stderr?.on("data", (text: string) => (stderr += text));
+			child.once("error", (error) =>
+				finish(err(ErrorUtils.fromUnknown(error)))
 			);
+			const ended = (
+				code: number | null,
+				by: NodeJS.Signals | null
+			): Result<ProcessOutput, Error> =>
+				stopped !== undefined
+					? err(new Error(stopped))
+					: code === null
+						? err(new Error(`was ended by ${by}`))
+						: ok({ code, stdout, stderr });
+			let exit: [number | null, NodeJS.Signals | null] | undefined;
+			child.once("exit", (code, by) => (exit = [code, by]));
+			child.once("close", (code, by) => finish(ended(code, by)));
+			// A child that exited but left a process holding its output, such
+			// as a browser an opener started, has finished.
+			const timer = setTimeout(() => {
+				if (exit === undefined) {
+					stop(
+						`did not finish in ${Math.round(options.timeout / 1000)} s`
+					);
+					return;
+				}
+				child.stdout?.destroy();
+				child.stderr?.destroy();
+				finish(ended(...exit));
+			}, options.timeout);
+			if (signal?.aborted) onAbort();
+			else signal?.addEventListener("abort", onAbort, { once: true });
 		});
 	}
 

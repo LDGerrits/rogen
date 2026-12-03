@@ -4,7 +4,7 @@ import { commandHarness } from "../../__tests__/command-harness.js";
 import { Result } from "../../../base/result.js";
 import { CommandLine } from "../../../platform/environment/args.js";
 import { LogLevel } from "../../../platform/log/log-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockInputService } from "../../../platform/input/__tests__/mock-input-service.js";
 import { UsageError } from "../../../base/errors.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
@@ -400,6 +400,57 @@ describe("where command", () => {
 		expect(printed()).toEqual(["No files in the source paths (src)."]);
 	});
 
+	it("should say why it lists nothing when the config has no routes", async () => {
+		await writeConfig("default.rogen.json", {});
+		await fs.writeFile("/repo/src/A.luau", "");
+
+		const result = await run({});
+
+		expect(result.isOk()).toBe(true);
+		expect(printed()).toEqual([
+			"default.rogen.json has no routes, so it places no file. Name a file to see how Rojo reads it.",
+		]);
+	});
+
+	describe("a config without routes", () => {
+		beforeEach(async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+			});
+			await writeConfig("lib.rogen.json", {
+				name: "Lib",
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Lib: { $path: "src" } },
+				},
+			});
+			await write("src/Util.luau");
+		});
+
+		it("should say why it lists nothing for the config, though another path is named", async () => {
+			const result = await run({ _: ["lib", "src/Util.luau"] });
+
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"default.rogen.json: src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
+			]);
+			expect(logService.texts("notice")).toEqual([
+				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it.",
+			]);
+		});
+
+		it("should carry the reason in the JSON document", async () => {
+			await run({ _: ["lib"], json: true });
+
+			expect(JSON.parse(printed().join("\n"))).toMatchObject({
+				locations: [],
+				notes: [
+					"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it.",
+				],
+			});
+		});
+	});
+
 	describe("when the source path is not there", () => {
 		beforeEach(() => writeConfig("default.rogen.json", { routes: ROUTES }));
 
@@ -514,7 +565,7 @@ describe("where command", () => {
 			expect(printed()).toEqual([]);
 			expect(logService.texts("warn")).toEqual([]);
 			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/src/Common/Util.luau: no config at or above it reads it, but other configs list it in their source paths. See where it lands through one: 'rogen where places/arena/default.rogen.json' or 'rogen where places/lobby/default.rogen.json'.",
+				"note: places/shared/src/Common/Util.luau: no config at or above it reads it, but other configs' source paths overlap it. See where it lands through one: 'rogen where places/arena/default.rogen.json' or 'rogen where places/lobby/default.rogen.json'.",
 			]);
 		});
 
@@ -752,6 +803,25 @@ describe("where command", () => {
 					"note",
 					'  require(game:GetService("ReplicatedStorage").Shared.Util)',
 				],
+			]);
+		});
+
+		it("should print the require of a module inside a mounted folder, and none for a script", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Packages: { $path: "Packages" } },
+				},
+			});
+			await write("Packages/Promise.luau", "Packages/Tool.server.luau");
+
+			await run({ _: ["Packages/Promise.luau"] });
+			await run({ _: ["Packages/Tool.server.luau"] });
+
+			expect(notes()).toEqual([
+				'  require(game:GetService("ReplicatedStorage").Packages.Promise)',
+				"  no require by this path: a script runs on its own and is not a module",
 			]);
 		});
 

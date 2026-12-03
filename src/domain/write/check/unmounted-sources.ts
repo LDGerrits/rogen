@@ -7,8 +7,8 @@ import {
 	Diagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { isDirectoryType } from "../../../platform/fs/file-system-service.js";
-import { IndexReader } from "../../../platform/fs/index-service.js";
+import { isDirectoryType } from "../../../platform/file-system/file-system-service.js";
+import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { rojoPathTarget } from "../../rojo/rojo-project.js";
@@ -18,22 +18,28 @@ const LISTED_PATHS = 3;
 export class UnmountedSources {
 	constructor(
 		private readonly config: ResolvedConfig,
-		private readonly index: IndexReader
+		private readonly index: IndexReader,
+		private readonly elsewhere: readonly string[]
 	) {}
 
 	diagnostics(): Diagnostic[] {
 		if (this.config.routes.size > 0) return [];
 		const [defaultPath] = this.config.indexedPaths;
-		const mounts = this.config.project
-			.mountedPaths()
-			.map(({ path: mounted }) =>
-				path.resolve(this.config.projectDir, rojoPathTarget(mounted))
-			)
-			.map((mount) =>
-				RojoFile.at(toPosix(mount), this.config.syncRules).isProject
-					? path.dirname(mount)
-					: mount
-			);
+		const mounts = [
+			...this.config.project
+				.mountedPaths()
+				.map(({ path: mounted }) =>
+					path.resolve(
+						this.config.projectDir,
+						rojoPathTarget(mounted)
+					)
+				),
+			...this.elsewhere,
+		].map((mount) =>
+			RojoFile.at(toPosix(mount), this.config.syncRules).isProject
+				? path.dirname(mount)
+				: mount
+		);
 		const loose = this.filesIn(defaultPath)
 			.filter(
 				(file) =>

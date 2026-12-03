@@ -44,10 +44,14 @@ export interface SetupProject {
 	readonly projectFile: string;
 	readonly name?: string;
 	readonly outputPrefix?: string;
+	readonly leftPlaces?: readonly string[];
 	readonly written?: WrittenTree;
 	readonly processedPath?: string;
 	readonly capturedKeys?: readonly string[];
 	readonly unmounted?: readonly string[];
+	readonly literal?: readonly string[];
+	readonly bare?: readonly string[];
+	readonly liftedComments?: number;
 	derivedRoutes?(dirs: readonly string[]): DerivedRoutes | undefined;
 	summarise(builder: InitPlanBuilder, shown: ReadonlySet<string>): void;
 	plan(builder: InitPlanBuilder, code: CodePlan): void;

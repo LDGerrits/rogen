@@ -1,12 +1,12 @@
 $ rogen write
 exit 1
 stderr:
-  error: .rogen.json in <dir>: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says.
+  .rogen.json - error: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says. (legacy.config)
 
 $ rogen check
 exit 1
 stderr:
-  error: .rogen.json in <dir>: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says.
+  .rogen.json - error: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says. (legacy.config)
 
 $ rogen init -y --skip-git
 exit 0

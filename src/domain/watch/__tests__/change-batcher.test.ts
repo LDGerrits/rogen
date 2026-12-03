@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { ChangeBatcher } from "../change-batcher.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
-import { FileChangeType } from "../../../platform/fs/file-changes.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import { FileChangeType } from "../../../platform/file-system/file-changes.js";
 
 describe("ChangeBatcher", () => {
 	let batcher: ChangeBatcher;

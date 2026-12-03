@@ -36,8 +36,14 @@ Copy the first config, then set its `"name"` to `"match"` and point `sourcePaths
 
 ```bash
 cp lobby.rogen.json match.rogen.json
-mkdir src/match
+mkdir src/match && touch src/match/.gitkeep
 ```
+
+## Move Rojo Places
+
+A Rojo game with places has a project file for each, such as `lobby.project.json`, and no `default.project.json`. `rogen init` lifts only `default.project.json`, so it leaves those files alone, and the `default.rogen.json` it writes there is a new place that routes all of `src`, which holds the code of every place at once. Don't serve it. Rojo's places keep working as they are: `rogen serve lobby` runs `lobby.project.json`.
+
+To move a place to Rogen, copy its project file to `lobby.rogen.json`, add its `sourcePaths` and `routes` as in the config above, and take out the nodes of its tree that mount those source paths. `rogen write lobby` then writes `lobby.project.json` from it, so stop tracking that file in git.
 
 ## Editor
 

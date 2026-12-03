@@ -7,7 +7,7 @@ import { commandHarness } from "../../__tests__/command-harness.js";
 import { ResultError } from "../../../base/result.js";
 import { ReportedError } from "../../../base/errors.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
@@ -325,6 +325,22 @@ describe("write command", () => {
 		});
 	});
 
+	it("should say a default config that is a folder can't be read, though a plain project sits beside it", async () => {
+		await fs.createDirectory(abs("default.rogen.json"));
+		await fs.writeFile(
+			abs("default.project.json"),
+			'{"name":"P","tree":{}}'
+		);
+		const { run } = commandHarness({ fs });
+
+		const result = await run("write");
+
+		expect(result.isErr()).toBe(true);
+		expect((result as ResultError<Error>).error.message).toContain(
+			"it is a folder"
+		);
+	});
+
 	it("should write nothing and succeed in a folder with only a plain project", async () => {
 		await fs.writeFile(
 			abs("default.project.json"),
@@ -421,7 +437,7 @@ describe("write command", () => {
 
 		const { error } = result as ResultError<Error>;
 		expect(error).toMatchObject({
-			hint: "Name one of them, or run 'rogen write' to write them all.",
+			hint: "Name one of them.",
 		});
 	});
 

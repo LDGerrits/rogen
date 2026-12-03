@@ -1,7 +1,7 @@
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { LifecycleService } from "../../../platform/lifecycle/lifecycle-service.js";
@@ -276,6 +276,179 @@ describe("Candidates", () => {
 		expect(found).toEqual({
 			candidates: [],
 			reason: `${abs("src/Shop/Server/Cart.spec.luau")} matches an ignore glob of the project, so it is left alone`,
+		});
+	});
+
+	describe("for an instance renamed in Studio", () => {
+		const shop = ["ServerScriptService", "Shop"];
+		const FILES = [
+			"src/Shop/Server/Main.luau",
+			"src/Shop/Server/Cart.luau",
+		];
+		const removing: Planned = {
+			written: [],
+			removed: [abs("src/Shop/Server/Cart.luau")],
+		};
+
+		it("should propose the folder of the file it replaces first", async () => {
+			const workspace = await opened(FILES);
+			await mirrored("ServerScriptService/Shop/Till.luau");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till")
+			);
+
+			expect(summary(found)[0]).toEqual({
+				source: "sibling",
+				files: [`write ${abs("src/Shop/Server/Till.luau")}`],
+			});
+		});
+
+		it("should not propose a file that is already there", async () => {
+			const workspace = await opened([
+				...FILES,
+				"src/Shop/Server/Till.txt",
+			]);
+			await mirrored("ServerScriptService/Shop/Till.txt");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till", "Till.txt")
+			);
+
+			expect(summary(found).map(({ source }) => source)).not.toContain(
+				"sibling"
+			);
+		});
+
+		it("should not propose a file an ignore glob matches", async () => {
+			const workspace = await opened(FILES, {
+				project: {
+					tree: { $className: "DataModel" },
+					globIgnorePaths: ["**/*.spec.luau"],
+				},
+			});
+			await mirrored("ServerScriptService/Shop/Till.spec.luau");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till.spec")
+			);
+
+			expect(summary(found).map(({ source }) => source)).not.toContain(
+				"sibling"
+			);
+		});
+
+		it("should not propose a meta file as the instance", async () => {
+			const workspace = await opened(FILES);
+			await mirrored("ServerScriptService/Shop/Till.meta.json", "{}");
+
+			const found = await candidatesOf(workspace, [], removing).of(
+				script(shop, "Till", "Till.meta.json")
+			);
+
+			expect(summary(found).map(({ source }) => source)).not.toContain(
+				"sibling"
+			);
+		});
+	});
+
+	describe("for a feature moved to another route and renamed", () => {
+		const moved: AddedInstance = {
+			parent: ["ReplicatedStorage", "Shared"],
+			parentFolder: "ReplicatedStorage/Shared",
+			name: "CombatX",
+			folder: true,
+			files: [["CombatX", "Beta.luau"]],
+		};
+		const FILES = [
+			"src/Combat/@Server",
+			"src/Combat/Beta.luau",
+			"src/Combat/README.md",
+			"src/Other@Shared.luau",
+		];
+
+		it("should carry a file that makes no instance, and remove it from the old folder unless the plan does", async () => {
+			const workspace = await opened(FILES);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			await mirrored("ReplicatedStorage/Shared/CombatX/Beta.luau");
+
+			const planned: Planned = {
+				written: [],
+				removed: [abs("src/Combat/Beta.luau")],
+			};
+			const [first] = summary(
+				await candidatesOf(workspace, [], planned).of(moved)
+			).filter(({ source }) => source === "route");
+			const [again] = summary(
+				await candidatesOf(workspace, [], {
+					written: [],
+					removed: [
+						abs("src/Combat/Beta.luau"),
+						abs("src/Combat/README.md"),
+					],
+				}).of(moved)
+			).filter(({ source }) => source === "route");
+
+			expect(first.files).toContain(
+				`write ${abs("src/CombatX/README.md")}`
+			);
+			expect(first.files).toContain(
+				`remove ${abs("src/Combat/README.md")}`
+			);
+			expect(again.files).toContain(
+				`write ${abs("src/CombatX/README.md")}`
+			);
+			expect(again.files).not.toContain(
+				`remove ${abs("src/Combat/README.md")}`
+			);
+		});
+
+		it("should carry the file of a moved script folder into the folder routing marks for it", async () => {
+			const workspace = await opened([
+				"src/Combat/@Server",
+				"src/Combat/init.luau",
+				"src/Combat/README.md",
+				"src/Other@Shared.luau",
+			]);
+			await fs.writeFile(abs("src/Combat/init.luau"), "return 1");
+			await mirrored("ReplicatedStorage/Shared/CombatX/init.luau");
+
+			const found = await candidatesOf(workspace, [], {
+				written: [],
+				removed: [abs("src/Combat/init.luau")],
+			}).of({
+				...moved,
+				files: [["CombatX", "init.luau"]],
+			});
+
+			expect(summary(found)[0].files).toContain(
+				`write ${abs("src/CombatX@Shared/README.md")}`
+			);
+		});
+
+		it("should carry the files of the old folder when only some of the new instance's files came from it", async () => {
+			const workspace = await opened(FILES);
+			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
+			await mirrored("ReplicatedStorage/Shared/CombatX/Beta.luau");
+			await mirrored(
+				"ReplicatedStorage/Shared/CombatX/New.luau",
+				"return 2"
+			);
+
+			const found = await candidatesOf(workspace, [], {
+				written: [],
+				removed: [abs("src/Combat/Beta.luau")],
+			}).of({
+				...moved,
+				files: [
+					["CombatX", "Beta.luau"],
+					["CombatX", "New.luau"],
+				],
+			});
+
+			expect(summary(found)[0].files).toContain(
+				`write ${abs("src/CombatX/README.md")}`
+			);
 		});
 	});
 });

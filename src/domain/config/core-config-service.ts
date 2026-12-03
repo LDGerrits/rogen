@@ -9,11 +9,11 @@ import {
 } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 import { ConfigFormatter } from "./config-formatter.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { ConfigDiscovery } from "./config-discovery.js";
+import { ConfigDiscovery, notFound } from "./config-discovery.js";
 import {
 	DEFAULT_PROJECT,
 	configStem,
@@ -216,6 +216,10 @@ export class CoreConfigService implements ConfigService {
 		return this.discovery.list(folder);
 	}
 
+	defaultFolderHere(): Promise<Error | undefined> {
+		return this.discovery.defaultFolderIn(this.environmentService.cwd);
+	}
+
 	plainProjectsHere(): Promise<string[]> {
 		return this.discovery.plainProjects(this.environmentService.cwd);
 	}
@@ -232,6 +236,8 @@ export class CoreConfigService implements ConfigService {
 			}
 			const file = await this.discovery.fileNamedHere(arg);
 			if (file.isErr()) return file;
+			if (file.value === undefined && isConfigFileName(arg))
+				return err(notFound(arg));
 			resolved.push(file.value ?? arg);
 		}
 		return ok(resolved);

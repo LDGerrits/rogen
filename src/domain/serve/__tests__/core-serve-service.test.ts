@@ -4,8 +4,8 @@ import { DeferredPromise } from "../../../base/async.js";
 import { UsageError } from "../../../base/errors.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { ProcessService } from "../../../platform/process/process-service.js";
@@ -14,7 +14,7 @@ import { MemoryWatcher } from "../../../platform/watcher/memory-watcher.js";
 import { writeServiceOf } from "../../write/__tests__/fixtures.js";
 import { CoreWriteService } from "../../write/core-write-service.js";
 import { CoreConfigService } from "../../config/core-config-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { rojoRunnerOf } from "../../runner/__tests__/rojo-runner-fixtures.js";
 import { RojoCompatibility } from "../../runner/rojo-compatibility.js";
@@ -38,7 +38,7 @@ import { configServiceOf } from "../../config/__tests__/config-of.js";
 import { ConfigService } from "../../config/config-service.js";
 import { RequestService } from "../../../platform/request/request-service.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
-import { IndexService } from "../../../platform/fs/index-service.js";
+import { IndexService } from "../../../platform/file-system/index-service.js";
 import { Watcher } from "../../../platform/watcher/watcher.js";
 import { WriteService } from "../../write/write-service.js";
 import { RojoRunner } from "../../runner/rojo-runner.js";
@@ -233,6 +233,21 @@ describe("CoreServeService", () => {
 			);
 		});
 
+		it.each(["nothost", "999.1.1.1", "localhost", "[::1]", ""])(
+			"should refuse the address %j as Rojo does",
+			async (address) => {
+				const error = await errorOf({
+					serverArgs: ["--address", address],
+				});
+
+				expect(error).toEqual(
+					new UsageError(
+						`Invalid value "${address}" for '--address': it is not an IP address.`
+					)
+				);
+			}
+		);
+
 		it("should find a config a server already serves, and start nothing for it", async () => {
 			processes.running.add(5000);
 			await memFs.writeFile(
@@ -269,6 +284,21 @@ describe("CoreServeService", () => {
 			);
 			expect(error.diagnostics[0].message).toBe(
 				"Port 34872 is held by another process (Rojo serving repo). Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'."
+			);
+		});
+
+		it("should not suggest a servePort when --port was given", async () => {
+			requests.answer(
+				"http://127.0.0.1:34872/api/rojo",
+				rojoInfo("repo")
+			);
+
+			const error = (await errorOf({
+				serverArgs: ["--port", "34872"],
+			})) as DiagnosticsError;
+
+			expect(error.diagnostics[0].message).toBe(
+				"Port 34872 is held by another process (Rojo serving repo). Stop it or run 'rogen serve --port <port>'."
 			);
 		});
 
@@ -1149,7 +1179,7 @@ describe("CoreServeService", () => {
 
 			expect(
 				JSON.parse(
-					await memFs.readFile("/mock/tmp/rogen-serve/34872.json")
+					await memFs.readFile("/mock/tmp/rogen-serve/34872-s1.json")
 				)
 			).toEqual({
 				host: "127.0.0.1",
@@ -1164,9 +1194,9 @@ describe("CoreServeService", () => {
 
 			await stop();
 
-			expect(await memFs.exists("/mock/tmp/rogen-serve/34872.json")).toBe(
-				false
-			);
+			expect(
+				await memFs.exists("/mock/tmp/rogen-serve/34872-s1.json")
+			).toBe(false);
 		});
 
 		it("should end the server a dead serve left, then start its own, and say so", async () => {

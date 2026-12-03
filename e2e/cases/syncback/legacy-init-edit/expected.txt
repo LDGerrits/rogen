@@ -1,0 +1,21 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/shared/modules
+stderr:
+  Wrote default.project.json.
+  Syncback wrote 1 change.
+
+written:
+  default.project.json
+  src/shared/modules/init.lua
+
+src/shared/modules/init.lua:
+return { edited = true }
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      modules: ModuleScript  <- src/shared/modules/init.lua
+        util: ModuleScript  <- src/shared/modules/util.lua

@@ -1,5 +1,5 @@
 import { isError } from "../../../platform/diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
 import { abs, routeFiles, writeFiles } from "./fixtures.js";
 
@@ -87,7 +87,7 @@ describe("Router", () => {
 					[
 						"route.ignoredAt",
 						abs("src/D/init@client.luau"),
-						'"@client" does nothing here: the "server" route already governs this file. Remove it, or move the file out of that route.',
+						'"@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server".',
 					],
 				]);
 			});
@@ -212,9 +212,9 @@ describe("Router", () => {
 					result.isErr() &&
 						result.error.diagnostics.map(({ message }) => message)
 				).toEqual([
-					'"@client" does nothing here: the "server" route already governs this folder. Remove it, or move the folder out of that route.',
-					'"@client" does nothing here: the "server" route already governs this folder. Remove it, or move the folder out of that route.',
-					'"@client" does nothing here: the "server" route already governs this file. Remove it, or move the file out of that route.',
+					'"@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server".',
+					'"@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server".',
+					'"@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server".',
 				]);
 			});
 
@@ -234,11 +234,11 @@ describe("Router", () => {
 				).toEqual([
 					[
 						abs("src/server/Net@client@ReplicatedFirst"),
-						'"@ReplicatedFirst" and "@client" do nothing here: the "server" route already governs this folder. Remove them, or move the folder out of that route.',
+						'"@ReplicatedFirst" and "@client" do nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @s to leave it in "server".',
 					],
 					[
 						abs("src/server/Util@client@ReplicatedFirst.luau"),
-						'"@ReplicatedFirst" and "@client" do nothing here: the "server" route already governs this file. Remove them, or move the file out of that route.',
+						'"@ReplicatedFirst" and "@client" do nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @s to leave it in "server".',
 					],
 				]);
 			});

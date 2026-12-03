@@ -1,6 +1,6 @@
 import path from "path";
 import { selfAndAncestors } from "../../base/path.js";
-import { FileSystemService } from "../fs/file-system-service.js";
+import { FileSystemService } from "../file-system/file-system-service.js";
 import { ProductService } from "./product-service.js";
 
 interface PackageJson {

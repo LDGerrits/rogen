@@ -5,4 +5,4 @@ stdout:
   Writing lib/Mod/Util.luau
 stderr:
   default.rogen.json:7:12 - warning: "tree.ReplicatedStorage.$Foo": Rojo reserves keys that start with $, so it warns on every build. Rename it without the $. (tree.reservedName)
-  Syncback would change 2 files (2 to write).
+  Syncback would change 2 paths (2 to write).

@@ -1,4 +1,5 @@
 import path from "path";
+import { containsPosix } from "../../base/path.js";
 import { NullDisposable } from "../../base/disposable.js";
 import { firstLine } from "../../base/strings.js";
 import {
@@ -9,12 +10,14 @@ import {
 	failureReason,
 } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
+import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { UndoLog } from "./undo-log.js";
-import { DraftFileReader } from "../../platform/fs/draft-file-reader.js";
+import { DraftFileReader } from "../../platform/file-system/draft-file-reader.js";
 import {
 	FileReader,
 	FileSystemService,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { GitRepository } from "./git-repository.js";
 import { ProcessService } from "../../platform/process/process-service.js";
 import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
@@ -81,6 +84,21 @@ export class InitWriter {
 		onWritten: (written: InitWritten) => void,
 		dryRun: boolean
 	): Promise<Result<void, Error>> {
+		const held = plan.scaffold
+			? await this.held(plan.scaffold.refusesOver, plan.directory)
+			: [];
+		if (held.length > 0)
+			return err(
+				new DiagnosticsError(
+					held.map((name) =>
+						errorDiagnostic(
+							"init.fileExists",
+							{ resource: path.join(plan.directory, name) },
+							"create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again."
+						)
+					)
+				)
+			);
 		const log = this.instantiationService.createInstance(
 			UndoLog,
 			plan.directory
@@ -224,6 +242,30 @@ export class InitWriter {
 					await log.delete(target);
 			}
 		});
+	}
+
+	private async held(
+		names: readonly string[],
+		directory: string
+	): Promise<string[]> {
+		const found = await Promise.all(
+			names.map(async (name) => {
+				const target = path.join(directory, name);
+				return (
+					(await this.fileSystemService.isFile(target)) ||
+					((await this.fileSystemService.isDirectory(target)) &&
+						(await this.fileSystemService.readDirectory(target))
+							.length > 0)
+				);
+			})
+		);
+		const held = names.filter((_, at) => found[at]);
+		return held.filter(
+			(name) =>
+				!held.some(
+					(other) => other !== name && containsPosix(other, name)
+				)
+		);
 	}
 
 	private async runCommands(

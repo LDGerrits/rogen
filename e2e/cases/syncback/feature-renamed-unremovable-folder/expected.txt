@@ -1,0 +1,45 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ chmod 555 src/Shop
+exit 0
+
+$ rogen syncback -i place.rbxl -y --json
+exit 1
+stdout:
+  {
+    "changed": false,
+    "configs": [
+      {
+        "config": "default.rogen.json",
+        "projectFile": "<dir>/default.project.json",
+        "outcome": "unchanged",
+        "diagnostics": []
+      }
+    ],
+    "syncback": {
+      "outcome": "failed",
+      "config": "default.rogen.json",
+      "input": "place.rbxl",
+      "changes": [],
+      "unplaced": [],
+      "error": {
+        "kind": "io",
+        "message": "Syncback could not change <dir>/src/Shop/Server: permission denied. Nothing was changed.",
+        "hint": "Close whatever holds it, or fix its permissions, then run syncback again."
+      }
+    }
+  }
+
+$ chmod 755 src/Shop
+exit 0
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Shop: Folder
+      S: ModuleScript  <- src/Shop/Server/S.luau

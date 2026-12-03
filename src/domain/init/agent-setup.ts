@@ -56,11 +56,14 @@ export class AgentSetup implements Setup<AgentChoices> {
 	}
 
 	async ask(): Promise<Result<AgentChoices | undefined, Diagnostic[]>> {
-		const rules = this.agentFile.hasBlock
-			? false
-			: await this.questions.addAgentInstructions(
-					this.agentFile.fileName
-				);
+		const rules =
+			this.agentFile.hasBlock ||
+			this.agentFile.blocked ||
+			this.agentFile.damaged.includes(this.agentFile.fileName)
+				? false
+				: await this.questions.addAgentInstructions(
+						this.agentFile.fileName
+					);
 		if (rules === undefined) return ok(undefined);
 		const hook = this.hooks.offered
 			? await this.questions.addAgentHook(this.hooks.agents)
@@ -79,7 +82,8 @@ export class AgentSetup implements Setup<AgentChoices> {
 					).map(({ fileName }) => fileName)
 				)
 			);
-		builder.addAgentHook(this.hooks, hook);
+		const requested = this.questions.choices.agentHook === true;
+		builder.addAgentHook(this.hooks, hook, requested);
 		if (
 			!hook &&
 			this.hooks.offered &&
@@ -111,6 +115,15 @@ export class AgentSetup implements Setup<AgentChoices> {
 					: []),
 			].join(", ") || "none"
 		);
+		const { damaged } = this.agentFile;
+		if (damaged.length > 0 && !this.agentFile.hasBlock)
+			builder.addNote(
+				`Left ${joinedWithAnd(damaged)} alone: ${damaged.length === 1 ? "it isn't" : "they aren't"} valid UTF-8, and init would replace what it can't read. Convert ${damaged.length === 1 ? "it" : "them"} to UTF-8, then run 'rogen init --agent-rules'.`
+			);
+		for (const { fileName, target } of this.agentFile.brokenLinks)
+			builder.addNote(
+				`Left ${fileName} alone: it links to ${target}, which doesn't exist, so the agent that reads ${fileName} gets no rules. Create ${target}, or ${fileName === "AGENTS.md" ? "remove the link" : `link ${fileName} to AGENTS.md`}, then run 'rogen init --agent-rules'.`
+			);
 		if (this.agentFile.hasBlock && this.questions.choices.agentRules)
 			builder.addNote(
 				`Rogen's rules are in ${this.agentFile.blockFileName} already. A 'rogen write' keeps them current.`
@@ -124,7 +137,8 @@ export class AgentSetup implements Setup<AgentChoices> {
 			builder.addNote(
 				`The Rogen hook of ${joinedWithAnd(restoring)} runs ${HOOK_SCRIPT_FILE}, which is missing, so init writes it back.`
 			);
-		for (const note of this.hooks.notes) builder.addNote(note);
+		for (const note of this.hooks.notes(hook, requested))
+			builder.addNote(note);
 		if (this.hookUnfound)
 			builder.addWarning(
 				AgentSetup.noCodingAgent(

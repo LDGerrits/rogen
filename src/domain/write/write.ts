@@ -77,6 +77,16 @@ const TRAILING_AT = /@([A-Za-z][A-Za-z0-9]*)(?:\.[^@]*)?$/;
 const wordAfterAt = (name: string): string[] =>
 	TRAILING_AT.exec(name)?.slice(1) ?? [];
 
+export function hasRouteSyntax(name: string, kind: "file" | "folder"): boolean {
+	if (kind === "file")
+		return unhoisted(name).hoisted || TRAILING_AT.test(name);
+	return (
+		readFolderName(name).offset > 0 ||
+		TRAILING_AT.test(name) ||
+		/\.(server|client)$/.test(name)
+	);
+}
+
 export function routeWordsOf(name: string, kind: "file" | "folder"): string[] {
 	if (kind === "file") return wordAfterAt(name);
 	const { name: bare } = readFolderName(name);
@@ -211,7 +221,8 @@ export class WrittenConfig extends AbstractConfigOutcome {
 		readonly kind: "wrote" | "unchanged",
 		findings: WriteFindings,
 		readonly summary: WriteSummary,
-		readonly readFiles: readonly string[]
+		readonly readFiles: readonly string[],
+		readonly ignores: readonly string[] = []
 	) {
 		super(config, findings);
 	}
@@ -245,9 +256,18 @@ export class CheckedConfig extends AbstractConfigOutcome {
 		config: ResolvedConfig,
 		findings: WriteFindings,
 		readonly summary: WriteSummary,
-		readonly readFiles: readonly string[]
+		readonly readFiles: readonly string[],
+		readonly missing = false
 	) {
 		super(config, findings);
+	}
+
+	/** Whether a write would change the project file: it is out of date or not there. */
+	get differs(): boolean {
+		return (
+			this.missing ||
+			this.warnings.some(({ code }) => code === "output.differs")
+		);
 	}
 }
 

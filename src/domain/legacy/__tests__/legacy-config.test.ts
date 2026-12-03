@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import { DiagnosticSeverity } from "../../../platform/diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { LegacyConfig } from "../legacy-config.js";
 
 describe("LegacyConfig", () => {
@@ -26,6 +26,13 @@ describe("LegacyConfig", () => {
 					tree: { $className: "DataModel" },
 				})
 			).toBe(false);
+		});
+
+		it("should not take a config with keys only v2 has for a Rogen 1 config", () => {
+			for (const key of ["name", "sourcePaths", "routes", "tree"])
+				expect(LegacyConfig.detects({ source: "src", [key]: {} })).toBe(
+					false
+				);
 		});
 
 		it("should not take a route or a tree node named build or output for a Rogen 1 mode", () => {

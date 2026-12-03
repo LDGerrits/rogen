@@ -11,8 +11,12 @@ import {
 import {
 	FileReader,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
-import { RogenConfig, configFileName } from "../config/config.js";
+} from "../../platform/file-system/file-system-service.js";
+import {
+	RogenConfig,
+	configFileName,
+	isConfigFileName,
+} from "../config/config.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { isSupportedService } from "../roblox/supported-services.js";
 import {
@@ -56,35 +60,74 @@ export class LegacyMigration implements ProjectMigration {
 	): Promise<Result<MigratedProject | undefined, Diagnostic[]>> {
 		const found: FoundConfig[] = [];
 		const errors: Diagnostic[] = [];
-		for (const file of await LegacyMigration.configsIn(folder, files)) {
-			const read = await LegacyMigration.read(folder, file, files);
-			if (read.isErr()) errors.push(read.error);
-			else if (read.value) found.push(read.value);
-		}
-		if (errors.length > 0) return err(errors);
-		if (found.length === 0) return ok(undefined);
-		return ok(await new Migration(folder, files, found).run());
-	}
-
-	private static async configsIn(
-		folder: string,
-		files: FileReader
-	): Promise<string[]> {
 		const listing = await tryWithAsync(() => files.readDirectory(folder));
-		if (listing.isErr()) return [];
-		return listing.value
+		const entries = listing.unwrapOr([]);
+		const names = new Set(entries.map(([name]) => name));
+		for (const file of entries
 			.filter(
 				([name, type]) =>
 					isFileType(type) && LegacyConfig.FILE_NAME.test(name)
 			)
 			.map(([name]) => name)
-			.sort((a, b) => a.localeCompare(b));
+			.sort((a, b) => a.localeCompare(b))) {
+			const read = await LegacyMigration.read(folder, file, files, names);
+			if (read.isErr()) errors.push(read.error);
+			else if (read.value) found.push(read.value);
+		}
+		if (errors.length > 0) return err(errors);
+		if (found.length === 0) {
+			const unfinished = await LegacyMigration.unfinished(
+				folder,
+				files,
+				names
+			);
+			return unfinished ? err([unfinished]) : ok(undefined);
+		}
+		return ok(await new Migration(folder, files, found).run());
+	}
+
+	// A migration that stopped early sets the v1 config aside before it
+	// writes the v2 one.
+	private static async unfinished(
+		folder: string,
+		files: FileReader,
+		names: ReadonlySet<string>
+	): Promise<Diagnostic | undefined> {
+		const configs = [...names].filter(isConfigFileName);
+		const empty: string[] = [];
+		for (const config of configs) {
+			const text = await tryWithAsync(() =>
+				files.readFile(path.join(folder, config))
+			);
+			if (text.isOk() && text.value.trim() === "") empty.push(config);
+		}
+		if (empty.length < configs.length) return undefined;
+		const setAside = [...names].sort().find((name) => {
+			const original = name.slice(0, -SET_ASIDE.length);
+			return (
+				name.endsWith(SET_ASIDE) &&
+				LegacyConfig.FILE_NAME.test(original) &&
+				(!names.has(original) || empty.includes(original))
+			);
+		});
+		if (setAside === undefined) return undefined;
+		const original = setAside.slice(0, -SET_ASIDE.length);
+		const stopped = "which a migration that stopped early leaves";
+		const list = joinedWithAnd(empty);
+		return errorDiagnostic(
+			"legacy.migrationUnfinished",
+			{ resource: path.join(folder, setAside) },
+			empty.length === 0
+				? `${setAside} is here with no v2 config beside it, ${stopped}. Move it back to ${original} and run 'rogen init' again to finish it.`
+				: `${list} ${empty.length === 1 ? "is" : "are"} empty, and ${setAside} is here, ${stopped}. Remove ${list}, move ${setAside} back to ${original}, and run 'rogen init' again to finish it.`
+		);
 	}
 
 	private static async read(
 		folder: string,
 		file: string,
-		files: FileReader
+		files: FileReader,
+		names: ReadonlySet<string>
 	): Promise<Result<FoundConfig | undefined, Diagnostic>> {
 		const text = await tryWithAsync(() =>
 			files.readFile(path.join(folder, file))
@@ -102,6 +145,14 @@ export class LegacyMigration implements ProjectMigration {
 		);
 		if (project.isErr()) return err(project.error);
 		const exists = (name: string) => files.exists(path.join(folder, name));
+		if (names.has(`${file}${SET_ASIDE}`))
+			return err(
+				errorDiagnostic(
+					"legacy.setAsideTaken",
+					{ resource: path.join(folder, file) },
+					`${file}${SET_ASIDE} is already here, and init never overwrites it. Move or remove ${file}${SET_ASIDE}, then run 'rogen init' again.`
+				)
+			);
 		const typeScript = await exists("tsconfig.json");
 		const darklua =
 			(await exists(".darklua.json")) || (await exists(".darklua.json5"));
@@ -227,6 +278,10 @@ class Migration {
 		for (const config of this.found) await this.migrate(config);
 		const from = this.found.map(({ file }) => file);
 		const outputs = await this.outputsThere();
+		const written = outputs.filter(
+			(output) => this.configFor(output) !== undefined
+		);
+		const left = outputs.filter((output) => !written.includes(output));
 		const [server, serverTarget] = Object.entries(
 			this.configs[0].config.routes!
 		).find(([key]) => key.toLowerCase() === "server")!;
@@ -246,9 +301,14 @@ class Migration {
 			],
 			notes: [
 				...this.found.map(Migration.treeNote),
-				...(outputs.length > 0
+				...(written.length > 0
 					? [
-							`v1 wrote ${joinedWithAnd(outputs)}, which init doesn't lift: 'rogen write' writes ${outputs.length === 1 ? "it" : "them"} now.`,
+							`v1 wrote ${joinedWithAnd(written)}, which init doesn't lift: 'rogen write' writes ${written.length === 1 ? "it" : "them"} now.`,
+						]
+					: []),
+				...(left.length > 0
+					? [
+							`v1 also wrote ${joinedWithAnd(left)}, which no config writes now, so ${left.length === 1 ? "it stays" : "they stay"} as v1 left ${left.length === 1 ? "it" : "them"}. Delete ${left.length === 1 ? "it" : "them"}, or copy ${this.configs[0].fileName} to ${joinedWithAnd(left.map(Migration.configOf))} to write ${left.length === 1 ? "it" : "them"} again.`,
 						]
 					: []),
 				`The routes send each file where v1 did, such as ${server} files to ${serverTarget}, so requires keep working.`,
@@ -272,6 +332,20 @@ class Migration {
 				`Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete ${joinedWithAnd(from.map((file) => `${file}${SET_ASIDE}`))}. See ${MIGRATION_PAGE}.`,
 			],
 		};
+	}
+
+	private static configOf(output: string): string {
+		return path.posix.join(
+			path.posix.dirname(output),
+			configFileName(
+				path.posix.basename(output).replace(/\.project\.json$/, "")
+			)
+		);
+	}
+
+	private configFor(output: string): MigratedConfig | undefined {
+		const fileName = Migration.configOf(output);
+		return this.configs.find((config) => config.fileName === fileName);
 	}
 
 	private static treeNote({ file, projectFrom }: FoundConfig): string {
@@ -462,7 +536,7 @@ class Migration {
 				warningDiagnostic(
 					"legacy.outputClash",
 					{ resource: this.resource(file) },
-					`its ${mode.name} mode wrote ${output}, the same as ${same.fileName} without tags, so init writes only that. Copy it under another name to keep both.`
+					`its ${mode.name} mode wrote ${output}, the same as ${same.fileName} without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy ${same.fileName} to ${fileName} to write it again.`
 				)
 			);
 			return;

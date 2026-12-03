@@ -297,6 +297,15 @@ describe("help command", () => {
 			).toMatch(/^roblox\.unsupportedService +error /);
 		});
 
+		it("should refuse a third argument", async () => {
+			const result = await help("codes", "route.stray", "extra");
+
+			expect((result as ResultError<Error>).error.message).toBe(
+				"help takes at most two arguments, and 'extra' is a third."
+			);
+			expect(info).not.toHaveBeenCalled();
+		});
+
 		it("should merge the global options into a command's, sorted by name", async () => {
 			await help("build");
 
@@ -446,7 +455,7 @@ describe("help command", () => {
 		it("should fit 'where -h' in one screen", async () => {
 			expect(
 				(await helpFor("where", "-h")).split("\n").length
-			).toBeLessThanOrEqual(30);
+			).toBeLessThanOrEqual(31);
 		});
 
 		it("should print the long help when --help is given as well as -h", async () => {

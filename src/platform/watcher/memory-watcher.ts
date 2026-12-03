@@ -1,7 +1,7 @@
 import path from "path";
 import { DisposableStore } from "../../base/disposable.js";
 import { toPosix } from "../../base/path.js";
-import { MemoryFileSystemService } from "../fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../file-system/memory-file-system-service.js";
 import { LogService } from "../log/log-service.js";
 import { AbstractWatcher } from "./abstract-watcher.js";
 import { WatchFilter, WatchOptions } from "./watcher.js";

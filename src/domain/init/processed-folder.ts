@@ -7,7 +7,7 @@ import {
 	normalizeDir,
 } from "../../base/path.js";
 import { tryWithAsync } from "../../base/result.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export class ProcessedFolder {
 	constructor(

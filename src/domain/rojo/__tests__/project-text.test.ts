@@ -852,6 +852,37 @@ describe("domain/rojo/project-text", () => {
 			expect(text).not.toContain("50.0");
 		});
 
+		it("should print a changed value outside the properties as it is", () => {
+			const text = ProjectText.ofConfig(
+				{
+					tree: { $className: "Model", $properties: { Speed: 4.5 } },
+				},
+				[],
+				WrittenTree.of(
+					'{\n"tree": {\n"$className": "Folder",\n"$properties": { "Speed": 4.5 }\n}\n}'
+				)
+			);
+
+			expect(text).toContain('"$className": "Model"');
+		});
+
+		it("should print a changed attribute as a float too", () => {
+			const text = ProjectText.ofConfig(
+				{
+					tree: {
+						$className: "Folder",
+						$attributes: { Speed: 5 },
+					},
+				},
+				[],
+				WrittenTree.of(
+					'{\n"tree": {\n"$className": "Folder",\n"$attributes": { "Speed": 4.5 }\n}\n}'
+				)
+			);
+
+			expect(text).toContain('"Speed": 5.0');
+		});
+
 		it("should keep the order of the keys, and only print what changed afresh", () => {
 			const tree = {
 				$className: "DataModel",
@@ -990,7 +1021,7 @@ describe("domain/rojo/project-text", () => {
 				Lighting: { $properties: { Brightness: 2 } },
 			});
 
-			expect(text).toContain('"Gravity": 60\n');
+			expect(text).toContain('"Gravity": 60.0\n');
 			expect(text).toContain('"Size": [\n');
 			expect(text).toContain('"Brightness": 2 }');
 		});

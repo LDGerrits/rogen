@@ -1,5 +1,5 @@
 import path from "path";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { CoreToolchainService } from "../core-toolchain-service.js";
 import { DetectedWorkspace } from "../toolchain.js";
 import { toolchainOf } from "./toolchain-of.js";
@@ -79,14 +79,284 @@ describe("CoreToolchainService.detect", () => {
 			).toBe("npx rbxtsc -w");
 		});
 
-		it("should detect roblox-ts from tsconfig.json", async () => {
+		it("should detect roblox-ts from tsconfig.json and the compiler in package.json", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const workspace = await toolchain().detect(cwd);
 
 			expect(workspace.language.id).toBe("roblox-ts");
 			expect(workspace.darkluaConfig).toBeUndefined();
 		});
+
+		it.each([
+			["devDependencies", { devDependencies: { "roblox-ts": "^3" } }],
+			["dependencies", { dependencies: { "roblox-ts": "^3" } }],
+			["peerDependencies", { peerDependencies: { "roblox-ts": "*" } }],
+			["a build script", { scripts: { build: "rbxtsc -w" } }],
+		])("should detect roblox-ts from %s", async (_, manifest) => {
+			await write("tsconfig.json", "{}");
+			await write("package.json", JSON.stringify(manifest));
+
+			expect((await toolchain().detect(cwd)).language.id).toBe(
+				"roblox-ts"
+			);
+		});
+
+		it.each([
+			["an installed compiler", "node_modules/roblox-ts/package.json"],
+			["the runtime it copies into include", "include/RuntimeLib.lua"],
+		])("should detect roblox-ts from %s", async (_, file) => {
+			await write("tsconfig.json", "{}");
+			await write(file, "{}");
+
+			expect((await toolchain().detect(cwd)).language.id).toBe(
+				"roblox-ts"
+			);
+		});
+
+		it.each(["src/server/main.server.ts", "src/shared/ui/Button.tsx"])(
+			"should detect roblox-ts from %s under the rootDir when the compiler is installed elsewhere",
+			async (file) => {
+				await write(
+					"tsconfig.json",
+					JSON.stringify({ compilerOptions: { rootDir: "src" } })
+				);
+				await write(
+					"package.json",
+					JSON.stringify({
+						devDependencies: {
+							"@rbxts/compiler-types": "^3",
+							"@rbxts/types": "^1",
+							typescript: "^5",
+						},
+					})
+				);
+				await write(file);
+
+				expect((await toolchain().detect(cwd)).language.id).toBe(
+					"roblox-ts"
+				);
+			}
+		);
+
+		it("should read a Luau package with only typings under its rootDir as luau", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "lib" } })
+			);
+			await write(
+				"package.json",
+				JSON.stringify({
+					devDependencies: { "@rbxts/types": "^1", typescript: "^5" },
+				})
+			);
+			await write("lib/init.luau");
+			await write("lib/index.d.ts");
+			await write("lib/node_modules/dep/index.ts");
+			await write("lib/deep/types.d.ts");
+			await write("types.ts");
+			await fs.createSymbolicLink(cwd, path.join(cwd, "lib/back"));
+
+			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
+		});
+
+		it.each([
+			[
+				"a release script under a rootDir of .",
+				".",
+				["scripts/release.ts", "src/server/Main.server.luau"],
+			],
+			[
+				"a vite config at the root with a rootDir of .",
+				".",
+				["vite.config.ts", "src/shared/M.luau", "src/server/S.luau"],
+			],
+			[
+				"a docs site with a rootDir of .",
+				".",
+				["docs/src/main.ts", "src/a.luau", "src/b.luau"],
+			],
+			[
+				"one spec file among Luau code",
+				"src",
+				["src/__tests__/a.spec.ts", "src/a.luau", "src/b.luau"],
+			],
+			[
+				"a typings file among Luau code",
+				"src",
+				["src/typings/types.ts", "src/a.luau", "src/b.luau"],
+			],
+		])(
+			"should read %s as luau, since most of the code is Luau",
+			async (_, rootDir, files) => {
+				await write(
+					"tsconfig.json",
+					JSON.stringify({ compilerOptions: { rootDir } })
+				);
+				for (const file of files) await write(file);
+
+				expect((await toolchain().detect(cwd)).language.id).toBe(
+					"luau"
+				);
+			}
+		);
+
+		it("should read a Luau package that lists roblox-ts as a development dependency as luau, as chickynoid, charm and jecs are", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "src" } })
+			);
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3" } })
+			);
+			await write("node_modules/roblox-ts/package.json", "{}");
+			await write("src/init.luau");
+			await write("src/Server/Main.luau");
+			await write("types/index.d.ts");
+
+			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
+		});
+
+		it.each([
+			["an installed compiler", undefined],
+			[
+				"a manifest that lists the compiler",
+				{ devDependencies: { "roblox-ts": "^3" } },
+			],
+			["a manifest that runs rbxtsc", { scripts: { build: "rbxtsc" } }],
+		])(
+			"should read a project with %s and a TypeScript file as roblox-ts, even with more Lua files than TypeScript",
+			async (_, manifest) => {
+				await write(
+					"tsconfig.json",
+					JSON.stringify({ compilerOptions: { rootDir: "src" } })
+				);
+				if (manifest)
+					await write("package.json", JSON.stringify(manifest));
+				else await write("node_modules/roblox-ts/package.json", "{}");
+				await write("src/main.server.ts");
+				await write("src/a.lua");
+				await write("src/b.lua");
+				await write("src/c.lua");
+
+				expect((await toolchain().detect(cwd)).language.id).toBe(
+					"roblox-ts"
+				);
+			}
+		);
+
+		it("should read Luau code beside the runtime of include as luau", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "src" } })
+			);
+			await write("include/RuntimeLib.lua");
+			await write("src/shared/M.luau");
+
+			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
+		});
+
+		it("should read a project with more TypeScript than Luau as roblox-ts", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "src" } })
+			);
+			await write("src/a.ts");
+			await write("src/b.tsx");
+			await write("src/vendor/c.luau");
+
+			expect((await toolchain().detect(cwd)).language.id).toBe(
+				"roblox-ts"
+			);
+		});
+
+		it("should leave the compiled output, the runtime and hidden folders out of the count when the rootDir is the project", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { outDir: "build" } })
+			);
+			await write("src/a.ts");
+			await write("build/a.luau");
+			await write("build/b.luau");
+			await write("include/RuntimeLib.lua");
+			await write("Packages/Dep/init.luau");
+			await write("roblox_packages/dep.luau");
+			await write(".cache/x.luau");
+			await write("node_modules/dep/y.luau");
+
+			expect((await toolchain().detect(cwd)).language.id).toBe(
+				"roblox-ts"
+			);
+		});
+
+		it("should read TypeScript behind a link to a folder as roblox-ts", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "src" } })
+			);
+			await write("real/server/main.server.ts");
+			await fs.createDirectory(path.join(cwd, "src"));
+			await fs.createSymbolicLink(
+				path.join(cwd, "real/server"),
+				path.join(cwd, "src/server")
+			);
+
+			expect((await toolchain().detect(cwd)).language.id).toBe(
+				"roblox-ts"
+			);
+		});
+
+		it("should stop counting in folders nested deeper than any project is", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "src" } })
+			);
+			await write(`src/${"d/".repeat(20)}a.ts`);
+
+			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
+		});
+
+		it("should read a tsconfig.json whose rootDir is missing as luau", async () => {
+			await write(
+				"tsconfig.json",
+				JSON.stringify({ compilerOptions: { rootDir: "src" } })
+			);
+
+			expect((await toolchain().detect(cwd)).language.id).toBe("luau");
+		});
+
+		it.each([
+			["no package.json", undefined],
+			["only typings in package.json", { types: "index.d.ts" }],
+			[
+				"types of roblox-ts in package.json",
+				{ devDependencies: { "@rbxts/types": "^1" }, scripts: [] },
+			],
+			["a package.json that is not an object", []],
+			["a package.json that can't be read", "{ nope"],
+		])(
+			"should read a tsconfig.json beside %s as luau, which a Luau package keeps for its typings",
+			async (_, manifest) => {
+				await write("tsconfig.json", "{}");
+				if (manifest !== undefined)
+					await write(
+						"package.json",
+						typeof manifest === "string"
+							? manifest
+							: JSON.stringify(manifest)
+					);
+
+				const workspace = await toolchain().detect(cwd);
+
+				expect(workspace.language.id).toBe("luau");
+				expect(rbxts(workspace).present).toBe(false);
+			}
+		);
 
 		it.each([".darklua.json", ".darklua.json5"])(
 			"should detect darklua from %s, and name the file",
@@ -111,6 +381,10 @@ describe("CoreToolchainService.detect", () => {
 
 		it("should report roblox-ts and darklua together", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			await write(".darklua.json");
 
 			const workspace = await toolchain().detect(cwd);

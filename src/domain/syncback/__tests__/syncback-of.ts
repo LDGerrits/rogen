@@ -1,5 +1,5 @@
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { LifecycleService } from "../../../platform/lifecycle/lifecycle-service.js";
 import { ProcessService } from "../../../platform/process/process-service.js";

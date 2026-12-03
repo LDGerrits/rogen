@@ -44,7 +44,11 @@ export function toShellWord(
 	const windows = platform.sep !== POSIX_SEP;
 	const plain = windows ? /^[\w@%+=:,./\\-]+$/ : /^[\w@%+=:,./-]+$/;
 	if (plain.test(native)) return native;
-	return windows ? `"${native}"` : `'${native.replace(/'/g, `'\\''`)}'`;
+	if (!windows) return `'${native.replace(/'/g, `'\\''`)}'`;
+	// PowerShell expands $ and ` inside double quotes; cmd takes no single ones.
+	return /[$`]/.test(native)
+		? `'${native.replace(/'/g, "''")}'`
+		: `"${native}"`;
 }
 
 export function joinPosix(...segments: string[]): string {

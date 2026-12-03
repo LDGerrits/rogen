@@ -2,7 +2,7 @@ import path from "path";
 import { jest } from "@jest/globals";
 import { ResultError, ok } from "../../../base/result.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
 import { workspaceOf } from "../../toolchain/__tests__/workspaces.js";
@@ -67,6 +67,20 @@ describe("RobloxTsStarter", () => {
 				"scripts.watch=rbxtsc -w -p tsconfig.lobby.json",
 			],
 		});
+	});
+
+	it("should name what create-roblox-ts refuses to start beside, and what it replaces", () => {
+		const { refusesOver } = new RobloxTsStarter().scaffold();
+
+		expect(refusesOver).toEqual(
+			expect.arrayContaining([
+				"package.json",
+				".gitignore",
+				"tsconfig.json",
+				"src",
+				"src/shared",
+			])
+		);
 	});
 
 	it("should also replace the root tsconfig and src with several places", () => {
@@ -239,6 +253,10 @@ describe("a new roblox-ts project", () => {
 		});
 
 		it("should run nothing when the folder has a tsconfig.json", async () => {
+			await fileSystem.writeFile(
+				path.join(directory, "package.json"),
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			await fileSystem.writeFile(
 				path.join(directory, "tsconfig.json"),
 				"{}"

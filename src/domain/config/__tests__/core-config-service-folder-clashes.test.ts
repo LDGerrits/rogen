@@ -43,6 +43,17 @@ describe("configs of one folder", () => {
 		expect(selection.requireValid().isErr()).toBe(true);
 	});
 
+	it("should report one error on each of several copies, not one per pair", async () => {
+		const game = config("Game", { sourcePaths: ["src/game"] });
+		for (const name of ["game", "lobby", "match"])
+			await write(`/repo/${name}.rogen.json`, game);
+
+		await start({ names: ["game", "lobby", "match"] });
+
+		for (const index of [0, 1, 2])
+			expect(codes(index)).toEqual(["config.identicalConfig"]);
+	});
+
 	it("should load a config whose folder can't be listed, with no sibling to clash with", async () => {
 		await write(
 			"/repo/game.rogen.json",

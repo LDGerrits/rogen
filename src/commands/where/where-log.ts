@@ -13,10 +13,11 @@ import {
 	Diagnostic,
 	diagnosticSummary,
 	renderDiagnostic,
+	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 import { LogService } from "../../platform/log/log-service.js";
 import { instanceKey } from "../../domain/roblox/roblox.js";
-import { Answer, WhereAnswers } from "./where-answers.js";
+import { Answer, WhereAnswers, hasError } from "./where-answers.js";
 
 function patternRelativeTo(cwd: string, escaped: string): string {
 	const pattern = unescapedGlob(escaped);
@@ -39,12 +40,18 @@ function absentNote(location: FileLocation): string {
 	return location.exists ? "" : " · the file does not exist yet";
 }
 
-function describeLocation(location: FileLocation, cwd: string): string {
+function describeLocation(
+	location: FileLocation,
+	cwd: string,
+	root: string
+): string {
 	const relative = (file: string) => relativeTo(cwd, file);
-	return `${relative(location.source)} -> ${outcomeOf(location, cwd)}`;
+	return `${relative(location.source)} -> ${outcomeOf(location, cwd, root)}`;
 }
 
-function outcomeOf(location: FileLocation, cwd: string): string {
+function outcomeOf(location: FileLocation, cwd: string, root: string): string {
+	const keyOf = (instancePath: readonly string[]) =>
+		instancePath.length === 0 ? root : instanceKey(instancePath);
 	const relative = (file: string) => relativeTo(cwd, file);
 	switch (location.status) {
 		case "placed": {
@@ -61,11 +68,10 @@ function outcomeOf(location: FileLocation, cwd: string): string {
 			return "unrouted · no route matches it";
 		case "mounted":
 			if (!location.instancePath)
-				return `mounted · the tree mounts it at ${instanceKey(location.node)}`;
-			return instanceKey(location.instancePath) ===
-				instanceKey(location.node)
-				? `${instanceKey(location.node)} · mounted, which Rojo reads`
-				: `${instanceKey(location.instancePath)} · inside the mount at ${instanceKey(location.node)}, which Rojo reads`;
+				return `mounted · the tree mounts it at ${keyOf(location.node)}`;
+			return instanceKey(location.instancePath) === keyOf(location.node)
+				? `${keyOf(location.node)} · mounted, which Rojo reads`
+				: `${instanceKey(location.instancePath)} · inside the mount at ${keyOf(location.node)}, which Rojo reads`;
 		case "inProject":
 			return `in a nested project · ${relative(location.project)} decides what Rojo reads of its folder`;
 		case "ignored":
@@ -93,24 +99,35 @@ function outcomeOf(location: FileLocation, cwd: string): string {
 	}
 }
 
+type DiagnosticText = (diagnostic: Diagnostic, withResource: boolean) => string;
+
 export class WhereLog {
 	constructor(
 		private readonly cwd: string,
 		private readonly answers: WhereAnswers
 	) {}
 
+	private readonly plainText: DiagnosticText = (diagnostic, withResource) =>
+		defanged(
+			withResource
+				? renderDiagnostic(diagnostic, this.cwd)
+				: diagnosticSummary(diagnostic, this.cwd)
+		);
+
 	lines(): string[] {
 		return this.blocks().flatMap(({ lines }) => lines);
 	}
 
-	blocks(): {
+	blocks(text: DiagnosticText = this.plainText): {
 		lines: string[];
 		requireLines: string[];
 		requires: string[];
 	}[] {
 		return this.answers.bySource().map((all) => {
 			const answers = WhereAnswers.withoutOutside(all);
-			const lines = answers.map((answer) => this.describe(answer));
+			const lines = answers.map((answer) =>
+				defanged(this.describe(answer))
+			);
 			const agreed =
 				new Set(answers.map(({ config }) => config)).size ===
 					this.answers.configCount &&
@@ -118,20 +135,20 @@ export class WhereLog {
 			const requires = [
 				...new Set(
 					answers.flatMap((answer) =>
-						answer.kind === "file"
+						answer.kind === "file" && !hasError(answer)
 							? (requireExpressionOf(answer.location) ?? [])
 							: []
 					)
 				),
 			];
 			const requirements = answers.map((answer) =>
-				answer.kind === "file"
+				answer.kind === "file" && !hasError(answer)
 					? requireNoteOf(answer.location)
 					: undefined
 			);
 			if (agreed || this.answers.configCount === 1)
 				return {
-					lines: [lines[0], ...this.sharedNotes(answers)],
+					lines: [lines[0], ...this.sharedNotes(answers, text)],
 					requireLines: [
 						...new Set(
 							requirements.filter((line) => line !== undefined)
@@ -142,7 +159,7 @@ export class WhereLog {
 			return {
 				lines: answers.flatMap((answer, index) => [
 					`${this.nameOf(answer)}: ${lines[index]}`,
-					...this.noted(answer),
+					...this.noted(answer, text),
 				]),
 				requireLines: answers.flatMap((answer, index) =>
 					requirements[index] === undefined
@@ -155,7 +172,19 @@ export class WhereLog {
 	}
 
 	print(logService: LogService): void {
-		const blocks = this.blocks();
+		const blocks = this.blocks((diagnostic, withResource) =>
+			logService.diagnosticText(diagnostic, withResource)
+		);
+		logService.annotate(
+			uniqueDiagnostics(
+				this.answers
+					.bySource()
+					.flatMap(WhereAnswers.withoutOutside)
+					.flatMap((answer) =>
+						answer.kind === "file" ? answer.diagnostics : []
+					)
+			)
+		);
 		if (blocks.length === 0) {
 			if (this.answers.stops.length > 0) return;
 			const { whyEmpty } = this.answers;
@@ -167,13 +196,15 @@ export class WhereLog {
 			return;
 		}
 		for (const block of blocks) {
-			logService.result(defanged(block.lines.join("\n")));
+			logService.result(block.lines.join("\n"));
 			if (block.requireLines.length > 0)
 				logService.note(block.requireLines.join("\n"));
 			else
 				for (const expression of block.requires)
 					logService.debug(`require: ${expression}`);
 		}
+		for (const note of this.answers.routelessNotes(this.cwd))
+			logService.notice(note);
 	}
 
 	emptyLine(): string | undefined {
@@ -184,30 +215,30 @@ export class WhereLog {
 				)
 			),
 		];
-		return sourcePaths.length > 0
-			? `No files in the source paths (${sourcePaths.join(", ")}).`
-			: undefined;
+		if (sourcePaths.length > 0)
+			return `No files in the source paths (${sourcePaths.join(", ")}).`;
+		const notes = this.answers.routelessNotes(this.cwd);
+		return notes.length > 0 ? notes.join("\n") : undefined;
 	}
 
 	private nameOf(answer: Answer): string {
-		return configPath(this.cwd, answer.config);
+		return defanged(configPath(this.cwd, answer.config));
 	}
 
-	private noted(answer: Answer): string[] {
+	private noted(answer: Answer, text: DiagnosticText): string[] {
 		if (answer.kind !== "file") return [];
 		const { source } = answer.location;
 		return answer.diagnostics.map(
 			(diagnostic) =>
-				`  ${
-					aboutRelatedFile(diagnostic, source)
-						? renderDiagnostic(diagnostic, this.cwd)
-						: diagnosticSummary(diagnostic, this.cwd)
-				}`
+				`  ${text(diagnostic, aboutRelatedFile(diagnostic, source))}`
 		);
 	}
 
-	private sharedNotes(answers: readonly Answer[]): string[] {
-		const notes = answers.map((answer) => this.noted(answer));
+	private sharedNotes(
+		answers: readonly Answer[],
+		text: DiagnosticText
+	): string[] {
+		const notes = answers.map((answer) => this.noted(answer, text));
 		const shared = notes[0].filter((note) =>
 			notes.every((own) => own.includes(note))
 		);
@@ -246,7 +277,7 @@ export class WhereLog {
 
 	private describe(answer: Answer): string {
 		return answer.kind === "file"
-			? describeLocation(answer.location, this.cwd)
+			? describeLocation(answer.location, this.cwd, answer.root)
 			: `${answer.instance} -> no file places it${this.whereToAdd(answer.folders, answer.fixes)}`;
 	}
 }

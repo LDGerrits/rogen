@@ -13,7 +13,7 @@ import { warningDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { CoreSyncbackService } from "../../../domain/syncback/core-syncback-service.js";
 import { WriteRun } from "../../../domain/write/write.js";
 import { CommandLine } from "../../../platform/environment/args.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { exitCode } from "../../../platform/commands/exit-code.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
@@ -79,6 +79,7 @@ describe("syncback command", () => {
 		fs = new MemoryFileSystemService();
 		await fs.createDirectory("/repo");
 		await fs.writeFile(abs("src/Combat/Server/Combat.luau"), "");
+		await fs.writeFile(abs("game.rbxl"), "place");
 		processes = new MockProcessService();
 		processes.installed.set("rojo", "/bin/rojo");
 		processes.outputs.set("/bin/rojo", {
@@ -116,7 +117,7 @@ describe("syncback command", () => {
 		);
 
 		expect(((await running) as ResultError<Error>).error.message).toContain(
-			"unexpected argument 'b' found: syncback takes one [PROJECT]"
+			"syncback takes one [PROJECT], and 'b' is a second"
 		);
 		expect(processes.spawned).toEqual([]);
 	});
@@ -206,7 +207,7 @@ describe("syncback command", () => {
 			expect.arrayContaining([
 				"Writing src/Combat/Server/Loot.luau",
 				"Removing src/Combat/Server/Combat.luau",
-				"Syncback would change 2 files (1 to write, 1 to remove).",
+				"Syncback would change 2 paths (1 to write, 1 to remove).",
 			])
 		);
 		expect(await fs.exists(abs("src/Combat/Server/Combat.luau"))).toBe(
@@ -229,7 +230,7 @@ describe("syncback command", () => {
 		expect(log.lines).toEqual([
 			"result: Removing src/Combat/Server/Combat.luau",
 			"result: Writing src/Combat/Server/Loot.luau",
-			"info: Syncback would change 2 files (1 to write, 1 to remove).",
+			"info: Syncback would change 2 paths (1 to write, 1 to remove).",
 		]);
 	});
 
@@ -309,7 +310,7 @@ describe("syncback command", () => {
 		]);
 	});
 
-	it("should say wouldWrite for the config and the syncback of a dry run, by the config file", async () => {
+	it("should say wouldWrite for a project file that is not there yet and for the syncback of a dry run, by the config file", async () => {
 		const { running, log } = start({
 			input: "game.rbxl",
 			"dry-run": true,
@@ -371,7 +372,7 @@ describe("syncback command", () => {
 
 		const document = log.json();
 		expect(document.syncback).toMatchObject({
-			outcome: "written",
+			outcome: "unchanged",
 			changes: [],
 		});
 		expect(document.changed).toBe(false);
@@ -562,7 +563,7 @@ describe("syncback command", () => {
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});
 
-	it("should report what it wrote, write the project file and exit as a shell reports Ctrl+C, when Ctrl+C comes while it writes", async () => {
+	it("should undo what it wrote and exit as a shell reports Ctrl+C, when Ctrl+C comes while it writes", async () => {
 		const lifecycle = new MockLifecycleService();
 		const { running, log } = start(
 			{ input: "game.rbxl", "non-interactive": true },
@@ -582,15 +583,10 @@ describe("syncback command", () => {
 		rojo.exit({ code: 0, signal: null });
 
 		expect(exitCode(await running, lifecycle.signal)).toBe(130);
-		expect(log.lines).toEqual([
-			"success: Wrote default.project.json.",
-			"info: Syncback wrote 2 changes.",
-		]);
-		expect(await fs.readFile(abs("src/Combat/Server/Loot.luau"))).toBe(
-			"return 1"
-		);
+		expect(log.lines).toEqual(["success: Wrote default.project.json."]);
+		expect(await fs.exists(abs("src/Combat/Server/Loot.luau"))).toBe(false);
 		expect(await fs.exists(abs("src/Combat/Server/Combat.luau"))).toBe(
-			false
+			true
 		);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});
@@ -625,7 +621,12 @@ describe("syncback command", () => {
 							file: abs("src/Combat/Server/Combat.luau"),
 						},
 					],
-					listed: [],
+					listed: [
+						{
+							kind: "remove",
+							file: abs("src/Combat/Server/Combat.luau"),
+						},
+					],
 					unplaced: [
 						{
 							instance: "Workspace.Part",
@@ -633,6 +634,7 @@ describe("syncback command", () => {
 						},
 					],
 					compiled: [],
+					leftBehind: [],
 				},
 				warnings: [
 					warningDiagnostic(
@@ -649,6 +651,7 @@ describe("syncback command", () => {
 					),
 				],
 				compiled: [],
+				leftBehind: [],
 				asked: false,
 			},
 		});
@@ -659,10 +662,52 @@ describe("syncback command", () => {
 		await running;
 
 		expect(said(log)).toEqual([
+			"Removing src/Combat/Server/Combat.luau",
 			"/repo/default.rogen.json - warning: Workspace.Part was left out: it has no route. (syncback.unplaced)",
 			"/repo/default.rogen.json - warning: Careful. (x.warn)",
-			"Syncback would change 1 file (1 to remove).",
+			"Syncback would change 1 path (1 to remove).",
 		]);
+	});
+
+	it("should count the folders it lists, as the listing shows them", async () => {
+		const project = validEntry().config;
+		const at = (file: string) => abs(file);
+		jest.spyOn(CoreSyncbackService.prototype, "run").mockResolvedValueOnce({
+			write: new WriteRun([]),
+			changed: false,
+			outcome: {
+				kind: "planned",
+				plan: {
+					project,
+					changes: [
+						{ kind: "write", file: at("src/Fold2/A.luau") },
+						{ kind: "remove", file: at("src/Fold") },
+					],
+					listed: [
+						{ kind: "write", file: at("src/Fold2/A.luau") },
+						{ kind: "write", file: at("src/Fold2") },
+						{ kind: "remove", file: at("src/Fold") },
+					],
+					unplaced: [],
+					compiled: [],
+					leftBehind: [],
+				},
+				warnings: [],
+				unplaced: [],
+				compiled: [],
+				leftBehind: [],
+				asked: false,
+			},
+		});
+		const { running, log } = start({
+			input: "game.rbxl",
+			"dry-run": true,
+		});
+		await running;
+
+		expect(said(log)).toContain(
+			"Syncback would change 3 paths (2 to write, 1 to remove)."
+		);
 	});
 
 	describe("with the configs on disk", () => {

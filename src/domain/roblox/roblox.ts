@@ -242,32 +242,108 @@ const RESERVED_WORDS: ReadonlySet<string> = new Set([
 	"while",
 ]);
 
+const INSTANCE_MEMBERS: ReadonlySet<string> = new Set([
+	"AddTag",
+	"AncestryChanged",
+	"Archivable",
+	"AttributeChanged",
+	"Changed",
+	"ChildAdded",
+	"ChildRemoved",
+	"ClassName",
+	"ClearAllChildren",
+	"Clone",
+	"DescendantAdded",
+	"DescendantRemoving",
+	"Destroy",
+	"Destroying",
+	"FindFirstAncestor",
+	"FindFirstAncestorOfClass",
+	"FindFirstAncestorWhichIsA",
+	"FindFirstChild",
+	"FindFirstChildOfClass",
+	"FindFirstChildWhichIsA",
+	"FindFirstDescendant",
+	"GetActor",
+	"GetAttribute",
+	"GetAttributeChangedSignal",
+	"GetAttributes",
+	"GetChildren",
+	"GetDebugId",
+	"GetDescendants",
+	"GetFullName",
+	"GetPropertyChangedSignal",
+	"GetTags",
+	"HasTag",
+	"IsA",
+	"IsAncestorOf",
+	"IsDescendantOf",
+	"IsPropertyModified",
+	"Name",
+	"Parent",
+	"QueryDescendants",
+	"RemoveTag",
+	"ResetPropertyToDefault",
+	"SetAttribute",
+	"UniqueId",
+	"WaitForChild",
+]);
+
+const indexedNames = (names: readonly string[]): string =>
+	names
+		.map((name) =>
+			INSTANCE_MEMBERS.has(name)
+				? `:WaitForChild(${JSON.stringify(name)})`
+				: /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&
+					  !RESERVED_WORDS.has(name)
+					? `.${name}`
+					: `[${JSON.stringify(name)}]`
+		)
+		.join("");
+
+const PLAYERS = 'game:GetService("Players").LocalPlayer';
+
 const CLONED_AT_RUNTIME: readonly {
 	readonly container: readonly string[];
 	readonly into: string;
+	readonly lives?: string;
 }[] = [
 	{
 		container: ["StarterPlayer", "StarterPlayerScripts"],
 		into: "each player",
+		lives: `${PLAYERS}.PlayerScripts`,
 	},
 	{
 		container: ["StarterPlayer", "StarterCharacterScripts"],
 		into: "each character",
 	},
-	{ container: ["StarterGui"], into: "each player" },
-	{ container: ["StarterPack"], into: "each player" },
+	{
+		container: ["StarterGui"],
+		into: "each player",
+		lives: `${PLAYERS}.PlayerGui`,
+	},
+	{
+		container: ["StarterPack"],
+		into: "each player",
+		lives: `${PLAYERS}.Backpack`,
+	},
 ];
+
+function clonedAtRuntime(instancePath: readonly string[]) {
+	return CLONED_AT_RUNTIME.find(({ container }) =>
+		container.every((name, index) => instancePath[index] === name)
+	);
+}
 
 export function whyNotRequirable(
 	instancePath: readonly string[]
 ): string | undefined {
-	const cloned = CLONED_AT_RUNTIME.find(({ container }) =>
-		container.every((name, index) => instancePath[index] === name)
-	);
-	return (
-		cloned &&
-		`${cloned.container[cloned.container.length - 1]} is cloned into ${cloned.into}`
-	);
+	const cloned = clonedAtRuntime(instancePath);
+	if (cloned === undefined) return undefined;
+	const reason = `${cloned.container[cloned.container.length - 1]} is cloned into ${cloned.into}`;
+	return cloned.lives === undefined
+		? reason
+		: `${reason}; on a client it is at ${cloned.lives}${indexedNames(instancePath.slice(cloned.container.length))}`;
 }
 
 export function requireExpression(
@@ -276,14 +352,7 @@ export function requireExpression(
 	const [service, ...names] = instancePath;
 	if (service === undefined || whyNotRequirable(instancePath) !== undefined)
 		return undefined;
-	return [
-		`game:GetService("${service}")`,
-		...names.map((name) =>
-			/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !RESERVED_WORDS.has(name)
-				? `.${name}`
-				: `[${JSON.stringify(name)}]`
-		),
-	].join("");
+	return `game:GetService("${service}")${indexedNames(names)}`;
 }
 
 const CLASSES_ROJO_INFERS_BELOW: ReadonlyMap<string, readonly string[]> =

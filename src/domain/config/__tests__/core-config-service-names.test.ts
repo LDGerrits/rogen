@@ -47,6 +47,16 @@ describe("CoreConfigService.resolveNames", () => {
 		]);
 	});
 
+	it("should fail on a config file that is not on disk", async () => {
+		await write("/repo/game.rogen.json", {});
+
+		const result = await service.resolveNames(["lobby.rogen.json"]);
+
+		expect(result.isErr() && result.error.message).toContain(
+			'"lobby.rogen.json" not found.'
+		);
+	});
+
 	it("should fail on a name both extensions of a config have", async () => {
 		await write("/repo/game.rogen.json", {});
 		await write("/repo/game.rogen.jsonc", {});

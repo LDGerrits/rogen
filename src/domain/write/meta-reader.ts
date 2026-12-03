@@ -8,7 +8,10 @@ import {
 	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticCollector } from "../../platform/diagnostics/diagnostic-collector.js";
-import { isMissingPath } from "../../platform/fs/file-system-service.js";
+import {
+	isDirectoryType,
+	isMissingPath,
+} from "../../platform/file-system/file-system-service.js";
 import {
 	RojoFile,
 	RojoMeta,
@@ -18,7 +21,7 @@ import {
 import { FolderMeta } from "./folder-meta.js";
 import { Placement } from "./placement.js";
 import { RoutedFile } from "./router.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export class PlacementMeta {
 	constructor(
@@ -59,8 +62,14 @@ export class MetaReader {
 	async read(
 		placement: Placement
 	): Promise<Result<PlacementMeta, Diagnostic[]>> {
+		const folderMetas = this.metasThatAreFolders(placement);
+		if (folderMetas.length > 0) return err(folderMetas);
 		const folders = await this.readFolderMetas(placement);
-		if (folders.isErr()) return folders;
+		if (folders.isErr())
+			return err([
+				...folders.error,
+				...(await this.errorsOfFileMetas(placement)),
+			]);
 		const folderMeta = folders.value.metas;
 
 		const sources = this.fileMetaSources(placement, folderMeta);
@@ -134,6 +143,55 @@ export class MetaReader {
 				uniqueDiagnostics(typos)
 			)
 		);
+	}
+
+	// Rojo reads the meta file beside a script or in a folder even when it is a folder.
+	private metasThatAreFolders(placement: Placement): Diagnostic[] {
+		const candidates = new Map<string, Set<string>>();
+		const names = (dir: string) =>
+			candidates.get(dir) ??
+			candidates
+				.set(
+					dir,
+					new Set([RojoFile.INIT_META, RojoFile.INIT_META_JSONC])
+				)
+				.get(dir)!;
+		for (const { entry } of placement.files) {
+			const dir = path.join(
+				entry.sourcePath,
+				path.dirname(entry.relativePath)
+			);
+			for (const name of entry.file.metaFiles) names(dir).add(name);
+		}
+		return [...candidates].flatMap(([dir, metaNames]) => {
+			const listing = placement.listing(path.normalize(dir));
+			return [...metaNames].flatMap((name) => {
+				const type = listing.get(name);
+				return type !== undefined && isDirectoryType(type)
+					? [
+							errorDiagnostic(
+								"meta.unreadable",
+								{ resource: path.join(dir, name) },
+								"the meta file could not be read: it is a folder."
+							),
+						]
+					: [];
+			});
+		});
+	}
+
+	private async errorsOfFileMetas(
+		placement: Placement
+	): Promise<Diagnostic[]> {
+		const files = new Set(
+			this.fileMetaSources(placement, []).flatMap(
+				({ siblings }) => siblings
+			)
+		);
+		const read = await Promise.all(
+			[...files].map((file) => this.readMeta(file))
+		);
+		return read.flatMap((meta) => (meta.isErr() ? meta.error : []));
 	}
 
 	private checkClassNames(
@@ -254,6 +312,12 @@ export class MetaReader {
 	private async readMeta(
 		file: string
 	): Promise<Result<ParsedMeta, Diagnostic[]>> {
+		// A pipe or socket never ends a read, and Rojo skips it as no meta.
+		if (
+			(await this.fileSystemService.exists(file)) &&
+			!(await this.fileSystemService.isFile(file))
+		)
+			return RojoMeta.parse("{}", file);
 		const text = await tryWithAsync(() =>
 			this.fileSystemService.readFile(file)
 		);

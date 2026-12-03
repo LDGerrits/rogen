@@ -5,9 +5,15 @@ import {
 	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
-import { FileChange, FileChangeType } from "../../platform/fs/file-changes.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
-import { IndexReader, IndexService } from "../../platform/fs/index-service.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../platform/file-system/file-changes.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import {
+	IndexReader,
+	IndexService,
+} from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { ConfigSelection, ConfigService } from "../config/config-service.js";
 import { SkippedPath } from "./write-service.js";
@@ -30,15 +36,20 @@ import {
 	WriteService,
 	WriteDraft,
 	Diagnosis,
+	Landings,
 	LocateQuery,
 	LocatedDiagnosis,
 	Locations,
 } from "./write-service.js";
+import { ConfigSpelling } from "./check/config-spelling.js";
+import { UnwrittenMounts } from "./check/unwritten-mounts.js";
 import {
 	AskedPaths,
 	outsideEveryConfig,
 	skippedByEveryConfig,
+	skippedMissing,
 	skippedOutside,
+	skippedUnplaced,
 } from "./asked-paths.js";
 import {
 	PreparedConfig,
@@ -56,7 +67,7 @@ import { ServiceCollection } from "../../platform/instantiation/service-collecti
 import {
 	DraftFileReader,
 	FileDraft,
-} from "../../platform/fs/draft-file-reader.js";
+} from "../../platform/file-system/draft-file-reader.js";
 
 interface WriteOptions {
 	readonly force?: boolean;
@@ -248,6 +259,17 @@ export class CoreWriteService implements WriteService {
 		});
 	}
 
+	async landings(
+		selection: ConfigSelection,
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>> {
+		const { set } = WriteSet.partition(selection);
+		const listing = await this.indexService.list(set.indexedPaths);
+		return this.instantiationService
+			.createInstance(Locator, listing, this.syncTools)
+			.landings(set.configs, asked);
+	}
+
 	async diagnose(query: LocateQuery): Promise<Result<Diagnosis, Error>> {
 		if (query.args.length === 0) {
 			const selection = await this.configService.select(
@@ -416,7 +438,9 @@ export class CoreWriteService implements WriteService {
 					.filter(({ warnings }) => warnings.length === 0)
 					.map(({ source }) => source),
 				configs
-			),
+			)
+				.concat(skippedMissing(configs))
+				.concat(skippedUnplaced(configs)),
 		});
 	}
 
@@ -478,7 +502,10 @@ export class CoreWriteService implements WriteService {
 							checked.config,
 							checked.findings,
 							checked.summary,
-							checked.readFiles
+							checked.readFiles,
+							await this.instantiationService
+								.createInstance(ProjectFileStaleness)
+								.isMissing(checked.config)
 						)
 					: CoreWriteService.unwritten(checked, failed);
 			})
@@ -491,12 +518,19 @@ export class CoreWriteService implements WriteService {
 		const stale = await this.instantiationService
 			.createInstance(ProjectFileStaleness)
 			.diagnostic(attempt.config, async () => attempt.projectFile);
-		if (!stale) return attempt;
+		const unwritten = await this.instantiationService
+			.createInstance(UnwrittenMounts)
+			.diagnostics(attempt.config);
+		const spelling = await this.instantiationService
+			.createInstance(ConfigSpelling)
+			.diagnostics(attempt.config);
+		const added = [...unwritten, ...spelling, ...(stale ? [stale] : [])];
+		if (added.length === 0) return attempt;
 		return {
 			...attempt,
 			findings: {
 				...attempt.findings,
-				warnings: [...attempt.findings.warnings, stale],
+				warnings: [...attempt.findings.warnings, ...added],
 			},
 		};
 	}
@@ -537,7 +571,8 @@ export class CoreWriteService implements WriteService {
 							written.value ? "wrote" : "unchanged",
 							findings,
 							summary,
-							readFiles
+							readFiles,
+							projectFile.globIgnorePaths
 						)
 			);
 		}
@@ -611,7 +646,8 @@ export class CoreWriteService implements WriteService {
 					kind ?? outcome.kind,
 					findings,
 					summary,
-					readFiles
+					readFiles,
+					outcome.ignores
 				);
 		}
 	}

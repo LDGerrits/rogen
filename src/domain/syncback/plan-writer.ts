@@ -1,24 +1,50 @@
 import path from "path";
-import { failureReason } from "../../base/errors.js";
-import { PathSet, samePath, toNative } from "../../base/path.js";
-import { tryWithAsync } from "../../base/result.js";
+import {
+	CancelledError,
+	ErrorUtils,
+	IoError,
+	failureReason,
+} from "../../base/errors.js";
+import { PathSet, ancestors, samePath, toNative } from "../../base/path.js";
+import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
 import {
 	FileSystemService,
+	FileType,
 	isDirectoryType,
-} from "../../platform/fs/file-system-service.js";
+	isMissingPath,
+} from "../../platform/file-system/file-system-service.js";
 import { ConfigLocations, WriteService } from "../write/write-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { Expected, MirrorPlan, Operation } from "./mirror-plan.js";
 import { landingMiss } from "./draft-routing.js";
-import {
-	SyncbackRequest,
-	SyncbackResult,
-	UnplacedInstance,
-} from "./syncback.js";
+import { PlanUndoLog } from "./plan-undo-log.js";
+import { SyncbackRequest, SyncbackResult } from "./syncback.js";
+
+interface Failure {
+	readonly cancelled: boolean;
+	readonly reason: string;
+	readonly full?: boolean;
+}
+
+const failureOf = (file: string, error: unknown): Failure => ({
+	cancelled: false,
+	reason: `${toNative(file)}: ${failureReason(error as Error)}`,
+	full: ErrorUtils.hasCode(error, "ENOSPC", "EDQUOT"),
+});
+
+const isLinkType = (type: FileType) => (type & FileType.SymbolicLink) !== 0;
+
+export interface ApplyHold {
+	/** A folder on the file system of the sources, where removed files wait. */
+	readonly trash: string;
+	readonly signal: AbortSignal;
+	/** Keeps `trash` when the run ends, because a file in it was not put back. */
+	keepTrash(): void;
+}
 
 export class PlanWriter {
 	constructor(
@@ -29,29 +55,64 @@ export class PlanWriter {
 
 	async write(
 		request: SyncbackRequest,
-		plan: MirrorPlan
-	): Promise<SyncbackResult> {
-		const done = await this.apply(plan);
-		const warnings = await this.verify(
-			request,
-			plan.expected.filter(({ file }) => !done.failed.has(file))
-		);
-		return {
+		plan: MirrorPlan,
+		hold: ApplyHold
+	): Promise<Result<SyncbackResult, Error>> {
+		const failure = await this.apply(plan, hold);
+		if (failure) return err(failure);
+		const warnings = await this.verify(request, plan.expected);
+		return ok({
 			project: request.project,
-			changes: plan.changes.filter(({ file }) => !done.failed.has(file)),
-			listed: plan.listed.filter(({ file }) => !done.failed.has(file)),
-			unplaced: [...plan.unplaced, ...done.unplaced],
+			changes: plan.changes,
+			listed: plan.listed,
+			unplaced: plan.unplaced,
 			compiled: plan.compiled,
+			leftBehind: plan.leftBehind,
 			warnings,
-		};
+		});
 	}
 
-	private async apply(plan: MirrorPlan): Promise<{
-		failed: Set<string>;
-		unplaced: UnplacedInstance[];
-	}> {
-		const failed = new Set<string>();
-		const unplaced: UnplacedInstance[] = [];
+	/**
+	 * All or nothing: at the first file it can't change, or when the run is
+	 * stopped, it undoes what it did, since going on would write a moved file's
+	 * new copy beside an old one that stays.
+	 */
+	private async apply(
+		plan: MirrorPlan,
+		hold: ApplyHold
+	): Promise<Error | undefined> {
+		const log = new PlanUndoLog(this.fileSystemService, hold.trash);
+		const failure = await this.applyAll(plan, hold.signal, log);
+		if (failure === undefined) {
+			await log.discard();
+			return undefined;
+		}
+		const left = await log.undo();
+		if (left.length === 0) {
+			await log.discard();
+			return failure.cancelled
+				? new CancelledError(
+						"Syncback stopped before it finished, so nothing was changed."
+					)
+				: new IoError(
+						`Syncback could not change ${failure.reason}. Nothing was changed.`,
+						failure.full
+							? "Free some space on the disk, then run syncback again."
+							: "Close whatever holds it, or fix its permissions, then run syncback again."
+					);
+		}
+		hold.keepTrash();
+		return new IoError(
+			`Syncback stopped (${failure.cancelled ? "it was interrupted" : failure.reason}) and could not undo all of it, so the source tree is not as it was: ${left.join("; ")}.`,
+			`Put these right by hand${left.some((state) => state.includes(hold.trash)) ? `: the removed files are in ${toNative(hold.trash)}` : ""}, then run syncback again.`
+		);
+	}
+
+	private async applyAll(
+		plan: MirrorPlan,
+		signal: AbortSignal,
+		log: PlanUndoLog
+	): Promise<Failure | undefined> {
 		const order = { write: 0, folder: 0, remove: 1, prune: 2 } as const;
 		const writes = plan.operations.filter(({ kind }) => kind === "write");
 		const created = new PathSet(
@@ -68,61 +129,84 @@ export class PlanWriter {
 		const operations = [...plan.operations].sort(
 			(a, b) => rank(a) - rank(b)
 		);
-		let mayRemoveOldFiles = true;
+		const respelling = await this.respellFolders(operations, log);
+		if (respelling) return respelling;
 		for (const operation of operations) {
-			if (!mayRemoveOldFiles && operation.kind === "remove") {
-				failed.add(operation.file);
-				unplaced.push({
-					instance: operation.instance,
-					reason: `${operation.file} was kept, since another file could not be written`,
-				});
-				continue;
-			}
+			if (signal.aborted) return { cancelled: true, reason: "" };
 			try {
 				if (operation.kind === "write")
-					await this.fileSystemService.writeFileBytes(
-						operation.file,
-						operation.bytes
-					);
+					await log.write(operation.file, operation.bytes);
 				else if (operation.kind === "folder")
-					await this.fileSystemService.createDirectory(
-						operation.file
-					);
+					await log.createFolder(operation.file);
 				else if (operation.kind === "remove") {
 					const renamed = writes.find(({ file }) =>
 						samePath(file, operation.file)
 					);
-					if (renamed)
-						await this.fileSystemService.rename(
-							operation.file,
-							renamed.file,
-							true
-						);
-					else await this.fileSystemService.delete(operation.file);
+					if (renamed) await log.rename(operation.file, renamed.file);
+					else await log.remove(operation.file);
 				} else if (await this.isEmptyFolder(operation.file))
-					await this.fileSystemService.delete(operation.file, true);
+					await log.prune(operation.file);
 			} catch (error) {
-				if (operation.kind === "write" || operation.kind === "folder")
-					mayRemoveOldFiles = false;
-				failed.add(operation.file);
-				unplaced.push({
-					instance: operation.instance,
-					reason: `${operation.file} could not be changed: ${failureReason(error as Error)}`,
-				});
+				return failureOf(operation.file, error);
 			}
 		}
-		return { failed, unplaced };
+		return undefined;
+	}
+
+	/**
+	 * Where the file system ignores case, a folder renamed by letter case alone
+	 * is the folder to remove and the folder to write into at once, so it gets
+	 * its new spelling before anything is written.
+	 */
+	private async respellFolders(
+		operations: readonly Operation[],
+		log: PlanUndoLog
+	): Promise<Failure | undefined> {
+		const pruned = operations.filter(({ kind }) => kind === "prune");
+		const respelt = new Set<string>();
+		for (const { file } of operations.filter(
+			({ kind }) => kind === "write" || kind === "folder"
+		))
+			for (const dir of [...ancestors(file)].reverse())
+				for (const old of pruned)
+					if (
+						path.basename(old.file) !== path.basename(dir) &&
+						samePath(old.file, dir) &&
+						!respelt.has(dir)
+					) {
+						respelt.add(dir);
+						try {
+							await log.rename(old.file, dir);
+						} catch (error) {
+							if (!isMissingPath(error as Error))
+								return failureOf(old.file, error);
+						}
+					}
+		return undefined;
 	}
 
 	private async isEmptyFolder(dir: string): Promise<boolean> {
+		const beside = await tryWithAsync(() =>
+			this.fileSystemService.readDirectory(path.dirname(dir))
+		);
+		const name = path.basename(dir);
+		const self = beside.isOk()
+			? beside.value.find(([other]) => samePath(other, name))
+			: undefined;
+		if (self && isLinkType(self[1])) return false;
+		return this.isEmptyTree(dir);
+	}
+
+	private async isEmptyTree(dir: string): Promise<boolean> {
 		const entries = await tryWithAsync(() =>
 			this.fileSystemService.readDirectory(dir)
 		);
 		if (entries.isErr()) return false;
 		for (const [name, type] of entries.value)
 			if (
+				isLinkType(type) ||
 				!isDirectoryType(type) ||
-				!(await this.isEmptyFolder(path.join(dir, name)))
+				!(await this.isEmptyTree(path.join(dir, name)))
 			)
 				return false;
 		return true;

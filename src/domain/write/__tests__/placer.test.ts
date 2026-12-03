@@ -3,8 +3,8 @@ import {
 	Diagnostic,
 	DiagnosticSeverity,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
-import { IndexReader } from "../../../platform/fs/index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
+import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
 import { Placement } from "../placement.js";
 import {

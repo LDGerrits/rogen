@@ -1,10 +1,11 @@
 import { compareByCodePoint } from "../../base/collections.js";
-import { ancestors } from "../../base/path.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { ancestors, isInside } from "../../base/path.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { instanceKey } from "../roblox/roblox.js";
 import {
 	CompiledChange,
+	LeftBehind,
 	SyncbackChange,
 	SyncbackPlan,
 	UnplacedInstance,
@@ -116,7 +117,8 @@ export class MirrorPlan implements SyncbackPlan {
 		readonly operations: readonly Operation[],
 		private readonly before: ReadonlyMap<string, Uint8Array | undefined>,
 		readonly expected: readonly Expected[],
-		readonly listed: readonly SyncbackChange[]
+		readonly listed: readonly SyncbackChange[],
+		readonly leftBehind: readonly LeftBehind[] = []
 	) {
 		this.compiled = outermost(compiled);
 		this.changes = withoutRemovedInside(
@@ -125,6 +127,50 @@ export class MirrorPlan implements SyncbackPlan {
 					kind === "remove" || kind === "prune" ? "remove" : "write",
 				file,
 			}))
+		);
+	}
+
+	/** The plan with other operations, and what the difference left out. */
+	withOperations(
+		operations: readonly Operation[],
+		unplaced: readonly UnplacedInstance[],
+		leftBehind: readonly LeftBehind[],
+		kept: readonly string[]
+	): MirrorPlan {
+		const removing = (list: readonly Operation[]) =>
+			new Set(
+				list
+					.filter(({ kind }) => kind === "remove" || kind === "prune")
+					.map(({ file }) => file)
+			);
+		const earlier = removing(this.operations);
+		const now = removing(operations);
+		const writing = (list: readonly Operation[]) =>
+			new Set(
+				list
+					.filter(({ kind }) => kind === "write")
+					.map(({ file }) => file)
+			);
+		const wrote = writing(this.operations);
+		const writes = writing(operations);
+		const listed = this.listed.filter(({ kind, file }) =>
+			kind === "remove"
+				? (!earlier.has(file) || now.has(file)) &&
+					!kept.some((held) => isInside(held, file))
+				: !wrote.has(file) || writes.has(file)
+		);
+		const shown = new Set(listed.map(({ file }) => file));
+		for (const file of now)
+			if (!shown.has(file)) listed.push({ kind: "remove", file });
+		return new MirrorPlan(
+			this.project,
+			[...this.unplaced, ...unplaced],
+			this.compiled,
+			operations,
+			this.before,
+			this.expected,
+			withoutRemovedInside(listed),
+			[...this.leftBehind, ...leftBehind]
 		);
 	}
 

@@ -1,6 +1,6 @@
 import path from "path";
 import { contains, samePath, toPosix } from "../../base/path.js";
-import { FileReader } from "../../platform/fs/file-system-service.js";
+import { FileReader } from "../../platform/file-system/file-system-service.js";
 import { CompiledPath } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
 import {

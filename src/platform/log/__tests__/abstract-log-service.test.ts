@@ -142,6 +142,16 @@ describe("AbstractLogService failure", () => {
 		expect(logService.lines.slice(1)).toEqual(["outro: init cancelled."]);
 	});
 
+	it("should say what a cancelled run did when no frame is open", () => {
+		logService.failure(
+			new CancelledError("Syncback stopped, so nothing was changed.")
+		);
+
+		expect(logService.lines).toEqual([
+			"notice: Syncback stopped, so nothing was changed.",
+		]);
+	});
+
 	it("should print only the error for a failure before any command ran", () => {
 		logService.intro("rogen");
 

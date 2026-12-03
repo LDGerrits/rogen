@@ -2,7 +2,7 @@ import path from "path";
 import { selfAndAncestors } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { ProcessService } from "../../platform/process/process-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 const TIMEOUT_MS = 30_000;
 const ENTRIES_PER_RUN = 100;

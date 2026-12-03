@@ -1,11 +1,14 @@
 import { jest } from "@jest/globals";
 import { toPosix } from "../../../base/path.js";
 import { DiagnosticSeverity } from "../../../platform/diagnostics/diagnostic.js";
-import { FileChangeType } from "../../../platform/fs/file-changes.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
-import { IndexReader, Listing } from "../../../platform/fs/index-service.js";
+import { FileChangeType } from "../../../platform/file-system/file-changes.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
+import {
+	IndexReader,
+	Listing,
+} from "../../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { ScannedRoot } from "../root-scanner.js";
 import {
@@ -57,6 +60,39 @@ describe("RootScanner", () => {
 
 		beforeEach(() => {
 			fs = new MemoryFileSystemService();
+		});
+
+		describe("a name that is not valid UTF-8", () => {
+			it("should be left out and reported, as Rojo can't read it", async () => {
+				const index = new Listing(
+					new Map([
+						[
+							toPosix(abs("src")),
+							new Map([
+								["Fine.luau", FileType.File],
+								["Svc\uFFFD@server.luau", FileType.File],
+							]),
+						],
+					])
+				);
+				const config = configOf({
+					sourcePaths: [abs("src")],
+					ignored: [],
+				});
+
+				const [root] = (
+					await pipelineOf(fs, index).place(config)
+				).unwrap().roots;
+
+				expect(files(root)).toEqual(["script:Fine.luau"]);
+				expect(root.oddNames).toEqual([
+					{
+						source: `${toPosix(abs("src"))}/Svc\uFFFD@server.luau`,
+						reason: expect.stringContaining("not valid UTF-8"),
+						leftOut: true,
+					},
+				]);
+			});
 		});
 
 		describe("a name with a backslash", () => {

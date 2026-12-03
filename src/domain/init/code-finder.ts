@@ -1,17 +1,18 @@
 import path from "path";
+import { ignoringGlob } from "../../base/glob.js";
 import { containsPosix, joinPosix, toPosix } from "../../base/path.js";
 import {
 	FileType,
 	isDirectoryType,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { DEFAULT_SOURCE_PATH } from "../config/config.js";
-import { routeWordsOf } from "../write/write.js";
+import { hasRouteSyntax, routeWordsOf } from "../write/write.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { DetectedWorkspace } from "../toolchain/toolchain.js";
 import { ROJO_TEMPLATE_NODES } from "./starter-project.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export interface DirectoryLayout {
 	readonly codeFolders: readonly string[];
@@ -182,6 +183,83 @@ export class CodeFinder {
 		);
 	}
 
+	async scriptSuffixKeys(
+		cwd: string,
+		dirs: readonly string[],
+		routed: readonly string[],
+		skipped: readonly string[],
+		ignored: readonly string[]
+	): Promise<Set<string>> {
+		const found = new Set<string>();
+		const visit = async (dir: string): Promise<void> => {
+			for (const [name, type] of await this.entriesOf(dir)) {
+				const relative = toPosix(
+					path.relative(cwd, path.join(dir, name))
+				);
+				if (
+					isHiddenOrVendored(name) ||
+					skipped.includes(relative) ||
+					ignoringGlob(relative, ignored) !== undefined
+				)
+					continue;
+				if (isDirectoryType(type)) {
+					if (!routed.includes(name))
+						await visit(path.join(dir, name));
+					continue;
+				}
+				const file = new RojoFile(name, SyncRules.DEFAULT);
+				if (file.isLuau && file.scriptSuffix !== undefined)
+					found.add(file.scriptSuffix);
+			}
+		};
+		for (const dir of dirs) await visit(path.join(cwd, dir));
+		return found;
+	}
+
+	async holdsNoInstances(dir: string): Promise<boolean> {
+		let entries: [string, FileType][];
+		try {
+			entries = await this.fileReader.readDirectory(dir);
+		} catch {
+			return false;
+		}
+		return entries.every(([name, type]) => {
+			if (isDirectoryType(type)) return false;
+			const file = new RojoFile(name, SyncRules.DEFAULT);
+			return file.kind === undefined && !file.isMeta;
+		});
+	}
+
+	async syntaxPaths(
+		cwd: string,
+		dirs: readonly string[],
+		ignored: readonly string[]
+	): Promise<string[]> {
+		const found: string[] = [];
+		const visit = async (dir: string): Promise<void> => {
+			for (const [name, type] of await this.entriesOf(dir)) {
+				const relative = toPosix(
+					path.relative(cwd, path.join(dir, name))
+				);
+				if (
+					isHiddenOrVendored(name) ||
+					ignoringGlob(relative, ignored) !== undefined
+				)
+					continue;
+				if (isDirectoryType(type)) {
+					if (hasRouteSyntax(name, "folder")) found.push(relative);
+					else await visit(path.join(dir, name));
+				} else if (isFileType(type) && hasRouteSyntax(name, "file")) {
+					const file = new RojoFile(name, SyncRules.DEFAULT);
+					if (file.kind !== undefined && !file.isMeta)
+						found.push(relative);
+				}
+			}
+		};
+		for (const dir of dirs) await visit(path.join(cwd, dir));
+		return found.sort();
+	}
+
 	async codeOutside(
 		cwd: string,
 		held: readonly string[],
@@ -212,7 +290,12 @@ export class CodeFinder {
 					);
 				else if (await this.holdsCode(path.join(cwd, relative)))
 					found.push(relative);
-			} else if (isFileType(type) && isScript(name)) found.push(relative);
+			} else if (
+				isFileType(type) &&
+				isScript(name) &&
+				(folder !== "." || !isCompiledScript(name))
+			)
+				found.push(relative);
 		}
 		return found.sort();
 	}

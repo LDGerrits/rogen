@@ -6,6 +6,7 @@ export const KEY = {
 	up: "\x1b[A",
 	down: "\x1b[B",
 	ctrlC: "\x03",
+	ctrlD: "\x04",
 } as const;
 
 export class ScriptedTerminal {

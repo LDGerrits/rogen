@@ -9,6 +9,7 @@ import {
 	errorDiagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
+import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { WhereAnswers } from "../where-answers.js";
 import { WhereFileEntry } from "../where-document.js";
 import { WhereLog } from "../where-log.js";
@@ -74,6 +75,29 @@ describe("WhereLog", () => {
 				})
 			).toEqual(
 				"src/Vendor/Lib.luau -> mounted · the tree mounts it at ReplicatedStorage/Vendor"
+			);
+		});
+
+		it("should name the project when a mount is the tree's root", () => {
+			expect(
+				lineOf({
+					status: "mounted",
+					source: "/repo/src/init.luau",
+					exists: true,
+					node: [],
+					instancePath: ["default"],
+				})
+			).toEqual("src/init.luau -> default · mounted, which Rojo reads");
+			expect(
+				lineOf({
+					status: "mounted",
+					source: "/repo/src/a/X.luau",
+					exists: true,
+					node: [],
+					instancePath: ["default", "a", "X"],
+				})
+			).toEqual(
+				"src/a/X.luau -> default/a/X · inside the mount at default, which Rojo reads"
 			);
 		});
 
@@ -490,6 +514,77 @@ describe("WhereLog", () => {
 			);
 		});
 
+		it("should say why a module in StarterPlayerScripts has none, and where it is at runtime", () => {
+			expect(
+				entry(
+					placedAt("/repo/src/Http.luau", [
+						"StarterPlayer",
+						"StarterPlayerScripts",
+						"hud",
+						"Http",
+					])
+				)
+			).toMatchObject({
+				requireNote:
+					'StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.hud.Http',
+			});
+			expect(
+				entry(
+					placedAt("/repo/src/Hit.server.luau", [
+						"ServerScriptService",
+						"Hit",
+					])
+				)
+			).not.toHaveProperty("requireNote");
+		});
+
+		it("should give a mounted module its require, and say why when it has none", () => {
+			const mounted = (
+				node: string[],
+				instancePath: string[]
+			): FileLocation => ({
+				status: "mounted",
+				source: "/repo/Packages/Promise.luau",
+				exists: true,
+				node,
+				instancePath,
+				code: "module",
+			});
+
+			expect(
+				entry(
+					mounted(
+						["StarterPlayer", "StarterPlayerScripts"],
+						["StarterPlayer", "StarterPlayerScripts", "Promise"]
+					)
+				)
+			).toMatchObject({
+				requireNote: expect.stringContaining("StarterPlayerScripts"),
+			});
+			expect(
+				entry(
+					mounted(
+						["ReplicatedStorage"],
+						["ReplicatedStorage", "Promise"]
+					)
+				)
+			).toMatchObject({
+				require: 'game:GetService("ReplicatedStorage").Promise',
+			});
+		});
+
+		it("should give a mounted file whose instance isn't known no require", () => {
+			expect(
+				entry({
+					status: "mounted",
+					source: "/repo/Packages/Promise.luau",
+					exists: true,
+					node: ["ReplicatedStorage", "Packages"],
+					code: "module",
+				})
+			).not.toHaveProperty("require");
+		});
+
 		it("should give none for a location that isn't placed", () => {
 			expect(
 				entry({
@@ -555,8 +650,26 @@ describe("WhereLog", () => {
 					placed(["StarterPlayer", "StarterPlayerScripts", "Util"]),
 				])
 			).toEqual([
-				"  no require by this path: StarterPlayerScripts is cloned into each player",
+				'  no require by this path: StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.Util',
 			]);
+		});
+
+		it("should give no require for a file that has an error about it, since the write stops on it", () => {
+			const location = placed(["ReplicatedStorage", "Util"]);
+			const error = errorDiagnostic(
+				"route.caseMismatch",
+				{ resource: location.source },
+				"Spell it server."
+			);
+			const [block] = reportOf([
+				["default", [location], [], [error]],
+			]).blocks();
+
+			expect(block.requireLines).toEqual([]);
+			expect(block.requires).toEqual([]);
+			expect(
+				documentOf([["default", [location], [], [error]]]).locations[0]
+			).not.toHaveProperty("require");
 		});
 
 		it("should give a module's require, and none for a file found in a folder", () => {
@@ -748,6 +861,73 @@ describe("WhereLog", () => {
 			);
 		});
 
+		it("should say that every config without routes places no file", () => {
+			const routeless = (name: string) => ({
+				config: mockConfig({
+					file: `/repo/${name}.rogen.json`,
+					sourcePaths: [],
+					routes: {},
+				}),
+				files: [],
+				instances: [],
+				queried: [],
+				diagnostics: [],
+				markers: [],
+			});
+			const report = new WhereLog(
+				"/repo",
+				new WhereAnswers({
+					everyFile: true,
+					asked: [],
+					errors: [],
+					skipped: [],
+					configs: [routeless("a"), routeless("b")],
+				})
+			);
+
+			expect(report.emptyLine()).toEqual(
+				"a.rogen.json, b.rogen.json have no routes, so they place no file. Name a file to see how Rojo reads it."
+			);
+		});
+
+		it("should name what the tree of a config without routes mounts, since that places its files", () => {
+			const report = new WhereLog(
+				"/repo",
+				new WhereAnswers({
+					everyFile: true,
+					asked: [],
+					errors: [],
+					skipped: [],
+					configs: [
+						{
+							config: mockConfig({
+								file: "/repo/lib.rogen.json",
+								sourcePaths: [],
+								routes: {},
+								project: {
+									tree: {
+										$className: "DataModel",
+										ReplicatedStorage: {
+											Lib: { $path: "src" },
+										},
+									},
+								},
+							}),
+							files: [],
+							instances: [],
+							queried: [],
+							diagnostics: [],
+							markers: [],
+						},
+					],
+				})
+			);
+
+			expect(report.emptyLine()).toEqual(
+				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it."
+			);
+		});
+
 		it("should say nothing when no config answered", () => {
 			expect(reportOf([]).emptyLine()).toBeUndefined();
 		});
@@ -839,6 +1019,57 @@ describe("WhereLog", () => {
 				"src/Types.luau -> ReplicatedStorage/Save · route * (fallback)",
 				"  src/Types.lua - warning: becomes the same instance as src/Types.luau. (tree.instanceClash)",
 			]);
+		});
+
+		it("should colour a printed diagnostic and annotate it for the workflow", () => {
+			const log = new MockLogService({
+				cwd: "/repo",
+				annotationsIn: "/repo",
+				color: true,
+			});
+
+			reportOf([
+				["default", [placed("/repo/src/U.luau")], [], [own]],
+			]).print(log);
+
+			expect(log.texts("result")).toEqual([
+				"src/U.luau -> ReplicatedStorage/Save · route * (fallback)\n  \u001b[33mwarning:\u001b[39m matched no route. (route.unrouted)",
+			]);
+			expect(log.texts("annotation")).toEqual([
+				"::warning file=src/U.luau,title=route.unrouted::matched no route.",
+			]);
+		});
+
+		it("should print the line of an instance no file places", () => {
+			const log = new MockLogService({ cwd: "/repo" });
+
+			reportOf(
+				[
+					[
+						"default",
+						[],
+						[
+							{
+								reference: InstanceReference.parse(
+									"ServerScriptService.Nowhere"
+								)!,
+								files: [],
+								folders: [],
+								fixes: [],
+							},
+						],
+					],
+				],
+				false,
+				[],
+				{},
+				[{ instance: "ServerScriptService.Nowhere" }]
+			).print(log);
+
+			expect(log.texts("result")).toEqual([
+				"ServerScriptService.Nowhere -> no file places it",
+			]);
+			expect(log.texts("annotation")).toEqual([]);
 		});
 
 		it("should print an error as an error", () => {

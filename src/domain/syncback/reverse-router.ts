@@ -45,7 +45,7 @@ export const instanceNameOf = (fileName: string): string =>
 	RojoFile.metaStemOf(fileName) ??
 	new RojoFile(fileName, SyncRules.DEFAULT).instanceName;
 
-const isInitName = (fileName: string) =>
+export const isInitName = (fileName: string) =>
 	fileName.startsWith(`${RojoFile.INIT_NAME}.`);
 
 export const instancePathIn = (
@@ -71,10 +71,15 @@ type ParentRoute =
 	| { readonly kind: "conflict"; readonly reason: string };
 
 export class ReverseRouter {
+	private readonly stemsOf = new WeakMap<
+		readonly (readonly string[])[],
+		Map<string, Set<string>>
+	>();
+
 	constructor(private readonly layout: SyncbackLayout) {}
 
-	place(instance: NewInstance): NewPlacement {
-		const placing = this.placeInSources(instance);
+	place(instance: NewInstance, vanishedFrom?: string): NewPlacement {
+		const placing = this.placeInSources(instance, vanishedFrom);
 		if (placing.kind !== "placed") return placing;
 		return {
 			kind: "placed",
@@ -131,6 +136,33 @@ export class ReverseRouter {
 			: [...file];
 	}
 
+	private routedStems(
+		files: readonly (readonly string[])[],
+		route: string
+	): ReadonlySet<string> {
+		const byRoute =
+			this.stemsOf.get(files) ?? new Map<string, Set<string>>();
+		this.stemsOf.set(files, byRoute);
+		let stems = byRoute.get(route);
+		if (stems === undefined) {
+			stems = new Set();
+			for (const other of files) {
+				const otherName = other[other.length - 1];
+				const suffix = new RojoFile(otherName, SyncRules.DEFAULT)
+					.scriptSuffix;
+				if (
+					suffix !== undefined &&
+					this.layout.config.keys.resolveDotRoute(suffix) === route
+				)
+					stems.add(
+						`${other.slice(0, -1).join("/")}\0${instanceNameOf(otherName)}`
+					);
+			}
+			byRoute.set(route, stems);
+		}
+		return stems;
+	}
+
 	private marked(
 		file: readonly string[],
 		files: readonly (readonly string[])[],
@@ -139,22 +171,17 @@ export class ReverseRouter {
 		const name = file[file.length - 1];
 		const stem = instanceNameOf(name);
 		const dir = file.slice(0, -1).join("/");
-		const routed = files.some((other) => {
-			const otherName = other[other.length - 1];
-			const suffix = new RojoFile(otherName, SyncRules.DEFAULT)
-				.scriptSuffix;
-			return (
-				other.slice(0, -1).join("/") === dir &&
-				instanceNameOf(otherName) === stem &&
-				suffix !== undefined &&
-				this.layout.config.keys.resolveDotRoute(suffix) === mark.route
-			);
-		});
+		const routed = this.routedStems(files, mark.route).has(
+			`${dir}\0${stem}`
+		);
 		if (routed || !name.startsWith(stem)) return name;
 		return `${stem}${mark.text}${name.slice(stem.length)}`;
 	}
 
-	private placeInSources(instance: NewInstance): NewPlacement {
+	private placeInSources(
+		instance: NewInstance,
+		vanishedFrom?: string
+	): NewPlacement {
 		const { parent } = instance;
 		for (let depth = parent.length; depth >= 1; depth--) {
 			const node = parent.slice(0, depth);
@@ -184,7 +211,7 @@ export class ReverseRouter {
 					`${maker.source} makes ${node.join("/")}, and a file holds no other files; make it a folder with an init file${this.patternAdvice(maker)}`
 				);
 		}
-		return this.asNewFeature(instance);
+		return this.asNewFeature(instance, vanishedFrom);
 	}
 
 	private besideDonors(
@@ -281,7 +308,10 @@ export class ReverseRouter {
 			: { kind: "keyed", key: keyed[0].key, depth };
 	}
 
-	private asNewFeature(instance: NewInstance): NewPlacement {
+	private asNewFeature(
+		instance: NewInstance,
+		vanishedFrom?: string
+	): NewPlacement {
 		const { parent, name, folder } = instance;
 		const roots = this.layout.sourcePaths;
 		const route = this.routeTo(parent);
@@ -289,6 +319,7 @@ export class ReverseRouter {
 			route.kind === "conflict" ? [] : parent.slice(route.depth);
 		const root =
 			this.layout.sourcePathHolding(path.posix.join(...below, name)) ??
+			vanishedFrom ??
 			this.layout.ownSourcePath;
 		if (root === undefined)
 			return conflict(

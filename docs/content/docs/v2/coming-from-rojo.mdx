@@ -34,18 +34,21 @@ In the folder that holds `default.project.json`, run `rogen init`. It moves no f
 }
 ```
 
-`src/shared` becomes a route, each key spelled as its folder is, and every file lands where Rojo put it, so your requires keep working. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it, so stop tracking the written file:
+The `tree` also keeps the `Workspace` with its Baseplate, `Lighting` and `SoundService` nodes of Rojo's template, left out above. `src/shared` becomes a route, each key spelled as its folder is, and every file lands where Rojo put it, so your requires keep working. `init` checks this against `rojo sourcemap` before it writes anything, and stops with [`init.liftDiffers`](/docs/v2/diagnostics#init-liftdiffers) when a file would land elsewhere. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it, so stop tracking the written file:
 
 ```bash
 echo '*.project.json' >> .gitignore
 git rm --cached default.project.json
 ```
 
+That line also ignores a project file you write by hand, such as a package's `lib.project.json`. Add a `!` line for each, as `!src/shared/Lib/default.project.json`, so it stays tracked. The `.gitignore` that `init` creates has them already.
+
 ## Sort by Feature
 
 Then move code into [feature folders](/docs/v2/routing/folders), one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it; `rogen where <file>` prints the new one:
 
 ```bash
+mkdir -p src/inventory/server src/inventory/client src/inventory/shared
 git mv src/server/services/InventoryService.luau src/inventory/server/
 git mv src/client/controllers/InventoryController.luau src/inventory/client/
 git mv src/shared/types/InventoryTypes.luau src/inventory/shared/

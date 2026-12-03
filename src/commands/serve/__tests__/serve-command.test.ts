@@ -9,7 +9,7 @@ import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-erro
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { exitCode, exitCodeOf } from "../../../platform/commands/exit-code.js";
 import { CommandLine } from "../../../platform/environment/args.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
@@ -503,7 +503,7 @@ describe("serve command", () => {
 				},
 				code: 0,
 				text: [
-					"info: Rojo stopped serving default.rogen.json.",
+					"info: Rojo stopped serving repo.",
 					"outro: Stopped serving.",
 				],
 				json: [
@@ -1040,6 +1040,32 @@ describe("serve command", () => {
 			]);
 		});
 
+		it("should start a server again on its address when its config stops ignoring a path", async () => {
+			const withIgnores = (globIgnorePaths: string[]) =>
+				memFs.writeFile(
+					"/repo/default.rogen.json",
+					JSON.stringify({
+						globIgnorePaths,
+						sourcePaths: ["src"],
+						routes: { "*": "ReplicatedStorage" },
+					})
+				);
+			await withIgnores(["src/A.luau"]);
+			void serve();
+			await settle();
+
+			await withIgnores([]);
+			await settle();
+
+			expect(logService.lines).toContainEqual(
+				"info: Stopped serving default.rogen.json: it no longer ignores a path, which Rojo only drops on a restart."
+			);
+			expect(processes.spawned.map(({ args }) => args)).toEqual([
+				["serve", "default.project.json", "--port", "34872"],
+				["serve", "default.project.json", "--port", "34872"],
+			]);
+		});
+
 		it("should end the JSON lines with the server running at shutdown, one moved while serving included", async () => {
 			void serve([], { json: true });
 			await settle();
@@ -1351,7 +1377,7 @@ describe("serve command", () => {
 
 		const error = await failureOf(serve([".", "lobby"]));
 
-		expect(error.message).toContain("unexpected argument 'lobby'");
+		expect(error.message).toContain("'lobby' is a second");
 		expect(processes.spawned).toEqual([]);
 	});
 

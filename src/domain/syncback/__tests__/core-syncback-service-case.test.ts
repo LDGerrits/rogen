@@ -7,7 +7,7 @@ jest.unstable_mockModule("../../../base/platform.js", () => ({
 }));
 
 const { MemoryFileSystemService } =
-	await import("../../../platform/fs/memory-file-system-service.js");
+	await import("../../../platform/file-system/memory-file-system-service.js");
 const { MockEnvironmentService } =
 	await import("../../../platform/environment/__tests__/mock-environment-service.js");
 const { MockProcessService } =
@@ -82,6 +82,64 @@ describe("CoreSyncbackService where the file system ignores case", () => {
 			plan: { unplaced: [] },
 		});
 		expect(runs).toBe(3);
+		expect(await fs.readFile(newFile)).toBe("return 2");
+	});
+
+	it("should rename a feature folder whose name only differs in case, though the old folder answers for the new name", async () => {
+		const fs = new MemoryFileSystemService();
+		const newFile = abs("src/shop/ShopService@Server.luau");
+		const listedAt = ".rogen-syncback/mirror/ServerScriptService";
+		await writeFiles(fs, "src/Shop/ShopService@Server.luau");
+		const config = configOf({ routes: ROUTES });
+		const selection = selectionOf(config);
+		const rojo = {
+			runOn: async () => {
+				await fs
+					.delete(abs(listedAt, "Shop"), true)
+					.catch(() => undefined);
+				await fs.writeFile(
+					abs(listedAt, "shop", "ShopService.luau"),
+					"return 2"
+				);
+				return ok({
+					project: config,
+					messages: [
+						`Writing ${listedAt}/shop/ShopService.luau`,
+						`Writing ${listedAt}/shop`,
+						`Removing ${listedAt}/Shop`,
+					].map((text) => ({ severity: "unrecognised", text })),
+				});
+			},
+		};
+		const exists = fs.exists.bind(fs);
+		fs.exists = async (file) =>
+			(await exists(file)) ||
+			(file === abs("src/shop") && (await exists(abs("src/Shop"))));
+		const service = syncbackServiceOf({
+			configService: new MockConfigService([]),
+			fileSystemService: fs,
+			writeService: writeServiceOf(fs),
+			rojoService: rojo as never,
+			environmentService: new MockEnvironmentService("/repo"),
+			processService: new MockProcessService(),
+			lifecycleService: new MockLifecycleService(),
+		});
+		const rename = jest.fn(fs.rename.bind(fs));
+		fs.rename = async (from, to, overwrite) =>
+			(await exists(from)) ? rename(from, to, overwrite) : undefined;
+
+		const { outcome } = await service.run(selection, {
+			input: "game.rbxl",
+			cwd: "/repo",
+			mode: "apply",
+		});
+
+		expect(outcome.kind).toBe("written");
+		expect(rename).toHaveBeenCalledWith(
+			abs("src/Shop"),
+			abs("src/shop"),
+			true
+		);
 		expect(await fs.readFile(newFile)).toBe("return 2");
 	});
 });

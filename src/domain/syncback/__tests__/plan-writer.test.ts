@@ -1,6 +1,7 @@
+import path from "path";
 import { err } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { selectionOf } from "../../config/__tests__/mock-config-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import {
@@ -13,6 +14,8 @@ import { WriteService } from "../../write/write-service.js";
 import { Expected, MirrorPlan, Operation } from "../mirror-plan.js";
 import { PlanWriter } from "../plan-writer.js";
 import { SyncbackRequest } from "../syncback.js";
+
+const TRASH = abs(".rogen-syncback/removed");
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const write = (file: string, text = "new"): Operation => ({
@@ -40,10 +43,18 @@ describe("PlanWriter", () => {
 	const planOf = (...operations: Operation[]) =>
 		new MirrorPlan(config, [], [], operations, new Map(), [], []);
 
+	let aborting: AbortController;
+	let trashKept: number;
+
 	const written = (...operations: Operation[]) =>
 		new PlanWriter(fs, writeServiceOf(fs)).write(
 			request,
-			planOf(...operations)
+			planOf(...operations),
+			{
+				trash: TRASH,
+				signal: aborting.signal,
+				keepTrash: () => trashKept++,
+			}
 		);
 
 	const refuseWritesTo = (refused: string) => {
@@ -55,6 +66,8 @@ describe("PlanWriter", () => {
 	};
 
 	beforeEach(() => {
+		aborting = new AbortController();
+		trashKept = 0;
 		fs = new MemoryFileSystemService();
 		config = configOf();
 		request = {
@@ -83,10 +96,10 @@ describe("PlanWriter", () => {
 			calls.push(`write ${file}`);
 			return writeBytes(file, content);
 		};
-		const deleted = fs.delete.bind(fs);
-		fs.delete = async (file) => {
-			calls.push(`remove ${file}`);
-			return deleted(file);
+		const renamed = fs.rename.bind(fs);
+		fs.rename = async (from, to, overwrite) => {
+			calls.push(`remove ${from}`);
+			return renamed(from, to, overwrite);
 		};
 
 		await written(remove(old), write(abs("src/New.luau")));
@@ -106,31 +119,22 @@ describe("PlanWriter", () => {
 		const result = await written(remove(old), write(fresh));
 
 		expect(await fs.exists(old)).toBe(true);
-		expect(result.changes).toEqual([]);
-		expect(result.unplaced).toEqual([
-			{
-				instance: fresh,
-				reason: `${fresh} could not be changed: denied`,
-			},
-			{
-				instance: old,
-				reason: `${old} was kept, since another file could not be written`,
-			},
-		]);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback could not change ${fresh}: denied. Nothing was changed.`
+		);
 	});
 
-	it("should list a file it could not write, and write the rest", async () => {
+	it("should stop at a file it could not write, and name it", async () => {
 		const refused = abs("src/Quest.luau");
 		const fine = abs("src/Raid.luau");
 		refuseWritesTo(refused);
 
 		const result = await written(write(refused), write(fine));
 
-		expect(await fs.exists(fine)).toBe(true);
-		expect(result.changes).toEqual([{ kind: "write", file: fine }]);
-		expect(result.unplaced).toMatchObject([
-			{ reason: expect.stringContaining("denied") },
-		]);
+		expect(await fs.exists(fine)).toBe(false);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback could not change ${refused}: denied. Nothing was changed.`
+		);
 	});
 
 	it("should remove a pruned folder only when nothing is left in it", async () => {
@@ -159,39 +163,473 @@ describe("PlanWriter", () => {
 		);
 
 		expect(await fs.exists(old)).toBe(true);
-		expect(result.unplaced).toEqual([
-			{ instance: made, reason: `${made} could not be changed: denied` },
-			{
-				instance: old,
-				reason: `${old} was kept, since another file could not be written`,
-			},
-		]);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback could not change ${made}:`
+		);
 	});
 
-	it("should go on removing old files when one could not be removed", async () => {
+	it("should stop at an old file it could not remove", async () => {
 		const stuck = abs("src/Stuck.luau");
 		const gone = abs("src/Gone.luau");
 		await fs.writeFile(stuck, "");
 		await fs.writeFile(gone, "");
-		const deleted = fs.delete.bind(fs);
-		fs.delete = async (file, recursive) => {
-			if (file === stuck) throw new Error("busy");
-			return deleted(file, recursive);
+		const renamed = fs.rename.bind(fs);
+		fs.rename = async (from, to, overwrite) => {
+			if (from === stuck) throw new Error("busy");
+			return renamed(from, to, overwrite);
 		};
 
-		const result = await written(remove(stuck), remove(gone));
+		const result = await written(remove(gone), remove(stuck));
 
-		expect(await fs.exists(gone)).toBe(false);
-		expect(result.changes).toEqual([{ kind: "remove", file: gone }]);
-		expect(result.unplaced).toEqual([
-			{ instance: stuck, reason: `${stuck} could not be changed: busy` },
-		]);
+		expect(await fs.exists(gone)).toBe(true);
+		expect(result.isErr() && result.error.message).toContain(
+			`Syncback could not change ${stuck}: busy. Nothing was changed.`
+		);
+	});
+
+	describe("when an operation fails", () => {
+		const refuseRenameOf = (refused: string) => {
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (from, to, overwrite) => {
+				if (from === refused) throw new Error("busy");
+				return renamed(from, to, overwrite);
+			};
+		};
+
+		const mixed = async () => {
+			await fs.writeFile(abs("src/A.luau"), "old a");
+			await fs.writeFile(abs("src/Gone.luau"), "old gone");
+			await fs.writeFile(abs("src/Stuck.luau"), "old stuck");
+			await fs.createDirectory(abs("src/Empty/Inner"));
+			return [
+				write(abs("src/A.luau"), "new a"),
+				write(abs("src/Deep/B.luau")),
+				{
+					kind: "folder",
+					file: abs("src/Folder"),
+					instance: "Folder",
+				} as Operation,
+				remove(abs("src/Gone.luau")),
+				prune(abs("src/Empty")),
+				remove(abs("src/Stuck.luau")),
+			];
+		};
+
+		const treeOf = async () => {
+			const found: Record<string, string | null> = {};
+			const walk = async (folder: string) => {
+				for (const [name] of await fs.readDirectory(folder)) {
+					const at = `${folder}/${name}`;
+					if (await fs.isDirectory(at)) {
+						found[at] = null;
+						await walk(at);
+					} else found[at] = await fs.readFile(at);
+				}
+			};
+			await walk(abs("src"));
+			return found;
+		};
+
+		it("should put the tree back when the last operation fails", async () => {
+			const operations = await mixed();
+			const before = await treeOf();
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			const result = await written(...operations);
+
+			expect(await treeOf()).toEqual(before);
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback could not change ${abs("src/Stuck.luau")}: busy. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
+			);
+			expect(await fs.exists(TRASH)).toBe(false);
+		});
+
+		it("should put the tree back when the first operation fails", async () => {
+			const operations = await mixed();
+			const before = await treeOf();
+			refuseWritesTo(abs("src/A.luau"));
+
+			const result = await written(...operations);
+
+			expect(await treeOf()).toEqual(before);
+			expect(result.isErr()).toBe(true);
+		});
+
+		it("should put the tree back when a middle operation fails", async () => {
+			const operations = await mixed();
+			const before = await treeOf();
+			refuseRenameOf(abs("src/Gone.luau"));
+
+			const result = await written(...operations);
+
+			expect(await treeOf()).toEqual(before);
+			expect(result.isErr()).toBe(true);
+		});
+
+		it("should put back a removed file when a later write fails", async () => {
+			const gone = abs("src/Gone.luau");
+			const refused = abs("src/Refused.luau");
+			await fs.writeFile(gone, "old gone");
+			const writeBytes = fs.writeFileBytes.bind(fs);
+			fs.writeFileBytes = async (file, content) => {
+				if (file === refused) throw new Error("denied");
+				return writeBytes(file, content);
+			};
+
+			await written(remove(gone), write(refused));
+
+			expect(await fs.readFile(gone)).toBe("old gone");
+			expect(await fs.exists(TRASH)).toBe(false);
+		});
+
+		it("should delete the removed files only after every operation worked", async () => {
+			const gone = abs("src/Gone.luau");
+			await fs.writeFile(gone, "old gone");
+
+			(await written(remove(gone), write(abs("src/New.luau")))).unwrap();
+
+			expect(await fs.exists(gone)).toBe(false);
+			expect(await fs.exists(TRASH)).toBe(false);
+		});
+
+		it("should put back a file removed across file systems", async () => {
+			const gone = abs("src/Gone.luau");
+			await fs.writeFile(gone, "old gone");
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (from, to, overwrite) => {
+				if (from === gone)
+					throw Object.assign(new Error("cross-device"), {
+						code: "EXDEV",
+					});
+				return renamed(from, to, overwrite);
+			};
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			await written(remove(gone), remove(abs("src/Stuck.luau")));
+
+			expect(await fs.readFile(gone)).toBe("old gone");
+		});
+
+		const crossDevice = (folder: string) => {
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (source, to, overwrite) => {
+				if (source === folder || to === folder)
+					throw Object.assign(new Error("cross-device"), {
+						code: "EXDEV",
+					});
+				return renamed(source, to, overwrite);
+			};
+		};
+
+		it("should put back a file when the work folder is on another file system", async () => {
+			const gone = abs("src/Gone.luau");
+			await fs.writeFile(gone, "old gone");
+			crossDevice(gone);
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			const result = await written(
+				remove(gone),
+				remove(abs("src/Stuck.luau"))
+			);
+
+			expect(await fs.readFile(gone)).toBe("old gone");
+			expect(result.isErr() && result.error.message).toContain(
+				"Nothing was changed."
+			);
+		});
+
+		it("should put back a folder when the work folder is on another file system", async () => {
+			await fs.writeFile(abs("src/Old/Deep/A.luau"), "a");
+			await fs.writeFile(abs("src/Old/B.luau"), "b");
+			crossDevice(abs("src/Old"));
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			await written(
+				remove(abs("src/Old")),
+				remove(abs("src/Stuck.luau"))
+			);
+
+			expect(await fs.readFile(abs("src/Old/Deep/A.luau"))).toBe("a");
+			expect(await fs.readFile(abs("src/Old/B.luau"))).toBe("b");
+		});
+
+		it("should put back a folder and a file removed from it", async () => {
+			await fs.writeFile(abs("src/Old/A.luau"), "a");
+			await fs.writeFile(abs("src/Old/B.luau"), "b");
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			refuseRenameOf(abs("src/Stuck.luau"));
+
+			await written(
+				remove(abs("src/Old/A.luau")),
+				remove(abs("src/Old")),
+				remove(abs("src/Stuck.luau"))
+			);
+
+			expect(await fs.readFile(abs("src/Old/A.luau"))).toBe("a");
+			expect(await fs.readFile(abs("src/Old/B.luau"))).toBe("b");
+		});
+
+		it("should report a write under a file as a failed change, not a failed undo", async () => {
+			await fs.writeFile(abs("src/Store"), "mine");
+
+			const result = await written(write(abs("src/Store/Types.luau")));
+
+			expect(result.isErr() && result.error.message).toContain(
+				`Syncback could not change ${abs("src/Store/Types.luau")}: not a directory. Nothing was changed.`
+			);
+			expect(await fs.readFile(abs("src/Store"))).toBe("mine");
+			expect(trashKept).toBe(0);
+		});
+
+		it("should report a write onto a folder as a failed change, not a failed undo", async () => {
+			await fs.createDirectory(abs("src/Types.luau"));
+
+			const result = await written(write(abs("src/Types.luau")));
+
+			expect(result.isErr() && result.error.message).toContain(
+				"Nothing was changed."
+			);
+			expect(await fs.isDirectory(abs("src/Types.luau"))).toBe(true);
+		});
+
+		it("should remove a file a write left half made", async () => {
+			const file = abs("src/Part.luau");
+			const writeBytes = fs.writeFileBytes.bind(fs);
+			fs.writeFileBytes = async (at, content) => {
+				await writeBytes(at, content.slice(0, 1));
+				throw Object.assign(new Error("no space"), { code: "ENOSPC" });
+			};
+
+			const result = await written(write(file));
+
+			expect(await fs.exists(file)).toBe(false);
+			expect(result.isErr() && result.error.message).toContain(
+				`Syncback could not change ${file}: no space. Nothing was changed.`
+			);
+			expect(result.isErr() && result.error.message).toContain(
+				"Free some space on the disk, then run syncback again."
+			);
+		});
+
+		it("should not prune a folder that is a link", async () => {
+			await fs.createDirectory(abs("elsewhere/Server"));
+			await fs.createSymbolicLink(
+				abs("elsewhere/Server"),
+				abs("src/Server")
+			);
+
+			(await written(prune(abs("src/Server")))).unwrap();
+
+			expect(await fs.isDirectory(abs("elsewhere/Server"))).toBe(true);
+			expect(await fs.exists(abs("src/Server"))).toBe(true);
+		});
+
+		it("should not prune a folder that holds a link", async () => {
+			await fs.createDirectory(abs("elsewhere/Server"));
+			await fs.createDirectory(abs("src/Old"));
+			await fs.createSymbolicLink(
+				abs("elsewhere/Server"),
+				abs("src/Old/Server")
+			);
+
+			(await written(prune(abs("src/Old")))).unwrap();
+
+			expect(await fs.exists(abs("src/Old/Server"))).toBe(true);
+		});
+
+		it("should put the tree back when the run is stopped between operations", async () => {
+			const a = abs("src/A.luau");
+			await fs.writeFile(a, "old a");
+			const writeBytes = fs.writeFileBytes.bind(fs);
+			fs.writeFileBytes = async (file, content) => {
+				await writeBytes(file, content);
+				aborting.abort();
+			};
+
+			const result = await written(
+				write(a, "new a"),
+				write(abs("src/B.luau"))
+			);
+
+			expect(await fs.readFile(a)).toBe("old a");
+			expect(await fs.exists(abs("src/B.luau"))).toBe(false);
+			expect(result.isErr() && result.error.name).toBe("CancelledError");
+			expect(result.isErr() && result.error.message).toContain(
+				"nothing was changed"
+			);
+		});
+
+		it("should put a pruned folder back when a later prune fails", async () => {
+			await fs.createDirectory(abs("src/Empty/Inner"));
+			await fs.createDirectory(abs("src/Other"));
+			const deleted = fs.delete.bind(fs);
+			fs.delete = async (file, recursive) => {
+				if (file === abs("src/Other")) throw new Error("busy");
+				return deleted(file, recursive);
+			};
+
+			await written(prune(abs("src/Empty")), prune(abs("src/Other")));
+
+			expect(await fs.isDirectory(abs("src/Empty/Inner"))).toBe(true);
+		});
+
+		it("should still succeed when the removed files can't be deleted from the work folder", async () => {
+			const gone = abs("src/Gone.luau");
+			await fs.writeFile(gone, "old gone");
+			const deleted = fs.delete.bind(fs);
+			fs.delete = async (file, recursive) => {
+				if (file === TRASH) throw new Error("busy");
+				return deleted(file, recursive);
+			};
+
+			const result = await written(remove(gone));
+
+			expect(result.isOk()).toBe(true);
+		});
+
+		it("should say it was interrupted when the run was stopped and can't be undone", async () => {
+			const a = abs("src/A.luau");
+			await fs.writeFile(a, "old a");
+			const writeBytes = fs.writeFileBytes.bind(fs);
+			let writes = 0;
+			fs.writeFileBytes = async (file, content) => {
+				if (writes++ > 0) throw new Error("locked");
+				await writeBytes(file, content);
+				aborting.abort();
+			};
+
+			const result = await written(
+				write(a, "new a"),
+				write(abs("src/B.luau"))
+			);
+
+			expect(result.isErr() && result.error.message).toContain(
+				`Syncback stopped (it was interrupted) and could not undo all of it`
+			);
+			expect(trashKept).toBe(1);
+		});
+
+		it("should say which files are left when it can't undo, and keep the removed ones", async () => {
+			const gone = abs("src/Gone.luau");
+			const fresh = abs("src/Fresh.luau");
+			const old = abs("src/Old.luau");
+			await fs.writeFile(gone, "old gone");
+			await fs.writeFile(old, "old");
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			await fs.createDirectory(abs("src/Empty"));
+			const deleted = fs.delete.bind(fs);
+			fs.delete = async (file, recursive) => {
+				if (file === fresh) throw new Error("locked");
+				return deleted(file, recursive);
+			};
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (from, to, overwrite) => {
+				if (from.startsWith(TRASH) || from === abs("src/Stuck.luau"))
+					throw new Error("locked");
+				return renamed(from, to, overwrite);
+			};
+			const writeBytes = fs.writeFileBytes.bind(fs);
+			fs.writeFileBytes = async (file, content) => {
+				if (file === old && new TextDecoder().decode(content) === "old")
+					throw new Error("locked");
+				if (file === abs("src/Refused.luau")) throw new Error("denied");
+				return writeBytes(file, content);
+			};
+
+			const result = await written(
+				write(fresh),
+				write(old, "newer"),
+				remove(gone),
+				prune(abs("src/Empty")),
+				remove(abs("src/Stuck.luau"))
+			);
+
+			const error = result.isErr() ? result.error : undefined;
+			expect(error?.message).toContain(
+				`Syncback stopped (${abs("src/Stuck.luau")}: locked) and could not undo all of it, so the source tree is not as it was: ` +
+					`${gone} was removed by this run and could not be put back; its content is kept at ${path.join(TRASH, "src", "Gone.luau")}; ` +
+					`${old} could not be set back to its earlier content; ` +
+					`${fresh} was made by this run and could not be removed.`
+			);
+			expect(error?.message).toContain(
+				`the removed files are in ${TRASH}`
+			);
+			expect(trashKept).toBe(1);
+			expect(
+				await fs.readFile(path.join(TRASH, "src", "Gone.luau"))
+			).toBe("old gone");
+		});
+
+		it("should say what is left when it can't undo a folder or a prune", async () => {
+			await fs.writeFile(abs("src/Stuck.luau"), "");
+			await fs.createDirectory(abs("src/Empty/Inner"));
+			const made = fs.createDirectory.bind(fs);
+			let pruned = false;
+			const deleted = fs.delete.bind(fs);
+			fs.delete = async (file, recursive) => {
+				if (file === abs("src/Made")) throw new Error("locked");
+				if (file !== abs("src/Empty")) return deleted(file, recursive);
+				await deleted(abs("src/Empty/Inner"), true);
+				pruned = true;
+				throw new Error("busy");
+			};
+			fs.createDirectory = async (folder) => {
+				if (pruned && folder.startsWith(abs("src/Empty")))
+					throw new Error("locked");
+				return made(folder);
+			};
+
+			const result = await written(
+				{ kind: "folder", file: abs("src/Made"), instance: "Made" },
+				prune(abs("src/Empty"))
+			);
+
+			expect(result.isErr() && result.error.message).toContain(
+				`${abs("src/Empty")} was removed by this run and could not be made again; ${abs("src/Made")} was a folder made by this run and could not be removed.`
+			);
+		});
+
+		it.each(["Theirs.txt", "Sub/Theirs.txt"])(
+			"should not remove a folder it made when %s is in it now",
+			async (theirs) => {
+				const made = abs("src/Made");
+				await fs.writeFile(abs("src/Stuck.luau"), "");
+				const renamed = fs.rename.bind(fs);
+				fs.rename = async (from, to, overwrite) => {
+					if (from === abs("src/Stuck.luau")) {
+						await fs.createDirectory(`${made}/A`);
+						await fs.writeFile(`${made}/${theirs}`, "");
+						throw new Error("busy");
+					}
+					return renamed(from, to, overwrite);
+				};
+
+				const result = await written(
+					{ kind: "folder", file: made, instance: "Made" },
+					remove(abs("src/Stuck.luau"))
+				);
+
+				expect(await fs.exists(`${made}/${theirs}`)).toBe(true);
+				expect(result.isErr() && result.error.message).toContain(
+					`${made} was a folder made by this run and could not be removed.`
+				);
+			}
+		);
+	});
+
+	it("should leave a file to remove that is already gone alone", async () => {
+		const result = await written(remove(abs("src/Missing.luau")));
+
+		expect(result.isOk()).toBe(true);
 	});
 
 	it("should leave a pruned folder that is already gone alone", async () => {
 		const missing = abs("src/Missing");
 
-		const result = await written(prune(missing));
+		const result = (await written(prune(missing))).unwrap();
 
 		expect(result.unplaced).toEqual([]);
 		expect(await fs.exists(missing)).toBe(false);
@@ -207,18 +645,25 @@ describe("PlanWriter", () => {
 			expected: readonly Expected[],
 			...operations: Operation[]
 		) =>
-			new PlanWriter(fs, writeServiceOf(fs)).write(
-				request,
-				new MirrorPlan(
-					config,
-					[],
-					[],
-					operations,
-					new Map(),
-					expected,
-					[]
+			new PlanWriter(fs, writeServiceOf(fs))
+				.write(
+					request,
+					new MirrorPlan(
+						config,
+						[],
+						[],
+						operations,
+						new Map(),
+						expected,
+						[]
+					),
+					{
+						trash: TRASH,
+						signal: aborting.signal,
+						keepTrash: () => trashKept++,
+					}
 				)
-			);
+				.then((result) => result.unwrap());
 
 		beforeEach(() => {
 			config = configOf({ routes: ROUTES });
@@ -322,11 +767,16 @@ describe("PlanWriter", () => {
 						),
 					],
 					[]
-				)
+				),
+				{
+					trash: TRASH,
+					signal: aborting.signal,
+					keepTrash: () => trashKept++,
+				}
 			);
 
 			expect(await fs.exists(file)).toBe(true);
-			expect(result.warnings).toEqual([]);
+			expect(result.unwrap().warnings).toEqual([]);
 		});
 	});
 });

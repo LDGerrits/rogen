@@ -38,6 +38,8 @@ export interface LogService {
 		found: readonly Diagnostic[],
 		how?: DiagnosticsPresentation
 	): void;
+	annotate(found: readonly Diagnostic[]): void;
+	diagnosticText(diagnostic: Diagnostic, withResource: boolean): string;
 	failure(error: Error, command?: string): void;
 	crash(error: unknown): void;
 }

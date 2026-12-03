@@ -1,4 +1,5 @@
 import { UsageError } from "../../base/errors.js";
+import { IpAddress } from "../../base/ip-address.js";
 import { samePath, shownFrom } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { commandWith, shellWord } from "../../base/strings.js";
@@ -73,6 +74,10 @@ export class ServePorts {
 	}
 
 	get portError(): UsageError | undefined {
+		if (this.host !== undefined && !IpAddress.parse(this.host))
+			return new UsageError(
+				`Invalid value "${this.host}" for '--address': it is not an IP address.`
+			);
 		return this.port.isErr() ? this.port.error : undefined;
 	}
 
@@ -173,10 +178,14 @@ export class ServePorts {
 				: ` ${this.otherArgs.map(shellWord).join(" ")}`;
 		const serve = `${commandWith("rogen serve", await this.configService.referenceTo(config.file, this.cwd))} --port`;
 		const command = `${serve} ${free ?? "<port>"}${rest}`;
+		const stop =
+			this.port.unwrapOr(undefined) === undefined
+				? `Stop it, set a servePort in ${this.nameOf(config)}, or`
+				: "Stop it or";
 		return errorDiagnostic(
 			"serve.portTaken",
 			{ resource: config.file },
-			`Port ${address.port} is ${by}. Stop it, set a servePort in ${this.nameOf(config)}, or run '${serve} <port>${rest}'.`,
+			`Port ${address.port} is ${by}. ${stop} run '${serve} <port>${rest}'.`,
 			free === undefined
 				? []
 				: [

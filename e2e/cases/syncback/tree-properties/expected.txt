@@ -7,9 +7,42 @@ stderr:
   default.rogen.json - warning: ServerScriptService was left out: a property or attribute changed in Studio, and routing made it, so the tree has no node for it; add one. (syncback.unplaced)
   Syncback wrote 1 change.
 
+$ rogen check
+exit 0
+
 written:
   default.project.json
   default.rogen.json
+
+default.project.json:
+{
+  "name": "game",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Version": {
+        "$className": "StringValue",
+        "$properties": {
+          "Value": "2.0"
+        },
+        "$attributes": {
+          "Build": {
+            "Float32": 7.0
+          }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Combat": {
+        "$path": {
+          "optional": "src/Combat/Server"
+        }
+      }
+    }
+  }
+}
 
 default.rogen.json:
 {
