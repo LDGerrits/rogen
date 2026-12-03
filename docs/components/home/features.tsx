@@ -20,39 +20,40 @@ interface TreeRow {
 
 const tree: TreeRow[] = [
 	{ luau: "src/", ts: "src/", depth: 0 },
-	{ luau: "Combat/", ts: "combat/", depth: 1 },
-	{ luau: "Inventory/", ts: "inventory/", depth: 1, selected: true },
-	{ luau: "client/", ts: "client/", depth: 2, colour: "client" },
+	{ luau: "Combat/", ts: "combat/", depth: 1, selected: true },
+	{ luau: "server/", ts: "server/", depth: 2, colour: "server" },
 	{
-		luau: "InventoryController.luau",
-		ts: "inventory-controller.ts",
+		luau: "CombatService.luau",
+		ts: "combat-service.ts",
 		depth: 3,
-		colour: "client",
-	},
-	{
-		luau: "InventoryHud.luau",
-		ts: "inventory-hud.tsx",
-		depth: 3,
-		colour: "client",
-	},
-	{
-		luau: "InventoryService@server.luau",
-		ts: "inventory-service@server.ts",
-		depth: 2,
 		colour: "server",
 	},
 	{
-		luau: "InventoryTypes.luau",
-		ts: "inventory-types.ts",
-		depth: 2,
-		colour: "replicated",
+		luau: "DamageService.luau",
+		ts: "damage-service.ts",
+		depth: 3,
+		colour: "server",
 	},
 	{
-		luau: "ItemIcons.rbxm",
-		ts: "item-icons.ts",
+		luau: "HitValidation.luau",
+		ts: "hit-validation.ts",
+		depth: 3,
+		colour: "server",
+	},
+	{
+		luau: "CombatController@client.luau",
+		ts: "combat-controller@client.ts",
+		depth: 2,
+		colour: "client",
+	},
+	{
+		luau: "CombatTypes.luau",
+		ts: "combat-types.ts",
 		depth: 2,
 		colour: "replicated",
 	},
+	{ luau: "Weapons.luau", ts: "weapons.ts", depth: 2, colour: "replicated" },
+	{ luau: "Inventory/", ts: "inventory/", depth: 1 },
 	{ luau: "Shop/", ts: "shop/", depth: 1 },
 ];
 
@@ -101,7 +102,8 @@ const BOUNDARY: Record<"luau" | "ts", { rows: Row[] } & Run> = {
 		rows: [
 			{ name: "src/", depth: 0 },
 			{ name: "Combat/", depth: 1 },
-			{ name: "CombatService@server.luau", depth: 2, selected: true },
+			{ name: "server/", depth: 2 },
+			{ name: "CombatService.luau", depth: 3, selected: true },
 			{ name: "CombatTypes.luau", depth: 2 },
 			{ name: "Inventory/", depth: 1 },
 			{ name: "InventoryService@server.luau", depth: 2 },
@@ -111,7 +113,7 @@ const BOUNDARY: Record<"luau" | "ts", { rows: Row[] } & Run> = {
 		output: [
 			"error[require_boundaries]: feature Combat requires feature Inventory: ReplicatedStorage.Shared.Inventory.ItemCatalog",
 			"",
-			"   ┌── /Users/me/my-game/src/Combat/CombatService@server.luau:4:21-76 ──",
+			"   ┌── /Users/me/my-game/src/Combat/server/CombatService.luau:4:21-76 ──",
 			"   │",
 			" 4 │ local ItemCatalog = require(ReplicatedStorage.Shared.Inventory.ItemCatalog)",
 			"   │                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
@@ -121,7 +123,8 @@ const BOUNDARY: Record<"luau" | "ts", { rows: Row[] } & Run> = {
 		rows: [
 			{ name: "src/", depth: 0 },
 			{ name: "combat/", depth: 1 },
-			{ name: "combat-service@server.ts", depth: 2, selected: true },
+			{ name: "server/", depth: 2 },
+			{ name: "combat-service.ts", depth: 3, selected: true },
 			{ name: "combat-types.ts", depth: 2 },
 			{ name: "inventory/", depth: 1 },
 			{ name: "inventory-service@server.ts", depth: 2 },
@@ -129,8 +132,8 @@ const BOUNDARY: Record<"luau" | "ts", { rows: Row[] } & Run> = {
 		],
 		command: "npx eslint src",
 		output: [
-			"/Users/me/my-game/src/combat/combat-service@server.ts",
-			'  1:25  error  Unexpected path "../inventory/item-catalog" imported in restricted zone  import/no-restricted-paths',
+			"/Users/me/my-game/src/combat/server/combat-service.ts",
+			'  1:25  error  Unexpected path "../../inventory/item-catalog" imported in restricted zone  import/no-restricted-paths',
 			"",
 			"✖ 1 problem (1 error, 0 warnings)",
 		],
