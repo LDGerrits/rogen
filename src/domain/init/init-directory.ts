@@ -39,9 +39,7 @@ export class InitDirectory {
 	}
 
 	get configFiles(): string[] {
-		return [...this.entries]
-			.filter(isConfigFileName)
-			.sort();
+		return [...this.entries].filter(isConfigFileName).sort();
 	}
 
 	otherProjectFiles(...except: string[]): string[] {
