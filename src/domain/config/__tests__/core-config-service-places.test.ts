@@ -692,7 +692,7 @@ describe("CoreConfigService selectCovering for an instance", () => {
 	it("should fail as before when the working directory holds a config that needs migrating", async () => {
 		await start({}, "/repo/src/match").catch(() => undefined);
 		service.registerFolderCheck(async (folder) =>
-			folder === "/repo/src/match"
+			folder === path.resolve("/repo/src/match")
 				? [
 						errorDiagnostic(
 							"legacy.config",

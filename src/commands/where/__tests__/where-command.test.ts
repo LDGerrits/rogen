@@ -1197,10 +1197,12 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(text()).toBe(
-				"out/Inventory/Server/Save.luau:12: x\nlib/Thing.luau:3: y"
+				toNative(
+					"out/Inventory/Server/Save.luau:12: x\nlib/Thing.luau:3: y"
+				)
 			);
 			expect(logService.texts("notice")).toEqual([
-				"note: out/Inventory/Server/Save.luau is compiled from src/Inventory/Server/Save.lang, which has the code to change.",
+				`note: ${toNative("out/Inventory/Server/Save.luau")} is compiled from ${toNative("src/Inventory/Server/Save.lang")}, which has the code to change.`,
 			]);
 		});
 
@@ -1410,7 +1412,7 @@ describe("where command", () => {
 
 				expect(result.isOk()).toBe(true);
 				expect(text()).toBe(
-					"places/lobby/src/Server/Only.luau:5: b\nServerScriptService.Main:2: c"
+					`${toNative("places/lobby/src/Server/Only.luau")}:5: b\nServerScriptService.Main:2: c`
 				);
 			});
 
