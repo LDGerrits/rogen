@@ -2,13 +2,17 @@ import { failureReason } from "../../base/errors.js";
 import { JsonStructure } from "../../base/json-structure.js";
 import { JsoncNode, parse } from "../../base/jsonc.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
+import { utf8TextOf } from "../../base/strings.js";
 import {
 	Diagnostic,
 	DiagnosticLocation,
 	DiagnosticPosition,
 	errorDiagnostic,
 } from "../diagnostics/diagnostic.js";
-import { FileSystemService, isMissingPath } from "../fs/file-system-service.js";
+import {
+	FileSystemService,
+	isMissingPath,
+} from "../file-system/file-system-service.js";
 import { JsoncDocumentReader } from "../jsonc/jsonc-document-reader.js";
 import { ConfigModel, ConfigSection, sectionPath } from "./config-models.js";
 
@@ -51,23 +55,22 @@ export class ConfigFileReader {
 	}
 
 	async read(file: string): Promise<Result<ConfigFile, ConfigFileFailure>> {
-		const text = await tryWithAsync(() => this.fileReader.readFile(file));
-		if (text.isErr()) {
-			const missing = isMissingPath(text.error);
-			const reason = failureReason(text.error);
-			return err({
-				kind: "unreadable",
-				missing,
-				reason,
-				diagnostics: [
-					unreadable(
-						{ resource: file, position: { line: 1, column: 1 } },
-						missing ? undefined : reason
-					),
-				],
-			});
+		const bytes = await tryWithAsync(() =>
+			this.fileReader.readFileBytes(file)
+		);
+		if (bytes.isErr()) {
+			return err(
+				unreadableFile(
+					file,
+					isMissingPath(bytes.error),
+					failureReason(bytes.error)
+				)
+			);
 		}
-		return this.parse(text.value, file);
+		const text = utf8TextOf(bytes.value);
+		if (text === undefined)
+			return err(unreadableFile(file, false, NOT_UTF8));
+		return this.parse(text, file);
 	}
 
 	parse(text: string, file: string): Result<ConfigFile, ConfigFileFailure> {
@@ -140,6 +143,27 @@ function nodeAt(
 	}
 
 	return node;
+}
+
+const NOT_UTF8 =
+	"the file is not UTF-8 (Windows PowerShell's > writes UTF-16). Save it as UTF-8";
+
+function unreadableFile(
+	file: string,
+	missing: boolean,
+	reason: string
+): ConfigFileFailure {
+	return {
+		kind: "unreadable",
+		missing,
+		reason,
+		diagnostics: [
+			unreadable(
+				{ resource: file, position: { line: 1, column: 1 } },
+				missing ? undefined : reason
+			),
+		],
+	};
 }
 
 const unreadable = (location: DiagnosticLocation, reason?: string) =>

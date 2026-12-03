@@ -151,9 +151,10 @@ export class WrittenTree {
 		return this.keep(tree, this.span);
 	}
 
-	private keep(value: unknown, span: JsoncSpan): unknown {
+	private keep(value: unknown, span: JsoncSpan, typed = false): unknown {
 		if (isSameJson(value, span.value)) return this.raw(span);
-		if (!isObject(value) || !span.properties) return value;
+		if (!isObject(value) || !span.properties)
+			return typed ? PropertyValues.typed({ value }).value : value;
 		const names = span.properties.map(({ name }) => name);
 		if (new Set(names).size !== names.length) return value;
 		const written = new Map(
@@ -162,7 +163,18 @@ export class WrittenTree {
 		const entries: [string, unknown][] = span.properties.flatMap(
 			({ name, value: child }) =>
 				Object.hasOwn(value, name)
-					? [[name, this.keep(value[name], child)]]
+					? [
+							[
+								name,
+								this.keep(
+									value[name],
+									child,
+									typed ||
+										name === "$properties" ||
+										name === "$attributes"
+								),
+							],
+						]
 					: []
 		);
 		const added = Object.fromEntries(

@@ -6,10 +6,10 @@ import {
 	DiagnosticSeverity,
 	errorDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { FileChangeType } from "../../../platform/fs/file-changes.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { FileChangeType } from "../../../platform/file-system/file-changes.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import {
 	MockConfigSelection,
 	MockConfigService,
@@ -407,6 +407,19 @@ describe("CoreWriteService", () => {
 			expect(await fs.exists(abs("default.project.json"))).toBe(false);
 		});
 
+		it("should say a project file differs when it is not on disk, and not when it is current", async () => {
+			const config = configOf();
+
+			const [missing] = await checkOf(config);
+			await writeServiceOfFs().write(selectionOf(config));
+			const [current] = await checkOf(config);
+
+			expect([
+				missing.kind === "wouldWrite" && missing.differs,
+				current.kind === "wouldWrite" && current.differs,
+			]).toEqual([true, false]);
+		});
+
 		it("should create no compiled folder", async () => {
 			await checkOf(configOf({ compiledPath: abs("dist") }));
 
@@ -666,7 +679,7 @@ describe("CoreWriteService", () => {
 				expect(checked.warnings).toMatchObject([
 					{
 						message: expect.stringContaining(
-							"its sources changed. Run 'rogen write'"
+							"differs from what its config writes. Run 'rogen write'"
 						),
 						fixes: [
 							{

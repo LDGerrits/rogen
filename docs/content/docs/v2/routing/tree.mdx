@@ -3,7 +3,7 @@ title: The Tree
 description: Mount packages and the other things that folder names can't place
 ---
 
-The `tree` in your config is a Rojo project tree. Rogen adds your routed files to it and writes the result to `default.project.json`. Folder names place only the code in your source paths, so everything else goes in the `tree`: packages, the place's map, and anything a Rojo tree can hold, such as a service's `$properties`.
+The `tree` in your config is a Rojo project tree, and Rogen adds your routed files to it. Routes place only the code in your source paths, so the rest goes in the `tree`: packages, the map, and anything else a Rojo tree holds, such as a service's `$properties`.
 
 ## Packages
 
@@ -24,11 +24,11 @@ Mount a package folder with `$path` where your code requires it from, as in `req
 }
 ```
 
-`rogen init` mounts the package folders it finds, so install your packages before you run it. Wally makes `ServerPackages` only once you add a server dependency, so mount it in ServerScriptService then. A mounted folder that's missing stops `rogen serve` and `rogen build` with Rojo's error, rather than leaving your requires to fail in Studio. In a roblox-ts project, init mounts `node_modules/@rbxts`, as [Using roblox-ts](/docs/v2/roblox-ts) shows.
+`rogen init` mounts the package folders it finds, so install your packages first. Wally makes `ServerPackages` only once you add a server dependency; mount it in ServerScriptService then. In roblox-ts, init mounts `node_modules/@rbxts`.
 
 ## The Place
 
-`rogen init` writes the starting map, a baseplate and Rojo's lighting, into the tree as `$properties` and a `Baseplate` node, unless you pass `--no-sample`. They are instances of their own with no folder behind them, so Rogen doesn't route them:
+Unless you pass `--no-sample`, `rogen init` writes the starting map, a baseplate and Rojo's lighting, into the tree:
 
 ```json title="default.rogen.json"
 {

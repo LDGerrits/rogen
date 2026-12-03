@@ -1,10 +1,18 @@
+import { isGlobsetMatch, negationOf } from "../../base/glob.js";
+import { isInside, relativeTo, toPosix } from "../../base/path.js";
 import { Sequencer } from "../../base/async.js";
 import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, onUnexpectedError } from "../../base/errors.js";
 import { Emitter, Event } from "../../base/event.js";
 import { Result, tryWithAsync } from "../../base/result.js";
-import { FileChange, FileChangeType } from "../../platform/fs/file-changes.js";
-import { IndexService, Listing } from "../../platform/fs/index-service.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../platform/file-system/file-changes.js";
+import {
+	IndexService,
+	Listing,
+} from "../../platform/file-system/index-service.js";
 import { Watcher } from "../../platform/watcher/watcher.js";
 import { WriteSet } from "../write/write.js";
 import { WriteService } from "../write/write-service.js";
@@ -41,6 +49,7 @@ export class CoreWatchSession
 	private notices: ConfigNotice[] = [];
 	private plan: WatchPlan;
 	private listing = Listing.EMPTY;
+	private relistNext = false;
 	private activeWatch = "";
 	private stopped: Promise<void> | undefined;
 
@@ -61,6 +70,20 @@ export class CoreWatchSession
 
 	get configs(): readonly ResolvedConfig[] {
 		return this.writeSet.configs;
+	}
+
+	hasPathMatching(base: string, glob: string): boolean {
+		const { body } = negationOf(glob);
+		for (const [directory, entries] of this.listing.directories)
+			for (const name of entries.keys()) {
+				const path = `${directory}/${name}`;
+				if (
+					isInside(path, base) &&
+					isGlobsetMatch(toPosix(relativeTo(base, path)), body)
+				)
+					return true;
+			}
+		return false;
 	}
 
 	async start(): Promise<Result<void, Error>> {
@@ -116,6 +139,9 @@ export class CoreWatchSession
 		const listed = this.rounds.queue(
 			this.guarded(async () => {
 				this.listing = await this.indexService.list(this.plan.roots);
+				// A buffered create and delete of one path cancel out, which
+				// would leave a file the listing saw but no change removes.
+				this.relistNext = true;
 				announced = this.announce(
 					{ kind: "refresh" },
 					this.selection.configs.map(({ projectFile }) =>
@@ -385,6 +411,18 @@ export class CoreWatchSession
 		return { reloaded: [...reloaded], reindexed };
 	}
 
+	private async index(changes: readonly FileChange[]): Promise<void> {
+		if (this.relistNext) {
+			this.relistNext = false;
+			this.listing = await this.indexService.list(this.plan.roots);
+		} else {
+			this.listing = await this.indexService.update(
+				this.listing,
+				changes
+			);
+		}
+	}
+
 	private async onChanges(changes: FileChange[]): Promise<void> {
 		const configFiles = changes
 			.map((change) => change.path)
@@ -400,12 +438,7 @@ export class CoreWatchSession
 		const sourceChanges = changes.filter((change) =>
 			this.plan.watches(change.path)
 		);
-		if (sourceChanges.length > 0) {
-			this.listing = await this.indexService.update(
-				this.listing,
-				sourceChanges
-			);
-		}
+		if (sourceChanges.length > 0) await this.index(sourceChanges);
 
 		const metaChanged = new Set(
 			sourceChanges
@@ -442,11 +475,7 @@ export class CoreWatchSession
 		const indexed = changes.filter((change) =>
 			this.plan.watches(change.path)
 		);
-		if (indexed.length > 0)
-			this.listing = await this.indexService.update(
-				this.listing,
-				indexed
-			);
+		if (indexed.length > 0) await this.index(indexed);
 		const projects = new Set(
 			changes.flatMap((change) => this.plan.compiledFor(change.path))
 		);

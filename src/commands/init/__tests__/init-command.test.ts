@@ -3,21 +3,21 @@ import { jest } from "@jest/globals";
 import path from "path";
 import "../init-command.js";
 import { commandHarness } from "../../__tests__/command-harness.js";
-import { CancelledError } from "../../../base/errors.js";
+import { CancelledError, UsageError } from "../../../base/errors.js";
 import { Result, ResultError, err } from "../../../base/result.js";
 import { configStructure } from "../../../domain/config/config-structure.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
 import {
 	FileSystemService,
 	FileType,
-} from "../../../platform/fs/file-system-service.js";
+} from "../../../platform/file-system/file-system-service.js";
 import { CoreConfigService } from "../../../domain/config/core-config-service.js";
 import { ReloadableSelection } from "../../../domain/config/config-service.js";
 import { ConfigChecks } from "../../../domain/config/config-checks.js";
 import { SyncDescriptor } from "../../../platform/instantiation/sync-descriptor.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../../platform/instantiation/instantiation-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
@@ -92,7 +92,7 @@ describe("init command", () => {
 		return jest
 			.spyOn(memFs, "writeFile")
 			.mockImplementation(async (file, content) => {
-				if (file.endsWith(suffix)) throw new Error("disk full");
+				if (file.includes(suffix)) throw new Error("disk full");
 				return writeFile(file, content);
 			});
 	};
@@ -115,6 +115,10 @@ describe("init command", () => {
 
 		it("should print only the files written, the projects and the next steps as one document", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 
 			const { result, logService } = await runJson();
 
@@ -171,7 +175,7 @@ describe("init command", () => {
 			const writeFile = memFs.writeFile.bind(memFs);
 			jest.spyOn(memFs, "writeFile").mockImplementation(
 				async (file, content) => {
-					if (file.endsWith("AGENTS.md"))
+					if (file.includes("AGENTS.md"))
 						throw new Error("disk full");
 					return writeFile(file, content);
 				}
@@ -292,7 +296,7 @@ describe("init command", () => {
 
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
-				"info: Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json.",
+				`info: Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`,
 				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
 				"success: Wrote default.project.json.",
 				"step: Next steps",
@@ -353,7 +357,7 @@ describe("init command", () => {
 				await memFs.exists(path.join(cwd, "default.rogen.json"))
 			).toBe(true);
 			expect(logService.lines.join("\n")).toContain(
-				'src/Save.Server.luau (write "Save.server.luau")'
+				'src/Save.Server.luau (write "Save@server.luau", or "Save.server.luau" for a Script)'
 			);
 			expect(logService.lines.at(-1)).toContain(
 				"Fix the errors above and run 'rogen write'."
@@ -547,12 +551,12 @@ describe("init command", () => {
 			expect(await exists("default.project.json")).toBe(false);
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
-				"info: Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json.",
+				`info: Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`,
 				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
 				"success: Would create .gitignore.",
-				"success: Would create src/greeter/shared/Greeting.luau.",
-				"success: Would create src/greeter/server/Greeter.server.luau.",
-				"success: Would create src/greeter/client/Greeter.client.luau.",
+				"success: Would create src/Greeter/shared/Greeting.luau.",
+				"success: Would create src/Greeter/server/Greeter.server.luau.",
+				"success: Would create src/Greeter/client/Greeter.client.luau.",
 				"success: Would create README.md.",
 				"success: Would create AGENTS.md.",
 				"success: Would create default.rogen.json.",
@@ -582,21 +586,21 @@ describe("init command", () => {
 					{
 						file: path.join(
 							cwd,
-							"src/greeter/shared/Greeting.luau"
+							"src/Greeter/shared/Greeting.luau"
 						),
 						outcome: "wouldWrite",
 					},
 					{
 						file: path.join(
 							cwd,
-							"src/greeter/server/Greeter.server.luau"
+							"src/Greeter/server/Greeter.server.luau"
 						),
 						outcome: "wouldWrite",
 					},
 					{
 						file: path.join(
 							cwd,
-							"src/greeter/client/Greeter.client.luau"
+							"src/Greeter/client/Greeter.client.luau"
 						),
 						outcome: "wouldWrite",
 					},
@@ -808,9 +812,31 @@ describe("init command", () => {
 				);
 			});
 
+			it("should refuse before it runs create-roblox-ts over a src that holds files, and leave the folder as it was", async () => {
+				await write("src/shared/README.md", "# Shared");
+				const before = await tree();
+				const processes = npmProcesses();
+				const log = new MockLogService();
+
+				const failed = await runInit(
+					new MockPromptService([], false),
+					log,
+					{ language: "roblox-ts", "skip-git": true },
+					[],
+					processes
+				);
+
+				expect(failed.isErr() && failed.error.message).toBe(
+					`${path.resolve("/mock/my-game", "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
+				);
+				expect(processes.execs.map(({ file }) => file)).not.toContain(
+					"/bin/npm"
+				);
+				expect(await tree()).toEqual(before);
+			});
+
 			it("should remove what it ran added to a folder that was there, and put back what it removed after", async () => {
 				await write("notes.txt", "mine");
-				await write("src/shared/README.md", "# Shared");
 				const before = await tree();
 				const processes = npmProcesses();
 				const exec = processes.exec.bind(processes);
@@ -897,7 +923,7 @@ describe("init command", () => {
 				const stuck = jest
 					.spyOn(memFs, "delete")
 					.mockImplementation(async (file, recursive) => {
-						if (file.endsWith("package.json"))
+						if (file.includes("package.json"))
 							throw new Error("Permission denied");
 						return remove(file, recursive);
 					});
@@ -982,6 +1008,10 @@ describe("init command", () => {
 	describe("interactive", () => {
 		it("should write what plain init writes when every default is accepted", async () => {
 			await write("tsconfig.json", "{}");
+			await write(
+				"package.json",
+				JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+			);
 			await write("Packages/x.luau");
 			await write("wally.toml");
 			const prompts = new MockPromptService({});
@@ -1193,7 +1223,7 @@ describe("init command", () => {
 		const refused = jest
 			.spyOn(memFs, "writeFile")
 			.mockImplementation(async (file, content) => {
-				if (file.endsWith(".gitignore")) throw new Error("disk full");
+				if (file.includes(".gitignore")) throw new Error("disk full");
 				return writeFile(file, content);
 			});
 
@@ -1256,7 +1286,7 @@ describe("init command", () => {
 				.spyOn(memFs, "writeFile")
 				.mockImplementation(async (file, content) => {
 					await writeFile(file, content);
-					if (file.endsWith(suffix)) lifecycle.shutdown("SIGINT");
+					if (file.includes(suffix)) lifecycle.shutdown("SIGINT");
 				});
 		};
 
@@ -1299,7 +1329,7 @@ describe("init command", () => {
 				.spyOn(memFs, "exists")
 				.mockImplementation(async (file) => {
 					const found = await exists(file);
-					if (file.endsWith(suffix)) lifecycle.shutdown("SIGINT");
+					if (file.includes(suffix)) lifecycle.shutdown("SIGINT");
 					return found;
 				});
 		};
@@ -1358,7 +1388,7 @@ describe("init command", () => {
 			const stuck = jest
 				.spyOn(memFs, "delete")
 				.mockImplementation(async (file, recursive) => {
-					if (file.endsWith(".gitignore"))
+					if (file.includes(".gitignore"))
 						throw new Error("Permission denied");
 					return remove(file, recursive);
 				});
@@ -1415,7 +1445,7 @@ describe("init command", () => {
 			const stuck = jest
 				.spyOn(memFs, "delete")
 				.mockImplementation(async (file, recursive) => {
-					if (file.endsWith(".gitignore"))
+					if (file.includes(".gitignore"))
 						throw new Error("Permission denied");
 					return remove(file, recursive);
 				});
@@ -1446,7 +1476,7 @@ describe("init command", () => {
 			const stuck = jest
 				.spyOn(memFs, "delete")
 				.mockImplementation(async (file, recursive) => {
-					if (file.endsWith(".gitignore"))
+					if (file.includes(".gitignore"))
 						throw new Error("Permission denied");
 					return remove(file, recursive);
 				});
@@ -1498,6 +1528,20 @@ describe("init command", () => {
 		expect(errorMessage(result)).toContain("Permission denied");
 	});
 
+	it("should print no frame for a usage error when it asks nothing", async () => {
+		const log = new MockLogService();
+
+		const result = await runInit(
+			new MockPromptService([], false),
+			log,
+			{ kind: "plugin", places: true },
+			[]
+		);
+
+		expect((result as ResultError<Error>).error).toBeInstanceOf(UsageError);
+		expect(log.lines).toEqual([]);
+	});
+
 	it("should reject several arguments", async () => {
 		const result = await runInit(
 			new MockPromptService([], false),
@@ -1506,7 +1550,9 @@ describe("init command", () => {
 			["lobby", "shop"]
 		);
 
-		expect(errorMessage(result)).toBe("init takes one folder.");
+		expect(errorMessage(result)).toBe(
+			"init takes one folder, and 'shop' is a second."
+		);
 		expect(await exists("default.rogen.json")).toBe(false);
 	});
 
@@ -1608,7 +1654,7 @@ describe("init command", () => {
 		]);
 
 		expect(logService.lines).toContain(
-			"info: Greeter sample in lobby/src/greeter, Rojo's Baseplate in lobby/default.rogen.json."
+			`info: Greeter sample in ${path.join("lobby", "src", "Greeter")}, Rojo's Baseplate in ${path.join("lobby", "default.rogen.json")}.`
 		);
 	});
 });

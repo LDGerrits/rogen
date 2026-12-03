@@ -5,7 +5,7 @@ import {
 	Diagnostic,
 	DiagnosticSeverity,
 } from "../../diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../file-system/memory-file-system-service.js";
 import { configFileReaderOf } from "./config-file-reader-of.js";
 
 const FILE = "/repo/a.json";
@@ -138,6 +138,22 @@ describe("platform/config/config-file", () => {
 			expect(
 				(result as ResultError<ConfigFileFailure>).error
 			).toMatchObject({ missing: false, kind: "unreadable" });
+		});
+
+		it("should say a UTF-16 file is not UTF-8, once", async () => {
+			const utf16 = Buffer.from(`\uFEFF{"name": "a"}`, "utf16le");
+			await fs.writeFileBytes(FILE, new Uint8Array(utf16));
+
+			const result = await reader.read(FILE);
+
+			expect(diagnosticsOf(result)).toHaveLength(1);
+			expect(diagnosticsOf(result)[0]).toMatchObject({
+				code: "config.unreadable",
+				message: expect.stringContaining("is not UTF-8"),
+			});
+			expect(
+				(result as ResultError<ConfigFileFailure>).error
+			).toMatchObject({ kind: "unreadable", missing: false });
 		});
 
 		it("should tell a file it couldn't read from one that is wrong", async () => {

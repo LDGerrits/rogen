@@ -1,5 +1,5 @@
 import path from "path";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { TestRunnerDetector } from "./test-runner-detector.js";
 import {
 	Darklua,

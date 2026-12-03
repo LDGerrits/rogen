@@ -8,9 +8,12 @@ import {
 import {
 	isFileType,
 	isMissingPath,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
+import { JsoncComments } from "../../base/jsonc-comments.js";
+import { joinPosix } from "../../base/path.js";
+import { isProjectFileName } from "../rojo/rojo-project.js";
 import { StarterProject } from "./starter-project.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 const FIX_OR_MOVE = "Fix the file, or move it away to start a new project.";
 
@@ -45,25 +48,56 @@ export class ProjectReader {
 				]);
 	}
 
+	async commentsIn(fileName: string): Promise<number> {
+		const text = await tryWithAsync(() =>
+			this.fileReader.readFile(path.join(this.directory, fileName))
+		);
+		return text.isOk() ? (JsoncComments.of(text.value)?.count ?? 0) : 0;
+	}
+
+	// A `$path` to a project file mounts what that project mounts.
+	async mountedBy(targets: readonly string[]): Promise<string[]> {
+		const found: string[] = [];
+		const seen = new Set<string>();
+		const visit = async (target: string): Promise<void> => {
+			if (!isProjectFileName(path.posix.basename(target))) return;
+			if (seen.has(target)) return;
+			seen.add(target);
+			const text = await tryWithAsync(() =>
+				this.fileReader.readFile(path.join(this.directory, target))
+			);
+			const project = text.isOk()
+				? StarterProject.parse(text.value)
+				: undefined;
+			if (!project?.isOk()) return;
+			for (const folder of project.value.mountedFolders()) {
+				const mounted = joinPosix(path.posix.dirname(target), folder);
+				found.push(mounted);
+				await visit(mounted);
+			}
+		};
+		for (const target of targets) await visit(target);
+		return found;
+	}
+
 	async withInitFolders(project: StarterProject): Promise<StarterProject> {
 		const folders = project.mountedFolders();
-		const holds = await Promise.all(
+		const listings = await Promise.all(
 			folders.map(async (folder) => {
 				const entries = await tryWithAsync(() =>
 					this.fileReader.readDirectory(
 						path.join(this.directory, folder)
 					)
 				);
-				return (
-					entries.isOk() &&
-					entries.value.some(
-						([name, type]) =>
-							isFileType(type) &&
-							/^init\./.test(name) &&
-							!name.endsWith(".d.ts")
-					)
-				);
+				return entries.isOk()
+					? entries.value.filter(([, type]) => isFileType(type))
+					: [];
 			})
+		);
+		const holds = listings.map((files) =>
+			files.some(
+				([name]) => /^init\./.test(name) && !name.endsWith(".d.ts")
+			)
 		);
 		return project.withInitIn(folders.filter((_, at) => holds[at]));
 	}

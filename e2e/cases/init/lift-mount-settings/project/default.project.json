@@ -12,12 +12,6 @@
 					"$attributes": { "Kind": "prop" }
 				}
 			}
-		},
-		"ReplicatedStorage": {
-			"Deep": {
-				"$path": "src/props/deep",
-				"$properties": { "Archivable": false }
-			}
 		}
 	}
 }

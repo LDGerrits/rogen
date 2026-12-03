@@ -30,14 +30,14 @@ type Row = {
 
 const files: Row[] = [
 	{ depth: 0, name: "Inventory", open: true, inFeature: true },
-	{ depth: 1, name: "Client", open: true, mark: "Client", inFeature: true },
+	{ depth: 1, name: "client", open: true, mark: "client", inFeature: true },
 	{ depth: 2, name: "InventoryWindow.luau", icon: "luau", inFeature: true },
 	{ depth: 2, name: "ItemSlot.luau", icon: "luau", inFeature: true },
 	{
 		depth: 1,
-		name: "InventoryService@Server.luau",
+		name: "InventoryService@server.luau",
 		icon: "luau",
-		mark: "@Server",
+		mark: "@server",
 		inFeature: true,
 	},
 	{ depth: 1, name: "ItemConfig.luau", icon: "luau", inFeature: true },

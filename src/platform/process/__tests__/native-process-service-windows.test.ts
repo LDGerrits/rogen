@@ -112,6 +112,31 @@ describe("NativeProcessService on Windows", () => {
 		expect(execFile).not.toHaveBeenCalled();
 	});
 
+	it("should end the process tree of an exec with taskkill when it outlives the timeout", async () => {
+		jest.useFakeTimers();
+		const ran = service.exec("rojo", [], {
+			cwd: "C:\\repo",
+			timeout: 1_000,
+		});
+		execFile.mockImplementationOnce((_file, _args, _options, done) => {
+			done(null, "", "");
+			child.end(null, "SIGTERM");
+		});
+
+		await jest.advanceTimersByTimeAsync(1_000);
+		const result = await ran;
+
+		expect(execFile).toHaveBeenCalledWith(
+			"taskkill",
+			["/pid", "4242", "/T", "/F"],
+			{ windowsHide: true },
+			expect.any(Function)
+		);
+		expect(result.isErr() && result.error.message).toBe(
+			"did not finish in 1 s"
+		);
+	});
+
 	it("should report a batch file it refuses to start as an exit with an error", async () => {
 		const refused = service.spawn("rojo.cmd", ["%PATH%"], {
 			cwd: "C:\\repo",

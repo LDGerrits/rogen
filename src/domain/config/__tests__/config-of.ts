@@ -1,5 +1,5 @@
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { ConfigDiscovery } from "../config-discovery.js";
 import { ConfigFormatter } from "../config-formatter.js";

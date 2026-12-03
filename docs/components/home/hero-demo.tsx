@@ -25,8 +25,8 @@ const cycle = [
 	"store",
 	"input",
 	"cat",
-	"icons",
-	"slot",
+	"tip",
+	"rarity",
 ];
 const COMMAND = "rogen serve";
 
@@ -327,6 +327,7 @@ export function HeroDemo() {
 															""
 														)}
 														colour={colour}
+														folder={folder}
 													/>
 												</li>
 											);

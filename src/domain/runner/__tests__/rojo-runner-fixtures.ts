@@ -1,6 +1,6 @@
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { SyncDescriptor } from "../../../platform/instantiation/sync-descriptor.js";
 import { LogLevel } from "../../../platform/log/log-service.js";

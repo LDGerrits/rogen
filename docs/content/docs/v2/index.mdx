@@ -16,23 +16,23 @@ This game has an inventory and a shop. Its project file mounts `src/server` into
 	disk={`
   src/
     client/
-      controllers/
+      Controllers/
         InventoryController.luau
         ShopController.luau
-      ui/
+      UI/
         InventoryWindow.luau
         ShopWindow.luau
     server/
-      data/
+      Data/
         InventoryStore.luau
-      services/
+      Services/
         InventoryService.luau
         ShopService.luau
     shared/
-      config/
+      Config/
         ItemConfig.luau
         ShopConfig.luau
-      types/
+      Types/
         InventoryTypes.luau
         ShopTypes.luau
 `}
@@ -42,7 +42,7 @@ The inventory is spread over six folders, mixed in with the shop, so changing or
 
 ## Feature Folders in Rojo
 
-Sorting each side by feature helps, but the inventory still has three folders, one each in `client`, `server` and `shared`. A single `src/inventory` folder is better, and Rojo can do it if you give every side of every feature its own entry in `default.project.json`:
+Sorting each side by feature still leaves the inventory in three folders. A single `src/Inventory` folder is better, and Rojo can do it if every side of every feature gets its own entry in `default.project.json`:
 
 ```json title="default.project.json"
 {
@@ -50,20 +50,20 @@ Sorting each side by feature helps, but the inventory still has three folders, o
   "tree": {
     "$className": "DataModel",
     "ServerScriptService": {
-      "inventory": { "$path": "src/inventory/server" },
-      "shop": { "$path": "src/shop/server" }
+      "Inventory": { "$path": "src/Inventory/server" },
+      "Shop": { "$path": "src/Shop/server" }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "inventory": { "$path": "src/inventory/client" },
-        "shop": { "$path": "src/shop/client" }
+        "Inventory": { "$path": "src/Inventory/client" },
+        "Shop": { "$path": "src/Shop/client" }
       }
     },
     "ReplicatedStorage": {
       "Shared": {
         "$className": "Folder",
-        "inventory": { "$path": "src/inventory/shared" },
-        "shop": { "$path": "src/shop/shared" }
+        "Inventory": { "$path": "src/Inventory/shared" },
+        "Shop": { "$path": "src/Shop/shared" }
       }
     }
   }
@@ -79,7 +79,7 @@ Rogen writes those entries for you when you put each feature in one folder, with
 <RouteFigure
 	disk={`
   src/
-    inventory/
+    Inventory/
       client/
         InventoryController.luau
         InventoryWindow.luau
@@ -89,7 +89,7 @@ Rogen writes those entries for you when you put each feature in one folder, with
       shared/
         InventoryTypes.luau
         ItemConfig.luau
-    shop/
+    Shop/
       client/
         ShopController.luau
         ShopWindow.luau
@@ -101,35 +101,35 @@ Rogen writes those entries for you when you put each feature in one folder, with
 `}
 	studio={`
   ReplicatedStorage
-    shared/
-      inventory/
+    Shared/
+      Inventory/
         InventoryTypes
         ItemConfig
-      shop/
+      Shop/
         ShopConfig
         ShopTypes
   ServerScriptService
-    inventory/
+    Inventory/
       InventoryService
       InventoryStore
-    shop/
+    Shop/
       ShopService
   StarterPlayer
     StarterPlayerScripts
-      inventory/
+      Inventory/
         InventoryController
         InventoryWindow
-      shop/
+      Shop/
         ShopController
         ShopWindow
 `}
 />
 
-Studio gets the same tree as the hand-written project file, while everything about the inventory sits in `src/inventory` and you remove it by deleting one folder.
+Studio gets the same tree as the hand-written project file, and you remove the inventory by deleting one folder.
 
 ## How Rogen Does It
 
-You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/config) added, where each route names a folder and where its files go. Rogen adds the routed files to the [`tree`](/docs/v2/routing/tree), which holds what folder names can't place, such as your packages:
+You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/config): each names a folder and where its files go. The [`tree`](/docs/v2/routing/tree) holds what folder names can't place, such as your packages:
 
 ```json title="default.rogen.json"
 {

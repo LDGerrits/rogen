@@ -52,12 +52,11 @@ stdout:
     "notes": [
       "Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.",
       "Left out Workspace/Map and Workspace/Level/Props, since they point into src and Rogen generates that code now.",
-      "Kept what Workspace/Map and Workspace/Level/Props set in the tree, on the node the route lands on.",
-      "Kept ReplicatedStorage/Deep in the tree as a $path mount, since a route can't carry its settings."
+      "Kept what Workspace/Map and Workspace/Level/Props set in the tree, on the node the route lands on."
     ],
     "warnings": [
       {
-        "file": "default.project.json",
+        "file": "<dir>/default.project.json",
         "severity": "warning",
         "code": "init.mountNarrowed",
         "message": "Workspace/Map mounted all of src, which holds src/props too. Rogen routes it only to Workspace/Level/Props, so a require through Workspace/Map breaks. Check with 'rogen where src/props'.",
@@ -87,14 +86,6 @@ default.project.json:
   "name": "game",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {
-      "Deep": {
-        "$properties": {
-          "Archivable": false
-        },
-        "$path": "src/props/deep"
-      }
-    },
     "Workspace": {
       "Level": {
         "$className": "Folder",
@@ -103,6 +94,11 @@ default.project.json:
           "B": {
             "$path": {
               "optional": "src/props/B.luau"
+            }
+          },
+          "deep": {
+            "$path": {
+              "optional": "src/props/deep"
             }
           },
           "$attributes": {
@@ -152,24 +148,17 @@ default.rogen.json:
           "$attributes": { "Kind": "prop" }
         }
       }
-    },
-    "ReplicatedStorage": {
-      "Deep": {
-        "$path": "src/props/deep",
-        "$properties": { "Archivable": false }
-      }
     }
   }
 }
 
 $ rojo sourcemap default.project.json
 game: DataModel
-  ReplicatedStorage: ReplicatedStorage
-    Deep: Folder
-      C: ModuleScript  <- src/props/deep/C.luau
   Workspace: Workspace
     Level: Folder
       Props: Model
         B: ModuleScript  <- src/props/B.luau
+        deep: Folder
+          C: ModuleScript  <- src/props/deep/C.luau
     Map: Folder
       A: ModuleScript  <- src/A.luau

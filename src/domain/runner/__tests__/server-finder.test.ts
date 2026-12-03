@@ -1,5 +1,5 @@
 import path from "path";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { CoreToolLocator } from "../../toolchain/core-tool-locator.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
@@ -111,9 +111,10 @@ describe("ServerFinder", () => {
 		expect(diagnostic.code).toBe("rojo.notFound");
 		expect(diagnostic.resource).toEqual("/repo/game/default.rogen.json");
 		expect(diagnostic.message).toEqual(
-			"No Rojo found in a toolchain file or on the PATH. Run 'rokit add rojo-rbx/rojo', then 'rogen plugin install'."
+			"No Rojo found in a toolchain file or on the PATH. Run 'rokit init', then 'rokit add rojo-rbx/rojo', then 'rogen plugin install'."
 		);
 		expect(diagnostic.fixes).toEqual([
+			{ run: { command: "rokit init", cwd: "/repo/game" } },
 			{ run: { command: "rokit add rojo-rbx/rojo", cwd: "/repo/game" } },
 			{ run: { command: "rogen plugin install", cwd: "/repo/game" } },
 		]);
@@ -174,14 +175,15 @@ describe("ServerFinder", () => {
 
 		expect(diagnostic.code).toBe("rojo.unusable");
 		expect(diagnostic.message).toEqual(
-			"'rojo --version' failed: ERROR Failed to find tool 'rojo' in any project manifest file. If Rojo isn't pinned yet, run 'rokit add rojo-rbx/rojo'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
+			"'rojo --version' failed: ERROR Failed to find tool 'rojo' in any project manifest file. If Rojo isn't pinned yet, run 'rokit init' and 'rokit add rojo-rbx/rojo'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
 		);
 		expect(diagnostic.fixes).toEqual([
+			{ run: { command: "rokit init", cwd: "/repo/game" } },
 			{ run: { command: "rokit add rojo-rbx/rojo", cwd: "/repo/game" } },
 		]);
 	});
 
-	it("should offer no pin for a pinned server that fails to run", async () => {
+	it("should offer the install, not a pin, for a pinned server that fails to run", async () => {
 		await fs.writeFile(
 			"/repo/game/rokit.toml",
 			'[tools]\nrojo = "rojo-rbx/rojo@7.7.1"\n'
@@ -192,9 +194,11 @@ describe("ServerFinder", () => {
 
 		expect(diagnostic.resource).toEqual("/repo/game/rokit.toml");
 		expect(diagnostic.message).toEqual(
-			"'rojo --version' failed: spawn /bin/rojo ENOENT. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
+			"'rojo --version' failed: spawn /bin/rojo ENOENT. If rokit.toml pins a version that isn't installed here yet, run 'rokit install'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation."
 		);
-		expect(diagnostic.fixes).toBeUndefined();
+		expect(diagnostic.fixes).toEqual([
+			{ run: { command: "rokit install", cwd: "/repo/game" } },
+		]);
 	});
 
 	it("should say that a server which exits cleanly printed no version", async () => {

@@ -1,16 +1,24 @@
+import path from "path";
 import { groupBy } from "../../base/collections.js";
+import { UsageError } from "../../base/errors.js";
+import { configStem } from "../config/config.js";
 import { Result, err, ok } from "../../base/result.js";
 import {
 	isError,
 	uniqueDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
-import { FileChange, FileChangeType } from "../../platform/fs/file-changes.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
-import { IndexReader, IndexService } from "../../platform/fs/index-service.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../platform/file-system/file-changes.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import {
+	IndexReader,
+	IndexService,
+} from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { ConfigSelection, ConfigService } from "../config/config-service.js";
-import { SkippedPath } from "./write-service.js";
 import { SyncTool } from "../toolchain/toolchain.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import {
@@ -26,19 +34,24 @@ import {
 	isFailed,
 } from "./write.js";
 import {
+	Asked,
 	AskedLocations,
 	WriteService,
 	WriteDraft,
 	Diagnosis,
+	Landings,
 	LocateQuery,
 	LocatedDiagnosis,
 	Locations,
 } from "./write-service.js";
+import { ConfigWarnings } from "./check/config-warnings.js";
 import {
 	AskedPaths,
 	outsideEveryConfig,
 	skippedByEveryConfig,
+	skippedMissing,
 	skippedOutside,
+	skippedUnplaced,
 } from "./asked-paths.js";
 import {
 	PreparedConfig,
@@ -56,7 +69,7 @@ import { ServiceCollection } from "../../platform/instantiation/service-collecti
 import {
 	DraftFileReader,
 	FileDraft,
-} from "../../platform/fs/draft-file-reader.js";
+} from "../../platform/file-system/draft-file-reader.js";
 
 interface WriteOptions {
 	readonly force?: boolean;
@@ -248,20 +261,28 @@ export class CoreWriteService implements WriteService {
 		});
 	}
 
+	async landings(
+		selection: ConfigSelection,
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>> {
+		const { set } = WriteSet.partition(selection);
+		const listing = await this.indexService.list(set.indexedPaths);
+		return this.instantiationService
+			.createInstance(Locator, listing, this.syncTools)
+			.landings(set.configs, asked);
+	}
+
 	async diagnose(query: LocateQuery): Promise<Result<Diagnosis, Error>> {
 		if (query.args.length === 0) {
 			const selection = await this.configService.select(
 				await this.configService.configsHere()
 			);
 			if (selection.isErr()) return selection;
-			return ok({
-				...(await this.diagnoseWhole(selection.value)),
-				named: [],
-			});
+			return ok(await this.diagnoseWhole(selection.value));
 		}
 		const asking = await this.ask(query);
 		if (asking.isErr()) return asking;
-		const parts: Omit<Diagnosis, "named">[] = [];
+		const parts: Diagnosis[] = [];
 		for (const { selection, indexes, whole } of asking.value.groups) {
 			const found = whole
 				? ok(await this.diagnoseWhole(selection))
@@ -272,8 +293,7 @@ export class CoreWriteService implements WriteService {
 			if (found.isErr()) return found;
 			parts.push(found.value);
 		}
-		const merged = asking.value.mergeDiagnoses(parts);
-		return ok({ ...merged, named: await this.namedFor(merged.skipped) });
+		return ok(asking.value.mergeDiagnoses(parts));
 	}
 
 	async locateAsked(
@@ -288,10 +308,9 @@ export class CoreWriteService implements WriteService {
 			return located.map((locations) => ({
 				locations,
 				skipped: [],
-				named: [],
 			}));
 		}
-		const asking = await this.ask(query);
+		const asking = await this.ask(query, true);
 		if (asking.isErr()) return asking;
 		const parts: Locations[] = [];
 		for (const { selection, indexes, whole } of asking.value.groups) {
@@ -302,50 +321,106 @@ export class CoreWriteService implements WriteService {
 			if (located.isErr()) return located;
 			parts.push(located.value);
 		}
-		const locations = asking.value.mergeLocations(parts);
+		const nearer = asking.value.mergeLocations(parts);
+		const beside = await this.placingBeside(
+			asking.value,
+			nearer,
+			query.cwd
+		);
+		const locations =
+			beside.length > 0
+				? asking.value.mergeLocations([...parts, ...beside])
+				: nearer;
 		return ok({
 			locations,
 			skipped: locations.skipped,
-			named: await this.namedFor(locations.skipped),
 		});
 	}
 
-	private async ask({
-		args: given,
-		cwd,
-	}: LocateQuery): Promise<Result<AskedPaths, Error>> {
+	/**
+	 * The configs around the nearest ones that place an instance those don't,
+	 * read only then and without their errors, which are about other places.
+	 */
+	private async placingBeside(
+		asking: AskedPaths,
+		nearer: Locations,
+		cwd: string
+	): Promise<Locations[]> {
+		if (nearer.errors.length > 0) return [];
+		const placed = new Set(
+			nearer.configs.flatMap(({ instances }) =>
+				instances
+					.filter(({ files }) => files.length > 0)
+					.map(({ reference }) => reference.text)
+			)
+		);
+		const args = asking.instanceArgs
+			.filter(([instance]) => !placed.has(instance))
+			.map(([, arg]) => arg);
+		if (args.length === 0) return [];
+		const found: Locations[] = [];
+		for (const file of await asking.around()) {
+			const selection = await this.configService.select([file]);
+			const located = selection.isOk()
+				? await this.locate(selection.value, { args, cwd })
+				: selection;
+			if (
+				located.isOk() &&
+				located.value.configs.some(({ instances }) =>
+					instances.some(({ files }) => files.length > 0)
+				)
+			)
+				found.push({ ...located.value, errors: [] });
+		}
+		return found;
+	}
+
+	private async ask(
+		{ args: given, cwd }: LocateQuery,
+		namedScopePaths = false
+	): Promise<Result<AskedPaths, Error>> {
 		const resolved = await this.configService.resolveNames(given);
 		if (resolved.isErr()) return resolved;
 		const args = resolved.value;
 		const { asked } = await this.instantiationService
 			.createInstance(LocateTargets)
 			.classify({ args, cwd });
+		const unknown = await this.unknownName(args, asked);
+		if (unknown) return err(unknown);
 		const covering = await this.configService.selectCovering(
-			asked.map((one) => ("path" in one ? one.path : undefined))
+			asked.map((one) => ("path" in one ? one.path : undefined)),
+			namedScopePaths
 		);
 		if (covering.isErr()) return covering;
-		const readers = new Map<number, readonly string[]>();
-		for (const index of covering.value.uncovered)
-			readers.set(
-				index,
-				await this.configService.readersOf(
-					AskedPaths.pathAt(asked, index)
-				)
-			);
-		return ok(new AskedPaths(args, asked, covering.value, readers));
+		return ok(new AskedPaths(args, asked, covering.value));
 	}
 
-	private async namedFor(
-		skipped: readonly SkippedPath[]
-	): Promise<readonly string[]> {
-		return skipped.some(({ reason }) => reason === "noConfig")
-			? this.configService.namedConfigs()
-			: [];
+	private async unknownName(
+		args: readonly string[],
+		asked: readonly Asked[]
+	): Promise<UsageError | undefined> {
+		for (const [index, one] of asked.entries())
+			if (
+				"path" in one &&
+				/^[^/\\.]+$/.test(args[index]) &&
+				!(await this.fileSystemService.exists(one.path))
+			) {
+				const names = (await this.configService.configsHere()).map(
+					(file) => configStem(path.basename(file))!
+				);
+				return new UsageError(
+					`"${args[index]}" is not a config here, and no file or folder has that name.`,
+					names.length > 0
+						? `Name one of ${names.join(", ")}, or a path.`
+						: "Name a config or a path."
+				);
+			}
+		return undefined;
 	}
 
 	private async diagnoseWhole(
 		selection: ConfigSelection
-	): Promise<Omit<Diagnosis, "named">> {
+	): Promise<Diagnosis> {
 		const { diagnostics } = await this.writeAll(selection, {
 			write: false,
 			advice: true,
@@ -361,7 +436,7 @@ export class CoreWriteService implements WriteService {
 	private async diagnosePaths(
 		selection: ConfigSelection,
 		targets: LocateQuery
-	): Promise<Result<Omit<Diagnosis, "named">, DiagnosticsError>> {
+	): Promise<Result<Diagnosis, DiagnosticsError>> {
 		const { set } = WriteSet.partition(selection);
 		const errors = uniqueDiagnostics(
 			selection.entries.flatMap((entry) =>
@@ -416,7 +491,9 @@ export class CoreWriteService implements WriteService {
 					.filter(({ warnings }) => warnings.length === 0)
 					.map(({ source }) => source),
 				configs
-			),
+			)
+				.concat(skippedMissing(configs))
+				.concat(skippedUnplaced(configs)),
 		});
 	}
 
@@ -478,7 +555,10 @@ export class CoreWriteService implements WriteService {
 							checked.config,
 							checked.findings,
 							checked.summary,
-							checked.readFiles
+							checked.readFiles,
+							await this.instantiationService
+								.createInstance(ProjectFileStaleness)
+								.isMissing(checked.config)
 						)
 					: CoreWriteService.unwritten(checked, failed);
 			})
@@ -488,15 +568,15 @@ export class CoreWriteService implements WriteService {
 	private async withStaleness(
 		attempt: PreparedConfig
 	): Promise<PreparedConfig> {
-		const stale = await this.instantiationService
-			.createInstance(ProjectFileStaleness)
-			.diagnostic(attempt.config, async () => attempt.projectFile);
-		if (!stale) return attempt;
+		const added = await this.instantiationService
+			.createInstance(ConfigWarnings)
+			.diagnostics(attempt.config, async () => attempt.projectFile);
+		if (added.length === 0) return attempt;
 		return {
 			...attempt,
 			findings: {
 				...attempt.findings,
-				warnings: [...attempt.findings.warnings, stale],
+				warnings: [...attempt.findings.warnings, ...added],
 			},
 		};
 	}
@@ -537,7 +617,8 @@ export class CoreWriteService implements WriteService {
 							written.value ? "wrote" : "unchanged",
 							findings,
 							summary,
-							readFiles
+							readFiles,
+							projectFile.globIgnorePaths
 						)
 			);
 		}
@@ -611,7 +692,8 @@ export class CoreWriteService implements WriteService {
 					kind ?? outcome.kind,
 					findings,
 					summary,
-					readFiles
+					readFiles,
+					outcome.ignores
 				);
 		}
 	}

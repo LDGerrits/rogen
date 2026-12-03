@@ -1,6 +1,6 @@
 import { toPosix } from "../../../../base/path.js";
 import { DiagnosticSeverity } from "../../../../platform/diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../../config/__tests__/mock-config-service.js";
 import { UnmountedSources } from "../unmounted-sources.js";
 import {
@@ -27,10 +27,13 @@ describe("UnmountedSources", () => {
 		},
 	});
 
-	const warningsOf = async (overrides: ResolvedConfigSpec = {}) => {
+	const warningsOf = async (
+		overrides: ResolvedConfigSpec = {},
+		elsewhere: string[] = []
+	) => {
 		const config = configOf({ routes: {}, sourcePaths: [], ...overrides });
 		const index = await indexOf(fs, config.indexedPaths);
-		return new UnmountedSources(config, index).diagnostics();
+		return new UnmountedSources(config, index, elsewhere).diagnostics();
 	};
 
 	beforeEach(() => {
@@ -51,6 +54,18 @@ describe("UnmountedSources", () => {
 		expect(warnings[0].message).toContain("3 files here are mounted");
 		expect(warnings[0].message).toContain('Add "routes"');
 		expect(warnings[0].message).toContain('"$path"');
+	});
+
+	it("should tell a plain Rojo project to mount the folder or route the files with init", async () => {
+		await write("src/A.luau", "src/B.luau");
+
+		const [warning] = await warningsOf({
+			file: abs("default.project.json"),
+		});
+
+		expect(warning.message).toContain(
+			`Mount the folder with "$path", or run 'rogen init' to route them.`
+		);
 	});
 
 	it("should name the files, the first three in the message and every one as related", async () => {
@@ -106,6 +121,16 @@ describe("UnmountedSources", () => {
 		expect(
 			await warningsOf({ project: mounting("libs/nested.project.json") })
 		).toMatchObject([{ code: "scan.unmountedSource" }]);
+	});
+
+	it("should not warn of a file that another project file mounts", async () => {
+		await write("src/client/A.luau", "src/B.luau");
+
+		const warnings = await warningsOf({}, [abs("src/client")]);
+
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0].message).toContain("1 file here is mounted");
+		expect(warnings[0].message).toContain("(B.luau)");
 	});
 
 	it("should not warn when the config declares routes", async () => {

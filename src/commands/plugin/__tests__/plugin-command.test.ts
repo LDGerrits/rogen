@@ -4,8 +4,9 @@ import "../../help/help-command.js";
 import { commandHarness } from "../../__tests__/command-harness.js";
 import { ResultError } from "../../../base/result.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
+import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 
 describe("plugin command", () => {
 	let fs: MemoryFileSystemService;
@@ -56,7 +57,7 @@ describe("plugin command", () => {
 		}
 	);
 
-	it.each([[[]], [["update"]], [["install", "extra"]]])(
+	it.each([[[]], [["update"]]])(
 		"should say what it takes when given %j",
 		async (positionals) => {
 			const { running } = start(positionals);
@@ -67,6 +68,15 @@ describe("plugin command", () => {
 			expect(processes.spawned).toEqual([]);
 		}
 	);
+
+	it("should say an extra argument is one when given install", async () => {
+		const { running } = start(["install", "extra"]);
+
+		expect(((await running) as ResultError<Error>).error.message).toBe(
+			"'rogen plugin install' takes no argument, and 'extra' is one."
+		);
+		expect(processes.spawned).toEqual([]);
+	});
 
 	it.each([
 		["instal", "install"],
@@ -126,7 +136,35 @@ describe("plugin command", () => {
 				action: "install",
 				outcome: "failed",
 				messages: [],
-				error: expect.objectContaining({ kind: "tool" }),
+				diagnostics: [
+					expect.objectContaining({ code: "rojo.commandFailed" }),
+				],
+			},
+		]);
+	});
+
+	it("should print a cancelled document when a signal stops it, with --json", async () => {
+		const lifecycle = new MockLifecycleService();
+		const log = new MockLogService();
+		const running = commandHarness({ fs, log, processes, lifecycle }).run(
+			"plugin",
+			{ positionals: ["install"], options: { json: true } }
+		);
+		const [rojo] = await spawnedCount(1);
+
+		lifecycle.shutdown("SIGTERM");
+
+		expect((await running).isErr()).toBe(true);
+		expect(rojo.terminated).toBe(true);
+		expect(log.texts("result").map((text) => JSON.parse(text))).toEqual([
+			{
+				action: "install",
+				outcome: "failed",
+				messages: [],
+				error: {
+					kind: "cancelled",
+					message: "plugin install was stopped before it finished.",
+				},
 			},
 		]);
 	});
@@ -148,7 +186,7 @@ describe("plugin command", () => {
 		rojo.exit({ code: 1, signal: null });
 
 		expect(((await running) as ResultError<Error>).error.message).toContain(
-			"Rojo couldn't run 'rojo plugin install':\n  Your platform is not currently supported"
+			"Rojo couldn't run 'rojo plugin install': (rojo.commandFailed)\n  Your platform is not currently supported"
 		);
 	});
 

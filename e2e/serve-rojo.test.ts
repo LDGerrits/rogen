@@ -280,7 +280,7 @@ describeWithRojo("end to end serve", () => {
 		const refused = serve.start([".", "lobby"]);
 
 		expect(await refused.exited).toBe(2);
-		expect(refused.output).toContain("unexpected argument 'lobby'");
+		expect(refused.output).toContain("'lobby' is a second");
 		expect(await rojoProject(serve.port)).toBeUndefined();
 		expect(await rojoProject(serve.port + 1)).toBeUndefined();
 	}, 40_000);

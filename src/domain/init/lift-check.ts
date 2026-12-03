@@ -1,0 +1,110 @@
+import path from "path";
+import {
+	Diagnostic,
+	errorDiagnostic,
+} from "../../platform/diagnostics/diagnostic.js";
+import { ProcessService } from "../../platform/process/process-service.js";
+import { WriteDraft } from "../write/write-service.js";
+import { ServerFinder } from "../runner/server-finder.js";
+import { InitPlan } from "./init-service.js";
+import { LiftComparison } from "./lift-comparison.js";
+import { narrowedNodeOf } from "./tree-plan.js";
+
+const SOURCEMAP_TIMEOUT_MS = 60_000;
+
+const DIFFERENCES_SHOWN = 8;
+
+export type LiftVerdict =
+	| { readonly kind: "same" }
+	| { readonly kind: "unchecked"; readonly note: string }
+	| { readonly kind: "differs"; readonly error: Diagnostic };
+
+/**
+ * Checks that the config init would write for a lifted project file builds
+ * what Rojo builds from the file, so that any lift that moves a file is
+ * refused, whatever its cause.
+ */
+export class LiftCheck {
+	private sourcemap: Promise<string | LiftVerdict> | undefined;
+
+	constructor(
+		private readonly finder: ServerFinder,
+		@ProcessService private readonly processService: ProcessService
+	) {}
+
+	async verdict(
+		plan: InitPlan,
+		file: string,
+		draft: WriteDraft
+	): Promise<LiftVerdict> {
+		const read = await (this.sourcemap ??= this.read(plan.directory, file));
+		if (typeof read !== "string") return read;
+		const comparison = LiftComparison.of(
+			read,
+			plan.directory,
+			[
+				...plan.moves,
+				...(plan.processed
+					? [
+							{
+								from: plan.processed.folder,
+								to: plan.processed.sourcePath,
+							},
+						]
+					: []),
+			],
+			plan.warnings.flatMap((warning) => {
+				const node = narrowedNodeOf(warning);
+				return node === undefined ? [] : [node];
+			})
+		);
+		if (!comparison) return { kind: "same" };
+		const selection = await draft.configService.select(plan.configs);
+		if (selection.isErr()) return { kind: "same" };
+		const landings = await draft.writeService.landings(
+			selection.value,
+			comparison.files
+		);
+		if (landings.isErr()) return { kind: "same" };
+		const differences = comparison.differences(landings.value);
+		if (differences.length === 0) return { kind: "same" };
+		const more = differences.length - DIFFERENCES_SHOWN;
+		return {
+			kind: "differs",
+			error: {
+				...errorDiagnostic(
+					"init.liftDiffers",
+					{ resource: path.join(plan.directory, file) },
+					`the config init would write builds a different place than ${file} (${differences.length} ${differences.length === 1 ? "instance differs" : "instances differ"}), so init writes nothing. Keep using ${file}, which Rogen runs as Rojo does, or report this project.`
+				),
+				details: [
+					...differences.slice(0, DIFFERENCES_SHOWN),
+					...(more > 0 ? [`and ${more} more`] : []),
+				],
+			},
+		};
+	}
+
+	private async read(
+		directory: string,
+		file: string
+	): Promise<string | LiftVerdict> {
+		const rojo = await this.finder.find(directory, directory);
+		if (rojo.isErr())
+			return {
+				kind: "unchecked",
+				note: `Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from ${file}.`,
+			};
+		const ran = await this.processService.exec(
+			rojo.value.file,
+			["sourcemap", "--include-non-scripts", file],
+			{ cwd: directory, timeout: SOURCEMAP_TIMEOUT_MS }
+		);
+		return ran.isOk() && ran.value.code === 0
+			? ran.value.stdout
+			: {
+					kind: "unchecked",
+					note: `Rojo couldn't read ${file}, so init couldn't check that the lifted config builds what Rojo builds from it.`,
+				};
+	}
+}

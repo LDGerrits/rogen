@@ -3,8 +3,8 @@ exit 0
 stdout: (not shown)
 stderr:
   .rogen.json - warning: v1's tags aren't carried over. Move each tag's files into a folder, and list it last in "sourcePaths". (legacy.tags)
-  .rogen.json - warning: its luau-dev mode wrote dev.project.json, the same as default.rogen.json without tags, so init writes only that. Copy it under another name to keep both. (legacy.outputClash)
-  .rogen.json - warning: its luau-prod mode wrote prod.project.json, the same as default.rogen.json without tags, so init writes only that. Copy it under another name to keep both. (legacy.outputClash)
+  .rogen.json - warning: its luau-dev mode wrote dev.project.json, the same as default.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy default.rogen.json to dev.rogen.json to write it again. (legacy.outputClash)
+  .rogen.json - warning: its luau-prod mode wrote prod.project.json, the same as default.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy default.rogen.json to prod.rogen.json to write it again. (legacy.outputClash)
 
 $ rogen check
 exit 0

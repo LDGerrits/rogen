@@ -28,8 +28,6 @@ import {
 
 const WhereOptions = [JsonOption] as const;
 
-const ASKING = { command: "where", lead: "See where it lands" };
-
 interface Services {
 	readonly configService: ConfigService;
 	readonly writeService: WriteService;
@@ -53,12 +51,12 @@ registerCommand(
 							name: "path",
 							description: [
 								"A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.",
-								"- Instance: a path as Studio prints it (ServerScriptService.Inventory.Save:12) gives the files behind it.",
-								"- '-': reads text on stdin and prints it with each Studio instance path (Service.Feature.Name:12 or Script 'Service.Feature.Name', Line 12) written as file:line; an instance that several files place stays as it is, and is listed on stderr.",
-								"- Config: the default config of the nearest folder at or above the path; with none, every .rogen.json at or above it whose source paths cover it. A .rogen.json, or a config named as build reads it (game for game.rogen.json), lists all its files.",
-								"- Several configs: each answer names its config file, as config does in the JSON.",
+								"- Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files behind it, in the named configs, else the nearest that place it.",
+								"- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; one several files place stays, listed on stderr.",
+								"- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.",
+								"- Several configs: each answer that differs names its config.",
 								"- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.",
-								"- No path: every file of every config of the working directory. An instance or '-': a config named beside it, else the default.",
+								"- No path: every file of every config of the working directory.",
 							].join("\n"),
 							isOptional: true,
 							isVariadic: true,
@@ -72,8 +70,8 @@ registerCommand(
 						"1": "the config has errors, or an error about what you asked stops its write",
 					},
 					examples: [
-						"rogen where src/Inventory/Server/Save.luau",
-						"rogen where ServerScriptService.Inventory.Save:12",
+						"rogen where src/inventory/server/Save.luau",
+						"rogen where ServerScriptService.inventory.Save:12",
 						"rogen where src --json",
 						"pbpaste | rogen where -",
 					],
@@ -108,7 +106,7 @@ registerCommand(
 			if (found.isErr()) return found;
 			const { locations, skipped } = found.value;
 
-			for (const note of skippedNotes(found.value, cwd, ASKING))
+			for (const note of skippedNotes(found.value, cwd))
 				logService.notice(note);
 
 			const answers = new WhereAnswers(locations);
@@ -198,26 +196,48 @@ registerCommand(
 				Error
 			>
 		> {
-			const selection = await configService.select(configs);
-			if (selection.isErr()) return selection;
+			const named =
+				configs.length > 0
+					? await configService.select(configs)
+					: ok(undefined);
+			if (named.isErr()) return named;
 			const spans = new Map(
 				paths.map(({ reference, start, end }) => [
 					reference.text,
 					text.slice(start, end),
 				])
 			);
-			const located = await writeService.locate(selection.value, {
-				args: [...spans.values()],
+			const asked = await writeService.locateAsked({
+				args: [
+					...(named.value?.entries.map(({ file }) => file) ?? []),
+					...spans.values(),
+				],
 				cwd,
 			});
-			if (located.isErr()) return located;
+			if (asked.isErr()) return asked;
+			const located = asked.value.locations;
 			const files = new Map<string, string>();
+			const compiledFrom = new Map<string, string>();
 			for (const [instance, byFile] of new WhereAnswers(
-				located.value
+				located
 			).byInstance()) {
 				if (byFile.size === 1) {
-					const [file] = byFile.keys();
-					files.set(instance, relativeTo(cwd, file));
+					const [[file, placing]] = byFile;
+					const synced = new Set(
+						placing.map(({ location }) =>
+							location.status === "placed"
+								? location.synced
+								: undefined
+						)
+					);
+					const [only] = synced;
+					if (synced.size === 1 && only !== undefined) {
+						files.set(instance, relativeTo(cwd, only));
+						compiledFrom.set(
+							relativeTo(cwd, only),
+							relativeTo(cwd, file)
+						);
+					} else files.set(instance, relativeTo(cwd, file));
 				} else
 					logService.warn(
 						`${instance} is placed by more than one file, so it is left as it is: ${[
@@ -230,9 +250,13 @@ registerCommand(
 							.join("; ")}.`
 					);
 			}
+			for (const [compiled, source] of compiledFrom)
+				logService.notice(
+					`note: ${compiled} is compiled from ${source}, which has the code to change.`
+				);
 			return ok({
 				files,
-				failure: DiagnosticsError.of(located.value.errors),
+				failure: DiagnosticsError.of(located.errors),
 			});
 		}
 	}

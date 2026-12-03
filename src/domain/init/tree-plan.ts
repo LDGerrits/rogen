@@ -53,10 +53,18 @@ interface TreeInputs {
 	readonly dirs: readonly string[];
 	readonly derived: DerivedRoutes | undefined;
 	readonly landings: readonly string[];
+	readonly bare: readonly string[];
 }
 
 const describeMount = ({ instancePath }: MountedPath): string =>
 	instanceKey(instancePath);
+
+export interface NarrowedMountWarning extends Diagnostic {
+	readonly narrowedNode: string;
+}
+
+export const narrowedNodeOf = (warning: Diagnostic): string | undefined =>
+	(warning as Partial<NarrowedMountWarning>).narrowedNode;
 
 export class TreePlan {
 	private constructor(
@@ -66,11 +74,25 @@ export class TreePlan {
 		readonly warnings: readonly Diagnostic[] = []
 	) {}
 
-	static of({ tree, mounts, dirs, derived, landings }: TreeInputs): TreePlan {
+	static of({
+		tree,
+		mounts,
+		dirs,
+		derived,
+		landings,
+		bare,
+	}: TreeInputs): TreePlan {
 		switch (tree.kind) {
 			case "lift":
 			case "rojoTemplate":
-				return TreePlan.lifted(tree, mounts, dirs, derived, landings);
+				return TreePlan.lifted(
+					tree,
+					mounts,
+					dirs,
+					derived,
+					landings,
+					bare
+				);
 			case "template":
 				return new TreePlan(
 					tree.project.toConfig(),
@@ -93,7 +115,8 @@ export class TreePlan {
 		mounts: readonly Mount[],
 		dirs: readonly string[],
 		derived: DerivedRoutes | undefined,
-		landings: readonly string[]
+		landings: readonly string[],
+		bare: readonly string[]
 	): TreePlan {
 		const { project } = tree;
 		const stripped = project.withoutNodesIn(dirs);
@@ -116,6 +139,13 @@ export class TreePlan {
 				!unroutedPlaces.has(placeOf(mount)) &&
 				landings.includes(placeOf(mount))
 		);
+		const emptyFolders = removed.filter(
+			(mount) =>
+				!carried(mount) &&
+				!unroutedPlaces.has(placeOf(mount)) &&
+				landings.includes(placeOf(mount)) &&
+				bare.includes(normalizeDir(rojoPathTarget(mount.path)))
+		);
 		const settled = stripped
 			? stripped.project
 					.withMountsReturned(
@@ -123,6 +153,7 @@ export class TreePlan {
 						true
 					)
 					.withMountsReturned(routedMounts, false)
+					.withEmptyFolders(emptyFolders)
 			: project;
 		const mounted = settled.withMounts(mounts);
 		const kept = project.keptMounts(dirs).map(describeMount);
@@ -179,7 +210,7 @@ export class TreePlan {
 					? [
 							`Couldn't route ${joinedWithOr(
 								unroutable.map(({ node }) => node)
-							)}, and a mount of a whole source path can't stay in the tree: ${unroutable[0].reason}. Give ${unroutable.length === 1 ? "its folder" : "each folder"} a marker file such as ${path.posix.basename(unroutable[0].target)}/@server, or move ${unroutable.length === 1 ? "it" : "them"} up into a source path.`,
+							)}, and a mount of a whole source path can't stay in the tree: ${unroutable[0].reason}. Give its folder a marker file such as ${path.posix.basename(unroutable[0].target)}/@server, or move it up into a source path.`,
 						]
 					: []),
 				...(added.length > 0
@@ -236,17 +267,20 @@ export class TreePlan {
 		from: string,
 		derived: DerivedRoutes | undefined,
 		landings: readonly string[]
-	): Diagnostic[] {
+	): NarrowedMountWarning[] {
 		const narrowed = derived?.narrowed;
 		if (!narrowed || !landings.includes(narrowed.node)) return [];
 		const { folders } = narrowed;
 		const one = folders.length === 1;
 		return [
-			warningDiagnostic(
-				"init.mountNarrowed",
-				{ resource: from },
-				`${narrowed.node} mounted all of ${narrowed.target}, which holds ${joinedWithAnd(folders.map(({ folder }) => folder))} too. Rogen routes ${one ? "it" : "them"} only to ${joinedWithAnd(folders.map(({ landing }) => landing))}, so a require through ${narrowed.node} breaks. Check with 'rogen where ${one ? folders[0].folder : narrowed.target}'.`
-			),
+			{
+				...warningDiagnostic(
+					"init.mountNarrowed",
+					{ resource: from },
+					`${narrowed.node} mounted all of ${narrowed.target}, which holds ${joinedWithAnd(folders.map(({ folder }) => folder))} too. Rogen routes ${one ? "it" : "them"} only to ${joinedWithAnd(folders.map(({ landing }) => landing))}, so a require through ${narrowed.node} breaks. Check with 'rogen where ${one ? folders[0].folder : narrowed.target}'.`
+				),
+				narrowedNode: narrowed.node,
+			},
 		];
 	}
 }

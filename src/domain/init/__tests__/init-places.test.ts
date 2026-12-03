@@ -1,6 +1,6 @@
 import path from "path";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
 import { InitChoices, InitPlan } from "../init-service.js";
@@ -69,8 +69,8 @@ describe("init for several places", () => {
 			expect(names(planned)).toEqual(
 				expect.arrayContaining([
 					"lobby.rogen.json",
-					"src/common/greeter/shared/Greeting.luau",
-					"src/lobby/welcome/server/Welcome.server.luau",
+					"src/common/Greeter/shared/Greeting.luau",
+					"src/lobby/Welcome/server/Welcome.server.luau",
 				])
 			);
 			expect(names(planned)).not.toContain("default.rogen.json");

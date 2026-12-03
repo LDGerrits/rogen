@@ -6,7 +6,7 @@ jest.unstable_mockModule("../../../base/platform.js", () => ({
 }));
 
 const { MemoryFileSystemService } =
-	await import("../../../platform/fs/memory-file-system-service.js");
+	await import("../../../platform/file-system/memory-file-system-service.js");
 const { selectionOf } =
 	await import("../../config/__tests__/mock-config-service.js");
 const { abs, configOf, writeServiceOf } =
@@ -43,7 +43,12 @@ describe("PlanWriter where the file system ignores case", () => {
 				new Map(),
 				[],
 				[]
-			)
+			),
+			{
+				trash: abs(".rogen-syncback/removed"),
+				signal: new AbortController().signal,
+				keepTrash: () => undefined,
+			}
 		);
 	};
 
@@ -57,7 +62,7 @@ describe("PlanWriter where the file system ignores case", () => {
 		expect(await fs.readFile(fresh)).toBe("return 2");
 	});
 
-	it("should keep what a renamed file held when its new content can't be written", async () => {
+	it("should give a renamed file its old name back when its new content can't be written", async () => {
 		const fs = new MemoryFileSystemService();
 		await fs.writeFile(old, "return 1");
 		fs.writeFileBytes = async () => {
@@ -66,9 +71,128 @@ describe("PlanWriter where the file system ignores case", () => {
 
 		const result = await writeRename(fs);
 
-		expect(await fs.readFile(fresh)).toBe("return 1");
-		expect(result.unplaced).toMatchObject([
-			{ reason: expect.stringContaining("disk full") },
-		]);
+		expect(await fs.readFile(old)).toBe("return 1");
+		expect(result.isErr() && result.error.message).toContain("disk full");
+	});
+
+	it("should say so when a renamed file can't get its old name back", async () => {
+		const fs = new MemoryFileSystemService();
+		await fs.writeFile(old, "return 1");
+		const renamed = fs.rename.bind(fs);
+		fs.rename = async (from, to, overwrite) => {
+			if (from === fresh) throw new Error("locked");
+			return renamed(from, to, overwrite);
+		};
+		fs.writeFileBytes = async () => {
+			throw new Error("disk full");
+		};
+
+		const result = await writeRename(fs);
+
+		expect(result.isErr() && result.error.message).toContain(
+			`${fresh} could not be renamed back to ${old}`
+		);
+	});
+
+	describe("renaming a folder by letter case alone", () => {
+		const oldFolder = abs("src/Shop");
+		const rename = (
+			fs: InstanceType<typeof MemoryFileSystemService>,
+			below: string[] = [],
+			...pruned: string[]
+		) => {
+			const config = configOf();
+			return new PlanWriter(fs, writeServiceOf(fs)).write(
+				{
+					selection: selectionOf(config),
+					project: config,
+					input: "game.rbxl",
+					cwd: "/repo",
+				},
+				new MirrorPlan(
+					config,
+					[],
+					[],
+					[
+						{
+							kind: "write",
+							file: abs("src/shop", ...below, "A.luau"),
+							instance: "A",
+							bytes: new TextEncoder().encode("new"),
+						},
+						...(pruned.length > 0 ? pruned : [oldFolder]).map(
+							(file) => ({
+								kind: "prune" as const,
+								file,
+								instance: "Shop",
+							})
+						),
+					],
+					new Map(),
+					[],
+					[]
+				),
+				{
+					trash: abs(".rogen-syncback/removed"),
+					signal: new AbortController().signal,
+					keepTrash: () => undefined,
+				}
+			);
+		};
+
+		it("should give the folder its new spelling before it writes into it", async () => {
+			const fs = new MemoryFileSystemService();
+			await fs.createDirectory(abs("src/Shop/Empty"));
+
+			(await rename(fs)).unwrap();
+
+			expect(await fs.readFile(abs("src/shop/A.luau"))).toBe("new");
+		});
+
+		it("should fail and put the tree back when the file system refuses the rename", async () => {
+			const fs = new MemoryFileSystemService();
+			await fs.writeFile(abs("src/Shop/Keep.luau"), "old");
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (from, to, overwrite) => {
+				if (from === oldFolder) throw new Error("busy");
+				return renamed(from, to, overwrite);
+			};
+
+			const result = await rename(fs);
+
+			expect(result.isErr() && result.error.message).toContain(
+				`Syncback could not change ${oldFolder}: busy. Nothing was changed.`
+			);
+			expect(await fs.exists(abs("src/shop/A.luau"))).toBe(false);
+			expect(await fs.readFile(abs("src/Shop/Keep.luau"))).toBe("old");
+		});
+
+		it("should leave a folder alone whose name is the same and only its parent was respelt", async () => {
+			const fs = new MemoryFileSystemService();
+			await fs.createDirectory(abs("src/Shop/shop"));
+			const renamed = fs.rename.bind(fs);
+			fs.rename = async (from, to, overwrite) => {
+				if (from === abs("src/Shop/shop"))
+					throw new Error("illegal operation on a directory");
+				return renamed(from, to, overwrite);
+			};
+
+			const result = await rename(
+				fs,
+				["shop"],
+				oldFolder,
+				abs("src/Shop/shop")
+			);
+
+			expect(result.isOk()).toBe(true);
+		});
+
+		it("should go on when the folder is already gone", async () => {
+			const fs = new MemoryFileSystemService();
+
+			const result = await rename(fs);
+
+			expect(result.isOk()).toBe(true);
+		});
 	});
 });

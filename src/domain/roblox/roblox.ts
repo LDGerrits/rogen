@@ -242,32 +242,58 @@ const RESERVED_WORDS: ReadonlySet<string> = new Set([
 	"while",
 ]);
 
+const indexedNames = (names: readonly string[]): string =>
+	names
+		.map((name) =>
+			/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !RESERVED_WORDS.has(name)
+				? `.${name}`
+				: `[${JSON.stringify(name)}]`
+		)
+		.join("");
+
+const PLAYERS = 'game:GetService("Players").LocalPlayer';
+
 const CLONED_AT_RUNTIME: readonly {
 	readonly container: readonly string[];
 	readonly into: string;
+	readonly lives?: string;
 }[] = [
 	{
 		container: ["StarterPlayer", "StarterPlayerScripts"],
 		into: "each player",
+		lives: `${PLAYERS}.PlayerScripts`,
 	},
 	{
 		container: ["StarterPlayer", "StarterCharacterScripts"],
 		into: "each character",
 	},
-	{ container: ["StarterGui"], into: "each player" },
-	{ container: ["StarterPack"], into: "each player" },
+	{
+		container: ["StarterGui"],
+		into: "each player",
+		lives: `${PLAYERS}.PlayerGui`,
+	},
+	{
+		container: ["StarterPack"],
+		into: "each player",
+		lives: `${PLAYERS}.Backpack`,
+	},
 ];
+
+function clonedAtRuntime(instancePath: readonly string[]) {
+	return CLONED_AT_RUNTIME.find(({ container }) =>
+		container.every((name, index) => instancePath[index] === name)
+	);
+}
 
 export function whyNotRequirable(
 	instancePath: readonly string[]
 ): string | undefined {
-	const cloned = CLONED_AT_RUNTIME.find(({ container }) =>
-		container.every((name, index) => instancePath[index] === name)
-	);
-	return (
-		cloned &&
-		`${cloned.container[cloned.container.length - 1]} is cloned into ${cloned.into}`
-	);
+	const cloned = clonedAtRuntime(instancePath);
+	if (cloned === undefined) return undefined;
+	const reason = `${cloned.container[cloned.container.length - 1]} is cloned into ${cloned.into}`;
+	return cloned.lives === undefined
+		? reason
+		: `${reason}; on a client it is at ${cloned.lives}${indexedNames(instancePath.slice(cloned.container.length))}`;
 }
 
 export function requireExpression(
@@ -276,14 +302,7 @@ export function requireExpression(
 	const [service, ...names] = instancePath;
 	if (service === undefined || whyNotRequirable(instancePath) !== undefined)
 		return undefined;
-	return [
-		`game:GetService("${service}")`,
-		...names.map((name) =>
-			/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !RESERVED_WORDS.has(name)
-				? `.${name}`
-				: `[${JSON.stringify(name)}]`
-		),
-	].join("");
+	return `game:GetService("${service}")${indexedNames(names)}`;
 }
 
 const CLASSES_ROJO_INFERS_BELOW: ReadonlyMap<string, readonly string[]> =
@@ -308,8 +327,8 @@ export function containerClassName(instancePath: readonly string[]): string {
 export class InstanceReference {
 	private static readonly GAME_PREFIX = /^game[./]/;
 	private static readonly QUOTED = /'([^']+)'/;
-	private static readonly COLON_LINE = /^[^:]*:\d+/;
-	private static readonly LINE_AFTER_QUOTE = /^[\s,(]*line\s+\d+/i;
+	private static readonly COLON_LINE = /^[^:]*:(\d+)/;
+	private static readonly LINE_AFTER_QUOTE = /^[\s,(]*line\s+(\d+)/i;
 	private static readonly PLAYER_COPY =
 		/^Players([./])[^./]+[./](PlayerScripts|PlayerGui|Backpack)(?=[./]|$)/;
 	private static readonly CHARACTER_SCRIPTS = [
@@ -325,8 +344,12 @@ export class InstanceReference {
 	private constructor(
 		readonly text: string,
 		readonly separator: "." | "/",
-		readonly namesScript: boolean
+		readonly line?: number
 	) {}
+
+	get namesScript(): boolean {
+		return this.line !== undefined;
+	}
 
 	static parse(input: string): InstanceReference | undefined {
 		const quote = InstanceReference.QUOTED.exec(input);
@@ -343,15 +366,16 @@ export class InstanceReference {
 			);
 		const separator = text.includes("/") ? "/" : ".";
 		const [service] = text.split(separator);
+		const line = quote
+			? InstanceReference.LINE_AFTER_QUOTE.exec(
+					input.slice(quote.index + quote[0].length)
+				)?.[1]
+			: InstanceReference.COLON_LINE.exec(unquoted)?.[1];
 		return isSupportedService(service)
 			? new InstanceReference(
 					text,
 					separator,
-					quote
-						? InstanceReference.LINE_AFTER_QUOTE.test(
-								input.slice(quote.index + quote[0].length)
-							)
-						: InstanceReference.COLON_LINE.test(unquoted)
+					line === undefined ? undefined : Number(line)
 				)
 			: undefined;
 	}
@@ -368,7 +392,7 @@ export class InstanceReference {
 				this.separator
 			),
 			this.separator,
-			this.namesScript
+			this.line
 		);
 	}
 

@@ -11,7 +11,12 @@ const ROBLOX_LOCKS =
 export interface IgnoredFiles {
 	readonly compiled: readonly string[];
 	readonly installed: readonly string[];
+	readonly handWritten?: readonly string[];
 }
+
+/** The line that keeps a file out of an earlier ignore, as gitignore reads it. */
+export const keepLine = (file: string): string =>
+	`!/${file.replace(/[\\[\]*?]/g, "\\$&").replace(/ +$/, (spaces) => spaces.replace(/ /g, "\\ "))}`;
 
 const section = (heading: string, lines: readonly string[]): string =>
 	lines.length > 0 ? `\n# ${heading}\n${lines.join("\n")}\n` : "";
@@ -35,10 +40,13 @@ export class ProjectTemplate {
 				: this.kind === "plugin"
 					? `# Plugin model files\n/${name}.rbxmx\n/${name}.rbxm\n`
 					: ROBLOX_LOCKS;
-		const { compiled, installed } = this.ignored;
+		const { compiled, installed, handWritten = [] } = this.ignored;
 		return {
 			fileName: ".gitignore",
-			content: `${project}\nsourcemap.json\n*.project.json\n${section("Compiler output", compiled)}${section("Installed packages", installed)}`,
+			content: `${project}\nsourcemap.json\n*.project.json\n/.rogen-syncback/\n${section(
+				"Project files Rogen doesn't write",
+				handWritten.map(keepLine)
+			)}${section("Compiler output", compiled)}${section("Installed packages", installed)}`,
 		};
 	}
 

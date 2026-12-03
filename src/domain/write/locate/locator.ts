@@ -1,7 +1,16 @@
-import { RojoProjectFile } from "../../rojo/rojo-project.js";
+import {
+	RojoProject,
+	RojoProjectFile,
+	rojoPathTarget,
+} from "../../rojo/rojo-project.js";
 import path from "path";
 import { compareByCodePoint, groupBy } from "../../../base/collections.js";
-import { toPosix } from "../../../base/path.js";
+import { contains, toPosix } from "../../../base/path.js";
+import {
+	escapedGlobPrefix,
+	ignoringGlob,
+	withGlobBody,
+} from "../../../base/glob.js";
 import { Result, err, ok } from "../../../base/result.js";
 import {
 	Diagnostic,
@@ -9,17 +18,21 @@ import {
 	reaches,
 } from "../../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { FileType } from "../../../platform/fs/file-system-service.js";
-import { IndexReader } from "../../../platform/fs/index-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { DeclaredKeys } from "../../config/declared-keys.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { InstanceReference } from "../../roblox/roblox.js";
+import { RojoFile } from "../../rojo/rojo.js";
 import { SyncTool } from "../../toolchain/toolchain.js";
+import { CompiledLayout } from "../compiled-layout.js";
 import {
 	ConfigLocations,
 	FileLocation,
 	InstanceFix,
 	InstanceLocation,
+	LandedFile,
+	Landings,
 	LocateQuery,
 	Locations,
 	RaisedDiagnostics,
@@ -29,14 +42,15 @@ import {
 	WritePipeline,
 	diagnosticsOf,
 } from "../write-pipeline.js";
-import { ProjectFileStaleness } from "../check/project-file-staleness.js";
+import { ConfigWarnings } from "../check/config-warnings.js";
 import { CheckedConfig, FailedConfig, SyncWarnings } from "../write.js";
+import { TreeMounts } from "../write-tree.js";
 import { MountedInstances } from "./mounted-instances.js";
 import { PlacementLocator, placesInstance } from "./placement-locator.js";
 import { LocateTargets, Targets } from "./locate-targets.js";
 import { PlannedFilesIndex } from "./planned-files-index.js";
 import { InstantiationService } from "../../../platform/instantiation/instantiation-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 
 export type Located = Omit<Locations, "errors" | "skipped">;
 
@@ -64,14 +78,34 @@ export class Locator {
 		}));
 	}
 
+	async landings(
+		configs: readonly ResolvedConfig[],
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>> {
+		const placed: LandedFile[] = [];
+		const mounted: LandedFile[] = [];
+		const unsure: string[] = [];
+		for (const config of configs) {
+			const landed = await this.configLocator(
+				config,
+				SyncWarnings.deferred
+			).landings(asked);
+			if (landed.isErr()) return landed;
+			placed.push(...landed.value.placed);
+			mounted.push(...landed.value.mounted);
+			unsure.push(...landed.value.unsure);
+		}
+		return ok({ placed, mounted, unsure });
+	}
+
 	async check(
 		configs: readonly ResolvedConfig[],
 		query: LocateQuery
 	): Promise<Result<CheckedLocations[], DiagnosticsError>> {
 		const located = await this.run(configs, query, SyncWarnings.unknown);
 		if (located.isErr()) return located;
-		const staleness =
-			this.instantiationService.createInstance(ProjectFileStaleness);
+		const warnings =
+			this.instantiationService.createInstance(ConfigWarnings);
 		const checked: CheckedLocations[] = [];
 		for (const { locations, run, planned } of located.value.runs) {
 			const { config } = locations;
@@ -83,7 +117,7 @@ export class Locator {
 			).diagnostics;
 			if (run.stoppedAt === "end") {
 				const { prepared } = run;
-				const stale = await staleness.diagnostic(config, async () =>
+				const added = await warnings.diagnostics(config, async () =>
 					planned
 						? this.configLocator(
 								config,
@@ -95,10 +129,7 @@ export class Locator {
 					config,
 					{
 						...prepared.findings,
-						warnings: [
-							...prepared.findings.warnings,
-							...(stale ? [stale] : []),
-						],
+						warnings: [...prepared.findings.warnings, ...added],
 					},
 					prepared.summary,
 					prepared.readFiles
@@ -208,6 +239,7 @@ class ConfigLocator {
 				});
 			}
 			({ files, raised } = planned.value);
+			files = await this.withCompiledOnDisk(files);
 			pathsRun = planned.value;
 			if (instances.length === 0)
 				return ok({
@@ -237,6 +269,10 @@ class ConfigLocator {
 								locator.locate(),
 								locator
 							),
+				...(paths.length === 0 &&
+					instances.length === 0 && {
+						emptyFolders: locator.emptyFolders(),
+					}),
 				instances: await Promise.all(
 					instances.map((reference) =>
 						this.locateInstance(
@@ -252,6 +288,64 @@ class ConfigLocator {
 					projectFile: existing.value.projectFile,
 				}),
 			},
+		});
+	}
+
+	async landings(
+		asked: readonly string[]
+	): Promise<Result<Landings, DiagnosticsError>> {
+		const existing = await this.locatorOf(this.listing);
+		if (existing.isErr()) return existing;
+		const { projectFile, raised } = existing.value;
+		if (!projectFile) return err(new DiagnosticsError(raised.diagnostics));
+		const { config } = this;
+		const instances = new MountedInstances(
+			this.fileSystemService,
+			new TreeMounts(
+				new RojoProject(projectFile)
+					.mountedPaths()
+					.map(({ path: mounted, instancePath }) => ({
+						path: path.resolve(
+							config.projectDir,
+							rojoPathTarget(mounted)
+						),
+						node: instancePath,
+					})),
+				config.file
+			),
+			config.syncRules
+		);
+		const ignored = [
+			...config.ignored,
+			...new RojoProject(projectFile).globIgnorePaths.map((glob) =>
+				withGlobBody(glob, (body) =>
+					path.posix.join(
+						escapedGlobPrefix(toPosix(config.projectDir)),
+						body
+					)
+				)
+			),
+		];
+		const mounted: LandedFile[] = [];
+		const unsure: string[] = [];
+		for (const source of asked) {
+			const landed = await instances.landingsOf(
+				source,
+				(file) => ignoringGlob(file, ignored) !== undefined
+			);
+			mounted.push(...landed.landed);
+			if (landed.unsure) unsure.push(source);
+		}
+		const roots = [...config.sourcePaths, config.compiled.folder].filter(
+			(root) => root !== undefined
+		);
+		return ok({
+			placed: await instances.placed(
+				(target) => roots.some((root) => contains(root, target)),
+				(file) => ignoringGlob(file, config.ignored) !== undefined
+			),
+			mounted,
+			unsure,
 		});
 	}
 
@@ -327,7 +421,19 @@ class ConfigLocator {
 				if (location.status !== "mounted" || location.instancePath)
 					return location;
 				const instancePath = await mounted.instanceOf(location.source);
-				return instancePath ? { ...location, instancePath } : location;
+				if (!instancePath) return location;
+				const { codeKind: code } = RojoFile.at(
+					location.source,
+					this.config.syncRules
+				);
+				return {
+					...location,
+					instancePath:
+						location.node.length === 0
+							? [this.config.projectName, ...instancePath]
+							: instancePath,
+					...(code && { code }),
+				};
 			})
 		);
 	}
@@ -341,6 +447,24 @@ class ConfigLocator {
 	}
 
 	private async locateInstance(
+		locator: PlacementLocator,
+		diagnostics: readonly Diagnostic[],
+		reference: InstanceReference
+	): Promise<InstanceLocation> {
+		const found = await this.instanceFiles(locator, diagnostics, reference);
+		if (this.config.compiled.folder === undefined) return found;
+		const layout = new CompiledLayout(this.config.compiled, this.tools);
+		return {
+			...found,
+			files: found.files.map((file) =>
+				file.status === "placed"
+					? { ...file, synced: layout.emittedPath(file.source) }
+					: file
+			),
+		};
+	}
+
+	private async instanceFiles(
 		locator: PlacementLocator,
 		diagnostics: readonly Diagnostic[],
 		reference: InstanceReference
@@ -553,6 +677,18 @@ class ConfigLocator {
 				!index.isPlanned(target) && (await this.isOnDisk(target))
 			);
 		return (source) => known.get(source) ?? !index.isPlanned(source);
+	}
+
+	private withCompiledOnDisk(
+		files: readonly FileLocation[]
+	): Promise<FileLocation[]> {
+		return Promise.all(
+			files.map(async (file) =>
+				file.status === "compiled"
+					? { ...file, exists: await this.isOnDisk(file.source) }
+					: file
+			)
+		);
 	}
 
 	private async isOnDisk(target: string): Promise<boolean> {

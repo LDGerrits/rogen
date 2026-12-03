@@ -58,16 +58,21 @@ export const ErrorUtils = {
 	},
 };
 
+const SIGNAL_EXIT_CODE =
+	"stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP";
+
 export const ExitCodes = {
 	0: "done (warnings included)",
 	1: "the project has a problem: an error, or Rojo failing",
 	2: "the command line is wrong, or a terminal is needed and there is none",
+	"128+N": SIGNAL_EXIT_CODE,
 } as const;
 
 export const DefaultCommandExitCodes = {
 	0: "done (warnings included)",
 	1: "an error stopped it",
 	2: "the command line is wrong",
+	"128+N": SIGNAL_EXIT_CODE,
 } as const;
 
 export const ErrorKinds = {
@@ -84,7 +89,11 @@ export const ErrorKinds = {
 		exitCode: 1,
 		meaning: "a file or directory could not be read or written",
 	},
-	cancelled: { exitCode: 1, meaning: "the run was cancelled" },
+	cancelled: {
+		exitCode: 1,
+		meaning:
+			"the run was cancelled: 1 for a declined prompt, 128+N when a signal stopped it",
+	},
 	internal: { exitCode: 1, meaning: "a bug in Rogen" },
 } as const;
 
@@ -106,6 +115,9 @@ export class CancelledError extends KindedError {
 	override readonly name = "CancelledError";
 	readonly kind = "cancelled";
 }
+
+export const stoppedBeforeFinishing = (what: string) =>
+	new CancelledError(`${what} was stopped before it finished.`);
 
 export class UsageError extends KindedError {
 	override readonly name = "UsageError";

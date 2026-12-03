@@ -9,12 +9,12 @@ import {
 	FileType,
 	isDirectoryType,
 	isFileType,
-} from "../../../platform/fs/file-system-service.js";
+} from "../../../platform/file-system/file-system-service.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { MetaReplacement } from "../../toolchain/toolchain.js";
 import { Placement } from "../placement.js";
 import { CompiledLayout, isPlaceholder } from "../compiled-layout.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 
 const LISTED_PATHS = 3;
 

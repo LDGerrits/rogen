@@ -1,7 +1,7 @@
 import { ConfigDiscovery } from "../config-discovery.js";
 import { DefaultFolder } from "../default-folder.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { discoveryOf } from "./config-of.js";
 
 describe("DefaultFolder", () => {

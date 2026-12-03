@@ -7,7 +7,7 @@ import {
 	Diagnostic,
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import { isDirectoryType } from "../../platform/fs/file-system-service.js";
+import { isDirectoryType } from "../../platform/file-system/file-system-service.js";
 import { LeftOut } from "./write.js";
 import { RojoFile, childrenBesideInit } from "../rojo/rojo.js";
 import {
@@ -125,9 +125,9 @@ export class TreeAssembler {
 				...new Set([
 					...tree.globIgnorePaths,
 					...ignored.map((source) => this.ignoreGlobOf(source)),
-					...[...initDirs].flatMap(([dir, init]) =>
-						this.besideInit(dir, init)
-					),
+					...[...initDirs]
+						.flatMap(([dir, init]) => this.besideInit(dir, init))
+						.sort(compareByCodePoint),
 				]),
 			],
 		};
@@ -189,6 +189,10 @@ export class TreeAssembler {
 		for (const { folder, instancePath } of placement.emptyFolders)
 			if (!collapsed.covers(folder) && !named(instancePath, folder))
 				project.ensureContainer(instancePath);
+		for (const { service, folders } of placement.config.routes.values()) {
+			const target = [service, ...folders];
+			if (project.getNode(target)) project.ensureContainer(target);
+		}
 		return { initDirs, errors };
 	}
 
@@ -231,6 +235,7 @@ export class TreeAssembler {
 			...TreeAssembler.scriptsWithChildren(placed, claims),
 		]);
 		const holdsUnplacedFolder = this.unplacedFolderFinder(entriesByDir);
+		const sharesMeta = this.metaSharingFinder();
 
 		const collapsed = new Map<string, readonly string[]>();
 		const covering = new Collapsed(collapsed);
@@ -250,11 +255,41 @@ export class TreeAssembler {
 				instancePath &&
 				fieldNamed(instancePath) === undefined &&
 				!isReserved(instancePath) &&
-				claims.get(instancePath) === entries.length
+				claims.get(instancePath) === entries.length &&
+				!sharesMeta(dir, instancePath)
 			)
 				collapsed.set(dir, instancePath);
 		}
 		return collapsed;
+	}
+
+	/**
+	 * Whether a folder's own meta file and another folder's meta file reach one
+	 * node. Rogen copies the last meta's fields onto the node, and Rojo refuses a
+	 * $className there when the mounted folder's meta sets one too.
+	 */
+	private metaSharingFinder(): (
+		dir: string,
+		instancePath: readonly string[]
+	) => boolean {
+		const { placement, meta } = this;
+		const withMeta = new Set(meta.folderMeta.map(({ folder }) => folder));
+		const folders = new Map<string, Set<string>>();
+		for (const { folderNodes } of [
+			...placement.files,
+			...placement.emptyFolders,
+		])
+			for (const { instancePath, folder } of folderNodes) {
+				if (!withMeta.has(folder)) continue;
+				const key = instanceKey(instancePath);
+				folders.set(key, (folders.get(key) ?? new Set()).add(folder));
+			}
+		return (dir, instancePath) => {
+			const reaching = folders.get(instanceKey(instancePath));
+			return (
+				reaching !== undefined && reaching.has(dir) && reaching.size > 1
+			);
+		};
 	}
 
 	private routingDirs(

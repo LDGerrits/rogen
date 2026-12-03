@@ -4,8 +4,8 @@ import { InstanceReference } from "../../roblox/roblox.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { SyncRules } from "../../rojo/sync-rules.js";
 import { Asked, LocateQuery } from "../write-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
-import { OnDiskCase } from "../../../platform/fs/on-disk-case.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { OnDiskCase } from "../../../platform/file-system/on-disk-case.js";
 
 export interface Targets {
 	readonly paths: readonly string[];
@@ -22,13 +22,9 @@ function withoutExtendedPrefix(posix: string): string {
 }
 
 export class LocateTargets {
-	private readonly onDiskCase: OnDiskCase;
-
 	constructor(
 		@FileSystemService private readonly fileSystemService: FileSystemService
-	) {
-		this.onDiskCase = new OnDiskCase(fileSystemService);
-	}
+	) {}
 
 	private async withoutPosition(arg: string, cwd: string): Promise<string> {
 		const head = (/^(.+?):\d+(?::\d+)?(?:[:\s].*)?$/.exec(arg) ??
@@ -46,6 +42,7 @@ export class LocateTargets {
 		const folders = new Set<string>();
 		const instances: InstanceReference[] = [];
 		const asked: Asked[] = [];
+		const onDiskCase = new OnDiskCase(this.fileSystemService);
 		for (const given of args) {
 			const reference = InstanceReference.parse(given);
 			if (
@@ -61,9 +58,7 @@ export class LocateTargets {
 					withoutExtendedPrefix(toPosix(given)),
 					cwd
 				);
-				const resolved = await this.onDiskCase.of(
-					path.resolve(cwd, arg)
-				);
+				const resolved = await onDiskCase.of(path.resolve(cwd, arg));
 				paths.push(resolved);
 				asked.push({ path: toPosix(resolved) });
 				if (arg.endsWith("/")) folders.add(toPosix(resolved));

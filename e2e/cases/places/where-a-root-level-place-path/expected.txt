@@ -62,7 +62,7 @@ stdout:
 $ rogen where README.md
 exit 0
 stderr:
-  note: README.md: no config at or above it reads it. See where it lands through one: rogen where game.rogen.json or lobby.rogen.json.
+  note: README.md: no config reads it.
 
 $ rogen where
 exit 0

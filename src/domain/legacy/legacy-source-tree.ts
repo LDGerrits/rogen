@@ -4,7 +4,7 @@ import {
 	FileReader,
 	isDirectoryType,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { PlannedMove } from "../init/project-migration.js";
 import { LegacyKeywords } from "./legacy-keywords.js";
 

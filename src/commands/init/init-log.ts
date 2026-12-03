@@ -138,10 +138,16 @@ const foundBy = (outcome: ConfigOutcome): Diagnostic[] => [
 	...outcome.errors,
 ];
 
+const warningsIn = (plan: InitPlan): Diagnostic[] =>
+	plan.warnings.map((warning) => ({
+		...warning,
+		resource: path.resolve(plan.directory, warning.resource),
+	}));
+
 const warningsOf = (plan: InitPlan, cwd: string) =>
 	plan.warnings.length > 0
 		? {
-				warnings: plan.warnings.map((diagnostic) =>
+				warnings: warningsIn(plan).map((diagnostic) =>
 					diagnosticToJson(diagnostic, cwd)
 				),
 			}
@@ -180,7 +186,7 @@ export class InitLog implements InitReporter {
 		this.within = toPosix(path.relative(this.cwd, plan.directory));
 		if (plan.asked) this.logService.info("");
 		for (const note of plan.notes) this.logService.info(note);
-		this.logService.diagnostics(plan.warnings);
+		this.logService.diagnostics(warningsIn(plan));
 		if (plan.decided.length > 0)
 			this.logService.info(
 				`Defaults: ${plan.decided.map(describedChoice).join(", ")}. See 'rogen init --help' to change them.`
@@ -256,12 +262,15 @@ export class InitLog implements InitReporter {
 			this.outcomeLog.outcome(outcome, foundBy(outcome));
 		const files = plural(plan.files.length, "file");
 		if (run.errors.length > 0) {
+			const unwritable = run.errors.some(
+				({ code }) => code === "output.writeFailed"
+			);
 			this.logService.outro(
 				`Wrote ${files}, but ${inCode ? "errors in the code stop the project file" : "writing the project file failed"}.${
 					plan.liftedFrom
 						? ` ${plan.liftedFrom} is as it was, so Rojo still reads it.`
 						: ""
-				} ${inCode ? "Fix the errors above" : `Fix ${joinedWithAnd(run.outcomes.filter(isFailed).map(({ file }) => path.basename(file)))}`} and run 'rogen write'.`
+				} ${inCode || unwritable ? "Fix the errors above" : `Fix ${joinedWithAnd(run.outcomes.filter(isFailed).map(({ file }) => path.basename(file)))}`} and run 'rogen write'.`
 			);
 			return err(new ReportedError(new DiagnosticsError(run.errors)));
 		}

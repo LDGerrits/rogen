@@ -10,6 +10,7 @@ $ rogen where src/Vendor/Lib/Server/Thing.luau
 exit 0
 stdout:
   src/Vendor/Lib/Server/Thing.luau -> ReplicatedStorage/Vendor/Lib/Server/Thing · inside the mount at ReplicatedStorage/Vendor, which Rojo reads
+    require(game:GetService("ReplicatedStorage").Vendor.Lib.Server.Thing)
 
 written:
   default.project.json

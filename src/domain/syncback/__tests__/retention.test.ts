@@ -55,11 +55,17 @@ const placeOf = (
 	folders: new Map<string, string>(),
 	sourcePaths: [abs("src")],
 	instanceAt: (at: string) => at,
+	takesAnyFolder: true,
 	...over,
 });
 
-const diskOf = (entries: Case["disk"], bytes: Case["bytes"] = {}): Disk => ({
+const diskOf = (
+	entries: Case["disk"],
+	bytes: Case["bytes"] = {},
+	foreign: readonly string[] = []
+): Disk => ({
 	entriesOf: (folder) => entries[folder],
+	isForeign: (file) => foreign.map((name) => abs(name)).includes(file),
 	bytesOf: (file) => {
 		const text = bytes[file];
 		return text === undefined ? undefined : encoder.encode(text);
@@ -376,5 +382,306 @@ describe("foldersRead", () => {
 		expect(foldersRead(intents, place).sort()).toEqual(
 			[abs("Packages"), abs("src/Shop"), abs("src/Shop/Server")].sort()
 		);
+	});
+});
+
+describe("retain files Rogen doesn't sync", () => {
+	const foreign = ["src/Shop/README.md"];
+
+	it("should keep a README the place's removal of a feature folder took, when the folder is written into", () => {
+		const intents = [
+			gone("src/Shop/ShopService.luau", `${SHOP}/ShopService.luau`),
+			gone("src/Shop/README.md", `${SHOP}/README.md`),
+			write("src/Shop/Client/ShopService.luau"),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{ [abs("src/Shop")]: ["ShopService.luau", "README.md"] },
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).toEqual([
+			`remove ${abs("src/Shop/ShopService.luau")}`,
+			`write ${abs("src/Shop/Client/ShopService.luau")}`,
+		]);
+	});
+
+	it("should keep a README in a folder that still holds a file kept for another that would take its place", () => {
+		const intents: Intent[] = [
+			gone("src/Shop/README.md", `${SHOP}/README.md`),
+			{
+				kind: "kept",
+				instance: SHOP,
+				file: abs("src/Shop/Cart.luau"),
+				from: `${SHOP}/Cart.luau`,
+				reason: "kept",
+			},
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{ [abs("src/Shop")]: ["Cart.luau", "README.md"] },
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).toEqual([]);
+	});
+
+	it("should not take a README it keeps beside a kept file for gone, when it prunes the folder", () => {
+		const intents: Intent[] = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/README.md"),
+			{
+				kind: "kept",
+				instance: SHOP,
+				file: abs("src/Shop/Cart.luau"),
+				from: `${SHOP}/Cart.luau`,
+				reason: "kept",
+			},
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "Cart.luau", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).not.toContain(
+			`prune ${abs("src/Shop")}`
+		);
+	});
+
+	it.each([
+		["prune", { ...gone("src/Shop"), folder: true as const }],
+		["removal", gone("src/Shop")],
+	])(
+		"should not list the %s of a folder that holds a file kept for another",
+		(_, folder) => {
+			const intents: Intent[] = [
+				folder,
+				{
+					kind: "kept",
+					instance: SHOP,
+					file: abs("src/Shop/Cart.luau"),
+					from: `${SHOP}/Cart.luau`,
+					reason: "kept",
+				},
+			];
+
+			const retained = retain(
+				intents,
+				diskOf({ [abs("src/Shop")]: ["Cart.luau"] }),
+				placeOf(intents)
+			);
+
+			expect(shown(retained.operations)).toEqual([]);
+		}
+	);
+
+	it("should remove that README when nothing is written into its folder", () => {
+		const intents = [
+			gone("src/Shop/ShopService.luau", `${SHOP}/ShopService.luau`),
+			gone("src/Shop/README.md", `${SHOP}/README.md`),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{ [abs("src/Shop")]: ["ShopService.luau", "README.md"] },
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).toContain(
+			`remove ${abs("src/Shop/README.md")}`
+		);
+		expect(retained.leftBehind).toEqual([]);
+	});
+
+	it("should name a folder that is left holding only such files, once its instances are gone", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(retained.leftBehind).toEqual([
+			{ folder: abs("src/Shop"), files: ["README.md"] },
+		]);
+	});
+
+	it("should not name a folder that the same run removes", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			{ ...gone("src/Shop"), folder: true as const },
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).toContain(
+			`prune ${abs("src/Shop")}`
+		);
+		expect(retained.leftBehind).toEqual([]);
+	});
+
+	it("should prune a folder whose files syncback carries elsewhere, and not name them", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/README.md"),
+			write("src/Orbit/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			write("src/Orbit/README.md"),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).toEqual(
+			expect.arrayContaining([
+				`remove ${abs("src/Shop/README.md")}`,
+				`prune ${abs("src/Shop")}`,
+			])
+		);
+		expect(retained.leftBehind).toEqual([]);
+	});
+
+	it("should leave the files of a folder that syncback writes into", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/README.md"),
+			write("src/Shop/Client/Cart.luau"),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(shown(retained.operations)).not.toContain(
+			`remove ${abs("src/Shop/README.md")}`
+		);
+		expect(retained.leftBehind).toEqual([]);
+	});
+
+	it("should not name a folder that no route would make an instance of", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents, { takesAnyFolder: false })
+		);
+
+		expect(retained.leftBehind).toEqual([]);
+	});
+
+	it("should name a folder once when several of its files go", () => {
+		const intents = [
+			gone("src/Shop/Cart.luau", `${SHOP}/Cart.luau`),
+			gone("src/Shop/Menu.luau", `${SHOP}/Menu.luau`),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop")]: ["Cart.luau", "Menu.luau", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(retained.leftBehind).toEqual([
+			{ folder: abs("src/Shop"), files: ["README.md"] },
+		]);
+	});
+
+	it("should not name a folder that another folder still fills", () => {
+		const intents = [
+			gone("src/Shop/Server/Cart.luau", `${SHOP}/Cart.luau`),
+		];
+
+		const retained = retain(
+			intents,
+			diskOf(
+				{
+					[abs("src/Shop/Server")]: ["Cart.luau"],
+					[abs("src/Shop")]: ["Server", "Client", "README.md"],
+				},
+				{},
+				foreign
+			),
+			placeOf(intents)
+		);
+
+		expect(retained.leftBehind).toEqual([]);
 	});
 });

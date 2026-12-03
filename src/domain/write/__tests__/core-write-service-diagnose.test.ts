@@ -1,5 +1,5 @@
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { Diagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import path from "path";
 import { toPosix } from "../../../base/path.js";
@@ -147,6 +147,43 @@ describe("CoreWriteService.diagnose", () => {
 			).toEqual(["output.differs"]);
 		});
 
+		it("should give the write that updates it from the folder it is asked in", async () => {
+			await fs.writeFile(abs("default.project.json"), "{}");
+			const environment = new MockEnvironmentService(abs("src"));
+
+			const { diagnostics } = (
+				await writeServiceOf(
+					fs,
+					new CoreIndexService(fs),
+					[],
+					configServiceOf(fs, environment),
+					abs("src")
+				).diagnose({ args: ["H/New.luau"], cwd: abs("src") })
+			).unwrap();
+
+			expect(diagnostics).toMatchObject([
+				{
+					code: "output.differs",
+					message:
+						"this file differs from what its config writes. Run 'rogen write ..'; to change it, edit ../default.rogen.json.",
+					fixes: [
+						{ run: { command: "rogen write ..", cwd: abs("src") } },
+					],
+				},
+			]);
+		});
+
+		it("should skip a folder or file no source path holds and nothing would place", async () => {
+			expect((await diagnose("src/G/sever")).skipped).toEqual([
+				{
+					path: abs("src/G/sever"),
+					reason: "notFound",
+					config: toPosix(abs("default.rogen.json")),
+				},
+			]);
+			expect((await diagnose("src/G/C.luau")).skipped).toEqual([]);
+		});
+
 		it("should not give a project file that only it would change", async () => {
 			await writeProjectFile();
 
@@ -237,30 +274,31 @@ describe("CoreWriteService.diagnose", () => {
 			expect((await ask("ReplicatedStorage.A")).isErr()).toBe(true);
 		});
 
-		it("should skip a path no config lies above, naming the configs that read it", async () => {
+		it("should skip an instance no file places, and keep one a file places", async () => {
+			await configure({ routes: { server: "ServerScriptService" } });
+			await fs.writeFile(abs("src/server/A.luau"), "");
+
+			const found = await diagnose(
+				"Workspace",
+				"ServerScriptService.Nothing",
+				"ServerScriptService.A"
+			);
+
+			expect(found.skipped).toEqual([
+				{ path: "Workspace", reason: "noFile" },
+				{ path: "ServerScriptService.Nothing", reason: "noFile" },
+			]);
+			expect(found.failing).toEqual([]);
+		});
+
+		it("should check a path no config lies above through the configs beside it that read it", async () => {
 			await place("lobby");
 			const file = abs("places/shared/src/A.luau");
 
 			const found = (await ask(file)).unwrap();
 
-			expect(found.skipped).toEqual([
-				{
-					path: file,
-					reason: "noConfig",
-					readers: [abs("places/lobby/default.rogen.json")],
-				},
-			]);
+			expect(found.skipped).toEqual([]);
 			expect(found.failing).toEqual([]);
-		});
-
-		it("should give the configs here to name when a path has no reader", async () => {
-			await fs.writeFile(abs("game.rogen.json"), "{}");
-			await fs.writeFile(abs("elsewhere/B.luau"), "");
-
-			const found = (await ask("elsewhere/B.luau")).unwrap();
-
-			expect(found.skipped).toMatchObject([{ reason: "noConfig" }]);
-			expect(found.named).toEqual([abs("game.rogen.json")]);
 		});
 	});
 
@@ -384,10 +422,12 @@ describe("CoreWriteService.diagnose", () => {
 			});
 
 			it("should check the files that have a config and skip the rest", async () => {
+				await write("places/shared/Stray.client.luau");
+
 				const found = (
 					await askIn(
 						abs(),
-						"places/shared/src/Stray.client.luau",
+						"places/shared/Stray.client.luau",
 						"places/lobby/src/Buy.client.luau"
 					)
 				).unwrap();

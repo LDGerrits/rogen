@@ -5,6 +5,7 @@ import {
 	messageRelativeTo,
 	warningDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
+import { joinedWithAnd } from "../../base/strings.js";
 import { CompiledChange, SyncbackPlan } from "./syncback.js";
 
 function unplacedDiagnostics(plan: SyncbackPlan, cwd: string): Diagnostic[] {
@@ -41,9 +42,20 @@ function compiledDiagnostics(plan: SyncbackPlan): Diagnostic[] {
 	);
 }
 
+function leftBehindDiagnostics(plan: SyncbackPlan, cwd: string): Diagnostic[] {
+	return plan.leftBehind.map(({ folder, files }) =>
+		warningDiagnostic(
+			"syncback.leftBehind",
+			{ resource: folder },
+			`${messageRelativeTo(folder, cwd)} still holds ${joinedWithAnd(files)}, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move ${files.length === 1 ? "it" : "them"} elsewhere, or delete the folder.`
+		)
+	);
+}
+
 export function leftOutDiagnostics(plan: SyncbackPlan, cwd: string) {
 	return {
 		unplaced: unplacedDiagnostics(plan, cwd),
 		compiled: compiledDiagnostics(plan),
+		leftBehind: leftBehindDiagnostics(plan, cwd),
 	};
 }

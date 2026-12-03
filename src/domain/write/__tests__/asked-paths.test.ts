@@ -1,5 +1,10 @@
 import { FileLocation, ConfigLocations } from "../write-service.js";
-import { AskedPaths, outsideEveryConfig } from "../asked-paths.js";
+import {
+	AskedPaths,
+	outsideEveryConfig,
+	skippedUnplaced,
+} from "../asked-paths.js";
+import { InstanceReference } from "../../roblox/roblox.js";
 import { abs, configOf } from "./fixtures.js";
 
 const located = (files: readonly FileLocation[]): ConfigLocations => ({
@@ -38,13 +43,42 @@ describe("outsideEveryConfig", () => {
 	});
 });
 
+describe("skippedUnplaced", () => {
+	const askedOf = (text: string, placed: boolean): ConfigLocations => ({
+		...located([]),
+		instances: [
+			{
+				reference: InstanceReference.parse(text)!,
+				files: placed ? [at("a.luau", "placed") as never] : [],
+				folders: [],
+				fixes: [],
+			},
+		],
+	});
+
+	it("should skip an instance only when no config has a file for it", () => {
+		const nowhere = "ServerScriptService.Nowhere";
+
+		expect(skippedUnplaced([askedOf(nowhere, false)])).toEqual([
+			{ path: nowhere, reason: "noFile" },
+		]);
+		expect(
+			skippedUnplaced([askedOf(nowhere, false), askedOf(nowhere, false)])
+		).toEqual([{ path: nowhere, reason: "noFile" }]);
+		expect(
+			skippedUnplaced([askedOf(nowhere, false), askedOf(nowhere, true)])
+		).toEqual([]);
+		expect(skippedUnplaced([])).toEqual([]);
+	});
+});
+
 describe("AskedPaths", () => {
-	const asked = new AskedPaths(
-		[abs("a.luau")],
-		[{ path: abs("a.luau") }],
-		{ groups: [], uncovered: [0] },
-		new Map([[0, []]])
-	);
+	const asked = new AskedPaths([abs("a.luau")], [{ path: abs("a.luau") }], {
+		groups: [],
+		uncovered: [0],
+		named: false,
+		around: async () => [],
+	});
 
 	it("should list a path no config covers once, however many parts skip it", () => {
 		const part = {

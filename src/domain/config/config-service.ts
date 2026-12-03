@@ -2,7 +2,7 @@ import { Disposable } from "../../base/disposable.js";
 import { UsageError } from "../../base/errors.js";
 import { Result } from "../../base/result.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { FileReader } from "../../platform/fs/file-system-service.js";
+import { FileReader } from "../../platform/file-system/file-system-service.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { createDecorator } from "../../platform/instantiation/instantiation.js";
 import { ResolvedConfig, ResolvedConfigFile } from "./resolved-config.js";
@@ -21,7 +21,7 @@ export function singleProjectError(
 ): UsageError | undefined {
 	return refs.length > 1
 		? new UsageError(
-				`unexpected argument '${refs[1]}' found: ${command} takes one [PROJECT].`,
+				`${command} takes one [PROJECT], and '${refs[1]}' is a second.`,
 				hint ?? `Usage: rogen ${command} [OPTIONS] [PROJECT]`
 			)
 		: undefined;
@@ -112,6 +112,8 @@ export interface CoveredTargets {
 		readonly whole: boolean;
 	}[];
 	readonly uncovered: readonly number[];
+	readonly named: boolean;
+	around(): Promise<readonly string[]>;
 }
 
 export interface FailedConfigFile {
@@ -138,18 +140,18 @@ export interface ConfigService {
 		refs: readonly string[]
 	): Promise<Result<ReloadableSelection, Error>>;
 	selectHere(): Promise<ReloadableSelection>;
-	namedConfigs(): Promise<string[]>;
 	configsHere(): Promise<string[]>;
 	configsIn(folder: string): Promise<string[]>;
 	plainProjectsHere(): Promise<string[]>;
 	resolveNames(args: readonly string[]): Promise<Result<string[], Error>>;
 	referenceTo(file: string, folder: string): Promise<string>;
+	writerAt(target: string): Promise<string | undefined>;
 
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;
-	readersOf(target: string): Promise<string[]>;
 	selectCovering(
-		targets: readonly (string | undefined)[]
+		targets: readonly (string | undefined)[],
+		namedScopePaths?: boolean
 	): Promise<Result<CoveredTargets, Error>>;
 	read(file: string): Promise<ConfigEntry>;
 	format(file: string): Promise<Result<boolean, Diagnostic[]>>;

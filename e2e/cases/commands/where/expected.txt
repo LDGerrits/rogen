@@ -32,7 +32,7 @@ $ rogen where src/Net/Http.mock@Client.luau
 exit 0
 stdout:
   src/Net/Http.mock@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http.mock · route Client (suffix)
-    no require by this path: StarterPlayerScripts is cloned into each player
+    no require by this path: StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.Net["Http.mock"]
 stderr:
   src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
   The error above stops the write, but none of it is about what you asked; 'rogen check' lists everything to fix.
@@ -40,7 +40,7 @@ stderr:
 $ rogen where ServerScriptService.Combat.Moves:4: attempt to index nil ReplicatedStorage/Shared/Nope
 exit 0
 stdout:
-  src/Combat/Server/Moves/init.luau -> ServerScriptService/Combat/Moves · route Server (folder)
+  src/Combat/Server/Moves/init.luau:4 -> ServerScriptService/Combat/Moves · route Server (folder)
   ReplicatedStorage/Shared/Nope -> no file places it · a new file goes in src/Shared/
 stderr:
   src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
@@ -52,7 +52,7 @@ stdout:
   src/Combat/Server/Moves/Sweep.luau -> ServerScriptService/Combat/Moves/Sweep · route Server (folder) · the file does not exist yet
     require(game:GetService("ServerScriptService").Combat.Moves.Sweep)
   src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client (suffix)
-    no require by this path: StarterPlayerScripts is cloned into each player
+    no require by this path: StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.Net.Http
 stderr:
   src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
   The error above stops the write, but none of it is about what you asked; 'rogen check' lists everything to fix.

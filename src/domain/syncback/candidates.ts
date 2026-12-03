@@ -1,30 +1,38 @@
 import path from "path";
-import { PathSet, containsPosix, toNative, toPosix } from "../../base/path.js";
+import {
+	PathSet,
+	containsPosix,
+	samePath,
+	toNative,
+	toPosix,
+} from "../../base/path.js";
 import { tryWithAsync } from "../../base/result.js";
 import {
 	FileSystemService,
 	isDirectoryType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { AddedInstance } from "./added-instances.js";
 import { Landing, Proposal } from "./draft-routing.js";
-import { Operation } from "./mirror-plan.js";
+import { Operation, bytesOf, sameBytes } from "./mirror-plan.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
-import { RenamedInstance } from "./renamed-instances.js";
+import { RenamedInstance, markOf, withMark } from "./renamed-instances.js";
 import {
 	Mark,
 	NewHome,
 	ReverseRouter,
 	instancePathIn,
 } from "./reverse-router.js";
-import { GITKEEP } from "./syncback-layout.js";
+import { UnplacedInstance } from "./syncback.js";
+import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
 
-export type CandidateSource = "rojo" | "rename" | "route" | "mark";
+export type CandidateSource = "rojo" | "rename" | "sibling" | "route" | "mark";
 
 export interface Candidate extends Proposal {
 	readonly source: CandidateSource;
+	readonly unplaced?: readonly UnplacedInstance[];
 }
 
 export interface WrittenInPlace extends Proposal {
@@ -104,6 +112,7 @@ export class Candidates {
 			!inPlace && rename && (await this.renameFits(rename, removed))
 				? [await this.renamedCandidate(rename)]
 				: [];
+		const sibling = inPlace ? undefined : await this.siblingRenamed(made);
 		const routed = await this.routedCandidates(
 			made,
 			inPlace
@@ -121,8 +130,70 @@ export class Candidates {
 				]
 			: [];
 		return {
-			candidates: [...rojo, ...renamed, ...routed.candidates],
+			candidates: [
+				...rojo,
+				...renamed,
+				...(sibling ? [sibling] : []),
+				...routed.candidates,
+			],
 			reason: routed.reason,
+		};
+	}
+
+	/**
+	 * A file instance renamed in Studio stays where its old file was, in the
+	 * old file's folder and form: a `(group)` folder, a `^` or a route mark.
+	 */
+	private async siblingRenamed(
+		instance: AddedInstance
+	): Promise<Candidate | undefined> {
+		const { parent } = instance;
+		const [file] = instance.files;
+		if (instance.folder || instance.files.length !== 1) return undefined;
+		const olds = this.workspace.layout.placed.filter(
+			(old) =>
+				old.instancePath.length === parent.length + 1 &&
+				parent.every((name, at) => old.instancePath[at] === name) &&
+				old.instancePath[parent.length] !== instance.name &&
+				!SyncbackLayout.makesItsFolder(old) &&
+				this.removed.has(toNative(old.source))
+		);
+		const forms = new Set(
+			olds.map(
+				(old) =>
+					`${path.posix.dirname(old.source)}\0${old.hoisted === true}\0${markOf(old)}`
+			)
+		);
+		if (forms.size !== 1) return undefined;
+		const [old] = olds;
+		const leaf = file[file.length - 1];
+		const to = toNative(
+			path.posix.join(
+				path.posix.dirname(old.source),
+				`${old.hoisted ? "^" : ""}${withMark(leaf, markOf(old))}`
+			)
+		);
+		if (
+			(!this.removed.has(to) &&
+				(await this.fileSystemService.exists(to))) ||
+			this.workspace.isIgnored(toPosix(to))
+		)
+			return undefined;
+		const at = `${instance.parentFolder}/${file.join("/")}`;
+		const landing = landingOf(instance, file, to, false);
+		if (landing === undefined) return undefined;
+		return {
+			source: "sibling",
+			operations: [
+				{
+					kind: "write",
+					file: to,
+					instance: instanceKey([...parent, instance.name]),
+					from: at,
+					bytes: await this.workspace.read(at),
+				},
+			],
+			landings: [landing],
 		};
 	}
 
@@ -132,7 +203,8 @@ export class Candidates {
 	): Promise<boolean> {
 		if (
 			this.workspace.layout.holdsMount(folder) ||
-			(await this.fileSystemService.exists(toNative(renamed)))
+			(!samePath(renamed, folder) &&
+				(await this.fileSystemService.exists(toNative(renamed))))
 		)
 			return false;
 		for (const { target } of files.values()) {
@@ -157,11 +229,10 @@ export class Candidates {
 		const name = instanceKey([...instance.parent, instance.name]);
 		const operations: Operation[] = [];
 		const landings: Landing[] = [];
-		for (const file of instance.files) {
-			const renamedFile = files.get(file.join("/"));
-			if (renamedFile === undefined) continue;
-			const { target, keep } = renamedFile;
-			const at = `${instance.parentFolder}/${file.join("/")}`;
+		const unplaced: UnplacedInstance[] = [];
+		for (const [key, { target, keep }] of files) {
+			const file = key.split("/");
+			const at = `${instance.parentFolder}/${key}`;
 			const to = toNative(target);
 			const landing = landingOf(instance, file, to, folders.has(at));
 			if (landing) landings.push(landing);
@@ -174,6 +245,15 @@ export class Candidates {
 				});
 				continue;
 			}
+			if (
+				keep !== undefined &&
+				new RojoFile(path.posix.basename(keep), SyncRules.DEFAULT)
+					.isDataModule
+			)
+				unplaced.push({
+					instance: name,
+					reason: `Rojo can't sync a data file back, so ${to} was moved as it was; copy any change made to it in Studio by hand`,
+				});
 			operations.push({
 				kind: "write",
 				file: to,
@@ -199,6 +279,13 @@ export class Candidates {
 			].map(toPosix)
 		);
 		const removed = new Set(planned.removed.map(toPosix));
+		const carried = new Set(
+			[...this.renames.values()]
+				.filter((other) => other.folder === folder)
+				.flatMap((other) =>
+					[...other.files.values()].map(({ target }) => target)
+				)
+		);
 		const holds = (dir: string, own: boolean) =>
 			[...sources].some(
 				(source) =>
@@ -223,6 +310,7 @@ export class Candidates {
 					renamed,
 					path.posix.relative(folder, at)
 				);
+				if (carried.has(to)) continue;
 				operations.push({
 					kind: "write",
 					file: toNative(to),
@@ -246,7 +334,7 @@ export class Candidates {
 				file: toNative(dir),
 				instance: name,
 			});
-		return { source: "rename", operations, landings };
+		return { source: "rename", operations, landings, unplaced };
 	}
 
 	private async routedCandidates(
@@ -256,7 +344,10 @@ export class Candidates {
 	): Promise<{ readonly candidates: Candidate[]; readonly reason: string }> {
 		const { router } = this;
 		const name = instanceKey([...instance.parent, instance.name]);
-		const placement = router.place(instance);
+		const placement = router.place(
+			instance,
+			await this.vanishedFrom(instance, folders)
+		);
 		if (placement.kind === "conflict") {
 			const [only] = instance.files;
 			const model =
@@ -317,6 +408,55 @@ export class Candidates {
 			candidates.push({ source, operations, landings });
 		}
 		return { candidates, reason: "routing places it nowhere" };
+	}
+
+	/**
+	 * The source path that held the siblings of a feature which the place no
+	 * longer has, when it held all their files and the feature has files of
+	 * theirs: a renamed feature stays there.
+	 */
+	private async vanishedFrom(
+		instance: AddedInstance,
+		folders: ReadonlySet<string>
+	): Promise<string | undefined> {
+		const { layout } = this.workspace;
+		const { parent } = instance;
+		const siblings = layout.placed.filter(
+			({ instancePath }) =>
+				instancePath.length > parent.length &&
+				parent.every((name, at) => instancePath[at] === name) &&
+				instancePath[parent.length] !== instance.name
+		);
+		const gone = new Set(
+			siblings
+				.filter(({ source }) => this.removed.has(toNative(source)))
+				.map(({ instancePath }) => instancePath[parent.length])
+		);
+		const olds = siblings.filter(({ instancePath }) =>
+			gone.has(instancePath[parent.length])
+		);
+		const roots = new Set(olds.map(({ source }) => layout.rootOf(source)));
+		if (!instance.folder || roots.size !== 1) return undefined;
+		const before = await this.bytesOfFiles(
+			olds.map(({ source }) => source)
+		);
+		for (const file of instance.files) {
+			const at = `${instance.parentFolder}/${file.join("/")}`;
+			if (folders.has(at)) continue;
+			const bytes = await this.workspace.read(at);
+			if (bytes.length > 0 && before.some((old) => sameBytes(old, bytes)))
+				return [...roots][0];
+		}
+		return undefined;
+	}
+
+	private async bytesOfFiles(
+		files: readonly string[]
+	): Promise<Uint8Array[]> {
+		const read = await Promise.all(
+			files.map((file) => bytesOf(this.fileSystemService, toNative(file)))
+		);
+		return read.filter((bytes) => bytes !== undefined);
 	}
 
 	private async forbidden(

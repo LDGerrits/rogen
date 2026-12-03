@@ -222,41 +222,52 @@ describe("LocatedDiagnosis of an instance asked about", () => {
 });
 
 describe("skippedNotes", () => {
-	const ask = { command: "check", lead: "Check it" };
+	const notesOf = (skipped: Parameters<typeof skippedNotes>[0]["skipped"]) =>
+		skippedNotes({ skipped }, "/repo");
 
-	const notesOf = (
-		skipped: Parameters<typeof skippedNotes>[0]["skipped"],
-		named: string[] = []
-	) => skippedNotes({ skipped, named }, "/repo", ask);
-
-	it("should point at the one config that reads a path", () => {
+	it("should say an instance no file places has nothing to check", () => {
 		expect(
-			notesOf([
-				{
-					path: "/repo/shared/A.luau",
-					reason: "noConfig",
-					readers: ["/repo/lobby/default.rogen.json"],
-				},
-			])
+			notesOf([{ path: "ServerScriptService.Nothing", reason: "noFile" }])
 		).toEqual([
-			"note: shared/A.luau: no config at or above it reads it, but another config lists it in its source paths. Check it through that config: 'rogen check lobby/default.rogen.json'.",
+			"note: ServerScriptService.Nothing: no file places it, so there is nothing to check.",
 		]);
 	});
 
-	it("should name no config to go through when there is none", () => {
+	it("should say a path that is not there was checked as a new path", () => {
 		expect(
-			notesOf([{ path: "/repo/shared/A.luau", reason: "noConfig" }])
-		).toEqual(["note: shared/A.luau: no config at or above it reads it."]);
+			notesOf([
+				{
+					path: "/repo/src/sever",
+					reason: "notFound",
+					config: "/repo/default.rogen.json",
+				},
+			])
+		).toEqual([
+			"note: src/sever: does not exist, so there is nothing to check. Check the spelling.",
+		]);
 	});
 
-	it("should name the configs here to go through", () => {
+	it("should say a path that is not there once, however many configs miss it", () => {
 		expect(
 			notesOf(
-				[{ path: "/repo/shared/A.luau", reason: "noConfig" }],
-				["/repo/game.rogen.json", "/repo/lobby.rogen.json"]
+				["/repo/default.rogen.json", "/repo/lobby.rogen.json"].map(
+					(config) => ({
+						path: "/repo/src/Shop/Nope",
+						reason: "notFound" as const,
+						config,
+					})
+				)
 			)
 		).toEqual([
-			"note: shared/A.luau: no config at or above it reads it. Check it through one: rogen check game.rogen.json or lobby.rogen.json.",
+			"note: src/Shop/Nope: does not exist, so there is nothing to check. Check the spelling.",
+		]);
+	});
+
+	it("should say no config reads a path", () => {
+		expect(
+			notesOf([{ path: "/repo/shared/A.luau", reason: "noConfig" }])
+		).toEqual([
+			"note: shared/A.luau: no config reads it.",
 		]);
 	});
 });

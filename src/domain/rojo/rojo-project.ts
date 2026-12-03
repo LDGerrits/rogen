@@ -9,7 +9,7 @@ export interface OptionalRojoPath {
 	readonly optional: string;
 }
 
-type RojoPath = string | OptionalRojoPath;
+export type RojoPath = string | OptionalRojoPath;
 
 function isRojoPath(value: unknown): value is RojoPath {
 	return (

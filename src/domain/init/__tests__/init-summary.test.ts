@@ -39,6 +39,7 @@ describe("InitSummary", () => {
 				scaffold: {
 					command: commandOf("npm create roblox-ts"),
 					replaces: [],
+					refusesOver: [],
 				},
 				commands: [commandOf("npm run build")],
 			})

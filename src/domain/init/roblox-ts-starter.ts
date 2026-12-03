@@ -7,6 +7,21 @@ const SCRIPT_TIMEOUT = 60_000;
 
 const OUT_DIR = "out";
 
+// What create-roblox-ts refuses to start beside: it checks these, and what its
+// template holds, before it writes.
+const REFUSES_OVER = [
+	"package.json",
+	"package-lock.json",
+	"tsconfig.json",
+	".gitignore",
+	".eslintrc",
+	".prettierrc",
+	".vscode/settings.json",
+	".vscode/extensions.json",
+	"default.project.json",
+	"src",
+];
+
 const PLACES_VARIANT = "roblox-ts-places";
 
 export class RobloxTsStarter {
@@ -30,6 +45,14 @@ export class RobloxTsStarter {
 			"--git=false",
 			"--skipBuild",
 		];
+		const replaces = several
+			? ["default.project.json", "src", "tsconfig.json"]
+			: [
+					"default.project.json",
+					"src/client",
+					"src/server",
+					"src/shared",
+				];
 		return {
 			command: {
 				command: `npm ${args.join(" ")}`,
@@ -37,14 +60,8 @@ export class RobloxTsStarter {
 				args,
 				timeout: CREATE_TIMEOUT,
 			},
-			replaces: several
-				? ["default.project.json", "src", "tsconfig.json"]
-				: [
-						"default.project.json",
-						"src/client",
-						"src/server",
-						"src/shared",
-					],
+			replaces,
+			refusesOver: [...new Set([...REFUSES_OVER, ...replaces])],
 		};
 	}
 

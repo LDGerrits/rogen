@@ -1,7 +1,7 @@
 import path from "path";
 import { containsPath, toPosix } from "../../base/path.js";
 import { Event } from "../../base/event.js";
-import { FileChange } from "../fs/file-changes.js";
+import { FileChange } from "../file-system/file-changes.js";
 import { createDecorator } from "../instantiation/instantiation.js";
 
 export type IgnoredPath = string | RegExp;

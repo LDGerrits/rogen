@@ -1,6 +1,6 @@
 import { Result } from "../../base/result.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { FileReader } from "../../platform/fs/file-system-service.js";
+import { FileReader } from "../../platform/file-system/file-system-service.js";
 import { RogenConfig } from "../config/config.js";
 
 export interface PlannedMove {

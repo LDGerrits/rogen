@@ -1,13 +1,25 @@
 import path from "path";
 import { compareByCodePoint } from "../../../base/collections.js";
-import { ancestors, isInside, joinPosix, toPosix } from "../../../base/path.js";
-import { capitalized, joinedBriefly } from "../../../base/strings.js";
+import { ignoringGlob } from "../../../base/glob.js";
+import {
+	ancestors,
+	isInside,
+	joinPosix,
+	samePath,
+	toPosix,
+} from "../../../base/path.js";
+import {
+	capitalized,
+	commandWith,
+	joinedBriefly,
+} from "../../../base/strings.js";
 import {
 	Diagnostic,
 	DiagnosticFix,
 	errorDiagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
+import { DEFAULT_CONFIG_FILE_NAMES } from "../../config/config.js";
 import { DeclaredKeys } from "../../config/declared-keys.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import {
@@ -42,7 +54,10 @@ export class WriteValidator {
 	private readonly placement: Placement;
 	private readonly config: ResolvedConfig;
 
-	constructor(private readonly assembly: Assembly) {
+	constructor(
+		private readonly assembly: Assembly,
+		private readonly cwd: string
+	) {
 		this.placement = assembly.placement;
 		this.config = assembly.placement.config;
 	}
@@ -57,6 +72,7 @@ export class WriteValidator {
 			...this.extensionCase(),
 			...this.syncRuleSuffix(),
 			...this.nestedProject(),
+			...this.unwrittenNestedConfig(),
 			...this.unclaimedMeta(),
 			...this.dotRoute(),
 			...this.folderPattern(),
@@ -221,6 +237,43 @@ export class WriteValidator {
 			);
 	}
 
+	private unwrittenNestedConfig(): Diagnostic[] {
+		return this.placement.leftOut
+			.withStatus("ignored")
+			.map(([file]) => file)
+			.filter(
+				(file) =>
+					DEFAULT_CONFIG_FILE_NAMES.includes(
+						path.posix.basename(file)
+					) &&
+					!samePath(file, this.config.file) &&
+					ignoringGlob(file, this.config.ignored) === undefined
+			)
+			.filter((file) => {
+				const listing = this.placement.listing(
+					path.normalize(path.posix.dirname(file))
+				);
+				return !RojoFile.DEFAULT_PROJECTS.some((name) =>
+					listing.has(name)
+				);
+			})
+			.sort(compareByCodePoint)
+			.map((file) => {
+				const folder =
+					path.posix.relative(
+						toPosix(this.cwd),
+						path.posix.dirname(file)
+					) || ".";
+				const command = commandWith("rogen write", folder);
+				return warningDiagnostic(
+					"scan.unwrittenNestedConfig",
+					{ resource: file },
+					`Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs '${command}'. Run it now, or move the config out of the source paths.`,
+					[{ run: { command, cwd: this.cwd } }]
+				);
+			});
+	}
+
 	private extensionCase(): Diagnostic[] {
 		return this.placement.leftOut
 			.withStatus("extensionCase")
@@ -261,10 +314,14 @@ export class WriteValidator {
 		return this.misspelt(
 			"route.dotRoute",
 			"dotRoute",
-			(resource, { renamedTo }) =>
-				`write "${path.posix.basename(renamedTo!)}"`,
-			(resource, { key, respelling }) => {
-				if (!respelling.spelling.startsWith("@")) return undefined;
+			(resource, { renamedTo, script, text, respelling }) => {
+				const marked = `write "${path.posix.basename(renamedTo!)}"`;
+				if (!script) return marked;
+				const name = path.posix.basename(resource);
+				const rojo = `${name.slice(0, respelling.start)}.${text.toLowerCase()}${name.slice(respelling.start + 1 + text.length)}`;
+				return `${marked}, or "${rojo}" for a ${text.toLowerCase() === "server" ? "Script" : "LocalScript"}`;
+			},
+			(resource, { key }) => {
 				const governing = this.placement.governance.above(resource);
 				return governing === undefined || governing === key
 					? undefined
@@ -600,13 +657,23 @@ export class WriteValidator {
 			const { entry, instancePath } = file;
 			const dir = path.posix.dirname(entry.source);
 			const ownFolder = file.init
-				? dir
+				? file.init.becomes
 				: path.posix.join(dir, instancePath.at(-1)!);
+			const instance = instanceKey(instancePath);
 			const child = below
 				.get(instancePath)
-				?.find(({ entry }) => !isInside(entry.source, ownFolder));
+				?.find(
+					({ entry, folderNodes }) =>
+						!isInside(entry.source, ownFolder) &&
+						!(
+							file.init &&
+							folderNodes.some(
+								(node) =>
+									instanceKey(node.instancePath) === instance
+							)
+						)
+				);
 			if (child === undefined) return [];
-			const instance = instanceKey(instancePath);
 			return [
 				warningDiagnostic(
 					"tree.instanceClash",

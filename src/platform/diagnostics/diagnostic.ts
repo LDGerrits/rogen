@@ -133,9 +133,18 @@ function stripPrefix(text: string, prefix: string): string {
 export function messageRelativeTo(text: string, dir: string): string {
 	const bare = dir.replace(/[\\/]+$/, "");
 	if (bare === "") return text;
-	return [`${bare}${path.sep}`, `${toPosix(bare)}/`].reduce(
+	const stripped = [`${bare}${path.sep}`, `${toPosix(bare)}/`].reduce(
 		stripPrefix,
 		text
+	);
+	const parent = path.dirname(bare);
+	return [
+		[bare, "."],
+		[toPosix(bare), "."],
+		...(path.dirname(parent) === parent ? [] : [[parent, ".."]]),
+	].reduce(
+		(shown, [folder, name]) => shown.replaceAll(`"${folder}"`, `"${name}"`),
+		stripped
 	);
 }
 

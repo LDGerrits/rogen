@@ -4,8 +4,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { toPosix } from "../../../base/path.js";
-import { FileChange, FileChangeType } from "../../fs/file-changes.js";
-import { FileType } from "../../fs/file-system-service.js";
+import { FileChange, FileChangeType } from "../../file-system/file-changes.js";
+import { FileType } from "../../file-system/file-system-service.js";
 import { LogLevel } from "../../log/log-service.js";
 import { MockLogService } from "../../log/__tests__/mock-log-service.js";
 
@@ -14,15 +14,21 @@ class FakeChokidar extends EventEmitter {
 	readonly add = jest.fn();
 	readonly close = jest.fn(async () => {});
 	readonly getWatched = jest.fn(() => this.watched);
+	ignored: (target: string) => boolean = () => false;
 }
 
 let chokidar: FakeChokidar;
+let holdReady = false;
 
 jest.unstable_mockModule("chokidar", () => ({
 	default: {
-		watch: () => {
+		watch: (
+			_paths: string[],
+			options: { ignored: (target: string) => boolean }
+		) => {
 			chokidar = new FakeChokidar();
-			queueMicrotask(() => chokidar.emit("ready"));
+			chokidar.ignored = options.ignored;
+			if (!holdReady) queueMicrotask(() => chokidar.emit("ready"));
 			return chokidar;
 		},
 	},
@@ -127,5 +133,47 @@ describe("DiskWatcher, with chokidar's events made up", () => {
 		await jest.advanceTimersByTimeAsync(500);
 
 		expect(chokidar.add.mock.calls).toEqual([[locked]]);
+	});
+
+	describe("while chokidar scans", () => {
+		const unfollowable = (name: string) => {
+			const link = path.join(dir, name);
+			fs.symlinkSync(".", link);
+			return link;
+		};
+
+		beforeEach(() => {
+			holdReady = true;
+		});
+
+		afterEach(() => {
+			holdReady = false;
+		});
+
+		it("should look at a path once, though chokidar asks about it again", async () => {
+			const watching = watcher.watch([dir]);
+			await new Promise((resolve) => setImmediate(resolve));
+			const link = unfollowable("loop");
+			expect(chokidar.ignored(link)).toBe(true);
+
+			fs.rmSync(link);
+
+			expect(chokidar.ignored(link)).toBe(true);
+			chokidar.emit("ready");
+			await watching;
+		});
+
+		it("should look at a path afresh once it is ready", async () => {
+			const watching = watcher.watch([dir]);
+			await new Promise((resolve) => setImmediate(resolve));
+			const link = unfollowable("loop");
+			expect(chokidar.ignored(link)).toBe(true);
+			chokidar.emit("ready");
+			await watching;
+
+			fs.rmSync(link);
+
+			expect(chokidar.ignored(link)).toBe(false);
+		});
 	});
 });

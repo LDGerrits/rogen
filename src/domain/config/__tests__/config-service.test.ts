@@ -17,7 +17,7 @@ describe("domain/config/config-service", () => {
 
 			expect(error).toBeInstanceOf(UsageError);
 			expect(error?.reason).toBe(
-				"unexpected argument 'b' found: serve takes one [PROJECT]."
+				"serve takes one [PROJECT], and 'b' is a second."
 			);
 			expect(error?.hint).toBe("Usage: rogen serve [OPTIONS] [PROJECT]");
 		});

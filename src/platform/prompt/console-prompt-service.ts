@@ -109,6 +109,26 @@ export class ConsolePromptService implements PromptService {
 		this.style = color ? style : unstyled;
 	}
 
+	// The prompt library never settles when the input ends or Ctrl+D closes it.
+	private async untilEndOfInput<T>(
+		ask: (signal: AbortSignal) => Promise<T>
+	): Promise<T> {
+		const ended = new AbortController();
+		const { input } = this.streams;
+		const stop = () => ended.abort();
+		const onKey = (_: unknown, key?: { name?: string; ctrl?: boolean }) => {
+			if (key?.ctrl && key.name === "d") stop();
+		};
+		input.on("keypress", onKey);
+		input.once("end", stop);
+		try {
+			return await ask(ended.signal);
+		} finally {
+			input.off("keypress", onKey);
+			input.off("end", stop);
+		}
+	}
+
 	async confirm(options: ConfirmPromptOptions): Promise<boolean | undefined> {
 		const clack = await loadClack();
 		const { ConfirmPrompt, isCancel, S_RADIO_ACTIVE, S_RADIO_INACTIVE } =
@@ -117,32 +137,35 @@ export class ConsolePromptService implements PromptService {
 		const { style } = this;
 		const dim = (text: string) => style("dim", text);
 		const [yes, no] = ["Yes", "No"];
-		const answer = await new ConfirmPrompt({
-			...this.streams,
-			active: yes,
-			inactive: no,
-			initialValue: options.initialValue ?? true,
-			render() {
-				const radio = (on: boolean, label: string) =>
-					on
-						? `${style("green", S_RADIO_ACTIVE)} ${label}`
-						: `${dim(S_RADIO_INACTIVE)} ${dim(label)}`;
-				return drawFrame(
-					clack,
-					output,
-					{
-						state: this.state,
-						message: options.message,
-						details: options,
-						body: [
-							`${radio(Boolean(this.value), yes)} ${dim("/")} ${radio(!this.value, no)}`,
-						],
-						answer: this.value ? yes : no,
-					},
-					style
-				);
-			},
-		}).prompt();
+		const answer = await this.untilEndOfInput((signal) =>
+			new ConfirmPrompt({
+				...this.streams,
+				signal,
+				active: yes,
+				inactive: no,
+				initialValue: options.initialValue ?? true,
+				render() {
+					const radio = (on: boolean, label: string) =>
+						on
+							? `${style("green", S_RADIO_ACTIVE)} ${label}`
+							: `${dim(S_RADIO_INACTIVE)} ${dim(label)}`;
+					return drawFrame(
+						clack,
+						output,
+						{
+							state: this.state,
+							message: options.message,
+							details: options,
+							body: [
+								`${radio(Boolean(this.value), yes)} ${dim("/")} ${radio(!this.value, no)}`,
+							],
+							answer: this.value ? yes : no,
+						},
+						style
+					);
+				},
+			}).prompt()
+		);
 		return isCancel(answer) ? undefined : answer;
 	}
 
@@ -162,38 +185,41 @@ export class ConsolePromptService implements PromptService {
 		const { output } = this.streams;
 		const { style } = this;
 		const dim = (text: string) => style("dim", text);
-		const answer = await new SelectPrompt<PromptChoice<T>>({
-			...this.streams,
-			options: [...options.choices],
-			initialValue: options.initialValue,
-			render() {
-				const rows = limitOptions({
-					output,
-					cursor: this.cursor,
-					options: this.options,
-					style: (choice, active) =>
-						active
-							? `${style("green", S_RADIO_ACTIVE)} ${choiceText(choice, dim)}`
-							: `${dim(S_RADIO_INACTIVE)} ${choiceText(choice, dim, dim)}`,
-				});
-				return drawFrame(
-					clack,
-					output,
-					{
-						state: this.state,
-						message: options.message,
-						details: options,
-						body: rows,
-						answer: this.options[this.cursor]?.label ?? "",
-						footer: formatInstructionFooter(
-							SELECT_INSTRUCTIONS,
-							true
-						),
-					},
-					style
-				);
-			},
-		}).prompt();
+		const answer = await this.untilEndOfInput((signal) =>
+			new SelectPrompt<PromptChoice<T>>({
+				...this.streams,
+				signal,
+				options: [...options.choices],
+				initialValue: options.initialValue,
+				render() {
+					const rows = limitOptions({
+						output,
+						cursor: this.cursor,
+						options: this.options,
+						style: (choice, active) =>
+							active
+								? `${style("green", S_RADIO_ACTIVE)} ${choiceText(choice, dim)}`
+								: `${dim(S_RADIO_INACTIVE)} ${choiceText(choice, dim, dim)}`,
+					});
+					return drawFrame(
+						clack,
+						output,
+						{
+							state: this.state,
+							message: options.message,
+							details: options,
+							body: rows,
+							answer: this.options[this.cursor]?.label ?? "",
+							footer: formatInstructionFooter(
+								SELECT_INSTRUCTIONS,
+								true
+							),
+						},
+						style
+					);
+				},
+			}).prompt()
+		);
 		return isCancel(answer) ? undefined : (answer as T);
 	}
 }

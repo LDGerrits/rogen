@@ -8,6 +8,7 @@ import { ProcessExit } from "../../platform/process/process-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { ReloadableSelection } from "../config/config-service.js";
 import { WatchUpdate } from "../watch/watch-service.js";
+import { RetireReason } from "../runner/rojo-children.js";
 import { ServerExecutable } from "../runner/rojo-runner.js";
 import { ServerInfo, ServerMessage } from "../runner/rojo-server.js";
 import { ServeAddress } from "./serve.js";
@@ -110,7 +111,7 @@ export type ServeChangeEvent =
 	| {
 			readonly kind: "retired";
 			readonly target: ServeTarget;
-			readonly reason: "removed" | "moved";
+			readonly reason: RetireReason;
 	  }
 	| {
 			readonly kind: "refused";

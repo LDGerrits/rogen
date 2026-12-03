@@ -178,7 +178,8 @@ stdout:
           }
         ],
         "effects": [
-          "writesFiles"
+          "writesFiles",
+          "runsProcesses"
         ]
       },
       {
@@ -432,7 +433,8 @@ stdout:
     "exitCodes": {
       "0": "done (warnings included)",
       "1": "the project has a problem: an error, or Rojo failing",
-      "2": "the command line is wrong, or a terminal is needed and there is none"
+      "2": "the command line is wrong, or a terminal is needed and there is none",
+      "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
     },
     "errorKinds": {
       "usage": {
@@ -453,7 +455,7 @@ stdout:
       },
       "cancelled": {
         "exitCode": 1,
-        "meaning": "the run was cancelled"
+        "meaning": "the run was cancelled: 1 for a declined prompt, 128+N when a signal stopped it"
       },
       "internal": {
         "exitCode": 1,
@@ -474,7 +476,7 @@ stdout:
         "name": "path",
         "optional": true,
         "variadic": true,
-        "description": "A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.\n- Instance: a path as Studio prints it (ServerScriptService.Inventory.Save:12) gives the files behind it.\n- '-': reads text on stdin and prints it with each Studio instance path (Service.Feature.Name:12 or Script 'Service.Feature.Name', Line 12) written as file:line; an instance that several files place stays as it is, and is listed on stderr.\n- Config: the default config of the nearest folder at or above the path; with none, every .rogen.json at or above it whose source paths cover it. A .rogen.json, or a config named as build reads it (game for game.rogen.json), lists all its files.\n- Several configs: each answer names its config file, as config does in the JSON.\n- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.\n- No path: every file of every config of the working directory. An instance or '-': a config named beside it, else the default."
+        "description": "A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.\n- Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files behind it, in the named configs, else the nearest that place it.\n- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; one several files place stays, listed on stderr.\n- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.\n- Several configs: each answer that differs names its config.\n- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.\n- No path: every file of every config of the working directory."
       }
     ],
     "options": [
@@ -486,24 +488,25 @@ stdout:
     ],
     "effects": [],
     "examples": [
-      "rogen where src/Inventory/Server/Save.luau",
-      "rogen where ServerScriptService.Inventory.Save:12",
+      "rogen where src/inventory/server/Save.luau",
+      "rogen where ServerScriptService.inventory.Save:12",
       "rogen where src --json",
       "pbpaste | rogen where -"
     ],
     "exitCodes": {
       "0": "every path answered, one that no file places included",
       "1": "the config has errors, or an error about what you asked stops its write",
-      "2": "the command line is wrong"
+      "2": "the command line is wrong",
+      "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
     },
     "output": {
-      "document": "{locations:[{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"placed\",instancePath:[string],require?:string,route:string,routeMatch:string,hoisted?:bool}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"compiled\",instancePath:[string],from:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"replaced\",by:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"extensionCase\",rename:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"blocked\",blockedBy:{file:string,code:string}}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"displaced\",instancePath:[string]}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"mounted\",instancePath?:[string],mount:[string]}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"ignored\",pattern:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"inProject\",project:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"unrouted\"|\"skipped\"|\"outside\"|\"notInstance\"|\"missing\"|\"empty\"}|{config:string,instance:string,status:\"noFile\",folders?:[string],fixes?:[Fix],diagnostics:[Diagnostic]}],diagnostics:[Diagnostic],stoppedBy?:[Diagnostic],skipped?:[SkippedPath]}"
+      "document": "{locations:[{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"placed\",instancePath:[string],require?:string,requireNote?:string,route:string,routeMatch:string,hoisted?:bool,synced?:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"compiled\",instancePath:[string],from:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"replaced\",by:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"extensionCase\",rename:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"blocked\",blockedBy:{file:string,code:string}}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"displaced\",instancePath:[string]}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"mounted\",instancePath?:[string],require?:string,requireNote?:string,mount:[string]}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"ignored\",pattern:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"inProject\",project:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"unrouted\"|\"skipped\"|\"outside\"|\"notInstance\"|\"missing\"|\"empty\"}|{config:string,instance:string,status:\"noFile\",folders?:[string],fixes?:[Fix],diagnostics:[Diagnostic]}],diagnostics:[Diagnostic],notes?:[string],stoppedBy?:[Diagnostic],skipped?:[SkippedPath]}"
     },
     "failure": "{diagnostics:[Diagnostic]}|{error:Error}",
     "shapes": {
       "Diagnostic": "{file:string,line?:int,column?:int,severity:\"error\"|\"warning\",code:string,message:string,details?:[string],url:string,related?:[{file:string,message:string}],fixes?:[Fix]}",
       "Fix": "{rename:{from:string,to:string}}|{replace:{file:string,line:int,column:int,from:string,to:string}}|{run:{command:string,cwd:string}}",
-      "SkippedPath": "{path:string,reason:\"outsideSourcePaths\"|\"noConfig\",config?:string,readers?:[string]}",
+      "SkippedPath": "{path:string,reason:\"outsideSourcePaths\"|\"noConfig\"|\"noFile\"|\"notFound\",config?:string}",
       "Error": "{kind:\"usage\"|\"project\"|\"tool\"|\"io\"|\"cancelled\"|\"internal\",message:string,hint?:string}"
     }
   }
@@ -520,7 +523,7 @@ stdout:
         "name": "path",
         "optional": true,
         "variadic": true,
-        "description": "A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.\n- Instance: a path as Studio prints it (ServerScriptService.Inventory.Save:12) gives the files behind it.\n- '-': reads text on stdin and prints it with each Studio instance path (Service.Feature.Name:12 or Script 'Service.Feature.Name', Line 12) written as file:line; an instance that several files place stays as it is, and is listed on stderr.\n- Config: the default config of the nearest folder at or above the path; with none, every .rogen.json at or above it whose source paths cover it. A .rogen.json, or a config named as build reads it (game for game.rogen.json), lists all its files.\n- Several configs: each answer names its config file, as config does in the JSON.\n- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.\n- No path: every file of every config of the working directory. An instance or '-': a config named beside it, else the default."
+        "description": "A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.\n- Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files behind it, in the named configs, else the nearest that place it.\n- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; one several files place stays, listed on stderr.\n- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.\n- Several configs: each answer that differs names its config.\n- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.\n- No path: every file of every config of the working directory."
       }
     ],
     "options": [
@@ -532,24 +535,25 @@ stdout:
     ],
     "effects": [],
     "examples": [
-      "rogen where src/Inventory/Server/Save.luau",
-      "rogen where ServerScriptService.Inventory.Save:12",
+      "rogen where src/inventory/server/Save.luau",
+      "rogen where ServerScriptService.inventory.Save:12",
       "rogen where src --json",
       "pbpaste | rogen where -"
     ],
     "exitCodes": {
       "0": "every path answered, one that no file places included",
       "1": "the config has errors, or an error about what you asked stops its write",
-      "2": "the command line is wrong"
+      "2": "the command line is wrong",
+      "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
     },
     "output": {
-      "document": "{locations:[{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"placed\",instancePath:[string],require?:string,route:string,routeMatch:string,hoisted?:bool}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"compiled\",instancePath:[string],from:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"replaced\",by:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"extensionCase\",rename:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"blocked\",blockedBy:{file:string,code:string}}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"displaced\",instancePath:[string]}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"mounted\",instancePath?:[string],mount:[string]}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"ignored\",pattern:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"inProject\",project:string}|{config:string,source:string,exists:bool,diagnostics:[Diagnostic],status:\"unrouted\"|\"skipped\"|\"outside\"|\"notInstance\"|\"missing\"|\"empty\"}|{config:string,instance:string,status:\"noFile\",folders?:[string],fixes?:[Fix],diagnostics:[Diagnostic]}],diagnostics:[Diagnostic],stoppedBy?:[Diagnostic],skipped?:[SkippedPath]}"
+      "document": "{locations:[{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"placed\",instancePath:[string],require?:string,requireNote?:string,route:string,routeMatch:string,hoisted?:bool,synced?:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"compiled\",instancePath:[string],from:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"replaced\",by:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"extensionCase\",rename:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"blocked\",blockedBy:{file:string,code:string}}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"displaced\",instancePath:[string]}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"mounted\",instancePath?:[string],require?:string,requireNote?:string,mount:[string]}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"ignored\",pattern:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"inProject\",project:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"unrouted\"|\"skipped\"|\"outside\"|\"notInstance\"|\"missing\"|\"empty\"}|{config:string,instance:string,status:\"noFile\",folders?:[string],fixes?:[Fix],diagnostics:[Diagnostic]}],diagnostics:[Diagnostic],notes?:[string],stoppedBy?:[Diagnostic],skipped?:[SkippedPath]}"
     },
     "failure": "{diagnostics:[Diagnostic]}|{error:Error}",
     "shapes": {
       "Diagnostic": "{file:string,line?:int,column?:int,severity:\"error\"|\"warning\",code:string,message:string,details?:[string],url:string,related?:[{file:string,message:string}],fixes?:[Fix]}",
       "Fix": "{rename:{from:string,to:string}}|{replace:{file:string,line:int,column:int,from:string,to:string}}|{run:{command:string,cwd:string}}",
-      "SkippedPath": "{path:string,reason:\"outsideSourcePaths\"|\"noConfig\",config?:string,readers?:[string]}",
+      "SkippedPath": "{path:string,reason:\"outsideSourcePaths\"|\"noConfig\"|\"noFile\"|\"notFound\",config?:string}",
       "Error": "{kind:\"usage\"|\"project\"|\"tool\"|\"io\"|\"cancelled\"|\"internal\",message:string,hint?:string}"
     }
   }

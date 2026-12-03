@@ -3,6 +3,8 @@ exit 0
 stdout:
   default.rogen.json: src/A/X.luau -> ReplicatedStorage/Shared/A/X · route * (fallback)
   release.rogen.json: src/A/X.luau -> ServerStorage/Shared/A/X · route * (fallback)
+    default.rogen.json: require(game:GetService("ReplicatedStorage").Shared.A.X)
+    release.rogen.json: require(game:GetService("ServerStorage").Shared.A.X)
 
 $ rogen where default release src/A/X.luau --json
 exit 0

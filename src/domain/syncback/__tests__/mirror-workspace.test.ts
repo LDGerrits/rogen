@@ -4,8 +4,8 @@ import { toPosix } from "../../../base/path.js";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { fileSystemError } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { fileSystemError } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import {
@@ -221,9 +221,33 @@ describe("MirrorWorkspace", () => {
 		};
 
 		expect(failureOf(await syncback(config)).message).toBe(
-			"Syncback could not finish: permission denied. Run syncback again."
+			"Syncback could not finish: permission denied. Close whatever holds it, or fix its permissions, then run syncback again."
 		);
 	});
+
+	it.each([
+		["EBUSY", "resource busy or locked", "Close whatever holds it"],
+		["ENOSPC", "no space left on device", "Free some space on the disk"],
+		["EIO", "i/o error", "Run syncback again."],
+	] as const)(
+		"should name the file it can't copy, when it fails with %s",
+		async (code, reason, hint) => {
+			const config = await prepared(["src/Combat/Server/Combat.luau"]);
+			const copyFile = fs.copyFile.bind(fs);
+			jest.spyOn(fs, "copyFile").mockImplementation(async (from, to) => {
+				if (from === abs("src/Combat/Server/Combat.luau"))
+					throw Object.assign(
+						new Error(`${code}: ${reason}, copyfile '${from}'`),
+						{ code }
+					);
+				return copyFile(from, to);
+			});
+
+			expect(failureOf(await syncback(config)).message).toContain(
+				`Syncback could not finish: ${abs("src/Combat/Server/Combat.luau")}: ${reason}. ${hint}`
+			);
+		}
+	);
 
 	describe("with a folder the tree mounts", () => {
 		const mountingKit = async () => {
@@ -257,7 +281,7 @@ describe("MirrorWorkspace", () => {
 			listingFails(fileSystemError("EACCES", "permission denied"));
 
 			expect(failureOf(await syncback(config)).message).toBe(
-				"Syncback could not finish: permission denied. Run syncback again."
+				"Syncback could not finish: permission denied. Close whatever holds it, or fix its permissions, then run syncback again."
 			);
 		});
 
@@ -294,7 +318,65 @@ describe("MirrorWorkspace", () => {
 			expect(failureOf(outcome).message).toContain(
 				files[0].replace(".rogen-syncback/mirror/", "")
 			);
+			expect(failureOf(outcome)).toMatchObject({
+				kind: "project",
+				diagnostics: [{ code: "syncback.unwritableName" }],
+			});
 			expect(await fs.exists(abs("src/Inventory"))).toBe(true);
+		});
+
+		it.each([
+			[
+				"Instance has children with duplicate name (case may not exactly match):",
+				["S, T.", "It will instead be synced back as a Rbxm."],
+				"ServerScriptService/Inventory holds instances that share a name: S, T. Rename one",
+			],
+			[
+				"Instance has children with duplicate name (case may not exactly match):",
+				["S.", "It will instead be synced back as a Rbxm."],
+				"ServerScriptService/Inventory holds two instances named S. Rename one",
+			],
+			[
+				"name 'a:b' is not legal to write to the file system.",
+				["It will instead be synced back as a Rbxm."],
+				"ServerScriptService/Inventory holds an instance named a:b, a name no file can have. Rename it",
+			],
+		])(
+			"should name the children Rojo can't write as files: %s",
+			async (why, details, message) => {
+				const config = await prepared([
+					"src/Inventory/Bag@Server.luau",
+				]);
+				rojo.say = async () => [
+					{
+						severity: "warning",
+						text: `Could not syncback ServerScriptService/Inventory as a Directory because: ${why}`,
+						details,
+					},
+					`Writing ${root}.rbxm`,
+				];
+
+				const outcome = await syncback(config);
+
+				expect(failureOf(outcome).message).toContain(message);
+			}
+		);
+
+		it("should say it plainly when Rojo's warning doesn't name the children", async () => {
+			const config = await prepared(["src/Inventory/Bag@Server.luau"]);
+			rojo.say = async () => [
+				{
+					severity: "warning",
+					text: "Could not syncback ServerScriptService/Inventory as a Directory because: Instance has children with duplicate name (case may not exactly match):",
+				},
+				`Writing ${root}.rbxm`,
+			];
+
+			const outcome = await syncback(config);
+
+			expect(failureOf(outcome).message).toContain(
+				"ServerScriptService/Inventory holds instances that share a name, or one with a name no file can have"
+			);
 		});
 
 		it.each(["rbxm", "rbxmx"])(
@@ -309,7 +391,7 @@ describe("MirrorWorkspace", () => {
 				const outcome = await syncback(config);
 
 				expect(failureOf(outcome).message).toContain(
-					`ServerScriptService/Inventory.${extension}`
+					"ServerScriptService/Inventory holds instances that share a name"
 				);
 			}
 		);
@@ -421,6 +503,93 @@ describe("MirrorWorkspace", () => {
 			expect(failureOf(await syncback(config)).message).toContain(
 				"Rojo couldn't sync back"
 			);
+		});
+	});
+
+	describe("the layout of the place", () => {
+		const opened = async (spec: Parameters<typeof configOf>[0] = {}) => {
+			const config = await prepared(
+				["src/Combat/Server/Combat.luau"],
+				spec
+			);
+			return (
+				await workspaceOpenerOf(fakes()).open(requestOf(config))
+			).unwrap();
+		};
+
+		it("should list the files Rojo writes into a folder for each service, as instances", async () => {
+			const workspace = await opened();
+			const run = jest.spyOn(rojo, "runOn");
+			rojo.say = async () => {
+				const { tree } = JSON.parse(
+					await fs.readFile(
+						abs(".rogen-syncback/probe/probe.project.json")
+					)
+				);
+				const mount = tree.ReplicatedStorage.Shared.$path;
+				const probe = `.rogen-syncback/probe/${mount}/Holder`;
+				await fs.writeFile(abs(`${probe}/init.luau`), "-- holder\n");
+				await fs.writeFile(abs(`${probe}/Alpha.luau`), "-- alpha\n");
+				await fs.writeFile(
+					abs(`${probe}/Deep/Beta.server.luau`),
+					"-- beta\n"
+				);
+				return [
+					`Writing ${mount}/Holder/init.luau`,
+					`Writing ${mount}/Holder/Alpha.luau`,
+					`Writing ${mount}/Holder/Deep`,
+					`Writing ${mount}/Holder/Deep/Beta.server.luau`,
+					`Writing ${mount}/Holder/init.meta.json`,
+					`Writing ${mount}/Holder/Gone.luau`,
+					"Writing elsewhere/Stray.luau",
+					"Writing to the file system...",
+				];
+			};
+
+			const layout = await workspace.placeLayout(
+				new AbortController().signal
+			);
+
+			expect(layout?.scripts).toEqual(
+				new Set(["ReplicatedStorage/Shared/Holder"])
+			);
+			expect(
+				layout?.instances.map(({ names, bytes }) => [
+					names.join("/"),
+					Buffer.from(bytes).toString(),
+				])
+			).toEqual([
+				["ReplicatedStorage/Shared/Holder", "-- holder\n"],
+				["ReplicatedStorage/Shared/Holder/Alpha", "-- alpha\n"],
+				["ReplicatedStorage/Shared/Holder/Deep/Beta", "-- beta\n"],
+			]);
+			expect(run.mock.calls[0][1].projectFile).toContain(
+				"probe.project.json"
+			);
+			expect(await fs.exists(abs(".rogen-syncback/probe"))).toBe(false);
+		});
+
+		it("should know nothing of a project that mounts a folder as its whole tree", async () => {
+			await fs.writeFile(abs("vendor/A.luau"), "return 1");
+			const workspace = await opened({
+				project: { tree: { $path: "vendor" } },
+			});
+
+			expect(
+				await workspace.placeLayout(new AbortController().signal)
+			).toBeUndefined();
+		});
+
+		it("should know nothing when Rojo can't list the place", async () => {
+			const workspace = await opened();
+			rojo.say = async () =>
+				new DiagnosticsError([
+					errorDiagnostic("rojo.failed", { resource: "/repo" }, "no"),
+				]);
+
+			expect(
+				await workspace.placeLayout(new AbortController().signal)
+			).toBeUndefined();
 		});
 	});
 });

@@ -1,4 +1,5 @@
-import { ReportedError } from "../../base/errors.js";
+import { DisposableStore } from "../../base/disposable.js";
+import { ReportedError, stoppedBeforeFinishing } from "../../base/errors.js";
 import { formatJsonDocument } from "../../base/json.js";
 import { Result, err, ok } from "../../base/result.js";
 import {
@@ -7,6 +8,8 @@ import {
 	RojoRunRequest,
 } from "../../domain/runner/rojo-command-service.js";
 import { ServerMessage } from "../../domain/runner/rojo-server.js";
+import { untilShutdown } from "../../platform/commands/commands.js";
+import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { LogService } from "../../platform/log/log-service.js";
 import { OutcomeLog } from "./outcome-log.js";
@@ -45,7 +48,8 @@ export class RojoRunReport {
 		@RojoCommandService
 		private readonly rojoCommandService: RojoCommandService,
 		@InstantiationService
-		private readonly instantiationService: InstantiationService
+		private readonly instantiationService: InstantiationService,
+		@LifecycleService private readonly lifecycleService: LifecycleService
 	) {}
 
 	async run(
@@ -53,7 +57,24 @@ export class RojoRunReport {
 		json: boolean
 	): Promise<Result<void, Error>> {
 		const { logService, target } = this;
-		const done = await this.rojoCommandService.run(request);
+		const store = new DisposableStore();
+		const stop = json
+			? untilShutdown(this.lifecycleService, store)
+			: undefined;
+		const finished = await this.rojoCommandService
+			.run({ ...request, signal: stop })
+			.finally(() => store[Symbol.dispose]());
+		const cancelled = stop?.aborted
+			? stoppedBeforeFinishing(target.command)
+			: undefined;
+		if (cancelled && finished.isErr()) return err(cancelled);
+		const done = cancelled
+			? finished.map((outcome) => ({
+					...outcome,
+					ran: err(cancelled),
+					failure: { at: "rojo" as const, error: cancelled },
+				}))
+			: finished;
 		if (done.isErr()) return done;
 		const outcome = done.value;
 		for (const note of outcome.notes) logService.warn(note);

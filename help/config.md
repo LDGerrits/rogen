@@ -18,7 +18,7 @@ The project file carries `name` only when the config sets one; Rojo names the pr
 
 Ownership:
 
-- `rogen write` overwrites the project file of each config it writes, and so does every command that writes one: put changes in the `.rogen.json`. `init` lists `*.project.json` in a `.gitignore` it creates, and asks you to add it to one that was there; `!name.project.json` keeps one.
+- `rogen write` overwrites the project file of each config it writes, and so does every command that writes one: put changes in the `.rogen.json`. `init` lists `*.project.json` in a `.gitignore` it creates, with a `!` line for each project file that no config writes, and asks you to add it to one that was there; `!name.project.json` keeps one.
 - The `compiledPath` is compiler output: edit the sources in the source paths.
 
 The docs page: https://rogen-roblox.vercel.app/docs/v2/config

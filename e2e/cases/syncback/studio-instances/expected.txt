@@ -9,7 +9,6 @@ stderr:
 $ rogen syncback -i place.rbxl -y
 exit 0
 stderr:
-  Wrote default.project.json.
   Syncback changed nothing.
 
 written:

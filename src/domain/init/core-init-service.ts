@@ -19,8 +19,8 @@ import {
 	isRenameFix,
 } from "../../platform/diagnostics/diagnostic.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
-import { FileDraft } from "../../platform/fs/draft-file-reader.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { ConfigService } from "../config/config-service.js";
 import { DEFAULT_PROJECT_FILE } from "../config/config.js";
@@ -53,6 +53,7 @@ import { Setup } from "./setup.js";
 import { ProjectSetup } from "./project-setup.js";
 import { ToolchainSetup } from "./toolchain-setup.js";
 import { ServerFinder } from "../runner/server-finder.js";
+import { LiftCheck } from "./lift-check.js";
 import { ToolLocator } from "../toolchain/tool-locator.js";
 import {
 	MigratedProject,
@@ -125,6 +126,7 @@ interface FolderRead {
 	>;
 	readonly toolchain: () => Promise<Setup<unknown>>;
 	readonly needsGitInit: () => Promise<boolean>;
+	readonly lift: LiftCheck;
 }
 
 function once<T>(make: () => Promise<T>): () => Promise<T> {
@@ -264,6 +266,10 @@ export class CoreInitService implements InitService {
 			agents: once(() => this.agentsIn(directory.value)),
 			toolchain: once(() => this.toolchainSetupIn(directory.value)),
 			needsGitInit: once(() => this.git.needsInit(directory.value.path)),
+			lift: this.instantiationService.createInstance(
+				LiftCheck,
+				this.finder
+			),
 		});
 	}
 
@@ -399,9 +405,26 @@ export class CoreInitService implements InitService {
 					.createInstance(CodeFinder)
 					.layoutOf(directory, workspace),
 				entries.has(DEFAULT_PROJECT_FILE) &&
-					(await this.git.tracks(directory, DEFAULT_PROJECT_FILE))
+					(await this.git.tracks(directory, DEFAULT_PROJECT_FILE)),
+				undefined,
+				await this.trackedAmong(directory, entries, [
+					...(workspace.packageManager?.installedDirs ?? []),
+					"node_modules",
+				])
 			)
 		);
+	}
+
+	private async trackedAmong(
+		directory: string,
+		entries: ReadonlySet<string>,
+		folders: readonly string[]
+	): Promise<string[]> {
+		const present = folders.filter((folder) => entries.has(folder));
+		const tracked = await Promise.all(
+			present.map((folder) => this.git.tracks(directory, folder))
+		);
+		return present.filter((_, at) => tracked[at]);
 	}
 
 	private async planIn(
@@ -479,11 +502,34 @@ export class CoreInitService implements InitService {
 		const plan = builder.build();
 		if (plan.isErr()) return err(new DiagnosticsError(plan.error));
 		const renamed = await this.withRouteSpellings(plan.value);
+		const lifted = await this.withLiftChecked(renamed, read.lift);
+		if (lifted.isErr()) return lifted;
 		return ok(
-			renamed.gitInit
-				? { ...renamed, gitInit: await read.needsGitInit() }
-				: renamed
+			lifted.value.gitInit
+				? { ...lifted.value, gitInit: await read.needsGitInit() }
+				: lifted.value
 		);
+	}
+
+	private async withLiftChecked(
+		plan: InitPlan,
+		check: LiftCheck
+	): Promise<Result<InitPlan, Error>> {
+		const file = plan.liftedFrom;
+		if (file === undefined) return ok(plan);
+		const draft = this.writeService.openDraft(draftOf(plan));
+		try {
+			const verdict = await check.verdict(plan, file, draft);
+			if (verdict.kind === "differs")
+				return err(new DiagnosticsError([verdict.error]));
+			return ok(
+				verdict.kind === "unchecked"
+					? { ...plan, notes: [...plan.notes, verdict.note] }
+					: plan
+			);
+		} finally {
+			draft[Symbol.dispose]();
+		}
 	}
 
 	private async withRouteSpellings(plan: InitPlan): Promise<InitPlan> {

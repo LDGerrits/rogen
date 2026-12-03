@@ -1,6 +1,6 @@
 import { toPosix } from "../../../base/path.js";
 import { DiagnosticSeverity } from "../../../platform/diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
 import { RojoNode } from "../../rojo/rojo-project.js";
 import { SyncTool } from "../../toolchain/toolchain.js";
@@ -287,6 +287,22 @@ describe("TreeAssembler", () => {
 				expect(
 					nodeAt(value.tree, "ServerScriptService", "Combat")
 				).toEqual({ $path: optional("lobby/Combat/server") });
+			});
+
+			it("should not collapse a folder whose node another source path's meta reaches too, which Rojo would refuse", async () => {
+				await write("src/a/M.luau", "dev/a/.gitkeep");
+				await writeMeta("src/a/init.meta.json", { className: "Actor" });
+				await writeMeta("dev/a/init.meta.json", { className: "Actor" });
+
+				const storage = await storageOf({
+					sourcePaths: [abs("src"), abs("dev")],
+				});
+
+				expect(storage.a).toEqual({
+					$className: "Actor",
+					$ignoreUnknownInstances: false,
+					M: { $path: optional("src/a/M.luau") },
+				});
 			});
 
 			it("should copy an id that reaches one node as $id", async () => {

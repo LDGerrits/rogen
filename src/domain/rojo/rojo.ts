@@ -13,7 +13,7 @@ import {
 import {
 	FileType,
 	isDirectoryType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { JsoncDocumentReader } from "../../platform/jsonc/jsonc-document-reader.js";
 import { ScriptRun } from "../roblox/roblox.js";
 import { PropertyValues } from "./property-values.js";
@@ -274,6 +274,11 @@ export class RojoFile {
 	get isDataModule(): boolean {
 		const use = this.match?.rule.use;
 		return use === "json" || use === "toml" || use === "yaml";
+	}
+
+	get codeKind(): "module" | "script" | undefined {
+		if (this.isLuauModule || this.isDataModule) return "module";
+		return this.isLuau ? "script" : undefined;
 	}
 
 	get scriptSuffix(): RojoScriptSuffix | undefined {

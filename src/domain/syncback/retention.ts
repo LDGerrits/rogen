@@ -9,11 +9,14 @@ import {
 	isHold,
 	sameBytes,
 } from "./mirror-plan.js";
+import { LeftBehind } from "./syncback.js";
 import { GITKEEP } from "./syncback-layout.js";
 
 export interface Disk {
 	entriesOf(folder: string): readonly string[] | undefined;
 	bytesOf(file: string): Uint8Array | undefined;
+	/** Whether the file is one that Rogen doesn't sync, such as a README. */
+	isForeign(file: string): boolean;
 }
 
 export interface PlaceView {
@@ -23,18 +26,22 @@ export interface PlaceView {
 	readonly sourcePaths: readonly string[];
 	readonly compiledPath?: string;
 	instanceAt(at: string): string;
+	/** Whether a route, `*` or a pattern, takes a folder no other route does. */
+	readonly takesAnyFolder: boolean;
 }
 
 export interface Retention {
 	readonly operations: readonly Operation[];
 	readonly gitkeeps: readonly Operation[];
 	readonly leftOut: readonly string[];
+	readonly leftBehind: readonly LeftBehind[];
 }
 
 interface Pruning {
 	readonly prunes: readonly Operation[];
 	readonly keeps: ReadonlyMap<string, string>;
 	readonly leftOut: readonly string[];
+	readonly leftBehind: readonly LeftBehind[];
 }
 
 interface Listing {
@@ -92,10 +99,11 @@ const isCompiled = (folder: string, place: PlaceView) =>
 
 function pruningOf(
 	gone: readonly GoneIntent[],
+	carried: readonly string[],
 	disk: Disk,
 	place: PlaceView
 ): Pruning {
-	const removed = new Set(gone.map(({ file }) => file));
+	const removed = new Set([...gone.map(({ file }) => file), ...carried]);
 	const stillMounted = new Set(
 		[...place.folders]
 			.filter(([at]) => place.held.has(at))
@@ -133,13 +141,42 @@ function pruningOf(
 	for (const { file, from } of prunes)
 		emptied.push({ file, instance: place.instanceAt(from!) });
 	const keeps = new Map<string, string>();
+	const leftBehind: LeftBehind[] = [];
+	const standing = new Set<string>();
 	for (const { file, instance, parent } of emptied) {
 		for (
 			let folder = path.dirname(file);
 			!removed.has(folder) && isBelowSource(folder, place);
 			folder = path.dirname(folder)
 		) {
-			if (!emptiedBy(folder)) break;
+			if (!emptiedBy(folder)) {
+				const rest = (disk.entriesOf(folder) ?? [])
+					.filter((name) => !removed.has(path.join(folder, name)))
+					.map((name) => path.join(folder, name));
+				const files = rest.filter((entry) => disk.isForeign(entry));
+				const stays =
+					rest.length > 0 &&
+					!placeStillHolds(folder) &&
+					rest.every(
+						(entry) =>
+							disk.isForeign(entry) ||
+							leftBehind.some(
+								(known) => known.folder === entry
+							) ||
+							standing.has(entry)
+					);
+				if (!stays) break;
+				standing.add(folder);
+				if (
+					files.length > 0 &&
+					!leftBehind.some((known) => known.folder === folder)
+				)
+					leftBehind.push({
+						folder,
+						files: files.map((entry) => path.basename(entry)),
+					});
+				continue;
+			}
 			if (placeStillHolds(folder)) {
 				keeps.set(folder, instance);
 				break;
@@ -154,7 +191,7 @@ function pruningOf(
 			});
 		}
 	}
-	return { prunes, keeps, leftOut };
+	return { prunes, keeps, leftOut, leftBehind };
 }
 
 function movedFrom(
@@ -205,11 +242,32 @@ function listingOf(
 	const changes = intents.filter(
 		(intent): intent is ChangeIntent => !isHold(intent)
 	);
+	const fills = changes.filter(
+		({ kind }) => kind === "write" || kind === "folder"
+	);
+	const held = intents.flatMap((intent) =>
+		intent.kind === "kept" ? [intent.file] : []
+	);
+	const staysInFolder = (file: string) =>
+		disk.isForeign(file) &&
+		(fills.some(({ file: filled }) =>
+			filled.startsWith(`${path.dirname(file)}${path.sep}`)
+		) ||
+			held.some((kept) => contains(path.dirname(file), kept)));
 	const pruning = pruningOf(
 		changes.filter(
 			(intent): intent is GoneIntent =>
 				intent.kind === "gone" && isCopy(intent, place)
 		),
+		changes
+			.filter(
+				(intent): intent is GoneIntent =>
+					intent.kind === "gone" &&
+					!intent.folder &&
+					!isCopy(intent, place) &&
+					!staysInFolder(intent.file)
+			)
+			.map(({ file }) => file),
 		disk,
 		place
 	);
@@ -259,16 +317,32 @@ export function retain(
 				isFilling(operation) &&
 				operation.file.startsWith(`${folder}${path.sep}`)
 		);
-	// Rojo's syncback lists no removal of a folder it writes into.
-	const operations = listed.filter(
-		(operation) =>
-			operation.kind !== "prune" ||
-			!(
-				fillsBelow(operation.file) ||
-				listed.some(
-					(other) => isFilling(other) && other.file === operation.file
+	// Rojo lists no removal of a folder it writes into, and never removes a
+	// file it doesn't sync from a folder it keeps.
+	const held = intents.flatMap((intent) =>
+		intent.kind === "kept" ? [intent.file] : []
+	);
+	const holdsKept = (folder: string) =>
+		held.some((file) => file !== folder && contains(folder, file));
+	const operations = listed.filter((operation) =>
+		operation.kind === "prune"
+			? !(
+					fillsBelow(operation.file) ||
+					holdsKept(operation.file) ||
+					listed.some(
+						(other) =>
+							isFilling(other) && other.file === operation.file
+					)
 				)
-			)
+			: operation.kind !== "remove" ||
+				!(
+					holdsKept(operation.file) ||
+					(disk.isForeign(operation.file) &&
+						(fillsBelow(path.dirname(operation.file)) ||
+							held.some((file) =>
+								contains(path.dirname(operation.file), file)
+							)))
+				)
 	);
 	const removed = new Set(
 		operations.filter(isRemoving).map(({ file }) => file)
@@ -288,6 +362,16 @@ export function retain(
 			(gitkeep) => !operations.some((other) => isSame(other, gitkeep))
 		),
 		leftOut: pruning.leftOut,
+		leftBehind: pruning.leftBehind.filter(
+			({ folder }) =>
+				!fillsBelow(folder) &&
+				place.takesAnyFolder &&
+				!operations.some(
+					(operation) =>
+						operation.kind === "prune" &&
+						contains(operation.file, folder)
+				)
+		),
 	};
 }
 

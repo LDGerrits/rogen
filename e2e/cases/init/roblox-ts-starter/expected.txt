@@ -52,6 +52,7 @@ written:
 
 sourcemap.json
 *.project.json
+/.rogen-syncback/
 
 # Compiler output
 /out

@@ -5,11 +5,11 @@ description: Give coding agents Rogen's rules, and check the files they change
 
 import { Accordions, Accordion } from "fumadocs-ui/components/accordion";
 
-A coding agent doesn't know that Rogen generates the Rojo project file, so Rojo and the editor can miss the files it adds unless a short block of rules in `AGENTS.md` tells it to check its changes.
+A coding agent doesn't know that Rogen writes the Rojo project file, so a short block of rules in `AGENTS.md` tells it how to check its changes.
 
 ## Add the Rules
 
-`rogen init` adds the block to `AGENTS.md` and imports it into the `CLAUDE.md` that Claude Code reads, unless you pass `--no-agent-rules`. In a project that already has a config, run `rogen init --agent-rules`. `rogen write` and `rogen serve` keep the block up to date with the Rogen you run; delete its marker lines to keep it as your own.
+`rogen init` adds the block to `AGENTS.md` and imports it into an existing `CLAUDE.md` or `GEMINI.md`, unless you pass `--no-agent-rules`. In a project that already has a config, run `rogen init --agent-rules`. `rogen write` and `rogen serve` keep the block current; delete its marker lines to keep it as your own.
 
 <Accordions>
 <Accordion title="The rules block">
@@ -34,7 +34,7 @@ This repo uses Rogen: each `*.rogen.json` generates the `*.project.json` beside 
 
 ## Check Changed Files Automatically
 
-An agent can forget to run `rogen check`, so `rogen init --agent-hook` adds a hook that runs it on the files changed in git when the agent ends its turn, and sends each new warning or error back to the agent. It registers the hook with Claude Code, Codex, Gemini CLI, Cursor or Copilot, whichever the project uses, and `rogen write` keeps the script up to date; delete its first line to keep it as your own.
+An agent can forget to run `rogen check`, so `rogen init --agent-hook` adds a hook that runs it on the files changed in git when the agent ends its turn, and sends new warnings and errors back. It registers with Claude Code, Codex, Gemini CLI, Cursor or Copilot, whichever the project uses, and `rogen write` keeps the script current; delete its first line to keep it as your own.
 
 <Accordions>
 <Accordion title="Register it by hand">
@@ -49,7 +49,7 @@ Put the script at `.agents/hooks/rogen-check.mjs`, and add its entry under the a
 | Cursor | `.cursor/hooks.json` | `stop` | `node .agents/hooks/rogen-check.mjs cursor` |
 | Copilot | `.github/hooks/rogen.json` | `agentStop` | `node "$(git rev-parse --show-toplevel)/.agents/hooks/rogen-check.mjs"`, as both `bash` and `powershell` |
 
-Each entry works in PowerShell as well as bash, so the hook runs on Windows without Git Bash. Claude Code's runs `node` without a shell, which needs Claude Code 2.1.139 or later.
+Each entry also works in PowerShell, so the hook runs on Windows without Git Bash. Claude Code's needs version 2.1.139 or later.
 
 
 ```js title=".agents/hooks/rogen-check.mjs"
@@ -170,7 +170,7 @@ console.log(
 
 ## Install the Skill
 
-The rules live in `AGENTS.md` because an agent loads a skill only when a task looks like it needs one, and adding a Luau file doesn't. The `rogen` skill is for setup instead: it sets a repo up through `rogen init` and can reorganise a Rojo layout into feature folders.
+The rules live in `AGENTS.md` because an agent loads a skill only when a task seems to need it, and adding a Luau file doesn't. The `rogen` skill is for setup: it runs `rogen init` and can reorganise a Rojo layout into feature folders.
 
 ```bash
 npx skills add LDGerrits/rogen

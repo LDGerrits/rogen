@@ -10,8 +10,8 @@ import {
 } from "../../platform/commands/commands.js";
 import { CommandLine } from "../../platform/environment/args.js";
 import { NativeEnvironmentService } from "../../platform/environment/native-environment-service.js";
-import { isDirectoryType } from "../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../platform/fs/memory-file-system-service.js";
+import { isDirectoryType } from "../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../platform/process/__tests__/mock-process-service.js";
 import { Registry } from "../../platform/registry/registry.js";
 import "../init/init-command.js";
@@ -59,6 +59,7 @@ async function dryRunOf(command: string) {
 	await fs.createDirectory(cwd);
 	await fs.writeFile(path.join(cwd, "src/Combat/Server/Combat.luau"), "");
 	await fs.writeFile(path.join(cwd, "default.project.json"), "{}\n");
+	await fs.writeFile(path.join(cwd, "game.rbxl"), "place");
 	const processes = rojoProcesses();
 	const options: CommandLine["options"] = {
 		"dry-run": true,

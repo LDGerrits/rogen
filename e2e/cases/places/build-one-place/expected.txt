@@ -23,7 +23,7 @@ stdout:
 $ rogen build places/arena places/lobby -o game.rbxl
 exit 2
 stderr:
-  error: unexpected argument 'places/lobby' found: build takes one [PROJECT]. Usage: rogen build [OPTIONS] [PROJECT]
+  error: build takes one [PROJECT], and 'places/lobby' is a second. Usage: rogen build [OPTIONS] [PROJECT]
 
 written:
   places/arena/default.project.json

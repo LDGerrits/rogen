@@ -1,3 +1,4 @@
+import path from "path";
 import { UsageError } from "../../../base/errors.js";
 import { Result, ResultError, err, ok } from "../../../base/result.js";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
@@ -103,6 +104,76 @@ describe("RojoSyncback", () => {
 		});
 	});
 
+	describe("Rojo's failure", () => {
+		const failed = (...said: string[]) =>
+			new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: config.projectFile },
+						"Rojo couldn't sync back into this project:"
+					),
+					details: said,
+				},
+			]);
+		const listed = async (failure: DiagnosticsError) =>
+			errorOf(
+				await new RojoSyncback(
+					request,
+					new FakeRojo(failingWith(failure))
+				).listOn("/repo/x.project.json", new AbortController().signal)
+			) as DiagnosticsError;
+
+		it.each([
+			[
+				`Could not deserialize binary place file at ${path.resolve("/repo", "game.rbxl")}`,
+			],
+			[
+				"Could not detect what kind of file was inputted. Expected input file to end in .rbxl, .rbxlx, .rbxm, or .rbxmx.",
+			],
+		])("should blame the input, not the project, for: %s", async (said) => {
+			const explained = await listed(failed(said, "Caused by:", "x"));
+
+			expect(explained.diagnostics[0]).toMatchObject({
+				code: "rojo.commandFailed",
+				resource: path.resolve("/repo", "game.rbxl"),
+				message: "Rojo couldn't read the input as a place or model:",
+				details: [
+					said.replace(
+						path.resolve("/repo", "game.rbxl"),
+						"game.rbxl"
+					),
+					"Caused by:",
+					"x",
+				],
+			});
+		});
+
+		it("should name the project file for the staging file Rojo read", async () => {
+			const explained = await listed(
+				failed(
+					"Failed to syncback  because Cannot change the class of Game in project file rogen-syncback.project.json."
+				)
+			);
+
+			expect(explained.diagnostics[0].details).toEqual([
+				`Failed to syncback  because Cannot change the class of Game in project file ${path.basename(config.projectFile)}.`,
+			]);
+		});
+
+		it("should leave the staging folder out of a path Rojo could not make", async () => {
+			const explained = await listed(
+				failed(
+					"failed to create file `.rogen-syncback/mirror/ServerScriptService/Shop/Long`"
+				)
+			);
+
+			expect(explained.diagnostics[0].details).toEqual([
+				"failed to create file `ServerScriptService/Shop/Long`",
+			]);
+		});
+	});
+
 	describe("explain", () => {
 		const refusal = new DiagnosticsError([
 			errorDiagnostic(
@@ -120,6 +191,106 @@ describe("RojoSyncback", () => {
 			expect(
 				RojoSyncback.refusedNode(new Error(refusal.message))
 			).toBeUndefined();
+		});
+
+		it("should name the two instances of one name Rojo can't write", async () => {
+			const failure = new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: config.projectFile },
+						"Rojo couldn't sync back into this project:"
+					),
+					details: [
+						"Failed to syncback  because Instances that are direct children of an Instance that is made by a project file must have a unique name.",
+						"The child 'Bag' of 'ServerScriptService' is duplicated in the place file.",
+					],
+				},
+			]);
+			const rojo = new RojoSyncback(
+				request,
+				new FakeRojo(failingWith(failure))
+			);
+
+			const explained = rojo.explain(
+				failure,
+				await layoutOf([])
+			) as DiagnosticsError;
+
+			expect(explained.kind).toBe("project");
+			expect(explained.diagnostics).toMatchObject([
+				{
+					code: "syncback.unwritableName",
+					resource: config.file,
+					message:
+						"ServerScriptService holds two instances named Bag, which Rojo can't write as files. Rename one in Studio, then run syncback again.",
+				},
+			]);
+		});
+
+		it("should name the instances of one name that Rojo can't write under a script", async () => {
+			const failure = new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: config.projectFile },
+						"Rojo couldn't sync back into this project:"
+					),
+					details: [
+						"Failed to syncback ReplicatedStorage/Shared/Combat/Oscar because Instance has children with duplicate name (case may not exactly match):",
+						"  Delta",
+					],
+				},
+			]);
+			const rojo = new RojoSyncback(
+				request,
+				new FakeRojo(failingWith(failure))
+			);
+
+			const explained = rojo.explain(
+				failure,
+				await layoutOf([])
+			) as DiagnosticsError;
+
+			expect(explained.diagnostics).toMatchObject([
+				{
+					code: "syncback.unwritableName",
+					message:
+						"ReplicatedStorage/Shared/Combat/Oscar holds two instances named Delta, which Rojo can't write as files. Rename one in Studio, then run syncback again.",
+				},
+			]);
+		});
+
+		it("should name the instance whose name is too long for a file", async () => {
+			const failure = new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: config.projectFile },
+						"Rojo couldn't sync back into this project:"
+					),
+					details: [
+						`failed to create file \`ServerScriptService/Shop/${"L".repeat(300)}\``,
+						"Caused by: File name too long (os error 36)",
+					],
+				},
+			]);
+			const rojo = new RojoSyncback(
+				request,
+				new FakeRojo(failingWith(failure))
+			);
+
+			const explained = rojo.explain(
+				failure,
+				await layoutOf([])
+			) as DiagnosticsError;
+
+			expect(explained.diagnostics).toMatchObject([
+				{
+					code: "syncback.unwritableName",
+					message: `ServerScriptService/Shop/${"L".repeat(300)} has a name too long for a file. Rename it in Studio, then run syncback again.`,
+				},
+			]);
 		});
 
 		it("should pass on an error about anything else as it is", async () => {

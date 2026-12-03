@@ -7,11 +7,11 @@ import {
 	FileType,
 	isDirectoryType,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
-import { IndexReader } from "../../platform/fs/index-service.js";
+} from "../../platform/file-system/file-system-service.js";
+import { IndexReader } from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export class NestedProjectNames {
 	constructor(

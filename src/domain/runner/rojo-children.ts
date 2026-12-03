@@ -1,3 +1,4 @@
+import path from "path";
 import { Sequencer } from "../../base/async.js";
 import { AbstractDisposable, Disposable } from "../../base/disposable.js";
 import { ErrorUtils } from "../../base/errors.js";
@@ -26,21 +27,26 @@ export interface RojoChildHost<C extends RojoChild, A> {
 		admission: A,
 		signal: AbortSignal
 	): Promise<C | undefined>;
-	retire?(child: C, reason: "removed" | "moved"): Promise<void>;
+	retire?(child: C, reason: RetireReason): Promise<void>;
 	stopped?(children: readonly C[]): Promise<void>;
 }
+
+export type RetireReason = "removed" | "moved" | "restarted";
 
 interface Running<C> {
 	readonly child: C;
 	readonly place: string;
+	readonly ignores: Set<string>;
 }
 
 /**
  * The Rojo children of a watched Rojo run, one per config. A child starts once
  * its config is first written and restarts only when its place changes, since
- * Rojo reloads its own project file. A config that replaces another with the
- * same place keeps its child. Like Rojo, an error before the first start ends
- * the run, and one after it is only reported.
+ * Rojo reloads its own project file, or when the file drops a `globIgnorePaths`
+ * entry that still matches a path, which Rojo keeps until it restarts. A config
+ * that replaces another with the same place keeps its child. Like Rojo, an
+ * error before the first start ends the run, and one after it is only
+ * reported.
  */
 export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 	private readonly _onDidUpdate = this._register(new Emitter<WatchUpdate>());
@@ -54,6 +60,7 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 
 	private readonly running = new Map<string, Running<C>>();
 	private readonly written = new Set<string>();
+	private readonly ignores = new Map<string, readonly string[]>();
 	private readonly retiring = new Set<Promise<void>>();
 	private readonly reconciling = new Sequencer();
 	private readonly halted = new AbortController();
@@ -123,6 +130,18 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 		super[Symbol.dispose]();
 	}
 
+	private drops(
+		running: Running<RojoChild>,
+		config: ResolvedConfig,
+		ignores: readonly string[]
+	): boolean {
+		const kept = new Set(ignores);
+		const base = path.dirname(config.projectFile);
+		return [...running.ignores].some(
+			(glob) => !kept.has(glob) && this.watch.hasPathMatching(base, glob)
+		);
+	}
+
 	private static async end(child: RojoChild): Promise<void> {
 		await child.terminate();
 		child[Symbol.dispose]();
@@ -144,9 +163,11 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 		for (const { outcome } of update.reports) {
 			if (!isWritten(outcome)) {
 				this.written.delete(outcome.config.id);
+				this.ignores.delete(outcome.config.id);
 				continue;
 			}
 			this.written.add(outcome.config.id);
+			this.ignores.set(outcome.config.id, outcome.ignores);
 			files.push(outcome.config.projectFile);
 		}
 		if (this.isHalted) return;
@@ -192,7 +213,10 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 		const { host } = this;
 		const place = this.placeOf(config);
 		const running = this.running.get(config.id);
-		if (running?.place === place) {
+		const ignores = this.ignores.get(config.id) ?? [];
+		const samePlace = running?.place === place;
+		if (running && samePlace && !this.drops(running, config, ignores)) {
+			for (const glob of ignores) running.ignores.add(glob);
 			host.follow?.(running.child, config);
 			return;
 		}
@@ -201,7 +225,7 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 		if (this.isHalted || admission === undefined) return;
 		if (running) {
 			this.running.delete(config.id);
-			await this.retire(running, "moved");
+			await this.retire(running, samePlace ? "restarted" : "moved");
 		}
 		if (this.isHalted) return;
 		const child = await host.start(config, admission, this.halted.signal);
@@ -210,12 +234,16 @@ export class RojoChildren<C extends RojoChild, A> extends AbstractDisposable {
 			await RojoChildren.end(child);
 			return;
 		}
-		this.running.set(config.id, { child, place });
+		this.running.set(config.id, {
+			child,
+			place,
+			ignores: new Set(ignores),
+		});
 	}
 
 	private async retire(
 		running: Running<C>,
-		reason: "removed" | "moved"
+		reason: RetireReason
 	): Promise<void> {
 		const retired =
 			this.host.retire?.(running.child, reason) ??

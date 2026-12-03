@@ -69,8 +69,7 @@ export class AgentHooks {
 	files(registering: boolean): PlannedFile[] {
 		const additions = registering ? this.registering : [];
 		return [
-			...(!this.state.scriptExists &&
-			(additions.length > 0 || this.restoring.length > 0)
+			...(this.writesScript(registering)
 				? [{ fileName: HOOK_SCRIPT_FILE, content: hookScript }]
 				: []),
 			...additions.map(({ agent, registration, text }) => ({
@@ -83,13 +82,21 @@ export class AgentHooks {
 		];
 	}
 
-	get notes(): string[] {
+	notes(): string[] {
 		return this.statuses.flatMap(({ agent, registration }) =>
 			registration === "unreadable"
 				? [
-						`${agent.settingsFile} isn't plain JSON, so it was left alone. Register ${HOOK_SCRIPT_FILE} in it by hand: ${DOCS_URL}/agents`,
+						`${agent.settingsFile} isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: ${DOCS_URL}/agents`,
 					]
 				: []
+		);
+	}
+
+	private writesScript(registering: boolean): boolean {
+		const additions = registering ? this.registering : [];
+		return (
+			!this.state.scriptExists &&
+			(additions.length > 0 || this.restoring.length > 0)
 		);
 	}
 

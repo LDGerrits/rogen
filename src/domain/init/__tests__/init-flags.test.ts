@@ -1,6 +1,6 @@
 import path from "path";
 import { UsageError } from "../../../base/errors.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
 import { InitQuestions } from "../init-questions.js";
 import { InitChoices } from "../init-service.js";
@@ -119,9 +119,9 @@ describe("init choices given as flags", () => {
 			});
 			expect(await fileNames({})).toEqual([
 				".gitignore",
-				"src/greeter/shared/Greeting.luau",
-				"src/greeter/server/Greeter.server.luau",
-				"src/greeter/client/Greeter.client.luau",
+				"src/Greeter/shared/Greeting.luau",
+				"src/Greeter/server/Greeter.server.luau",
+				"src/Greeter/client/Greeter.client.luau",
 				"README.md",
 			]);
 		});

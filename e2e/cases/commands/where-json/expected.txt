@@ -60,6 +60,7 @@ stdout:
           "Net",
           "Http.mock"
         ],
+        "requireNote": "StarterPlayerScripts is cloned into each player; on a client it is at game:GetService(\"Players\").LocalPlayer.PlayerScripts.Net[\"Http.mock\"]",
         "route": "Client",
         "routeMatch": "suffix",
         "diagnostics": []
@@ -75,6 +76,7 @@ stdout:
           "Net",
           "Http"
         ],
+        "requireNote": "StarterPlayerScripts is cloned into each player; on a client it is at game:GetService(\"Players\").LocalPlayer.PlayerScripts.Net.Http",
         "route": "Client",
         "routeMatch": "suffix",
         "diagnostics": []
@@ -112,7 +114,6 @@ stdout:
           "Net",
           "Types"
         ],
-        "require": "game:GetService(\"ReplicatedStorage\").Shared.Net.Types",
         "route": "*",
         "routeMatch": "fallback",
         "diagnostics": [
@@ -159,6 +160,7 @@ stdout:
           "Net",
           "Http.mock"
         ],
+        "requireNote": "StarterPlayerScripts is cloned into each player; on a client it is at game:GetService(\"Players\").LocalPlayer.PlayerScripts.Net[\"Http.mock\"]",
         "route": "Client",
         "routeMatch": "suffix",
         "diagnostics": []
@@ -189,6 +191,8 @@ stdout:
     "locations": [
       {
         "config": "default.rogen.json",
+        "instance": "ServerScriptService.Combat.Moves",
+        "line": 4,
         "source": "<dir>/src/Combat/Server/Moves/init.luau",
         "status": "placed",
         "exists": true,

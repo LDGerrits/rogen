@@ -5,7 +5,7 @@ import { Emitter, Event } from "../../base/event.js";
 import { ok } from "../../base/result.js";
 import { ProcessService } from "../../platform/process/process-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
-import { RojoChildren } from "../runner/rojo-children.js";
+import { RetireReason, RojoChildren } from "../runner/rojo-children.js";
 import { RojoCompatibility } from "../runner/rojo-compatibility.js";
 import { ServerInfo } from "../runner/rojo-server.js";
 import { WatchSession, WatchUpdate } from "../watch/watch-service.js";
@@ -264,7 +264,7 @@ export class CoreServeSession
 
 	private async retire(
 		server: StartedServer,
-		reason: "removed" | "moved"
+		reason: RetireReason
 	): Promise<void> {
 		const { target } = server;
 		await server.retire();

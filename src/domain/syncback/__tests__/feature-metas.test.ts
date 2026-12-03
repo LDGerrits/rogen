@@ -22,6 +22,24 @@ describe("featureMetas", () => {
 		});
 	});
 
+	it("should leave out of what a meta would also set an instance the place no longer holds", async () => {
+		const layout = await layoutOf([
+			"src/Inventory/Server/Bag.luau",
+			"src/Inventory/Shared/Item.luau",
+		]);
+		const request = [{ instance: server, edit: "a" }];
+
+		expect(featureMetas(layout, request, same).unplaced).toHaveLength(1);
+		expect(
+			featureMetas(
+				layout,
+				request,
+				same,
+				(instance) => instance.join("/") === shared.join("/")
+			)
+		).toMatchObject({ placed: [{ edit: "a" }], unplaced: [] });
+	});
+
 	it("should give the feature folder of a routing folder spelled with `@`", async () => {
 		const layout = await layoutOf(["src/Inventory/@Server/Bag.luau"]);
 

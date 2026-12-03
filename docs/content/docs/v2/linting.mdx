@@ -3,11 +3,11 @@ title: Linting
 description: A lint rule that stops one feature from requiring another
 ---
 
-Rogen doesn't check your requires. Because every path names its side and its feature, a linter can catch a require that crosses a boundary before the game runs.
+Every path names its side and feature, so a linter can catch a require that crosses a boundary before the game runs.
 
 ## Luau
 
-[Lute](https://lute.luau.org/cli/lint/)'s linter runs rules written in Luau. The rule [`require_boundaries.luau`](https://github.com/LDGerrits/rogen/blob/main/docs/public/lint/require_boundaries.luau) reads the sourcemap to learn where each file lands, follows each `require` to the instance it names, and reports shared code that requires a side, a feature that requires another feature not listed in `sharedFeatures`, and a `require` of an instance that no file provides.
+The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](https://github.com/LDGerrits/rogen/blob/main/docs/public/lint/require_boundaries.luau) reads the sourcemap and reports shared code that requires a side, a feature that requires another feature not in `sharedFeatures`, and a `require` that no file answers.
 
 1. Install Lute with `rokit add luau-lang/lute`, and save the rule:
 
@@ -31,7 +31,7 @@ Rogen doesn't check your requires. Because every path names its side and its fea
 	              "StarterPlayer.StarterPlayerScripts",
 	              "ReplicatedStorage.Shared",
 	            },
-	            sharedFeatures = { "util" },
+	            sharedFeatures = { "Util" },
 	          },
 	        },
 	      },
@@ -47,7 +47,7 @@ Rogen doesn't check your requires. Because every path names its side and its fea
 	lute lint --no-default-lints src
 	```
 
-Each crossed boundary is an error, such as `feature inventory requires feature shop: ServerScriptService.shop.shop-service`, and `lute lint` exits 1, so a CI job that runs it fails.
+Each crossed boundary is an error, such as `feature Inventory requires feature Shop: ServerScriptService.Shop.ShopService`, and fails the run.
 
 ## roblox-ts
 

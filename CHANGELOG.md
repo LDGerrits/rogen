@@ -2,40 +2,29 @@
 
 All notable changes to Rogen are listed here.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Rogen adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 2.0.0 on.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.0-rc.3] - 2026-12-03
+
 ### Changed
 
-- `rogen build --watch` and `rogen sourcemap --watch` check the project file against the Rojo that runs each time they write it, as `rogen serve` does. A project that Rojo can't read, such as one with `syncRules` before Rojo 7.5, stops the watch with exit code 1 before Rojo starts, as `rojo build --watch` exits. After Rojo started, it is reported and Rojo keeps running. They used to check only when Rojo started, and kept watching without Rojo.
-- `rogen build --watch` and `rogen sourcemap --watch` stop with exit code 1 when their config can't be read before Rojo first starts, as `rogen serve` does and as `rojo build --watch` does with a project it can't read. Replacing `default.rogen.json` with a `default.rogen.jsonc` that writes the same project file no longer restarts Rojo, which reloads the file itself.
-- `rogen check` with a path also gives the findings about the path's config itself, such as the compiled path's warnings, so `rogen check src` says what `rogen check` says about `src`.
-- Installing Rogen from npm installs one package, plus `fsevents` on macOS as before. The bundle already held all of Rogen's code, but npm still installed its 22 dependencies beside it.
+- The Luau starter names its features in PascalCase, as the instances they become (`src/Greeter`, `src/lobby/Welcome`), so a require reads `ReplicatedStorage.Shared.Greeter.Greeting`. Route folders and keys are lowercase in both languages.
+- `rogen where` and `rogen check` answer a path through the config that reads it, such as shared code read by the places beside it or a compiled file, and `rogen where <instance>` and `rogen where -` through the nearest configs that place it, also at the root of a project of places. `rogen where lobby src/common/Util.luau` answers for `lobby`. A word that is neither a config nor a file is a usage error (exit code 2).
+- `rogen where -` and `rogen where ServerScriptService.X:12` give the file and line, and for a compiled script the compiled file Studio counts lines in.
+- `rogen syncback` applies its changes all or nothing: when a file can't be changed, it undoes the run and exits 1. It plans large syncbacks far faster.
+- `rogen init` compares a lift with what `rojo sourcemap` reads before it writes, and stops with `init.liftDiffers` when a file would land elsewhere. It tells a roblox-ts project from a Luau one by its code.
+- `rogen serve` and the watch modes restart Rojo when the project stops ignoring a path, and `build --watch` and `sourcemap --watch` stop when Rojo can't be found.
+- `rogen check` notes a path that nothing places, and warns about a mounted project file that isn't written yet.
 
 ### Fixed
 
-- When `rogen init` can't write a project file, it names the config that failed, such as `lobby.rogen.json` with `--places`, and not always `default.rogen.json`.
-- `rogen syncback` writes the config's tree changes in the form `rogen fmt-project` prints, such as `$properties` before `$path` and `100.0` for a float, so `rogen fmt-project` has nothing to change in a config it just edited.
-- The Rojo version checks, such as the one for Rojo 7.7.0 on Windows, now also run on a project file with comments or trailing commas, which they used to skip.
-- The update notice now knows a release whose tag has a hyphen in its prerelease part, such as `v2.1.0-rc-1`. It used to skip that release.
-- `rogen syncback` no longer lists a folder as removed when it writes a file into it again, such as `src/Shop` when you move a feature to another side in Studio. The folder was never removed, and Rojo's own syncback doesn't list such a folder either.
-- When `rogen syncback` can't place a plugin script or a script in a language your sync rules read, it now says to make it a ModuleScript or move it where that script type runs, as it says for server and client scripts.
-- In GitHub Actions, every diagnostic Rogen prints is also a workflow annotation. `rogen where`'s errors elsewhere, `rogen syncback`'s warnings, `rogen serve`'s failures, `rogen init`'s warnings and a failed write under `--watch` used to have none. `--json` still writes no annotations.
-- `rogen check` colours its `warning:` and `error:` labels when colour is on, as the other commands do: in a colour terminal, or with `FORCE_COLOR` or `--color always`. Piped output without forced colour is unchanged.
-- A folder such as `Net.client` whose files are routed only by their own `@` or by a marker file further down now gets the rename to `Net@client`. Rogen used to say another route governed it.
-- A dot file named for a route, such as `.client`, inside a folder another route governs no longer gets a rename to `@client`, which would have done nothing there.
-- A mistyped `@` under a route that already governs it, such as `server/Ui@clent/`, is reported as doing nothing there even when no file below it is routed, as it is when one is.
-- `rogen init` now reads the spelling of a route key in a folder name that starts with `^` or sits in parentheses, such as `^Server/`, `(^Server)/` or `(Ui@client)/`, as the write reads them.
-- A file whose `@` does nothing under a route that already governs it is now called a file in the message, not a folder, when it isn't routed itself.
-- `rogen syncback` no longer moves a `$path` of the config's `tree` when you rename the folder that holds it, which left a project Rojo couldn't build.
-- With several source paths, `rogen syncback` keeps a file you removed in Studio when another source path's file would take its place, and says so. It used to remove one file per run.
-- `rogen syncback` warns about a new instance that `globIgnorePaths` matches instead of dropping it silently.
-- `rogen syncback` no longer adds a `.gitkeep` to a folder whose files it kept.
-- The error for a name `rogen syncback` can't write now also points at duplicate names and characters no file can have.
-- A `tree` node with only `$properties` or children, such as `"shared": { "$properties": { ... } }`, now gets the Folder class when routed files land in it. Rogen used to write it without one, which Rojo refused to build. A node whose class Rojo knows from its name, such as `Workspace/Terrain`, is left as it is.
-- A route whose target passes through `Workspace/Terrain` puts its files in the place's Terrain instead of a Folder named Terrain.
-- When a folder holds several init files, Rogen now names the one Rojo reads, in Rojo's own order: a client init before a plugin init, and `init.plugin.lua` before `init.plugin.luau`. `rogen where` also names that file for a folder inside a mounted package.
+- Many `rogen syncback` fixes: renames keep every side and the source path, files Rojo doesn't sync such as a README stay, an edit to an `init.lua` folder script is kept, and a case-only rename works on Windows and macOS.
+- `rogen init` lifts more Rojo projects without changing the place, and handles linked or copied agent files.
+- `serve` and the watch modes no longer lose a renamed file after Rojo restarts.
+- Where the file system ignores case, `rogen build LOBBY` takes `lobby.rogen.json`.
+- Many diagnostic fixes.
 
 ## [2.0.0-rc.2] - 2026-11-23
 
@@ -315,7 +304,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Routing files to Roblox services by folder name (`server`, `client`, `shared` or a service name) or by file-name suffix, and generating the Rojo project file from them.
 - Support for Luau, roblox-ts and Darklua.
 
-[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.2...HEAD
+[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...HEAD
+[2.0.0-rc.3]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.2...v2.0.0-rc.3
 [2.0.0-rc.2]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.1...v2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/LDGerrits/rogen/compare/v2.0.0-beta.4...v2.0.0-rc.1
 [2.0.0-beta.4]: https://github.com/LDGerrits/rogen/compare/v2.0.0-beta.3...v2.0.0-beta.4

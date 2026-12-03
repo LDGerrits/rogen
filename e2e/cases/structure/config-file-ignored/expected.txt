@@ -1,12 +1,15 @@
 $ rogen write
 exit 0
 stdout: (not shown)
+stderr:
+  src/Inventory/default.rogen.json - warning: Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs 'rogen write src/Inventory'. Run it now, or move the config out of the source paths. (scan.unwrittenNestedConfig)
 
 $ rogen where
 exit 0
 stdout:
   src/Inventory/A.luau -> ReplicatedStorage/shared/Inventory/A · route * (fallback)
   src/Inventory/default.rogen.json -> ignored · matches default.rogen.json
+    warning: Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs 'rogen write src/Inventory'. Run it now, or move the config out of the source paths. (scan.unwrittenNestedConfig)
 
 written:
   default.project.json

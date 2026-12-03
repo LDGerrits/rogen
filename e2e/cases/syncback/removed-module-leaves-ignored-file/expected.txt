@@ -1,0 +1,31 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Removing src/Shop/Server/Util/init.luau
+stderr:
+  Wrote default.project.json.
+  src/Shop/Server/Util - warning: src/Shop/Server/Util still holds U.spec.luau, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
+  Syncback wrote 1 change.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen syncback -i place.rbxl --dry-run
+exit 0
+stderr:
+  Syncback would change nothing.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Shop: Folder
+      S: ModuleScript  <- src/Shop/Server/S.luau
+      Util: Folder
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      Shop: Folder
+        C: ModuleScript  <- src/Shop/Client/C.luau

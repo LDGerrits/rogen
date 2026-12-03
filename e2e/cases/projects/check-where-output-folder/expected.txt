@@ -1,14 +1,14 @@
 $ rogen check dist
 exit 1
 stdout:
-  src/Inventory/Stray.Server.luau - error: write "Stray.server.luau" (route.dotRoute)
+  src/Inventory/Stray.Server.luau - error: write "Stray@server.luau", or "Stray.server.luau" for a Script (route.dotRoute)
 
 $ rogen where dist
 exit 1
 stdout:
   src/Inventory/Save.server.luau -> ServerScriptService/Inventory/Save · route server (suffix)
   src/Inventory/Stray.Server.luau -> ReplicatedStorage/shared/Inventory/Stray.Server · route * (fallback)
-    error: write "Stray.server.luau" (route.dotRoute)
+    error: write "Stray@server.luau", or "Stray.server.luau" for a Script (route.dotRoute)
   src/Inventory/Types.luau -> ReplicatedStorage/shared/Inventory/Types · route * (fallback)
 
 $ rogen check dist --json
@@ -20,13 +20,13 @@ stdout:
         "file": "<dir>/src/Inventory/Stray.Server.luau",
         "severity": "error",
         "code": "route.dotRoute",
-        "message": "write \"Stray.server.luau\"",
+        "message": "write \"Stray@server.luau\", or \"Stray.server.luau\" for a Script",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute",
         "fixes": [
           {
             "rename": {
               "from": "<dir>/src/Inventory/Stray.Server.luau",
-              "to": "<dir>/src/Inventory/Stray.server.luau"
+              "to": "<dir>/src/Inventory/Stray@server.luau"
             }
           }
         ]

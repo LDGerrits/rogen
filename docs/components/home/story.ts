@@ -20,25 +20,23 @@ const WORDS: Record<Lang, Words> = {
 	luau: {
 		feature: "Inventory",
 		file: "InventoryService",
-		suffix: "@Server",
+		suffix: "@server",
 		ext: ".luau",
 		disk: [
-			"UI/",
-			"InventoryController@Client.luau",
-			"InventoryInput@Client.luau",
-			"InventoryService@Server.luau",
-			"InventoryStore@Server.luau",
+			"client/",
+			"InventoryService@server.luau",
+			"InventoryStore@server.luau",
 			"InventoryTypes.luau",
 			"ItemCatalog.luau",
-			"ItemIcons.rbxm",
+			"ItemRarity.luau",
 		],
 		routes: [
-			["Server", "ServerScriptService"],
-			["Client", "StarterPlayer/StarterPlayerScripts"],
-			["Shared", "ReplicatedStorage/Shared"],
+			["server", "ServerScriptService"],
+			["client", "StarterPlayer/StarterPlayerScripts"],
+			["shared", "ReplicatedStorage/Shared"],
 			["*", "ReplicatedStorage/Shared"],
 		],
-		path: "src/Inventory/InventoryService@Server.luau",
+		path: "src/Inventory/InventoryService@server.luau",
 		shared: "Shared",
 	},
 	ts: {
@@ -47,14 +45,12 @@ const WORDS: Record<Lang, Words> = {
 		suffix: "@server",
 		ext: ".ts",
 		disk: [
-			"ui/",
-			"inventory-controller@client.ts",
-			"inventory-input@client.ts",
+			"client/",
 			"inventory-service@server.ts",
 			"inventory-store@server.ts",
 			"inventory-types.ts",
 			"item-catalog.ts",
-			"item-icons.ts",
+			"item-rarity.ts",
 		],
 		routes: [
 			["server", "ServerScriptService"],
@@ -67,7 +63,7 @@ const WORDS: Record<Lang, Words> = {
 	},
 };
 let W = WORDS.luau;
-const FILE = 3;
+const FILE = 1;
 
 const STEPS: { kicker: string; line: () => string; tracks: Track[] }[] = [
 	{
@@ -179,7 +175,7 @@ const explorer = (): ExplorerRow[] => [
 	},
 	{ name: W.file, depth: 2, icon: "script", roles: ["file"] },
 	{
-		name: W.disk[4].replace(/@.*/, ""),
+		name: W.disk[FILE + 1].replace(/@.*/, ""),
 		depth: 2,
 		icon: "script",
 		roles: ["arrive", "dim"],

@@ -8,7 +8,7 @@ import {
 import {
 	FileReader,
 	isFileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 import { SITE_URL } from "../../platform/product/product-service.js";
 import { FailedConfigFile } from "../config/config-service.js";
 
@@ -19,10 +19,13 @@ export class LegacyConfig {
 	private static readonly KEYS = ["source", "aliases"];
 	private static readonly MODE_KEYS = ["output", "build"];
 	private static readonly NAME_MAPS = ["routes", "tree"];
+	private static readonly V2_KEYS = ["name", "sourcePaths", "routes", "tree"];
 
 	static detects(value: unknown): boolean {
 		if (typeof value !== "object" || value === null) return false;
 		const fields = Object.entries(value);
+		if (fields.some(([key]) => LegacyConfig.V2_KEYS.includes(key)))
+			return false;
 		return fields.some(
 			([key, field]) =>
 				LegacyConfig.KEYS.includes(key) ||

@@ -211,7 +211,8 @@ export class WrittenConfig extends AbstractConfigOutcome {
 		readonly kind: "wrote" | "unchanged",
 		findings: WriteFindings,
 		readonly summary: WriteSummary,
-		readonly readFiles: readonly string[]
+		readonly readFiles: readonly string[],
+		readonly ignores: readonly string[] = []
 	) {
 		super(config, findings);
 	}
@@ -245,9 +246,17 @@ export class CheckedConfig extends AbstractConfigOutcome {
 		config: ResolvedConfig,
 		findings: WriteFindings,
 		readonly summary: WriteSummary,
-		readonly readFiles: readonly string[]
+		readonly readFiles: readonly string[],
+		readonly missing = false
 	) {
 		super(config, findings);
+	}
+
+	get differs(): boolean {
+		return (
+			this.missing ||
+			this.warnings.some(({ code }) => code === "output.differs")
+		);
 	}
 }
 

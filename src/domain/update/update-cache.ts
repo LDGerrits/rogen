@@ -1,5 +1,5 @@
 import { Sequencer } from "../../base/async.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -6,6 +6,8 @@ export const PortableName = {
 	problemWith(name: string): string | undefined {
 		if (name.includes("\\"))
 			return "has a backslash, which is read as a folder separator, so Rogen leaves it out";
+		if (name.includes("�"))
+			return "has bytes that are not valid UTF-8, which Rojo cannot read, so Rogen leaves it out";
 		const forbidden =
 			FORBIDDEN_CHARACTERS.exec(name)?.[0] ??
 			[...name].find((c) => c.charCodeAt(0) < CONTROL_CHARACTER);

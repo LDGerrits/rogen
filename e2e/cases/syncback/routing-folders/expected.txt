@@ -21,10 +21,6 @@ stdout:
           "file": "<dir>/src/Combat/Server/Combat.luau"
         },
         {
-          "kind": "remove",
-          "file": "<dir>/src/Combat/Server/Hit.luau"
-        },
-        {
           "kind": "write",
           "file": "<dir>/src/Combat/Server/Loot.luau"
         },
@@ -35,6 +31,10 @@ stdout:
         {
           "kind": "write",
           "file": "<dir>/src/Quest/Server/Main.luau"
+        },
+        {
+          "kind": "remove",
+          "file": "<dir>/src/Combat/Server/Hit.luau"
         }
       ],
       "unplaced": []
@@ -50,7 +50,7 @@ stdout:
   Writing src/Quest/Server/Main.luau
   Removing src/Combat/Server/Hit.luau
 stderr:
-  Syncback would change 5 files (4 to write, 1 to remove).
+  Syncback would change 5 paths (4 to write, 1 to remove).
 
 $ rogen syncback -i place.rbxl -y --list
 exit 0

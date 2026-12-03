@@ -7,12 +7,12 @@ When a feature is too small for routing folders, route by name instead.
 
 ## The `@` Suffix
 
-`@` and a route key at the end of a file or folder name route it, and come off the name. A file keeps its class, so `TradeService@server.luau` stays a ModuleScript:
+`@` and a route key at the end of a name route the file or folder, and come off the name. `TradeService@server.luau` stays a ModuleScript:
 
 <RouteFigure
 	disk={`
   src/
-    trade/
+    Trade/
       admin@server/
         Ban.luau
       TradeService@server.luau
@@ -21,17 +21,17 @@ When a feature is too small for routing folders, route by name instead.
 `}
 	studio={`
   ReplicatedStorage
-    shared/
-      trade/
+    Shared/
+      Trade/
         TradeTypes
   ServerScriptService
-    trade/
-      admin/
+    Trade/
+      Admin/
         Ban
       TradeService
   StarterPlayer
     StarterPlayerScripts
-      trade/
+      Trade/
         TradeUI
 `}
 />
@@ -43,14 +43,14 @@ An empty file named `@server` routes the folder it's in, and the folder keeps it
 <RouteFigure
 	disk={`
   src/
-    anticheat/
+    Anticheat/
       @server
       Check.luau
       Report.luau
 `}
 	studio={`
   ServerScriptService
-    anticheat/
+    Anticheat/
       Check
       Report
 `}
@@ -58,16 +58,16 @@ An empty file named `@server` routes the folder it's in, and the folder keeps it
 
 ## Rojo's Script Suffixes
 
-When your config has a `server` or `client` key, Rojo's `.server` and `.client` suffixes route a script as well as set its class, so `Main.server.luau` goes to the server. A sync rule's `suffix` routes another language's scripts the same way, such as `.server.lang`.
+With a `server` or `client` route, Rojo's `.server` and `.client` suffixes route a script as well as set its class, so `Main.server.luau` goes to the server. A sync rule's `suffix`, such as `.server.lang`, does the same.
 
 ## Init Scripts
 
-A route in an init script's name places only the script, not the folder around it; to move the whole folder, route the folder itself. That lets each side have its own init script:
+A route in an init script's name moves only the script, not its folder, so each side can have its own:
 
 <RouteFigure
 	disk={`
   src/
-    shop/
+    Shop/
       init@server.luau
       init@client.luau
       ShopService@server.luau
@@ -75,13 +75,13 @@ A route in an init script's name places only the script, not the folder around i
 `}
 	studio={`
   ServerScriptService
-    shop
+    Shop
       ShopService
   StarterPlayer
     StarterPlayerScripts
-      shop
+      Shop
         ShopUI
 `}
 />
 
-A plain `init.luau` routes the same way: it is its folder only where its own route puts it, which is `*` unless something routes it. On every other side the folder's files sit in a plain folder of the same name, so the init script reaches a server-only child by its full path, as `ServerScriptService.shop.ShopService`, rather than through `script`.
+To move the whole folder, route the folder. A plain `init.luau` makes its folder a script only where its own route puts it, `*` unless something routes it. Elsewhere the folder is a plain Folder, so the script reaches a server-only child by its full path, such as `ServerScriptService.Shop.ShopService`.

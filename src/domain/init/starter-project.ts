@@ -12,7 +12,7 @@ import {
 	rojoPathTarget,
 } from "../rojo/rojo-project.js";
 import { Mount } from "../toolchain/toolchain.js";
-import { instanceKey } from "../roblox/roblox.js";
+import { instanceKey, isPlayerScriptContainer } from "../roblox/roblox.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import { SampleGame } from "./sample-game.js";
 
@@ -145,7 +145,7 @@ export class StarterProject {
 				claimed.some((dir) => containsPosix(dir, normalizeDir(target)))
 		);
 		return {
-			project: new StarterProject(edited, this.holdingInit, this.written),
+			project: this.derive(edited),
 			removed,
 		};
 	}
@@ -162,7 +162,25 @@ export class StarterProject {
 			if (Object.keys(node).length > 0)
 				edited.insertNodeReplacingFolder(instancePath, node);
 		}
-		return new StarterProject(edited, this.holdingInit, this.written);
+		return this.derive(edited);
+	}
+
+	withEmptyFolders(mounts: readonly MountedPath[]): StarterProject {
+		const edited = this.copy();
+		for (const { instancePath } of mounts) {
+			const node = StarterProject.folderOf(instancePath, {
+				$className: "Folder",
+			});
+			if (
+				instancePath.length > 1 &&
+				!(
+					instancePath.length === 2 &&
+					isPlayerScriptContainer(instancePath)
+				)
+			)
+				edited.insertNodeReplacingFolder(instancePath, node);
+		}
+		return this.derive(edited);
 	}
 
 	withMounts(mounts: readonly Mount[]): {
@@ -189,7 +207,7 @@ export class StarterProject {
 		const edited = this.copy();
 		const { added, skipped } = edited.mergeMissing(additions);
 		return {
-			project: new StarterProject(edited, this.holdingInit, this.written),
+			project: this.derive(edited),
 			added: added.map(describe),
 			skipped: skipped.map(describe),
 		};
@@ -202,7 +220,11 @@ export class StarterProject {
 		const carried = Object.keys(settings).length > 0;
 		return carried &&
 			settings.$className === undefined &&
-			instancePath.length > 1
+			instancePath.length > 1 &&
+			!(
+				instancePath.length === 2 &&
+				isPlayerScriptContainer(instancePath)
+			)
 			? { $className: "Folder", ...settings }
 			: { ...settings };
 	}
@@ -214,6 +236,10 @@ export class StarterProject {
 	toConfig(): RogenConfig {
 		const { $schema: _schema, ...keys } = this.project.getFile();
 		return keys as RogenConfig;
+	}
+
+	private derive(project: RojoProject<ParsedProjectFile>): StarterProject {
+		return new StarterProject(project, this.holdingInit, this.written);
 	}
 
 	private copy(): RojoProject<ParsedProjectFile> {

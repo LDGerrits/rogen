@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
 import path from "path";
-import { MemoryFileSystemService } from "../../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../../platform/process/__tests__/mock-process-service.js";
 import { agentBlock } from "../agent-block.js";
 import { AgentRules } from "../agent-rules.js";
@@ -39,6 +39,33 @@ describe("AgentRules", () => {
 		expect(await read("AGENTS.md")).toBe(
 			`# Team\n\n${agentBlock}\nMore.\n`
 		);
+	});
+
+	it("should replace the block, not the text after a stray opening marker", async () => {
+		await write("AGENTS.md", `# P\n<!-- rogen -->\nmy notes\n\n${OLD}`);
+
+		await rules.refresh(root);
+
+		expect(await read("AGENTS.md")).toBe(
+			`# P\n<!-- rogen -->\nmy notes\n\n${agentBlock}`
+		);
+	});
+
+	it("should leave a file alone that isn't valid UTF-8, which it would damage", async () => {
+		await fileSystem.writeFileBytes(
+			path.join(root, "AGENTS.md"),
+			Buffer.from(`# Caf\xe9\n${OLD}`, "latin1")
+		);
+
+		expect(await rules.refresh(root)).toEqual([]);
+	});
+
+	it("should refresh a UTF-8 file that holds the replacement character", async () => {
+		await write("AGENTS.md", `# P \uFFFD\n${OLD}`);
+
+		await rules.refresh(root);
+
+		expect(await read("AGENTS.md")).toBe(`# P \uFFFD\n${agentBlock}`);
 	});
 
 	it("should leave a current block, and a file with no block, alone", async () => {

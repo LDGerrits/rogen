@@ -1,11 +1,18 @@
 import path from "path";
 import { compareByCodePoint } from "../../../base/collections.js";
 import { ignoringAllOf, ignoringGlob } from "../../../base/glob.js";
-import { ancestors, contains, toPosix } from "../../../base/path.js";
-import { IndexReader } from "../../../platform/fs/index-service.js";
+import {
+	ancestors,
+	contains,
+	containsPath,
+	containsPosix,
+	toPosix,
+} from "../../../base/path.js";
+import { IndexReader } from "../../../platform/file-system/index-service.js";
 import { InstanceReference } from "../../roblox/roblox.js";
 import {
 	CompiledLocation,
+	EmptyFolder,
 	FileLocation,
 	MountedLocation,
 	PlacedLocation,
@@ -43,7 +50,7 @@ export class PlacementLocator {
 		if (!paths) return [...this.scanned.values()].sort(this.bySource);
 
 		const found = new Map<string, FileLocation>();
-		for (const target of paths.map(toPosix))
+		for (const target of paths.map(toPosix).map(this.inConfigCase))
 			for (const location of this.locatePath(target, folders)) {
 				const named = found.get(location.source);
 				found.set(
@@ -52,6 +59,27 @@ export class PlacementLocator {
 				);
 			}
 		return [...found.values()];
+	}
+
+	// A path comes in the case its folder has on disk, a source path in the config's.
+	private readonly inConfigCase = (target: string): string => {
+		const spelled = this.placement.roots
+			.map(({ sourcePath }) => toPosix(sourcePath))
+			.find(
+				(sourcePath) =>
+					containsPath(sourcePath, target) &&
+					!containsPosix(sourcePath, target)
+			);
+		return spelled === undefined
+			? target
+			: spelled + target.slice(spelled.length);
+	};
+
+	emptyFolders(): EmptyFolder[] {
+		return this.placement.emptyFolders.map(({ folder, instancePath }) => ({
+			folder,
+			instancePath,
+		}));
 	}
 
 	get markers(): string[] {
@@ -129,13 +157,7 @@ export class PlacementLocator {
 
 	private placedAt(file: RoutedFile): PlacedLocation {
 		const { folderNodes } = file;
-		const { isLuau, isLuauModule, isDataModule } = file.entry.file;
-		const code =
-			isLuauModule || isDataModule
-				? "module"
-				: isLuau
-					? "script"
-					: undefined;
+		const { codeKind: code } = file.entry.file;
 		return {
 			status: "placed",
 			source: file.entry.source,
@@ -166,8 +188,15 @@ export class PlacementLocator {
 				...below,
 			];
 		const mountedBelow = this.mountsBelow(target);
+		const made = this.placement.emptyFolders.find(
+			({ folder }) => folder === target
+		);
 		if (below.length > 0 || mountedBelow.length > 0)
-			return [...below, ...mountedBelow].sort(this.bySource);
+			return [
+				...(made ? [this.emptyAt(target, made.instancePath)] : []),
+				...below,
+				...mountedBelow,
+			].sort(this.bySource);
 
 		if (!roots.some((root) => contains(toPosix(root.sourcePath), target)))
 			return this.outsideRoots(target);
@@ -184,19 +213,8 @@ export class PlacementLocator {
 				];
 		}
 
-		if (index.getEntries(target)) {
-			const made = this.placement.emptyFolders.find(
-				({ folder }) => folder === target
-			);
-			return [
-				{
-					status: "empty",
-					source: target,
-					exists: this.exists(target),
-					...(made && { instancePath: made.instancePath }),
-				},
-			];
-		}
+		if (index.getEntries(target))
+			return [this.emptyAt(target, made?.instancePath)];
 		const exists =
 			index.hasEntry(
 				path.posix.dirname(target),
@@ -211,6 +229,18 @@ export class PlacementLocator {
 				...(folder && { folder: true as const }),
 			},
 		];
+	}
+
+	private emptyAt(
+		target: string,
+		instancePath: readonly string[] | undefined
+	): FileLocation {
+		return {
+			status: "empty",
+			source: target,
+			exists: this.exists(target),
+			...(instancePath && { instancePath }),
+		};
 	}
 
 	private mountsBelow(target: string): MountedLocation[] {

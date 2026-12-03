@@ -1,8 +1,8 @@
 import path from "path";
 import { isObject } from "../../base/objects.js";
 import { samePath } from "../../base/path.js";
-import { FileReplacer } from "../../platform/fs/file-replacer.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileReplacer } from "../../platform/file-system/file-replacer.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { ServerInfo } from "../runner/rojo-server.js";
 import { ServeAddress } from "./serve.js";
 
@@ -64,7 +64,9 @@ export class ServerRecords {
 		address: ServeAddress,
 		info: ServerInfo
 	): Promise<ServerRecord | undefined> {
-		const record = await this.read(this.fileOf(address.port));
+		const record =
+			(await this.read(this.fileOf(address.port, info.session))) ??
+			(await this.read(this.fileOf(address.port)));
 		return record &&
 			record.project === info.project &&
 			record.session === info.session
@@ -96,9 +98,11 @@ export class ServerRecords {
 		info: ServerInfo,
 		served: ServedProject
 	): Promise<void> {
+		const file = this.fileOf(address.port, info.session);
+		await this.forgetSupersededBy(address, info, file);
 		await this.replacer.replace(
-			this.fileOf(address.port),
-			this.stagingFileOf(address.port),
+			file,
+			`${file}.${this.owner}.tmp`,
 			JSON.stringify({
 				host: address.host,
 				port: address.port,
@@ -113,10 +117,48 @@ export class ServerRecords {
 	}
 
 	async remove(address: ServeAddress, info: ServerInfo): Promise<void> {
-		const file = this.fileOf(address.port);
-		const record = await this.read(file);
-		if (record?.owner === this.owner && record.session === info.session)
-			await this.fileSystemService.delete(file).catch(() => undefined);
+		for (const file of [
+			this.fileOf(address.port, info.session),
+			this.fileOf(address.port),
+		]) {
+			const record = await this.read(file);
+			if (record?.owner === this.owner && record.session === info.session)
+				await this.fileSystemService
+					.delete(file)
+					.catch(() => undefined);
+		}
+	}
+
+	private async forgetSupersededBy(
+		address: ServeAddress,
+		info: ServerInfo,
+		file: string
+	): Promise<void> {
+		let names: string[];
+		try {
+			names = (await this.fileSystemService.readDirectory(this.dir)).map(
+				([name]) => name
+			);
+		} catch {
+			return;
+		}
+		for (const name of names) {
+			const other = path.join(this.dir, name);
+			if (other === file || !this.isRecordOfPort(name, address.port))
+				continue;
+			const record = await this.read(other);
+			if (record?.host === address.host)
+				await this.fileSystemService
+					.delete(other)
+					.catch(() => undefined);
+		}
+	}
+
+	private isRecordOfPort(name: string, port: number): boolean {
+		return (
+			name.endsWith(".json") &&
+			(name === `${port}.json` || name.startsWith(`${port}-`))
+		);
 	}
 
 	private async read(file: string): Promise<ServerRecord | undefined> {
@@ -129,11 +171,11 @@ export class ServerRecords {
 		}
 	}
 
-	private fileOf(port: number): string {
-		return path.join(this.dir, `${port}.json`);
-	}
-
-	private stagingFileOf(port: number): string {
-		return `${this.fileOf(port)}.${this.owner}.tmp`;
+	private fileOf(port: number, session?: string): string {
+		const key = session?.replace(/[^\w-]/g, "_");
+		return path.join(
+			this.dir,
+			key === undefined ? `${port}.json` : `${port}-${key}.json`
+		);
 	}
 }

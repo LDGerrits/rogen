@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { UnmountedFiles } from "../unmounted-files.js";
 
 describe("UnmountedFiles", () => {

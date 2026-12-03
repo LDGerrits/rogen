@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { Result, ResultError, err, ok } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { abs } from "../../write/__tests__/fixtures.js";
@@ -43,9 +43,9 @@ describe("SyncbackStaging", () => {
 		expect(busyDiagnostics(used)).toMatchObject([
 			{
 				code: "syncback.busy",
-				resource: abs(),
+				resource: LOCK,
 				message:
-					"another rogen syncback (process 77) is running in this folder, so this one stopped. Wait for it to end, or remove .rogen-syncback/lock if none is running.",
+					"another rogen syncback (process 77) is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock; a crash can leave it naming a process that another program now has.",
 			},
 		]);
 		expect(work).not.toHaveBeenCalled();
@@ -250,7 +250,37 @@ describe("SyncbackStaging", () => {
 		);
 		const work = jest.fn(async () => ok(undefined));
 
-		await expect(staging.use(work)).rejects.toThrow("EACCES");
+		const used = await staging.use(work);
+
+		expect(used.isErr() && used.error).toMatchObject({
+			diagnostics: [
+				{
+					code: "syncback.workFolder",
+					resource: abs(".rogen-syncback"),
+					message: expect.stringContaining("permission denied"),
+				},
+			],
+		});
+		expect(work).not.toHaveBeenCalled();
+	});
+
+	it("should fail with a diagnostic when what an earlier run left can't be removed", async () => {
+		await fs.writeFile(STALE, "");
+		jest.spyOn(fs, "delete").mockRejectedValue(
+			Object.assign(new Error("EBUSY: resource busy or locked"), {
+				code: "EBUSY",
+			})
+		);
+		const work = jest.fn(async () => ok(undefined));
+
+		const used = await staging.use(work);
+
+		expect(busyDiagnostics(used)).toMatchObject([
+			{
+				code: "syncback.workFolder",
+				message: expect.stringContaining("resource busy or locked"),
+			},
+		]);
 		expect(work).not.toHaveBeenCalled();
 	});
 
@@ -269,6 +299,54 @@ describe("SyncbackStaging", () => {
 
 		expect(used.isOk()).toBe(true);
 		expect(left).toEqual([true, true]);
+		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
+	});
+
+	it("should leave the folder, but not its lock, when asked to keep the removed files", async () => {
+		const used = await staging.use(async () => {
+			await fs.writeFile(`${staging.trash}/0`, "kept");
+			staging.keepTrash();
+			return ok(undefined);
+		});
+
+		expect(used.isOk()).toBe(true);
+		expect(await fs.readFile(`${staging.trash}/0`)).toBe("kept");
+		expect(await fs.exists(LOCK)).toBe(false);
+	});
+
+	it("should leave the removed files an earlier run kept alone, and name their folder", async () => {
+		const kept = abs(".rogen-syncback/removed-9-1");
+		await fs.writeFile(`${kept}/src/Gone.luau`, "kept");
+
+		const used = await staging.use(async () => {
+			await fs.writeFile(staging.file, "{}");
+			return ok(undefined);
+		});
+
+		expect(used.isOk()).toBe(true);
+		expect(staging.keptByEarlierRuns).toEqual([kept]);
+		expect(await fs.readFile(`${kept}/src/Gone.luau`)).toBe("kept");
+		expect(await fs.exists(staging.file)).toBe(false);
+		expect(await fs.exists(LOCK)).toBe(false);
+	});
+
+	it("should not name the folders of the files it removed itself, or other folders", async () => {
+		await fs.writeFile(abs(".rogen-syncback/removed-9-1"), "a file");
+		await fs.createDirectory(abs(".rogen-syncback/other"));
+
+		await staging.use(async () => ok(undefined));
+
+		expect(staging.keptByEarlierRuns).toEqual([]);
+		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
+	});
+
+	it("should let go of a folder that was removed under it", async () => {
+		const used = await staging.use(async () => {
+			await fs.delete(abs(".rogen-syncback"), true);
+			return ok(undefined);
+		});
+
+		expect(used.isOk()).toBe(true);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});
 

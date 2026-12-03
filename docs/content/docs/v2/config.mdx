@@ -3,21 +3,33 @@ title: Config
 description: The keys Rogen adds to a Rojo project file
 ---
 
-A config, `default.rogen.json`, is a Rojo project file with three more keys. Rogen writes it to `default.project.json` with your routed files added to [the tree](/docs/v2/routing/tree), so edit the config, never the project file. A second config, `X.rogen.json`, writes `X.project.json` and needs its own `name`. Rojo's own keys work as [Rojo documents them](https://rojo.space/docs/v7/project-format/).
+A config, `default.rogen.json`, is a Rojo project file with three more keys. Rogen writes `default.project.json` from it, with your routed files added to [the tree](/docs/v2/routing/tree), so edit the config, never the project file. Another config, `X.rogen.json`, writes `X.project.json` and needs its own `name`. Rojo's keys work as [Rojo documents them](https://rojo.space/docs/v7/project-format/).
 
 | Key | Default | What it does |
 |---|---|---|
-| `routes` | none | [Route keys](/docs/v2/routing), names or [file-name patterns](/docs/v2/routing/patterns), and their targets. |
+| `routes` | none | Where each [route](/docs/v2/routing) sends its files. |
 | `sourcePaths` | `["src"]` | The folders Rogen reads. A later folder's file replaces an earlier one's at the same path. |
-| `compiledPath` | none | The folder a compiler such as [roblox-ts](/docs/v2/roblox-ts) or [Darklua](/docs/v2/luau#darklua) writes your code to, such as `out`. Rogen still reads the source paths to decide where each file goes, and points the project file at the compiled copy of the file in this folder, so Rojo syncs what the compiler wrote. The source paths keep their layout below their common folder, so set the compiler's `rootDir` to that folder. |
+| `compiledPath` | none | The folder a compiler such as [roblox-ts](/docs/v2/roblox-ts) or [Darklua](/docs/v2/luau#darklua) writes to, such as `out`. Rogen routes by the source paths, and Rojo syncs the compiled files. Set the compiler's `rootDir` to the folder that holds the source paths. |
 
 ## Routes
 
-A route key is letters and digits starting with a letter, or `*` for the [fallback route](/docs/v2/routing#files-without-a-route). Its target starts with a service, such as `"ServerScriptService"`, and may add folders, such as `"ReplicatedStorage/Shared"`. Write `StarterPlayer/StarterPlayerScripts` in full, because Rogen doesn't know a service's children.
+Each route sends the files that carry its name to a place in the game, a service and any folders below it:
+
+```json title="default.rogen.json"
+{
+	"routes": {
+		"server": "ServerScriptService",
+		"client": "StarterPlayer/StarterPlayerScripts",
+		"*": "ReplicatedStorage/Shared"
+	}
+}
+```
+
+A name is a word such as `server`. `*` takes [every other file](/docs/v2/routing#files-without-a-route), and a name with a `*` in it is a [pattern](/docs/v2/routing/patterns), such as `*Controller`. Write a target such as `StarterPlayer/StarterPlayerScripts` in full.
 
 ## Leaving Files Out
 
-Rojo's `globIgnorePaths` lists globs, relative to the config, for files that Rojo ignores, and Rogen doesn't route them or warn about them:
+Rojo's `globIgnorePaths` lists the files Rojo ignores, relative to the config. Rogen skips them too:
 
 ```json title="default.rogen.json"
 {

@@ -1,6 +1,6 @@
 import path from "path";
 import { selfAndAncestors } from "../../base/path.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { Luau } from "./luau.js";
 import { TestRunnerDetector } from "./test-runner-detector.js";
 import { RobloxTsCompiler, RobloxTsDetector } from "./roblox-ts.js";

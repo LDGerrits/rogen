@@ -2,7 +2,7 @@ import path from "path";
 import { isSameJson } from "../../base/objects.js";
 import { containsPosix, toNative, toPosix } from "../../base/path.js";
 import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
-import { FileDraft } from "../../platform/fs/draft-file-reader.js";
+import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
@@ -46,8 +46,12 @@ const isAboutAny = (diagnostic: Diagnostic, paths: readonly string[]) =>
 			)
 		);
 
+const APPLIES_TO_NOTHING = "meta.appliesToNothing";
+
 const stopsOn = (diagnostic: Diagnostic) => {
 	const { code, resource, related } = diagnostic;
+	if (code === APPLIES_TO_NOTHING)
+		return `${toNative(resource)} would apply to nothing, because a routing folder never becomes an instance; set the change on every instance of the feature in Studio, or edit the feature's init.meta.json`;
 	const partner = related?.[0];
 	const clash = partner ? `, like ${toNative(partner.resource)}` : "";
 	return `the write would stop on ${toNative(resource)} (${code}${clash}); ${
@@ -107,7 +111,8 @@ export function landingMiss(
 	if (landed.some((at) => isSameJson(at, instance))) return undefined;
 	if (landed.length === 0) return `routing would make no instance of ${file}`;
 	const read = `routing would read ${file} as ${instanceKey(landed[0])}`;
-	return RojoFile.at(file, rules).scriptSuffix !== undefined
+	return RojoFile.at(file, rules).scriptSuffix !== undefined &&
+		!RojoFile.INIT_FILES.has(path.posix.basename(file))
 		? `${read}; make it a ModuleScript, or move it to where that type runs`
 		: `${read}; rename it in Studio`;
 }
@@ -123,11 +128,11 @@ export class DraftRouting {
 		this.known = new Set(known.map(keyOf));
 	}
 
-	async misses(
+	async misses<P extends Proposal>(
 		operations: readonly Operation[],
-		proposals: readonly Proposal[]
-	): Promise<Map<Proposal, string>> {
-		const misses = new Map<Proposal, string>();
+		proposals: readonly P[]
+	): Promise<Map<P, string>> {
+		const misses = new Map<P, string>();
 		if (proposals.length === 0) return misses;
 		const located = await this.locate(
 			proposals.flatMap(({ landings }) =>
@@ -145,9 +150,11 @@ export class DraftRouting {
 		}
 		const raised = located.diagnostics.filter(
 			(diagnostic) =>
-				isError(diagnostic) && !this.known.has(keyOf(diagnostic))
+				(isError(diagnostic) ||
+					diagnostic.code === APPLIES_TO_NOTHING) &&
+				!this.known.has(keyOf(diagnostic))
 		);
-		const blocked = new Map<Proposal, string>();
+		const blocked = new Map<P, string>();
 		for (const proposal of proposals) {
 			const made = madeBy(proposal, (file) => this.absolute(file));
 			const about = raised.find((diagnostic) =>

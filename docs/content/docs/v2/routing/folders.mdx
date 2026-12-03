@@ -8,17 +8,17 @@ A folder named after a route key, such as `server/`, sends everything inside it 
 <RouteFigure
 	disk={`
   src/
-    combat/
+    Combat/
       client/
         CombatController.luau
       server/
         DamageService.luau
       shared/
         Weapons.luau
-    data/
+    Data/
       server/
         PlayerData.luau
-    shop/
+    Shop/
       client/
         ShopUI.luau
       shared/
@@ -26,23 +26,23 @@ A folder named after a route key, such as `server/`, sends everything inside it 
 `}
 	studio={`
   ReplicatedStorage
-    shared/
-      combat/
+    Shared/
+      Combat/
         Weapons
-      shop/
+      Shop/
         Prices
   ServerScriptService
-    combat/
+    Combat/
       DamageService
-    data/
+    Data/
       PlayerData
   StarterPlayer
     StarterPlayerScripts
-      combat/
+      Combat/
         CombatController
-      shop/
+      Shop/
         ShopUI
 `}
 />
 
-Each feature shows up under every service it runs in, and code requires its other parts by that path, as in `require(ReplicatedStorage.Shared.combat.Weapons)`. To set a routing folder apart from a feature with the same name, spell it `@server/`.
+Each feature shows up under every service it runs in, and code requires its parts by that path, as in `require(ReplicatedStorage.Shared.Combat.Weapons)`. To set a routing folder apart from a feature with the same name, spell it `@server/`.

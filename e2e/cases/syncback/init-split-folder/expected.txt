@@ -4,7 +4,7 @@ stdout:
   Writing src/Net/init.luau
   Writing src/Net
 stderr:
-  Syncback would change 1 file (1 to write).
+  Syncback would change 2 paths (2 to write).
 
 $ rogen syncback -i place.rbxl -y --list
 exit 0
@@ -13,7 +13,7 @@ stdout:
   Writing src/Net
 stderr:
   Wrote default.project.json.
-  Syncback wrote 1 change.
+  Syncback wrote 2 changes.
 
 written:
   default.project.json

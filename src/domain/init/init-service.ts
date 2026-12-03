@@ -44,11 +44,18 @@ export interface PlannedCommand {
 export interface PlannedScaffold {
 	readonly command: PlannedCommand;
 	readonly replaces: readonly string[];
+	readonly refusesOver: readonly string[];
 }
 
 export interface SummaryRow {
 	readonly area: string;
 	readonly text: string;
+}
+
+/** A folder a code processor fills from a source path, as `build` from `src`. */
+export interface ProcessedFolder {
+	readonly folder: string;
+	readonly sourcePath: string;
 }
 
 export type InitAction = "create" | "lift" | "migrate" | "agents";
@@ -66,6 +73,7 @@ export interface InitPlan {
 	readonly notes: readonly string[];
 	readonly warnings: readonly Diagnostic[];
 	readonly liftedFrom?: string;
+	readonly processed?: ProcessedFolder;
 	readonly nextSteps: NextSteps;
 	readonly asked: boolean;
 	readonly decided: readonly InitDecision[];

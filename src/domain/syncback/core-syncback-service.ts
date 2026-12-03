@@ -1,14 +1,16 @@
+import path from "path";
 import {
 	CancelledError,
+	ErrorUtils,
 	IoError,
 	UsageError,
 	failureReason,
 } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { warningDiagnostic } from "../../platform/diagnostics/diagnostic.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { WriteService } from "../write/write-service.js";
 import {
-	ConfigSelection,
 	ConfigService,
 	ReloadableSelection,
 	singleProjectError,
@@ -21,12 +23,19 @@ import {
 	SyncbackRequest,
 	SyncbackResult,
 	SyncbackRun,
+	isPlaceFileName,
 	placeFileAmong,
 } from "./syncback.js";
 import { leftOutDiagnostics } from "./left-out-diagnostics.js";
 import { SyncbackService } from "./syncback-service.js";
 import { MirrorPlan } from "./mirror-plan.js";
-import { PlanWriter } from "./plan-writer.js";
+import {
+	ApplyHold,
+	BUSY_FILE_HINT,
+	FULL_DISK_HINT,
+	PlanWriter,
+} from "./plan-writer.js";
+import { RemovalGuard } from "./removal-guard.js";
 import { RojoSyncback } from "./rojo-syncback.js";
 import { MirrorPlanner } from "./mirror-planner.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
@@ -37,6 +46,13 @@ function stopped(): CancelledError {
 	return new CancelledError(
 		"Syncback stopped before it finished, so nothing was written."
 	);
+}
+
+function hintAfter(error: Error): string {
+	if (ErrorUtils.hasCode(error, "ENOSPC", "EDQUOT")) return FULL_DISK_HINT;
+	return ErrorUtils.hasCode(error, "EACCES", "EPERM", "EBUSY")
+		? BUSY_FILE_HINT
+		: "Run syncback again.";
 }
 
 const leftOut = (plan: SyncbackPlan, cwd: string) => ({
@@ -60,10 +76,34 @@ async function declined(
 	const omitted = leftOut(plan, cwd);
 	if (
 		asked &&
-		(await mode.confirm(plan, [...omitted.unplaced, ...omitted.compiled]))
+		(await mode.confirm(plan, [
+			...omitted.unplaced,
+			...omitted.compiled,
+			...omitted.leftBehind,
+		]))
 	)
 		return undefined;
 	return { kind: "declined", ...omitted, warnings: [], asked };
+}
+
+function withKeptTrash(
+	outcome: SyncbackOutcome,
+	folders: readonly string[]
+): SyncbackOutcome {
+	if (!("warnings" in outcome) || folders.length === 0) return outcome;
+	return {
+		...outcome,
+		warnings: [
+			...outcome.warnings,
+			...folders.map((folder) =>
+				warningDiagnostic(
+					"syncback.workFolder",
+					{ resource: folder },
+					"this folder holds the files an earlier syncback removed before it stopped. Check them, then delete the folder; syncback leaves it alone until you do."
+				)
+			),
+		],
+	};
 }
 
 const written = (
@@ -91,7 +131,8 @@ export class CoreSyncbackService implements SyncbackService {
 
 	async prepare(
 		refs: readonly string[],
-		input: string | undefined
+		input: string | undefined,
+		cwd: string
 	): Promise<
 		Result<{ selection: ReloadableSelection; input: string }, Error>
 	> {
@@ -107,13 +148,38 @@ export class CoreSyncbackService implements SyncbackService {
 				)
 			);
 		}
+		const unreadable = await this.unreadable(input, cwd);
+		if (unreadable) return err(unreadable);
 		const selection = await this.configService.select(refs);
 		if (selection.isErr()) return selection;
 		return ok({ selection: selection.value, input });
 	}
 
+	private async unreadable(
+		input: string,
+		cwd: string
+	): Promise<Error | undefined> {
+		const file = path.resolve(cwd, input);
+		if (!(await this.fileSystemService.exists(file)))
+			return new IoError(
+				`The input file ${input} does not exist.`,
+				"Save the place from Studio, and pass its path as --input."
+			);
+		if (!(await this.fileSystemService.isFile(file)))
+			return new IoError(
+				`The input ${input} is not a file.`,
+				"Pass the place or model file saved from Studio as --input."
+			);
+		if (!isPlaceFileName(input))
+			return new IoError(
+				`The input file ${input} is not a place or model file.`,
+				"Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio; Rojo reads the extension in lower case."
+			);
+		return undefined;
+	}
+
 	async run(
-		selection: ConfigSelection,
+		selection: ReloadableSelection,
 		{ input, cwd, mode }: SyncbackOptions
 	): Promise<SyncbackRun> {
 		const write =
@@ -134,6 +200,7 @@ export class CoreSyncbackService implements SyncbackService {
 		);
 		if (outcome.kind !== "written")
 			return { write, outcome, changed: write.changed };
+		await selection.reload([project.file]);
 		const afterSyncback = await this.writeService.write(selection);
 		const final =
 			afterSyncback.failure() || afterSyncback.changed
@@ -192,38 +259,49 @@ export class CoreSyncbackService implements SyncbackService {
 			.createInstance(MirrorWorkspaceOpener)
 			.open(request);
 		if (workspace.isErr()) return workspace;
-		return workspace.value.hold<SyncbackOutcome>(async (signal) => {
-			const planned = await this.planIn(workspace.value, signal);
-			if (planned.isErr()) return planned;
-			const plan = planned.value;
-			if (mode === "dryRun") return ok(listed(plan, request.cwd));
-			if (mode !== "apply") {
-				const no = await declined(mode, plan, request.cwd);
-				if (signal.aborted) return err(stopped());
-				if (no) return ok(no);
-				if (!(await plan.isCurrent(this.fileSystemService)))
-					return err(
-						new UsageError(
-							"The project or the place changed since the list was made, so nothing was written.",
-							"Run syncback again."
-						)
-					);
+		const held = await workspace.value.hold<SyncbackOutcome>(
+			async (signal) => {
+				const planned = await this.planIn(workspace.value, signal);
+				if (planned.isErr()) return planned;
+				const plan = planned.value;
+				if (mode === "dryRun") return ok(listed(plan, request.cwd));
+				if (mode !== "apply") {
+					const no = await declined(mode, plan, request.cwd);
+					if (signal.aborted) return err(stopped());
+					if (no) return ok(no);
+					if (!(await plan.isCurrent(this.fileSystemService)))
+						return err(
+							new UsageError(
+								"The project or the place changed since the list was made, so nothing was written.",
+								"Run syncback again."
+							)
+						);
+				}
+				return this.writeUnlessStopped(request, plan, mode, {
+					trash: workspace.value.trash,
+					signal,
+					keepTrash: () => workspace.value.keepTrash(),
+				});
 			}
-			return this.writeUnlessStopped(request, plan, mode, signal);
-		});
+		);
+		return held.isOk()
+			? ok(withKeptTrash(held.value, workspace.value.keptByEarlierRuns))
+			: held;
 	}
 
 	private async writeUnlessStopped(
 		request: SyncbackRequest,
 		plan: MirrorPlan,
 		mode: SyncbackMode,
-		signal: AbortSignal
+		hold: ApplyHold
 	): Promise<Result<SyncbackOutcome, Error>> {
-		if (signal.aborted) return err(stopped());
+		if (hold.signal.aborted) return err(stopped());
 		const result = await this.instantiationService
 			.createInstance(PlanWriter)
-			.write(request, plan);
-		return ok(written(result, mode, request.cwd));
+			.write(request, plan, hold);
+		return result.isErr()
+			? result
+			: ok(written(result.value, mode, request.cwd));
 	}
 
 	private async planIn(
@@ -239,7 +317,7 @@ export class CoreSyncbackService implements SyncbackService {
 				? stopped()
 				: new IoError(
 						`Syncback could not finish: ${failureReason(planned.error)}.`,
-						"Run syncback again."
+						hintAfter(planned.error)
 					)
 		);
 	}
@@ -253,7 +331,13 @@ export class CoreSyncbackService implements SyncbackService {
 		if (ran.isErr()) return ran;
 		const planned = await this.instantiationService
 			.createInstance(MirrorPlanner, workspace)
-			.plan(ran.value);
-		return signal.aborted ? err(stopped()) : planned;
+			.plan(ran.value, signal);
+		if (signal.aborted) return err(stopped());
+		if (planned.isErr()) return planned;
+		return ok(
+			await this.instantiationService
+				.createInstance(RemovalGuard)
+				.keep(planned.value, workspace, ran.value.copied, signal)
+		);
 	}
 }

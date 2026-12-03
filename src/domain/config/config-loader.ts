@@ -1,15 +1,13 @@
 import path from "path";
+import { PathSet, samePath } from "../../base/path.js";
 import { Result, err, tryWithAsync } from "../../base/result.js";
 import { ConfigFileReader } from "../../platform/config/config-file.js";
+import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
+import { isFileType } from "../../platform/file-system/file-system-service.js";
 import {
-	Diagnostic,
-	errorDiagnostic,
-} from "../../platform/diagnostics/diagnostic.js";
-import { isFileType } from "../../platform/fs/file-system-service.js";
-import {
+	bothExtensions,
 	isConfigFileName,
 	isProjectFileConfig,
-	projectFileOf,
 } from "./config.js";
 import { FolderConfig, folderClashes } from "./folder-clashes.js";
 import { configStructure } from "./config-structure.js";
@@ -17,7 +15,7 @@ import { ConfigFileCheck } from "./config-service.js";
 import { ResolvedConfigFile } from "./resolved-config.js";
 import { ConfigValidator } from "./config-validator.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export interface LoadedConfig {
 	readonly files: readonly string[];
@@ -29,13 +27,6 @@ export interface LoadedConfig {
 
 const twinOf = (file: string): string =>
 	file.endsWith("c") ? file.slice(0, -1) : `${file}c`;
-
-const bothExtensions = (file: string, twin: string): Diagnostic =>
-	errorDiagnostic(
-		"config.bothExtensions",
-		{ resource: file },
-		`${path.basename(file)} and ${path.basename(twin)} both write ${path.basename(projectFileOf(file))}. Keep one of them.`
-	);
 
 export class ConfigLoader {
 	private readonly reader: ConfigFileReader;
@@ -60,7 +51,9 @@ export class ConfigLoader {
 			return { ...loaded, files: [...loaded.files, twin] };
 		const { siblings, read } = await this.siblingsOf(file);
 		const clashes = [
-			...(read.includes(twin) ? [bothExtensions(file, twin)] : []),
+			...(new PathSet(read).has(twin)
+				? [bothExtensions(file, twin)]
+				: []),
 			...folderClashes(
 				{ config: loaded.resolved.value.config, value: loaded.value! },
 				siblings
@@ -90,7 +83,11 @@ export class ConfigLoader {
 		const read: string[] = [];
 		for (const [name, type] of listing.value) {
 			const other = path.join(folder, name);
-			if (!isFileType(type) || !isConfigFileName(name) || other === file)
+			if (
+				!isFileType(type) ||
+				!isConfigFileName(name) ||
+				samePath(other, file)
+			)
 				continue;
 			read.push(other);
 			const { resolved, value } = await this.loadFile(other);

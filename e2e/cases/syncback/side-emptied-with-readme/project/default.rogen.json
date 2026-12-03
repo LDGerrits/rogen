@@ -1,0 +1,8 @@
+{
+	"name": "Game",
+	"tree": { "$className": "DataModel" },
+	"routes": {
+		"Server": "ServerScriptService",
+		"Client": "StarterPlayer/StarterPlayerScripts"
+	}
+}

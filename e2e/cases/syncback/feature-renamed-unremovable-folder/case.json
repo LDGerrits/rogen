@@ -1,0 +1,1 @@
+{"place": "place.rbxl", "steps": [["write"], ["$", "chmod", "555", "src/Shop"], ["syncback", "-i", "place.rbxl", "-y", "--json"], ["$", "chmod", "755", "src/Shop"]]}

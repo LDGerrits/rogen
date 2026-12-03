@@ -6,7 +6,7 @@ jest.unstable_mockModule("../../../base/platform.js", () => ({
 }));
 
 const { MemoryFileSystemService } =
-	await import("../../../platform/fs/memory-file-system-service.js");
+	await import("../../../platform/file-system/memory-file-system-service.js");
 const { SyncRules } = await import("../../rojo/sync-rules.js");
 const { MountedInstances } = await import("../locate/mounted-instances.js");
 const { TreeMounts } = await import("../write-tree.js");

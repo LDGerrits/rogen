@@ -20,10 +20,10 @@ import {
 } from "./platform/environment/args.js";
 import { EnvironmentService } from "./platform/environment/environment-service.js";
 import { NativeEnvironmentService } from "./platform/environment/native-environment-service.js";
-import { DiskFileSystemService } from "./platform/fs/disk-file-system-service.js";
-import { FileSystemService } from "./platform/fs/file-system-service.js";
-import { CoreIndexService } from "./platform/fs/core-index-service.js";
-import { IndexService } from "./platform/fs/index-service.js";
+import { DiskFileSystemService } from "./platform/file-system/disk-file-system-service.js";
+import { FileSystemService } from "./platform/file-system/file-system-service.js";
+import { CoreIndexService } from "./platform/file-system/core-index-service.js";
+import { IndexService } from "./platform/file-system/index-service.js";
 import { LifecycleService } from "./platform/lifecycle/lifecycle-service.js";
 import { NativeLifecycleService } from "./platform/lifecycle/native-lifecycle-service.js";
 import { Registry } from "./platform/registry/registry.js";

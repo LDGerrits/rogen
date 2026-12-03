@@ -1,10 +1,12 @@
+import { randomUUID } from "crypto";
 import path from "path";
 import { selfAndAncestors, shownFrom } from "../../base/path.js";
 import { tryWithAsync } from "../../base/result.js";
+import { FileReplacer } from "../../platform/file-system/file-replacer.js";
 import {
 	FileSystemService,
 	FileType,
-} from "../../platform/fs/file-system-service.js";
+} from "../../platform/file-system/file-system-service.js";
 
 const UNLISTED = "node_modules";
 
@@ -20,16 +22,19 @@ type Change =
 	| {
 			readonly kind: "changed";
 			readonly path: string;
-			readonly earlier: string;
+			readonly earlier: Uint8Array;
 	  };
 
 export class UndoLog {
 	private readonly changes: Change[] = [];
+	private readonly replacer: FileReplacer;
 
 	constructor(
 		private readonly directory: string,
 		@FileSystemService private readonly fileSystemService: FileSystemService
-	) {}
+	) {
+		this.replacer = new FileReplacer(fileSystemService);
+	}
 
 	async rename(from: string, to: string): Promise<void> {
 		await this.recordMissing(path.dirname(to));
@@ -39,10 +44,17 @@ export class UndoLog {
 
 	async writeFile(file: string, content: string): Promise<void> {
 		const earlier = (await this.fileSystemService.isFile(file))
-			? await this.fileSystemService.readFile(file)
+			? await this.fileSystemService.readFileBytes(file)
 			: undefined;
 		await this.recordMissing(path.dirname(file));
-		await this.fileSystemService.writeFile(file, content);
+		if (earlier !== undefined && (await this.isLink(file)))
+			await this.fileSystemService.writeFile(file, content);
+		else
+			await this.replacer.replace(
+				file,
+				`${file}.${randomUUID()}.tmp`,
+				content
+			);
 		this.changes.push(
 			earlier === undefined
 				? { kind: "created", path: file }
@@ -116,11 +128,21 @@ export class UndoLog {
 		if (change.kind === "removedFolder")
 			return this.fileSystemService.createDirectory(change.path);
 		if (change.kind === "changed")
-			return this.fileSystemService.writeFile(
+			return this.fileSystemService.writeFileBytes(
 				change.path,
 				change.earlier
 			);
 		return this.fileSystemService.delete(change.path, true);
+	}
+
+	private async isLink(file: string): Promise<boolean> {
+		const entries = await this.fileSystemService.readDirectory(
+			path.dirname(file)
+		);
+		const type = entries.find(
+			([name]) => name === path.basename(file)
+		)?.[1];
+		return type !== undefined && (type & FileType.SymbolicLink) !== 0;
 	}
 
 	private async recordMissing(directory: string): Promise<void> {

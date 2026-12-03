@@ -4,7 +4,7 @@ import {
 	Diagnostic,
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { RojoProject, rojoPathTarget } from "../rojo/rojo-project.js";
 import { RojoVersion } from "./rojo-version.js";
 import { ServerExecutable } from "./rojo-runner.js";

@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import path from "path";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { LifecycleService } from "../../../platform/lifecycle/lifecycle-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
@@ -189,7 +189,11 @@ describe("InitWriter", () => {
 
 		const result = await write(
 			planOf({
-				scaffold: { command: commandOf("npm", "create"), replaces: [] },
+				scaffold: {
+					command: commandOf("npm", "create"),
+					replaces: [],
+					refusesOver: [],
+				},
 				moves: [{ from: "A.luau", to: "B.luau" }],
 			})
 		);
@@ -206,6 +210,85 @@ describe("InitWriter", () => {
 		expect(written).toEqual([]);
 	});
 
+	describe("a starter tool that refuses a folder that holds files", () => {
+		const scaffold = {
+			command: commandOf("npm", "create"),
+			replaces: ["src/shared"],
+			refusesOver: ["package.json", "src"],
+		};
+
+		it.each([false, true])(
+			"should refuse before it runs, and touch nothing (dry run: %s)",
+			async (dryRun) => {
+				install("npm", 0);
+				await fileSystem.writeFile(
+					path.join(directory, "src/shared/assets/Sword.rbxm"),
+					"bin"
+				);
+
+				const result = await write(planOf({ scaffold }), dryRun);
+
+				expect(result.isErr() && result.error.message).toBe(
+					`${path.join(directory, "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
+				);
+				expect(processes.execs).toEqual([]);
+				expect(
+					await fileSystem.exists(
+						path.join(directory, "src/shared/assets/Sword.rbxm")
+					)
+				).toBe(true);
+			}
+		);
+
+		it("should name each file it refuses over", async () => {
+			install("npm", 0);
+			await fileSystem.writeFile(
+				path.join(directory, "package.json"),
+				"{}"
+			);
+			await fileSystem.writeFile(path.join(directory, "src/a.txt"), "");
+
+			const result = await write(planOf({ scaffold }));
+
+			expect(result.isErr() && result.error.message).toBe(
+				`${path.join(directory, "package.json")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)\n${path.join(directory, "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
+			);
+		});
+
+		it("should name a folder and not what it holds, which the folder says", async () => {
+			install("npm", 0);
+			await fileSystem.writeFile(path.join(directory, "src/a.txt"), "");
+			await fileSystem.writeFile(
+				path.join(directory, "src/shared/b.txt"),
+				""
+			);
+
+			const result = await write(
+				planOf({
+					scaffold: {
+						...scaffold,
+						replaces: ["src/shared"],
+						refusesOver: ["src", "src/shared"],
+					},
+				})
+			);
+
+			expect(result.isErr() && result.error.message).toBe(
+				`${path.join(directory, "src")} - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)`
+			);
+		});
+
+		it("should run when what it refuses over is an empty folder", async () => {
+			install("npm", 0);
+			await fileSystem.createDirectory(path.join(directory, "src"));
+
+			const result = await write(planOf({ scaffold }));
+
+			expect(result.isOk()).toBe(true);
+			expect(processes.execs).toHaveLength(1);
+		});
+	});
+
 	it("should fail before it runs the starter tool when it can't make the folder", async () => {
 		install("npm", 0);
 		const fresh = path.join(directory, "fresh");
@@ -216,7 +299,11 @@ describe("InitWriter", () => {
 		const result = await write(
 			planOf({
 				directory: fresh,
-				scaffold: { command: commandOf("npm", "create"), replaces: [] },
+				scaffold: {
+					command: commandOf("npm", "create"),
+					replaces: [],
+					refusesOver: [],
+				},
 			})
 		);
 

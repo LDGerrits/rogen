@@ -1,8 +1,8 @@
 import { jest } from "@jest/globals";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
-import { IndexService } from "../../../platform/fs/index-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { IndexService } from "../../../platform/file-system/index-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { SyncDescriptor } from "../../../platform/instantiation/sync-descriptor.js";

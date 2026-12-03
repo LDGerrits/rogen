@@ -1,4 +1,4 @@
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { UpdateCache } from "../update-cache.js";
 
 const FILE = "/cache/rogen/update-check.json";

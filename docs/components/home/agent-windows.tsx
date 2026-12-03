@@ -14,7 +14,7 @@ const AGENTS: {
 		feature: { luau: "Combat", ts: "combat" },
 		colour: "--agent-1",
 		file: {
-			luau: "CombatService@Server.luau",
+			luau: "CombatService@server.luau",
 			ts: "combat-service@server.ts",
 		},
 		code: {
@@ -46,7 +46,7 @@ export function dealDamage(target: Model, hit: Hit) {
 		feature: { luau: "Inventory", ts: "inventory" },
 		colour: "--agent-2",
 		file: {
-			luau: "InventoryService@Server.luau",
+			luau: "InventoryService@server.luau",
 			ts: "inventory-service@server.ts",
 		},
 		code: {
@@ -81,7 +81,7 @@ export function give(player: Player, itemId: string) {
 		feature: { luau: "Shop", ts: "shop" },
 		colour: "--agent-3",
 		file: {
-			luau: "ShopController@Client.luau",
+			luau: "ShopController@client.luau",
 			ts: "shop-controller@client.ts",
 		},
 		code: {

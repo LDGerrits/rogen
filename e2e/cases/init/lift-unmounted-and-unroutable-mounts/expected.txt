@@ -6,7 +6,6 @@ stdout:
   Left out ReplicatedStorage/Shared and ServerScriptService/Server, since they point into src and Rogen generates that code now.
   Kept ReplicatedStorage/MyLib in the tree as a $path mount, since no route can make it: my-lib is not a valid route name.
   Kept ReplicatedStorage/Pkg in the tree as a $path mount, since no route can make it: only a folder directly in a source path becomes a route.
-  Kept ServerScriptService/Admin in the tree as a $path mount, since no route can make it: only a folder directly in a source path becomes a route.
   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
   Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
   Initialised a git repository.
@@ -25,7 +24,7 @@ stdout:
   src/lib/pkg -> ReplicatedStorage/Pkg · mounted, which Rojo reads
   src/my-lib -> ReplicatedStorage/MyLib · mounted, which Rojo reads
   src/scratch -> ignored · matches src/scratch
-  src/server/Admin -> ServerScriptService/Admin · mounted, which Rojo reads
+  src/server/Admin/A.server.luau -> ServerScriptService/Server/Admin/A · route server (folder)
   src/server/Main.server.luau -> ServerScriptService/Server/Main · route server (folder)
   src/shared/S.luau -> ReplicatedStorage/Shared/S · route shared (folder)
 
@@ -54,9 +53,7 @@ default.rogen.json:
       "MyLib": { "$path": "src/my-lib" },
       "Pkg": { "$path": "src/lib/pkg" }
     },
-    "ServerScriptService": {
-      "Admin": { "$path": "src/server/Admin" }
-    }
+    "ServerScriptService": {}
   },
   "globIgnorePaths": [
     "src/Loose.luau",
@@ -74,7 +71,7 @@ lift: DataModel
     Shared: Folder
       S: ModuleScript  <- src/shared/S.luau
   ServerScriptService: ServerScriptService
-    Admin: Folder
-      A: Script  <- src/server/Admin/A.server.luau
     Server: Folder
+      Admin: Folder
+        A: Script  <- src/server/Admin/A.server.luau
       Main: Script  <- src/server/Main.server.luau

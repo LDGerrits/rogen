@@ -19,9 +19,10 @@ Error. Rogen can't read the config. Either the file doesn't exist, or it exists 
 ```
 error: the config does not exist (looked for default.rogen.json). (config.unreadable)
 error: the config could not be read: permission denied. (config.unreadable)
+error: the config could not be read: the file is not UTF-8 (Windows PowerShell's > writes UTF-16). Save it as UTF-8. (config.unreadable)
 ```
 
-Fix the path or the file's permissions. Check that the path names a file, not a folder.
+Fix the path or the file's permissions. Check that the path names a file, not a folder, and that the file is UTF-8, as Rojo needs.
 
 ### `config.invalidSyntax` [#config-invalidsyntax]
 
@@ -84,7 +85,7 @@ Remove one of the entries.
 Error. A route key, or one of Rogen's own keys such as `routes`, is written more than once in one object. JSON keeps only the last copy, so the first is lost without a word, and a `Server` route written twice sends the folder wherever the second one says.
 
 ```
-error: route "Server" is written more than once, and only the last counts. Remove this one. (config.duplicateKey)
+error: route "server" is written more than once, and only the last counts. Remove this one. (config.duplicateKey)
 ```
 
 The error points at each copy JSON drops, so remove the copies you don't mean or merge them into the last. Rojo keeps the last copy of its own keys, such as `name` or a child of the `tree`, without a word, so Rogen leaves those as Rojo reads them.
@@ -156,10 +157,10 @@ Fix the rule as the message says. A `use` is one of `serverScript`, `clientScrip
 
 ### `config.invalidRouteKey` [#config-invalidroutekey]
 
-Error. A route key is neither a name nor a file-name pattern. A name is letters and digits that start with a letter, because it appears in folder and file names. A pattern such as `*.tsx`, `*Controller` or `*[Ss]ervice` is a glob in Rojo's syntax on the characters of a file name: `*`, `?`, a closed `[...]` class and a closed `{a,b}` group with none nested, but no `/`, `**`, `@` or parentheses, since it matches a file's name and never its path.
+Error. A route key is neither a name nor a file-name pattern. A name is ASCII letters and digits that start with a letter, because it appears in folder and file names. A pattern such as `*.tsx`, `*Controller` or `*[Ss]ervice` is a glob in Rojo's syntax on the characters of a file name: `*`, `?`, a closed `[...]` class and a closed `{a,b}` group with none nested, but no `/`, `**`, `@` or parentheses, since it matches a file's name and never its path.
 
 ```
-error: route key "ser-ver" is invalid: use a name of letters and digits, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
+error: route key "ser-ver" is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
 ```
 
 Rename the key, for example to `server`, or write the pattern on the file name alone. See [Routing](/docs/v2/routing).
@@ -217,7 +218,7 @@ Remove the extra slash, or name the folder. See [Routes](/docs/v2/config#routes)
 Warning. No route matches the file, and the config has no `*` route, so Rogen leaves the file out of the project file.
 
 ```
-warning: matched no route, so it is left out. Move it into a routing folder such as src/shop/server, end its name with @server, or declare a "*" route. (route.unrouted)
+warning: matched no route, so it is left out. Move it into a routing folder such as src/Shop/server, end its name with @server, or declare a "*" route. (route.unrouted)
 ```
 
 Do one of these:
@@ -258,10 +259,10 @@ Rojo's `.server` and `.client` at the end of a script's name in lower case route
 ```
 error: 2 names write a route key after a dot, where only "@" routes, so Rogen stops until they are fixed: (route.dotRoute)
   src/Inventory/.server (write "@server")
-  src/Inventory/Main.Server.luau (write "Main.server.luau")
+  src/Inventory/Main.Server.luau (write "Main@server.luau", or "Main.server.luau" for a Script)
 ```
 
-Rename each one as the message says. A marker file becomes `@server`, a folder becomes `Net@server/`, a script takes Rojo's lower case, and a data file becomes `Config@server.json`. In `--json`, `fixes` holds the rename.
+Rename each one as the message says. A marker file becomes `@server`, a folder becomes `Net@server/`, and a data file becomes `Config@server.json`. A script becomes `Main@server.luau`, which stays the ModuleScript that Rojo made of it; the message also gives Rojo's lower case, `Main.server.luau`, for a Script or LocalScript. In `--json`, `fixes` holds the first rename.
 
 A name inside a folder that a route already governs gets no rename, because `@server` there would be a [`route.ignoredAt`](#route-ignoredat) error. Its message says which route governs it, and tells you to move it out of that route's files.
 
@@ -294,12 +295,12 @@ Make the pattern that should win more specific, as in `*Ui.ts`, or route the fil
 Warning. A folder with an init script goes to `*` though its name matches a pattern route, as `InputController/init.luau` under a `*Controller` pattern. A pattern routes files by name and never a folder, and an init script is its folder, so the script and every file in the folder go to `*`, which can ship server code to clients.
 
 ```
-warning: matches the pattern "*Controller", but a pattern never routes a folder or its init script, so it goes to "*". Name it InputController@Client to route it there. (route.folderPattern)
+warning: matches the pattern "*Controller", but a pattern never routes a folder or its init script, so it goes to "*". Name it InputController@client to route it there. (route.folderPattern)
 ```
 
 A folder of plain files gets this warning too when a pattern without a `*` matches its name, as `server/` under `[Ss]erver`. Such a pattern names a whole word, so a folder spelled that way was most likely meant to route its files, and those that no route takes go to `*` instead. Only the outermost such folder warns, and a folder that already has an error for its name, such as [`route.caseMismatch`](#route-casemismatch), doesn't. A pattern with a `*`, such as `*Controller`, doesn't warn about a folder of plain files, since `ShopController/` may just be a feature's name.
 
-Rename the folder with the `@` of the route key that has the pattern's target, as `InputController@Client/`. In `--json`, `fixes` holds that rename when one route key has the target. When no name key has the target, add one to `routes` and name the folder for it, as a `Server` key and a `Server/` folder. See [Routing by Pattern](/docs/v2/routing/patterns).
+Rename the folder with the `@` of the route key that has the pattern's target, as `InputController@client/`. In `--json`, `fixes` holds that rename when one route key has the target. When no name key has the target, add one to `routes` and name the folder for it, as a `server` key and a `server/` folder. See [Routing by Pattern](/docs/v2/routing/patterns).
 
 ### `route.ignoredAt` [#route-ignoredat]
 
@@ -309,12 +310,12 @@ Error. A name or marker file has an `@key` that does nothing, so the name says t
 - The `@key` comes before another `@key` in the same name, as in `Net@client@server/`. Only the last `@key` in a name routes.
 
 ```
-error: "@client" does nothing here: the "server" route already governs this file. Remove it, or move the file out of that route. (route.ignoredAt)
+error: "@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
 ```
 
-Remove the `@key`, or move the file out of the governing route's folder. Rogen offers no automatic fix, because the right choice depends on where the code should run.
+Move the file out of the governing route's folder to send it where the `@key` says. Dropping the `@key` instead leaves the file in the governing route, so under `shared` or `client` it ships to every client, whatever the `@key` named. Rogen offers no automatic fix, because the right choice depends on where the code should run.
 
-An `@` that restates the governing route is fine, as in `Shared/Net/Remote@Shared.luau`. Rogen also reports a file that another file replaces, because its name is wrong either way. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
+An `@` that restates the governing route is fine, as in `shared/Net/Remote@shared.luau`. Rogen also reports a file that another file replaces, because its name is wrong either way. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
 
 ### `route.scriptSuffixBeforeAt` [#route-scriptsuffixbeforeat]
 
@@ -362,21 +363,21 @@ Error. A folder matches a declared key except for letter case. Keys match exactl
 error: "SHARED" differs from the route "shared" only in letter case, so it routes nothing. Spell it "shared". (route.caseMismatch)
 ```
 
-Rename the folder to the key. In `--json`, `fixes` holds that rename unless a folder of that name is already beside it. To keep the folder's spelling, rename the key in `routes` instead, and every folder spelled the old way with it, since two keys can't differ only in case. In a script folder, such as a library's `Net/server/` beside `Net/init.luau`, the folder may be a child the script requires, so the message also names the marker file that keeps it with the script, as `@Shared` in it, and `fixes` holds no rename. A marker needs a key that routes where `*` does; when no key does, the message says to add one to `routes` with the marker, and names it when the target's last name can be a key. `rogen init` renames a project's folders to one spelling when it lifts it. See [How Routing Works](/docs/v2/routing).
+Rename the folder to the key. In `--json`, `fixes` holds that rename unless a folder of that name is already beside it. To keep the folder's spelling, rename the key in `routes` instead, and every folder spelled the old way with it, since two keys can't differ only in case. In a script folder, such as a library's `Net/server/` beside `Net/init.luau`, the folder may be a child the script requires, so the message also names the marker file that keeps it with the script, as `@shared` in it, and `fixes` holds no rename. A marker needs a key that routes where `*` does; when no key does, the message says to add one to `routes` with the marker, and names it when the target's last name can be a key. `rogen init` renames a project's folders to one spelling when it lifts it. See [How Routing Works](/docs/v2/routing).
 
 ### `route.serverCodeShipped` [#route-servercodeshipped]
 
-Warning. A file is in a plain folder named after a server route in any letter case, such as `Server/`, `server/` or `(Server)/`, but an outer route outranks that folder. The outer route places the file, and that route replicates to clients. Server code under `Shared/` ships to every client.
+Warning. A file is in a plain folder named after a server route in any letter case, such as `Server/`, `server/` or `(Server)/`, but an outer route outranks that folder. The outer route places the file, and that route replicates to clients. Server code under `shared/` ships to every client.
 
 ```
-warning: ships to clients as ReplicatedStorage/Shared/Server/Datastore: move it out of the "Shared" route's files if it's server code, or keep it there with a "@Shared" marker file in its folder (route.serverCodeShipped)
+warning: ships to clients as ReplicatedStorage/Shared/server/Datastore: move it out of the "shared" route's files if it's server code, or keep it there with a "@shared" marker file in its folder (route.serverCodeShipped)
 ```
 
-Move the file out of the replicating route's folder, for example from `Shared/Server/` to `Server/`.
+Move the file out of the replicating route's folder, for example from `shared/server/` to `server/`.
 
-If the folder should replicate, put a marker file in it for the route that places it, such as `Shared/Server/@Shared`, or `@Shared` in a library's `Net/server/`. The marker covers every file below it. To cover one file, name it like `Secret@Shared.luau`.
+If the folder should replicate, put a marker file in it for the route that places it, such as `shared/server/@shared`, or `@shared` in a library's `Net/server/`. The marker covers every file below it. To cover one file, name it like `Secret@shared.luau`.
 
-A route written with `@`, as in `Shared/Data@Server.luau`, gets the [`route.ignoredAt`](#route-ignoredat) error instead. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
+A route written with `@`, as in `shared/Data@server.luau`, gets the [`route.ignoredAt`](#route-ignoredat) error instead. See [The Outermost Route Wins](/docs/v2/routing#the-outermost-route-wins).
 
 ## Tree
 
@@ -424,10 +425,10 @@ Rojo reads one init file per folder, such as `init.luau` before `init.server.lua
 warning: is an init file of src/Net, like src/Net/init.luau, and Rojo reads only one. To give each side its own init script, name them with @, as init@server.server.luau. (tree.instanceClash)
 ```
 
-It also warns when a file becomes an instance that files from elsewhere land in, so they become its children. That happens when a loose file, such as `src/Server/Inv.luau`, has the name of a feature folder, or when a `^` file hoists into a feature's name.
+It also warns when a file becomes an instance that files from elsewhere land in, so they become its children. That happens when a loose file, such as `src/server/Inv.luau`, has the name of a feature folder, or when a `^` file hoists into a feature's name.
 
 ```
-warning: becomes "ServerScriptService/Inv", and src/Inv/Server/Save.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
+warning: becomes "ServerScriptService/Inv", and src/Inv/server/Save.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
 ```
 
 Rename the file. A script beside a folder of its own name, such as `Dup.luau` beside `Dup/`, is one script with the folder's files as its children, and raises no warning.
@@ -483,7 +484,7 @@ Warning. A Script or LocalScript lands in a service where Roblox never runs it, 
 
 ```
 warning: 1 script will never run where it lands: (tree.deadScript)
-  src/Shared/Secret.server.luau (a Script never runs in ReplicatedStorage)
+  src/shared/Secret.server.luau (a Script never runs in ReplicatedStorage)
 A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterPlayerScripts, StarterCharacterScripts, StarterGui, StarterPack or ReplicatedFirst. A Script with RunContext Client never runs in ServerScriptService, which clients can't see.
 ```
 
@@ -738,7 +739,7 @@ Add `routes` so that Rogen places the files. Or mount the folder in the `tree` w
 
 Files that `globIgnorePaths` matches don't count.
 
-On a plain Rojo project, which has no config, only `rogen check` reports it. Rojo's commands run on that project as Rojo would, and Rojo says nothing about these files.
+On a plain Rojo project, which has no config, only `rogen check` reports it, and it says to mount the folder with `$path` or run `rogen init` to route the files. Rojo's commands run on that project as Rojo would, and Rojo says nothing about these files.
 
 ### `scan.noSyncedFiles` [#scan-nosyncedfiles]
 
@@ -792,6 +793,16 @@ Move the file into a folder of its own, or out of the source paths.
 
 In a folder below the source path, the project file is that folder, as it is in Rojo. The folder becomes one instance, named by the project's `name`, and Rojo reads only what the project mounts.
 
+### `scan.unwrittenNestedConfig` [#scan-unwrittennestedconfig]
+
+Warning. A `default.rogen.json` is in a folder of a source path, and the folder has no `default.project.json` yet. Rojo reads a folder that holds a `default.project.json` as a nested project, and any other folder as a plain folder. Rogen never reads the config of a folder it routes, so until someone runs `rogen write` there, the build lays the folder out as plain files. `rogen init` ignores `*.project.json` in git, so a fresh clone is always in this state.
+
+```
+src/shared/pkg/default.rogen.json - warning: Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs 'rogen write src/shared/pkg'. Run it now, or move the config out of the source paths. (scan.unwrittenNestedConfig)
+```
+
+Run the `rogen write` the warning names, and write the nested project in the same step as the outer one, as a script or a CI job. Or move the config out of the source paths.
+
 ### `scan.sourcePathNamedAfterKey` [#scan-sourcepathnamedafterkey]
 
 Warning. A source path is named after a route key, but its name routes nothing. Routing starts below a source path, so its files land where the `*` route sends them, or nowhere.
@@ -818,13 +829,13 @@ Fix the link's target, or remove the link.
 
 ### `scan.unreadable` [#scan-unreadable]
 
-Error. Rogen can't list a folder in a source path, because the folder has no read permission. Rojo fails to build such a folder, so the project file isn't written.
+Error. Rogen can't list a folder in a source path, because the folder has no read permission, or its path is longer than the file system allows. Rojo fails to build such a folder, so the project file isn't written.
 
 ```
-error: this folder could not be read: permission denied. Fix the folder's permissions, or add it to "globIgnorePaths". (scan.unreadable)
+error: this folder could not be read: permission denied, or its path is too long for the file system. Fix its permissions or shorten the path, or add it to "globIgnorePaths". (scan.unreadable)
 ```
 
-Fix the folder's permissions. A folder that `globIgnorePaths` matches isn't read, by Rogen or by Rojo.
+Fix the folder's permissions, or shorten its path. A folder that `globIgnorePaths` matches isn't read, by Rogen or by Rojo.
 
 ### `scan.emptyName` [#scan-emptyname]
 
@@ -855,6 +866,7 @@ Warning. A file or folder name works on this machine, but fails on Windows or ma
 - has one of `<>:"|?*` or a control character
 - is a Windows device name (`con`, `prn`, `aux`, `nul`, `com1` to `com9`, or `lpt1` to `lpt9`), with any extension
 - ends in a space or a dot
+- has bytes that are not valid UTF-8, which only a Linux file system lets a name hold
 - differs from a sibling only in letter case
 
 ```
@@ -863,7 +875,13 @@ warning: its name has ":", which Windows file names cannot hold. Rename it so a 
 
 Rename the file or folder, and update what requires it.
 
-Rogen leaves nothing out, except a file whose name has a backslash. Rogen reads `\` as a folder separator, so it leaves that file out. The check covers each file and folder that becomes an instance, and meta files and marker files. It skips files that Rogen ignores, but not meta files, which Rojo applies even when `globIgnorePaths` matches them.
+On Windows and macOS, the warning also covers a source path or a `$path` in the `tree` that spells a folder in another letter case than the folder has. That works there, and fails on Linux, where it finds no folder:
+
+```
+warning: the source path "SRC" is spelled "src" on disk. That works where the file system ignores case, and fails on one that doesn't, such as Linux. Spell it "src". (scan.portableName)
+```
+
+Rogen leaves nothing out, except a file whose name has a backslash or bytes that are not valid UTF-8. Rogen reads `\` as a folder separator, and Rojo can't read a name that is not UTF-8, so Rogen leaves that file out instead of mounting a path Rojo would skip. The check covers each file and folder that becomes an instance, and meta files and marker files. It skips files that Rogen ignores, but not meta files, which Rojo applies even when `globIgnorePaths` matches them.
 
 ## Output
 
@@ -884,12 +902,30 @@ Check that the folder is writable, and that no other program locks the file. Rog
 Warning. `rogen check` found a project file on disk that differs from what `rogen write` would write now, so the file is stale. Without paths, `check` compares the project file of every config in the folder. With paths, it compares the project files of the configs that those paths belong to. `check` writes nothing.
 
 ```
-warning: this file is out of date: its sources changed. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
 ```
 
 Run `rogen write`. For a project other than `default`, run `rogen write <project>`. In `--json`, the diagnostic carries the command as a `run` fix. If git tracks the project file, commit the result. If git ignores it, a stale copy does no harm.
 
 Rogen doesn't report a project file that doesn't exist yet.
+
+### `output.mountedProjectMissing` [#output-mountedprojectmissing]
+
+Warning. The `tree` has a `$path` to a project file such as `lib.project.json`, the file does not exist, and a config beside it, `lib.rogen.json`, is the one that writes it. Rojo can't read a project that has not been written, so a build or a serve fails with its own message about a `$path` it could not turn into an instance. `rogen write` and `rogen build` write only the configs you name, and Rogen does not write a project that another config mounts.
+
+```
+default.rogen.json - warning: the tree mounts lib.project.json, which lib.rogen.json writes and nobody has written yet, so Rojo can't read it. Run 'rogen write lib'. (output.mountedProjectMissing)
+```
+
+A `$path` to a folder that holds a `default.rogen.json` and no `default.project.json` gets the same warning. Rojo reads such a folder as plain files, the config among them as a module, until the config's project file exists, so the build has another shape once someone writes it.
+
+```
+default.rogen.json - warning: the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'. (output.mountedProjectMissing)
+```
+
+An `{ "optional": ... }` mount of a project file that is missing gets no warning, since Rojo skips it.
+
+Run the `rogen write` the warning names, and again when the mounted config changes.
 
 ### `output.nothingEmitted` [#output-nothingemitted]
 
@@ -978,6 +1014,7 @@ Error. A file that `init` would write already exists, such as a roblox-ts `tscon
 
 ```
 error: this file already exists, and init never overwrites one. Pick another name. (init.fileExists)
+error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)
 ```
 
 Move the file out of the way.
@@ -992,6 +1029,22 @@ error: this file does not exist, so it can't be lifted. (init.projectUnreadable)
 ```
 
 Fix the file's permissions or its contents. To start a new project instead, move `default.project.json` away: `init` always lifts it when it is there.
+
+### `init.liftDiffers` [#init-liftdiffers]
+
+Error. `init` found a hand-written `default.project.json`, and the `default.rogen.json` it would write puts at least one file in another place than Rojo does. `init` compares what Rojo reads from the project file (`rojo sourcemap --include-non-scripts`) with where the new config would place the same files, and writes nothing when they differ, since the lifted project would build another place. `--dry-run` shows the same error.
+
+```
+error: the config init would write builds a different place than default.project.json (2 instances differ), so init writes nothing. Keep using default.project.json, which Rogen runs as Rojo does, or report this project. (init.liftDiffers)
+  ReplicatedStorage/Game/Boot: Rojo puts src/Boot.server.luau here; the lifted config puts it at ServerScriptService/Boot.
+  ServerScriptService/Boot: the lifted config puts src/Boot.server.luau here; Rojo doesn't.
+```
+
+Each line names an instance, then what differs: a file Rojo puts there that the config puts elsewhere or not at all, a file the config puts there that Rojo doesn't, or a script that would be a module, or a module that would be a script. Only the first lines are shown.
+
+Keep using `default.project.json`: `rogen serve`, `rogen build` and the other commands run a plain project file as Rojo does, with no config. To get Rogen's routes, write `default.rogen.json` by hand and check it with `rogen where` and `rogen check`. If the project is ordinary, please report it, with its `default.project.json`.
+
+The comparison leaves out what it can't read from Rojo's output or from the lifted project: the files that a nested project file reads, a folder that only an `init.meta.json` makes, an empty folder, a node's class, and a file that [`init.mountNarrowed`](#init-mountnarrowed) already warned about. A folder that Darklua fills is compared with the source folder it mirrors. The comparison runs only when Rojo is installed, and `init` then says in a note that it didn't compare.
 
 ### `init.mountNarrowed` [#init-mountnarrowed]
 
@@ -1014,6 +1067,16 @@ warning: Workspace/Map set $properties, which default.rogen.json drops, since no
 Add the settings to the node in the `tree` of `default.rogen.json`.
 
 `init` keeps the settings of a node that a route lands on.
+
+### `init.commentsDropped` [#init-commentsdropped]
+
+Warning. `init` lifted a `default.project.json` with comments, and `default.rogen.json` doesn't keep all of them. It keeps the comments of the tree nodes it keeps, but not those above a top-level key or on a node that a route replaces. `init` then writes `default.project.json` over the file, so the dropped comments are gone from the folder.
+
+```
+warning: default.rogen.json keeps 2 of the 5 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this first. (init.commentsDropped)
+```
+
+Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-run` first and copy them before you run `init`. A run that doesn't ask, such as `rogen init -y`, a coding agent's or CI's, prints the warning while it writes, so the file is already replaced. In a git repository, the committed `default.project.json` still has them.
 
 ### `init.codeOutsideSourcePaths` [#init-codeoutsidesourcepaths]
 
@@ -1076,13 +1139,13 @@ These diagnostics come from the Rojo that Rogen runs: a Rojo that can't be found
 Error. A command that runs Rojo, such as `rogen serve` or `rogen build -o`, found no Rojo. No `rokit.toml`, `aftman.toml` or `foreman.toml` in the folder or above pins it, and it isn't on the PATH. Rogen starts only Rojo, so a pinned Argon doesn't count. If Argon is pinned, the message says so.
 
 ```
-error: No Rojo found in a toolchain file or on the PATH. Run 'rokit add rojo-rbx/rojo', then 'rogen plugin install'. (rojo.notFound)
+error: No Rojo found in a toolchain file or on the PATH. Run 'rokit init', then 'rokit add rojo-rbx/rojo', then 'rogen plugin install'. (rojo.notFound)
 error: No Rojo found in a toolchain file or on the PATH. Run 'rokit add rojo-rbx/rojo', then 'rogen plugin install'. Argon is pinned, but rogen serve starts only Rojo. Run 'rogen write --watch' and 'argon serve'. (rojo.notFound)
 ```
 
 Pin Rojo with your toolchain manager, then install Rojo's Studio plugin with `rogen plugin install`:
 
-- Rokit: `rokit add rojo-rbx/rojo`
+- Rokit: `rokit add rojo-rbx/rojo`, after `rokit init` in a folder with no `rokit.toml`
 - Aftman: `aftman add rojo-rbx/rojo`
 - Foreman: add Rojo to `foreman.toml` by hand, because Foreman has no add command.
 
@@ -1103,12 +1166,14 @@ Run the manager's install command: `rokit install`, `aftman install` or `foreman
 Error. `<tool> --version` failed, so Rojo can't start. Rogen runs that command before it runs Rojo. The message ends with the first line that Rojo printed.
 
 ```
-error: 'rojo --version' failed: Failed to find tool 'rojo' in any project manifest file. If Rojo isn't pinned yet, run 'rokit add rojo-rbx/rojo'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation. (rojo.unusable)
+error: 'rojo --version' failed: Failed to find tool 'rojo'. If Rojo isn't pinned yet, run 'rokit init' and 'rokit add rojo-rbx/rojo'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation. (rojo.unusable)
 ```
 
 Pin the tool, or fix the install that the quoted line points at. To see the full output, run `rojo --version` yourself.
 
 A toolchain shim on the PATH fails this way when its project doesn't pin the tool. The message then adds the command that pins it.
+
+When a toolchain file pins Rojo, a failing `--version` is most often a version that isn't installed on this machine yet, as after a fresh clone. The error is filed on that toolchain file, and the message adds its install command, such as `rokit install`.
 
 ### `rojo.syncRulesUnsupported` [#rojo-syncrulesunsupported]
 
@@ -1146,7 +1211,7 @@ Only `sourcemap` stops with this error. `build` and `serve` read the file correc
 
 ### `rojo.commandFailed` [#rojo-commandfailed]
 
-Error. Rojo exited with an error while Rogen ran it, such as `rojo build` for `rogen build -o`. The first line says what Rojo couldn't do. Each line that Rojo printed follows, indented, in Rojo's order, and each `Caused by:` line is one cause in Rojo's chain. In `--json`, the diagnostic's `details` array holds those lines.
+Error. Rojo exited with an error while Rogen ran it, such as `rojo build` for `rogen build -o`, or `rojo plugin install` for `rogen plugin install`. The first line says what Rojo couldn't do. Each line that Rojo printed follows, indented, in Rojo's order, and each `Caused by:` line is one cause in Rojo's chain. In `--json`, the diagnostic's `details` array holds those lines.
 
 ```
 default.project.json - error: Rojo couldn't build this project: (rojo.commandFailed)
@@ -1206,10 +1271,28 @@ These diagnostics come from `rogen syncback`, which writes the changes made in a
 Error. Another `rogen syncback` is running in the same project folder, so this one stopped before it touched anything.
 
 ```
-error: another rogen syncback (process 4242) is running in this folder, so this one stopped. Wait for it to end, or remove .rogen-syncback/lock if none is running. (syncback.busy)
+error: another rogen syncback (process 4242) is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock; a crash can leave it naming a process that another program now has. (syncback.busy)
 ```
 
-Wait for the other run to end. A killed run's lock is taken over on the next run. If none is running, remove `.rogen-syncback/lock`.
+Wait for the other run to end. A killed run's lock is taken over on the next run, unless its process number now belongs to another program: then Rogen can't tell the lock is stale. If none is running, delete `.rogen-syncback/lock`; the diagnostic's location is that file.
+
+### `syncback.workFolder` [#syncback-workfolder]
+
+Error. Syncback keeps its working files in a `.rogen-syncback` folder beside the config, and it couldn't make that folder or clear what an earlier run left in it. A file named `.rogen-syncback`, or a folder without write permission, does this. Nothing was changed.
+
+```
+error: syncback could not make its working folder here: file already exists. Remove what is there, or fix the folder's permissions, then run syncback again. (syncback.workFolder)
+```
+
+Remove the file or folder the diagnostic names, or fix its permissions, then run `rogen syncback` again.
+
+Syncback also uses this code as a warning. When a run stops and can't put every removed file back, or is killed while it writes, it keeps the files it removed in `.rogen-syncback/removed-<process>-<time>`, under the same path they had in the project. Every later run, a `--dry-run` too, leaves that folder alone and warns that it is there, until you delete it.
+
+```
+warning: .rogen-syncback/removed-4242-1764700000000 - this folder holds the files an earlier syncback removed before it stopped. Check them, then delete the folder; syncback leaves it alone until you do. (syncback.workFolder)
+```
+
+Move back what you need, then delete the folder.
 
 ### `syncback.compiledPath` [#syncback-compiledpath]
 
@@ -1223,6 +1306,16 @@ warning: ServerScriptService/Combat/Loot is new in the place, but the project co
 
 Make the change in the source files the compiler reads.
 
+### `syncback.leftBehind` [#syncback-leftbehind]
+
+Warning. Syncback removed every instance file of a folder, but the folder still holds files that Rojo doesn't sync: a README, a `.luaurc`, an image, or a file that `globIgnorePaths` matches. Syncback never moves or removes such files, so the folder stays, and the next build makes a Folder of it for an instance that the place no longer has. Syncback warns only when the config has a `*` route or a pattern route, which take a folder that no other route does.
+
+```
+warning: src/Shop still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
+```
+
+Move the files to where they belong, or delete the folder, then run `rogen write`. Syncback does keep such a file when it writes into the same folder, as when Studio moves a feature to another side. It also keeps such a file, and warns, when the folder's instance moved or was renamed in Studio and the file was not carried to the new place.
+
 ### `syncback.removedFromProjectFile` [#syncback-removedfromprojectfile]
 
 Error. The place no longer holds an instance that a node of the config's own `tree` defines. Rojo's syncback changes the properties of a project file's nodes, but it never adds or removes a node, so it refuses. Nothing was written.
@@ -1233,7 +1326,17 @@ error: Workspace/Map is gone from the place, but the tree of the config defines 
 
 Remove the node from the `tree` of the `.rogen.json`, or put the instance back in the place. Then run `rogen syncback` again.
 
-Rogen syncs the files it placed through a mirror, so it can remove them, except where the project file it writes holds the instance as a node of its own: a folder with a nested project file in it, such as `src/Shop/Server/Lib.project.json`, and a service that a route makes when the place holds nothing in it. For those, the message says the project file holds the instance as a node of its own, names the files to delete, and renaming or deleting that feature in Studio has to wait until they are gone.
+Rogen syncs the files it placed through a mirror, so it can remove them, except where the project file it writes holds the instance as a node of its own: a folder with a nested project file in it, such as `src/Shop/server/Lib.project.json`, and a service that a route makes when the place holds nothing in it. For those, the message says the project file holds the instance as a node of its own, names the files to delete, and renaming or deleting that feature in Studio has to wait until they are gone.
+
+### `syncback.unwritableName` [#syncback-unwritablename]
+
+Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (`CON`, `a:b`, a trailing dot, a name too long for the file system). Syncback stops before it changes anything.
+
+```
+error: ServerScriptService holds two instances named Bag, which Rojo can't write as files. Rename one in Studio, then run syncback again. (syncback.unwritableName)
+```
+
+Rename the instance in Studio, save the place again, and run `rogen syncback` again.
 
 ### `syncback.unplaced` [#syncback-unplaced]
 
@@ -1252,16 +1355,17 @@ Syncback also uses this warning for changes that it can't write:
 
 - an instance where an ignore glob would put it
 - an instance removed in Studio whose file stands in front of one in another source path, which would take its place; both are kept, so delete them by hand
-- a property set on one of the instances a feature folder makes, such as `ServerScriptService/Inventory` for `src/Inventory/Server` beside `src/Inventory/Shared`, because the feature folder's `init.meta.json` sets it on each of them (a property set alike on all of them, or on a feature's only instance, goes into that `init.meta.json`)
+- a property set on one of the instances a feature folder makes, such as `ServerScriptService/Inventory` for `src/Inventory/server` beside `src/Inventory/shared`, because the feature folder's `init.meta.json` sets it on each of them (a property set alike on all of them, or on a feature's only instance, goes into that `init.meta.json`)
 - a property set on a folder that matches no single folder of the project and that no feature folder makes
 - an instance named like an init file, such as `init` or `init.server`, in a folder that matches no single folder of the project, because Rojo reads its file as the folder itself (rename it in Studio)
 - a property set on a node that only routing made and no feature folder makes, because the `tree` has no node for it
 - a file the tree mounts at more than one node that was edited differently at two of them, or deleted at one while edited at another (Rogen writes the edit)
+- an instance that syncback couldn't place again, such as one Studio renamed or moved and that no folder of the project can take, whose old files syncback kept: the message names them, so check that the files still say what the place says, and delete them once you have placed the instance by hand
 - a change that Rojo itself can't sync back, such as a `.json` or `.toml` module, which Rojo skips, or a changed `.yaml` or `.yml` module, which makes Rojo's syncback fail
 
 ```
-warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: src/Inventory/Server, lib/Inventory/Server. (syncback.unplaced)
-warning: ServerScriptService/Inventory/Types was left out: the write would stop on src/Inventory/Server/Types.lua (tree.instanceClash, like src/Inventory/Server/Types.luau); rename it in Studio. (syncback.unplaced)
+warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: src/Inventory/server, lib/Inventory/server. (syncback.unplaced)
+warning: ServerScriptService/Inventory/Types was left out: the write would stop on src/Inventory/server/Types.lua (tree.instanceClash, like src/Inventory/server/Types.luau); rename it in Studio. (syncback.unplaced)
 ```
 
 Create the file where you want it, by hand, and run `rogen syncback` again. The other changes from the same run were written.
@@ -1308,6 +1412,26 @@ error: its "project" names base.project.json, which can't be read as a project f
 
 Fix the path in `project`, or the file it names, and run `rogen init` again.
 
+### `legacy.setAsideTaken` [#legacy-setasidetaken]
+
+Error. `init` sets a v1 config aside as `<name>.v1` when it writes the v2 config, and that name is already taken, for example by the copy an earlier migration left. `init` never overwrites it, so it writes nothing.
+
+```
+error: .rogen.json.v1 is already here, and init never overwrites it. Move or remove .rogen.json.v1, then run 'rogen init' again. (legacy.setAsideTaken)
+```
+
+Move the old copy away, or remove it when you no longer need it, and run `rogen init` again.
+
+### `legacy.migrationUnfinished` [#legacy-migrationunfinished]
+
+Error. A `<name>.v1` copy of a v1 config is in the folder, and no v2 config is beside it, or the only ones are empty. `init` sets the v1 config aside before it writes the v2 one, so a run that stopped early, such as one that lost power, leaves this. `init` writes nothing, since a new project here would route your code differently from v1.
+
+```
+error: .rogen.json.v1 is here with no v2 config beside it, which a migration that stopped early leaves. Move it back to .rogen.json and run 'rogen init' again to finish it. (legacy.migrationUnfinished)
+```
+
+Move the `.v1` copy back to its own name, after you remove an empty v2 config if one is there, and run `rogen init` again. It finds the v1 config and finishes the migration.
+
 ### `legacy.aliasKey` [#legacy-aliaskey]
 
 Warning. An alias of the v1 config can't become a route. Its key isn't a route key, which is letters and digits that start with a letter, such as `ui-kit`. Or it sends files to something that isn't a service, where v1 couldn't place them either.
@@ -1324,6 +1448,12 @@ Warning. Two modes of the v1 config wrote the same project file, or wrote projec
 
 ```
 warning: its release mode wrote default.project.json, as an earlier mode did, so init writes one default.rogen.json. Copy it under another name to keep both. (legacy.outputClash)
+```
+
+A project file of the second kind, such as `prod.project.json`, is no longer written by anything, so it stays as v1 left it. The warning names the config to copy to write it again.
+
+```
+warning: its prod mode wrote prod.project.json, the same as default.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy default.rogen.json to prod.rogen.json to write it again. (legacy.outputClash)
 ```
 
 Copy the config under another name, such as `release.rogen.json`, and change what differs, such as its `compiledPath`. Modes that differed only in their `tags` need a folder for each tag's files, as `legacy.tags` says, before their configs differ.

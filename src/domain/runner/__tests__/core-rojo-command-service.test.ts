@@ -4,7 +4,7 @@ import { DeferredPromise } from "../../../base/async.js";
 import { UsageError, errorKind } from "../../../base/errors.js";
 import { Result, ResultError, err, ok } from "../../../base/result.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import {
 	MockConfigSelection,
@@ -23,8 +23,8 @@ import { CoreWatchService } from "../../watch/core-watch-service.js";
 import { WatchService } from "../../watch/watch-service.js";
 import { CoreWriteService } from "../../write/core-write-service.js";
 import { WriteService } from "../../write/write-service.js";
-import { CoreIndexService } from "../../../platform/fs/core-index-service.js";
-import { IndexService } from "../../../platform/fs/index-service.js";
+import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import { IndexService } from "../../../platform/file-system/index-service.js";
 import { SyncDescriptor } from "../../../platform/instantiation/sync-descriptor.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
 import { ProcessService } from "../../../platform/process/process-service.js";
@@ -42,7 +42,7 @@ import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { CoreRojoCommandService } from "../core-rojo-command-service.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { FileSystemService } from "../../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 
 const VERSION = { code: 0, stdout: "Rojo 7.7.1\n", stderr: "" };
@@ -528,7 +528,7 @@ describe("CoreRojoCommandService", () => {
 				);
 
 				expect((result as ResultError<Error>).error.message).toContain(
-					"unexpected argument 'b' found: build takes one [PROJECT]."
+					"build takes one [PROJECT], and 'b' is a second."
 				);
 				expect(await fs.exists("/repo/default.project.json")).toBe(
 					false
@@ -711,15 +711,16 @@ describe("CoreRojoCommandService", () => {
 				await ending;
 			});
 
-			it("should report a Rojo it can't find as a failed run, and keep watching", async () => {
+			it("should end the watch with the error when it can't find Rojo", async () => {
 				processes.installed.clear();
 
-				const { runs, shutdown, ending } = await watching();
+				const { runs, ending } = await watching();
 
-				expect(runs).toHaveLength(1);
-				expect(runs[0].isErr()).toBe(true);
-				shutdown.abort();
-				expect(await ended(ending)).toEqual({ kind: "stopped" });
+				expect(runs).toEqual([]);
+				expect(await ended(ending)).toMatchObject({
+					kind: "failed",
+					error: { diagnostics: [{ code: "rojo.notFound" }] },
+				});
 			});
 
 			it("should end the watch when Rojo stops on its own", async () => {
@@ -839,16 +840,21 @@ describe("CoreRojoCommandService", () => {
 			expect(processes.spawned[0].options.cwd).toEqual("/repo");
 		});
 
-		it("should return a run with a failure that names no file when Rojo exits with an error", async () => {
+		it("should return a rojo.commandFailed failure on the folder when Rojo exits with an error", async () => {
 			const running = install();
 			await finish(["ERROR: no plugins folder"], 1);
 
-			const ran = (await running).unwrap();
+			const { failure } = (await running).unwrap();
 
-			expect(ran.failure?.message).toBe(
-				"Rojo couldn't run 'rojo plugin install':\n  no plugins folder"
-			);
-			expect(ran.failure).not.toBeInstanceOf(DiagnosticsError);
+			expect(failure).toBeInstanceOf(DiagnosticsError);
+			expect((failure as DiagnosticsError).diagnostics).toMatchObject([
+				{
+					code: "rojo.commandFailed",
+					resource: "/repo",
+					message: "Rojo couldn't run 'rojo plugin install':",
+					details: ["no plugins folder"],
+				},
+			]);
 		});
 
 		it("should call a Rojo that exits 2 a usage failure", async () => {

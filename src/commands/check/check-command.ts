@@ -25,8 +25,6 @@ import { OutputShape } from "../../platform/output/output-shape.js";
 
 const CheckOptions = [JsonOption] as const;
 
-const ASKING = { command: "check", lead: "Check it" };
-
 const CheckOutput = OutputShape.object({
 	diagnostics: OutputShape.array(diagnosticShape),
 	stoppedBy: OutputShape.optional(OutputShape.array(diagnosticShape)),
@@ -48,9 +46,9 @@ registerCommand(
 							name: "path",
 							description: [
 								"A file or a directory. A directory gives the files in it, and a file that doesn't exist yet is checked as if it did. A :line or :line:col after a file is ignored.",
-								"- Config: the default config of the nearest folder at or above the path; with none, every .rogen.json at or above it whose source paths cover it. Naming a .rogen.json, or a config as build reads it (game for game.rogen.json), checks that config whole.",
+								"- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. Naming a .rogen.json, or a config as build reads it (game for game.rogen.json), checks that config whole.",
 								"- Findings: those of a whole check that are about the path, a folder it is in or a folder in it, and those about the config itself, such as an out-of-date project file or the compiled path. An error elsewhere that stops the write is listed under stoppedBy, and fails the check.",
-								"- Skipped: a path Rogen leaves out, in no source path of its config or covered by no config, gets a note on stderr and is listed under skipped in the JSON document.",
+								"- Skipped: a path Rogen leaves out (in no source path of its config, or covered by no config), a missing path nothing would place, and an instance path no file places get a note on stderr and are listed under skipped in the JSON document.",
 								"- No path: every .rogen.json of the working directory, whole; with none, the plain project file there.",
 							].join("\n"),
 							isOptional: true,
@@ -65,7 +63,7 @@ registerCommand(
 						"1": "any diagnostic, a warning included, or an out-of-date project file of a config it checks",
 					},
 					examples: [
-						"rogen check src/Inventory/Server/Save.luau",
+						"rogen check src/inventory/server/Save.luau",
 						"rogen check src --json",
 						"rogen check",
 					],
@@ -85,7 +83,7 @@ registerCommand(
 			if (found.isErr()) return found;
 
 			const { diagnostics, stoppedBy, skipped } = found.value;
-			for (const note of skippedNotes(found.value, cwd, ASKING))
+			for (const note of skippedNotes(found.value, cwd))
 				logService.notice(note);
 
 			const failsCheck = DiagnosticsError.of(found.value.failing);

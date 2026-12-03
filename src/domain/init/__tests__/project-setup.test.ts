@@ -5,7 +5,7 @@ import {
 	CANCEL,
 	MockPromptService,
 } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { WorkspaceSpec, directory, directoryOf } from "./init-fixtures.js";
 import {
 	LUAU_ROUTES,
@@ -57,6 +57,37 @@ describe("ProjectSetup plan, unmounted files", () => {
 		expect(planned.notes).toContainEqual(
 			expect.stringContaining("src/F4.luau and 3 more")
 		);
+	});
+
+	it("should ignore a folder that only another project file mounts, since Rojo built none of it into this place", async () => {
+		const planned = await plan(
+			lifting(
+				{
+					name: "g",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					},
+				},
+				{
+					files: {
+						"src/shared/S.luau": "",
+						"src/tests/Run.luau": "",
+						"test.project.json": JSON.stringify({
+							name: "t",
+							tree: {
+								$className: "DataModel",
+								ServerScriptService: {
+									Tests: { $path: "src" },
+								},
+							},
+						}),
+					},
+				}
+			)
+		);
+
+		expect(configOf(planned).globIgnorePaths).toEqual(["src/tests"]);
 	});
 
 	it("should say nothing when every file is mounted", async () => {
@@ -137,6 +168,26 @@ describe("ProjectSetup plan, a lifted project", () => {
 	});
 });
 
+describe("ProjectSetup, the next step about .gitignore", () => {
+	it("should name the lines that keep the project files left alone", async () => {
+		const planned = await plan(
+			lifting(
+				{ name: "game", tree: { $className: "DataModel" } },
+				{
+					files: {
+						".gitignore": "node_modules\n",
+						"test.project.json": "{}",
+					},
+				}
+			)
+		);
+
+		expect(planned.nextSteps.edits).toContain(
+			"Add *.project.json to .gitignore, then !/test.project.json for the project files you wrote by hand. Rogen writes the others, and they change with the tree. A clone runs 'rogen write' to make them."
+		);
+	});
+});
+
 describe("ProjectSetup ask, --places", () => {
 	it("should refuse it for a model", async () => {
 		await expect(
@@ -195,6 +246,62 @@ describe("ProjectSetup plan", () => {
 					"Left alone: place.project.json, test.project.json. Rojo runs a plain project file as it is"
 				),
 			]);
+		});
+
+		describe("that are places, with no default.project.json", () => {
+			const place = { name: "lobby", tree: { $className: "DataModel" } };
+			const places = {
+				"lobby.project.json": place,
+				"match.project.json": place,
+			};
+
+			it("should say the new default place is none of them, and how to serve one", async () => {
+				const { notes } = await plan({ files: places });
+
+				expect(notes).toEqual([
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json and match.project.json together and is none of them. Serve one with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.",
+				]);
+			});
+
+			it("should not tell to serve the new default place", async () => {
+				const { nextSteps } = await plan({ files: places });
+
+				expect(nextSteps.run).toEqual([]);
+			});
+
+			it("should name the one place in the singular", async () => {
+				const { notes } = await plan({
+					files: { "lobby.project.json": place },
+				});
+
+				expect(notes[0]).toContain("Serve it with 'rogen serve lobby'");
+			});
+
+			it("should leave the run step alone for a project file that is no place", async () => {
+				const { nextSteps, notes } = await plan({
+					files: {
+						"lib.project.json": {
+							name: "lib",
+							tree: { $path: "lib" },
+						},
+					},
+				});
+
+				expect(nextSteps.run).toEqual(["rogen serve"]);
+				expect(notes.join("\n")).not.toContain("none of them");
+			});
+
+			it("should name the lines that keep them in .gitignore's next step", async () => {
+				const { nextSteps } = await plan({
+					files: { ...places, ".gitignore": "node_modules\n" },
+				});
+
+				expect(nextSteps.edits).toContainEqual(
+					expect.stringContaining(
+						"then !/lobby.project.json and !/match.project.json"
+					)
+				);
+			});
 		});
 
 		it("should not name default.project.json, which init replaces or lifts", async () => {
@@ -582,6 +689,16 @@ describe("ProjectSetup plan, second config files", () => {
 			"compiledPath"
 		);
 		expect(configOf(planned)).not.toHaveProperty("globIgnorePaths");
+	});
+
+	it("should say what the release config is", async () => {
+		const planned = await plan({
+			workspace: { ...luau, testRunner: "Jest" },
+		});
+
+		expect(planned.notes).toContain(
+			"Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'."
+		);
 	});
 
 	it("should have release read the compiler's folder", async () => {

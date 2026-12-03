@@ -1,5 +1,5 @@
 import { DiagnosticSeverity } from "../../../platform/diagnostics/diagnostic.js";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../config/__tests__/mock-config-service.js";
 import { RojoNode } from "../../rojo/rojo-project.js";
 import { SyncTool } from "../../toolchain/toolchain.js";
@@ -459,6 +459,44 @@ describe("TreeAssembler", () => {
 					$className: "Folder",
 					Foo: { $path: optional("src/Foo.luau") },
 				});
+			});
+
+			it("should give a classless tree node on a route target the Folder class, though no file lands in it", async () => {
+				await write("src/Foo.luau");
+				const project = {
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: {
+							shared: { $attributes: { Fz: 1 } },
+						},
+					},
+				};
+
+				const storage = await storageOf({
+					project,
+					routes: {
+						shared: "ReplicatedStorage/shared",
+						"*": "ServerScriptService",
+					},
+				});
+
+				expect(storage.shared).toMatchObject({
+					$className: "Folder",
+					$attributes: { Fz: 1 },
+				});
+			});
+
+			it("should not add a node for a route target the tree does not have", async () => {
+				await write("src/Foo.luau");
+
+				const { projectFile } = await assemble({
+					routes: {
+						server: "ServerScriptService",
+						"*": "ReplicatedStorage",
+					},
+				});
+
+				expect(projectFile.tree.ServerScriptService).toBeUndefined();
 			});
 
 			it("should place a folder that holds only a .gitkeep as an empty Folder, as Rojo builds it", async () => {

@@ -1,0 +1,18 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Removing src/Combat/Sword/Client
+  Removing src/Combat/Sword/Server
+stderr:
+  Wrote default.project.json.
+  Syncback wrote 2 changes.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Lib: Folder
+        T: ModuleScript  <- src/Lib/Shared/T.luau

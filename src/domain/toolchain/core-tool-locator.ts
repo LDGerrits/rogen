@@ -1,6 +1,6 @@
 import path from "path";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { ProcessService } from "../../platform/process/process-service.js";
 import { ToolLocator } from "./tool-locator.js";
 

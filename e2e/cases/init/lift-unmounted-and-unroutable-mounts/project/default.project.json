@@ -8,8 +8,7 @@
 			"Pkg": { "$path": "src/lib/pkg" }
 		},
 		"ServerScriptService": {
-			"Server": { "$path": "src/server" },
-			"Admin": { "$path": "src/server/Admin" }
+			"Server": { "$path": "src/server" }
 		}
 	}
 }

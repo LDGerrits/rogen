@@ -6,7 +6,7 @@ import {
 	ProductService,
 	REPOSITORY,
 } from "../../platform/product/product-service.js";
-import { FileSystemService } from "../../platform/fs/file-system-service.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import { ReleaseFeed } from "./release-feed.js";

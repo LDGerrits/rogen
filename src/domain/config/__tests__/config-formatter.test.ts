@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { MemoryFileSystemService } from "../../../platform/fs/memory-file-system-service.js";
+import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { ConfigFormatter } from "../config-formatter.js";
 import { formatterOf } from "./config-of.js";
 

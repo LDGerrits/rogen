@@ -1,9 +1,6 @@
 import { createDecorator } from "../../platform/instantiation/instantiation.js";
 import { Result } from "../../base/result.js";
-import {
-	ConfigSelection,
-	ReloadableSelection,
-} from "../config/config-service.js";
+import { ReloadableSelection } from "../config/config-service.js";
 import { SyncbackOptions, SyncbackRun } from "./syncback.js";
 
 export interface SyncbackService {
@@ -11,12 +8,13 @@ export interface SyncbackService {
 
 	prepare(
 		refs: readonly string[],
-		input: string | undefined
+		input: string | undefined,
+		cwd: string
 	): Promise<
 		Result<{ selection: ReloadableSelection; input: string }, Error>
 	>;
 	run(
-		selection: ConfigSelection,
+		selection: ReloadableSelection,
 		options: SyncbackOptions
 	): Promise<SyncbackRun>;
 }

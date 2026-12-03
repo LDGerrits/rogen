@@ -154,12 +154,21 @@ export function parseJsonc(text: string): JsoncDocument {
 
 /**
  * The parser reports one close-brace error per object still open at the end of
- * the text.
+ * the text, which all stay. At one position it also reports "expected a
+ * property name" and "expected a value" for the same stray comma, or after a
+ * trailing comma at the end, where the close errors say it better.
  */
 function withoutRepeats(errors: readonly JsoncError[]): JsoncError[] {
+	const at = ({ line, column }: JsoncError) => `${line}:${column}`;
+	const isClose = ({ message }: JsoncError) =>
+		message.startsWith("expected '");
+	const unfinished = new Set(errors.filter(isClose).map(at));
 	const seen = new Set<string>();
-	return errors.filter(({ message, line, column }) => {
-		const key = `${line}:${column}:${message}`;
+	return errors.filter((error) => {
+		const key = isClose(error)
+			? `${at(error)}:${error.message}`
+			: at(error);
+		if (!isClose(error) && unfinished.has(at(error))) return false;
 		if (seen.has(key)) return false;
 		seen.add(key);
 		return true;

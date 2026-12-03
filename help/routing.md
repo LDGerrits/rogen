@@ -6,16 +6,16 @@ Rogen reads the folder and file names under each config's `sourcePaths` and writ
 
 Route with folders. Give each feature one folder per side, named after the config's route keys, and put every file inside one of them:
 
-  src/inventory/server/InventoryService.luau   -> ServerScriptService/inventory/InventoryService
-  src/inventory/client/InventoryController.luau -> StarterPlayer/StarterPlayerScripts/inventory/InventoryController
-  src/inventory/shared/InventoryTypes.luau     -> ReplicatedStorage/Shared/inventory/InventoryTypes
+  src/Inventory/server/InventoryService.luau   -> ServerScriptService/Inventory/InventoryService
+  src/Inventory/client/InventoryController.luau -> StarterPlayer/StarterPlayerScripts/Inventory/InventoryController
+  src/Inventory/shared/InventoryTypes.luau     -> ReplicatedStorage/Shared/Inventory/InventoryTypes
 
 A key routes a file in four ways:
 
 - Routing folder: `server/` (the key's name) sends everything inside to the key's target and leaves no folder.
-- Suffix: `Combat@server.luau` routes one file, and `@server` comes off the name. `matchmaking@server/` routes a folder and keeps its name; a bare `@server/` routes and leaves no folder. `@` never changes the script class, so `Combat@server.luau` is a ModuleScript in ServerScriptService.
+- Suffix: `Combat@server.luau` routes one file, and `@server` comes off the name. `Matchmaking@server/` routes a folder and keeps its name; a bare `@server/` routes and leaves no folder. `@` never changes the script class, so `Combat@server.luau` is a ModuleScript in ServerScriptService.
 - Marker file: an empty `@server` routes its directory and everything below, and the directory keeps its name. A dot-file like `.server` routes nothing and is an error.
-- Rojo's `.server` and `.client` at the end of a script name set its class (Script, LocalScript), and also route when a key of that name is declared. So does a sync rule whose `suffix` spells the class its `use` gives, such as `.server.lang` with `serverScript`, or with a `compiledPath` any rule that reads the extension. No other key routes through a dot, and nothing but a script does: `config.server.json` would be named `config.server`, so it is an error, as `main.Server.luau` is; write `config@server.json` and `Main.server.luau`. Another key after a dot is a name of its own, so `Types.shared.luau` is a module named `types.shared`.
+- Rojo's `.server` and `.client` at the end of a script name set its class (Script, LocalScript), and also route when a key of that name is declared. So does a sync rule whose `suffix` spells the class its `use` gives, such as `.server.lang` with `serverScript`, or with a `compiledPath` any rule that reads the extension. No other key routes through a dot, and nothing but a script does: `config.server.json` would be named `config.server`, so it is an error, as `main.Server.luau` is; write `config@server.json` and `Main.server.luau`. Another key after a dot is a name of its own, so `Types.shared.luau` is a module named `Types.shared`.
 
 `-`, `_`, `+` and a capital letter (`combat-server`, `CombatServer`) don't route by a name key. Such a file goes to a pattern route its name matches, then to `*`, or is unrouted in a config without `*`; `rogen where` says `route * (fallback)`.
 
@@ -32,10 +32,10 @@ A file's instance path is its route's target, then its folders without the routi
 Requires and imports:
 
 - `shared/` code runs on both sides, so it can't require anything in `server/`: the client can't see ServerScriptService.
-- Luau: require by instance path (`ReplicatedStorage.Shared.inventory.InventoryTypes`). `rogen where <file>` prints the exact expression under the file's line (`--json` has it in `require`), with names that aren't identifiers written as indexes; under the Starter containers, whose contents are cloned at runtime, and for scripts, it says why there is none, and it prints nothing for roblox-ts sources. String requires resolve against the instance tree, so `./` only reaches files routed into the same folder.
+- Luau: require by instance path (`ReplicatedStorage.Shared.Inventory.InventoryTypes`). `rogen where <file>` prints the exact expression under the file's line (`--json` has it in `require`), with names that aren't identifiers written as indexes; under the Starter containers, whose contents are cloned at runtime, and for scripts, it says why there is none, and it prints nothing for roblox-ts sources. String requires resolve against the instance tree, so `./` only reaches files routed into the same folder.
 - roblox-ts: import by relative file path; `rbxtsc` resolves it through the project file, so run `rogen write` before compiling.
 - Keep the import boundaries the repo states. A crossed boundary means the code is in the wrong place: move it, don't add an exception.
 
-`rogen where <path>` prints where a file lands and why, before or after it exists. Given an instance as Studio prints it (`ServerScriptService.inventory.save:12`), it prints the file behind it.
+`rogen where <path>` prints where a file lands and why, before or after it exists. Given an instance as Studio prints it (`ServerScriptService.Inventory.Save:12`), it prints the file behind it.
 
 The docs page: https://rogen-roblox.vercel.app/docs/v2/routing
