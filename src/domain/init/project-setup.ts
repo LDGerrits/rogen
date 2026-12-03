@@ -151,6 +151,14 @@ export class ProjectSetup implements Setup<SetupProject> {
 					`--places ${this.noPlacesBecause(kind, language, false)}`
 				)
 			);
+		if (questions.choices.sample === true)
+			return err(
+				new UsageError(
+					kind === "place"
+						? "--sample adds the sample to a new project, and init keeps the tree this folder has. Leave --sample out."
+						: `--sample is for a place, not for a ${kind}.`
+				)
+			);
 		const compiledPath = language.compiler?.outDir;
 		const lifted =
 			tree.kind !== "template" && tree.project.takesRoutes
@@ -351,6 +359,12 @@ export class ProjectSetup implements Setup<SetupProject> {
 		]);
 		const sample = await this.wantsSample(language, starter !== undefined);
 		if (sample === undefined) return ok(undefined);
+		if (sample === false && questions.choices.sample === true)
+			return err(
+				new UsageError(
+					"--sample adds the sample to a new project, and this folder already has code or a project. Leave --sample out."
+				)
+			);
 		const skipGit = questions.skipGit();
 		const template = await this.templateOf(
 			"place",

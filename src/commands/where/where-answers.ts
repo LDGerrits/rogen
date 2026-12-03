@@ -63,6 +63,7 @@ export class WhereAnswers {
 	readonly configCount: number;
 	readonly sourcePaths: readonly string[];
 	private readonly routeless: readonly Routeless[];
+	private readonly lineNotes: readonly string[];
 	private readonly answers: Answer[];
 	private readonly sorted: boolean;
 	private readonly asked: readonly Asked[];
@@ -93,6 +94,19 @@ export class WhereAnswers {
 					.mountedPaths()
 					.map(({ path }) => rojoPathTarget(path)),
 			}));
+		this.lineNotes = [
+			...new Set(
+				configs.flatMap(({ instances }) =>
+					instances.flatMap(({ reference, askedLine }) =>
+						askedLine === undefined
+							? []
+							: [
+									`${reference.text} is not a script, so it has no line ${askedLine}. Name a script inside it to place a line.`,
+								]
+					)
+				)
+			),
+		];
 		this.stops = verdict.stops;
 		this.errors = verdict.errors;
 		this.failing = verdict.failing;
@@ -107,9 +121,10 @@ export class WhereAnswers {
 					);
 	}
 
-	routelessNotes(cwd: string): string[] {
+	notes(cwd: string): string[] {
 		const bare = this.routeless.filter(({ mounts }) => mounts.length === 0);
 		return [
+			...this.lineNotes,
 			...(bare.length > 0
 				? [
 						`${bare.map(({ file }) => configPath(cwd, file)).join(", ")} ${bare.length === 1 ? "has" : "have"} no routes, so ${bare.length === 1 ? "it places" : "they place"} no file. Name a file to see how Rojo reads it.`,

@@ -92,7 +92,7 @@ export const ErrorKinds = {
 	cancelled: {
 		exitCode: 1,
 		meaning:
-			"the run was cancelled: 1 for a declined prompt, 128+N when a signal stopped it",
+			"the run was cancelled, as by a declined prompt; a signal stops it with 128+N (see exitCodes)",
 	},
 	internal: { exitCode: 1, meaning: "a bug in Rogen" },
 } as const;

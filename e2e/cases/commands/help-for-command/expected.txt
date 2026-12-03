@@ -101,11 +101,11 @@ stdout:
                                 tsconfig.lobby.json that compiles the place into out/lobby. More
                                 places by copying those files. One place when not given.
       -q, --quiet               Only print errors.
-          --no-sample           Leave the Greeter sample out: empty source folders, and no Baseplate
-                                in the tree. The sample is a Greeter feature folder of three
-                                hello-world scripts, a README at the project root, and Rojo's
-                                Baseplate and lighting in the tree. A new place in a folder with no
-                                code gets it.
+          --[no-]sample         Whether to add the Greeter sample, which a new place in a folder with
+                                no code gets by default. --no-sample leaves it out: empty source
+                                folders, and no Baseplate in the tree. The sample is a Greeter feature
+                                folder of three hello-world scripts, a README at the project root, and
+                                Rojo's Baseplate and lighting in the tree.
           --skip-git            Leave git out of a new project: write no .gitignore and run no git
                                 init. Otherwise a .gitignore is written where none is, and git init
                                 runs where no work tree holds the folder.

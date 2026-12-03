@@ -225,7 +225,7 @@ export class WhereLog {
 				for (const expression of block.requires)
 					logService.debug(`require: ${expression}`);
 		}
-		for (const note of this.answers.routelessNotes(this.cwd))
+		for (const note of this.answers.notes(this.cwd))
 			logService.notice(note);
 	}
 
@@ -239,7 +239,7 @@ export class WhereLog {
 		];
 		if (sourcePaths.length > 0)
 			return `No files in the source paths (${sourcePaths.join(", ")}).`;
-		const notes = this.answers.routelessNotes(this.cwd);
+		const notes = this.answers.notes(this.cwd);
 		return notes.length > 0 ? notes.join("\n") : undefined;
 	}
 

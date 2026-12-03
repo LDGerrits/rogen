@@ -145,6 +145,7 @@ export interface InstanceLocation {
 	readonly files: readonly (PlacedLocation | MountedLocation)[];
 	readonly folders: readonly string[];
 	readonly fixes: readonly InstanceFix[];
+	readonly askedLine?: number;
 }
 
 export interface InstanceFix {

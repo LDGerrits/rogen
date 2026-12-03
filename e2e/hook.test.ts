@@ -450,6 +450,26 @@ const available = gitPath !== "";
 		});
 	});
 
+	it("should say once per session that rogen failed without output, and never block", () => {
+		write("src/Buy.client.luau");
+		const shim = path.join(dir, "project/node_modules/.bin/rogen");
+		fs.mkdirSync(path.dirname(shim), { recursive: true });
+		fs.writeFileSync(
+			shim,
+			"#!/bin/sh\necho 'rokit: rogen is not pinned' >&2\necho 'second line' >&2\nexit 1\n"
+		);
+		fs.chmodSync(shim, 0o755);
+
+		const first = stop({ session_id: "s" });
+		const again = stop({ session_id: "s" });
+
+		expect(first).toMatchObject({ exit: 0, reply: undefined });
+		expect(first.stderr).toBe(
+			"Rogen's hook could not run rogen check: rokit: rogen is not pinned\n"
+		);
+		expect(again).toMatchObject({ exit: 0, reply: undefined, stderr: "" });
+	});
+
 	it("should do nothing without a config in the project dir", () => {
 		fs.rmSync(path.join(dir, "project/default.rogen.json"));
 		write("src/Buy.client.luau");

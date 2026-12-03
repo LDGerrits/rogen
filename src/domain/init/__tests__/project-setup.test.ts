@@ -213,6 +213,53 @@ describe("ProjectSetup ask, --places", () => {
 	});
 });
 
+describe("ProjectSetup ask, --sample", () => {
+	it.each(["model", "plugin"] as const)(
+		"should refuse it for a %s",
+		async (kind) => {
+			await expect(
+				askProject({ choices: { kind, sample: true } })
+			).rejects.toMatchObject({
+				message: `--sample is for a place, not for a ${kind}.`,
+			});
+		}
+	);
+
+	it("should refuse it in a folder that holds code", async () => {
+		await expect(
+			askProject({
+				files: { "src/X.luau": "" },
+				choices: { sample: true },
+			})
+		).rejects.toMatchObject({
+			message:
+				"--sample adds the sample to a new project, and this folder already has code or a project. Leave --sample out.",
+		});
+	});
+
+	it("should refuse it beside a hand-written project file", async () => {
+		await expect(
+			askProject({
+				files: { "default.project.json": "{}" },
+				choices: { sample: true },
+			})
+		).rejects.toMatchObject({
+			message:
+				"--sample adds the sample to a new project, and init keeps the tree this folder has. Leave --sample out.",
+		});
+	});
+
+	it("should leave --no-sample and no flag alone where it can't be written", async () => {
+		for (const sample of [false, undefined])
+			await expect(
+				askProject({
+					files: { "src/X.luau": "" },
+					choices: { sample },
+				})
+			).resolves.toBeDefined();
+	});
+});
+
 describe("ProjectSetup plan", () => {
 	it("should plan every source path it writes", async () => {
 		const planned = await plan({

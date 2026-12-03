@@ -15,7 +15,7 @@ describe("rojoEntry", () => {
 			command: "build",
 			output: path.join(cwd, "game.rbxl"),
 			outcome: "failed",
-			project: null,
+			projectFile: null,
 			messages: [],
 			error: expect.objectContaining({
 				message: expect.stringContaining("no rojo"),
@@ -31,6 +31,6 @@ describe("serverMessagesJson", () => {
 				{ severity: "noise", text: "Port: 34872" },
 				{ severity: "unrecognised", text: "Something new" },
 			])
-		).toEqual([{ severity: "info", text: "Something new" }]);
+		).toEqual([{ severity: "info", message: "Something new" }]);
 	});
 });

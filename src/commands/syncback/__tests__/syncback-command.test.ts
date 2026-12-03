@@ -282,7 +282,7 @@ describe("syncback command", () => {
 
 		expect(result.isErr()).toBe(true);
 		const document = log.json();
-		expect(document.syncback).toMatchObject({ outcome: "written" });
+		expect(document.syncback).toMatchObject({ outcome: "wrote" });
 		expect(document.configs).toMatchObject([
 			{
 				outcome: "notWritten",

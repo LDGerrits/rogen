@@ -6,24 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [2.0.0-rc.3] - 2026-12-03
+## [2.0.0-rc.3] - 2026-12-04
 
 ### Changed
 
-- The Luau starter names its features in PascalCase, as the instances they become (`src/Greeter`, `src/lobby/Welcome`), so a require reads `ReplicatedStorage.Shared.Greeter.Greeting`. Route folders and keys are lowercase in both languages.
-- `rogen where` and `rogen check` answer a path through the config that reads it, such as shared code read by the places beside it or a compiled file, and `rogen where <instance>` and `rogen where -` through the nearest configs that place it, also at the root of a project of places. `rogen where lobby src/common/Util.luau` answers for `lobby`. A word that is neither a config nor a file is a usage error (exit code 2).
-- `rogen where -` and `rogen where ServerScriptService.X:12` give the file and line, and for a compiled script the compiled file Studio counts lines in.
-- `rogen syncback` applies its changes all or nothing: when a file can't be changed, it undoes the run and exits 1. It plans large syncbacks far faster.
-- `rogen init` compares a lift with what `rojo sourcemap` reads before it writes, and stops with `init.liftDiffers` when a file would land elsewhere. It tells a roblox-ts project from a Luau one by its code.
-- `rogen serve` and the watch modes restart Rojo when the project stops ignoring a path, and `build --watch` and `sourcemap --watch` stop when Rojo can't be found.
-- `rogen check` notes a path that nothing places, and warns about a mounted project file that isn't written yet.
+- **Breaking:** a few `--json` fields are renamed, so the same thing has the same name in every command, such as `projectFile` and `message`. Only scripts that read `--json` output are affected.
+- The Luau starter names its features in PascalCase, like the instances they become (`src/Greeter`).
+- `rogen where` and `rogen check` find the config that reads a file, shared and compiled code included, and `rogen where ServerScriptService.X:12` gives the file and line Studio named.
+- `rogen syncback` makes all of its changes or none, and is much faster on large places.
+- `rogen init` checks that an existing Rojo project keeps its place before it writes, and pins Rojo whenever a tool manager is installed.
+- Rogen needs Node 20.12 or newer.
 
 ### Fixed
 
-- Many `rogen syncback` fixes: renames keep every side and the source path, files Rojo doesn't sync such as a README stay, an edit to an `init.lua` folder script is kept, and a case-only rename works on Windows and macOS.
-- `rogen init` lifts more Rojo projects without changing the place, and handles linked or copied agent files.
-- `serve` and the watch modes no longer lose a renamed file after Rojo restarts.
-- Where the file system ignores case, `rogen build LOBBY` takes `lobby.rogen.json`.
+- Many `rogen syncback` fixes: renames keep every side, and files Rojo doesn't sync, such as notes, are never deleted.
+- `serve` and the watch modes no longer lose files when Rojo restarts.
+- Many `rogen init`, `where` and agent setup fixes.
 - Many diagnostic fixes.
 
 ## [2.0.0-rc.2] - 2026-11-23

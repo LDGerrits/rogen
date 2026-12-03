@@ -90,10 +90,8 @@ describe("WhereLog", () => {
 				},
 				{
 					status: "blocked",
-					blockedBy: {
-						file: path.normalize("/repo/src/A.luau"),
-						code: "route.strayAt",
-					},
+					by: path.normalize("/repo/src/A.luau"),
+					code: "route.strayAt",
 				},
 			],
 			[

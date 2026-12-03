@@ -14,11 +14,11 @@ stdout:
     "rojo": {
       "command": "upload",
       "outcome": "failed",
-      "project": "<dir>/default.project.json",
+      "projectFile": "<dir>/default.project.json",
       "messages": [
         {
           "severity": "error",
-          "text": "--universe_id must be provided to use the Open Cloud API"
+          "message": "--universe_id must be provided to use the Open Cloud API"
         }
       ],
       "diagnostics": [

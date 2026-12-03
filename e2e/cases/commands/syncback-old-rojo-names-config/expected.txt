@@ -19,7 +19,7 @@ stdout:
     "syncback": {
       "outcome": "failed",
       "config": "default.rogen.json",
-      "input": "place.rbxl",
+      "input": "<dir>/place.rbxl",
       "changes": [],
       "unplaced": [],
       "diagnostics": [

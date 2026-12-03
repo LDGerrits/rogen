@@ -30,7 +30,7 @@ const FmtProjectOutput = OutputShape.object({
 	files: OutputShape.array(
 		OutputShape.object({
 			file: OutputShape.string,
-			outcome: OutputShape.enum("wrote", "unchanged", "failed"),
+			outcome: OutputShape.enum("wrote", "unchanged", "notWritten"),
 			diagnostics: OutputShape.array(diagnosticShape),
 		})
 	),
@@ -38,7 +38,7 @@ const FmtProjectOutput = OutputShape.object({
 
 interface FormattedFile {
 	readonly file: string;
-	readonly outcome: "wrote" | "unchanged" | "failed";
+	readonly outcome: "wrote" | "unchanged" | "notWritten";
 	readonly diagnostics: readonly DiagnosticJson[];
 }
 
@@ -50,7 +50,7 @@ function formattedFile(
 	return {
 		file: toNative(file),
 		outcome: formatted.isErr()
-			? "failed"
+			? "notWritten"
 			: formatted.value
 				? "wrote"
 				: "unchanged",

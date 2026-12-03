@@ -195,7 +195,7 @@ describe("sourcemap command", () => {
 				command: "sourcemap",
 				output: abs("map.json"),
 				outcome: "built",
-				project: abs("default.project.json"),
+				projectFile: abs("default.project.json"),
 			},
 		});
 		expect(log.json()).not.toHaveProperty("sourcemaps");

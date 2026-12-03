@@ -2032,10 +2032,9 @@ describe("CoreInitService", () => {
 			processes.installed.delete("rojo");
 		});
 
-		it("should do nothing when Rojo runs", async () => {
+		it("should do nothing when Rojo runs and no tool manager is installed", async () => {
 			processes.installed.set("rojo", "/bin/rojo");
 			processes.outputs.set("/bin/rojo", ROJO_VERSION);
-			processes.installed.set("rokit", "/bin/rokit");
 
 			const plan = (await serviceFor().plan()).unwrap();
 
@@ -2045,6 +2044,22 @@ describe("CoreInitService", () => {
 				area: "Rojo",
 				text: "ready",
 			});
+		});
+
+		it("should pin Rojo when it runs and a tool manager is installed", async () => {
+			processes.installed.set("rojo", "/bin/rojo");
+			processes.outputs.set("/bin/rojo", ROJO_VERSION);
+			processes.installed.set("rokit", "/bin/rokit");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(fileOf(plan, "rokit.toml")).toEqual({
+				fileName: "rokit.toml",
+				content: `[tools]\nrojo = "${PIN}"\n`,
+			});
+			expect(plan?.nextSteps.setup).toContainEqual(
+				"Run 'rokit install' to install Rojo."
+			);
 		});
 
 		it("should write the pin into a new file of the manager found, and name its install command", async () => {

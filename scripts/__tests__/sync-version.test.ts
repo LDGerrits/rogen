@@ -74,6 +74,41 @@ describe("scripts/sync-version", () => {
 			expect(read(HOME_FILE)).toContain('"npm i @ldgerrits/rogen@next"');
 		});
 
+		it("should switch the README badge and the npm installs to the stable release", () => {
+			write(
+				README,
+				'<img alt="Release candidate" src="https://img.shields.io/npm/v/@ldgerrits/rogen/next?style=flat-square&label=rc" />\nnpm i @ldgerrits/rogen@next\nrokit add ldgerrits/rogen@2.0.0-rc.3\n'
+			);
+			write(
+				HOME_FILE,
+				'command: "rokit add ldgerrits/rogen@2.0.0-rc.3" },\nnpm: { command: "npm i @ldgerrits/rogen@next" },\n'
+			);
+			write(
+				INSTALL_FILE,
+				'npm i @ldgerrits/rogen@next\nrogen = "ldgerrits/rogen@2.0.0"\n'
+			);
+
+			syncVersion(root, "2.0.0");
+
+			expect(read(README)).toBe(
+				'<img alt="npm version" src="https://img.shields.io/npm/v/@ldgerrits/rogen/latest?style=flat-square&label=npm" />\nnpm i @ldgerrits/rogen\nrokit add ldgerrits/rogen@2.0.0\n'
+			);
+			expect(read(HOME_FILE)).toBe(
+				'command: "rokit add ldgerrits/rogen@2.0.0" },\nnpm: { command: "npm i @ldgerrits/rogen" },\n'
+			);
+			expect(read(INSTALL_FILE)).toContain("npm i @ldgerrits/rogen\n");
+		});
+
+		it("should keep the badge and the npm installs on next for a pre-release", () => {
+			const text =
+				'<img alt="Release candidate" src="https://img.shields.io/npm/v/@ldgerrits/rogen/next?style=flat-square&label=rc" />\nnpm i @ldgerrits/rogen@next\nrokit add ldgerrits/rogen@2.0.0-rc.3\n';
+			write(README, text);
+
+			syncVersion(root, "2.0.0-rc.4");
+
+			expect(read(README)).toBe(text.replace("rc.3", "rc.4"));
+		});
+
 		it("should report no files when they already name the version", () => {
 			expect(syncVersion(root, "2.0.0")).toEqual([]);
 		});
@@ -92,6 +127,14 @@ describe("scripts/sync-version", () => {
 	});
 
 	describe("VERSIONED_FILES", () => {
+		it("should each still hold what a stable release rewrites", () => {
+			for (const file of VERSIONED_FILES)
+				for (const [from] of file.stableOnly ?? [])
+					expect(
+						fs.readFileSync(path.join(REPO_ROOT, file.path), "utf8")
+					).toMatch(from);
+		});
+
 		it("should each still name a version in the repo", () => {
 			for (const file of VERSIONED_FILES)
 				expect(

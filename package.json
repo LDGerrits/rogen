@@ -25,6 +25,9 @@
 	],
 	"author": "ldgerrits",
 	"license": "MIT",
+	"engines": {
+		"node": ">=20.12"
+	},
 	"type": "module",
 	"workspaces": [
 		"docs"

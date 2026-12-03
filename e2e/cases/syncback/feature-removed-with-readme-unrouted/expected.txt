@@ -5,6 +5,8 @@ stdout:
   Removing src/Combat/Sword/Server
 stderr:
   Wrote default.project.json.
+  src/Combat/Sword - warning: src/Combat/Sword still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
+  src/Combat - warning: src/Combat still holds README.md, which Rojo doesn't sync, so the folder still builds as an instance the place no longer has. Move it elsewhere, or delete the folder. (syncback.leftBehind)
   Syncback wrote 2 changes.
 
 written:

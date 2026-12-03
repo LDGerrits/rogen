@@ -278,7 +278,6 @@ export class Candidates {
 					.map(({ file }) => file),
 			].map(toPosix)
 		);
-		const removed = new Set(planned.removed.map(toPosix));
 		const carried = new Set(
 			[...this.renames.values()]
 				.filter((other) => other.folder === folder)
@@ -319,12 +318,11 @@ export class Candidates {
 						toNative(at)
 					),
 				});
-				if (!removed.has(at))
-					operations.push({
-						kind: "remove",
-						file: toNative(at),
-						instance: name,
-					});
+				operations.push({
+					kind: "remove",
+					file: toNative(at),
+					instance: name,
+				});
 			}
 		};
 		await walk(folder);

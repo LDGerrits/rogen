@@ -62,7 +62,8 @@ export const whereDocumentShape = S.object({
 			fileEntryShape(S.enum("replaced"), { by: S.string }),
 			fileEntryShape(S.enum("extensionCase"), { rename: S.string }),
 			fileEntryShape(S.enum("blocked"), {
-				blockedBy: S.object({ file: S.string, code: S.string }),
+				by: S.string,
+				code: S.string,
 			}),
 			fileEntryShape(S.enum("displaced"), {
 				instancePath: instancePathShape,
@@ -130,10 +131,8 @@ type LocationFields =
 	| { readonly status: "extensionCase"; readonly rename: string }
 	| {
 			readonly status: "blocked";
-			readonly blockedBy: {
-				readonly file: string;
-				readonly code: string;
-			};
+			readonly by: string;
+			readonly code: string;
 	  }
 	| { readonly status: "displaced"; readonly instancePath: readonly string[] }
 	| {
@@ -213,10 +212,8 @@ function fieldsOf(location: FileLocation, requiring: boolean): LocationFields {
 		case "blocked":
 			return {
 				status: "blocked",
-				blockedBy: {
-					file: toNative(location.by.resource),
-					code: location.by.code,
-				},
+				by: toNative(location.by.resource),
+				code: location.by.code,
 			};
 		case "displaced":
 			return { status: "displaced", instancePath: location.node };
@@ -283,7 +280,7 @@ export function whereDocument(
 	cwd: string,
 	skipped: readonly SkippedPath[] = []
 ): WhereDocument {
-	const notes = answers.routelessNotes(cwd);
+	const notes = answers.notes(cwd);
 	return {
 		locations: answers
 			.bySource()

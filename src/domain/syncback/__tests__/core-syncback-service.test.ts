@@ -455,33 +455,23 @@ describe("CoreSyncbackService", () => {
 		const WHOLE = ["src/Shop/Server/Cart.luau"];
 
 		it.each([
-			["a * route", ROUTES, true],
-			[
-				"a pattern route",
-				{ ...SERVER, "**/*Service": "ServerStorage" },
-				true,
-			],
-			["only routes that name a folder", SERVER, false],
-		])(
-			"should %s decide whether to name it",
-			async (_name, routes, warns) => {
-				await prepare(WHOLE, { routes });
-				await fs.writeFile(abs("src/Shop/README.md"), "notes");
-				rojo.say = async () => {
-					await fs.delete(
-						mirror("ServerScriptService", "Shop"),
-						true
-					);
-					return [];
-				};
+			["a * route", ROUTES],
+			["a pattern route", { ...SERVER, "**/*Service": "ServerStorage" }],
+			["only routes that name a folder", SERVER],
+		])("should name it with %s", async (_name, routes) => {
+			await prepare(WHOLE, { routes });
+			await fs.writeFile(abs("src/Shop/README.md"), "notes");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				return [];
+			};
 
-				const plan = await planned("apply");
+			const plan = await planned("apply");
 
-				expect(plan.leftBehind.map(({ folder }) => folder)).toEqual(
-					warns ? [abs("src/Shop")] : []
-				);
-			}
-		);
+			expect(plan.leftBehind.map(({ folder }) => folder)).toEqual([
+				abs("src/Shop"),
+			]);
+		});
 	});
 
 	it("should read the config again before it writes the project file, since syncback may have edited it", async () => {

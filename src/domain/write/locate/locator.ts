@@ -469,17 +469,39 @@ class ConfigLocator {
 		diagnostics: readonly Diagnostic[],
 		reference: InstanceReference
 	): Promise<InstanceLocation> {
+		const found = (
+			files: InstanceLocation["files"],
+			asked: InstanceReference = reference
+		): InstanceLocation => ({
+			reference: asked,
+			files,
+			folders: [],
+			fixes: [],
+			...(asked !== reference && { askedLine: reference.line }),
+		});
 		const files = locator.locateInstance(reference);
-		if (files.length > 0)
-			return { reference, files, folders: [], fixes: [] };
+		if (files.length > 0) return found(files);
 		const mounted =
 			await this.mountedInstancesOf(locator).filesAt(reference);
-		if (mounted.length > 0)
-			return { reference, files: mounted, folders: [], fixes: [] };
+		if (mounted.length > 0) {
+			const directories = await Promise.all(
+				mounted.map(({ source }) =>
+					this.fileSystemService.isDirectory(source)
+				)
+			);
+			return found(
+				mounted,
+				reference.line !== undefined && directories.every(Boolean)
+					? reference.withoutLine
+					: reference
+			);
+		}
 		const character = reference.characterScript;
 		const copied = character ? locator.locateInstance(character) : [];
-		if (copied.length > 0)
-			return { reference, files: copied, folders: [], fixes: [] };
+		if (copied.length > 0) return found(copied);
+		const below = locator.locateInstance(reference.withoutLine);
+		if (reference.line !== undefined && below.length > 0)
+			return found(below, reference.withoutLine);
 		const fixes = await this.renamesPlacing(diagnostics, reference);
 		const known = locator.foldersFor(reference);
 		return {
