@@ -1,3 +1,5 @@
+import path from "path";
+import { toNative } from "../../base/path.js";
 import { configPath } from "../../platform/config/config-path.js";
 import { ConfigOutcome } from "../../domain/write/write.js";
 import {
@@ -20,13 +22,7 @@ const S = OutputShape;
 const syncbackEntryShape = S.named(
 	"SyncbackEntry",
 	S.object({
-		outcome: S.enum(
-			"written",
-			"wouldWrite",
-			"unchanged",
-			"failed",
-			"notRun"
-		),
+		outcome: S.enum("wrote", "wouldWrite", "unchanged", "failed", "notRun"),
 		config: S.nullable(S.string),
 		input: S.string,
 		changes: S.array(
@@ -46,7 +42,7 @@ export const syncbackDocumentShape = S.object({
 
 interface SyncbackEntry {
 	readonly outcome:
-		"written" | "wouldWrite" | "unchanged" | "failed" | "notRun";
+		"wrote" | "wouldWrite" | "unchanged" | "failed" | "notRun";
 	readonly config: string | null;
 	readonly input: string;
 	readonly changes: readonly SyncbackChange[];
@@ -60,6 +56,7 @@ export function syncbackEntry(
 	outcome: SyncbackOutcome,
 	cwd: string
 ): SyncbackEntry {
+	const absoluteInput = toNative(path.resolve(cwd, input));
 	if (outcome.kind === "notRun" || outcome.kind === "failed")
 		return {
 			outcome: outcome.kind,
@@ -67,7 +64,7 @@ export function syncbackEntry(
 				outcome.kind === "failed"
 					? configPath(cwd, outcome.configFile)
 					: null,
-			input,
+			input: absoluteInput,
 			changes: [],
 			unplaced: [],
 			...(outcome.kind === "failed" && failureToJson(outcome.error)),
@@ -82,10 +79,10 @@ export function syncbackEntry(
 			outcome.plan.changes.length === 0
 				? "unchanged"
 				: outcome.kind === "written"
-					? "written"
+					? "wrote"
 					: "wouldWrite",
 		config: configPath(cwd, outcome.plan.project.file),
-		input,
+		input: absoluteInput,
 		changes: outcome.plan.listed.map(({ kind, file }) => ({ kind, file })),
 		unplaced: outcome.plan.unplaced,
 		...(diagnostics.length > 0 && {

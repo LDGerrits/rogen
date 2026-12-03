@@ -17,7 +17,7 @@ const S = OutputShape;
 export const rojoMessagesShape = S.array(
 	S.object({
 		severity: S.enum("error", "warning", "info"),
-		text: S.string,
+		message: S.string,
 		details: S.optional(S.array(S.string)),
 	})
 );
@@ -27,8 +27,12 @@ export const rojoEntryShape = (command: RojoTarget["command"]) =>
 		"RojoEntry",
 		S.object({
 			command: S.enum(command),
-			outcome: S.enum("built", "failed", "notRun"),
-			project: S.nullable(S.string),
+			outcome: S.enum(
+				command === "upload" ? "uploaded" : "built",
+				"failed",
+				"notRun"
+			),
+			projectFile: S.nullable(S.string),
 			output: S.optional(S.string),
 			plugin: S.optional(S.string),
 			messages: rojoMessagesShape,
@@ -49,8 +53,8 @@ export interface RojoTarget {
 
 export interface RojoEntry {
 	readonly command: RojoTarget["command"];
-	readonly outcome: "built" | "failed" | "notRun";
-	readonly project: string | null;
+	readonly outcome: "built" | "uploaded" | "failed" | "notRun";
+	readonly projectFile: string | null;
 	readonly output?: string;
 	readonly plugin?: string;
 	readonly messages: readonly ServerMessageJson[];
@@ -60,7 +64,7 @@ export interface RojoEntry {
 
 export interface ServerMessageJson {
 	readonly severity: "error" | "warning" | "info";
-	readonly text: string;
+	readonly message: string;
 	readonly details?: readonly string[];
 }
 
@@ -79,7 +83,7 @@ export function serverMessagesJson(
 			: [
 					{
 						severity: severityJson(severity),
-						text,
+						message: text,
 						...(details && { details }),
 					},
 				]
@@ -98,20 +102,24 @@ export function rojoEntry(
 		...(target.plugin !== undefined && { plugin: target.plugin }),
 	};
 	if (ran === undefined)
-		return { ...named, outcome: "notRun", project: null, messages: [] };
+		return { ...named, outcome: "notRun", projectFile: null, messages: [] };
 	if (ran.isErr())
 		return {
 			...named,
 			outcome: "failed",
-			project: null,
+			projectFile: null,
 			messages: [],
 			...failureToJson(ran.error),
 		};
 	const { project, messages, failure } = ran.value;
 	return {
 		...named,
-		outcome: failure ? "failed" : "built",
-		project: toNative(project.projectFile),
+		outcome: failure
+			? "failed"
+			: target.command === "upload"
+				? "uploaded"
+				: "built",
+		projectFile: toNative(project.projectFile),
 		messages: serverMessagesJson(messages),
 		...(failure && failureToJson(failure)),
 	};

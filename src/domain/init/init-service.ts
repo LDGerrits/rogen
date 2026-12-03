@@ -20,7 +20,7 @@ export interface InitChoices {
 	readonly agentRules?: boolean;
 	readonly agentHook?: true;
 	readonly language?: string;
-	readonly sample?: false;
+	readonly sample?: boolean;
 	readonly places?: boolean;
 }
 

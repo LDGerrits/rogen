@@ -135,6 +135,13 @@ describe("init choices given as flags", () => {
 			expect(decidedFlags(questions)).not.toContain("--no-sample");
 		});
 
+		it("should write it with --sample, and say nothing about it", async () => {
+			const { asked, questions } = await run(luau, { sample: true });
+
+			expect(starterOf(asked).game).toBeDefined();
+			expect(decidedFlags(questions)).not.toContain("--no-sample");
+		});
+
 		it("should write none in a folder with code, and take that for the default", async () => {
 			const { asked, questions } = await run(
 				{ ...luau, codeFolders: ["src"] },

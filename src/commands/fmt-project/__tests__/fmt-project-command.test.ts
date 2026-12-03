@@ -121,7 +121,7 @@ describe("fmt-project command", () => {
 		const document = JSON.parse(logService.texts("result")[0]);
 		expect(document.files[0]).toMatchObject({
 			file: "/repo/default.rogen.json",
-			outcome: "failed",
+			outcome: "notWritten",
 			diagnostics: [{ code: "config.unknownField", severity: "error" }],
 		});
 	});

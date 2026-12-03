@@ -15,15 +15,15 @@ stdout:
       "command": "build",
       "output": "<dir>/game.rbxlx",
       "outcome": "built",
-      "project": "<dir>/default.project.json",
+      "projectFile": "<dir>/default.project.json",
       "messages": [
         {
           "severity": "info",
-          "text": "Building project 'Game'"
+          "message": "Building project 'Game'"
         },
         {
           "severity": "info",
-          "text": "Built project to game.rbxlx"
+          "message": "Built project to game.rbxlx"
         }
       ]
     }
@@ -46,15 +46,15 @@ stdout:
       "command": "build",
       "output": "<dir>/missing/game.rbxlx",
       "outcome": "failed",
-      "project": "<dir>/default.project.json",
+      "projectFile": "<dir>/default.project.json",
       "messages": [
         {
           "severity": "info",
-          "text": "Building project 'Game'"
+          "message": "Building project 'Game'"
         },
         {
           "severity": "error",
-          "text": "failed to create file `missing/game.rbxlx`",
+          "message": "failed to create file `missing/game.rbxlx`",
           "details": [
             "Caused by: No such file or directory (os error 2)"
           ]

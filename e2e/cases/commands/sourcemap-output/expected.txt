@@ -21,11 +21,11 @@ stdout:
       "command": "sourcemap",
       "output": "<dir>/sourcemap.json",
       "outcome": "built",
-      "project": "<dir>/default.project.json",
+      "projectFile": "<dir>/default.project.json",
       "messages": [
         {
           "severity": "info",
-          "text": "Created sourcemap at sourcemap.json"
+          "message": "Created sourcemap at sourcemap.json"
         }
       ]
     }
@@ -48,11 +48,11 @@ stdout:
       "command": "sourcemap",
       "output": "<dir>/missing/sourcemap.json",
       "outcome": "failed",
-      "project": "<dir>/default.project.json",
+      "projectFile": "<dir>/default.project.json",
       "messages": [
         {
           "severity": "error",
-          "text": "failed to create file `missing/sourcemap.json`",
+          "message": "failed to create file `missing/sourcemap.json`",
           "details": [
             "Caused by: No such file or directory (os error 2)"
           ]

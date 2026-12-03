@@ -182,8 +182,8 @@ describe("upload command", () => {
 			changed: true,
 			rojo: {
 				command: "upload",
-				outcome: "built",
-				project: abs("default.project.json"),
+				outcome: "uploaded",
+				projectFile: abs("default.project.json"),
 			},
 		});
 		expect(JSON.stringify(log.json())).not.toContain("secret");

@@ -22,7 +22,7 @@ stdout:
     "syncback": {
       "outcome": "wouldWrite",
       "config": "default.rogen.json",
-      "input": "place.rbxl",
+      "input": "<dir>/place.rbxl",
       "changes": [
         {
           "kind": "write",

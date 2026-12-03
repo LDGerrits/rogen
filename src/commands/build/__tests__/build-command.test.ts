@@ -457,7 +457,7 @@ describe("build command", () => {
 				rojo: {
 					command: "build",
 					outcome: "built",
-					project: "/repo/default.project.json",
+					projectFile: "/repo/default.project.json",
 					output: "/repo/game.rbxl",
 					messages: [],
 				},
@@ -570,7 +570,7 @@ describe("build command", () => {
 				rojo: {
 					command: "build",
 					outcome: "notRun",
-					project: null,
+					projectFile: null,
 					output: "/repo/game.rbxl",
 					messages: [],
 				},
@@ -887,12 +887,12 @@ describe("build command", () => {
 				expect(document(log).rojo).toEqual({
 					command: "build",
 					outcome: "built",
-					project: abs("default.project.json"),
+					projectFile: abs("default.project.json"),
 					output: abs("game.rbxl"),
 					messages: [
 						{
 							severity: "info",
-							text: "Built project to game.rbxl",
+							message: "Built project to game.rbxl",
 						},
 					],
 				});
@@ -929,7 +929,7 @@ describe("build command", () => {
 				const { rojo: entry } = document(log);
 				expect(entry.outcome).toBe("failed");
 				expect(entry.messages).toEqual([
-					{ severity: "error", text: "no such folder" },
+					{ severity: "error", message: "no such folder" },
 				]);
 				expect(entry.diagnostics[0]).toMatchObject({
 					code: "rojo.commandFailed",
@@ -954,7 +954,7 @@ describe("build command", () => {
 				expect(entry.messages).toEqual([
 					{
 						severity: "error",
-						text: "Unresolvable property",
+						message: "Unresolvable property",
 						details: ["Caused by: Wrong type"],
 					},
 				]);
@@ -982,7 +982,7 @@ describe("build command", () => {
 
 				expect(document(log).rojo).toMatchObject({
 					outcome: "notRun",
-					project: null,
+					projectFile: null,
 					messages: [],
 				});
 			});

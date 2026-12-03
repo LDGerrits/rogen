@@ -417,7 +417,7 @@ describe("watch", () => {
 					rojo: expect.objectContaining({
 						command: "build",
 						outcome: "failed",
-						messages: [{ severity: "error", text: "boom" }],
+						messages: [{ severity: "error", message: "boom" }],
 					}),
 				},
 			]);

@@ -21,7 +21,7 @@ stdout:
       "command": "build",
       "output": "<dir>/game.rbxlx",
       "outcome": "failed",
-      "project": null,
+      "projectFile": null,
       "messages": [],
       "diagnostics": [
         {

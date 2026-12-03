@@ -119,7 +119,7 @@ describe("plugin command", () => {
 			{
 				action: "install",
 				outcome: "done",
-				messages: [{ severity: "info", text: "Done" }],
+				messages: [{ severity: "info", message: "Done" }],
 			},
 		]);
 		expect(log.on("stdout")).toEqual(log.lines);

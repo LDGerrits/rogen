@@ -25,7 +25,7 @@ describe("syncbackEntry", () => {
 		expect(syncbackEntry("game.rbxl", { kind: "notRun" }, cwd)).toEqual({
 			outcome: "notRun",
 			config: null,
-			input: "game.rbxl",
+			input: path.resolve(cwd, "game.rbxl"),
 			changes: [],
 			unplaced: [],
 		});
