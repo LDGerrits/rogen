@@ -21,7 +21,7 @@ A route's name in a file's path sends the file there. A `server/` folder sends e
 <RouteFigure
 	disk={`
   src/
-    shop/
+    Shop/
       server/
         ShopService.luau
       shared/
@@ -30,26 +30,26 @@ A route's name in a file's path sends the file there. A `server/` folder sends e
 `}
 	studio={`
   ReplicatedStorage
-    shared/
-      shop/
+    Shared/
+      Shop/
         Prices
   ServerScriptService
-    shop/
+    Shop/
       ShopService
   StarterPlayer
     StarterPlayerScripts
-      shop/
+      Shop/
         ShopUI
 `}
 />
 
-Everything else in the path stays, so `shop` shows up under each service. The route's name must be spelled exactly as its key: a `Server/` folder or `save@Sever.luau` under a `server` route is an error, so a typo never sends server code somewhere else.
+Everything else in the path stays, so `Shop` shows up under each service. The route's name must be spelled exactly as its key: a `Server/` folder or `save@Sever.luau` under a `server` route is an error, so a typo never sends server code somewhere else.
 
 Each way to route has its own page: [Routing Folders](/docs/v2/routing/folders), [Routing by Name](/docs/v2/routing/names) and [Routing by Pattern](/docs/v2/routing/patterns). [Skipping Folders](/docs/v2/routing/skipping-folders) shows how to leave a folder out of the game.
 
 ## Files Without a Route
 
-The `*` route takes every file that no other route matches, so `src/shop/Prices.luau` lands in `ReplicatedStorage/Shared/shop`. A [pattern route](/docs/v2/routing/patterns) such as `*.tsx` takes a file by its name before `*` does. `rogen init` writes it. Without `*`, Rogen leaves such a file out and warns about it, so a server file that forgets its route never reaches clients. That suits a project where every file names its side.
+The `*` route takes every file that no other route matches, so `src/Shop/Prices.luau` lands in `ReplicatedStorage/Shared/Shop`. A [pattern route](/docs/v2/routing/patterns) such as `*.tsx` takes a file by its name before `*` does. `rogen init` writes it. Without `*`, Rogen leaves such a file out and warns about it, so a server file that forgets its route never reaches clients. That suits a project where every file names its side.
 
 ## The Outermost Route Wins
 
@@ -64,7 +64,7 @@ A route inside another route is an ordinary folder. Server code under `shared/` 
 `}
 	studio={`
   ReplicatedStorage
-    shared/
+    Shared/
       server/
         Datastore
 `}
@@ -77,7 +77,7 @@ The same holds under `server/`, or in a folder with an `@server` marker: a `clie
 `rogen where` prints where a file lands in the game, and the require that reaches it:
 
 ```
-$ rogen where src/shop/server/ShopService.luau
-src/shop/server/ShopService.luau -> ServerScriptService/shop/ShopService · route server (folder)
-  require(game:GetService("ServerScriptService").shop.ShopService)
+$ rogen where src/Shop/server/ShopService.luau
+src/Shop/server/ShopService.luau -> ServerScriptService/Shop/ShopService · route server (folder)
+  require(game:GetService("ServerScriptService").Shop.ShopService)
 ```
