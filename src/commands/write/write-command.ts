@@ -233,11 +233,6 @@ registerCommand(
 			if (given.length > 0) return ok({ configs: given, plain: [] });
 			const configs = await configService.configsHere();
 			const plain = await configService.plainProjectsHere();
-			const folder =
-				configs.length === 0
-					? await configService.defaultFolderHere()
-					: undefined;
-			if (folder) return err(folder);
 			if (configs.length > 0 || plain.length > 0)
 				return ok({ configs, plain });
 			const nothing = await configService.select(FOLDER_DEFAULT);

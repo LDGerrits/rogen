@@ -143,7 +143,6 @@ export interface ConfigService {
 	configsHere(): Promise<string[]>;
 	configsIn(folder: string): Promise<string[]>;
 	plainProjectsHere(): Promise<string[]>;
-	defaultFolderHere(): Promise<Error | undefined>;
 	resolveNames(args: readonly string[]): Promise<Result<string[], Error>>;
 	referenceTo(file: string, folder: string): Promise<string>;
 

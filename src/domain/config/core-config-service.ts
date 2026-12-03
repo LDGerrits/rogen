@@ -124,7 +124,6 @@ export class CoreConfigService implements ConfigService {
 			];
 		else if (
 			(await this.discovery.defaultConfigs(cwd)).length > 0 ||
-			(await this.discovery.defaultFolderIn(cwd)) !== undefined ||
 			(await this.discovery.staleConfigsIn(cwd)).length > 0
 		)
 			return here;
@@ -257,10 +256,6 @@ export class CoreConfigService implements ConfigService {
 
 	configsIn(folder: string): Promise<string[]> {
 		return this.discovery.list(folder);
-	}
-
-	defaultFolderHere(): Promise<Error | undefined> {
-		return this.discovery.defaultFolderIn(this.environmentService.cwd);
 	}
 
 	plainProjectsHere(): Promise<string[]> {

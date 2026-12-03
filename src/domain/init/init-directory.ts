@@ -17,7 +17,6 @@ import { StartingRoutes } from "./starting-routes.js";
 
 export class InitDirectory {
 	private readonly names: PathSet;
-	private readonly folderNames: PathSet;
 
 	constructor(
 		readonly path: string,
@@ -26,11 +25,9 @@ export class InitDirectory {
 		readonly layout: DirectoryLayout,
 		readonly tracksProjectFile: boolean,
 		caseInsensitive = ignoresPathCase,
-		folders: ReadonlySet<string> = new Set(),
 		readonly trackedFolders: readonly string[] = []
 	) {
 		this.names = new PathSet(entries, caseInsensitive);
-		this.folderNames = new PathSet(folders, caseInsensitive);
 	}
 
 	has(fileName: string): boolean {
@@ -43,9 +40,7 @@ export class InitDirectory {
 
 	get configFiles(): string[] {
 		return [...this.entries]
-			.filter(
-				(name) => isConfigFileName(name) && !this.folderNames.has(name)
-			)
+			.filter(isConfigFileName)
 			.sort();
 	}
 
@@ -67,23 +62,17 @@ export class InitDirectory {
 		return fileNames
 			.filter((fileName) => this.has(fileName))
 			.map((fileName) =>
-				isConfigFileName(fileName) && this.folderNames.has(fileName)
+				isConfigFileName(fileName)
 					? errorDiagnostic(
-							"config.unreadable",
+							"init.configExists",
 							{ resource: path.join(this.path, fileName) },
-							"the config could not be read: it is a folder."
+							"this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'."
 						)
-					: isConfigFileName(fileName)
-						? errorDiagnostic(
-								"init.configExists",
-								{ resource: path.join(this.path, fileName) },
-								"this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'."
-							)
-						: errorDiagnostic(
-								"init.fileExists",
-								{ resource: path.join(this.path, fileName) },
-								"this file already exists, and init never overwrites one. Pick another name."
-							)
+					: errorDiagnostic(
+							"init.fileExists",
+							{ resource: path.join(this.path, fileName) },
+							"this file already exists, and init never overwrites one. Pick another name."
+						)
 			);
 	}
 

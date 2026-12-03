@@ -683,12 +683,6 @@ describe("CoreConfigService selectCovering for an instance", () => {
 		]);
 	});
 
-	it("should fail as before when the working directory holds a folder named as the default", async () => {
-		await fs.createDirectory("/repo/src/match/default.rogen.json");
-
-		expect((await filesOf("/repo/src/match")).isErr()).toBe(true);
-	});
-
 	it("should fail as before when the working directory holds a config that needs migrating", async () => {
 		await start({}, "/repo/src/match").catch(() => undefined);
 		service.registerFolderCheck(async (folder) =>
