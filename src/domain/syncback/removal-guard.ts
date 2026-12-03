@@ -1,7 +1,7 @@
 import path from "path";
 import { compareByCodePoint } from "../../base/collections.js";
 import { contains, isInside, toNative, toPosix } from "../../base/path.js";
-import { tryWithAsync } from "../../base/result.js";
+import { Result, tryWithAsync } from "../../base/result.js";
 import { joinedWithAnd } from "../../base/strings.js";
 import {
 	FileSystemService,
@@ -11,7 +11,7 @@ import {
 import { instanceKey } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
-import { isSameData } from "./is-same-data.js";
+import { AddedPath } from "./added-instances.js";
 import { MirrorPlan, Operation } from "./mirror-plan.js";
 import { Copied, MirrorWorkspace, PlaceLayout } from "./mirror-workspace.js";
 import { GITKEEP } from "./syncback-layout.js";
@@ -25,6 +25,11 @@ interface Entry {
 	readonly foreign: boolean;
 	/** What the file holds, when it is not too large to compare. */
 	readonly text?: string;
+}
+
+interface SurvivingCopy {
+	readonly file: string;
+	readonly text: string | undefined;
 }
 
 interface Kept {
@@ -49,35 +54,6 @@ function textOf(bytes: Uint8Array): string | undefined {
 
 const namedText = (file: string, text: string | undefined) =>
 	`${path.basename(file)}\0${text}`;
-
-const MIN_LINE = 4;
-
-const MIN_SHARED = 2;
-
-/** Lines that most scripts have, which say nothing of which script this is. */
-const GENERIC = /^(local \w+ = \{\}|return \w+|return \{\}|end)$/;
-
-const linesOf = (key: string): Set<string> =>
-	new Set(
-		key
-			.split("\n")
-			.map((line) => line.trim())
-			.filter((line) => line.length >= MIN_LINE)
-	);
-
-/**
- * Whether most of a file's lines are in another, which edits and moves
- * leave, and some of them are its own and no boilerplate.
- */
-function resembles(key: string, lines: ReadonlySet<string>): boolean {
-	const own = linesOf(key);
-	const shared = [...own].filter((line) => lines.has(line));
-	return (
-		shared.length >= MIN_SHARED &&
-		shared.length * 5 >= own.size * 3 &&
-		shared.some((line) => !GENERIC.test(line))
-	);
-}
 
 const scriptKey = (name: string, text: string | undefined) =>
 	`${name}\0${text}`;
@@ -207,7 +183,15 @@ export class RemovalGuard {
 			({ kind }) => kind === "remove"
 		);
 		if (removals.length === 0) return plan;
-		const { place, names } = await this.placeContent(workspace, copied);
+		const walked = await workspace.walk();
+		const { place, names } = await this.placeContent(
+			workspace,
+			copied,
+			walked
+		);
+		let surviving: Promise<SurvivingCopy[]> | undefined;
+		const copiesOf = () =>
+			(surviving ??= this.survivingCopies(removals, copied));
 		const written = new Set<string | undefined>();
 		const writtenFiles = new Set<string>();
 		for (const operation of plan.operations)
@@ -218,21 +202,11 @@ export class RemovalGuard {
 			}
 		const unwritten = [...place.keys()]
 			.filter((text) => !written.has(text))
-			.map((text) => ({
-				text,
-				lines: linesOf(text),
-				names: names.get(text)!,
-			}));
+			.map((text) => names.get(text)!);
 		const { syncRules } = workspace.request.project;
 		const nameOf = (file: string) => instanceNameOfFile(file, syncRules);
-		const alike = (text: string, file: string) =>
-			unwritten.some(
-				({ text: other, lines, names: held }) =>
-					held.has(nameOf(file)) &&
-					(RojoFile.at(toPosix(file), syncRules).isDataModule
-						? isSameData(file, text, other) !== false
-						: resembles(text, lines))
-			);
+		const alike = (file: string) =>
+			unwritten.some((held) => held.has(nameOf(file)));
 		const formedLike = (file: string) =>
 			`${nameOf(file)}\0${formOfFile(file, syncRules)}`;
 		const created = new Set<string>();
@@ -257,7 +231,7 @@ export class RemovalGuard {
 			text !== undefined &&
 			text !== "" &&
 			(place.has(text) ||
-				alike(text, file) ||
+				alike(file) ||
 				created.has(formedLike(file)) ||
 				(RojoFile.at(toPosix(file), syncRules).isDataModule &&
 					createdNames.has(nameOf(file))));
@@ -293,11 +267,11 @@ export class RemovalGuard {
 			} else if (text === undefined || text === "" || written.has(text))
 				stays = false;
 			else if (place.has(text)) {
-				spare ??= await this.spareCopies(place, removals, copied);
+				spare ??= this.spareCopies(place, await copiesOf());
 				const left = spare.get(text)!;
 				stays = left > 0;
 				spare.set(text, left - 1);
-			} else stays = alike(text, file);
+			} else stays = alike(file);
 			let inPlace: InPlace | undefined;
 			if (
 				!stays &&
@@ -311,8 +285,8 @@ export class RemovalGuard {
 					scriptFiles = await this.scriptFiles(
 						plan,
 						workspace,
-						copied,
-						removals,
+						await copiesOf(),
+						walked,
 						signal
 					);
 				inPlace = scriptFiles?.holding(nameOf(file), text);
@@ -401,8 +375,8 @@ export class RemovalGuard {
 	private async scriptFiles(
 		plan: MirrorPlan,
 		workspace: MirrorWorkspace,
-		copied: readonly Copied[],
-		removals: readonly Operation[],
+		surviving: readonly SurvivingCopy[],
+		walked: Result<AddedPath[], Error>,
 		signal: AbortSignal
 	): Promise<ScriptFiles | null> {
 		const layout = await workspace.placeLayout(signal);
@@ -422,24 +396,9 @@ export class RemovalGuard {
 					),
 					-1
 				);
-		for (const { target } of copied) {
-			const file = toNative(target);
-			if (removals.some((removal) => contains(removal.file, file)))
-				continue;
-			const bytes = await tryWithAsync(() =>
-				this.fileSystemService.readFileBytes(file)
-			);
-			if (bytes.isOk())
-				count(
-					scriptKey(
-						instanceNameOfFile(file, syncRules),
-						textOf(bytes.value)
-					),
-					-1
-				);
-		}
+		for (const { file, text } of surviving)
+			count(scriptKey(instanceNameOfFile(file, syncRules), text), -1);
 		const modules = new Set<string>();
-		const walked = await workspace.walk();
 		if (walked.isOk())
 			for (const { path: at, folder } of walked.value) {
 				const file = RojoFile.at(at, syncRules);
@@ -455,13 +414,13 @@ export class RemovalGuard {
 
 	private async placeContent(
 		workspace: MirrorWorkspace,
-		copied: readonly Copied[]
+		copied: readonly Copied[],
+		walked: Result<AddedPath[], Error>
 	): Promise<{
 		place: Map<string, number>;
 		names: Map<string, Set<string>>;
 	}> {
 		const copies = new Set(copied.map(({ mirror }) => mirror));
-		const walked = await workspace.walk();
 		const place = new Map<string, number>();
 		const names = new Map<string, Set<string>>();
 		if (walked.isErr()) return { place, names };
@@ -487,12 +446,23 @@ export class RemovalGuard {
 	 * stays, and another removed file with the same content is not what the
 	 * place moved.
 	 */
-	private async spareCopies(
+	private spareCopies(
 		place: ReadonlyMap<string, number>,
+		surviving: readonly SurvivingCopy[]
+	): Map<string, number> {
+		const spare = new Map(place);
+		for (const { text } of surviving)
+			if (text !== undefined && spare.has(text))
+				spare.set(text, Math.max(0, spare.get(text)! - 1));
+		return spare;
+	}
+
+	/** The copied files the plan doesn't remove, with what each holds. */
+	private async survivingCopies(
 		removals: readonly Operation[],
 		copied: readonly Copied[]
-	): Promise<Map<string, number>> {
-		const spare = new Map(place);
+	): Promise<SurvivingCopy[]> {
+		const surviving: SurvivingCopy[] = [];
 		for (const { target } of copied) {
 			const file = toNative(target);
 			if (removals.some((removal) => contains(removal.file, file)))
@@ -500,11 +470,10 @@ export class RemovalGuard {
 			const bytes = await tryWithAsync(() =>
 				this.fileSystemService.readFileBytes(file)
 			);
-			const text = bytes.isOk() ? textOf(bytes.value) : undefined;
-			if (text !== undefined && spare.has(text))
-				spare.set(text, Math.max(0, spare.get(text)! - 1));
+			if (bytes.isOk())
+				surviving.push({ file, text: textOf(bytes.value) });
 		}
-		return spare;
+		return surviving;
 	}
 
 	private async entriesOf(
@@ -534,15 +503,9 @@ export class RemovalGuard {
 		workspace: MirrorWorkspace,
 		removedByItself: boolean
 	): Promise<Entry> {
-		const name = path.basename(file);
-		const posix = toPosix(file);
-		const foreign =
-			name !== GITKEEP &&
-			!name.startsWith("@") &&
-			RojoFile.metaStemOf(name) === undefined &&
-			((!removedByItself && workspace.isIgnored(posix)) ||
-				RojoFile.at(posix, workspace.request.project.syncRules).kind ===
-					undefined);
+		const foreign = workspace.isForeign(file, {
+			readByRojo: removedByItself,
+		});
 		return {
 			file,
 			foreign,

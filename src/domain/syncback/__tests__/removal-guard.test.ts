@@ -51,6 +51,7 @@ describe("RemovalGuard", () => {
 				at
 					.replace(/^src\//, "ReplicatedStorage/")
 					.replace(/\.[^/]*$/, ""),
+			isForeign: MirrorWorkspace.prototype.isForeign,
 			isIgnored: (target: string) =>
 				target.endsWith(".ignored") ||
 				globbed.some((name) => target.endsWith(name)),
@@ -186,7 +187,7 @@ describe("RemovalGuard", () => {
 		expect(plan.unplaced).toEqual([]);
 	});
 
-	it("should remove a file that shares only boilerplate lines with an unwritten file of its name", async () => {
+	it("should keep a file when an unwritten file of its name shares only boilerplate lines", async () => {
 		await fs.writeFile(
 			abs("src/Pets/Alpha.luau"),
 			"local M = {}\nlocal pets = {}\nreturn M\n"
@@ -196,7 +197,7 @@ describe("RemovalGuard", () => {
 
 		const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
 
-		expect(plan.operations).toHaveLength(1);
+		expect(plan.operations).toEqual([]);
 	});
 
 	it("should keep a data module whose module the plan doesn't write", async () => {
@@ -208,13 +209,13 @@ describe("RemovalGuard", () => {
 		expect(plan.operations).toEqual([]);
 	});
 
-	it("should remove a data module when the unwritten module of its name holds other data", async () => {
+	it("should keep a data module when the unwritten module of its name holds other data", async () => {
 		await fs.writeFile(abs("src/Pets/Data.json"), '{"price":5}');
 		place["src/PetsX/Data.luau"] = "return {\n\tprice = 6,\n}";
 
 		const plan = await kept([remove(abs("src/Pets/Data.json"))]);
 
-		expect(plan.operations).toHaveLength(1);
+		expect(plan.operations).toEqual([]);
 	});
 
 	it("should remove a data module whose module the plan writes", async () => {
