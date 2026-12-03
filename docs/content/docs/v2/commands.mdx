@@ -7,7 +7,7 @@ Rogen runs Rojo's commands with Rojo's flags, and adds a few of its own. `rogen 
 
 ## Rojo's Commands
 
-Each command writes the project file first, so Rojo always reads what your config says:
+Each command that runs Rojo writes the project file first, so Rojo always reads what your config says:
 
 | Command | What it does |
 |---|---|
@@ -36,7 +36,7 @@ To sync with Argon or another tool instead of Rojo, run `rogen write --watch` be
 
 ## Exit Codes and JSON
 
-A command exits 0 when it did what it was asked, warnings included, 1 when the project has errors, and 2 when the command line is wrong. `rogen check` exits 1 on any warning too.
+A command exits 0 when it did what it was asked, warnings included, 1 when the project has errors, and 2 when the command line is wrong or a command needs a terminal and there is none. A command a signal stops exits 128 plus the signal's number: 130 on Ctrl+C, 143 on SIGTERM and 129 on SIGHUP. `rogen check` exits 1 on any warning too.
 
 With `--json`, a command prints one JSON document on one line of stdout and nothing else, except `serve` and the `--watch` runs, which print one object per line. Match a diagnostic on its `code`, not its `message`. `rogen doc output` explains every key.
 
