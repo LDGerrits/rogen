@@ -113,6 +113,7 @@ export interface CoveredTargets {
 	}[];
 	readonly uncovered: readonly number[];
 	readonly named: boolean;
+	readonly tierOf?: ReadonlyMap<string, number>;
 }
 
 export interface FailedConfigFile {
@@ -148,7 +149,6 @@ export interface ConfigService {
 
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;
-	selectNearest(): Promise<Result<ReloadableSelection, Error>>;
 	selectCovering(
 		targets: readonly (string | undefined)[],
 		namedScopePaths?: boolean

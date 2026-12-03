@@ -1,4 +1,7 @@
+import path from "path";
 import { groupBy } from "../../base/collections.js";
+import { UsageError } from "../../base/errors.js";
+import { configStem } from "../config/config.js";
 import { Result, err, ok } from "../../base/result.js";
 import {
 	isError,
@@ -31,6 +34,7 @@ import {
 	isFailed,
 } from "./write.js";
 import {
+	Asked,
 	AskedLocations,
 	WriteService,
 	WriteDraft,
@@ -335,12 +339,38 @@ export class CoreWriteService implements WriteService {
 		const { asked } = await this.instantiationService
 			.createInstance(LocateTargets)
 			.classify({ args, cwd });
+		const unknown = await this.unknownName(args, asked);
+		if (unknown) return err(unknown);
 		const covering = await this.configService.selectCovering(
 			asked.map((one) => ("path" in one ? one.path : undefined)),
 			namedScopePaths
 		);
 		if (covering.isErr()) return covering;
 		return ok(new AskedPaths(args, asked, covering.value));
+	}
+
+	private async unknownName(
+		args: readonly string[],
+		asked: readonly Asked[]
+	): Promise<UsageError | undefined> {
+		for (const [index, one] of asked.entries())
+			if (
+				"path" in one &&
+				/^[^/\\.]+$/.test(args[index]) &&
+				!(await this.fileSystemService.exists(one.path))
+			) {
+				const names = (await this.configService.configsHere()).map(
+					(file) =>
+						configStem(path.basename(file)) ?? path.basename(file)
+				);
+				return new UsageError(
+					`"${args[index]}" is not a config here, and no file or folder has that name.`,
+					names.length > 0
+						? `Name one of ${names.join(", ")}, or a path.`
+						: "Name a config or a path."
+				);
+			}
+		return undefined;
 	}
 
 	private async diagnoseWhole(

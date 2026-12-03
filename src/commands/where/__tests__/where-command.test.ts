@@ -654,6 +654,23 @@ describe("where command", () => {
 			);
 		});
 
+		it("should answer an instance from a place's folder by that place first, else by the places beside it", async () => {
+			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });
+
+			await harness.run("where", {
+				positionals: [
+					"ServerScriptService.Main",
+					"ServerScriptService.Only",
+				],
+				options: {},
+			});
+
+			expect(harness.log.texts("result")).toEqual([
+				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+			]);
+		});
+
 		it("should read the place's config for a bare instance from the place's folder", async () => {
 			const harness = commandHarness({ fs, cwd: "/repo/places/lobby" });
 
@@ -731,7 +748,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"game.rogen.json: src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
 			]);
 		});
 
@@ -766,6 +783,16 @@ describe("where command", () => {
 				"game.rogen.json: ServerScriptService.None -> no file places it · a new file goes in src/game/Server/",
 				"lobby.rogen.json: ServerScriptService.None -> no file places it · a new file goes in src/lobby/Server/",
 			]);
+		});
+
+		it("should refuse a name that is no config and no file, and name the configs", async () => {
+			const result = await run({ _: ["lobbby", "src/common/Util.luau"] });
+
+			const { error } = result as { error: Error };
+			expect(error).toBeInstanceOf(UsageError);
+			expect(error.message).toBe(
+				'"lobbby" is not a config here, and no file or folder has that name. Name one of game, lobby, or a path.'
+			);
 		});
 
 		it("should still place a file that no config is named for", async () => {
@@ -1082,6 +1109,28 @@ describe("where command", () => {
 				"'-' takes only configs beside it; places/game is not a config."
 			);
 			expect(text()).toBe("");
+		});
+
+		it("should write a compiled script as the file Rojo reads, whose lines Studio counts, and name its source", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "out",
+				syncRules: [
+					{ pattern: "*.lang", use: "moduleScript", suffix: ".lang" },
+				],
+			});
+			await write("src/Inventory/Server/Save.lang");
+			await write("out/Inventory/Server/Save.luau");
+
+			const result = await pipe(
+				"ServerScriptService.Inventory.Save:12: x"
+			);
+
+			expect(result.isOk()).toBe(true);
+			expect(text()).toBe("out/Inventory/Server/Save.luau:12: x");
+			expect(logService.texts("notice")).toEqual([
+				"note: out/Inventory/Server/Save.luau is compiled from src/Inventory/Server/Save.lang, which has the code to change.",
+			]);
 		});
 
 		it("should write both forms Studio prints as file:line and leave the other text as it is", async () => {

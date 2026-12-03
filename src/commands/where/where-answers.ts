@@ -67,26 +67,18 @@ export class WhereAnswers {
 		const { everyFile, asked, configs } = locations;
 		this.asked = asked;
 		this.sourcePaths = configs.flatMap(({ config }) => config.sourcePaths);
-		this.configCount = configs.length;
 		this.sorted = everyFile;
 		const verdict = new LocatedVerdict(locations);
 		const { diagnoses } = verdict;
 		const answers = configs.flatMap((located, at) =>
 			answersOf(located, diagnoses[at])
 		);
-		const placed = new Set(
-			answers.flatMap((answer) =>
-				answer.kind === "file" && answer.instance !== undefined
-					? [answer.instance]
-					: []
-			)
-		);
-		this.answers = answers.filter(
-			(answer) =>
-				locations.named === true ||
-				answer.kind !== "instance" ||
-				!placed.has(answer.instance)
-		);
+		this.answers = locations.named
+			? answers
+			: closestPlacing(answers, locations.tierOf);
+		this.configCount =
+			new Set(this.answers.map(({ config }) => config)).size ||
+			configs.length;
 		const answered = new Set(answers.map(({ config }) => config));
 		this.routeless = configs
 			.filter(
@@ -188,6 +180,33 @@ export class WhereAnswers {
 		);
 		return inside.length > 0 ? inside : answers;
 	}
+}
+
+/**
+ * For each instance, the answers of the nearest configs that place it, or of
+ * the nearest configs when none does.
+ */
+function closestPlacing(
+	answers: readonly Answer[],
+	tierOf: ReadonlyMap<string, number> = new Map()
+): Answer[] {
+	const instanceOf = (answer: Answer) =>
+		answer.kind === "instance" ? answer.instance : answer.instance;
+	const tier = (answer: Answer) => tierOf.get(answer.config) ?? 0;
+	const kept = new Set<Answer>();
+	for (const all of groupBy(
+		answers.filter((answer) => instanceOf(answer) !== undefined),
+		(answer) => instanceOf(answer)!
+	).values()) {
+		const placing = all.filter((answer) => answer.kind === "file");
+		const pool = placing.length > 0 ? placing : all;
+		const nearest = Math.min(...pool.map(tier));
+		for (const answer of pool)
+			if (tier(answer) === nearest) kept.add(answer);
+	}
+	return answers.filter(
+		(answer) => instanceOf(answer) === undefined || kept.has(answer)
+	);
 }
 
 function answersOf(

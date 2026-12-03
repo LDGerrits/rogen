@@ -188,10 +188,6 @@ export class MockConfigService implements ConfigService {
 		return undefined;
 	}
 
-	selectNearest(): Promise<Result<ReloadableSelection, Error>> {
-		return this.select();
-	}
-
 	async coversOf(target: string): Promise<ConfigCover[]> {
 		return this.covers(target);
 	}

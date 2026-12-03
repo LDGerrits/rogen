@@ -21,6 +21,7 @@ import { ResolvedConfig } from "../../config/resolved-config.js";
 import { InstanceReference } from "../../roblox/roblox.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { SyncTool } from "../../toolchain/toolchain.js";
+import { CompiledLayout } from "../compiled-layout.js";
 import {
 	ConfigLocations,
 	FileLocation,
@@ -444,6 +445,23 @@ class ConfigLocator {
 	}
 
 	private async locateInstance(
+		locator: PlacementLocator,
+		diagnostics: readonly Diagnostic[],
+		reference: InstanceReference
+	): Promise<InstanceLocation> {
+		const found = await this.instanceFiles(locator, diagnostics, reference);
+		if (this.config.compiled.folder === undefined) return found;
+		const layout = new CompiledLayout(this.config.compiled, this.tools);
+		return {
+			...found,
+			files: found.files.map((file) => ({
+				...file,
+				synced: layout.emittedPath(file.source),
+			})),
+		};
+	}
+
+	private async instanceFiles(
 		locator: PlacementLocator,
 		diagnostics: readonly Diagnostic[],
 		reference: InstanceReference

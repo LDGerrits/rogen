@@ -141,12 +141,21 @@ describe("ConfigDiscovery", () => {
 			);
 		});
 
-		it("should look in no more than 200 folders below for a config", async () => {
-			for (let index = 0; index < 201; index++)
+		it("should look in every folder below, but no more than 200 folders two levels down, for a config", async () => {
+			for (let index = 0; index < 250; index++)
 				await fs.createDirectory(
 					`/repo/f${String(index).padStart(3, "0")}`
 				);
-			await fs.writeFile("/repo/f200/default.rogen.json", "{}");
+			await fs.writeFile("/repo/f249/default.rogen.json", "{}");
+			expect(errorOf(await discovery.discover([])).message).toContain(
+				'Configs are in "f249"'
+			);
+			await fs.delete("/repo/f249/default.rogen.json");
+			for (let index = 0; index < 201; index++)
+				await fs.createDirectory(
+					`/repo/f000/g${String(index).padStart(3, "0")}`
+				);
+			await fs.writeFile("/repo/f000/g200/default.rogen.json", "{}");
 
 			const result = await discovery.discover([]);
 
@@ -1006,17 +1015,34 @@ describe("ConfigDiscovery.coverOf a project file whose config is doubled", () =>
 	});
 });
 
-describe("ConfigDiscovery.configsBeside with a stop outside the target's folders", () => {
-	it("should search every folder up to the root", async () => {
-		const fs = new MemoryFileSystemService();
-		await fs.createDirectory("/repo/a/src");
-		await fs.writeFile("/repo/b/default.rogen.json", "{}");
+describe("ConfigDiscovery.configsAround", () => {
+	const around = async (fs: MemoryFileSystemService, target: string) =>
+		discoveryOf(fs, new MockEnvironmentService("/repo")).configsAround(
+			target
+		);
 
-		expect(
-			await discoveryOf(
-				fs,
-				new MockEnvironmentService("/repo")
-			).configsBeside("/repo/a/src", "/elsewhere")
-		).toEqual(["/repo/b/default.rogen.json"]);
+	it("should go up until a folder has configs two levels below it", async () => {
+		const fs = new MemoryFileSystemService();
+		await fs.createDirectory("/repo/places/shared/src");
+		await fs.writeFile("/repo/places/lobby/default.rogen.json", "{}");
+		await fs.writeFile("/repo/other/game/default.rogen.json", "{}");
+
+		expect(await around(fs, "/repo/places/shared/src")).toEqual([
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should stop at the repository root and at a folder holding a config", async () => {
+		const fs = new MemoryFileSystemService();
+		await fs.createDirectory("/repo/a/b/c");
+		await fs.writeFile("/elsewhere/x/default.rogen.json", "{}");
+		await fs.createDirectory("/repo/.git");
+
+		expect(await around(fs, "/repo/a/b/c")).toEqual([]);
+
+		await fs.delete("/repo/.git", true);
+		await fs.writeFile("/repo/a/default.rogen.json", "{}");
+
+		expect(await around(fs, "/repo/a/b/c")).toEqual([]);
 	});
 });

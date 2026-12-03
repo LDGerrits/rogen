@@ -1,4 +1,5 @@
 import path from "path";
+import { compareByCodePoint } from "../../base/collections.js";
 import {
 	isInside,
 	relativeTo,
@@ -69,8 +70,7 @@ const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
 
 export class ConfigDiscovery {
-	private listings:
-		Map<string, Promise<Result<[string, FileType][], Error>>> | undefined;
+	private kept: Map<string, Promise<unknown>> | undefined;
 
 	constructor(
 		private readonly checks: ReadonlySet<ConfigFolderCheck>,
@@ -383,27 +383,37 @@ export class ConfigDiscovery {
 		);
 	}
 
-	async withListingsKept<T>(run: () => Promise<T>): Promise<T> {
-		this.listings = new Map();
+	async whileLookingUp<T>(run: () => Promise<T>): Promise<T> {
+		this.kept = new Map();
 		try {
 			return await run();
 		} finally {
-			this.listings = undefined;
+			this.kept = undefined;
 		}
+	}
+
+	remembered<T>(key: string, compute: () => Promise<T>): Promise<T> {
+		if (!this.kept) return compute();
+		let value = this.kept.get(key) as Promise<T> | undefined;
+		if (!value) this.kept.set(key, (value = compute()));
+		return value;
 	}
 
 	private listing(
 		folder: string
 	): Promise<Result<[string, FileType][], Error>> {
-		const read = () =>
-			tryWithAsync(() => this.fileSystemService.readDirectory(folder));
-		if (!this.listings) return read();
-		let kept = this.listings.get(folder);
-		if (!kept) this.listings.set(folder, (kept = read()));
-		return kept;
+		return this.remembered(`listing\0${folder}`, () =>
+			tryWithAsync(() => this.fileSystemService.readDirectory(folder))
+		);
 	}
 
-	async list(directory: string): Promise<string[]> {
+	list(directory: string): Promise<string[]> {
+		return this.remembered(`configs\0${directory}`, () =>
+			this.configsListed(directory)
+		);
+	}
+
+	private async configsListed(directory: string): Promise<string[]> {
 		const listing = await this.listing(directory);
 		return listing.isErr()
 			? []
@@ -432,7 +442,15 @@ export class ConfigDiscovery {
 			.sort();
 	}
 
-	async adoptable(directory: string): Promise<string | undefined> {
+	adoptable(directory: string): Promise<string | undefined> {
+		return this.remembered(`adoptable\0${directory}`, () =>
+			this.plainProjectIn(directory)
+		);
+	}
+
+	private async plainProjectIn(
+		directory: string
+	): Promise<string | undefined> {
 		if (ignoresPathCase && (await this.holdsMisspelledDefault(directory)))
 			return undefined;
 		for (const name of RojoFile.DEFAULT_PROJECTS) {
@@ -538,13 +556,6 @@ export class ConfigDiscovery {
 		return [];
 	}
 
-	async configsBelow(directory: string): Promise<string[]> {
-		const configs: string[] = [];
-		for (const folder of await this.configFoldersBelow(directory))
-			configs.push(...(await this.configsIn(folder)));
-		return configs;
-	}
-
 	private async configsIn(folder: string): Promise<string[]> {
 		const configs = await this.list(folder);
 		if (configs.length > 0) return configs;
@@ -554,28 +565,39 @@ export class ConfigDiscovery {
 
 	private async configFoldersBelow(
 		directory: string,
-		skip: (folder: string) => boolean = () => false,
-		budget = { left: 200 }
+		skip: (folder: string) => boolean = () => false
 	): Promise<string[]> {
-		const found: string[] = [];
-		const visit = async (folder: string, depth: number) => {
+		const childrenOf = async (folder: string) => {
 			const listing = await this.listing(folder);
-			for (const [name, type] of listing.isOk() ? listing.value : []) {
-				const child = path.join(folder, name);
-				if (
-					!isDirectoryType(type) ||
-					name.startsWith(".") ||
-					name === "node_modules" ||
-					skip(child) ||
-					budget.left-- <= 0
+			return (listing.isOk() ? listing.value : [])
+				.filter(
+					([name, type]) =>
+						isDirectoryType(type) &&
+						!name.startsWith(".") &&
+						name !== "node_modules"
 				)
-					continue;
-				if ((await this.configsIn(child)).length > 0) found.push(child);
-				else if (depth > 1) await visit(child, depth - 1);
-			}
+				.map(([name]) => path.join(folder, name))
+				.filter((child) => !skip(child));
 		};
-		await visit(directory, 2);
-		return found;
+		const found: string[] = [];
+		const deeper: string[] = [];
+		for (const child of await childrenOf(directory))
+			if ((await this.configsIn(child)).length > 0) found.push(child);
+			else deeper.push(child);
+		const below = await Promise.all(deeper.map(childrenOf));
+		let budget = 200;
+		for (
+			let index = 0;
+			below.some((children) => index < children.length);
+			index++
+		)
+			for (const children of below) {
+				if (index >= children.length) continue;
+				if (budget-- <= 0) return found;
+				if ((await this.configsIn(children[index])).length > 0)
+					found.push(children[index]);
+			}
+		return found.sort(compareByCodePoint);
 	}
 
 	async namedConfigsAbove(target: string): Promise<string[]> {
@@ -589,29 +611,29 @@ export class ConfigDiscovery {
 		return found;
 	}
 
-	async configsBeside(target: string, stop: string): Promise<string[]> {
-		const folders = await this.foldersUp(target);
-		const stopAt = folders.findIndex((folder) => samePath(folder, stop));
-		let last = stopAt < 0 ? folders.length - 1 : stopAt;
-		for (const [index, folder] of folders.entries())
-			if (
-				await this.fileSystemService.exists(path.join(folder, ".git"))
-			) {
-				last = Math.max(last, index);
-				break;
-			}
-		const found: string[] = [];
-		const budget = { left: 200 };
+	async configsAround(target: string, fromItsOwn = false): Promise<string[]> {
 		const onTargetsWay = (child: string) =>
 			samePath(child, target) || isInside(target, child);
-		for (const directory of folders.slice(0, last + 1))
+		for (const [index, directory] of (
+			await this.foldersUp(target)
+		).entries()) {
+			const found: string[] = [];
 			for (const folder of await this.configFoldersBelow(
 				directory,
-				onTargetsWay,
-				budget
+				onTargetsWay
 			))
 				found.push(...(await this.configsIn(folder)));
-		return found;
+			if (
+				found.length > 0 ||
+				(await this.fileSystemService.exists(
+					path.join(directory, ".git")
+				)) ||
+				((index > 0 || !fromItsOwn) &&
+					(await this.configsIn(directory)).length > 0)
+			)
+				return found;
+		}
+		return [];
 	}
 
 	private async foldersUp(target: string): Promise<string[]> {

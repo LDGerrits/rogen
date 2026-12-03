@@ -63,6 +63,7 @@ export class AskedPaths {
 		return {
 			everyFile: false,
 			named: this.covering.named,
+			tierOf: this.covering.tierOf,
 			asked: this.covered,
 			configs,
 			errors: uniqueDiagnostics(parts.flatMap((part) => part.errors)),

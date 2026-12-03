@@ -47,6 +47,7 @@ export interface PlacedLocation extends Located {
 	readonly folderNodes?: readonly FolderNode[];
 	readonly named?: true;
 	readonly code?: "module" | "script";
+	readonly synced?: string;
 }
 
 interface UnplacedLocation extends Located {
@@ -66,6 +67,7 @@ export interface MountedLocation extends Located {
 	readonly node: readonly string[];
 	readonly instancePath?: readonly string[];
 	readonly code?: "module" | "script";
+	readonly synced?: string;
 }
 
 export interface CompiledLocation extends Located {
@@ -333,6 +335,7 @@ export interface Locations {
 	readonly errors: readonly Diagnostic[];
 	readonly skipped: readonly SkippedPath[];
 	readonly named?: boolean;
+	readonly tierOf?: ReadonlyMap<string, number>;
 }
 
 export interface LocateQuery {
