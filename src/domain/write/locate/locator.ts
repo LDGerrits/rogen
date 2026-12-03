@@ -239,6 +239,7 @@ class ConfigLocator {
 				});
 			}
 			({ files, raised } = planned.value);
+			files = await this.withCompiledOnDisk(files);
 			pathsRun = planned.value;
 			if (instances.length === 0)
 				return ok({
@@ -676,6 +677,18 @@ class ConfigLocator {
 				!index.isPlanned(target) && (await this.isOnDisk(target))
 			);
 		return (source) => known.get(source) ?? !index.isPlanned(source);
+	}
+
+	private withCompiledOnDisk(
+		files: readonly FileLocation[]
+	): Promise<FileLocation[]> {
+		return Promise.all(
+			files.map(async (file) =>
+				file.status === "compiled"
+					? { ...file, exists: await this.isOnDisk(file.source) }
+					: file
+			)
+		);
 	}
 
 	private async isOnDisk(target: string): Promise<boolean> {

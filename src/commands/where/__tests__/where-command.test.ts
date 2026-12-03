@@ -1191,6 +1191,49 @@ describe("where command", () => {
 		});
 	});
 
+	describe("a file that doesn't exist yet", () => {
+		it("should say so for a compiled file in a listing of the compiled folder", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "dist",
+			});
+			await write("src/Shop/Server/Old.luau", "src/Shop/Server/New.luau");
+			await write("dist/Shop/Server/Old.luau");
+
+			await run({ _: ["dist/"], json: true });
+
+			const { locations } = JSON.parse(printed().join("\n")) as {
+				locations: { source: string; exists: boolean }[];
+			};
+			expect(
+				locations.map(({ source, exists }) => [
+					source.split(/[\\/]/).pop(),
+					exists,
+				])
+			).toEqual([
+				["New.luau", false],
+				["Old.luau", true],
+			]);
+		});
+
+		it("should say so for a file in a folder the tree mounts", async () => {
+			await writeConfig("default.project.json", {
+				name: "Game",
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+				},
+			});
+			await fs.createDirectory("/repo/src/shared");
+
+			await run({ _: ["src/shared/New.luau"] });
+
+			expect(printed()).toEqual([
+				`${toNative("src/shared/New.luau")} -> ReplicatedStorage/Shared/New · inside the mount at ReplicatedStorage/Shared, which Rojo reads · the file does not exist yet`,
+			]);
+		});
+	});
+
 	describe("reading text on stdin", () => {
 		const pipe = async (text: string, ...more: string[]) => {
 			const harness = commandHarness({

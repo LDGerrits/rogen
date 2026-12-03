@@ -75,10 +75,10 @@ function outcomeOf(location: FileLocation, cwd: string, root: string): string {
 			return "unrouted · no route matches it";
 		case "mounted":
 			if (!location.instancePath)
-				return `mounted · the tree mounts it at ${keyOf(location.node)}`;
+				return `mounted · the tree mounts it at ${keyOf(location.node)}${absentNote(location)}`;
 			return instanceKey(location.instancePath) === keyOf(location.node)
-				? `${keyOf(location.node)} · mounted, which Rojo reads`
-				: `${instanceKey(location.instancePath)} · inside the mount at ${keyOf(location.node)}, which Rojo reads`;
+				? `${keyOf(location.node)} · mounted, which Rojo reads${absentNote(location)}`
+				: `${instanceKey(location.instancePath)} · inside the mount at ${keyOf(location.node)}, which Rojo reads${absentNote(location)}`;
 		case "inProject":
 			return `in a nested project · ${relative(location.project)} decides what Rojo reads of its folder`;
 		case "ignored":
