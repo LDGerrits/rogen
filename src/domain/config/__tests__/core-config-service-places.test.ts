@@ -464,6 +464,29 @@ describe("CoreConfigService selectCovering for an instance", () => {
 		]);
 	});
 
+	it("should answer through the default of the working directory and the configs beside it", async () => {
+		await write("/repo/default.rogen.json", { routes: ROUTES });
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/default.rogen.json",
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should answer through a plain project file above that has no config", async () => {
+		for (const name of ["lobby", "match"])
+			await fs.delete(`/repo/${name}.rogen.json`);
+		await write("/repo/default.project.json", {
+			name: "Game",
+			tree: { $className: "DataModel" },
+		});
+
+		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
+			"/repo/default.project.json",
+		]);
+	});
+
 	it("should answer through the default of the working directory alone when it is the only config", async () => {
 		await write("/repo/src/match/default.rogen.json", { routes: ROUTES });
 
@@ -564,19 +587,21 @@ describe("CoreConfigService coversOf", () => {
 		});
 
 		it("should cover a file the default above doesn't read by the configs beside it that do", async () => {
-		await write("/repo/places/lobby/default.rogen.json", {
-			name: "Lobby",
-			sourcePaths: ["../shared"],
-			routes: ROUTES,
+			await write("/repo/places/lobby/default.rogen.json", {
+				name: "Lobby",
+				sourcePaths: ["../shared"],
+				routes: ROUTES,
+			});
+			await write("/repo/places/shared/A.luau", "");
+
+			expect(
+				await service.coversOf("/repo/places/shared/A.luau")
+			).toEqual([
+				{ file: "/repo/places/lobby/default.rogen.json", whole: false },
+			]);
 		});
-		await write("/repo/places/shared/A.luau", "");
 
-		expect(await service.coversOf("/repo/places/shared/A.luau")).toEqual([
-			{ file: "/repo/places/lobby/default.rogen.json", whole: false },
-		]);
-	});
-
-	it("should keep the default for a file no config reads, which it then reports", async () => {
+		it("should keep the default for a file no config reads, which it then reports", async () => {
 			expect(await service.coversOf("/repo/tools/run.luau")).toEqual([
 				{ file: "/repo/tools/default.project.json", whole: false },
 			]);
