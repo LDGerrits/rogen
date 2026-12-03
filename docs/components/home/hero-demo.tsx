@@ -26,7 +26,7 @@ const cycle = [
 	"input",
 	"cat",
 	"tip",
-	"icons",
+	"rarity",
 ];
 const COMMAND = "rogen serve";
 

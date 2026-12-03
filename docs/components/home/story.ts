@@ -28,7 +28,7 @@ const WORDS: Record<Lang, Words> = {
 			"InventoryStore@server.luau",
 			"InventoryTypes.luau",
 			"ItemCatalog.luau",
-			"ItemIcons.rbxm",
+			"ItemRarity.luau",
 		],
 		routes: [
 			["server", "ServerScriptService"],
@@ -50,7 +50,7 @@ const WORDS: Record<Lang, Words> = {
 			"inventory-store@server.ts",
 			"inventory-types.ts",
 			"item-catalog.ts",
-			"item-icons.ts",
+			"item-rarity.ts",
 		],
 		routes: [
 			["server", "ServerScriptService"],

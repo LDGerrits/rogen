@@ -28,7 +28,7 @@ const luauDisk: DiskRow[] = [
 	["InventoryStore@server.luau", 2, "store", "server"],
 	["InventoryTypes.luau", 2, "types", "replicated"],
 	["ItemCatalog.luau", 2, "cat", "replicated"],
-	["ItemIcons.rbxm", 2, "icons", "replicated"],
+	["ItemRarity.luau", 2, "rarity", "replicated"],
 ];
 
 const tsDisk: DiskRow[] = [
@@ -43,7 +43,7 @@ const tsDisk: DiskRow[] = [
 	["inventory-store@server.ts", 2, "store", "server"],
 	["inventory-types.ts", 2, "types", "replicated"],
 	["item-catalog.ts", 2, "cat", "replicated"],
-	["item-icons.ts", 2, "icons", "replicated"],
+	["item-rarity.ts", 2, "rarity", "replicated"],
 ];
 
 const luauStudio: StudioRow[] = [
@@ -52,7 +52,7 @@ const luauStudio: StudioRow[] = [
 	["", "Inventory", 2, "folder", "replicated"],
 	["types", "InventoryTypes", 3, "script", "replicated"],
 	["cat", "ItemCatalog", 3, "script", "replicated"],
-	["icons", "ItemIcons", 3, "model", "replicated"],
+	["rarity", "ItemRarity", 3, "script", "replicated"],
 	["", "ServerScriptService", 0, "service", "server"],
 	["", "Inventory", 1, "folder", "server"],
 	["svc", "InventoryService", 2, "script", "server"],
@@ -72,7 +72,7 @@ const tsStudio: StudioRow[] = [
 	["", "inventory", 2, "folder", "replicated"],
 	["types", "inventory-types", 3, "script", "replicated"],
 	["cat", "item-catalog", 3, "script", "replicated"],
-	["icons", "item-icons", 3, "script", "replicated"],
+	["rarity", "item-rarity", 3, "script", "replicated"],
 	["", "ServerScriptService", 0, "service", "server"],
 	["", "inventory", 1, "folder", "server"],
 	["svc", "inventory-service", 2, "script", "server"],
@@ -127,5 +127,5 @@ export function Name({
 export function studioClass(icon: Icon, name: string): string {
 	if (icon === "service") return name;
 	if (icon === "folder") return "Folder";
-	return icon === "model" ? "Model" : "ModuleScript";
+	return "ModuleScript";
 }
