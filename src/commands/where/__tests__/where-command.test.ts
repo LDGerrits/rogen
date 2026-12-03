@@ -427,16 +427,14 @@ describe("where command", () => {
 			await write("src/Util.luau");
 		});
 
-		it("should say why it lists nothing for the config, though another path is named", async () => {
+		it("should answer a path named with it through its mount, not through the default", async () => {
 			const result = await run({ _: ["lib", "src/Util.luau"] });
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"default.rogen.json: src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
+				"src/Util.luau -> ReplicatedStorage/Lib/Util · inside the mount at ReplicatedStorage/Lib, which Rojo reads",
 			]);
-			expect(logService.texts("notice")).toEqual([
-				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it.",
-			]);
+			expect(logService.texts("notice")).toEqual([]);
 		});
 
 		it("should carry the reason in the JSON document", async () => {
@@ -556,44 +554,53 @@ describe("where command", () => {
 			]);
 		});
 
-		it("should skip a file that no config covers with a note, and succeed", async () => {
+		it("should answer shared code through the places beside it that read it", async () => {
 			const result = await run({
 				_: ["places/shared/src/Common/Util.luau"],
 			});
 
 			expect(result.isOk()).toBe(true);
-			expect(printed()).toEqual([]);
-			expect(logService.texts("warn")).toEqual([]);
-			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/src/Common/Util.luau: no config at or above it reads it, but other configs' source paths overlap it. See where it lands through one: 'rogen where places/arena/default.rogen.json' or 'rogen where places/lobby/default.rogen.json'.",
+			expect(printed()).toEqual([
+				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * (fallback)",
 			]);
+			expect(logService.texts("notice")).toEqual([]);
 		});
 
-		it("should name the named configs of the working folder as the way to see where it lands", async () => {
-			await writeConfig("game.rogen.json", {
-				name: "game",
-				routes: ROUTES,
+		it("should answer shared code through the place named with it alone", async () => {
+			await writeConfig("places/arena/default.rogen.json", {
+				name: "Arena",
+				sourcePaths: ["../shared/src", "src"],
+				routes: { ...ROUTES, "*": "ReplicatedStorage/Arena" },
 			});
 
-			await write("places/shared/Common/Util.luau");
+			const result = await run({
+				_: [
+					"places/arena/default.rogen.json",
+					"places/shared/src/Common/Util.luau",
+				],
+			});
 
-			await run({ _: ["places/shared/Common/Util.luau"] });
-
-			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/Common/Util.luau: no config at or above it reads it. See where it lands through one: rogen where game.rogen.json.",
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Arena/Common/Util · route * (fallback)",
+			]);
+			expect(logService.texts("note")).toEqual([
+				'  require(game:GetService("ReplicatedStorage").Arena.Common.Util)',
 			]);
 		});
 
-		it("should list a file that no config covers under skipped in the JSON document", async () => {
+		it("should list a file that no config reads under skipped in the JSON document", async () => {
+			await write("places/shared/Common/Util.luau");
+
 			await run({
-				_: ["places/shared/src/Common/Util.luau"],
+				_: ["places/shared/Common/Util.luau"],
 				json: true,
 			});
 
 			expect(JSON.parse(printed().join("\n"))).toMatchObject({
 				skipped: [
 					{
-						path: "/repo/places/shared/src/Common/Util.luau",
+						path: "/repo/places/shared/Common/Util.luau",
 						reason: "noConfig",
 					},
 				],
@@ -601,9 +608,11 @@ describe("where command", () => {
 		});
 
 		it("should answer the files it can and skip the one it can't", async () => {
+			await write("places/shared/Common/Util.luau");
+
 			const result = await run({
 				_: [
-					"places/shared/src/Common/Util.luau",
+					"places/shared/Common/Util.luau",
 					"places/lobby/src/Server/Only.luau",
 				],
 			});
@@ -703,6 +712,27 @@ describe("where command", () => {
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
 				"src/game/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+			]);
+		});
+
+		it("should answer an instance through every place here, and leave out the places without it", async () => {
+			await write("src/game/Server/Only.luau");
+
+			const result = await run({ _: ["ServerScriptService.Only"] });
+
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"game.rogen.json: src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+			]);
+		});
+
+		it("should answer an instance no place has through each place, by where a new file goes", async () => {
+			const result = await run({ _: ["ServerScriptService.None"] });
+
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"game.rogen.json: ServerScriptService.None -> no file places it · a new file goes in src/game/Server/",
+				"lobby.rogen.json: ServerScriptService.None -> no file places it · a new file goes in src/lobby/Server/",
 			]);
 		});
 

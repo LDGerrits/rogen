@@ -1,7 +1,7 @@
 $ rogen upload --asset_id 1
 exit 1
 stderr:
-  error: No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one.
+  error: No default.rogen.json or default.project.json in this folder. Configs are in "places/arena", "places/lobby". Run Rogen there, or name one.
 
 $ rogen upload places/lobby places/arena --asset_id 1
 exit 2

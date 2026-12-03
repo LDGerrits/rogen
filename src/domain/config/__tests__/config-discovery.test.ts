@@ -87,6 +87,30 @@ describe("ConfigDiscovery", () => {
 			);
 		});
 
+		it("should point at the places above instead of init when run in a folder inside them", async () => {
+			await fs.writeFile("/repo/lobby.rogen.json", "{}");
+			await fs.writeFile("/repo/match.rogen.json", "{}");
+			await fs.createDirectory("/repo/src/match");
+
+			const result = await from("/repo/src/match").discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. The configs nearest above are in "../..": lobby.rogen.json, match.rogen.json. Run Rogen there, or name one.'
+			);
+		});
+
+		it("should point at the places below instead of init when run above them", async () => {
+			await fs.writeFile("/repo/places/lobby/default.rogen.json", "{}");
+			await fs.writeFile("/repo/places/arena/default.rogen.json", "{}");
+			await fs.writeFile("/repo/node_modules/x/default.rogen.json", "{}");
+
+			const result = await discovery.discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. Configs are in "places/arena", "places/lobby". Run Rogen there, or name one.'
+			);
+		});
+
 		it("should name the other configs of the folder when there is no default", async () => {
 			await fs.writeFile("/repo/dist.rogen.json", "{}");
 			await fs.writeFile("/repo/release.rogen.jsonc", "{}");

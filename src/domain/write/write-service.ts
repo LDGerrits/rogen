@@ -1,7 +1,6 @@
 import { Disposable } from "../../base/disposable.js";
 import path from "path";
 import { relativeTo, toNative, toPosix } from "../../base/path.js";
-import { joinedWithOr } from "../../base/strings.js";
 import { Result } from "../../base/result.js";
 import {
 	Diagnostic,
@@ -283,14 +282,12 @@ export interface SkippedPath {
 	readonly path: string;
 	readonly reason: "outsideSourcePaths" | "noConfig" | "noFile" | "notFound";
 	readonly config?: string;
-	readonly readers?: readonly string[];
 }
 
 export interface SkippedPathJson {
 	readonly path: string;
 	readonly reason: SkippedPath["reason"];
 	readonly config?: string;
-	readonly readers?: string[];
 }
 
 export const skippedPathShape = OutputShape.named(
@@ -304,21 +301,17 @@ export const skippedPathShape = OutputShape.named(
 			"notFound"
 		),
 		config: OutputShape.optional(OutputShape.string),
-		readers: OutputShape.optional(OutputShape.array(OutputShape.string)),
 	})
 );
 
 function skippedPathToJson(
-	{ path, reason, config, readers }: SkippedPath,
+	{ path, reason, config }: SkippedPath,
 	cwd: string
 ): SkippedPathJson {
 	return {
 		path: toNative(path),
 		reason,
 		...(config && { config: relativeTo(cwd, config) }),
-		...(readers?.length && {
-			readers: readers.map((file) => relativeTo(cwd, file)),
-		}),
 	};
 }
 
@@ -348,7 +341,6 @@ export interface LocateQuery {
 
 export interface Skips {
 	readonly skipped: readonly SkippedPath[];
-	readonly named: readonly string[];
 }
 
 export interface Diagnosis extends Skips {
@@ -361,12 +353,7 @@ export interface AskedLocations extends Skips {
 	readonly locations: Locations;
 }
 
-export function skippedNotes(
-	{ skipped, named }: Skips,
-	cwd: string,
-	ask: { readonly command: string; readonly lead: string }
-): string[] {
-	const configs = named.map((file) => relativeTo(cwd, file));
+export function skippedNotes({ skipped }: Skips, cwd: string): string[] {
 	const notes = skipped.map((one) => {
 		if (one.reason === "noFile")
 			return `note: ${one.path}: no file places it, so there is nothing to check.`;
@@ -375,20 +362,7 @@ export function skippedNotes(
 			return `note: ${path}: does not exist, so there is nothing to check. Check the spelling.`;
 		if (one.reason === "outsideSourcePaths")
 			return `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;
-		const readers = one.readers ?? [];
-		if (readers.length > 0) {
-			const commands = readers.map(
-				(file) => `'rogen ${ask.command} ${relativeTo(cwd, file)}'`
-			);
-			return readers.length === 1
-				? `note: ${path}: no config at or above it reads it, but another config's source paths overlap it. ${ask.lead} through that config: ${commands[0]}.`
-				: `note: ${path}: no config at or above it reads it, but other configs' source paths overlap it. ${ask.lead} through one: ${joinedWithOr(commands)}.`;
-		}
-		const hint =
-			configs.length > 0
-				? ` ${ask.lead} through one: rogen ${ask.command} ${joinedWithOr(configs)}.`
-				: "";
-		return `note: ${path}: no config at or above it reads it.${hint}`;
+		return `note: ${path}: no config reads it, so it is in no project file.`;
 	});
 	return [...new Set(notes)];
 }

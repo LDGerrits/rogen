@@ -138,7 +138,6 @@ export interface ConfigService {
 		refs: readonly string[]
 	): Promise<Result<ReloadableSelection, Error>>;
 	selectHere(): Promise<ReloadableSelection>;
-	namedConfigs(): Promise<string[]>;
 	configsHere(): Promise<string[]>;
 	configsIn(folder: string): Promise<string[]>;
 	plainProjectsHere(): Promise<string[]>;
@@ -148,7 +147,11 @@ export interface ConfigService {
 
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;
-	readersOf(target: string): Promise<string[]>;
+	/**
+	 * The default of the working directory, else the configs of the nearest
+	 * folder at or above it that holds any.
+	 */
+	selectNearest(): Promise<Result<ReloadableSelection, Error>>;
 	selectCovering(
 		targets: readonly (string | undefined)[]
 	): Promise<Result<CoveredTargets, Error>>;

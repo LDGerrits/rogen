@@ -332,40 +332,35 @@ describe("check command", () => {
 			);
 		});
 
-		it("should skip a file that no config covers with a note, and pass", async () => {
+		it("should check shared code through the places beside it that read it, and name a problem once", async () => {
 			const result = await run({
 				_: ["places/shared/src/Stray.client.luau"],
 			});
 
-			expect(result.isOk()).toBe(true);
-			expect(logService.texts("warn")).toEqual([]);
-			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/src/Stray.client.luau: no config at or above it reads it, but other configs' source paths overlap it. Check it through one: 'rogen check places/arena/default.rogen.json' or 'rogen check places/lobby/default.rogen.json'.",
+			expect(found(failureOf(result))).toEqual([
+				["tree.deadScript", "places/shared/src/Stray.client.luau"],
 			]);
+			expect(logService.texts("notice")).toEqual([]);
 		});
 
-		it("should name the named configs of the working folder as the way to check it", async () => {
-			await writeConfig("game.rogen.json", {
-				name: "game",
-				routes: ROUTES,
-			});
-			await writeConfig("arena.rogen.json", {
-				name: "arena",
-				routes: ROUTES,
-			});
-
+		it("should skip a file that no config reads with a note, and pass", async () => {
 			await write("places/shared/Stray.client.luau");
 
-			await run({ _: ["places/shared/Stray.client.luau"] });
+			const result = await run({
+				_: ["places/shared/Stray.client.luau"],
+			});
 
+			expect(result.isOk()).toBe(true);
 			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/Stray.client.luau: no config at or above it reads it. Check it through one: rogen check arena.rogen.json or game.rogen.json.",
+				"note: places/shared/Stray.client.luau: no config reads it, so it is in no project file.",
 			]);
 		});
 
-		it("should list a file that no config covers under skipped in the JSON document", async () => {
+		it("should list a file that no config reads under skipped in the JSON document", async () => {
+			await write("places/shared/Stray.client.luau");
+
 			await run({
-				_: ["places/shared/src/Stray.client.luau"],
+				_: ["places/shared/Stray.client.luau"],
 				json: true,
 			});
 
@@ -373,20 +368,18 @@ describe("check command", () => {
 				diagnostics: [],
 				skipped: [
 					{
-						path: "/repo/places/shared/src/Stray.client.luau",
+						path: "/repo/places/shared/Stray.client.luau",
 						reason: "noConfig",
-						readers: [
-							"places/arena/default.rogen.json",
-							"places/lobby/default.rogen.json",
-						],
 					},
 				],
 			});
 		});
 
 		it("should report a skipped file on stderr and still print the JSON document", async () => {
+			await write("places/shared/Stray.client.luau");
+
 			const result = await run({
-				_: ["places/shared/src/Stray.client.luau"],
+				_: ["places/shared/Stray.client.luau"],
 				json: true,
 			});
 

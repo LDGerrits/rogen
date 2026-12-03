@@ -18,7 +18,6 @@ import {
 	DEFAULT_PROJECT,
 	configStem,
 	isConfigFileName,
-	isDefaultConfigFileName,
 	isProjectFileConfig,
 	projectStem,
 } from "./config.js";
@@ -115,6 +114,15 @@ export class CoreConfigService implements ConfigService {
 		);
 	}
 
+	async selectNearest(): Promise<Result<ReloadableSelection, Error>> {
+		const here = await this.select([]);
+		if (here.isOk()) return here;
+		const nearest = await this.discovery.nearestConfigs(
+			this.environmentService.cwd
+		);
+		return nearest.length > 0 ? this.select(nearest) : here;
+	}
+
 	async selectHere(): Promise<ReloadableSelection> {
 		const directory = this.environmentService.cwd;
 		return this.selectionOf(
@@ -158,20 +166,34 @@ export class CoreConfigService implements ConfigService {
 		for (const [index, target] of targets.entries())
 			if (target !== undefined)
 				coversAt.set(index, await this.coversOf(target));
-		const named = targets.includes(undefined)
-			? [...coversAt.values()].flat().filter(({ whole }) => whole)
+		const isNamed = (index: number) =>
+			coversAt.get(index)?.some(({ whole }) => whole) ?? false;
+		const scoped = targets.some((_, index) => !isNamed(index));
+		const named = scoped
+			? [...coversAt.values()]
+					.flat()
+					.filter(({ whole }) => whole)
+					.map(({ file }) => ({ file, whole: false }))
 			: [];
 		for (const [index, target] of targets.entries()) {
+			if (scoped && isNamed(index)) continue;
 			let covers: ConfigCover[];
-			if (target === undefined && named.length > 0)
-				covers = named.map(({ file }) => ({ file, whole: false }));
+			if (named.length > 0) covers = named;
 			else if (target === undefined) {
-				const here = await this.select([]);
+				const here = await this.selectNearest();
 				if (here.isErr()) return here;
-				covers = [{ file: here.value.entries[0].file, whole: false }];
-				selections.set(covers[0].file, here.value);
-			} else covers = coversAt.get(index)!;
-			if (named.length > 0 && covers.some(({ whole }) => whole)) continue;
+				const { entries } = here.value;
+				covers = entries.map(({ file }) => ({ file, whole: false }));
+				if (entries.length === 1)
+					selections.set(entries[0].file, here.value);
+			} else {
+				covers = coversAt.get(index)!;
+				if (covers.length === 0)
+					covers = (await this.readersOf(target)).map((file) => ({
+						file,
+						whole: false,
+					}));
+			}
 			if (covers.length === 0) {
 				uncovered.push(index);
 				continue;
@@ -200,12 +222,6 @@ export class CoreConfigService implements ConfigService {
 			})),
 			uncovered,
 		});
-	}
-
-	async namedConfigs(): Promise<string[]> {
-		return (await this.discovery.list(this.environmentService.cwd)).filter(
-			(file) => !isDefaultConfigFileName(path.basename(file))
-		);
 	}
 
 	configsHere(): Promise<string[]> {
@@ -273,7 +289,13 @@ export class CoreConfigService implements ConfigService {
 
 	async coversOf(target: string): Promise<ConfigCover[]> {
 		const cover = await this.defaultCover(target);
-		return cover ? [cover] : this.namedCovers(target);
+		if (
+			cover &&
+			(cover.whole || (await this.reads(cover.file, target, true)))
+		)
+			return [cover];
+		const named = await this.namedCovers(target);
+		return cover && named.length === 0 ? [cover] : named;
 	}
 
 	private async defaultCover(
@@ -306,17 +328,35 @@ export class CoreConfigService implements ConfigService {
 
 	private async namedCovers(target: string): Promise<ConfigCover[]> {
 		const covers: ConfigCover[] = [];
-		for (const file of await this.discovery.namedConfigsAbove(target)) {
-			const entry = await this.read(file);
-			const sourcePaths =
-				entry.status === "valid"
-					? entry.config.sourcePaths
-					: entry.sourcePaths;
-			if (sourcePaths && !(await this.covers(sourcePaths, target)))
-				continue;
-			covers.push({ file, whole: false });
-		}
+		for (const file of await this.discovery.namedConfigsAbove(target))
+			if (await this.reads(file, target))
+				covers.push({ file, whole: false });
 		return covers;
+	}
+
+	/**
+	 * True for a config whose source paths can't be read, so it reports, and,
+	 * when `orNone`, for one with none, which reads through its tree alone.
+	 */
+	private async reads(
+		file: string,
+		target: string,
+		orNone = false
+	): Promise<boolean> {
+		const entry = await this.read(file);
+		const config = entry.status === "valid" ? entry.config : undefined;
+		const sourcePaths =
+			entry.status === "valid"
+				? entry.config.sourcePaths
+				: entry.sourcePaths;
+		if (!sourcePaths || (orNone && sourcePaths.length === 0)) return true;
+		const compiledPath = config?.compiledPath;
+		return (
+			(await this.covers(sourcePaths, target)) ||
+			(compiledPath !== undefined &&
+				(samePath(target, compiledPath) ||
+					isInside(target, compiledPath)))
+		);
 	}
 
 	private async covers(

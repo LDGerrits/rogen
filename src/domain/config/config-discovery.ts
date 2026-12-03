@@ -345,13 +345,27 @@ export class ConfigDiscovery {
 			others.length > 0 ? ` It holds ${others.join(", ")}.` : "";
 		const above =
 			others.length === 0 ? await this.coverOf(directory) : undefined;
+		const places =
+			others.length === 0 && !above
+				? await this.nearestConfigs(directory)
+				: [];
+		const below =
+			others.length === 0 && !above && places.length === 0
+				? await this.configFoldersBelow(directory)
+				: [];
+		const folderOf = (folder: string) =>
+			`"${toPosix(relativeTo(this.environmentService.cwd, folder))}"`;
 		return new ProjectError(
 			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where}.${holds}`,
 			others.length > 0
 				? "Name one of them."
 				: above
-					? `A project is in "${toPosix(relativeTo(this.environmentService.cwd, path.dirname(above.file)))}". Run Rogen there, or name that folder.`
-					: "Run 'rogen init' to create one."
+					? `A project is in ${folderOf(path.dirname(above.file))}. Run Rogen there, or name that folder.`
+					: places.length > 0
+						? `The configs nearest above are in ${folderOf(path.dirname(places[0]))}: ${places.map((file) => path.basename(file)).join(", ")}. Run Rogen there, or name one.`
+						: below.length > 0
+							? `Configs are in ${below.map(folderOf).join(", ")}. Run Rogen there, or name one.`
+							: "Run 'rogen init' to create one."
 		);
 	}
 
@@ -487,6 +501,49 @@ export class ConfigDiscovery {
 			if (file) return { file, whole: false };
 		}
 		return undefined;
+	}
+
+	/**
+	 * The configs of the nearest folder at or above `start` that holds any:
+	 * its default alone, else every config in it. None when a folder holds two
+	 * defaults, which only naming one settles.
+	 */
+	async nearestConfigs(start: string): Promise<string[]> {
+		for (const directory of await this.foldersUp(start)) {
+			const defaults = await this.defaultConfigs(directory);
+			if (defaults.length > 1) return [];
+			const file = defaults[0] ?? (await this.adoptable(directory));
+			if (file) return [file];
+			const named = await this.list(directory);
+			if (named.length > 0) return named;
+		}
+		return [];
+	}
+
+	/** The folders up to two levels below `directory` that hold a config. */
+	private async configFoldersBelow(
+		directory: string,
+		depth = 2
+	): Promise<string[]> {
+		const listing = await tryWithAsync(() =>
+			this.fileSystemService.readDirectory(directory)
+		);
+		const found: string[] = [];
+		for (const [name, type] of listing.isOk() ? listing.value : []) {
+			if (
+				!isDirectoryType(type) ||
+				name.startsWith(".") ||
+				name === "node_modules"
+			)
+				continue;
+			const child = path.join(directory, name);
+			if ((await this.list(child)).length > 0) found.push(child);
+			else if (depth > 1)
+				found.push(
+					...(await this.configFoldersBelow(child, depth - 1))
+				);
+		}
+		return found;
 	}
 
 	async namedConfigsAbove(target: string): Promise<string[]> {

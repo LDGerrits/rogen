@@ -28,8 +28,6 @@ import {
 
 const WhereOptions = [JsonOption] as const;
 
-const ASKING = { command: "where", lead: "See where it lands" };
-
 interface Services {
 	readonly configService: ConfigService;
 	readonly writeService: WriteService;
@@ -55,10 +53,10 @@ registerCommand(
 								"A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.",
 								"- Instance: a path as Studio prints it (ServerScriptService.inventory.Save:12) gives the files behind it.",
 								"- '-': reads text on stdin and prints it with each Studio instance path (Service.Feature.Name:12 or Script 'Service.Feature.Name', Line 12) written as file:line; an instance that several files place stays as it is, and is listed on stderr.",
-								"- Config: the default config of the nearest folder at or above the path; with none, every .rogen.json at or above it whose source paths cover it. A .rogen.json, or a config named as build reads it (game for game.rogen.json), lists all its files.",
-								"- Several configs: each answer names its config file, as config does in the JSON.",
+								"- Config: the default config of the nearest folder at or above the path; with none, every config whose source paths cover it. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.",
+								"- Several configs: each answer that differs names its config.",
 								"- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.",
-								"- No path: every file of every config of the working directory. An instance or '-': a config named beside it, else the default.",
+								"- No path: every file of every config of the working directory. An instance or '-': the configs named beside it, else the nearest folder's.",
 							].join("\n"),
 							isOptional: true,
 							isVariadic: true,
@@ -108,7 +106,7 @@ registerCommand(
 			if (found.isErr()) return found;
 			const { locations, skipped } = found.value;
 
-			for (const note of skippedNotes(found.value, cwd, ASKING))
+			for (const note of skippedNotes(found.value, cwd))
 				logService.notice(note);
 
 			const answers = new WhereAnswers(locations);
@@ -198,7 +196,10 @@ registerCommand(
 				Error
 			>
 		> {
-			const selection = await configService.select(configs);
+			const selection =
+				configs.length > 0
+					? await configService.select(configs)
+					: await configService.selectNearest();
 			if (selection.isErr()) return selection;
 			const spans = new Map(
 				paths.map(({ reference, start, end }) => [

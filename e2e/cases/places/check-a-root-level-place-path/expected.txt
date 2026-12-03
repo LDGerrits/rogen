@@ -63,7 +63,7 @@ stdout:
 $ rogen check README.md
 exit 0
 stderr:
-  note: README.md: no config at or above it reads it. Check it through one: rogen check game.rogen.json or lobby.rogen.json.
+  note: README.md: no config reads it, so it is in no project file.
 
 $ rogen check
 exit 1

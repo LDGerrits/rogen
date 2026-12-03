@@ -16,7 +16,6 @@ import {
 } from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { ConfigSelection, ConfigService } from "../config/config-service.js";
-import { SkippedPath } from "./write-service.js";
 import { SyncTool } from "../toolchain/toolchain.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import {
@@ -276,14 +275,11 @@ export class CoreWriteService implements WriteService {
 				await this.configService.configsHere()
 			);
 			if (selection.isErr()) return selection;
-			return ok({
-				...(await this.diagnoseWhole(selection.value)),
-				named: [],
-			});
+			return ok(await this.diagnoseWhole(selection.value));
 		}
 		const asking = await this.ask(query);
 		if (asking.isErr()) return asking;
-		const parts: Omit<Diagnosis, "named">[] = [];
+		const parts: Diagnosis[] = [];
 		for (const { selection, indexes, whole } of asking.value.groups) {
 			const found = whole
 				? ok(await this.diagnoseWhole(selection))
@@ -294,8 +290,7 @@ export class CoreWriteService implements WriteService {
 			if (found.isErr()) return found;
 			parts.push(found.value);
 		}
-		const merged = asking.value.mergeDiagnoses(parts);
-		return ok({ ...merged, named: await this.namedFor(merged.skipped) });
+		return ok(asking.value.mergeDiagnoses(parts));
 	}
 
 	async locateAsked(
@@ -310,7 +305,6 @@ export class CoreWriteService implements WriteService {
 			return located.map((locations) => ({
 				locations,
 				skipped: [],
-				named: [],
 			}));
 		}
 		const asking = await this.ask(query);
@@ -328,7 +322,6 @@ export class CoreWriteService implements WriteService {
 		return ok({
 			locations,
 			skipped: locations.skipped,
-			named: await this.namedFor(locations.skipped),
 		});
 	}
 
@@ -346,28 +339,12 @@ export class CoreWriteService implements WriteService {
 			asked.map((one) => ("path" in one ? one.path : undefined))
 		);
 		if (covering.isErr()) return covering;
-		const readers = new Map<number, readonly string[]>();
-		for (const index of covering.value.uncovered)
-			readers.set(
-				index,
-				await this.configService.readersOf(
-					AskedPaths.pathAt(asked, index)
-				)
-			);
-		return ok(new AskedPaths(args, asked, covering.value, readers));
-	}
-
-	private async namedFor(
-		skipped: readonly SkippedPath[]
-	): Promise<readonly string[]> {
-		return skipped.some(({ reason }) => reason === "noConfig")
-			? this.configService.namedConfigs()
-			: [];
+		return ok(new AskedPaths(args, asked, covering.value));
 	}
 
 	private async diagnoseWhole(
 		selection: ConfigSelection
-	): Promise<Omit<Diagnosis, "named">> {
+	): Promise<Diagnosis> {
 		const { diagnostics } = await this.writeAll(selection, {
 			write: false,
 			advice: true,
@@ -383,7 +360,7 @@ export class CoreWriteService implements WriteService {
 	private async diagnosePaths(
 		selection: ConfigSelection,
 		targets: LocateQuery
-	): Promise<Result<Omit<Diagnosis, "named">, DiagnosticsError>> {
+	): Promise<Result<Diagnosis, DiagnosticsError>> {
 		const { set } = WriteSet.partition(selection);
 		const errors = uniqueDiagnostics(
 			selection.entries.flatMap((entry) =>

@@ -71,8 +71,19 @@ export class WhereAnswers {
 		this.sorted = everyFile;
 		const verdict = new LocatedVerdict(locations);
 		const { diagnoses } = verdict;
-		this.answers = configs.flatMap((located, at) =>
+		const answers = configs.flatMap((located, at) =>
 			answersOf(located, diagnoses[at])
+		);
+		const placed = new Set(
+			answers.flatMap((answer) =>
+				answer.kind === "file" && answer.instance !== undefined
+					? [answer.instance]
+					: []
+			)
+		);
+		this.answers = answers.filter(
+			(answer) =>
+				answer.kind !== "instance" || !placed.has(answer.instance)
 		);
 		const answered = new Set(this.answers.map(({ config }) => config));
 		this.routeless = configs
