@@ -1419,6 +1419,38 @@ describe("MirrorPlanner", () => {
 			);
 		});
 
+		it("should warn that a renamed feature's data file was moved as it was, for Rojo can't sync it back", async () => {
+			await prepare([
+				"src/Shop/Server/ShopService.luau",
+				"src/Shop/Server/Items.json",
+			]);
+			await fs.writeFile(abs("src/Shop/Server/Items.json"), "[1]");
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Store", "ShopService.luau"),
+					""
+				);
+				await fs.writeFile(
+					mirror("ServerScriptService", "Store", "Items.luau"),
+					"return {2}"
+				);
+				return [];
+			};
+
+			const plan = await planned("apply");
+
+			expect(await fs.readFile(abs("src/Store/Server/Items.json"))).toBe(
+				"[1]"
+			);
+			expect(plan.unplaced).toEqual([
+				{
+					instance: "ServerScriptService/Store",
+					reason: `Rojo can't sync a data file back, so ${abs("src/Store/Server/Items.json")} was moved as it was; copy any change made to it in Studio by hand`,
+				},
+			]);
+		});
+
 		it("should move only the side Studio renamed, keeping its data files' form and leaving the other side's files", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",

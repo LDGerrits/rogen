@@ -25,12 +25,14 @@ import {
 	ReverseRouter,
 	instancePathIn,
 } from "./reverse-router.js";
+import { UnplacedInstance } from "./syncback.js";
 import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
 
 export type CandidateSource = "rojo" | "rename" | "sibling" | "route" | "mark";
 
 export interface Candidate extends Proposal {
 	readonly source: CandidateSource;
+	readonly unplaced?: readonly UnplacedInstance[];
 }
 
 export interface WrittenInPlace extends Proposal {
@@ -227,6 +229,7 @@ export class Candidates {
 		const name = instanceKey([...instance.parent, instance.name]);
 		const operations: Operation[] = [];
 		const landings: Landing[] = [];
+		const unplaced: UnplacedInstance[] = [];
 		for (const [key, { target, keep }] of files) {
 			const file = key.split("/");
 			const at = `${instance.parentFolder}/${key}`;
@@ -242,6 +245,15 @@ export class Candidates {
 				});
 				continue;
 			}
+			if (
+				keep !== undefined &&
+				new RojoFile(path.posix.basename(keep), SyncRules.DEFAULT)
+					.isDataModule
+			)
+				unplaced.push({
+					instance: name,
+					reason: `Rojo can't sync a data file back, so ${to} was moved as it was; copy any change made to it in Studio by hand`,
+				});
 			operations.push({
 				kind: "write",
 				file: to,
@@ -322,7 +334,7 @@ export class Candidates {
 				file: toNative(dir),
 				instance: name,
 			});
-		return { source: "rename", operations, landings };
+		return { source: "rename", operations, landings, unplaced };
 	}
 
 	private async routedCandidates(

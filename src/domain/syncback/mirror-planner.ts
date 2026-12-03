@@ -932,10 +932,13 @@ class MirrorPlanRun {
 		choices: readonly Placing[],
 		operations: readonly Operation[]
 	): Promise<void> {
-		const { placed, refused } = await settle(choices, (chosen) => {
-			this.signal.throwIfAborted();
-			return this.routing.misses(operations, chosen);
-		});
+		const { placed, refused } = await settle<Candidate, Placing>(
+			choices,
+			(chosen) => {
+				this.signal.throwIfAborted();
+				return this.routing.misses(operations, chosen);
+			}
+		);
 		for (const { choice, reason } of refused)
 			this.hold({
 				kind: "refusedMove",
@@ -949,6 +952,7 @@ class MirrorPlanRun {
 			this.expected.push(
 				...candidate.landings.filter(({ folder }) => !folder)
 			);
+			this.unplaced.push(...(candidate.unplaced ?? []));
 		}
 	}
 

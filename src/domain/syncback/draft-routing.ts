@@ -128,11 +128,11 @@ export class DraftRouting {
 		this.known = new Set(known.map(keyOf));
 	}
 
-	async misses(
+	async misses<P extends Proposal>(
 		operations: readonly Operation[],
-		proposals: readonly Proposal[]
-	): Promise<Map<Proposal, string>> {
-		const misses = new Map<Proposal, string>();
+		proposals: readonly P[]
+	): Promise<Map<P, string>> {
+		const misses = new Map<P, string>();
 		if (proposals.length === 0) return misses;
 		const located = await this.locate(
 			proposals.flatMap(({ landings }) =>
@@ -154,7 +154,7 @@ export class DraftRouting {
 					diagnostic.code === APPLIES_TO_NOTHING) &&
 				!this.known.has(keyOf(diagnostic))
 		);
-		const blocked = new Map<Proposal, string>();
+		const blocked = new Map<P, string>();
 		for (const proposal of proposals) {
 			const made = madeBy(proposal, (file) => this.absolute(file));
 			const about = raised.find((diagnostic) =>
