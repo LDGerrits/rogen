@@ -38,9 +38,7 @@ import {
 	WritePipeline,
 	diagnosticsOf,
 } from "../write-pipeline.js";
-import { ProjectFileStaleness } from "../check/project-file-staleness.js";
-import { ConfigSpelling } from "../check/config-spelling.js";
-import { UnwrittenMounts } from "../check/unwritten-mounts.js";
+import { ConfigWarnings } from "../check/config-warnings.js";
 import { CheckedConfig, FailedConfig, SyncWarnings } from "../write.js";
 import { TreeMounts } from "../write-tree.js";
 import { MountedInstances } from "./mounted-instances.js";
@@ -102,8 +100,8 @@ export class Locator {
 	): Promise<Result<CheckedLocations[], DiagnosticsError>> {
 		const located = await this.run(configs, query, SyncWarnings.unknown);
 		if (located.isErr()) return located;
-		const staleness =
-			this.instantiationService.createInstance(ProjectFileStaleness);
+		const warnings =
+			this.instantiationService.createInstance(ConfigWarnings);
 		const checked: CheckedLocations[] = [];
 		for (const { locations, run, planned } of located.value.runs) {
 			const { config } = locations;
@@ -115,7 +113,7 @@ export class Locator {
 			).diagnostics;
 			if (run.stoppedAt === "end") {
 				const { prepared } = run;
-				const stale = await staleness.diagnostic(config, async () =>
+				const added = await warnings.diagnostics(config, async () =>
 					planned
 						? this.configLocator(
 								config,
@@ -127,16 +125,7 @@ export class Locator {
 					config,
 					{
 						...prepared.findings,
-						warnings: [
-							...prepared.findings.warnings,
-							...(await this.instantiationService
-								.createInstance(UnwrittenMounts)
-								.diagnostics(config)),
-							...(await this.instantiationService
-								.createInstance(ConfigSpelling)
-								.diagnostics(config)),
-							...(stale ? [stale] : []),
-						],
+						warnings: [...prepared.findings.warnings, ...added],
 					},
 					prepared.summary,
 					prepared.readFiles
