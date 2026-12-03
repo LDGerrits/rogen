@@ -1170,19 +1170,19 @@ describe("CoreInitService", () => {
 				"default.rogen.json",
 			]);
 			expect(plan?.notes).toEqual([
-				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
+				".claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents",
 			]);
 		});
 
-		it("should write the script when the only file is not plain JSON and the hook was asked for, and say to register it", async () => {
+		it("should not write the script when the only file is not plain JSON, even when the hook was asked for", async () => {
 			await write(CLAUDE, "{ // mine\n}");
 
 			const plan = await planned();
 
-			expect(names(plan)).toContain(SCRIPT);
+			expect(names(plan)).not.toContain(SCRIPT);
 			expect(names(plan)).not.toContain(CLAUDE);
 			expect(plan?.notes).toEqual([
-				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
+				".claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents",
 			]);
 		});
 
@@ -1197,14 +1197,14 @@ describe("CoreInitService", () => {
 			]);
 		});
 
-		it("should say to register the script by hand when it is already there", async () => {
+		it("should say the same when the script is already there", async () => {
 			await write(CLAUDE, "{ // mine\n}");
 			await write(SCRIPT, "// hook");
 
 			const plan = await asking(answersEverything());
 
 			expect(plan?.notes).toEqual([
-				".claude/settings.json isn't plain JSON, so it was left alone. Register .agents/hooks/rogen-check.mjs in it by hand: https://rogen-roblox.vercel.app/docs/v2/agents",
+				".claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents",
 			]);
 		});
 

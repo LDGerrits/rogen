@@ -306,7 +306,7 @@ describe("LegacyMigration", () => {
 			);
 		});
 
-		it("should name only the project files a config writes as written now, and say the others stay as v1 left them", async () => {
+		it("should name only the project files a config writes as written now", async () => {
 			await write("default.project.json", "{}");
 			await write("prod.project.json", "{}");
 			await writeConfig({
@@ -324,31 +324,7 @@ describe("LegacyMigration", () => {
 			expect(notes).toContain(
 				"v1 wrote default.project.json, which init doesn't lift: 'rogen write' writes it now."
 			);
-			expect(notes).toContain(
-				"v1 also wrote prod.project.json, which no config writes now, so it stays as v1 left it. Delete it, or copy default.rogen.json to prod.rogen.json to write it again."
-			);
-		});
-
-		it("should name each project file that stays as v1 left it", async () => {
-			await write("prod.project.json", "{}");
-			await write("dev.project.json", "{}");
-			await writeConfig({
-				source: "src",
-				prod: {
-					output: "prod.project.json",
-					build: "src",
-					tags: { dev: false },
-				},
-				dev: {
-					output: "dev.project.json",
-					build: "src",
-					tags: { dev: true },
-				},
-			});
-
-			expect((await migrate()).notes).toContain(
-				"v1 also wrote prod.project.json and dev.project.json, which no config writes now, so they stay as v1 left them. Delete them, or copy default.rogen.json to prod.rogen.json and dev.rogen.json to write them again."
-			);
+			expect(notes.join("\n")).not.toContain("prod.project.json");
 		});
 
 		it("should keep the globs v1 wrote into its project file", async () => {

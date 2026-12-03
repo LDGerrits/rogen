@@ -82,8 +82,7 @@ export class AgentSetup implements Setup<AgentChoices> {
 					).map(({ fileName }) => fileName)
 				)
 			);
-		const requested = this.questions.choices.agentHook === true;
-		builder.addAgentHook(this.hooks, hook, requested);
+		builder.addAgentHook(this.hooks, hook);
 		if (
 			!hook &&
 			this.hooks.offered &&
@@ -137,8 +136,7 @@ export class AgentSetup implements Setup<AgentChoices> {
 			builder.addNote(
 				`The Rogen hook of ${joinedWithAnd(restoring)} runs ${HOOK_SCRIPT_FILE}, which is missing, so init writes it back.`
 			);
-		for (const note of this.hooks.notes(hook, requested))
-			builder.addNote(note);
+		for (const note of this.hooks.notes()) builder.addNote(note);
 		if (this.hookUnfound)
 			builder.addWarning(
 				AgentSetup.noCodingAgent(

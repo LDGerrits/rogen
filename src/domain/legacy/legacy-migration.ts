@@ -281,7 +281,6 @@ class Migration {
 		const written = outputs.filter(
 			(output) => this.configFor(output) !== undefined
 		);
-		const left = outputs.filter((output) => !written.includes(output));
 		const [server, serverTarget] = Object.entries(
 			this.configs[0].config.routes!
 		).find(([key]) => key.toLowerCase() === "server")!;
@@ -304,11 +303,6 @@ class Migration {
 				...(written.length > 0
 					? [
 							`v1 wrote ${joinedWithAnd(written)}, which init doesn't lift: 'rogen write' writes ${written.length === 1 ? "it" : "them"} now.`,
-						]
-					: []),
-				...(left.length > 0
-					? [
-							`v1 also wrote ${joinedWithAnd(left)}, which no config writes now, so ${left.length === 1 ? "it stays" : "they stay"} as v1 left ${left.length === 1 ? "it" : "them"}. Delete ${left.length === 1 ? "it" : "them"}, or copy ${this.configs[0].fileName} to ${joinedWithAnd(left.map(Migration.configOf))} to write ${left.length === 1 ? "it" : "them"} again.`,
 						]
 					: []),
 				`The routes send each file where v1 did, such as ${server} files to ${serverTarget}, so requires keep working.`,

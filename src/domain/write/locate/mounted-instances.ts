@@ -34,7 +34,7 @@ export class MountedInstances {
 	 */
 	async landingsOf(
 		source: string,
-		isIgnored: (file: string) => boolean = () => false
+		isIgnored: (file: string) => boolean
 	): Promise<{
 		readonly landed: LandedFile[];
 		readonly unsure: boolean;
