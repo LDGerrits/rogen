@@ -285,7 +285,20 @@ describe("CoreConfigService selectCovering", () => {
 		expect(covered.groups[0].indexes).toEqual([0, 1]);
 	});
 
-	it("should fail when the default of the working directory is missing and a target needs it", async () => {
+	it("should answer an undefined target through the places below a working directory without a config", async () => {
+		const covered = (await service.selectCovering([undefined])).unwrap();
+
+		expect(
+			covered.groups.map(({ selection }) => selection.entries[0].file)
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should fail when no config is here, above or below and a target needs one", async () => {
+		await start({}, "/repo/places/shared");
+
 		const result = await service.selectCovering([undefined]);
 
 		expect(result.isErr()).toBe(true);
@@ -441,11 +454,35 @@ describe("CoreConfigService selectCovering for an instance", () => {
 		]);
 	});
 
-	it("should answer through only the default of the nearest folder that has one", async () => {
+	it("should answer through the default and the places beside it alike", async () => {
 		await write("/repo/default.rogen.json", { routes: ROUTES });
 
 		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
 			"/repo/default.rogen.json",
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should answer through the default of the working directory alone when it is the only config", async () => {
+		await write("/repo/src/match/default.rogen.json", { routes: ROUTES });
+
+		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
+			"/repo/src/match/default.rogen.json",
+		]);
+	});
+
+	it("should answer through the places in the folders below when none is here or above", async () => {
+		for (const name of ["lobby", "match"]) {
+			await fs.delete(`/repo/${name}.rogen.json`);
+			await write(`/repo/places/${name}/default.rogen.json`, {
+				routes: ROUTES,
+			});
+		}
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/places/lobby/default.rogen.json",
+			"/repo/places/match/default.rogen.json",
 		]);
 	});
 
@@ -526,7 +563,20 @@ describe("CoreConfigService coversOf", () => {
 			]);
 		});
 
-		it("should keep the default for a file no config reads, which it then reports", async () => {
+		it("should cover a file the default above doesn't read by the configs beside it that do", async () => {
+		await write("/repo/places/lobby/default.rogen.json", {
+			name: "Lobby",
+			sourcePaths: ["../shared"],
+			routes: ROUTES,
+		});
+		await write("/repo/places/shared/A.luau", "");
+
+		expect(await service.coversOf("/repo/places/shared/A.luau")).toEqual([
+			{ file: "/repo/places/lobby/default.rogen.json", whole: false },
+		]);
+	});
+
+	it("should keep the default for a file no config reads, which it then reports", async () => {
 			expect(await service.coversOf("/repo/tools/run.luau")).toEqual([
 				{ file: "/repo/tools/default.project.json", whole: false },
 			]);

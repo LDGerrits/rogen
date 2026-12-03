@@ -117,15 +117,20 @@ export class CoreConfigService implements ConfigService {
 	async selectNearest(): Promise<Result<ReloadableSelection, Error>> {
 		const here = await this.select([]);
 		const { cwd } = this.environmentService;
+		if (here.isOk()) {
+			const all = await this.discovery.list(cwd);
+			return all.length > 1 ? this.select(all) : here;
+		}
 		if (
-			here.isOk() ||
 			(await this.discovery.defaultConfigs(cwd)).length > 0 ||
 			(await this.discovery.defaultFolderIn(cwd)) !== undefined ||
 			(await this.discovery.staleConfigsIn(cwd)).length > 0
 		)
 			return here;
-		const nearest = await this.discovery.nearestConfigs(cwd);
-		return nearest.length > 0 ? this.select(nearest) : here;
+		const above = await this.discovery.nearestConfigs(cwd);
+		const found =
+			above.length > 0 ? above : await this.discovery.configsBelow(cwd);
+		return found.length > 0 ? this.select(found) : here;
 	}
 
 	async selectHere(): Promise<ReloadableSelection> {
@@ -196,14 +201,7 @@ export class CoreConfigService implements ConfigService {
 				covers = entries.map(({ file }) => ({ file, whole: false }));
 				if (entries.length === 1)
 					selections.set(entries[0].file, here.value);
-			} else {
-				covers = coversAt.get(index)!;
-				if (covers.length === 0)
-					covers = (await this.readersOf(target)).map((file) => ({
-						file,
-						whole: false,
-					}));
-			}
+			} else covers = coversAt.get(index)!;
 			if (covers.length === 0) {
 				uncovered.push(index);
 				continue;
@@ -305,7 +303,11 @@ export class CoreConfigService implements ConfigService {
 		)
 			return [cover];
 		const named = await this.namedCovers(target);
-		return cover && named.length === 0 ? [cover] : named;
+		if (named.length > 0) return named;
+		const readers = await this.readersOf(target);
+		if (readers.length > 0)
+			return readers.map((file) => ({ file, whole: false }));
+		return cover ? [cover] : [];
 	}
 
 	private async defaultCover(

@@ -1218,13 +1218,14 @@ describe("where command", () => {
 				});
 			};
 
-			it("should print the text as it is, then fail, at the root, which no config is at", async () => {
-				const result = await pipe("ServerScriptService.Only:5: b");
+			it("should rewrite by the places below the root, and leave a line two places place apart", async () => {
+				const result = await pipe(
+					"ServerScriptService.Only:5: b\nServerScriptService.Main:2: c"
+				);
 
-				expect(result.isErr()).toBe(true);
-				expect(text()).toBe("ServerScriptService.Only:5: b");
-				expect((result as { error: Error }).error.message).toContain(
-					"No default.rogen.json or default.project.json in this folder"
+				expect(result.isOk()).toBe(true);
+				expect(text()).toBe(
+					"places/lobby/src/Server/Only.luau:5: b\nServerScriptService.Main:2: c"
 				);
 			});
 

@@ -510,14 +510,20 @@ export class ConfigDiscovery {
 
 	async nearestConfigs(start: string): Promise<string[]> {
 		for (const directory of await this.foldersUp(start)) {
-			const defaults = await this.defaultConfigs(directory);
-			if (defaults.length > 1) return [];
-			const file = defaults[0] ?? (await this.adoptable(directory));
-			if (file) return [file];
-			const named = await this.list(directory);
-			if (named.length > 0) return named;
+			if ((await this.defaultConfigs(directory)).length > 1) return [];
+			const configs = await this.list(directory);
+			if (configs.length > 0) return configs;
+			const plain = await this.adoptable(directory);
+			if (plain) return [plain];
 		}
 		return [];
+	}
+
+	async configsBelow(directory: string): Promise<string[]> {
+		const configs: string[] = [];
+		for (const folder of await this.configFoldersBelow(directory))
+			configs.push(...(await this.list(folder)));
+		return configs;
 	}
 
 	private async configFoldersBelow(directory: string): Promise<string[]> {
