@@ -1,3 +1,4 @@
+import { isProjectFileConfig } from "../../domain/config/config.js";
 import { unescapedGlob } from "../../base/glob.js";
 import { defanged } from "../../base/strings.js";
 import { configPath } from "../../platform/config/config-path.js";
@@ -44,6 +45,7 @@ function describeLocation(
 	location: FileLocation,
 	cwd: string,
 	root: string,
+	config: string,
 	line?: number
 ): string {
 	const relative = (file: string) => relativeTo(cwd, file);
@@ -53,10 +55,16 @@ function describeLocation(
 		line !== undefined && synced !== undefined
 			? ` · line ${line} is in ${relative(synced)}`
 			: "";
-	return `${relative(location.source)}${at} -> ${outcomeOf(location, cwd, root)}${inCompiled}`;
+	const plain = isProjectFileConfig(config);
+	return `${relative(location.source)}${at} -> ${outcomeOf(location, cwd, root, plain)}${inCompiled}`;
 }
 
-function outcomeOf(location: FileLocation, cwd: string, root: string): string {
+function outcomeOf(
+	location: FileLocation,
+	cwd: string,
+	root: string,
+	plain: boolean
+): string {
 	const keyOf = (instancePath: readonly string[]) =>
 		instancePath.length === 0 ? root : instanceKey(instancePath);
 	const relative = (file: string) => relativeTo(cwd, file);
@@ -94,7 +102,9 @@ function outcomeOf(location: FileLocation, cwd: string, root: string): string {
 					: `not placed · ${relative(location.by.resource)} has an error (${location.by.code})`
 				: `not placed · the write stops on ${relative(location.by.resource)} (${location.by.code}); run 'rogen check'`;
 		case "outside":
-			return "outside the source paths";
+			return plain
+				? "not mounted by the tree"
+				: "outside the source paths";
 		case "notInstance":
 			return "not an instance";
 		case "missing":
@@ -288,6 +298,7 @@ export class WhereLog {
 					answer.location,
 					this.cwd,
 					answer.root,
+					answer.config,
 					answer.line
 				)
 			: `${answer.instance} -> no file places it${this.whereToAdd(answer.folders, answer.fixes)}`;

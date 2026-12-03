@@ -28,6 +28,7 @@ stdout:
     "locations": [
       {
         "config": "default.project.json",
+        "instance": "ReplicatedStorage.Shared.Hello",
         "source": "<dir>/src/shared/Hello.luau",
         "status": "mounted",
         "exists": true,

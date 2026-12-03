@@ -40,7 +40,7 @@ stderr:
 $ rogen where ServerScriptService.Combat.Moves:4: attempt to index nil ReplicatedStorage/Shared/Nope
 exit 0
 stdout:
-  src/Combat/Server/Moves/init.luau -> ServerScriptService/Combat/Moves · route Server (folder)
+  src/Combat/Server/Moves/init.luau:4 -> ServerScriptService/Combat/Moves · route Server (folder)
   ReplicatedStorage/Shared/Nope -> no file places it · a new file goes in src/Shared/
 stderr:
   src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)

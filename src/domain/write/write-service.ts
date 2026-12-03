@@ -1,3 +1,4 @@
+import { isProjectFileConfig } from "../config/config.js";
 import { Disposable } from "../../base/disposable.js";
 import path from "path";
 import { relativeTo, toNative, toPosix } from "../../base/path.js";
@@ -363,7 +364,9 @@ export function skippedNotes({ skipped }: Skips, cwd: string): string[] {
 		if (one.reason === "notFound")
 			return `note: ${path}: does not exist, so there is nothing to check. Check the spelling.`;
 		if (one.reason === "outsideSourcePaths")
-			return `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;
+			return isProjectFileConfig(one.config!)
+				? `note: ${path}: nothing in the tree of ${relativeTo(cwd, one.config!)} mounts it, so Rojo leaves it out.`
+				: `note: ${path}: in no source path of ${relativeTo(cwd, one.config!)}, so Rogen leaves it out of the project file.`;
 		return `note: ${path}: no config reads it.`;
 	});
 	return [...new Set(notes)];

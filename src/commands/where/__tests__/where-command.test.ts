@@ -1216,6 +1216,26 @@ describe("where command", () => {
 			]);
 		});
 
+		it("should say a plain project's tree doesn't mount a file, not that it is outside source paths", async () => {
+			await writeConfig("default.project.json", {
+				name: "Game",
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+				},
+			});
+			await write("src/other/Orphan.luau");
+
+			await run({ _: ["src/other/Orphan.luau"] });
+
+			expect(logService.texts("notice")).toEqual([
+				`note: ${toNative("src/other/Orphan.luau")}: nothing in the tree of default.project.json mounts it, so Rojo leaves it out.`,
+			]);
+			expect(printed()[0]).toBe(
+				`${toNative("src/other/Orphan.luau")} -> not mounted by the tree`
+			);
+		});
+
 		it("should say so for a file in a folder the tree mounts", async () => {
 			await writeConfig("default.project.json", {
 				name: "Game",
