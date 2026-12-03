@@ -403,16 +403,10 @@ class ConfigLocator {
 					return location;
 				const instancePath = await mounted.instanceOf(location.source);
 				if (!instancePath) return location;
-				const { isLuau, isLuauModule, isDataModule } = RojoFile.at(
+				const { codeKind: code } = RojoFile.at(
 					location.source,
 					this.config.syncRules
 				);
-				const code =
-					isLuauModule || isDataModule
-						? "module"
-						: isLuau
-							? "script"
-							: undefined;
 				return {
 					...location,
 					instancePath:

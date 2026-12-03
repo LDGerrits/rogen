@@ -129,13 +129,7 @@ export class MountedInstances {
 		source: string,
 		instancePath: readonly string[]
 	): LandedFile {
-		const file = RojoFile.at(source, this.rules);
-		const code =
-			file.isLuauModule || file.isDataModule
-				? "module"
-				: file.isLuau
-					? "script"
-					: undefined;
+		const { codeKind: code } = RojoFile.at(source, this.rules);
 		return { source, instancePath, ...(code && { code }) };
 	}
 

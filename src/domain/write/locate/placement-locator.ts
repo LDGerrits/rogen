@@ -157,13 +157,7 @@ export class PlacementLocator {
 
 	private placedAt(file: RoutedFile): PlacedLocation {
 		const { folderNodes } = file;
-		const { isLuau, isLuauModule, isDataModule } = file.entry.file;
-		const code =
-			isLuauModule || isDataModule
-				? "module"
-				: isLuau
-					? "script"
-					: undefined;
+		const { codeKind: code } = file.entry.file;
 		return {
 			status: "placed",
 			source: file.entry.source,
