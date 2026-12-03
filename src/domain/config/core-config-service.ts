@@ -281,6 +281,10 @@ export class CoreConfigService implements ConfigService {
 		return ok(resolved);
 	}
 
+	writerAt(target: string): Promise<string | undefined> {
+		return this.discovery.writerAt(target);
+	}
+
 	async referenceTo(file: string, folder: string): Promise<string> {
 		const base = path.basename(file);
 		if (base.startsWith(`${DEFAULT_PROJECT}.`))

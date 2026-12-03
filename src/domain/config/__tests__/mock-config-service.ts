@@ -160,6 +160,10 @@ export class MockConfigService implements ConfigService {
 			.filter((file) => path.dirname(file) === folder);
 	}
 
+	async writerAt(): Promise<string | undefined> {
+		return undefined;
+	}
+
 	async plainProjectsHere(): Promise<string[]> {
 		return [];
 	}

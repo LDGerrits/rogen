@@ -145,6 +145,7 @@ export interface ConfigService {
 	plainProjectsHere(): Promise<string[]>;
 	resolveNames(args: readonly string[]): Promise<Result<string[], Error>>;
 	referenceTo(file: string, folder: string): Promise<string>;
+	writerAt(target: string): Promise<string | undefined>;
 
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;

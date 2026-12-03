@@ -7,7 +7,6 @@ import {
 } from "../../../platform/diagnostics/diagnostic.js";
 import { EnvironmentService } from "../../../platform/environment/environment-service.js";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
-import { DEFAULT_PROJECT, projectStem } from "../../config/config.js";
 import { ConfigService } from "../../config/config-service.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import { RojoFile } from "../../rojo/rojo.js";
@@ -59,7 +58,7 @@ export class UnwrittenMounts {
 		for (const name of RojoFile.DEFAULT_PROJECTS)
 			if (await this.fileSystemService.exists(path.join(folder, name)))
 				return undefined;
-		return this.configBeside(folder, DEFAULT_PROJECT);
+		return this.configService.writerAt(folder);
 	}
 
 	private async projectWriter(
@@ -74,18 +73,6 @@ export class UnwrittenMounts {
 			(await this.fileSystemService.exists(target))
 		)
 			return undefined;
-		return this.configBeside(path.dirname(target), projectStem(target));
-	}
-
-	private async configBeside(
-		folder: string,
-		stem: string
-	): Promise<string | undefined> {
-		for (const extension of ["json", "jsonc"]) {
-			const candidate = path.join(folder, `${stem}.rogen.${extension}`);
-			if (await this.fileSystemService.isFile(candidate))
-				return candidate;
-		}
-		return undefined;
+		return this.configService.writerAt(target);
 	}
 }

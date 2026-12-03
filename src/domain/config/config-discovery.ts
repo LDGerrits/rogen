@@ -477,6 +477,11 @@ export class ConfigDiscovery {
 		return writers;
 	}
 
+	async writerAt(target: string): Promise<string | undefined> {
+		const nested = await this.nestedAt(target);
+		return nested?.kind === "config" ? nested.file : undefined;
+	}
+
 	private async nestedAt(
 		target: string
 	): Promise<{ kind: "config" | "plain"; file: string } | undefined> {
