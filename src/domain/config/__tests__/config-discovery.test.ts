@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals";
 import path from "path";
 import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
@@ -84,6 +85,82 @@ describe("ConfigDiscovery", () => {
 
 			expect(errorOf(result).message).toEqual(
 				'No default.rogen.json or default.project.json in this folder. A project is in "../..". Run Rogen there, or name that folder.'
+			);
+		});
+
+		it("should point at the places above instead of init when run in a folder inside them", async () => {
+			await fs.writeFile("/repo/lobby.rogen.json", "{}");
+			await fs.writeFile("/repo/match.rogen.json", "{}");
+			await fs.createDirectory("/repo/src/match");
+
+			const result = await from("/repo/src/match").discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. The configs nearest above are in "../..": lobby.rogen.json, match.rogen.json. Run Rogen there, or name one.'
+			);
+		});
+
+		it("should point at the places below instead of init when run above them", async () => {
+			await fs.writeFile("/repo/places/lobby/default.rogen.json", "{}");
+			await fs.writeFile("/repo/places/arena/default.rogen.json", "{}");
+			await fs.writeFile("/repo/node_modules/x/default.rogen.json", "{}");
+
+			const result = await discovery.discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. Configs are in "places/arena", "places/lobby". Run Rogen there, or name one.'
+			);
+		});
+
+		it("should name the configs of the working directory for a folder in it without one", async () => {
+			await fs.writeFile("/repo/lobby.rogen.json", "{}");
+			await fs.writeFile("/repo/match.rogen.json", "{}");
+			await fs.createDirectory("/repo/src/lobby");
+
+			const result = await discovery.discover(["src"]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in "src". The folder you are in holds lobby.rogen.json, match.rogen.json. Name one of them.'
+			);
+		});
+
+		it("should pass over a folder below that can't be read", async () => {
+			await fs.createDirectory("/repo/locked/inner");
+			await fs.writeFile("/repo/places/lobby/default.rogen.json", "{}");
+			const read = fs.readDirectory.bind(fs);
+			jest.spyOn(fs, "readDirectory").mockImplementation((folder) =>
+				folder === path.resolve("/repo/locked")
+					? Promise.reject(new Error("EACCES"))
+					: read(folder)
+			);
+
+			const result = await discovery.discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				'No default.rogen.json or default.project.json in this folder. Configs are in "places/lobby". Run Rogen there, or name one.'
+			);
+		});
+
+		it("should look in every folder below, but no more than 200 folders two levels down, for a config", async () => {
+			for (let index = 0; index < 250; index++)
+				await fs.createDirectory(
+					`/repo/f${String(index).padStart(3, "0")}`
+				);
+			await fs.writeFile("/repo/f249/default.rogen.json", "{}");
+			expect(errorOf(await discovery.discover([])).message).toContain(
+				'Configs are in "f249"'
+			);
+			await fs.delete("/repo/f249/default.rogen.json");
+			for (let index = 0; index < 201; index++)
+				await fs.createDirectory(
+					`/repo/f000/g${String(index).padStart(3, "0")}`
+				);
+			await fs.writeFile("/repo/f000/g200/default.rogen.json", "{}");
+
+			const result = await discovery.discover([]);
+
+			expect(errorOf(result).message).toEqual(
+				"No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one."
 			);
 		});
 
@@ -938,17 +1015,34 @@ describe("ConfigDiscovery.coverOf a project file whose config is doubled", () =>
 	});
 });
 
-describe("ConfigDiscovery.configsBeside with a stop outside the target's folders", () => {
-	it("should search every folder up to the root", async () => {
-		const fs = new MemoryFileSystemService();
-		await fs.createDirectory("/repo/a/src");
-		await fs.writeFile("/repo/b/default.rogen.json", "{}");
+describe("ConfigDiscovery.configsAround", () => {
+	const around = async (fs: MemoryFileSystemService, target: string) =>
+		discoveryOf(fs, new MockEnvironmentService("/repo")).configsAround(
+			target
+		);
 
-		expect(
-			await discoveryOf(
-				fs,
-				new MockEnvironmentService("/repo")
-			).configsBeside("/repo/a/src", "/elsewhere")
-		).toEqual(["/repo/b/default.rogen.json"]);
+	it("should go up until a folder has configs two levels below it", async () => {
+		const fs = new MemoryFileSystemService();
+		await fs.createDirectory("/repo/places/shared/src");
+		await fs.writeFile("/repo/places/lobby/default.rogen.json", "{}");
+		await fs.writeFile("/repo/other/game/default.rogen.json", "{}");
+
+		expect(await around(fs, "/repo/places/shared/src")).toEqual([
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should stop at the repository root and at a folder holding a config", async () => {
+		const fs = new MemoryFileSystemService();
+		await fs.createDirectory("/repo/a/b/c");
+		await fs.writeFile("/elsewhere/x/default.rogen.json", "{}");
+		await fs.createDirectory("/repo/.git");
+
+		expect(await around(fs, "/repo/a/b/c")).toEqual([]);
+
+		await fs.delete("/repo/.git", true);
+		await fs.writeFile("/repo/a/default.rogen.json", "{}");
+
+		expect(await around(fs, "/repo/a/b/c")).toEqual([]);
 	});
 });

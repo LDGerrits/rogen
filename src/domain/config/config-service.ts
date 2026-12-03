@@ -112,6 +112,8 @@ export interface CoveredTargets {
 		readonly whole: boolean;
 	}[];
 	readonly uncovered: readonly number[];
+	readonly named: boolean;
+	readonly around: readonly string[];
 }
 
 export interface FailedConfigFile {
@@ -138,7 +140,6 @@ export interface ConfigService {
 		refs: readonly string[]
 	): Promise<Result<ReloadableSelection, Error>>;
 	selectHere(): Promise<ReloadableSelection>;
-	namedConfigs(): Promise<string[]>;
 	configsHere(): Promise<string[]>;
 	configsIn(folder: string): Promise<string[]>;
 	plainProjectsHere(): Promise<string[]>;
@@ -148,9 +149,9 @@ export interface ConfigService {
 
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;
-	readersOf(target: string): Promise<string[]>;
 	selectCovering(
-		targets: readonly (string | undefined)[]
+		targets: readonly (string | undefined)[],
+		namedScopePaths?: boolean
 	): Promise<Result<CoveredTargets, Error>>;
 	read(file: string): Promise<ConfigEntry>;
 	format(file: string): Promise<Result<boolean, Diagnostic[]>>;

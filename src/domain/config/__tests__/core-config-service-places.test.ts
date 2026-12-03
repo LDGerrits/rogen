@@ -1,3 +1,4 @@
+import { errorDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
 import path from "path";
 import {
 	errors,
@@ -162,10 +163,29 @@ describe("CoreConfigService selectCovering", () => {
 		]);
 	});
 
-	it("should leave out a path that no config covers, by its position", async () => {
+	it("should answer a path that no config above reads through the configs beside it that do", async () => {
 		const covered = (
 			await service.selectCovering([
 				onDisk("/repo/places/shared/src/A.luau"),
+			])
+		).unwrap();
+
+		expect(
+			covered.groups.map(({ selection, indexes }) => [
+				selection.entries[0].file,
+				indexes,
+			])
+		).toEqual([
+			["/repo/places/arena/default.rogen.json", [0]],
+			["/repo/places/lobby/default.rogen.json", [0]],
+		]);
+		expect(covered.uncovered).toEqual([]);
+	});
+
+	it("should leave out a path that no config reads, by its position", async () => {
+		const covered = (
+			await service.selectCovering([
+				onDisk("/repo/places/shared/A.luau"),
 				onDisk("/repo/places/lobby/src/B.luau"),
 			])
 		).unwrap();
@@ -177,6 +197,77 @@ describe("CoreConfigService selectCovering", () => {
 	it("should name the places that read shared code through their source paths", async () => {
 		expect(
 			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should name a place whose config is broken as a reader only when no other place reads the file", async () => {
+		await write("/repo/places/arena/default.rogen.json", "{ nope");
+		await start();
+		const file = onDisk("/repo/places/shared/src/A.luau");
+
+		expect(await service.readersOf(file)).toEqual([
+			"/repo/places/lobby/default.rogen.json",
+		]);
+
+		await write("/repo/places/lobby/default.rogen.json", {
+			name: "lobby",
+			sourcePaths: ["src"],
+			routes: ROUTES,
+		});
+		await start();
+
+		expect(await service.readersOf(file)).toEqual([
+			"/repo/places/arena/default.rogen.json",
+		]);
+	});
+
+	it("should answer a file outside the default's source paths by the default, not by a broken project beside it", async () => {
+		await write("/repo/default.rogen.json", { routes: ROUTES });
+		await write("/repo/places/arena/default.rogen.json", "{ nope");
+		await start();
+
+		expect(await service.coversOf(onDisk("/repo/README.md"))).toEqual([
+			{ file: "/repo/default.rogen.json", whole: false },
+		]);
+	});
+
+	it("should take the readers of the nearest folder level, however many folders are beside the file", async () => {
+		for (let index = 0; index < 20; index++)
+			for (let inner = 0; inner < 12; inner++)
+				await fs.createDirectory(
+					`/repo/places/shared/src/c${index}/d${inner}`
+				);
+		await start();
+
+		expect(
+			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should name the places that mount a folder through their tree as its readers", async () => {
+		await fs.createDirectory("/repo/Packages");
+		for (const name of ["lobby", "arena"])
+			await write(`/repo/places/${name}/default.rogen.json`, {
+				name,
+				sourcePaths: ["src"],
+				routes: ROUTES,
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: {
+						Packages: { $path: "../../Packages" },
+					},
+				},
+			});
+		await start();
+
+		expect(
+			await service.readersOf(onDisk("/repo/Packages/Promise.luau"))
 		).toEqual([
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
@@ -231,6 +322,18 @@ describe("CoreConfigService selectCovering", () => {
 		).toEqual([]);
 	});
 
+	it("should take a rokit.toml as the root of a repository without git", async () => {
+		await fs.writeFile("/repo/rokit.toml", "");
+		await start({}, "/repo/places/shared");
+
+		expect(
+			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
 	it("should mark a config named by its own file as read whole", async () => {
 		const covered = (
 			await service.selectCovering([
@@ -252,6 +355,7 @@ describe("CoreConfigService selectCovering", () => {
 	});
 
 	it("should read the working directory's config once for a path in it and an undefined target", async () => {
+		await fs.createDirectory("/repo/.git");
 		await start({}, "/repo/places/arena");
 
 		const covered = (
@@ -261,11 +365,49 @@ describe("CoreConfigService selectCovering", () => {
 			])
 		).unwrap();
 
-		expect(covered.groups).toHaveLength(1);
-		expect(covered.groups[0].indexes).toEqual([0, 1]);
+		expect(
+			covered.groups.map(({ selection, indexes }) => [
+				selection.entries[0].file,
+				indexes,
+			])
+		).toEqual([["/repo/places/arena/default.rogen.json", [0, 1]]]);
+		expect(covered.around).toEqual([
+			"/repo/places/lobby/default.rogen.json",
+		]);
 	});
 
-	it("should fail when the default of the working directory is missing and a target needs it", async () => {
+	it("should answer an undefined target through the places below a working directory without a config", async () => {
+		const covered = (await service.selectCovering([undefined])).unwrap();
+
+		expect(
+			covered.groups.map(({ selection }) => selection.entries[0].file)
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should answer an undefined target through the places beside a folder without a config", async () => {
+		await fs.createDirectory("/repo/.git");
+		await start({}, "/repo/places/shared");
+
+		const covered = (await service.selectCovering([undefined])).unwrap();
+
+		expect(
+			covered.groups.map(({ selection }) => selection.entries[0].file)
+		).toEqual([
+			"/repo/places/arena/default.rogen.json",
+			"/repo/places/lobby/default.rogen.json",
+		]);
+	});
+
+	it("should fail when no config is here, above, beside or below and a target needs one", async () => {
+		await fs.createDirectory("/repo/.git");
+		await fs.createDirectory("/repo/tools");
+		await start({}, "/repo/tools");
+		for (const name of ["lobby", "arena"])
+			await fs.delete(`/repo/places/${name}/default.rogen.json`);
+
 		const result = await service.selectCovering([undefined]);
 
 		expect(result.isErr()).toBe(true);
@@ -273,11 +415,14 @@ describe("CoreConfigService selectCovering", () => {
 
 	it("should answer an undefined target by the configs named with it, which then answer only for it", async () => {
 		const covered = (
-			await service.selectCovering([
-				onDisk("/repo/places/lobby/default.rogen.json"),
-				undefined,
-				onDisk("/repo/places/arena/default.rogen.json"),
-			])
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/lobby/default.rogen.json"),
+					undefined,
+					onDisk("/repo/places/arena/default.rogen.json"),
+				],
+				true
+			)
 		).unwrap();
 
 		expect(
@@ -301,18 +446,278 @@ describe("CoreConfigService selectCovering", () => {
 		expect(covered.uncovered).toEqual([]);
 	});
 
-	it("should keep a path given beside a config named for an undefined target", async () => {
+	it("should still read a named config whole beside an undefined target when not scoping", async () => {
 		const covered = (
 			await service.selectCovering([
 				onDisk("/repo/places/lobby/default.rogen.json"),
 				undefined,
-				onDisk("/repo/places/lobby/src/B.luau"),
 			])
+		).unwrap();
+
+		expect(covered.groups).toMatchObject([
+			{ indexes: [0, 1], whole: true },
+		]);
+	});
+
+	it("should keep a path given beside a config named for an undefined target", async () => {
+		const covered = (
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/lobby/default.rogen.json"),
+					undefined,
+					onDisk("/repo/places/lobby/src/B.luau"),
+				],
+				true
+			)
 		).unwrap();
 
 		expect(covered.groups).toMatchObject([
 			{ indexes: [1, 2], whole: false },
 		]);
+	});
+	it("should answer a path through the config named with it, not the one that covers it", async () => {
+		const covered = (
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/arena/default.rogen.json"),
+					onDisk("/repo/places/lobby/src/B.luau"),
+				],
+				true
+			)
+		).unwrap();
+
+		expect(
+			covered.groups.map(({ selection, indexes, whole }) => ({
+				file: selection.entries[0].file,
+				indexes,
+				whole,
+			}))
+		).toEqual([
+			{
+				file: "/repo/places/arena/default.rogen.json",
+				indexes: [1],
+				whole: false,
+			},
+		]);
+	});
+
+	it("should read a named config whole, and each path by its own config, unless asked to scope", async () => {
+		const covered = (
+			await service.selectCovering([
+				onDisk("/repo/places/arena/default.rogen.json"),
+				onDisk("/repo/places/lobby/src/B.luau"),
+			])
+		).unwrap();
+
+		expect(
+			covered.groups.map(({ selection, indexes, whole }) => [
+				selection.entries[0].file,
+				indexes,
+				whole,
+			])
+		).toEqual([
+			["/repo/places/arena/default.rogen.json", [0], true],
+			["/repo/places/lobby/default.rogen.json", [1], false],
+		]);
+	});
+
+	it("should answer a path through each config named with it", async () => {
+		const covered = (
+			await service.selectCovering(
+				[
+					onDisk("/repo/places/arena/default.rogen.json"),
+					onDisk("/repo/places/lobby/default.rogen.json"),
+					onDisk("/repo/places/shared/src/A.luau"),
+				],
+				true
+			)
+		).unwrap();
+
+		expect(
+			covered.groups.map(({ selection, indexes }) => [
+				selection.entries[0].file,
+				indexes,
+			])
+		).toEqual([
+			["/repo/places/arena/default.rogen.json", [2]],
+			["/repo/places/lobby/default.rogen.json", [2]],
+		]);
+		expect(covered.uncovered).toEqual([]);
+	});
+});
+
+describe("CoreConfigService selectCovering for an instance", () => {
+	useConfigFixture();
+
+	const filesOf = async (cwd: string) => {
+		await start({}, cwd).catch(() => undefined);
+		const covered = await service.selectCovering([undefined]);
+		return covered.map(({ groups }) =>
+			groups.map(({ selection }) => selection.entries[0].file)
+		);
+	};
+
+	beforeEach(async () => {
+		await fs.createDirectory("/repo/src/common");
+		await fs.createDirectory("/repo/src/match/arena");
+		for (const name of ["lobby", "match"])
+			await write(`/repo/${name}.rogen.json`, {
+				name,
+				sourcePaths: ["src/common", `src/${name}`],
+				routes: ROUTES,
+			});
+	});
+
+	it("should answer through every place of a folder that has no default", async () => {
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should answer through the places of the nearest folder above that has any", async () => {
+		expect((await filesOf("/repo/src/match/arena")).unwrap()).toEqual([
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should answer through the default and the places beside it alike", async () => {
+		await write("/repo/default.rogen.json", { routes: ROUTES });
+
+		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
+			"/repo/default.rogen.json",
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should answer through the default of the working directory and the configs beside it", async () => {
+		await write("/repo/default.rogen.json", { routes: ROUTES });
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/default.rogen.json",
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should answer through a plain project file above that has no config", async () => {
+		for (const name of ["lobby", "match"])
+			await fs.delete(`/repo/${name}.rogen.json`);
+		await write("/repo/default.project.json", {
+			name: "Game",
+			tree: { $className: "DataModel" },
+		});
+
+		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
+			"/repo/default.project.json",
+		]);
+	});
+
+	it("should answer through a plain project file and the configs beside it", async () => {
+		await write("/repo/default.project.json", {
+			name: "Game",
+			tree: { $className: "DataModel" },
+		});
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/default.project.json",
+			"/repo/lobby.rogen.json",
+			"/repo/match.rogen.json",
+		]);
+	});
+
+	it("should find the places below however many folders another folder there holds", async () => {
+		for (const name of ["lobby", "match"]) {
+			await fs.delete(`/repo/${name}.rogen.json`);
+			await write(`/repo/places/${name}/default.rogen.json`, {
+				routes: ROUTES,
+			});
+		}
+		for (let index = 0; index < 250; index++)
+			await fs.createDirectory(`/repo/assets/a${index}`);
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/places/lobby/default.rogen.json",
+			"/repo/places/match/default.rogen.json",
+		]);
+	});
+
+	it("should answer through plain project files in the folders below", async () => {
+		for (const name of ["lobby", "match"]) {
+			await fs.delete(`/repo/${name}.rogen.json`);
+			await write(`/repo/places/${name}/default.project.json`, {
+				name,
+				tree: { $className: "DataModel" },
+			});
+		}
+		for (let index = 0; index < 250; index++)
+			await write(`/repo/assets/${index}.png`, "");
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/places/lobby/default.project.json",
+			"/repo/places/match/default.project.json",
+		]);
+	});
+
+	it("should answer through the default of the working directory alone when it is the only config", async () => {
+		await write("/repo/src/match/default.rogen.json", { routes: ROUTES });
+
+		expect((await filesOf("/repo/src/match")).unwrap()).toEqual([
+			"/repo/src/match/default.rogen.json",
+		]);
+	});
+
+	it("should answer through the places in the folders below when none is here or above", async () => {
+		for (const name of ["lobby", "match"]) {
+			await fs.delete(`/repo/${name}.rogen.json`);
+			await write(`/repo/places/${name}/default.rogen.json`, {
+				routes: ROUTES,
+			});
+		}
+
+		expect((await filesOf("/repo")).unwrap()).toEqual([
+			"/repo/places/lobby/default.rogen.json",
+			"/repo/places/match/default.rogen.json",
+		]);
+	});
+
+	it("should fail as before when the working directory holds a folder named as the default", async () => {
+		await fs.createDirectory("/repo/src/match/default.rogen.json");
+
+		expect((await filesOf("/repo/src/match")).isErr()).toBe(true);
+	});
+
+	it("should fail as before when the working directory holds a config that needs migrating", async () => {
+		await start({}, "/repo/src/match").catch(() => undefined);
+		service.registerFolderCheck(async (folder) =>
+			folder === path.resolve("/repo/src/match")
+				? [
+						errorDiagnostic(
+							"legacy.config",
+							{ resource: folder },
+							"old"
+						),
+					]
+				: []
+		);
+
+		expect((await service.selectCovering([undefined])).isErr()).toBe(true);
+	});
+
+	it("should fail as before when the working directory holds two defaults", async () => {
+		await write("/repo/src/match/default.rogen.json", { routes: ROUTES });
+		await write("/repo/src/match/default.rogen.jsonc", { routes: ROUTES });
+
+		expect((await filesOf("/repo/src/match")).isErr()).toBe(true);
+	});
+
+	it("should fail as before when a folder holds two defaults", async () => {
+		await write("/repo/default.rogen.json", { routes: ROUTES });
+		await write("/repo/default.rogen.jsonc", { routes: ROUTES });
+
+		expect((await filesOf("/repo/src/match")).isErr()).toBe(true);
 	});
 });
 
@@ -330,6 +735,54 @@ describe("CoreConfigService coversOf", () => {
 		await write("/repo/tools/default.project.json", { name: "Tools" });
 		await write("/repo/src/pkg/init.luau", "");
 		await write("/repo/tools/run.luau", "");
+	});
+
+	describe("beside a config that compiles", () => {
+		beforeEach(async () => {
+			await write("/repo/dist.rogen.json", {
+				name: "Game",
+				routes: ROUTES,
+				compiledPath: "dist",
+			});
+			await write("/repo/dist/A.luau", "");
+			await write("/repo/src/A.luau", "");
+		});
+
+		it("should cover a compiled file by the config that compiles it, not the default", async () => {
+			expect(await service.coversOf("/repo/dist/A.luau")).toEqual([
+				{ file: "/repo/dist.rogen.json", whole: false },
+			]);
+		});
+
+		it("should keep the default for a file it reads", async () => {
+			expect(await service.coversOf("/repo/src/A.luau")).toEqual([
+				{ file: "/repo/default.rogen.json", whole: false },
+			]);
+		});
+
+		it("should cover a file the default above doesn't read by the configs beside it that do", async () => {
+			await write("/repo/places/lobby/default.rogen.json", {
+				name: "Lobby",
+				sourcePaths: ["../shared"],
+				routes: ROUTES,
+			});
+			await write("/repo/places/shared/A.luau", "");
+
+			expect(
+				await service.coversOf("/repo/places/shared/A.luau")
+			).toEqual([
+				{ file: "/repo/places/lobby/default.rogen.json", whole: false },
+			]);
+		});
+
+		it("should keep the default for a file no config reads, which it then reports", async () => {
+			expect(await service.coversOf("/repo/tools/run.luau")).toEqual([
+				{ file: "/repo/tools/default.project.json", whole: false },
+			]);
+			expect(await service.coversOf("/repo/README.md")).toEqual([
+				{ file: "/repo/default.rogen.json", whole: false },
+			]);
+		});
 	});
 
 	it("should skip a plain project file inside the source paths of a config above it", async () => {
@@ -419,6 +872,23 @@ describe("CoreConfigService coversOf named configs", () => {
 
 	const filesOf = async (target: string) =>
 		(await service.coversOf(target)).map(({ file }) => file);
+
+	it("should leave out a config that compiles the same sources as one that doesn't", async () => {
+		await write("/repo/game.dist.rogen.json", {
+			name: "game",
+			sourcePaths: ["src/common", "src/game"],
+			compiledPath: "dist",
+			routes: ROUTES,
+		});
+
+		expect(await filesOf("/repo/src/common/Util.luau")).toEqual([
+			"/repo/game.rogen.json",
+			"/repo/lobby.rogen.json",
+		]);
+		expect(await filesOf("/repo/dist/common/Util.luau")).toEqual([
+			"/repo/game.dist.rogen.json",
+		]);
+	});
 
 	it("should take the one named config whose source paths hold the file", async () => {
 		expect(await filesOf("/repo/src/game/Main.luau")).toEqual([

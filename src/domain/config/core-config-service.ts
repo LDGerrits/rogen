@@ -1,12 +1,6 @@
 import path from "path";
 import { Disposable } from "../../base/disposable.js";
-import {
-	commonAncestor,
-	isInside,
-	samePath,
-	shownFrom,
-	toPosix,
-} from "../../base/path.js";
+import { isInside, samePath, shownFrom, toPosix } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
@@ -18,7 +12,6 @@ import {
 	DEFAULT_PROJECT,
 	configStem,
 	isConfigFileName,
-	isDefaultConfigFileName,
 	isProjectFileConfig,
 	projectStem,
 } from "./config.js";
@@ -38,6 +31,7 @@ import { DefaultFolder } from "./default-folder.js";
 import { ManagedConfig } from "./managed-config.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ConfigChecks } from "./config-checks.js";
+import { rojoPathTarget } from "../rojo/rojo-project.js";
 
 export class CoreConfigService implements ConfigService {
 	declare readonly _serviceBrand: undefined;
@@ -115,6 +109,37 @@ export class CoreConfigService implements ConfigService {
 		);
 	}
 
+	private async instanceConfigs(): Promise<
+		Result<{ near: string[]; around: string[] }, Error>
+	> {
+		const here = await this.select([]);
+		const { cwd } = this.environmentService;
+		let near: string[];
+		if (here.isOk())
+			near = [
+				...new Set([
+					...here.value.entries.map(({ file }) => file),
+					...(await this.discovery.list(cwd)),
+				]),
+			];
+		else if (
+			(await this.discovery.defaultConfigs(cwd)).length > 0 ||
+			(await this.discovery.defaultFolderIn(cwd)) !== undefined ||
+			(await this.discovery.staleConfigsIn(cwd)).length > 0
+		)
+			return here;
+		else near = await this.discovery.nearestConfigs(cwd);
+		const around = await this.discovery.configsAround(
+			near.length > 0 ? path.dirname(near[0]) : cwd,
+			near.length > 0
+		);
+		if (near.length === 0 && around.length === 0 && here.isErr())
+			return here;
+		return ok(
+			near.length > 0 ? { near, around } : { near: around, around: [] }
+		);
+	}
+
 	async selectHere(): Promise<ReloadableSelection> {
 		const directory = this.environmentService.cwd;
 		return this.selectionOf(
@@ -148,8 +173,18 @@ export class CoreConfigService implements ConfigService {
 		);
 	}
 
-	async selectCovering(
-		targets: readonly (string | undefined)[]
+	selectCovering(
+		targets: readonly (string | undefined)[],
+		namedScopePaths = false
+	): Promise<Result<CoveredTargets, Error>> {
+		return this.discovery.whileLookingUp(() =>
+			this.cover(targets, namedScopePaths)
+		);
+	}
+
+	private async cover(
+		targets: readonly (string | undefined)[],
+		namedScopePaths: boolean
 	): Promise<Result<CoveredTargets, Error>> {
 		const selections = new Map<string, ReloadableSelection>();
 		const found = new Map<string, { indexes: number[]; whole: boolean }>();
@@ -158,20 +193,32 @@ export class CoreConfigService implements ConfigService {
 		for (const [index, target] of targets.entries())
 			if (target !== undefined)
 				coversAt.set(index, await this.coversOf(target));
-		const named = targets.includes(undefined)
-			? [...coversAt.values()].flat().filter(({ whole }) => whole)
+		const isNamed = (index: number) =>
+			coversAt.get(index)?.some(({ whole }) => whole) ?? false;
+		const scoped = targets.some(
+			(target, index) =>
+				target === undefined || (namedScopePaths && !isNamed(index))
+		);
+		const named = scoped
+			? [...coversAt.values()]
+					.flat()
+					.filter(({ whole }) => whole)
+					.map(({ file }) => ({ file, whole: false }))
 			: [];
+		let instances: { near: string[]; around: string[] } | undefined;
 		for (const [index, target] of targets.entries()) {
+			if (namedScopePaths && scoped && isNamed(index)) continue;
 			let covers: ConfigCover[];
-			if (target === undefined && named.length > 0)
-				covers = named.map(({ file }) => ({ file, whole: false }));
+			if (named.length > 0 && (namedScopePaths || target === undefined))
+				covers = named;
 			else if (target === undefined) {
-				const here = await this.select([]);
-				if (here.isErr()) return here;
-				covers = [{ file: here.value.entries[0].file, whole: false }];
-				selections.set(covers[0].file, here.value);
+				if (!instances) {
+					const found = await this.instanceConfigs();
+					if (found.isErr()) return found;
+					instances = found.value;
+				}
+				covers = instances.near.map((file) => ({ file, whole: false }));
 			} else covers = coversAt.get(index)!;
-			if (named.length > 0 && covers.some(({ whole }) => whole)) continue;
 			if (covers.length === 0) {
 				uncovered.push(index);
 				continue;
@@ -199,13 +246,9 @@ export class CoreConfigService implements ConfigService {
 				whole,
 			})),
 			uncovered,
+			named: named.length > 0,
+			around: instances?.around ?? [],
 		});
-	}
-
-	async namedConfigs(): Promise<string[]> {
-		return (await this.discovery.list(this.environmentService.cwd)).filter(
-			(file) => !isDefaultConfigFileName(path.basename(file))
-		);
 	}
 
 	configsHere(): Promise<string[]> {
@@ -273,7 +316,18 @@ export class CoreConfigService implements ConfigService {
 
 	async coversOf(target: string): Promise<ConfigCover[]> {
 		const cover = await this.defaultCover(target);
-		return cover ? [cover] : this.namedCovers(target);
+		if (
+			cover &&
+			(cover.whole ||
+				(await this.reads(cover.file, target, true)) !== false)
+		)
+			return [cover];
+		const named = await this.namedCovers(target);
+		if (named.length > 0) return named;
+		const { readers, unreadable } = await this.readersBeside(target);
+		const files =
+			readers.length > 0 ? readers : cover ? [cover.file] : unreadable;
+		return files.map((file) => ({ file, whole: false }));
 	}
 
 	private async defaultCover(
@@ -290,40 +344,88 @@ export class CoreConfigService implements ConfigService {
 	}
 
 	async readersOf(target: string): Promise<string[]> {
-		const folder = (await this.fileSystemService.isDirectory(target))
-			? target
-			: path.dirname(target);
-		const stop = commonAncestor([folder, this.environmentService.cwd]);
+		const { readers, unreadable } = await this.readersBeside(target);
+		return readers.length > 0 ? readers : unreadable;
+	}
+
+	private async readersBeside(
+		target: string
+	): Promise<{ readers: string[]; unreadable: string[] }> {
 		const readers: string[] = [];
-		for (const file of await this.discovery.configsBeside(target, stop)) {
-			const sourcePaths = validFile(await this.read(file))?.config
-				.sourcePaths;
-			if (sourcePaths && (await this.covers(sourcePaths, target)))
-				readers.push(file);
+		const unreadable: string[] = [];
+		for (const file of await this.discovery.configsAround(target)) {
+			const reads = await this.reads(file, target);
+			if (reads) readers.push(file);
+			else if (reads === undefined) unreadable.push(file);
 		}
-		return readers;
+		return { readers: await this.uncompiledFirst(readers), unreadable };
 	}
 
 	private async namedCovers(target: string): Promise<ConfigCover[]> {
-		const covers: ConfigCover[] = [];
-		for (const file of await this.discovery.namedConfigsAbove(target)) {
-			const entry = await this.read(file);
-			const sourcePaths =
-				entry.status === "valid"
-					? entry.config.sourcePaths
-					: entry.sourcePaths;
-			if (sourcePaths && !(await this.covers(sourcePaths, target)))
-				continue;
-			covers.push({ file, whole: false });
-		}
-		return covers;
+		const files: string[] = [];
+		for (const file of await this.discovery.namedConfigsAbove(target))
+			if ((await this.reads(file, target)) !== false) files.push(file);
+		return (await this.uncompiledFirst(files)).map((file) => ({
+			file,
+			whole: false,
+		}));
+	}
+
+	/**
+	 * A config that compiles, such as a Darklua `dist`, reads the same sources
+	 * as the one that doesn't, and warns until its compiler has run.
+	 */
+	private async uncompiledFirst(files: string[]): Promise<string[]> {
+		const compiles = await Promise.all(
+			files.map(
+				async (file) =>
+					validFile(await this.read(file))?.config.compiledPath !==
+					undefined
+			)
+		);
+		const plain = files.filter((_, index) => !compiles[index]);
+		return plain.length > 0 ? plain : files;
+	}
+
+	/**
+	 * Undefined for a config whose source paths can't be read. With `orNone`,
+	 * a config with no source paths reads through its tree alone.
+	 */
+	private async reads(
+		file: string,
+		target: string,
+		orNone = false
+	): Promise<boolean | undefined> {
+		const entry = await this.read(file);
+		const config = entry.status === "valid" ? entry.config : undefined;
+		const sourcePaths =
+			entry.status === "valid"
+				? entry.config.sourcePaths
+				: entry.sourcePaths;
+		if (!sourcePaths) return undefined;
+		if (orNone && sourcePaths.length === 0) return true;
+		const holds = (folder: string) =>
+			samePath(target, folder) || isInside(target, folder);
+		return (
+			(await this.covers(sourcePaths, target)) ||
+			(config?.compiledPath !== undefined &&
+				holds(config.compiledPath)) ||
+			(config?.project
+				.mountedPaths()
+				.some(({ path: mounted }) =>
+					holds(
+						path.resolve(config.projectDir, rojoPathTarget(mounted))
+					)
+				) ??
+				false)
+		);
 	}
 
 	private async covers(
 		sourcePaths: readonly string[],
 		target: string
 	): Promise<boolean> {
-		const isFolder = await this.fileSystemService.isDirectory(target);
+		const isFolder = await this.isFolder(target);
 		const folder = isFolder ? target : path.dirname(target);
 		return (
 			coversFolder(sourcePaths, folder) ||
@@ -350,8 +452,17 @@ export class CoreConfigService implements ConfigService {
 		}
 	}
 
-	async read(file: string): Promise<ConfigEntry> {
-		return (await ManagedConfig.open(file, this.loader)).entry;
+	read(file: string): Promise<ConfigEntry> {
+		return this.discovery.remembered(
+			`entry\0${file}`,
+			async () => (await ManagedConfig.open(file, this.loader)).entry
+		);
+	}
+
+	private isFolder(target: string): Promise<boolean> {
+		return this.discovery.remembered(`folder\0${target}`, () =>
+			this.fileSystemService.isDirectory(target)
+		);
 	}
 
 	registerFolderCheck(check: ConfigFolderCheck): Disposable {

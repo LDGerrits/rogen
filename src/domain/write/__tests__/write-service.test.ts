@@ -222,12 +222,8 @@ describe("LocatedDiagnosis of an instance asked about", () => {
 });
 
 describe("skippedNotes", () => {
-	const ask = { command: "check", lead: "Check it" };
-
-	const notesOf = (
-		skipped: Parameters<typeof skippedNotes>[0]["skipped"],
-		named: string[] = []
-	) => skippedNotes({ skipped, named }, "/repo", ask);
+	const notesOf = (skipped: Parameters<typeof skippedNotes>[0]["skipped"]) =>
+		skippedNotes({ skipped }, "/repo");
 
 	it("should say an instance no file places has nothing to check", () => {
 		expect(
@@ -267,34 +263,11 @@ describe("skippedNotes", () => {
 		]);
 	});
 
-	it("should point at the one config that reads a path", () => {
-		expect(
-			notesOf([
-				{
-					path: "/repo/shared/A.luau",
-					reason: "noConfig",
-					readers: ["/repo/lobby/default.rogen.json"],
-				},
-			])
-		).toEqual([
-			"note: shared/A.luau: no config at or above it reads it, but another config's source paths overlap it. Check it through that config: 'rogen check lobby/default.rogen.json'.",
-		]);
-	});
-
-	it("should name no config to go through when there is none", () => {
+	it("should say no config reads a path", () => {
 		expect(
 			notesOf([{ path: "/repo/shared/A.luau", reason: "noConfig" }])
-		).toEqual(["note: shared/A.luau: no config at or above it reads it."]);
-	});
-
-	it("should name the configs here to go through", () => {
-		expect(
-			notesOf(
-				[{ path: "/repo/shared/A.luau", reason: "noConfig" }],
-				["/repo/game.rogen.json", "/repo/lobby.rogen.json"]
-			)
 		).toEqual([
-			"note: shared/A.luau: no config at or above it reads it. Check it through one: rogen check game.rogen.json or lobby.rogen.json.",
+			"note: shared/A.luau: no config reads it.",
 		]);
 	});
 });

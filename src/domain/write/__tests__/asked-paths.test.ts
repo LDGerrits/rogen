@@ -73,12 +73,12 @@ describe("skippedUnplaced", () => {
 });
 
 describe("AskedPaths", () => {
-	const asked = new AskedPaths(
-		[abs("a.luau")],
-		[{ path: abs("a.luau") }],
-		{ groups: [], uncovered: [0] },
-		new Map([[0, []]])
-	);
+	const asked = new AskedPaths([abs("a.luau")], [{ path: abs("a.luau") }], {
+		groups: [],
+		uncovered: [0],
+		named: false,
+		around: [],
+	});
 
 	it("should list a path no config covers once, however many parts skip it", () => {
 		const part = {

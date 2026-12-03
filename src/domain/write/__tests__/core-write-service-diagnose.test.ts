@@ -291,30 +291,14 @@ describe("CoreWriteService.diagnose", () => {
 			expect(found.failing).toEqual([]);
 		});
 
-		it("should skip a path no config lies above, naming the configs that read it", async () => {
+		it("should check a path no config lies above through the configs beside it that read it", async () => {
 			await place("lobby");
 			const file = abs("places/shared/src/A.luau");
 
 			const found = (await ask(file)).unwrap();
 
-			expect(found.skipped).toEqual([
-				{
-					path: file,
-					reason: "noConfig",
-					readers: [abs("places/lobby/default.rogen.json")],
-				},
-			]);
+			expect(found.skipped).toEqual([]);
 			expect(found.failing).toEqual([]);
-		});
-
-		it("should give the configs here to name when a path has no reader", async () => {
-			await fs.writeFile(abs("game.rogen.json"), "{}");
-			await fs.writeFile(abs("elsewhere/B.luau"), "");
-
-			const found = (await ask("elsewhere/B.luau")).unwrap();
-
-			expect(found.skipped).toMatchObject([{ reason: "noConfig" }]);
-			expect(found.named).toEqual([abs("game.rogen.json")]);
 		});
 	});
 
@@ -438,10 +422,12 @@ describe("CoreWriteService.diagnose", () => {
 			});
 
 			it("should check the files that have a config and skip the rest", async () => {
+				await write("places/shared/Stray.client.luau");
+
 				const found = (
 					await askIn(
 						abs(),
-						"places/shared/src/Stray.client.luau",
+						"places/shared/Stray.client.luau",
 						"places/lobby/src/Buy.client.luau"
 					)
 				).unwrap();

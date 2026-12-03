@@ -1,9 +1,10 @@
 $ rogen where ServerScriptService.Main
-exit 1
-stderr:
-  error: No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one.
+exit 0
+stdout:
+  places/arena/default.rogen.json: places/arena/src/Main.server.luau -> ServerScriptService/Main · route server (suffix)
+  places/lobby/default.rogen.json: places/lobby/src/Main.server.luau -> ServerScriptService/Main · route server (suffix)
 
 $ rogen where
 exit 1
 stderr:
-  error: No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one.
+  error: No default.rogen.json or default.project.json in this folder. Configs are in "places/arena", "places/lobby". Run Rogen there, or name one.

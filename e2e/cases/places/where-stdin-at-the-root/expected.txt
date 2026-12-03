@@ -3,10 +3,10 @@ stdin:
   ReplicatedStorage.Shared.Common.Util:4: attempt to call nil
   ServerScriptService.Main:9: attempt to index nil
   Script 'ServerScriptService.Main', Line 9
-exit 1
+exit 0
 stdout:
-  ReplicatedStorage.Shared.Common.Util:4: attempt to call nil
+  places/shared/src/Common/Util.luau:4: attempt to call nil
   ServerScriptService.Main:9: attempt to index nil
   Script 'ServerScriptService.Main', Line 9
 stderr:
-  error: No default.rogen.json or default.project.json in this folder. Run 'rogen init' to create one.
+  warning: ServerScriptService.Main is placed by more than one file, so it is left as it is: places/arena/default.rogen.json: places/arena/src/Main.server.luau; places/lobby/default.rogen.json: places/lobby/src/Main.server.luau.

@@ -150,10 +150,6 @@ export class MockConfigService implements ConfigService {
 		return new MockConfigSelection(this.entries, this.home);
 	}
 
-	async namedConfigs(): Promise<string[]> {
-		return [];
-	}
-
 	async configsHere(): Promise<string[]> {
 		return this.entries.map(({ file }) => file);
 	}
@@ -190,10 +186,6 @@ export class MockConfigService implements ConfigService {
 
 	async firstNotConfig(): Promise<string | undefined> {
 		return undefined;
-	}
-
-	async readersOf(): Promise<string[]> {
-		return [];
 	}
 
 	async coversOf(target: string): Promise<ConfigCover[]> {
@@ -236,6 +228,8 @@ export class MockConfigService implements ConfigService {
 				whole,
 			})),
 			uncovered,
+			named: false,
+			around: [],
 		});
 	}
 

@@ -1,8 +1,10 @@
 import path from "path";
+import { compareByCodePoint } from "../../base/collections.js";
 import {
 	isInside,
 	relativeTo,
 	samePath,
+	commonAncestor,
 	selfAndAncestors,
 	toPosix,
 } from "../../base/path.js";
@@ -68,7 +70,17 @@ const isNamelessConfig = (base: string): boolean =>
 const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
 
+/** What marks the root of a project's repository, where a search stops. */
+const REPOSITORY_MARKERS = [
+	".git",
+	"rokit.toml",
+	"aftman.toml",
+	"foreman.toml",
+];
+
 export class ConfigDiscovery {
+	private kept: Map<string, Promise<unknown>> | undefined;
+
 	constructor(
 		private readonly checks: ReadonlySet<ConfigFolderCheck>,
 		@FileSystemService
@@ -345,13 +357,32 @@ export class ConfigDiscovery {
 			others.length > 0 ? ` It holds ${others.join(", ")}.` : "";
 		const above =
 			others.length === 0 ? await this.coverOf(directory) : undefined;
+		const places =
+			others.length === 0 && !above
+				? await this.nearestConfigs(directory)
+				: [];
+		const below =
+			others.length === 0 && !above && places.length === 0
+				? await this.configFoldersBelow(directory)
+				: [];
+		const folderOf = (folder: string) =>
+			`"${toPosix(relativeTo(this.environmentService.cwd, folder))}"`;
 		return new ProjectError(
 			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where}.${holds}`,
 			others.length > 0
 				? "Name one of them."
 				: above
-					? `A project is in "${toPosix(relativeTo(this.environmentService.cwd, path.dirname(above.file)))}". Run Rogen there, or name that folder.`
-					: "Run 'rogen init' to create one."
+					? `A project is in ${folderOf(path.dirname(above.file))}. Run Rogen there, or name that folder.`
+					: places.length > 0
+						? samePath(
+								path.dirname(places[0]),
+								this.environmentService.cwd
+							)
+							? `The folder you are in holds ${places.map((file) => path.basename(file)).join(", ")}. Name one of them.`
+							: `The configs nearest above are in ${folderOf(path.dirname(places[0]))}: ${places.map((file) => path.basename(file)).join(", ")}. Run Rogen there, or name one.`
+						: below.length > 0
+							? `Configs are in ${below.map(folderOf).join(", ")}. Run Rogen there, or name one.`
+							: "Run 'rogen init' to create one."
 		);
 	}
 
@@ -361,10 +392,38 @@ export class ConfigDiscovery {
 		);
 	}
 
-	async list(directory: string): Promise<string[]> {
-		const listing = await tryWithAsync(() =>
-			this.fileSystemService.readDirectory(directory)
+	async whileLookingUp<T>(run: () => Promise<T>): Promise<T> {
+		this.kept = new Map();
+		try {
+			return await run();
+		} finally {
+			this.kept = undefined;
+		}
+	}
+
+	remembered<T>(key: string, compute: () => Promise<T>): Promise<T> {
+		if (!this.kept) return compute();
+		let value = this.kept.get(key) as Promise<T> | undefined;
+		if (!value) this.kept.set(key, (value = compute()));
+		return value;
+	}
+
+	private listing(
+		folder: string
+	): Promise<Result<[string, FileType][], Error>> {
+		return this.remembered(`listing\0${folder}`, () =>
+			tryWithAsync(() => this.fileSystemService.readDirectory(folder))
 		);
+	}
+
+	list(directory: string): Promise<string[]> {
+		return this.remembered(`configs\0${directory}`, () =>
+			this.configsListed(directory)
+		);
+	}
+
+	private async configsListed(directory: string): Promise<string[]> {
+		const listing = await this.listing(directory);
 		return listing.isErr()
 			? []
 			: configFileNames(listing.value).map((name) =>
@@ -392,7 +451,15 @@ export class ConfigDiscovery {
 			.sort();
 	}
 
-	async adoptable(directory: string): Promise<string | undefined> {
+	adoptable(directory: string): Promise<string | undefined> {
+		return this.remembered(`adoptable\0${directory}`, () =>
+			this.plainProjectIn(directory)
+		);
+	}
+
+	private async plainProjectIn(
+		directory: string
+	): Promise<string | undefined> {
 		if (ignoresPathCase && (await this.holdsMisspelledDefault(directory)))
 			return undefined;
 		for (const name of RojoFile.DEFAULT_PROJECTS) {
@@ -489,6 +556,59 @@ export class ConfigDiscovery {
 		return undefined;
 	}
 
+	async nearestConfigs(start: string): Promise<string[]> {
+		for (const directory of await this.foldersUp(start)) {
+			if ((await this.defaultConfigs(directory)).length > 1) return [];
+			const configs = await this.configsIn(directory);
+			if (configs.length > 0) return configs;
+		}
+		return [];
+	}
+
+	private async configsIn(folder: string): Promise<string[]> {
+		const configs = await this.list(folder);
+		if (configs.length > 0) return configs;
+		const plain = await this.adoptable(folder);
+		return plain ? [plain] : [];
+	}
+
+	private async configFoldersBelow(
+		directory: string,
+		skip: (folder: string) => boolean = () => false
+	): Promise<string[]> {
+		const childrenOf = async (folder: string) => {
+			const listing = await this.listing(folder);
+			return (listing.isOk() ? listing.value : [])
+				.filter(
+					([name, type]) =>
+						isDirectoryType(type) &&
+						!name.startsWith(".") &&
+						name !== "node_modules"
+				)
+				.map(([name]) => path.join(folder, name))
+				.filter((child) => !skip(child));
+		};
+		const found: string[] = [];
+		const deeper: string[] = [];
+		for (const child of await childrenOf(directory))
+			if ((await this.configsIn(child)).length > 0) found.push(child);
+			else deeper.push(child);
+		const below = await Promise.all(deeper.map(childrenOf));
+		let budget = 200;
+		for (
+			let index = 0;
+			below.some((children) => index < children.length);
+			index++
+		)
+			for (const children of below) {
+				if (index >= children.length) continue;
+				if (budget-- <= 0) return found;
+				if ((await this.configsIn(children[index])).length > 0)
+					found.push(children[index]);
+			}
+		return found.sort(compareByCodePoint);
+	}
+
 	async namedConfigsAbove(target: string): Promise<string[]> {
 		const found: string[] = [];
 		for (const directory of await this.foldersUp(target))
@@ -500,35 +620,55 @@ export class ConfigDiscovery {
 		return found;
 	}
 
-	async configsBeside(target: string, stop: string): Promise<string[]> {
-		const folders = await this.foldersUp(target);
-		const stopAt = folders.findIndex((folder) => samePath(folder, stop));
-		let last = stopAt < 0 ? folders.length - 1 : stopAt;
-		for (const [index, folder] of folders.entries())
+	async configsAround(target: string, fromItsOwn = false): Promise<string[]> {
+		const start = (await this.fileSystemService.isDirectory(target))
+			? target
+			: path.dirname(target);
+		return this.remembered(`around\0${start}\0${fromItsOwn}`, () =>
+			this.searchAround(start, fromItsOwn)
+		);
+	}
+
+	private async searchAround(
+		start: string,
+		fromItsOwn: boolean
+	): Promise<string[]> {
+		const folders = [...selfAndAncestors(start)];
+		const root =
+			(await this.repositoryRoot(folders)) ??
+			commonAncestor([start, this.environmentService.cwd]);
+		const onTheWay = (child: string) =>
+			samePath(child, start) || isInside(start, child);
+		const last = folders.findIndex((folder) => samePath(folder, root));
+		for (const [index, directory] of folders.slice(0, last + 1).entries()) {
+			const found: string[] = [];
+			for (const folder of await this.configFoldersBelow(
+				directory,
+				onTheWay
+			))
+				found.push(...(await this.configsIn(folder)));
 			if (
-				await this.fileSystemService.exists(path.join(folder, ".git"))
-			) {
-				last = Math.max(last, index);
-				break;
-			}
-		const found: string[] = [];
-		for (const directory of folders.slice(0, last + 1)) {
-			const listing = await tryWithAsync(() =>
-				this.fileSystemService.readDirectory(directory)
-			);
-			for (const [name, type] of listing.isOk() ? listing.value : []) {
-				const child = path.join(directory, name);
-				if (
-					isDirectoryType(type) &&
-					!name.startsWith(".") &&
-					name !== "node_modules" &&
-					!samePath(child, target) &&
-					!isInside(target, child)
-				)
-					found.push(...(await this.list(child)));
-			}
+				found.length > 0 ||
+				((index > 0 || !fromItsOwn) &&
+					(await this.configsIn(directory)).length > 0)
+			)
+				return found;
 		}
-		return found;
+		return [];
+	}
+
+	private async repositoryRoot(
+		folders: readonly string[]
+	): Promise<string | undefined> {
+		for (const folder of folders)
+			for (const marker of REPOSITORY_MARKERS)
+				if (
+					await this.remembered(`exists\0${folder}\0${marker}`, () =>
+						this.fileSystemService.exists(path.join(folder, marker))
+					)
+				)
+					return folder;
+		return undefined;
 	}
 
 	private async foldersUp(target: string): Promise<string[]> {

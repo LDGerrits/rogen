@@ -1,4 +1,4 @@
-import { samePath, toPosix } from "../../base/path.js";
+import { toPosix } from "../../base/path.js";
 import { uniqueDiagnostics } from "../../platform/diagnostics/diagnostic.js";
 import { SkippedPath } from "./write-service.js";
 import { CoveredTargets } from "../config/config-service.js";
@@ -13,8 +13,7 @@ export class AskedPaths {
 	constructor(
 		readonly args: readonly string[],
 		readonly asked: readonly Asked[],
-		private readonly covering: CoveredTargets,
-		private readonly readers: ReadonlyMap<number, readonly string[]>
+		private readonly covering: CoveredTargets
 	) {}
 
 	static pathAt(asked: readonly Asked[], index: number): string {
@@ -23,6 +22,16 @@ export class AskedPaths {
 
 	get groups(): CoveredTargets["groups"] {
 		return this.covering.groups;
+	}
+
+	get around(): readonly string[] {
+		return this.covering.around;
+	}
+
+	get instanceArgs(): (readonly [string, string])[] {
+		return this.asked.flatMap((one, index) =>
+			"instance" in one ? [[one.instance, this.args[index]] as const] : []
+		);
 	}
 
 	argsAt(indexes: readonly number[]): string[] {
@@ -35,28 +44,13 @@ export class AskedPaths {
 	}
 
 	get uncovered(): SkippedPath[] {
-		const askedPaths = this.asked.flatMap((one) =>
-			"path" in one ? [one.path] : []
-		);
-		return this.covering.uncovered.flatMap((index): SkippedPath[] => {
-			const readers = this.readers.get(index)!;
-			const askedReader = readers.some((reader) =>
-				askedPaths.some((asked) => samePath(asked, reader))
-			);
-			if (askedReader) return [];
-			return [
-				{
-					path: AskedPaths.pathAt(this.asked, index),
-					reason: "noConfig",
-					...(readers.length > 0 && { readers }),
-				},
-			];
-		});
+		return this.covering.uncovered.map((index) => ({
+			path: AskedPaths.pathAt(this.asked, index),
+			reason: "noConfig",
+		}));
 	}
 
-	mergeDiagnoses(
-		parts: readonly Omit<Diagnosis, "named">[]
-	): Omit<Diagnosis, "named"> {
+	mergeDiagnoses(parts: readonly Diagnosis[]): Diagnosis {
 		const diagnostics = uniqueDiagnostics(
 			parts.flatMap(({ diagnostics }) => diagnostics)
 		);
@@ -78,6 +72,7 @@ export class AskedPaths {
 		const configs = parts.flatMap((part) => part.configs);
 		return {
 			everyFile: false,
+			named: this.covering.named,
 			asked: this.covered,
 			configs,
 			errors: uniqueDiagnostics(parts.flatMap((part) => part.errors)),

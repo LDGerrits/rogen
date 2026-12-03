@@ -427,13 +427,20 @@ describe("where command", () => {
 			await write("src/Util.luau");
 		});
 
-		it("should say why it lists nothing for the config, though another path is named", async () => {
+		it("should answer a path named with it through its mount, not through the default", async () => {
 			const result = await run({ _: ["lib", "src/Util.luau"] });
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"default.rogen.json: src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
+				"src/Util.luau -> ReplicatedStorage/Lib/Util · inside the mount at ReplicatedStorage/Lib, which Rojo reads",
 			]);
+			expect(logService.texts("notice")).toEqual([]);
+		});
+
+		it("should say why it lists nothing for the config, though another config is named", async () => {
+			const result = await run({ _: ["lib", "default"] });
+
+			expect(result.isOk()).toBe(true);
 			expect(logService.texts("notice")).toEqual([
 				"lib.rogen.json has no routes; its tree mounts src. Name a file to see how Rojo reads it.",
 			]);
@@ -556,44 +563,53 @@ describe("where command", () => {
 			]);
 		});
 
-		it("should skip a file that no config covers with a note, and succeed", async () => {
+		it("should answer shared code through the places beside it that read it", async () => {
 			const result = await run({
 				_: ["places/shared/src/Common/Util.luau"],
 			});
 
 			expect(result.isOk()).toBe(true);
-			expect(printed()).toEqual([]);
-			expect(logService.texts("warn")).toEqual([]);
-			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/src/Common/Util.luau: no config at or above it reads it, but other configs' source paths overlap it. See where it lands through one: 'rogen where places/arena/default.rogen.json' or 'rogen where places/lobby/default.rogen.json'.",
+			expect(printed()).toEqual([
+				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * (fallback)",
 			]);
+			expect(logService.texts("notice")).toEqual([]);
 		});
 
-		it("should name the named configs of the working folder as the way to see where it lands", async () => {
-			await writeConfig("game.rogen.json", {
-				name: "game",
-				routes: ROUTES,
+		it("should answer shared code through the place named with it alone", async () => {
+			await writeConfig("places/arena/default.rogen.json", {
+				name: "Arena",
+				sourcePaths: ["../shared/src", "src"],
+				routes: { ...ROUTES, "*": "ReplicatedStorage/Arena" },
 			});
 
-			await write("places/shared/Common/Util.luau");
+			const result = await run({
+				_: [
+					"places/arena/default.rogen.json",
+					"places/shared/src/Common/Util.luau",
+				],
+			});
 
-			await run({ _: ["places/shared/Common/Util.luau"] });
-
-			expect(logService.texts("notice")).toEqual([
-				"note: places/shared/Common/Util.luau: no config at or above it reads it. See where it lands through one: rogen where game.rogen.json.",
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Arena/Common/Util · route * (fallback)",
+			]);
+			expect(logService.texts("note")).toEqual([
+				'  require(game:GetService("ReplicatedStorage").Arena.Common.Util)',
 			]);
 		});
 
-		it("should list a file that no config covers under skipped in the JSON document", async () => {
+		it("should list a file that no config reads under skipped in the JSON document", async () => {
+			await write("places/shared/Common/Util.luau");
+
 			await run({
-				_: ["places/shared/src/Common/Util.luau"],
+				_: ["places/shared/Common/Util.luau"],
 				json: true,
 			});
 
 			expect(JSON.parse(printed().join("\n"))).toMatchObject({
 				skipped: [
 					{
-						path: "/repo/places/shared/src/Common/Util.luau",
+						path: "/repo/places/shared/Common/Util.luau",
 						reason: "noConfig",
 					},
 				],
@@ -601,9 +617,11 @@ describe("where command", () => {
 		});
 
 		it("should answer the files it can and skip the one it can't", async () => {
+			await write("places/shared/Common/Util.luau");
+
 			const result = await run({
 				_: [
-					"places/shared/src/Common/Util.luau",
+					"places/shared/Common/Util.luau",
 					"places/lobby/src/Server/Only.luau",
 				],
 			});
@@ -634,6 +652,87 @@ describe("where command", () => {
 			expect((result as { error: Error }).error.message).toContain(
 				"No default.rogen.json or default.project.json in this folder"
 			);
+		});
+
+		it("should not read the places beside when the place's own config answers, so their errors stay out", async () => {
+			await fs.createDirectory("/repo/.git");
+			await fs.writeFile(
+				"/repo/places/lobby/default.rogen.json",
+				"{ nope"
+			);
+			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });
+
+			const result = await harness.run("where", {
+				positionals: ["ServerScriptService.Main"],
+				options: {},
+			});
+
+			expect(result.isOk()).toBe(true);
+			expect(harness.log.texts("result")).toEqual([
+				"src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+			]);
+		});
+
+		it("should not answer by the places beside when the place's own config is broken", async () => {
+			await fs.createDirectory("/repo/.git");
+			await fs.writeFile(
+				"/repo/places/lobby/default.rogen.json",
+				"{ nope"
+			);
+			const harness = commandHarness({ fs, cwd: "/repo/places/lobby" });
+
+			const result = await harness.run("where", {
+				positionals: ["ServerScriptService.Main"],
+				options: {},
+			});
+
+			expect(result.isErr()).toBe(true);
+			expect(harness.log.texts("result").join("\n")).not.toContain(
+				"arena"
+			);
+		});
+
+		it("should answer a path and an instance only a place beside has together, passing over places beside it can't read", async () => {
+			await fs.createDirectory("/repo/.git");
+			await fs.writeFile(
+				"/repo/places/broken/default.rogen.json",
+				"{ nope"
+			);
+			await writeConfig("places/twice/default.rogen.json", {});
+			await writeConfig("places/twice/default.rogen.jsonc", {});
+			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });
+
+			const result = await harness.run("where", {
+				positionals: [
+					"src/Server/Main.luau",
+					"ServerScriptService.Only",
+				],
+				options: {},
+			});
+
+			expect(result.isOk()).toBe(true);
+			expect(harness.log.texts("result")).toEqual([
+				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+			]);
+		});
+
+		it("should answer an instance from a place's folder by that place first, else by the places beside it", async () => {
+			await fs.createDirectory("/repo/.git");
+			const harness = commandHarness({ fs, cwd: "/repo/places/arena" });
+
+			await harness.run("where", {
+				positionals: [
+					"ServerScriptService.Main",
+					"ServerScriptService.Only",
+				],
+				options: {},
+			});
+
+			expect(harness.log.texts("result")).toEqual([
+				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+			]);
 		});
 
 		it("should read the place's config for a bare instance from the place's folder", async () => {
@@ -704,6 +803,60 @@ describe("where command", () => {
 			expect(printed()).toEqual([
 				"src/game/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
 			]);
+		});
+
+		it("should answer an instance through every place here, and leave out the places without it", async () => {
+			await write("src/game/Server/Only.luau");
+
+			const result = await run({ _: ["ServerScriptService.Only"] });
+
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+			]);
+		});
+
+		it("should not call a place without routes empty when another place has the instance", async () => {
+			await writeConfig("world.rogen.json", {
+				name: "world",
+				tree: { $className: "DataModel" },
+			});
+			await write("src/game/Server/Only.luau");
+
+			await run({ _: ["ServerScriptService.Only"] });
+
+			expect(logService.texts("notice")).toEqual([]);
+		});
+
+		it("should keep the answer of each place named for an instance, though only one has it", async () => {
+			await write("src/game/Server/Only.luau");
+
+			await run({ _: ["game", "lobby", "ServerScriptService.Only"] });
+
+			expect(printed()).toEqual([
+				"game.rogen.json: src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"lobby.rogen.json: ServerScriptService.Only -> no file places it · a new file goes in src/lobby/Server/",
+			]);
+		});
+
+		it("should answer an instance no place has through each place, by where a new file goes", async () => {
+			const result = await run({ _: ["ServerScriptService.None"] });
+
+			expect(result.isOk()).toBe(true);
+			expect(printed()).toEqual([
+				"game.rogen.json: ServerScriptService.None -> no file places it · a new file goes in src/game/Server/",
+				"lobby.rogen.json: ServerScriptService.None -> no file places it · a new file goes in src/lobby/Server/",
+			]);
+		});
+
+		it("should refuse a name that is no config and no file, and name the configs", async () => {
+			const result = await run({ _: ["lobbby", "src/common/Util.luau"] });
+
+			const { error } = result as { error: Error };
+			expect(error).toBeInstanceOf(UsageError);
+			expect(error.message).toBe(
+				'"lobbby" is not a config here, and no file or folder has that name. Name one of game, lobby, or a path.'
+			);
 		});
 
 		it("should still place a file that no config is named for", async () => {
@@ -1022,6 +1175,71 @@ describe("where command", () => {
 			expect(text()).toBe("");
 		});
 
+		it("should write a compiled script as the file Rojo reads, whose lines Studio counts, and name its source", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "out",
+				syncRules: [
+					{ pattern: "*.lang", use: "moduleScript", suffix: ".lang" },
+				],
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Lib: { $path: "lib" } },
+				},
+			});
+			await write("lib/Thing.luau");
+			await write("src/Inventory/Server/Save.lang");
+			await write("out/Inventory/Server/Save.luau");
+
+			const result = await pipe(
+				"ServerScriptService.Inventory.Save:12: x\nReplicatedStorage.Lib.Thing:3: y"
+			);
+
+			expect(result.isOk()).toBe(true);
+			expect(text()).toBe(
+				toNative(
+					"out/Inventory/Server/Save.luau:12: x\nlib/Thing.luau:3: y"
+				)
+			);
+			expect(logService.texts("notice")).toEqual([
+				`note: ${toNative("out/Inventory/Server/Save.luau")} is compiled from ${toNative("src/Inventory/Server/Save.lang")}, which has the code to change.`,
+			]);
+		});
+
+		it("should give the compiled file of an instance a config compiles in the JSON document", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "out",
+				syncRules: [
+					{ pattern: "*.lang", use: "moduleScript", suffix: ".lang" },
+				],
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Lib: { $path: "lib" } },
+				},
+			});
+			await write("src/Inventory/Server/Save.lang");
+			await write("lib/Thing.luau");
+
+			await run({
+				_: [
+					"ServerScriptService.Inventory.Save",
+					"ReplicatedStorage.Lib.Thing",
+				],
+				json: true,
+			});
+
+			const { locations } = JSON.parse(printed().join("\n")) as {
+				locations: { status: string; synced?: string }[];
+			};
+			expect(
+				locations.map(({ status, synced }) => [status, synced])
+			).toEqual([
+				["placed", "/repo/out/Inventory/Server/Save.luau"],
+				["mounted", undefined],
+			]);
+		});
+
 		it("should write both forms Studio prints as file:line and leave the other text as it is", async () => {
 			await writeConfig("default.rogen.json", {
 				routes: ROUTES,
@@ -1167,13 +1385,34 @@ describe("where command", () => {
 				});
 			};
 
-			it("should print the text as it is, then fail, at the root, which no config is at", async () => {
-				const result = await pipe("ServerScriptService.Only:5: b");
+			it("should fail before it rewrites when a config named beside '-' can't be read", async () => {
+				await writeJson("places/lobby/default.rogen.jsonc", {});
+
+				const result = await pipe(
+					"ServerScriptService.Only:5: b",
+					"places/lobby"
+				);
 
 				expect(result.isErr()).toBe(true);
 				expect(text()).toBe("ServerScriptService.Only:5: b");
-				expect((result as { error: Error }).error.message).toContain(
-					"No default.rogen.json or default.project.json in this folder"
+			});
+
+			it("should refuse a name that is no config and no file where no config is", async () => {
+				const result = await run({ _: ["lobbby"] });
+
+				expect((result as { error: Error }).error.message).toBe(
+					'"lobbby" is not a config here, and no file or folder has that name. Name a config or a path.'
+				);
+			});
+
+			it("should rewrite by the places below the root, and leave a line two places place apart", async () => {
+				const result = await pipe(
+					"ServerScriptService.Only:5: b\nServerScriptService.Main:2: c"
+				);
+
+				expect(result.isOk()).toBe(true);
+				expect(text()).toBe(
+					`${toNative("places/lobby/src/Server/Only.luau")}:5: b\nServerScriptService.Main:2: c`
 				);
 			});
 
