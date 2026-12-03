@@ -1157,6 +1157,33 @@ describe("where command", () => {
 			]);
 		});
 
+		it("should give each line Studio named in one script, and the line over a plain answer about the file", async () => {
+			await run({
+				_: [
+					"src/Inventory/Server/Save.luau",
+					"ServerScriptService.Inventory.Save:12",
+					"ServerScriptService.Inventory.Save:30",
+				],
+			});
+
+			expect(printed()).toEqual([
+				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+				`${toNative("src/Inventory/Server/Save.luau")}:30 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+			]);
+		});
+
+		it("should give no line for a data file, whose lines aren't those of the module Rojo makes", async () => {
+			await write("src/Inventory/Server/Prices.json");
+
+			await run({ _: ["ServerScriptService.Inventory.Prices:5"] });
+
+			expect(printed()[0]).toMatch(
+				new RegExp(
+					`^${toNative("src/Inventory/Server/Prices.json").replace(/\\/g, "\\\\")} -> `
+				)
+			);
+		});
+
 		it("should give the instance and the line in the JSON document", async () => {
 			await run({
 				_: ["Script 'ServerScriptService.Inventory.Save', Line 7"],

@@ -50,7 +50,12 @@ function describeLocation(
 ): string {
 	const relative = (file: string) => relativeTo(cwd, file);
 	const synced = location.status === "placed" ? location.synced : undefined;
-	const at = line === undefined || synced !== undefined ? "" : `:${line}`;
+	const at =
+		line === undefined ||
+		synced !== undefined ||
+		!/\.luau?$/.test(location.source)
+			? ""
+			: `:${line}`;
 	const inCompiled =
 		line !== undefined && synced !== undefined
 			? ` · line ${line} is in ${relative(synced)}`

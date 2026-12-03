@@ -50,7 +50,9 @@ export const hasError = (answer: Answer): boolean =>
 	answer.kind === "file" && answer.diagnostics.some(isError);
 
 const sourceOf = (answer: Answer): string =>
-	answer.kind === "file" ? answer.location.source : answer.instance;
+	answer.kind === "file"
+		? `${answer.location.source}${answer.line === undefined ? "" : `:${answer.line}`}`
+		: answer.instance;
 
 export class WhereAnswers {
 	readonly errors: readonly Diagnostic[];
@@ -124,7 +126,12 @@ export class WhereAnswers {
 
 	bySource(): Answer[][] {
 		const bySource = groupBy(this.answers, sourceOf);
-		const sources = [...bySource.keys()];
+		const sources = [...bySource.keys()].filter(
+			(source) =>
+				![...bySource.keys()].some((other) =>
+					other.startsWith(`${source}:`)
+				)
+		);
 		if (this.sorted) sources.sort();
 		else if (this.asked.length > 1) {
 			const rank = new Map(
