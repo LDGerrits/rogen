@@ -131,10 +131,37 @@ jobs:
             - name: Check the Shards Passed
               run: test "${{ needs.binary.result }}" = success
 
+    # The package installed from its tarball, outside the repository, must run
+    # with nothing but its own files and the optional fsevents.
+    packed:
+        name: End-to-end tests on the npm package
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: "npm"
+
+            - name: Install Rojo
+              uses: CompeyDev/setup-rokit@v0.2.1
+              with:
+                  cache: true
+
+            - name: Install Dependencies
+              run: npm ci --workspaces=false --prefer-offline --no-audit --no-fund
+
+            - name: Test the npm Package
+              run: npm run test:packed
+
     # macOS ignores case in paths and links /tmp elsewhere, which the unit tests
     # and the agent hook meet; the rest of the end-to-end suite stays on Linux.
+    # Only macOS installs fsevents, so the npm package is tested here too.
     macos:
-        name: Unit and hook tests on macOS
+        name: Unit, hook and npm package tests on macOS
         runs-on: macos-latest
         steps:
             - name: Checkout Code
@@ -159,6 +186,9 @@ jobs:
 
             - name: Agent Hook Test
               run: npm run test:e2e -- e2e/hook.test.ts
+
+            - name: Test the npm Package
+              run: npm run test:packed
 
     coverage:
         name: Publish test coverage badge
