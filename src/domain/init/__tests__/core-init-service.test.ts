@@ -3551,14 +3551,14 @@ describe("CoreInitService", () => {
 			);
 		});
 
-		it("should not compare when Rojo can't read the project file", async () => {
+		it("should say it didn't compare when Rojo can't read the project file", async () => {
 			answer("", 1);
 
 			const plan = await planned();
 
 			expect(plan?.action).toBe("lift");
-			expect(plan?.notes.join("\n")).not.toContain(
-				"Rojo isn't available"
+			expect(plan?.notes.at(-1)).toBe(
+				"Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it."
 			);
 		});
 

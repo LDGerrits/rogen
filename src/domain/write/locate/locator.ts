@@ -6,7 +6,11 @@ import {
 import path from "path";
 import { compareByCodePoint, groupBy } from "../../../base/collections.js";
 import { contains, toPosix } from "../../../base/path.js";
-import { ignoringGlob } from "../../../base/glob.js";
+import {
+	escapedGlobPrefix,
+	ignoringGlob,
+	withGlobBody,
+} from "../../../base/glob.js";
 import { Result, err, ok } from "../../../base/result.js";
 import {
 	Diagnostic,
@@ -310,10 +314,24 @@ class ConfigLocator {
 			),
 			config.syncRules
 		);
+		const ignored = [
+			...config.ignored,
+			...new RojoProject(projectFile).globIgnorePaths.map((glob) =>
+				withGlobBody(glob, (body) =>
+					path.posix.join(
+						escapedGlobPrefix(toPosix(config.projectDir)),
+						body
+					)
+				)
+			),
+		];
 		const mounted: LandedFile[] = [];
 		const unsure: string[] = [];
 		for (const source of asked) {
-			const landed = await instances.landingsOf(source);
+			const landed = await instances.landingsOf(
+				source,
+				(file) => ignoringGlob(file, ignored) !== undefined
+			);
 			mounted.push(...landed.landed);
 			if (landed.unsure) unsure.push(source);
 		}

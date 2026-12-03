@@ -102,6 +102,9 @@ export class LiftCheck {
 		);
 		return ran.isOk() && ran.value.code === 0
 			? ran.value.stdout
-			: { kind: "same" };
+			: {
+					kind: "unchecked",
+					note: `Rojo couldn't read ${file}, so init couldn't check that the lifted config builds what Rojo builds from it.`,
+				};
 	}
 }

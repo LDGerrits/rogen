@@ -29,9 +29,13 @@ export class MountedInstances {
 	/**
 	 * The instances the mounts put a file at. A project file in a folder below
 	 * a mount decides what the folder holds, and names it, which this doesn't
-	 * read, so such a file is unsure.
+	 * read, so such a file is unsure. A file inside a mount that `isIgnored`
+	 * matches lands nowhere.
 	 */
-	async landingsOf(source: string): Promise<{
+	async landingsOf(
+		source: string,
+		isIgnored: (file: string) => boolean = () => false
+	): Promise<{
 		readonly landed: LandedFile[];
 		readonly unsure: boolean;
 	}> {
@@ -41,6 +45,7 @@ export class MountedInstances {
 		for (const mount of this.mounts.all) {
 			const target = toPosix(mount.path);
 			const inside = containsPath(target, at);
+			if (inside && isIgnored(at)) continue;
 			if (
 				at === target ||
 				(inside && !(await this.holdsProject(target, at)))
