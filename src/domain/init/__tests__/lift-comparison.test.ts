@@ -242,6 +242,23 @@ describe("LiftComparison", () => {
 			).toEqual([]);
 		});
 
+		it("should say when a file is put more times than Rojo put it", () => {
+			const map = sourcemap(
+				folder("ReplicatedStorage", module("Util", "src/Util.luau"))
+			);
+
+			expect(
+				compare(map, [landed("src/Util.luau", util)], {
+					mounted: [
+						landed("src/Util.luau", util),
+						landed("src/Util.luau", util),
+					],
+				})
+			).toEqual([
+				"ReplicatedStorage/Util: Rojo puts src/Util.luau here once; the lifted config puts it 2 times.",
+			]);
+		});
+
 		it("should say when a module would be a script and when a script would be a module", () => {
 			const map = sourcemap(
 				folder("ReplicatedStorage", module("Util", "src/Util.luau"), {

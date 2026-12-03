@@ -82,8 +82,7 @@ export class AgentSetup implements Setup<AgentChoices> {
 					).map(({ fileName }) => fileName)
 				)
 			);
-		const requested = this.questions.choices.agentHook === true;
-		builder.addAgentHook(this.hooks, hook, requested);
+		builder.addAgentHook(this.hooks, hook);
 		if (
 			!hook &&
 			this.hooks.offered &&
@@ -120,9 +119,9 @@ export class AgentSetup implements Setup<AgentChoices> {
 			builder.addNote(
 				`Left ${joinedWithAnd(damaged)} alone: ${damaged.length === 1 ? "it isn't" : "they aren't"} valid UTF-8, and init would replace what it can't read. Convert ${damaged.length === 1 ? "it" : "them"} to UTF-8, then run 'rogen init --agent-rules'.`
 			);
-		for (const { fileName, target } of this.agentFile.brokenLinks)
+		for (const fileName of this.agentFile.brokenLinks)
 			builder.addNote(
-				`Left ${fileName} alone: it links to ${target}, which doesn't exist, so the agent that reads ${fileName} gets no rules. Create ${target}, or ${fileName === "AGENTS.md" ? "remove the link" : `link ${fileName} to AGENTS.md`}, then run 'rogen init --agent-rules'.`
+				`Left ${fileName} alone: it links to a file that doesn't exist, so the agent that reads ${fileName} gets no rules. Create that file, or ${fileName === "AGENTS.md" ? "remove the link" : `link ${fileName} to AGENTS.md`}, then run 'rogen init --agent-rules'.`
 			);
 		if (this.agentFile.hasBlock && this.questions.choices.agentRules)
 			builder.addNote(
@@ -137,8 +136,7 @@ export class AgentSetup implements Setup<AgentChoices> {
 			builder.addNote(
 				`The Rogen hook of ${joinedWithAnd(restoring)} runs ${HOOK_SCRIPT_FILE}, which is missing, so init writes it back.`
 			);
-		for (const note of this.hooks.notes(hook, requested))
-			builder.addNote(note);
+		for (const note of this.hooks.notes()) builder.addNote(note);
 		if (this.hookUnfound)
 			builder.addWarning(
 				AgentSetup.noCodingAgent(

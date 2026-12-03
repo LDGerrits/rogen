@@ -160,7 +160,7 @@ export class MockConfigService implements ConfigService {
 			.filter((file) => path.dirname(file) === folder);
 	}
 
-	async defaultFolderHere(): Promise<Error | undefined> {
+	async writerAt(): Promise<string | undefined> {
 		return undefined;
 	}
 
@@ -229,7 +229,7 @@ export class MockConfigService implements ConfigService {
 			})),
 			uncovered,
 			named: false,
-			around: [],
+			around: async () => [],
 		});
 	}
 

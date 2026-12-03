@@ -56,6 +56,18 @@ describe("UnmountedSources", () => {
 		expect(warnings[0].message).toContain('"$path"');
 	});
 
+	it("should tell a plain Rojo project to mount the folder or route the files with init", async () => {
+		await write("src/A.luau", "src/B.luau");
+
+		const [warning] = await warningsOf({
+			file: abs("default.project.json"),
+		});
+
+		expect(warning.message).toContain(
+			`Mount the folder with "$path", or run 'rogen init' to route them.`
+		);
+	});
+
 	it("should name the files, the first three in the message and every one as related", async () => {
 		await write(
 			"src/A.luau",

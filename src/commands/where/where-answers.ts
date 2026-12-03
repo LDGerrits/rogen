@@ -1,3 +1,4 @@
+import { InstanceReference } from "../../domain/roblox/roblox.js";
 import { groupBy } from "../../base/collections.js";
 import { containsPath } from "../../base/path.js";
 import { joinedBriefly } from "../../base/strings.js";
@@ -24,6 +25,7 @@ interface FileAnswer {
 	readonly location: FileLocation;
 	readonly root: string;
 	readonly instance?: string;
+	readonly line?: number;
 	readonly diagnostics: readonly Diagnostic[];
 }
 
@@ -48,7 +50,9 @@ export const hasError = (answer: Answer): boolean =>
 	answer.kind === "file" && answer.diagnostics.some(isError);
 
 const sourceOf = (answer: Answer): string =>
-	answer.kind === "file" ? answer.location.source : answer.instance;
+	answer.kind === "file"
+		? `${answer.location.source}${answer.line === undefined ? "" : `:${answer.line}`}`
+		: answer.instance;
 
 export class WhereAnswers {
 	readonly errors: readonly Diagnostic[];
@@ -122,7 +126,12 @@ export class WhereAnswers {
 
 	bySource(): Answer[][] {
 		const bySource = groupBy(this.answers, sourceOf);
-		const sources = [...bySource.keys()];
+		const sources = [...bySource.keys()].filter(
+			(source) =>
+				![...bySource.keys()].some((other) =>
+					other.startsWith(`${source}:`)
+				)
+		);
 		if (this.sorted) sources.sort();
 		else if (this.asked.length > 1) {
 			const rank = new Map(
@@ -200,12 +209,16 @@ function answersOf(
 ): Answer[] {
 	const { config, files: locations, instances } = located;
 	const { file } = config;
-	const answer = (location: FileLocation, instance?: string): FileAnswer => ({
+	const answer = (
+		location: FileLocation,
+		reference?: InstanceReference
+	): FileAnswer => ({
 		kind: "file",
 		config: file,
 		location,
 		root: config.projectName,
-		...(instance !== undefined && { instance }),
+		...(reference && { instance: reference.text }),
+		...(reference?.line !== undefined && { line: reference.line }),
 		diagnostics: diagnosis.of(location),
 	});
 	return [
@@ -213,7 +226,7 @@ function answersOf(
 		...instances.flatMap(
 			({ reference, files, folders, fixes }): Answer[] =>
 				files.length > 0
-					? files.map((file) => answer(file, reference.text))
+					? files.map((file) => answer(file, reference))
 					: [
 							{
 								kind: "instance",

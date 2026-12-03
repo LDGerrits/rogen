@@ -216,17 +216,27 @@ describe("DraftFileReader", () => {
 		);
 	});
 
-	it("should read a link of the disk and fail on a path it doesn't have", async () => {
+	it("should follow a link of the disk and fail on a path it doesn't have", async () => {
 		await base.createSymbolicLink(at("src", "Old.luau"), at("Link"));
 		const reader = draftOf({});
 
-		expect(await reader.readLink(at("Link"))).toBe(at("src", "Old.luau"));
-		await expect(reader.readLink(at("Nope"))).rejects.toMatchObject({
+		expect(await reader.realPath(at("Link"))).toBe(
+			await base.realPath(at("src", "Old.luau"))
+		);
+		await expect(reader.realPath(at("Nope"))).rejects.toMatchObject({
 			code: "ENOENT",
 		});
 		await expect(
-			draftOf({ removed: [at("Link")] }).readLink(at("Link"))
+			draftOf({ removed: [at("Link")] }).realPath(at("Link"))
 		).rejects.toMatchObject({ code: "ENOENT" });
+	});
+
+	it("should give a file of the draft as it is", async () => {
+		const reader = draftOf({
+			files: new Map([[at("New.luau"), "return 1"]]),
+		});
+
+		expect(await reader.realPath(at("New.luau"))).toBe(at("New.luau"));
 	});
 
 	it("should refuse every write", async () => {

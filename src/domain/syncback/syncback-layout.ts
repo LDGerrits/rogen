@@ -93,11 +93,6 @@ export class SyncbackLayout {
 		return this.mounted.some((mount) => containsPosix(folder, mount));
 	}
 
-	/** Whether the config's tree mounts a folder that holds `file`. */
-	isMounted(file: string): boolean {
-		return this.mounted.some((mount) => containsPosix(mount, file));
-	}
-
 	/** The file of another source path that `source` stands in front of. */
 	fileReplacedBy(source: string): string | undefined {
 		const root = this.rootOf(source);

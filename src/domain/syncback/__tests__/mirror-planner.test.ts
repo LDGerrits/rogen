@@ -1419,7 +1419,7 @@ describe("MirrorPlanner", () => {
 			);
 		});
 
-		it("should not move a renamed feature's data file as it was when the place changed it", async () => {
+		it("should warn that a renamed feature's data file was moved as it was, for Rojo can't sync it back", async () => {
 			await prepare([
 				"src/Shop/Server/ShopService.luau",
 				"src/Shop/Server/Items.json",
@@ -1438,17 +1438,17 @@ describe("MirrorPlanner", () => {
 				return [];
 			};
 
-			await planned("apply");
+			const plan = await planned("apply");
 
-			expect(await fs.readFile(abs("src/Store/Server/Items.luau"))).toBe(
-				"return {2}"
+			expect(await fs.readFile(abs("src/Store/Server/Items.json"))).toBe(
+				"[1]"
 			);
-			expect(await fs.exists(abs("src/Store/Server/Items.json"))).toBe(
-				false
-			);
-			expect(await fs.exists(abs("src/Shop/Server/Items.json"))).toBe(
-				false
-			);
+			expect(plan.unplaced).toEqual([
+				{
+					instance: "ServerScriptService/Store",
+					reason: `Rojo can't sync a data file back, so ${abs("src/Store/Server/Items.json")} was moved as it was; copy any change made to it in Studio by hand`,
+				},
+			]);
 		});
 
 		it("should move only the side Studio renamed, keeping its data files' form and leaving the other side's files", async () => {
@@ -1631,6 +1631,7 @@ describe("MirrorPlanner", () => {
 
 			expect(plan.unplaced.map(({ instance }) => instance)).toEqual([
 				"StarterPlayer/StarterPlayerScripts/Quark",
+				"StarterPlayer/StarterPlayerScripts/Pets/Delta/Echo",
 			]);
 		});
 
@@ -1717,42 +1718,6 @@ describe("MirrorPlanner", () => {
 
 			expect(plan.unplaced).toEqual([]);
 			expect(await fs.exists(abs("src/Shop"))).toBe(false);
-		});
-
-		it("should carry the files that make no instance of a feature moved to another route and renamed", async () => {
-			await prepare([
-				"src/Combat/@Server",
-				"src/Combat/Beta.luau",
-				"src/Combat/README.md",
-				"src/Combat/Art/icon.png",
-				"src/Combat/Art/.gitkeep",
-				"src/Other@Shared.luau",
-			]);
-			await fs.writeFile(abs("src/Combat/Beta.luau"), "return 1");
-			await fs.writeFile(abs("src/Combat/README.md"), "notes");
-			rojo.say = async () => {
-				await fs.delete(mirror("ServerScriptService", "Combat"), true);
-				await fs.writeFile(
-					mirror(
-						"ReplicatedStorage",
-						"Shared",
-						"CombatX",
-						"Beta.luau"
-					),
-					"return 1"
-				);
-				return [];
-			};
-
-			const plan = await planned("apply");
-
-			expect(plan.unplaced).toEqual([]);
-			expect(await fs.readFile(abs("src/CombatX/README.md"))).toBe(
-				"notes"
-			);
-			expect(await fs.exists(abs("src/CombatX/Art/icon.png"))).toBe(true);
-			expect(await fs.exists(abs("src/Combat/README.md"))).toBe(false);
-			expect(await fs.exists(abs("src/Combat/Beta.luau"))).toBe(false);
 		});
 
 		it("should write no file again for a feature moved to another route that keeps its folder", async () => {

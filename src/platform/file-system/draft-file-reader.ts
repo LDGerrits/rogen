@@ -37,28 +37,13 @@ const indexBy = (moves: readonly Move[], side: "from" | "to") => {
 	return index;
 };
 
-const firstFrom = (positions: readonly number[] | undefined, from: number) => {
-	if (positions === undefined) return undefined;
-	let low = 0;
-	let high = positions.length;
-	while (low < high) {
-		const middle = (low + high) >> 1;
-		if (positions[middle]! < from) low = middle + 1;
-		else high = middle;
-	}
-	return positions[low];
-};
+const firstFrom = (positions: readonly number[] | undefined, from: number) =>
+	positions?.find((position) => position >= from);
 
 const lastBefore = (positions: readonly number[] | undefined, end: number) => {
-	if (positions === undefined) return undefined;
-	let low = 0;
-	let high = positions.length;
-	while (low < high) {
-		const middle = (low + high) >> 1;
-		if (positions[middle]! < end) low = middle + 1;
-		else high = middle;
-	}
-	return low === 0 ? undefined : positions[low - 1];
+	for (let at = (positions?.length ?? 0) - 1; at >= 0; at--)
+		if (positions![at]! < end) return positions![at];
+	return undefined;
 };
 
 const beforeMove = (at: string, { from, to }: Move) =>
@@ -160,10 +145,13 @@ export class DraftFileReader implements FileSystemService {
 		return DraftFileReader.readOnly();
 	}
 
-	async readLink(filePath: string): Promise<string> {
-		const source = this.sourceOf(path.resolve(filePath));
+	async realPath(filePath: string): Promise<string> {
+		const resolved = path.resolve(filePath);
+		if (this.files.has(resolved) || this.folders.has(resolved))
+			return resolved;
+		const source = this.sourceOf(resolved);
 		if (source === undefined) throw DraftFileReader.missing(filePath);
-		return this.base.readLink(source);
+		return this.base.realPath(source);
 	}
 
 	async writeFile(): Promise<void> {
@@ -209,12 +197,7 @@ export class DraftFileReader implements FileSystemService {
 		const source = this.sourceOf(resolved);
 		const listed =
 			source === undefined ? undefined : await this.baseEntries(source);
-		const untouched = this.moves.length === 0 && !this.anyRemoved;
 		for (const [name, type] of listed ?? []) {
-			if (untouched) {
-				entries.set(name, type);
-				continue;
-			}
 			const child = path.join(resolved, name);
 			if (
 				!(this.anyRemoved && this.removed.has(child)) &&

@@ -6,7 +6,11 @@ import {
 import path from "path";
 import { compareByCodePoint, groupBy } from "../../../base/collections.js";
 import { contains, toPosix } from "../../../base/path.js";
-import { ignoringGlob } from "../../../base/glob.js";
+import {
+	escapedGlobPrefix,
+	ignoringGlob,
+	withGlobBody,
+} from "../../../base/glob.js";
 import { Result, err, ok } from "../../../base/result.js";
 import {
 	Diagnostic,
@@ -38,9 +42,7 @@ import {
 	WritePipeline,
 	diagnosticsOf,
 } from "../write-pipeline.js";
-import { ProjectFileStaleness } from "../check/project-file-staleness.js";
-import { ConfigSpelling } from "../check/config-spelling.js";
-import { UnwrittenMounts } from "../check/unwritten-mounts.js";
+import { ConfigWarnings } from "../check/config-warnings.js";
 import { CheckedConfig, FailedConfig, SyncWarnings } from "../write.js";
 import { TreeMounts } from "../write-tree.js";
 import { MountedInstances } from "./mounted-instances.js";
@@ -102,8 +104,8 @@ export class Locator {
 	): Promise<Result<CheckedLocations[], DiagnosticsError>> {
 		const located = await this.run(configs, query, SyncWarnings.unknown);
 		if (located.isErr()) return located;
-		const staleness =
-			this.instantiationService.createInstance(ProjectFileStaleness);
+		const warnings =
+			this.instantiationService.createInstance(ConfigWarnings);
 		const checked: CheckedLocations[] = [];
 		for (const { locations, run, planned } of located.value.runs) {
 			const { config } = locations;
@@ -115,7 +117,7 @@ export class Locator {
 			).diagnostics;
 			if (run.stoppedAt === "end") {
 				const { prepared } = run;
-				const stale = await staleness.diagnostic(config, async () =>
+				const added = await warnings.diagnostics(config, async () =>
 					planned
 						? this.configLocator(
 								config,
@@ -127,16 +129,7 @@ export class Locator {
 					config,
 					{
 						...prepared.findings,
-						warnings: [
-							...prepared.findings.warnings,
-							...(await this.instantiationService
-								.createInstance(UnwrittenMounts)
-								.diagnostics(config)),
-							...(await this.instantiationService
-								.createInstance(ConfigSpelling)
-								.diagnostics(config)),
-							...(stale ? [stale] : []),
-						],
+						warnings: [...prepared.findings.warnings, ...added],
 					},
 					prepared.summary,
 					prepared.readFiles
@@ -246,6 +239,7 @@ class ConfigLocator {
 				});
 			}
 			({ files, raised } = planned.value);
+			files = await this.withCompiledOnDisk(files);
 			pathsRun = planned.value;
 			if (instances.length === 0)
 				return ok({
@@ -321,10 +315,24 @@ class ConfigLocator {
 			),
 			config.syncRules
 		);
+		const ignored = [
+			...config.ignored,
+			...new RojoProject(projectFile).globIgnorePaths.map((glob) =>
+				withGlobBody(glob, (body) =>
+					path.posix.join(
+						escapedGlobPrefix(toPosix(config.projectDir)),
+						body
+					)
+				)
+			),
+		];
 		const mounted: LandedFile[] = [];
 		const unsure: string[] = [];
 		for (const source of asked) {
-			const landed = await instances.landingsOf(source);
+			const landed = await instances.landingsOf(
+				source,
+				(file) => ignoringGlob(file, ignored) !== undefined
+			);
 			mounted.push(...landed.landed);
 			if (landed.unsure) unsure.push(source);
 		}
@@ -414,16 +422,10 @@ class ConfigLocator {
 					return location;
 				const instancePath = await mounted.instanceOf(location.source);
 				if (!instancePath) return location;
-				const { isLuau, isLuauModule, isDataModule } = RojoFile.at(
+				const { codeKind: code } = RojoFile.at(
 					location.source,
 					this.config.syncRules
 				);
-				const code =
-					isLuauModule || isDataModule
-						? "module"
-						: isLuau
-							? "script"
-							: undefined;
 				return {
 					...location,
 					instancePath:
@@ -675,6 +677,18 @@ class ConfigLocator {
 				!index.isPlanned(target) && (await this.isOnDisk(target))
 			);
 		return (source) => known.get(source) ?? !index.isPlanned(source);
+	}
+
+	private withCompiledOnDisk(
+		files: readonly FileLocation[]
+	): Promise<FileLocation[]> {
+		return Promise.all(
+			files.map(async (file) =>
+				file.status === "compiled"
+					? { ...file, exists: await this.isOnDisk(file.source) }
+					: file
+			)
+		);
 	}
 
 	private async isOnDisk(target: string): Promise<boolean> {

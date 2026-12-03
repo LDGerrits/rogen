@@ -242,62 +242,12 @@ const RESERVED_WORDS: ReadonlySet<string> = new Set([
 	"while",
 ]);
 
-const INSTANCE_MEMBERS: ReadonlySet<string> = new Set([
-	"AddTag",
-	"AncestryChanged",
-	"Archivable",
-	"AttributeChanged",
-	"Changed",
-	"ChildAdded",
-	"ChildRemoved",
-	"ClassName",
-	"ClearAllChildren",
-	"Clone",
-	"DescendantAdded",
-	"DescendantRemoving",
-	"Destroy",
-	"Destroying",
-	"FindFirstAncestor",
-	"FindFirstAncestorOfClass",
-	"FindFirstAncestorWhichIsA",
-	"FindFirstChild",
-	"FindFirstChildOfClass",
-	"FindFirstChildWhichIsA",
-	"FindFirstDescendant",
-	"GetActor",
-	"GetAttribute",
-	"GetAttributeChangedSignal",
-	"GetAttributes",
-	"GetChildren",
-	"GetDebugId",
-	"GetDescendants",
-	"GetFullName",
-	"GetPropertyChangedSignal",
-	"GetTags",
-	"HasTag",
-	"IsA",
-	"IsAncestorOf",
-	"IsDescendantOf",
-	"IsPropertyModified",
-	"Name",
-	"Parent",
-	"QueryDescendants",
-	"RemoveTag",
-	"ResetPropertyToDefault",
-	"SetAttribute",
-	"UniqueId",
-	"WaitForChild",
-]);
-
 const indexedNames = (names: readonly string[]): string =>
 	names
 		.map((name) =>
-			INSTANCE_MEMBERS.has(name)
-				? `:WaitForChild(${JSON.stringify(name)})`
-				: /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&
-					  !RESERVED_WORDS.has(name)
-					? `.${name}`
-					: `[${JSON.stringify(name)}]`
+			/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !RESERVED_WORDS.has(name)
+				? `.${name}`
+				: `[${JSON.stringify(name)}]`
 		)
 		.join("");
 
@@ -377,8 +327,8 @@ export function containerClassName(instancePath: readonly string[]): string {
 export class InstanceReference {
 	private static readonly GAME_PREFIX = /^game[./]/;
 	private static readonly QUOTED = /'([^']+)'/;
-	private static readonly COLON_LINE = /^[^:]*:\d+/;
-	private static readonly LINE_AFTER_QUOTE = /^[\s,(]*line\s+\d+/i;
+	private static readonly COLON_LINE = /^[^:]*:(\d+)/;
+	private static readonly LINE_AFTER_QUOTE = /^[\s,(]*line\s+(\d+)/i;
 	private static readonly PLAYER_COPY =
 		/^Players([./])[^./]+[./](PlayerScripts|PlayerGui|Backpack)(?=[./]|$)/;
 	private static readonly CHARACTER_SCRIPTS = [
@@ -394,8 +344,12 @@ export class InstanceReference {
 	private constructor(
 		readonly text: string,
 		readonly separator: "." | "/",
-		readonly namesScript: boolean
+		readonly line?: number
 	) {}
+
+	get namesScript(): boolean {
+		return this.line !== undefined;
+	}
 
 	static parse(input: string): InstanceReference | undefined {
 		const quote = InstanceReference.QUOTED.exec(input);
@@ -412,15 +366,16 @@ export class InstanceReference {
 			);
 		const separator = text.includes("/") ? "/" : ".";
 		const [service] = text.split(separator);
+		const line = quote
+			? InstanceReference.LINE_AFTER_QUOTE.exec(
+					input.slice(quote.index + quote[0].length)
+				)?.[1]
+			: InstanceReference.COLON_LINE.exec(unquoted)?.[1];
 		return isSupportedService(service)
 			? new InstanceReference(
 					text,
 					separator,
-					quote
-						? InstanceReference.LINE_AFTER_QUOTE.test(
-								input.slice(quote.index + quote[0].length)
-							)
-						: InstanceReference.COLON_LINE.test(unquoted)
+					line === undefined ? undefined : Number(line)
 				)
 			: undefined;
 	}
@@ -437,7 +392,7 @@ export class InstanceReference {
 				this.separator
 			),
 			this.separator,
-			this.namesScript
+			this.line
 		);
 	}
 

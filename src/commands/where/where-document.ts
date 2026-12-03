@@ -31,6 +31,8 @@ const instancePathShape = S.array(S.string);
 
 const fileEntryBase = {
 	config: S.string,
+	instance: S.optional(S.string),
+	line: S.optional(S.integer),
 	source: S.string,
 	exists: S.boolean,
 	diagnostics: S.array(diagnosticShape),
@@ -101,6 +103,8 @@ export const whereDocumentShape = S.object({
 
 interface FileEntryBase {
 	readonly config: string;
+	readonly instance?: string;
+	readonly line?: number;
 	readonly source: string;
 	readonly exists: boolean;
 	readonly diagnostics: readonly DiagnosticJson[];
@@ -249,6 +253,8 @@ function entryOf(answer: Answer, cwd: string): WhereEntry {
 
 		return {
 			config: configPath(cwd, answer.config),
+			...(answer.instance !== undefined && { instance: answer.instance }),
+			...(answer.line !== undefined && { line: answer.line }),
 			source: toNative(location.source),
 			status,
 			exists: location.exists,

@@ -66,7 +66,11 @@ export const pipelineOf = (
 ) =>
 	instantiationOf(
 		[FileSystemService, fs],
-		[EnvironmentService, new MockEnvironmentService("/repo")]
+		[EnvironmentService, new MockEnvironmentService("/repo")],
+		[
+			ConfigService,
+			new SyncDescriptor(CoreConfigService, [new ConfigChecks()]),
+		]
 	).createInstance(WritePipeline, index, [...syncTools, ...extraTools]);
 
 export const writeServiceOf = (

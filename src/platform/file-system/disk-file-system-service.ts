@@ -201,11 +201,8 @@ export class DiskFileSystemService implements FileSystemService {
 		await fs.promises.chmod(to, mode & 0o7777);
 	}
 
-	async readLink(filePath: string): Promise<string> {
-		return path.resolve(
-			path.dirname(filePath),
-			await fs.promises.readlink(filePath)
-		);
+	realPath(filePath: string): Promise<string> {
+		return fs.promises.realpath(filePath);
 	}
 
 	async lastModified(filePath: string): Promise<number> {

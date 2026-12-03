@@ -24,8 +24,8 @@ export class AskedPaths {
 		return this.covering.groups;
 	}
 
-	get around(): readonly string[] {
-		return this.covering.around;
+	around(): Promise<readonly string[]> {
+		return this.covering.around();
 	}
 
 	get instanceArgs(): (readonly [string, string])[] {

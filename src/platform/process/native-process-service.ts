@@ -120,11 +120,8 @@ function endTree(
 	pid: number,
 	child: childProcess.ChildProcess
 ): NodeJS.Timeout | undefined {
-	if (isWindows) {
-		void killWindowsTree(pid);
-		return undefined;
-	}
-	signalTree(pid, "SIGTERM", child);
+	if (isWindows) void killWindowsTree(pid);
+	else signalTree(pid, "SIGTERM", child);
 	return setTimeout(() => signalTree(pid, "SIGKILL", child), KILL_GRACE_MS);
 }
 
@@ -272,12 +269,7 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	private async end(): Promise<ProcessExit> {
 		const { pid } = this.child;
 		if (this.exit || pid === undefined) return this.exited;
-		if (isWindows) await killWindowsTree(pid);
-		else signalTree(pid, "SIGTERM", this.child);
-		const timer = setTimeout(
-			() => signalTree(pid, "SIGKILL", this.child),
-			KILL_GRACE_MS
-		);
+		const timer = endTree(pid, this.child);
 		try {
 			return await this.exited;
 		} finally {

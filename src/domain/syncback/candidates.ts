@@ -25,13 +25,14 @@ import {
 	ReverseRouter,
 	instancePathIn,
 } from "./reverse-router.js";
-import { isSameData } from "./is-same-data.js";
+import { UnplacedInstance } from "./syncback.js";
 import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
 
 export type CandidateSource = "rojo" | "rename" | "sibling" | "route" | "mark";
 
 export interface Candidate extends Proposal {
 	readonly source: CandidateSource;
+	readonly unplaced?: readonly UnplacedInstance[];
 }
 
 export interface WrittenInPlace extends Proposal {
@@ -197,7 +198,7 @@ export class Candidates {
 	}
 
 	private async renameFits(
-		{ instance, folder, files, renamed }: RenamedInstance,
+		{ folder, files, renamed }: RenamedInstance,
 		removed: PathSet
 	): Promise<boolean> {
 		if (
@@ -206,39 +207,15 @@ export class Candidates {
 				(await this.fileSystemService.exists(toNative(renamed))))
 		)
 			return false;
-		for (const [key, { target, keep }] of files) {
+		for (const { target } of files.values()) {
 			const to = toNative(target);
 			if (
 				this.workspace.isIgnored(target) ||
-				(!removed.has(to) &&
-					(await this.fileSystemService.exists(to))) ||
-				(keep !== undefined &&
-					(await this.isEdited(
-						keep,
-						`${instance.parentFolder}/${key}`
-					)))
+				(!removed.has(to) && (await this.fileSystemService.exists(to)))
 			)
 				return false;
 		}
 		return true;
-	}
-
-	/**
-	 * Whether the place changed a data module that the rename keeps as the
-	 * file it was, which would lose the change: Rojo can't write it back.
-	 */
-	private async isEdited(old: string, written: string): Promise<boolean> {
-		const text = await tryWithAsync(() =>
-			this.fileSystemService.readFile(toNative(old))
-		);
-		return (
-			text.isOk() &&
-			isSameData(
-				old,
-				text.value,
-				await this.workspace.readText(written)
-			) === false
-		);
 	}
 
 	private async renamedCandidate({
@@ -252,6 +229,7 @@ export class Candidates {
 		const name = instanceKey([...instance.parent, instance.name]);
 		const operations: Operation[] = [];
 		const landings: Landing[] = [];
+		const unplaced: UnplacedInstance[] = [];
 		for (const [key, { target, keep }] of files) {
 			const file = key.split("/");
 			const at = `${instance.parentFolder}/${key}`;
@@ -267,6 +245,15 @@ export class Candidates {
 				});
 				continue;
 			}
+			if (
+				keep !== undefined &&
+				new RojoFile(path.posix.basename(keep), SyncRules.DEFAULT)
+					.isDataModule
+			)
+				unplaced.push({
+					instance: name,
+					reason: `Rojo can't sync a data file back, so ${to} was moved as it was; copy any change made to it in Studio by hand`,
+				});
 			operations.push({
 				kind: "write",
 				file: to,
@@ -347,7 +334,7 @@ export class Candidates {
 				file: toNative(dir),
 				instance: name,
 			});
-		return { source: "rename", operations, landings };
+		return { source: "rename", operations, landings, unplaced };
 	}
 
 	private async routedCandidates(
@@ -418,9 +405,6 @@ export class Candidates {
 							}
 				);
 			}
-			operations.push(
-				...(await this.carriedFiles(instance, each, operations))
-			);
 			candidates.push({ source, operations, landings });
 		}
 		return { candidates, reason: "routing places it nowhere" };
@@ -473,122 +457,6 @@ export class Candidates {
 			files.map((file) => bytesOf(this.fileSystemService, toNative(file)))
 		);
 		return read.filter((bytes) => bytes !== undefined);
-	}
-
-	/**
-	 * A feature moved to another route and renamed in one edit has no folder
-	 * to follow, so the files of its old folder that make no instance, such
-	 * as a README, go to its new folder. The old folder is the one whose
-	 * every instance is gone and which held a file that came again.
-	 */
-	private async carriedFiles(
-		instance: AddedInstance,
-		home: NewHome,
-		written: readonly Operation[]
-	): Promise<Operation[]> {
-		const { layout } = this.workspace;
-		const texts = written.flatMap((operation) =>
-			operation.kind === "write" && operation.bytes.length > 0
-				? [operation]
-				: []
-		);
-		if (!instance.folder || texts.length === 0) return [];
-		const folders = new Set(
-			layout.placed.flatMap((file) =>
-				(file.folderNodes ?? []).map(({ folder }) => folder)
-			)
-		);
-		const vanished = [...folders]
-			.filter((folder) => {
-				const held = layout.placed.filter((file) =>
-					containsPosix(folder, file.source)
-				);
-				return (
-					held.length > 0 &&
-					held.every((file) =>
-						this.removed.has(toNative(file.source))
-					)
-				);
-			})
-			.sort((a, b) => a.length - b.length);
-		for (const folder of vanished) {
-			const olds = await this.bytesOfFiles(
-				layout.placed
-					.filter((file) => containsPosix(folder, file.source))
-					.map(({ source }) => source)
-			);
-			if (
-				!texts.some(({ bytes }) =>
-					olds.some((old) => sameBytes(old, bytes))
-				)
-			)
-				continue;
-			const [{ file, from }] = texts;
-			const depth = from!
-				.slice(instance.parentFolder.length + 1)
-				.split("/").length;
-			let into = toPosix(file);
-			for (let up = depth - 1; up > 0; up--)
-				into = path.posix.dirname(into);
-			if (home.contents) into = path.posix.dirname(into);
-			return into === folder
-				? []
-				: this.foreignOf(folder, into, instance);
-		}
-		return [];
-	}
-
-	private async foreignOf(
-		folder: string,
-		into: string,
-		instance: AddedInstance
-	): Promise<Operation[]> {
-		const { layout } = this.workspace;
-		const sources = new Set(layout.placed.map(({ source }) => source));
-		const name = instanceKey([...instance.parent, instance.name]);
-		const found: Operation[] = [];
-		const walk = async (dir: string): Promise<void> => {
-			const entries = await tryWithAsync(() =>
-				this.fileSystemService.readDirectory(toNative(dir))
-			);
-			for (const [entry, type] of entries.unwrapOr([])) {
-				const at = path.posix.join(dir, entry);
-				if (isDirectoryType(type)) {
-					await walk(at);
-					continue;
-				}
-				const to = toNative(
-					path.posix.join(into, path.posix.relative(folder, at))
-				);
-				if (
-					sources.has(at) ||
-					layout.isMounted(at) ||
-					entry === GITKEEP ||
-					entry.startsWith("@") ||
-					RojoFile.metaStemOf(entry) !== undefined ||
-					this.workspace.isIgnored(at) ||
-					(!this.removed.has(to) &&
-						(await this.fileSystemService.exists(to)))
-				)
-					continue;
-				found.push({
-					kind: "write",
-					file: to,
-					instance: name,
-					bytes: await this.fileSystemService.readFileBytes(
-						toNative(at)
-					),
-				});
-				if (!this.removed.has(toNative(at)))
-					found.push({
-						kind: "remove",
-						file: toNative(at),
-						instance: name,
-					});
-			}
-		};
-		await walk(folder);
-		return found;
 	}
 
 	private async forbidden(

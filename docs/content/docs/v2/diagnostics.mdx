@@ -739,7 +739,7 @@ Add `routes` so that Rogen places the files. Or mount the folder in the `tree` w
 
 Files that `globIgnorePaths` matches don't count.
 
-On a plain Rojo project, which has no config, only `rogen check` reports it. Rojo's commands run on that project as Rojo would, and Rojo says nothing about these files.
+On a plain Rojo project, which has no config, only `rogen check` reports it, and it says to mount the folder with `$path` or run `rogen init` to route the files. Rojo's commands run on that project as Rojo would, and Rojo says nothing about these files.
 
 ### `scan.noSyncedFiles` [#scan-nosyncedfiles]
 
@@ -1174,8 +1174,6 @@ Pin the tool, or fix the install that the quoted line points at. To see the full
 A toolchain shim on the PATH fails this way when its project doesn't pin the tool. The message then adds the command that pins it.
 
 When a toolchain file pins Rojo, a failing `--version` is most often a version that isn't installed on this machine yet, as after a fresh clone. The error is filed on that toolchain file, and the message adds its install command, such as `rokit install`.
-
-A toolchain file that is cut off, as after a crash while it was saved, is skipped by its manager. Rogen can't tell which pins it lost, so when Rojo can't run or isn't found, the error is filed on that file and says at which line it ends early.
 
 ### `rojo.syncRulesUnsupported` [#rojo-syncrulesunsupported]
 

@@ -24,13 +24,6 @@ function sourceOf(value: string): string | undefined {
 	return table?.[1];
 }
 
-function isCutOff(value: string): boolean {
-	const quote = value[0];
-	if (quote === '"' || quote === "'")
-		return value.length < 2 || !value.endsWith(quote);
-	return value.startsWith("{") && !value.endsWith("}");
-}
-
 export class ToolManifest {
 	static readonly FILE_NAMES: readonly string[] = MANAGERS.map(
 		({ fileName }) => fileName
@@ -40,8 +33,7 @@ export class ToolManifest {
 		readonly file: string,
 		private readonly manager: ToolchainManager,
 		private readonly tools: ReadonlyMap<string, string>,
-		private readonly text: string,
-		readonly cutOffAt?: number
+		private readonly text: string
 	) {}
 
 	static parse(file: string, text: string): ToolManifest | undefined {
@@ -51,21 +43,18 @@ export class ToolManifest {
 		if (!manager) return undefined;
 		const tools = new Map<string, string>();
 		let inTools = false;
-		let cutOffAt: number | undefined;
-		for (const [index, raw] of text.split(/\r?\n/).entries()) {
+		for (const raw of text.split(/\r?\n/)) {
 			const line = raw.replace(/\s+#.*$/, "").trim();
 			if (line.startsWith("[")) {
 				inTools = /^\[\s*tools\s*\]$/.test(line);
-				if (!line.endsWith("]")) cutOffAt ??= index + 1;
 				continue;
 			}
 			const entry = /^("[^"]+"|'[^']+'|[\w-]+)\s*=\s*(.+)$/.exec(line);
-			if (entry && isCutOff(entry[2])) cutOffAt ??= index + 1;
 			if (!inTools || !entry) continue;
 			const source = sourceOf(entry[2]);
 			if (source) tools.set(unquoted(entry[1]), source.toLowerCase());
 		}
-		return new ToolManifest(file, manager, tools, text, cutOffAt);
+		return new ToolManifest(file, manager, tools, text);
 	}
 
 	nameOf(repository: string): string | undefined {

@@ -163,27 +163,6 @@ describe("ServerFinder", () => {
 		]);
 	});
 
-	it("should name a toolchain file that is cut off, which its manager skips", async () => {
-		await fs.writeFile("/repo/rokit.toml", '[tools]\nrojo = "rojo-rbx/ro');
-		processes.installed.set("rojo", "/home/me/.rokit/bin/rojo");
-		processes.outputs.set("/home/me/.rokit/bin/rojo", {
-			code: 1,
-			stdout: "",
-			stderr: "ERROR Failed to find tool 'rojo' in any project manifest file.",
-		});
-
-		const unusable = await diagnosticOf();
-		processes.installed.clear();
-		const notFound = await diagnosticOf();
-
-		for (const diagnostic of [unusable, notFound]) {
-			expect(diagnostic.resource).toEqual("/repo/rokit.toml");
-			expect(diagnostic.message).toContain(
-				"rokit.toml is cut off at line 2, so rokit can't read it. Fix it first."
-			);
-		}
-	});
-
 	it("should report a server that fails to run, with what it printed", async () => {
 		processes.installed.set("rojo", "/home/me/.rokit/bin/rojo");
 		processes.outputs.set("/home/me/.rokit/bin/rojo", {

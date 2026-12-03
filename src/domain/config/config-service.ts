@@ -113,7 +113,7 @@ export interface CoveredTargets {
 	}[];
 	readonly uncovered: readonly number[];
 	readonly named: boolean;
-	readonly around: readonly string[];
+	around(): Promise<readonly string[]>;
 }
 
 export interface FailedConfigFile {
@@ -143,9 +143,9 @@ export interface ConfigService {
 	configsHere(): Promise<string[]>;
 	configsIn(folder: string): Promise<string[]>;
 	plainProjectsHere(): Promise<string[]>;
-	defaultFolderHere(): Promise<Error | undefined>;
 	resolveNames(args: readonly string[]): Promise<Result<string[], Error>>;
 	referenceTo(file: string, folder: string): Promise<string>;
+	writerAt(target: string): Promise<string | undefined>;
 
 	firstNotConfig(refs: readonly string[]): Promise<string | undefined>;
 	coversOf(target: string): Promise<ConfigCover[]>;

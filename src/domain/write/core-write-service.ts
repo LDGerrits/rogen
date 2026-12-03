@@ -44,8 +44,7 @@ import {
 	LocatedDiagnosis,
 	Locations,
 } from "./write-service.js";
-import { ConfigSpelling } from "./check/config-spelling.js";
-import { UnwrittenMounts } from "./check/unwritten-mounts.js";
+import { ConfigWarnings } from "./check/config-warnings.js";
 import {
 	AskedPaths,
 	outsideEveryConfig,
@@ -347,7 +346,7 @@ export class CoreWriteService implements WriteService {
 		nearer: Locations,
 		cwd: string
 	): Promise<Locations[]> {
-		if (asking.around.length === 0 || nearer.errors.length > 0) return [];
+		if (nearer.errors.length > 0) return [];
 		const placed = new Set(
 			nearer.configs.flatMap(({ instances }) =>
 				instances
@@ -360,7 +359,7 @@ export class CoreWriteService implements WriteService {
 			.map(([, arg]) => arg);
 		if (args.length === 0) return [];
 		const found: Locations[] = [];
-		for (const file of asking.around) {
+		for (const file of await asking.around()) {
 			const selection = await this.configService.select([file]);
 			const located = selection.isOk()
 				? await this.locate(selection.value, { args, cwd })
@@ -569,16 +568,9 @@ export class CoreWriteService implements WriteService {
 	private async withStaleness(
 		attempt: PreparedConfig
 	): Promise<PreparedConfig> {
-		const stale = await this.instantiationService
-			.createInstance(ProjectFileStaleness)
-			.diagnostic(attempt.config, async () => attempt.projectFile);
-		const unwritten = await this.instantiationService
-			.createInstance(UnwrittenMounts)
-			.diagnostics(attempt.config);
-		const spelling = await this.instantiationService
-			.createInstance(ConfigSpelling)
-			.diagnostics(attempt.config);
-		const added = [...unwritten, ...spelling, ...(stale ? [stale] : [])];
+		const added = await this.instantiationService
+			.createInstance(ConfigWarnings)
+			.diagnostics(attempt.config, async () => attempt.projectFile);
 		if (added.length === 0) return attempt;
 		return {
 			...attempt,

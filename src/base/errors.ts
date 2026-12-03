@@ -116,6 +116,9 @@ export class CancelledError extends KindedError {
 	readonly kind = "cancelled";
 }
 
+export const stoppedBeforeFinishing = (what: string) =>
+	new CancelledError(`${what} was stopped before it finished.`);
+
 export class UsageError extends KindedError {
 	override readonly name = "UsageError";
 	readonly kind = "usage";

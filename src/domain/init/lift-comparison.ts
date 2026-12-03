@@ -204,8 +204,8 @@ export class LiftComparison {
 			return at.length === 0
 				? `${here}: Rojo puts ${file} here; the lifted config doesn't place it.`
 				: `${here}: Rojo puts ${file} here; the lifted config puts it at ${joinedWithOr([...new Set(at.map((landed) => named(landed.instancePath)))])}.`;
-		if (count.landed < count.times)
-			return `${here}: Rojo puts ${file} here ${count.times} times; the lifted config puts it ${count.landed === 1 ? "once" : `${count.landed} times`}.`;
+		if (count.landed !== count.times)
+			return `${here}: Rojo puts ${file} here ${count.times === 1 ? "once" : `${count.times} times`}; the lifted config puts it ${count.landed === 1 ? "once" : `${count.landed} times`}.`;
 		const code = CODE_CLASSES[className];
 		return code && match.code && code !== match.code
 			? `${here}: Rojo makes ${file} a ${className}; the lifted config makes it ${match.code === "module" ? "a ModuleScript" : "a Script"}.`

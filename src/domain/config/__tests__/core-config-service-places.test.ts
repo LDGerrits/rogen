@@ -16,6 +16,9 @@ const ROUTES = { server: "ServerScriptService", "*": "ReplicatedStorage" };
 
 const onDisk = (file: string): string => path.resolve(file);
 
+const readersOf = async (target: string): Promise<string[]> =>
+	(await service.coversOf(target)).map(({ file }) => file);
+
 describe("CoreConfigService places", () => {
 	useConfigFixture();
 
@@ -196,7 +199,7 @@ describe("CoreConfigService selectCovering", () => {
 
 	it("should name the places that read shared code through their source paths", async () => {
 		expect(
-			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+			await readersOf(onDisk("/repo/places/shared/src/A.luau"))
 		).toEqual([
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
@@ -208,7 +211,7 @@ describe("CoreConfigService selectCovering", () => {
 		await start();
 		const file = onDisk("/repo/places/shared/src/A.luau");
 
-		expect(await service.readersOf(file)).toEqual([
+		expect(await readersOf(file)).toEqual([
 			"/repo/places/lobby/default.rogen.json",
 		]);
 
@@ -219,7 +222,7 @@ describe("CoreConfigService selectCovering", () => {
 		});
 		await start();
 
-		expect(await service.readersOf(file)).toEqual([
+		expect(await readersOf(file)).toEqual([
 			"/repo/places/arena/default.rogen.json",
 		]);
 	});
@@ -243,7 +246,7 @@ describe("CoreConfigService selectCovering", () => {
 		await start();
 
 		expect(
-			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+			await readersOf(onDisk("/repo/places/shared/src/A.luau"))
 		).toEqual([
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
@@ -266,18 +269,14 @@ describe("CoreConfigService selectCovering", () => {
 			});
 		await start();
 
-		expect(
-			await service.readersOf(onDisk("/repo/Packages/Promise.luau"))
-		).toEqual([
+		expect(await readersOf(onDisk("/repo/Packages/Promise.luau"))).toEqual([
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
 		]);
 	});
 
 	it("should name the readers of a folder by the folder itself", async () => {
-		expect(
-			await service.readersOf(onDisk("/repo/places/shared/src"))
-		).toEqual([
+		expect(await readersOf(onDisk("/repo/places/shared/src"))).toEqual([
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
 		]);
@@ -297,9 +296,9 @@ describe("CoreConfigService selectCovering", () => {
 	it("should name no reader for a file in no place's source paths", async () => {
 		await start();
 
-		expect(
-			await service.readersOf(onDisk("/repo/places/shared/A.luau"))
-		).toEqual([]);
+		expect(await readersOf(onDisk("/repo/places/shared/A.luau"))).toEqual(
+			[]
+		);
 	});
 
 	it("should find the readers from inside the shared folder up to the repository root", async () => {
@@ -307,7 +306,7 @@ describe("CoreConfigService selectCovering", () => {
 		await start({}, "/repo/places/shared");
 
 		expect(
-			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+			await readersOf(onDisk("/repo/places/shared/src/A.luau"))
 		).toEqual([
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
@@ -318,7 +317,7 @@ describe("CoreConfigService selectCovering", () => {
 		await start({}, "/repo/places/shared");
 
 		expect(
-			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+			await readersOf(onDisk("/repo/places/shared/src/A.luau"))
 		).toEqual([]);
 	});
 
@@ -327,7 +326,7 @@ describe("CoreConfigService selectCovering", () => {
 		await start({}, "/repo/places/shared");
 
 		expect(
-			await service.readersOf(onDisk("/repo/places/shared/src/A.luau"))
+			await readersOf(onDisk("/repo/places/shared/src/A.luau"))
 		).toEqual([
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
@@ -371,7 +370,7 @@ describe("CoreConfigService selectCovering", () => {
 				indexes,
 			])
 		).toEqual([["/repo/places/arena/default.rogen.json", [0, 1]]]);
-		expect(covered.around).toEqual([
+		expect(await covered.around()).toEqual([
 			"/repo/places/lobby/default.rogen.json",
 		]);
 	});
@@ -385,6 +384,7 @@ describe("CoreConfigService selectCovering", () => {
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
 		]);
+		expect(await covered.around()).toEqual([]);
 	});
 
 	it("should answer an undefined target through the places beside a folder without a config", async () => {
@@ -681,12 +681,6 @@ describe("CoreConfigService selectCovering for an instance", () => {
 			"/repo/places/lobby/default.rogen.json",
 			"/repo/places/match/default.rogen.json",
 		]);
-	});
-
-	it("should fail as before when the working directory holds a folder named as the default", async () => {
-		await fs.createDirectory("/repo/src/match/default.rogen.json");
-
-		expect((await filesOf("/repo/src/match")).isErr()).toBe(true);
 	});
 
 	it("should fail as before when the working directory holds a config that needs migrating", async () => {

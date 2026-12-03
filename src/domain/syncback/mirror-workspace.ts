@@ -24,7 +24,7 @@ import { AddedPath } from "./added-instances.js";
 import { instanceNameOf, instancePathIn } from "./reverse-router.js";
 import { RefusedNode, RojoSyncback } from "./rojo-syncback.js";
 import { SyncbackRequest, UnplacedInstance } from "./syncback.js";
-import { SyncbackLayout } from "./syncback-layout.js";
+import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
 import { SyncbackMirror } from "./syncback-mirror.js";
 import { MIRROR, SyncbackStaging } from "./syncback-staging.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
@@ -305,6 +305,35 @@ export class MirrorWorkspace {
 		return (
 			this.isUnread(target) ||
 			ignoringGlob(this.relative(target), this.unwritten) !== undefined
+		);
+	}
+
+	/**
+	 * Whether Rogen leaves a file alone: Rojo reads no instance from it, or a
+	 * `globIgnorePaths` glob matches it. A route marker is Rogen's own, and so
+	 * is a file in `mounted`. A file that Rojo read anyway, because the plan
+	 * removes it by itself, is not left alone for its glob.
+	 */
+	isForeign(
+		file: string,
+		{
+			mounted,
+			readByRojo = false,
+		}: { mounted?: ReadonlySet<string>; readByRojo?: boolean }
+	): boolean {
+		const name = path.basename(file);
+		if (
+			name === GITKEEP ||
+			name.startsWith("@") ||
+			RojoFile.metaStemOf(name) !== undefined
+		)
+			return false;
+		const posix = toPosix(file);
+		if (mounted?.has(posix)) return false;
+		return (
+			(!readByRojo && this.isIgnored(posix)) ||
+			RojoFile.at(posix, this.request.project.syncRules).kind ===
+				undefined
 		);
 	}
 

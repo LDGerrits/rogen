@@ -77,7 +77,7 @@ describe("AskedPaths", () => {
 		groups: [],
 		uncovered: [0],
 		named: false,
-		around: [],
+		around: async () => [],
 	});
 
 	it("should list a path no config covers once, however many parts skip it", () => {

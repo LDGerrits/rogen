@@ -276,6 +276,11 @@ export class RojoFile {
 		return use === "json" || use === "toml" || use === "yaml";
 	}
 
+	get codeKind(): "module" | "script" | undefined {
+		if (this.isLuauModule || this.isDataModule) return "module";
+		return this.isLuau ? "script" : undefined;
+	}
+
 	get scriptSuffix(): RojoScriptSuffix | undefined {
 		if (this.kind !== "script") return undefined;
 		return this.ownRule

@@ -10,9 +10,8 @@ import {
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { JsoncComments } from "../../base/jsonc-comments.js";
-import { joinPosix, normalizeDir } from "../../base/path.js";
+import { joinPosix } from "../../base/path.js";
 import { isProjectFileName } from "../rojo/rojo-project.js";
-import { RojoFile } from "../rojo/rojo.js";
 import { StarterProject } from "./starter-project.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
@@ -82,12 +81,7 @@ export class ProjectReader {
 	}
 
 	async withInitFolders(project: StarterProject): Promise<StarterProject> {
-		const mounted = project.mountedFolders();
-		const folders = [
-			...new Set(
-				mounted.flatMap((folder) => ProjectReader.foldersTo(folder))
-			),
-		];
+		const folders = project.mountedFolders();
 		const listings = await Promise.all(
 			folders.map(async (folder) => {
 				const entries = await tryWithAsync(() =>
@@ -105,67 +99,7 @@ export class ProjectReader {
 				([name]) => /^init\./.test(name) && !name.endsWith(".d.ts")
 			)
 		);
-		const projectFiles = [
-			...mounted.filter((target) =>
-				isProjectFileName(path.posix.basename(target))
-			),
-			...folders.flatMap((folder, at) =>
-				listings[at]
-					.filter(([name]) =>
-						RojoFile.DEFAULT_PROJECTS.includes(name)
-					)
-					.map(([name]) => joinPosix(folder, name))
-			),
-		];
-		const named = await Promise.all(
-			projectFiles.map(async (file) => {
-				const parsed = await this.read(file);
-				return parsed.isOk() ? parsed.value.name : undefined;
-			})
-		);
-		return project.withInitIn(
-			folders.filter((_, at) => holds[at]),
-			new Map(
-				projectFiles.map((file, at) => [
-					path.posix.dirname(file),
-					named[at] ?? path.posix.basename(path.posix.dirname(file)),
-				])
-			)
-		);
-	}
-
-	async withProjectsIn(
-		project: StarterProject,
-		folders: readonly string[]
-	): Promise<StarterProject> {
-		const named = await Promise.all(
-			folders.map(async (folder) => {
-				for (const file of RojoFile.DEFAULT_PROJECTS) {
-					const parsed = await this.read(joinPosix(folder, file));
-					if (parsed.isOk())
-						return [
-							normalizeDir(folder),
-							parsed.value.name ??
-								path.posix.basename(normalizeDir(folder)),
-						] as const;
-				}
-				return undefined;
-			})
-		);
-		return project.withProjectNames(
-			new Map(named.filter((entry) => entry !== undefined))
-		);
-	}
-
-	private static foldersTo(target: string): string[] {
-		const folders = [target];
-		for (
-			let up = path.posix.dirname(target);
-			up !== "." && up !== "..";
-			up = path.posix.dirname(up)
-		)
-			folders.push(up);
-		return folders;
+		return project.withInitIn(folders.filter((_, at) => holds[at]));
 	}
 
 	private unreadable(file: string, message: string): Diagnostic {

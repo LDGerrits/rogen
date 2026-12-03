@@ -218,6 +218,24 @@ describe("CoreWriteService.landings", () => {
 			]);
 		});
 
+		it("should not be put anywhere when the written project ignores it", async () => {
+			expect(
+				(
+					await landings(["Packages/Sub/B.luau", "Map.rbxm"], {
+						project: {
+							...project,
+							globIgnorePaths: ["Packages/Sub/*.luau"],
+						},
+					})
+				).mounted
+			).toEqual([
+				{
+					source: absPosix("Map.rbxm"),
+					instancePath: ["Workspace"],
+				},
+			]);
+		});
+
 		it("should not be put anywhere when no mount holds it, or none reads it", async () => {
 			await writeFiles(fs, "Packages/Skipped.bak");
 

@@ -9,10 +9,7 @@ import {
 	toPosix,
 } from "../../base/path.js";
 import { ignoresPathCase } from "../../base/platform.js";
-import {
-	Diagnostic,
-	errorDiagnostic,
-} from "../../platform/diagnostics/diagnostic.js";
+import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { IoError, ProjectError, UsageError } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
@@ -70,7 +67,6 @@ const isNamelessConfig = (base: string): boolean =>
 const isBareName = (ref: string): boolean =>
 	ref !== "" && ref !== "." && ref !== ".." && ref === path.basename(ref);
 
-/** What marks the root of a project's repository, where a search stops. */
 const REPOSITORY_MARKERS = [
 	".git",
 	"rokit.toml",
@@ -171,35 +167,7 @@ export class ConfigDiscovery {
 		if (!isBareName(ref)) return err(notFound(ref));
 		const file = await this.fileNamed(this.environmentService.cwd, ref);
 		if (file.isErr()) return err(file.error);
-		if (file.value) return ok({ file: file.value });
-		return err(
-			(await this.configFolder(this.environmentService.cwd, ref)) ??
-				notFound(ref)
-		);
-	}
-
-	private async configFolder(
-		directory: string,
-		stem: string
-	): Promise<DiagnosticsError | undefined> {
-		for (const extension of ["json", "jsonc"]) {
-			const folder = path.join(directory, `${stem}.rogen.${extension}`);
-			if (await this.fileSystemService.isDirectory(folder))
-				return new DiagnosticsError([
-					errorDiagnostic(
-						"config.unreadable",
-						{ resource: folder },
-						"the config could not be read: it is a folder."
-					),
-				]);
-		}
-		return undefined;
-	}
-
-	async defaultFolderIn(
-		directory: string
-	): Promise<DiagnosticsError | undefined> {
-		return this.configFolder(directory, "default");
+		return file.value ? ok({ file: file.value }) : err(notFound(ref));
 	}
 
 	private async folderRef(
@@ -336,8 +304,6 @@ export class ConfigDiscovery {
 		const configs = await this.defaultConfigs(directory);
 		if (configs.length > 1) return err(keepOne(configs));
 		if (configs.length === 1) return ok(configs[0]);
-		const folder = await this.defaultFolderIn(directory);
-		if (folder) return err(folder);
 		const adopted = await this.adoptable(directory);
 		if (adopted) return ok(adopted);
 		return err(await this.noDefault(directory, named));
@@ -505,6 +471,11 @@ export class ConfigDiscovery {
 		};
 		await visit(projectFile);
 		return writers;
+	}
+
+	async writerAt(target: string): Promise<string | undefined> {
+		const nested = await this.nestedAt(target);
+		return nested?.kind === "config" ? nested.file : undefined;
 	}
 
 	private async nestedAt(

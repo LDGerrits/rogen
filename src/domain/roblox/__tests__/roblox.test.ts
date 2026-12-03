@@ -519,17 +519,6 @@ describe("requireExpression", () => {
 		);
 	});
 
-	it("should reach a module named like a member of Instance by WaitForChild, since an index would give the member", () => {
-		expect(
-			requireExpression(["ReplicatedStorage", "Shared", "Name", "Parent"])
-		).toBe(
-			'game:GetService("ReplicatedStorage").Shared:WaitForChild("Name"):WaitForChild("Parent")'
-		);
-		expect(requireExpression(["ReplicatedStorage", "Clone", "X"])).toBe(
-			'game:GetService("ReplicatedStorage"):WaitForChild("Clone").X'
-		);
-	});
-
 	it("should escape a quote in a name", () => {
 		expect(requireExpression(["ReplicatedStorage", 'a"b'])).toBe(
 			'game:GetService("ReplicatedStorage")["a\\"b"]'

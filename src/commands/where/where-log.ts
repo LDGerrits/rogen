@@ -1,3 +1,4 @@
+import { isProjectFileConfig } from "../../domain/config/config.js";
 import { unescapedGlob } from "../../base/glob.js";
 import { defanged } from "../../base/strings.js";
 import { configPath } from "../../platform/config/config-path.js";
@@ -43,13 +44,32 @@ function absentNote(location: FileLocation): string {
 function describeLocation(
 	location: FileLocation,
 	cwd: string,
-	root: string
+	root: string,
+	config: string,
+	line?: number
 ): string {
 	const relative = (file: string) => relativeTo(cwd, file);
-	return `${relative(location.source)} -> ${outcomeOf(location, cwd, root)}`;
+	const synced = location.status === "placed" ? location.synced : undefined;
+	const at =
+		line === undefined ||
+		synced !== undefined ||
+		!/\.luau?$/.test(location.source)
+			? ""
+			: `:${line}`;
+	const inCompiled =
+		line !== undefined && synced !== undefined
+			? ` · line ${line} is in ${relative(synced)}`
+			: "";
+	const plain = isProjectFileConfig(config);
+	return `${relative(location.source)}${at} -> ${outcomeOf(location, cwd, root, plain)}${inCompiled}`;
 }
 
-function outcomeOf(location: FileLocation, cwd: string, root: string): string {
+function outcomeOf(
+	location: FileLocation,
+	cwd: string,
+	root: string,
+	plain: boolean
+): string {
 	const keyOf = (instancePath: readonly string[]) =>
 		instancePath.length === 0 ? root : instanceKey(instancePath);
 	const relative = (file: string) => relativeTo(cwd, file);
@@ -68,10 +88,10 @@ function outcomeOf(location: FileLocation, cwd: string, root: string): string {
 			return "unrouted · no route matches it";
 		case "mounted":
 			if (!location.instancePath)
-				return `mounted · the tree mounts it at ${keyOf(location.node)}`;
+				return `mounted · the tree mounts it at ${keyOf(location.node)}${absentNote(location)}`;
 			return instanceKey(location.instancePath) === keyOf(location.node)
-				? `${keyOf(location.node)} · mounted, which Rojo reads`
-				: `${instanceKey(location.instancePath)} · inside the mount at ${keyOf(location.node)}, which Rojo reads`;
+				? `${keyOf(location.node)} · mounted, which Rojo reads${absentNote(location)}`
+				: `${instanceKey(location.instancePath)} · inside the mount at ${keyOf(location.node)}, which Rojo reads${absentNote(location)}`;
 		case "inProject":
 			return `in a nested project · ${relative(location.project)} decides what Rojo reads of its folder`;
 		case "ignored":
@@ -87,7 +107,9 @@ function outcomeOf(location: FileLocation, cwd: string, root: string): string {
 					: `not placed · ${relative(location.by.resource)} has an error (${location.by.code})`
 				: `not placed · the write stops on ${relative(location.by.resource)} (${location.by.code}); run 'rogen check'`;
 		case "outside":
-			return "outside the source paths";
+			return plain
+				? "not mounted by the tree"
+				: "outside the source paths";
 		case "notInstance":
 			return "not an instance";
 		case "missing":
@@ -277,7 +299,13 @@ export class WhereLog {
 
 	private describe(answer: Answer): string {
 		return answer.kind === "file"
-			? describeLocation(answer.location, this.cwd, answer.root)
+			? describeLocation(
+					answer.location,
+					this.cwd,
+					answer.root,
+					answer.config,
+					answer.line
+				)
 			: `${answer.instance} -> no file places it${this.whereToAdd(answer.folders, answer.fixes)}`;
 	}
 }

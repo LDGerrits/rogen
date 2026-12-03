@@ -1,5 +1,5 @@
 import { DisposableStore } from "../../base/disposable.js";
-import { CancelledError, UsageError } from "../../base/errors.js";
+import { UsageError, stoppedBeforeFinishing } from "../../base/errors.js";
 import { Result, err, ok } from "../../base/result.js";
 import { closestMatch, joinedWithOr } from "../../base/strings.js";
 import { RojoCommandService } from "../../domain/runner/rojo-command-service.js";
@@ -110,26 +110,20 @@ registerCommand(
 			const cwd = accessor.get(EnvironmentService).cwd;
 
 			const store = new DisposableStore();
-			const stop = new AbortController();
-			if (line.options.json)
-				store.add(
-					accessor
-						.get(LifecycleService)
-						.onWillShutdown(() => stop.abort())
-				);
+			const stop = line.options.json
+				? this.untilShutdown(accessor.get(LifecycleService), store)
+				: undefined;
 			const ran = await accessor
 				.get(RojoCommandService)
 				.runBare({
 					args: ["plugin", action],
 					cwd,
-					signal: stop.signal,
+					signal: stop,
 				})
 				.finally(() => store[Symbol.dispose]());
 			if (line.options.json) {
-				const failed = stop.signal.aborted
-					? new CancelledError(
-							`plugin ${action} was stopped before it finished.`
-						)
+				const failed = stop?.aborted
+					? stoppedBeforeFinishing(`plugin ${action}`)
 					: ran.isErr()
 						? ran.error
 						: ran.value.failure;

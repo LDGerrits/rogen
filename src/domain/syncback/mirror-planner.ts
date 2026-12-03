@@ -244,7 +244,12 @@ class MirrorPlanRun {
 			);
 			for (const [name, type] of found) {
 				const file = path.join(folder, name);
-				if (!isDirectoryType(type) && this.isForeign(file, name))
+				if (
+					!isDirectoryType(type) &&
+					this.workspace.isForeign(file, {
+						mounted: this.mountedFiles,
+					})
+				)
 					foreign.add(file);
 			}
 		}
@@ -264,26 +269,6 @@ class MirrorPlanRun {
 			bytesOf: (file) => bytes.get(file),
 			isForeign: (file) => foreign.has(file),
 		};
-	}
-
-	/**
-	 * Whether Rogen leaves a file alone: Rojo reads no instance from it, or a
-	 * `globIgnorePaths` glob matches it. A route marker is Rogen's own.
-	 */
-	private isForeign(file: string, name: string): boolean {
-		if (
-			name === GITKEEP ||
-			name.startsWith("@") ||
-			RojoFile.metaStemOf(name) !== undefined
-		)
-			return false;
-		const posix = toPosix(file);
-		if (this.mountedFiles.has(posix)) return false;
-		return (
-			this.workspace.isIgnored(posix) ||
-			RojoFile.at(posix, this.request.project.syncRules).kind ===
-				undefined
-		);
 	}
 
 	private async readBefore(files: readonly string[]): Promise<void> {
@@ -387,7 +372,9 @@ class MirrorPlanRun {
 				if (
 					!there &&
 					workspace.mirror.isInEmptyFolder(at) &&
-					this.isForeign(file, path.basename(file))
+					this.workspace.isForeign(file, {
+						mounted: this.mountedFiles,
+					})
 				)
 					return { kind: "same", file, instance };
 				if (!there)
@@ -945,10 +932,13 @@ class MirrorPlanRun {
 		choices: readonly Placing[],
 		operations: readonly Operation[]
 	): Promise<void> {
-		const { placed, refused } = await settle(choices, (chosen) => {
-			this.signal.throwIfAborted();
-			return this.routing.misses(operations, chosen);
-		});
+		const { placed, refused } = await settle<Candidate, Placing>(
+			choices,
+			(chosen) => {
+				this.signal.throwIfAborted();
+				return this.routing.misses(operations, chosen);
+			}
+		);
 		for (const { choice, reason } of refused)
 			this.hold({
 				kind: "refusedMove",
@@ -962,6 +952,7 @@ class MirrorPlanRun {
 			this.expected.push(
 				...candidate.landings.filter(({ folder }) => !folder)
 			);
+			this.unplaced.push(...(candidate.unplaced ?? []));
 		}
 	}
 

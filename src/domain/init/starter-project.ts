@@ -32,8 +32,7 @@ export class StarterProject {
 	private constructor(
 		private readonly project: RojoProject<ParsedProjectFile>,
 		private readonly holdingInit: ReadonlySet<string> = new Set(),
-		readonly written?: WrittenTree,
-		private readonly projectNames: ReadonlyMap<string, string> = new Map()
+		readonly written?: WrittenTree
 	) {}
 
 	static fromMounts(
@@ -110,50 +109,11 @@ export class StarterProject {
 		];
 	}
 
-	remountedFolders(): string[] {
-		const counts = new Map<string, number>();
-		for (const { path } of this.project.mountedPaths()) {
-			const folder = normalizeDir(rojoPathTarget(path));
-			counts.set(folder, (counts.get(folder) ?? 0) + 1);
-		}
-		return [...counts]
-			.filter(([, count]) => count > 1)
-			.map(([folder]) => folder);
-	}
-
-	withInitIn(
-		folders: readonly string[],
-		projectNames: ReadonlyMap<string, string> = new Map()
-	): StarterProject {
+	withInitIn(folders: readonly string[]): StarterProject {
 		return new StarterProject(
 			this.copy(),
 			new Set(folders.map(normalizeDir)),
-			this.written,
-			projectNames
-		);
-	}
-
-	withProjectNames(names: ReadonlyMap<string, string>): StarterProject {
-		return new StarterProject(
-			this.copy(),
-			this.holdingInit,
-			this.written,
-			new Map([...this.projectNames, ...names])
-		);
-	}
-
-	mountedPlaces(): MountedPath[] {
-		return this.project.mountedPaths();
-	}
-
-	holdsProject(folder: string): boolean {
-		return this.projectNames.has(normalizeDir(folder));
-	}
-
-	projectNameOf(folder: string): string {
-		return (
-			this.projectNames.get(normalizeDir(folder)) ??
-			path.posix.basename(normalizeDir(folder))
+			this.written
 		);
 	}
 
@@ -223,15 +183,6 @@ export class StarterProject {
 		return this.derive(edited);
 	}
 
-	withMountsAt(
-		places: readonly Pick<MountedPath, "instancePath" | "path">[]
-	): StarterProject {
-		const edited = this.copy();
-		for (const { instancePath, path } of places)
-			edited.insertNodeReplacingFolder(instancePath, { $path: path });
-		return this.derive(edited);
-	}
-
 	withMounts(mounts: readonly Mount[]): {
 		project: StarterProject;
 		added: string[];
@@ -288,12 +239,7 @@ export class StarterProject {
 	}
 
 	private derive(project: RojoProject<ParsedProjectFile>): StarterProject {
-		return new StarterProject(
-			project,
-			this.holdingInit,
-			this.written,
-			this.projectNames
-		);
+		return new StarterProject(project, this.holdingInit, this.written);
 	}
 
 	private copy(): RojoProject<ParsedProjectFile> {

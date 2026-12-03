@@ -33,6 +33,13 @@ import { InstantiationService } from "../../platform/instantiation/instantiation
 import { ConfigChecks } from "./config-checks.js";
 import { rojoPathTarget } from "../rojo/rojo-project.js";
 
+interface InstanceConfigs {
+	readonly near: string[];
+	readonly around: () => Promise<string[]>;
+}
+
+const noneAround = async (): Promise<string[]> => [];
+
 export class CoreConfigService implements ConfigService {
 	declare readonly _serviceBrand: undefined;
 
@@ -109,9 +116,7 @@ export class CoreConfigService implements ConfigService {
 		);
 	}
 
-	private async instanceConfigs(): Promise<
-		Result<{ near: string[]; around: string[] }, Error>
-	> {
+	private async instanceConfigs(): Promise<Result<InstanceConfigs, Error>> {
 		const here = await this.select([]);
 		const { cwd } = this.environmentService;
 		let near: string[];
@@ -124,20 +129,23 @@ export class CoreConfigService implements ConfigService {
 			];
 		else if (
 			(await this.discovery.defaultConfigs(cwd)).length > 0 ||
-			(await this.discovery.defaultFolderIn(cwd)) !== undefined ||
 			(await this.discovery.staleConfigsIn(cwd)).length > 0
 		)
 			return here;
 		else near = await this.discovery.nearestConfigs(cwd);
-		const around = await this.discovery.configsAround(
-			near.length > 0 ? path.dirname(near[0]) : cwd,
-			near.length > 0
-		);
-		if (near.length === 0 && around.length === 0 && here.isErr())
-			return here;
-		return ok(
-			near.length > 0 ? { near, around } : { near: around, around: [] }
-		);
+		if (near.length > 0) {
+			const folder = path.dirname(near[0]);
+			return ok({
+				near,
+				around: () =>
+					this.discovery.whileLookingUp(() =>
+						this.discovery.configsAround(folder, true)
+					),
+			});
+		}
+		const around = await this.discovery.configsAround(cwd, false);
+		if (around.length === 0 && here.isErr()) return here;
+		return ok({ near: around, around: noneAround });
 	}
 
 	async selectHere(): Promise<ReloadableSelection> {
@@ -205,7 +213,7 @@ export class CoreConfigService implements ConfigService {
 					.filter(({ whole }) => whole)
 					.map(({ file }) => ({ file, whole: false }))
 			: [];
-		let instances: { near: string[]; around: string[] } | undefined;
+		let instances: InstanceConfigs | undefined;
 		for (const [index, target] of targets.entries()) {
 			if (namedScopePaths && scoped && isNamed(index)) continue;
 			let covers: ConfigCover[];
@@ -247,7 +255,7 @@ export class CoreConfigService implements ConfigService {
 			})),
 			uncovered,
 			named: named.length > 0,
-			around: instances?.around ?? [],
+			around: instances?.around ?? noneAround,
 		});
 	}
 
@@ -257,10 +265,6 @@ export class CoreConfigService implements ConfigService {
 
 	configsIn(folder: string): Promise<string[]> {
 		return this.discovery.list(folder);
-	}
-
-	defaultFolderHere(): Promise<Error | undefined> {
-		return this.discovery.defaultFolderIn(this.environmentService.cwd);
 	}
 
 	plainProjectsHere(): Promise<string[]> {
@@ -284,6 +288,10 @@ export class CoreConfigService implements ConfigService {
 			resolved.push(file.value ?? arg);
 		}
 		return ok(resolved);
+	}
+
+	writerAt(target: string): Promise<string | undefined> {
+		return this.discovery.writerAt(target);
 	}
 
 	async referenceTo(file: string, folder: string): Promise<string> {
@@ -341,11 +349,6 @@ export class CoreConfigService implements ConfigService {
 				: cover;
 		if (!isProjectFileConfig(cover.file)) return cover;
 		return (await this.configAbove(cover.file)) ?? cover;
-	}
-
-	async readersOf(target: string): Promise<string[]> {
-		const { readers, unreadable } = await this.readersBeside(target);
-		return readers.length > 0 ? readers : unreadable;
 	}
 
 	private async readersBeside(

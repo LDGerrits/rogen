@@ -9,6 +9,7 @@ stdout:
   Removing src/Shop
 stderr:
   Wrote default.project.json.
+  default.rogen.json - warning: ReplicatedStorage/Shared/ShopX was left out: Rojo can't sync a data file back, so src/ShopX/Shared/Items.json was moved as it was; copy any change made to it in Studio by hand. (syncback.unplaced)
   Syncback wrote 6 changes.
 
 $ rogen write

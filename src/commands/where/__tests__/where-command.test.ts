@@ -1143,6 +1143,144 @@ describe("where command", () => {
 		});
 	});
 
+	describe("an instance path with a line", () => {
+		beforeEach(async () => {
+			await writeConfig("default.rogen.json", { routes: ROUTES });
+			await write("src/Inventory/Server/Save.luau");
+		});
+
+		it("should give the file with the line Studio named", async () => {
+			await run({ _: ["ServerScriptService.Inventory.Save:12"] });
+
+			expect(printed()).toEqual([
+				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+			]);
+		});
+
+		it("should give each line Studio named in one script, and the line over a plain answer about the file", async () => {
+			await run({
+				_: [
+					"src/Inventory/Server/Save.luau",
+					"ServerScriptService.Inventory.Save:12",
+					"ServerScriptService.Inventory.Save:30",
+				],
+			});
+
+			expect(printed()).toEqual([
+				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+				`${toNative("src/Inventory/Server/Save.luau")}:30 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+			]);
+		});
+
+		it("should give no line for a data file, whose lines aren't those of the module Rojo makes", async () => {
+			await write("src/Inventory/Server/Prices.json");
+
+			await run({ _: ["ServerScriptService.Inventory.Prices:5"] });
+
+			expect(printed()[0]).toMatch(
+				new RegExp(
+					`^${toNative("src/Inventory/Server/Prices.json").replace(/\\/g, "\\\\")} -> `
+				)
+			);
+		});
+
+		it("should give the instance and the line in the JSON document", async () => {
+			await run({
+				_: ["Script 'ServerScriptService.Inventory.Save', Line 7"],
+				json: true,
+			});
+
+			expect(JSON.parse(printed().join("\n"))).toMatchObject({
+				locations: [
+					{
+						instance: "ServerScriptService.Inventory.Save",
+						line: 7,
+					},
+				],
+			});
+		});
+
+		it("should name the compiled file the line is in for a script a config compiles", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "out",
+				syncRules: [
+					{ pattern: "*.lang", use: "moduleScript", suffix: ".lang" },
+				],
+			});
+			await write("src/Inventory/Server/Cart.lang");
+
+			await run({ _: ["ServerScriptService.Inventory.Cart:3"] });
+
+			expect(printed()).toEqual([
+				`${toNative("src/Inventory/Server/Cart.lang")} -> ServerScriptService/Inventory/Cart · route Server (folder) · line 3 is in ${toNative("out/Inventory/Server/Cart.luau")}`,
+			]);
+		});
+	});
+
+	describe("a file that doesn't exist yet", () => {
+		it("should say so for a compiled file in a listing of the compiled folder", async () => {
+			await writeConfig("default.rogen.json", {
+				routes: ROUTES,
+				compiledPath: "dist",
+			});
+			await write("src/Shop/Server/Old.luau", "src/Shop/Server/New.luau");
+			await write("dist/Shop/Server/Old.luau");
+
+			await run({ _: ["dist/"], json: true });
+
+			const { locations } = JSON.parse(printed().join("\n")) as {
+				locations: { source: string; exists: boolean }[];
+			};
+			expect(
+				locations.map(({ source, exists }) => [
+					source.split(/[\\/]/).pop(),
+					exists,
+				])
+			).toEqual([
+				["New.luau", false],
+				["Old.luau", true],
+			]);
+		});
+
+		it("should say a plain project's tree doesn't mount a file, not that it is outside source paths", async () => {
+			await writeConfig("default.project.json", {
+				name: "Game",
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+				},
+			});
+			await write("src/other/Orphan.luau");
+
+			await run({ _: ["src/other/Orphan.luau"] });
+
+			expect(logService.texts("notice")).toEqual([
+				`note: ${toNative("src/other/Orphan.luau")}: nothing in the tree of default.project.json mounts it, so Rojo leaves it out.`,
+			]);
+			expect(printed()[0]).toBe(
+				`${toNative("src/other/Orphan.luau")} -> not mounted by the tree`
+			);
+		});
+
+		it("should say so for a file in a folder the tree mounts", async () => {
+			await writeConfig("default.project.json", {
+				name: "Game",
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+				},
+			});
+			await fs.createDirectory("/repo/src/shared");
+
+			await run({ _: ["src/shared/New.luau"] });
+
+			expect(printed()).toEqual([
+				`${toNative("src/shared/New.luau")} -> ReplicatedStorage/Shared/New · inside the mount at ReplicatedStorage/Shared, which Rojo reads · the file does not exist yet`,
+			]);
+		});
+	});
+
 	describe("reading text on stdin", () => {
 		const pipe = async (text: string, ...more: string[]) => {
 			const harness = commandHarness({
