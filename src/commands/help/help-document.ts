@@ -148,17 +148,18 @@ const argBrief = ({
 });
 
 const SECTION_OPENING =
-	/^(Error|Warning)(, or error)?[.,]\s+(.*?[.!?])(?:\s|$)/s;
+	/^(Error|Warning)(, or (?:error|warning))?[.,]\s+(.*?[.!?])(?:\s|$)/s;
 
 function codeBrief(code: string) {
 	const [, paragraph] = helpTexts.diagnostics[code].split("\n\n");
-	const [, severity, orError, summary] = SECTION_OPENING.exec(paragraph)!;
+	const [, severity, orOther, summary] = SECTION_OPENING.exec(paragraph)!;
 	const first =
 		severity === "Error" ? ("error" as const) : ("warning" as const);
+	const other = first === "error" ? ("warning" as const) : ("error" as const);
 	return {
 		code,
 		severity: first,
-		severities: orError ? (["warning", "error"] as const) : [first],
+		severities: orOther ? ([first, other] as const) : [first],
 		summary: summary.replace(/\s+/g, " "),
 		url: diagnosticUrl(code),
 	};

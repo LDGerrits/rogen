@@ -9,6 +9,8 @@ const PAGE = path.resolve(SRC, "../docs/content/docs/v2/diagnostics.mdx");
 
 const CALL =
 	/(?:errorDiagnostic|warningDiagnostic|\.error|\.warning|\.misspelt)\(\s*"([A-Za-z.]+)"/g;
+const SEVERITY_CALL =
+	/(errorDiagnostic|warningDiagnostic|\.error|\.warning)\(\s*"([A-Za-z.]+)"/g;
 const CODE = /^[a-z]+\.[a-z][A-Za-z]+$/;
 const READER = "platform/jsonc/jsonc-document-reader.ts";
 const PREFIX = /codePrefix: "([a-z]+)"/g;
@@ -49,6 +51,22 @@ function emittedCodes(): string[] {
 	return [...codes].sort();
 }
 
+function emittedSeverities(): Map<string, Set<string>> {
+	const found = new Map<string, Set<string>>();
+	for (const file of sourceFiles(SRC))
+		for (const [, call, code] of fs
+			.readFileSync(file, "utf8")
+			.matchAll(SEVERITY_CALL)) {
+			if (!CODE.test(code)) continue;
+			const severities = found.get(code) ?? new Set<string>();
+			severities.add(
+				call.toLowerCase().includes("error") ? "error" : "warning"
+			);
+			found.set(code, severities);
+		}
+	return found;
+}
+
 const urlOf = (code: string) =>
 	diagnosticToJson({
 		resource: "/repo/x",
@@ -77,6 +95,26 @@ describe("the diagnostics page", () => {
 	it("should have no section for a code the source doesn't emit", () => {
 		expect(
 			[...sections.keys()].filter((code) => !codes.includes(code))
+		).toEqual([]);
+	});
+
+	it("should open the section of a code emitted as both with both severities", () => {
+		const opening = (code: string) =>
+			new RegExp(
+				`### \`${code}\` \\[#[a-z-]+\\]\\n\\n((?:Error|Warning)(?:, or (?:error|warning))?)[.,]`
+			).exec(page)?.[1];
+		const both = [...emittedSeverities()]
+			.filter(([, severities]) => severities.size === 2)
+			.map(([code]) => code);
+
+		expect(both).toEqual(
+			expect.arrayContaining([
+				"config.unknownField",
+				"syncback.workFolder",
+			])
+		);
+		expect(
+			both.filter((code) => !/, or /.test(opening(code) ?? ""))
 		).toEqual([]);
 	});
 

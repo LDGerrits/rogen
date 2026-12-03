@@ -292,7 +292,7 @@ describe("rogen help --json", () => {
 			expect(codes).toContainEqual({
 				code: "config.unknownField",
 				severity: "error",
-				severities: ["error"],
+				severities: ["error", "warning"],
 				summary:
 					"The config has a key that is neither one of Rojo's nor one of Rogen's.",
 				url: `${DOCS_URL}/diagnostics#config-unknownfield`,
