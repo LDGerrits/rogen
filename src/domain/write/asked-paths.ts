@@ -40,9 +40,7 @@ export class AskedPaths {
 		}));
 	}
 
-	mergeDiagnoses(
-		parts: readonly Diagnosis[]
-	): Diagnosis {
+	mergeDiagnoses(parts: readonly Diagnosis[]): Diagnosis {
 		const diagnostics = uniqueDiagnostics(
 			parts.flatMap(({ diagnostics }) => diagnostics)
 		);
