@@ -384,6 +384,7 @@ describe("CoreConfigService selectCovering", () => {
 			"/repo/places/arena/default.rogen.json",
 			"/repo/places/lobby/default.rogen.json",
 		]);
+		expect(await covered.around()).toEqual([]);
 	});
 
 	it("should answer an undefined target through the places beside a folder without a config", async () => {

@@ -1,6 +1,6 @@
 import { DisposableStore } from "../../base/disposable.js";
 import { aborted } from "../../base/async.js";
-import { Result, err, ok } from "../../base/result.js";
+import { Result, ok } from "../../base/result.js";
 import { WriteRun } from "../../domain/write/write.js";
 import { WriteService } from "../../domain/write/write-service.js";
 import { ConfigService } from "../../domain/config/config-service.js";
