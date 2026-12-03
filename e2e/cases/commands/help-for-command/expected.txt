@@ -139,12 +139,11 @@ stdout:
       <PATH>...    A file, a directory, a Studio instance path, or '-' for text on stdin. A directory
                    gives the files in it, and a file that doesn't exist yet is placed as if it did. A
                    :line or :line:col after a file is ignored.
-                   - Instance: a path as Studio prints it (ServerScriptService.inventory.Save:12)
-                     gives the files behind it, in the configs named beside it, else in every config
-                     of the nearest folder that has any, here, above or below.
+                   - Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files
+                     behind it, in the named configs, else the nearest that place it.
                    - '-': reads text on stdin and writes each instance path in it (Service.Name:12 or
-                     Script 'Service.Name', Line 12) as file:line; one that several files place stays,
-                     and is listed on stderr.
+                     Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo
+                     reads; one several files place stays, listed on stderr.
                    - Config: the default config at or above the path if it reads it, else the configs
                      above or beside it that do. A config named beside the paths (game for
                      game.rogen.json) answers them alone; named by itself, it lists all its files.
