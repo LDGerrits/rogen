@@ -141,15 +141,27 @@ const run = (command, args) =>
 	windows && command.endsWith(".cmd")
 		? spawnSync([command, ...args].map((part) => `"${part}"`).join(" "), {
 				encoding: "utf8",
-				stdio: ["ignore", "pipe", "ignore"],
+				stdio: ["ignore", "pipe", "pipe"],
 				shell: true,
 			})
 		: spawnSync(command, args, {
 				encoding: "utf8",
-				stdio: ["ignore", "pipe", "ignore"],
+				stdio: ["ignore", "pipe", "pipe"],
 			});
 const check = run(rogen, ["check", ...changed]);
 const lines = (check.stdout ?? "").split(/\r?\n/).filter(Boolean);
+if (check.status !== 0 && !lines.length) {
+	// A shim that fails before it runs rogen, such as an unpinned rokit, prints only to stderr.
+	const FAILED = "# check failed";
+	if (!seen.includes(FAILED)) {
+		const why = (check.stderr ?? "").split(/\r?\n/).find(Boolean);
+		console.error(
+			`Rogen's hook could not run rogen check: ${why ?? `exit ${check.status}`}`,
+		);
+		fs.appendFileSync(seenFile, `${FAILED}\n`);
+	}
+	process.exit(0);
+}
 const report = lines.filter((line) => !seen.includes(line));
 // Keep only what the check still prints, so a problem fixed and made again is new again.
 fs.writeFileSync(seenFile, lines.map((line) => `${line}\n`).join(""));
