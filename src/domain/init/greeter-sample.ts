@@ -17,6 +17,8 @@ const README = "README.md";
 export class GreeterSample {
 	private readonly variant: string;
 	private readonly placesVariant: string;
+	private readonly feature: string;
+	private readonly placeFeature: string;
 
 	constructor(
 		language: Language,
@@ -24,21 +26,23 @@ export class GreeterSample {
 	) {
 		this.variant = language.id;
 		this.placesVariant = `${language.id}${PLACES_VARIANT}`;
+		this.feature = language.featureName(FEATURE);
+		this.placeFeature = language.featureName(PLACE_FEATURE);
 	}
 
-	feature(sourcePath: string): PlannedFile[] {
+	featureFiles(sourcePath: string): PlannedFile[] {
 		return this.mapped(
 			this.variant,
-			`${TEMPLATE_SOURCE}/${FEATURE}`,
-			path.posix.join(sourcePath, FEATURE)
+			`${TEMPLATE_SOURCE}/${this.feature}`,
+			path.posix.join(sourcePath, this.feature)
 		);
 	}
 
 	place(sourcePath: string): PlannedFile[] {
 		return this.mapped(
 			this.placesVariant,
-			`${TEMPLATE_SOURCE}/${FIRST_PLACE}/${PLACE_FEATURE}`,
-			path.posix.join(sourcePath, PLACE_FEATURE)
+			`${TEMPLATE_SOURCE}/${FIRST_PLACE}/${this.placeFeature}`,
+			path.posix.join(sourcePath, this.placeFeature)
 		);
 	}
 

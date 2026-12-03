@@ -456,7 +456,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 		);
 		const common = places?.commonSourcePath ?? sourcePaths[0];
 		return [
-			...sample.feature(common),
+			...sample.featureFiles(common),
 			...(places ? sample.place(places.placeSourcePath) : []),
 			sample.readme(
 				common,
