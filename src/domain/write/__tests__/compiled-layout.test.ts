@@ -100,11 +100,11 @@ describe("CompiledLayout", () => {
 		]);
 	});
 
-	it("should know which sources a tool only reads", () => {
+	it("should know which sources a tool writes nothing for", () => {
 		const layout = new CompiledLayout(configOf().compiled, syncTools);
 
-		expect(layout.isReadOnly(abs("src/types.d.ts"))).toBe(true);
-		expect(layout.isReadOnly(abs("src/Foo.ts"))).toBe(false);
+		expect(layout.emitsNothing(abs("src/types.d.ts"))).toBe(true);
+		expect(layout.emitsNothing(abs("src/Foo.ts"))).toBe(false);
 	});
 
 	describe("relativeToProject", () => {

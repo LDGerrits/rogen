@@ -53,9 +53,49 @@ export class CompiledPathCheck {
 			...(await this.metaNotSynced(run)),
 			...(await this.dataFileConverted(run)),
 			...(await this.orphanCompiledFiles(run)),
+			...(await this.placeholdersLeft(run)),
 		];
 	}
 
+	private async placeholdersLeft({
+		placement: { config, layout, files },
+		emittedTops,
+	}: CompiledPathRun): Promise<Diagnostic[]> {
+		const left: { source: string; emitted: string }[] = [];
+		let lastCompiled = -Infinity;
+		for (const { entry } of files) {
+			if (!emittedTops.get(entry.sourcePath)?.synced) continue;
+			const emitted = layout.emittedPath(entry.source);
+			if (!(await this.fileSystemService.isFile(emitted))) continue;
+			if (
+				RojoFile.at(toPosix(emitted), config.syncRules).isLuau &&
+				isPlaceholder(await this.fileSystemService.readFile(emitted))
+			)
+				left.push({ source: entry.source, emitted });
+			else
+				lastCompiled = Math.max(
+					lastCompiled,
+					await this.fileSystemService.lastModified(emitted)
+				);
+		}
+		const passedOver: string[] = [];
+		for (const { source, emitted } of left)
+			if (
+				(await this.fileSystemService.lastModified(source)) <
+				lastCompiled
+			)
+				passedOver.push(layout.relativeToProject(emitted));
+		if (passedOver.length === 0) return [];
+
+		const many = passedOver.length > 1;
+		return [
+			warningDiagnostic(
+				"output.placeholderLeft",
+				{ resource: config.projectFile },
+				`${listLimited(passedOver, LISTED_PATHS)} still ${many ? "hold Rogen's placeholders" : "holds Rogen's placeholder"}, though newer files were compiled. If the compiler leaves ${many ? "their sources" : "its source"} out, add ${many ? "them" : "it"} to globIgnorePaths; else check the compiler's errors.`
+			),
+		];
+	}
 	private async emittedTops({
 		config,
 		layout,
@@ -273,6 +313,7 @@ export class CompiledPathCheck {
 	): Promise<PathSet> {
 		const made: string[] = [];
 		for (const source of await this.filesUnder(sourcePath, false)) {
+			if (!layout.compiles(source)) continue;
 			const emitted = layout.emittedPath(source);
 			made.push(compiledKey(emitted));
 			for (const { suffix } of layout.dataReplacements)

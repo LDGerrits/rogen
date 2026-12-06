@@ -10,6 +10,7 @@ import {
 	rojoPathTarget,
 } from "../rojo/rojo-project.js";
 import {
+	CompilerScope,
 	DataReplacement,
 	MetaReplacement,
 	SyncTool,
@@ -48,7 +49,8 @@ export async function placeholderState(
 export class CompiledLayout {
 	constructor(
 		readonly compiled: CompiledPath,
-		private readonly tools: readonly SyncTool[]
+		private readonly tools: readonly SyncTool[],
+		private readonly scope: CompilerScope = CompilerScope.ALL
 	) {}
 
 	get initNames(): ReadonlySet<string> {
@@ -101,6 +103,14 @@ export class CompiledLayout {
 
 	isReadOnly(source: string): boolean {
 		return this.tools.some((tool) => tool.readsOnly?.(source));
+	}
+
+	emitsNothing(source: string): boolean {
+		return !this.scope.compiles(source) || this.isReadOnly(source);
+	}
+
+	compiles(source: string): boolean {
+		return this.scope.compiles(source);
 	}
 
 	rojoPath(filePath: string): OptionalRojoPath {

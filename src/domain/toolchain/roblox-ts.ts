@@ -1,7 +1,7 @@
 import path from "path";
 import { parse } from "../../base/jsonc.js";
 import { isObject } from "../../base/objects.js";
-import { ancestors, normalizeDir } from "../../base/path.js";
+import { normalizeDir, samePath, selfAndAncestors } from "../../base/path.js";
 import {
 	FileSystemService,
 	FileType,
@@ -9,7 +9,9 @@ import {
 	isFileType,
 } from "../../platform/file-system/file-system-service.js";
 import {
+	CompiledFolder,
 	Compiler,
+	CompilerScope,
 	Language,
 	LanguageCopy,
 	LanguageDetector,
@@ -17,6 +19,7 @@ import {
 	PackageManager,
 	SyncTool,
 } from "./toolchain.js";
+import { Tsconfig } from "./tsconfig.js";
 
 const TSCONFIG = "tsconfig.json";
 const PACKAGE_JSON = "package.json";
@@ -28,7 +31,6 @@ const DEPENDENCY_FIELDS = [
 	"peerDependencies",
 	"optionalDependencies",
 ] as const;
-const MAX_EXTENDS_DEPTH = 10;
 const MAX_CODE_DEPTH = 16;
 const INCLUDE_DIR = "include";
 const RUNTIME_LIB = "RuntimeLib.lua";
@@ -55,14 +57,6 @@ interface Manifest {
 interface TsconfigFacts {
 	readonly outDir: string;
 	readonly sourcePath?: string;
-}
-
-function compilerOption(tsconfig: unknown, key: string): string | undefined {
-	if (!isObject(tsconfig) || !isObject(tsconfig.compilerOptions)) {
-		return undefined;
-	}
-	const value = tsconfig.compilerOptions[key];
-	return typeof value === "string" && value !== "" ? value : undefined;
 }
 
 const firstSegment = (dir: string): string =>
@@ -290,21 +284,14 @@ export class RobloxTsDetector implements LanguageDetector {
 		cwd: string,
 		file: string
 	): Promise<TsconfigFacts> {
-		const chain = await this.readChain(file);
+		const tsconfig = await Tsconfig.read(this.fileSystemService, file);
 		const option = (key: string): string | undefined => {
-			for (const { file: defined, value } of chain) {
-				const found = compilerOption(value, key);
-				if (found === undefined) continue;
-				return path.dirname(defined) === cwd || path.isAbsolute(found)
-					? found
-					: normalizeDir(
-							path.relative(
-								cwd,
-								path.resolve(path.dirname(defined), found)
-							)
-						);
-			}
-			return undefined;
+			const found = tsconfig?.compilerOption(key);
+			if (found === undefined) return undefined;
+			const { value, dir } = found;
+			return dir === cwd || path.isAbsolute(value)
+				? value
+				: normalizeDir(path.relative(cwd, path.resolve(dir, value)));
 		};
 		const sourcePath = option("rootDir");
 		return {
@@ -312,57 +299,56 @@ export class RobloxTsDetector implements LanguageDetector {
 			...(sourcePath && { sourcePath }),
 		};
 	}
+}
 
-	private async readChain(
-		file: string,
-		seen: readonly string[] = []
-	): Promise<{ file: string; value: unknown }[]> {
-		if (seen.includes(file) || seen.length >= MAX_EXTENDS_DEPTH) return [];
-		let value: unknown;
-		try {
-			const parsed = parse(await this.fileSystemService.readFile(file));
-			if (parsed.isErr()) return [];
-			value = parsed.value;
-		} catch {
-			return [];
-		}
-		const base = isObject(value) ? value.extends : undefined;
-		const specifiers = (Array.isArray(base) ? base : [base])
-			.filter((specifier) => typeof specifier === "string")
-			.reverse();
-		const chain = [{ file, value }];
-		for (const specifier of specifiers) {
-			const parent = await this.resolveExtends(file, specifier);
-			if (parent)
-				chain.push(...(await this.readChain(parent, [...seen, file])));
-		}
-		return chain;
+const TSCONFIG_NAME = /^tsconfig(\..+)?\.json$/i;
+
+/** The tsconfig whose outDir is a place's compiled path says what it compiles. */
+export class RobloxTsScopeReader {
+	constructor(
+		@FileSystemService private readonly fileSystemService: FileSystemService
+	) {}
+
+	async scopeOf({
+		folder,
+		projectDir,
+	}: CompiledFolder): Promise<CompilerScope> {
+		if (folder === undefined) return CompilerScope.ALL;
+		const read: string[] = [];
+		const writing: { tsconfig: Tsconfig; file: string }[] = [];
+		for (const dir of selfAndAncestors(projectDir))
+			for (const file of await this.tsconfigsIn(dir)) {
+				const tsconfig = await Tsconfig.read(
+					this.fileSystemService,
+					file
+				);
+				if (!tsconfig) continue;
+				read.push(...tsconfig.files);
+				const outDir = tsconfig.resolvedOption("outDir");
+				if (outDir !== undefined && samePath(outDir, folder))
+					writing.push({ tsconfig, file });
+			}
+		const files = [...new Set(read)];
+		if (writing.length !== 1) return new CompilerScope(() => true, files);
+		const [{ tsconfig, file }] = writing;
+		const includes = tsconfig.includes(file);
+		return new CompilerScope(
+			(source) =>
+				!COMPILED_EXTENSION.test(source) ||
+				DECLARATION_FILE.test(source) ||
+				includes(source),
+			files
+		);
 	}
 
-	private async resolveExtends(
-		from: string,
-		specifier: string
-	): Promise<string | undefined> {
-		const relative =
-			specifier.startsWith(".") || path.isAbsolute(specifier);
-		const bases = relative
-			? [path.resolve(path.dirname(from), specifier)]
-			: [...ancestors(from)].map((dir) =>
-					path.join(dir, "node_modules", specifier)
-				);
-		for (const base of bases) {
-			const candidates = [
-				base,
-				`${base}.json`,
-				...(relative ? [] : [path.join(base, TSCONFIG)]),
-			];
-			for (const candidate of candidates)
-				if (
-					candidate.endsWith(".json") &&
-					(await this.fileSystemService.exists(candidate))
-				)
-					return candidate;
-		}
-		return undefined;
+	private async tsconfigsIn(dir: string): Promise<string[]> {
+		const entries = await this.fileSystemService
+			.readDirectory(dir)
+			.catch((): [string, FileType][] => []);
+		return entries
+			.filter(
+				([name, type]) => isFileType(type) && TSCONFIG_NAME.test(name)
+			)
+			.map(([name]) => path.join(dir, name));
 	}
 }

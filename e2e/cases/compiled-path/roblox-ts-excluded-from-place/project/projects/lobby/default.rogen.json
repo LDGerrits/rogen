@@ -1,0 +1,9 @@
+{
+	"name": "lobby",
+	"sourcePaths": ["../common/src", "src"],
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage/shared"
+	},
+	"compiledPath": "../../out/lobby"
+}

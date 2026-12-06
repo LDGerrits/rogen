@@ -3,7 +3,7 @@ import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
 import { IndexReader } from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";
-import { SyncTool } from "../toolchain/toolchain.js";
+import { CompilerScope, SyncTool } from "../toolchain/toolchain.js";
 import { SyncWarnings, WriteFindings, WriteSummary } from "./write.js";
 import { WriteValidator } from "./check/write-validator.js";
 import { MissingSourcePaths } from "./check/missing-source-paths.js";
@@ -19,6 +19,7 @@ import { UnmountedSources } from "./check/unmounted-sources.js";
 import { Placeholder } from "./compiled-layout.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
+import { CompiledScopeReader } from "./compiled-scope-reader.js";
 
 export interface PreparedConfig {
 	readonly config: ResolvedConfig;
@@ -63,6 +64,8 @@ export class WritePipeline {
 	private readonly compiledPathCheck: CompiledPathCheck;
 	private readonly mountClashes: MountClashes;
 	private readonly otherProjectMounts: OtherProjectMounts;
+	private readonly scopeReader: CompiledScopeReader;
+	private readonly scopes = new Map<ResolvedConfig, Promise<CompilerScope>>();
 
 	constructor(
 		private readonly index: IndexReader,
@@ -71,6 +74,11 @@ export class WritePipeline {
 		@EnvironmentService
 		private readonly environmentService: EnvironmentService
 	) {
+		this.scopeReader = instantiationService.createInstance(
+			CompiledScopeReader,
+			index,
+			tools
+		);
 		this.metaReader = instantiationService.createInstance(MetaReader);
 		this.projectNames = instantiationService.createInstance(
 			NestedProjectNames,
@@ -90,8 +98,18 @@ export class WritePipeline {
 			this.index,
 			config,
 			this.tools,
-			await this.projectNames.of(config)
+			await this.projectNames.of(config),
+			await this.scopeOf(config)
 		).place();
+	}
+
+	private scopeOf(config: ResolvedConfig): Promise<CompilerScope> {
+		let scope = this.scopes.get(config);
+		if (!scope) {
+			scope = this.scopeReader.of(config);
+			this.scopes.set(config, scope);
+		}
+		return scope;
 	}
 
 	async compiledPathWarnings(config: ResolvedConfig): Promise<SyncWarnings> {
@@ -170,7 +188,10 @@ export class WritePipeline {
 								)
 							: sync,
 				},
-				readFiles: meta.files,
+				readFiles: [
+					...meta.files,
+					...(await this.scopeOf(config)).files,
+				],
 				placeholders: placement.value.layout.placeholdersOf(
 					projectFile,
 					(source) => placement.value.isFolder(source)

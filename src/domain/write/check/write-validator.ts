@@ -140,7 +140,7 @@ export class WriteValidator {
 		return this.placement.roots.flatMap(
 			({ sourcePath, entries, mountedCount, unsynced: scanned }) => {
 				const unsynced = scanned.filter(
-					(file) => !layout.isReadOnly(file)
+					(file) => !layout.emitsNothing(file)
 				);
 				if (
 					entries.length > 0 ||
