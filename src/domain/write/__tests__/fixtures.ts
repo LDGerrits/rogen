@@ -67,6 +67,7 @@ export const pipelineOf = (
 	instantiationOf(
 		[FileSystemService, fs],
 		[EnvironmentService, new MockEnvironmentService("/repo")],
+		[ToolchainService, toolchainOf(fs)],
 		[
 			ConfigService,
 			new SyncDescriptor(CoreConfigService, [new ConfigChecks()]),

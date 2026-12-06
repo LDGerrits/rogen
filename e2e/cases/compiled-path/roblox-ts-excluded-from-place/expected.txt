@@ -1,0 +1,16 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 0
+
+written:
+  projects/lobby/default.project.json
+
+$ rojo sourcemap projects/lobby/default.project.json
+lobby: DataModel
+  ServerScriptService: ServerScriptService
+    a: ModuleScript  <- ../../out/lobby/common/src/server/a.luau
+    feature: Folder
+      b: ModuleScript  <- ../../out/lobby/common/src/feature/server/b.luau

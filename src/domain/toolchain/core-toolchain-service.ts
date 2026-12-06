@@ -3,8 +3,18 @@ import { selfAndAncestors } from "../../base/path.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { Luau } from "./luau.js";
 import { TestRunnerDetector } from "./test-runner-detector.js";
-import { RobloxTsCompiler, RobloxTsDetector } from "./roblox-ts.js";
-import { Darklua, DetectedWorkspace, SyncTool } from "./toolchain.js";
+import {
+	RobloxTsCompiler,
+	RobloxTsDetector,
+	RobloxTsScopeReader,
+} from "./roblox-ts.js";
+import {
+	CompiledFolder,
+	CompilerScope,
+	Darklua,
+	DetectedWorkspace,
+	SyncTool,
+} from "./toolchain.js";
 import { ToolManifest } from "./tool-manifest.js";
 import { ToolchainService } from "./toolchain-service.js";
 import { WorkspaceDetector } from "./workspace-detector.js";
@@ -18,6 +28,7 @@ export class CoreToolchainService implements ToolchainService {
 		RobloxTsCompiler.SYNC_TOOL,
 	];
 	private readonly detector: WorkspaceDetector;
+	private readonly scopeReader: RobloxTsScopeReader;
 
 	constructor(
 		@FileSystemService
@@ -30,6 +41,12 @@ export class CoreToolchainService implements ToolchainService {
 			[instantiationService.createInstance(RobloxTsDetector)],
 			instantiationService.createInstance(TestRunnerDetector)
 		);
+		this.scopeReader =
+			instantiationService.createInstance(RobloxTsScopeReader);
+	}
+
+	compilerScope(compiled: CompiledFolder): Promise<CompilerScope> {
+		return this.scopeReader.scopeOf(compiled);
 	}
 
 	detect(directory: string): Promise<DetectedWorkspace> {

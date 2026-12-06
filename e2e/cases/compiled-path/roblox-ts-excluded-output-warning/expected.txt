@@ -1,0 +1,4 @@
+$ rogen check
+exit 1
+stdout:
+  ../../out/lobby/common/src/server - warning: ../../out/lobby/common/src/server/a.spec.luau is in the compiled path and no source file makes it. Delete it, or compile again from a clean folder. (compiled.orphan)

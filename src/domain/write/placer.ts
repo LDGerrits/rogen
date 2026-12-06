@@ -17,7 +17,7 @@ import { IndexReader } from "../../platform/file-system/index-service.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
-import { SyncTool } from "../toolchain/toolchain.js";
+import { CompilerScope, SyncTool } from "../toolchain/toolchain.js";
 import { LeftOut } from "./write.js";
 import { WriteTree } from "./write-tree.js";
 import { NameReadings } from "./name-readings.js";
@@ -42,9 +42,10 @@ export class Placer {
 		private readonly index: IndexReader,
 		private readonly config: ResolvedConfig,
 		tools: readonly SyncTool[],
-		private readonly projectNames: ReadonlyMap<string, string> = new Map()
+		private readonly projectNames: ReadonlyMap<string, string> = new Map(),
+		scope: CompilerScope = CompilerScope.ALL
 	) {
-		this.layout = new CompiledLayout(config.compiled, tools);
+		this.layout = new CompiledLayout(config.compiled, tools, scope);
 		this.tree = new WriteTree(config, this.layout);
 	}
 
@@ -155,7 +156,10 @@ export class Placer {
 			this.config.ignored,
 			this.tree.mounts,
 			[this.config.projectFile],
-			(source) => this.config.compiled.fileOf(source)
+			(source) => {
+				const file = this.config.compiled.fileOf(source);
+				return this.layout.compiles(source) ? file : file.uncompiled;
+			}
 		);
 		return this.config.sourcePaths.map((sourcePath) =>
 			scanner.scan(sourcePath)

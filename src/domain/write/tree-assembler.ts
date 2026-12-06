@@ -107,7 +107,7 @@ export class TreeAssembler {
 		const { placement } = this;
 		const { layout, tree, leftOut: allLeftOut } = placement;
 		const leftOut = [...allLeftOut].filter(
-			([source]) => !layout.isReadOnly(source)
+			([source]) => !layout.emitsNothing(source)
 		);
 		const ignored = this.ignoredSources(leftOut, tree.mounts.paths);
 		const collapsed = new Collapsed(
@@ -206,7 +206,7 @@ export class TreeAssembler {
 			.filter(
 				(sibling) =>
 					placement.isFolder(sibling) ||
-					!placement.layout.isReadOnly(sibling)
+					!placement.layout.emitsNothing(sibling)
 			)
 			.map((sibling) => this.ignoreGlobOf(sibling));
 	}

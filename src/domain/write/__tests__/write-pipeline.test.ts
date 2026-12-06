@@ -678,4 +678,51 @@ describe("WritePipeline", () => {
 			});
 		});
 	});
+
+	describe("a compiler that leaves sources out", () => {
+		const lobby = () =>
+			configOf({
+				sourcePaths: [abs("common/src"), abs("lobby/src")],
+				compiledPath: abs("out/lobby"),
+				routes: { server: "ServerScriptService" },
+			});
+
+		beforeEach(async () => {
+			await fs.writeFile(
+				abs("tsconfig.lobby.json"),
+				JSON.stringify({
+					compilerOptions: { rootDir: ".", outDir: "out/lobby" },
+					include: ["common/src", "lobby/src"],
+					exclude: ["common/src/**/*.spec.ts"],
+				})
+			);
+			await fs.writeFile(abs("common/src/server/a.ts"), "");
+			await fs.writeFile(abs("common/src/server/a.spec.ts"), "");
+			await fs.writeFile(abs("common/src/feature/server/b.ts"), "");
+			await fs.createDirectory(abs("lobby/src"));
+		});
+
+		it("should neither list nor stand in for a source it leaves out", async () => {
+			const prepared = (await prepare(lobby())).unwrap();
+			const service = prepared.projectFile.tree.ServerScriptService;
+
+			expect(service).toHaveProperty("a");
+			expect(service).toHaveProperty("feature");
+			expect(service).not.toHaveProperty("a.spec");
+			expect(prepared.placeholders.map(({ path }) => path)).toEqual(
+				expect.arrayContaining([
+					abs("out/lobby/common/src/server/a.luau"),
+				])
+			);
+			expect(prepared.placeholders.map(({ path }) => path)).not.toContain(
+				abs("out/lobby/common/src/server/a.spec.luau")
+			);
+		});
+
+		it("should read the tsconfig as one of the files the write reads", async () => {
+			const prepared = (await prepare(lobby())).unwrap();
+
+			expect(prepared.readFiles).toContain(abs("tsconfig.lobby.json"));
+		});
+	});
 });

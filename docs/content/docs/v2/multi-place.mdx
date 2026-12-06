@@ -67,7 +67,7 @@ With `--language roblox-ts`, each place also gets a tsconfig that compiles the s
 }
 ```
 
-Keep `rootDir` at `src`, which holds both source paths, so the compiled files keep their folders. The root `tsconfig.json` holds the shared options and lists each place under `references`, so the editor checks a file against its own place.
+Keep `rootDir` at `src`, which holds both source paths, so the compiled files keep their folders. The root `tsconfig.json` holds the shared options and lists each place under `references`, so the editor checks a file against its own place. Rogen reads the `include` and `exclude` of the tsconfig whose `outDir` is a place's `compiledPath`, so a shared file that one place excludes, such as a test that runs in one place only, is left out of that place's project too.
 
 To add a place, after copying the config as above:
 

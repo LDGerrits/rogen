@@ -1,0 +1,12 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"rootDir": "projects",
+		"outDir": "out/lobby"
+	},
+	"include": ["projects/common/src", "projects/lobby/src"],
+	"exclude": [
+		"projects/common/src/**/*.spec.ts",
+		"projects/common/src/**/*.spec.tsx"
+	]
+}

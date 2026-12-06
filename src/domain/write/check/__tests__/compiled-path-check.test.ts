@@ -6,7 +6,7 @@ import { FileType } from "../../../../platform/file-system/file-system-service.j
 import { MemoryFileSystemService } from "../../../../platform/file-system/memory-file-system-service.js";
 import { ResolvedConfigSpec } from "../../../config/__tests__/mock-config-service.js";
 import { ResolvedConfig } from "../../../config/resolved-config.js";
-import { SyncTool } from "../../../toolchain/toolchain.js";
+import { CompilerScope, SyncTool } from "../../../toolchain/toolchain.js";
 import { PLACEHOLDER_SOURCE } from "../../compiled-layout.js";
 import {
 	abs,
@@ -18,6 +18,7 @@ import {
 	writeFiles,
 } from "../../__tests__/fixtures.js";
 import { compiledPathCheckOf } from "../../__tests__/write-of.js";
+import { Placer } from "../../placer.js";
 
 describe("CompiledPathCheck", () => {
 	describe("check", () => {
@@ -705,6 +706,78 @@ describe("CompiledPathCheck", () => {
 			});
 		});
 
+		describe("placeholders left", () => {
+			let fs: MemoryFileSystemService;
+
+			const check = async () => {
+				const config = distConfigOf();
+				const index = await indexOf(fs, config.sourcePaths);
+				const warnings = await compiledPathCheckOf(fs).check(
+					placeFiles(index, config, syncTools).unwrap()
+				);
+				return warnings.filter(
+					({ code }) => code === "output.placeholderLeft"
+				);
+			};
+
+			beforeEach(() => {
+				fs = new MemoryFileSystemService();
+			});
+
+			it("should warn about a placeholder the compiler passed over", async () => {
+				await writeFiles(fs, "src/A/Real.ts", "src/A/Skipped.ts");
+				await fs.writeFile(
+					abs("dist/A/Skipped.luau"),
+					PLACEHOLDER_SOURCE
+				);
+				await writeFiles(fs, "dist/A/Real.luau");
+
+				expect(await check()).toEqual([
+					expect.objectContaining({
+						code: "output.placeholderLeft",
+						resource: abs("default.project.json"),
+						message:
+							"dist/A/Skipped.luau still holds Rogen's placeholder, though files were compiled after its source last changed. If your compiler or processor leaves the source out, add it to globIgnorePaths.",
+					}),
+				]);
+			});
+
+			it("should not warn while the compiler hasn't run since the source changed", async () => {
+				await writeFiles(fs, "src/A/Real.ts", "dist/A/Real.luau");
+				await writeFiles(fs, "src/A/New.ts");
+				await fs.writeFile(abs("dist/A/New.luau"), PLACEHOLDER_SOURCE);
+
+				expect(await check()).toEqual([]);
+			});
+
+			it("should name every placeholder the compiler passed over", async () => {
+				await writeFiles(
+					fs,
+					"src/A/Real.ts",
+					"src/A/One.ts",
+					"src/A/Two.ts"
+				);
+				await fs.writeFile(abs("dist/A/One.luau"), PLACEHOLDER_SOURCE);
+				await fs.writeFile(abs("dist/A/Two.luau"), PLACEHOLDER_SOURCE);
+				await writeFiles(fs, "dist/A/Real.luau");
+
+				expect(await check()).toMatchObject([
+					{
+						message:
+							"dist/A/One.luau, dist/A/Two.luau still hold Rogen's placeholders, though files were compiled after their sources last changed. If your compiler or processor leaves the sources out, add them to globIgnorePaths.",
+					},
+				]);
+			});
+
+			it("should not count another placeholder as the compiler's work", async () => {
+				await writeFiles(fs, "src/A/One.ts", "src/A/Two.ts");
+				await fs.writeFile(abs("dist/A/One.luau"), PLACEHOLDER_SOURCE);
+				await fs.writeFile(abs("dist/A/Two.luau"), PLACEHOLDER_SOURCE);
+
+				expect(await check()).toEqual([]);
+			});
+		});
+
 		describe("orphan compiled files", () => {
 			let fs: MemoryFileSystemService;
 
@@ -741,6 +814,43 @@ describe("CompiledPathCheck", () => {
 					message:
 						"dist/A/Old.luau is in the compiled path and no source file makes it. Delete it, or compile again from a clean folder.",
 				});
+			});
+
+			it("should warn about the output of a source the compiler leaves out", async () => {
+				await write(
+					"src/A/Real.ts",
+					"src/A/Real.spec.ts",
+					"dist/A/Real.luau"
+				);
+				await fs.writeFile(
+					abs("dist/A/Real.spec.luau"),
+					PLACEHOLDER_SOURCE
+				);
+				const config = distConfigOf();
+				const placement = new Placer(
+					await indexOf(fs, config.sourcePaths),
+					config,
+					syncTools,
+					new Map(),
+					new CompilerScope(
+						(source) => !source.endsWith(".spec.ts"),
+						[]
+					)
+				)
+					.place()
+					.unwrap();
+
+				const warnings = await compiledPathCheckOf(fs).check(placement);
+
+				expect(warnings).toMatchObject([
+					{
+						code: "compiled.orphan",
+						resource: abs("dist/A"),
+						message: expect.stringContaining(
+							"dist/A/Real.spec.luau"
+						),
+					},
+				]);
 			});
 
 			it("should not warn about a compiled file the tree mounts", async () => {

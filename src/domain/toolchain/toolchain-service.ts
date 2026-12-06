@@ -1,5 +1,10 @@
 import { createDecorator } from "../../platform/instantiation/instantiation.js";
-import { DetectedWorkspace, SyncTool } from "./toolchain.js";
+import {
+	CompiledFolder,
+	CompilerScope,
+	DetectedWorkspace,
+	SyncTool,
+} from "./toolchain.js";
 import { ToolManifest } from "./tool-manifest.js";
 
 export interface ToolchainService {
@@ -10,6 +15,8 @@ export interface ToolchainService {
 	detect(directory: string): Promise<DetectedWorkspace>;
 
 	readManifests(directory: string): Promise<readonly ToolManifest[]>;
+
+	compilerScope(compiled: CompiledFolder): Promise<CompilerScope>;
 }
 
 export const ToolchainService =

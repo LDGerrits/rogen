@@ -19,6 +19,29 @@ export interface SyncTool {
 	readonly dataReplacement?: DataReplacement;
 }
 
+/**
+ * The sources a place's compiler compiles into its compiled path. Rogen lists a
+ * source it leaves out nowhere, since the compiler writes nothing for it.
+ */
+export class CompilerScope {
+	static readonly ALL = new CompilerScope(() => true, []);
+
+	constructor(
+		private readonly compilesSource: (source: string) => boolean,
+		/** The files the scope was read from. */
+		readonly files: readonly string[]
+	) {}
+
+	compiles(source: string): boolean {
+		return this.compilesSource(source);
+	}
+}
+
+export interface CompiledFolder {
+	readonly folder: string | undefined;
+	readonly projectDir: string;
+}
+
 export class PackageManager {
 	static readonly WALLY = new PackageManager(
 		"wally",
