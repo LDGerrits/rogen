@@ -101,12 +101,12 @@ export class CompiledLayout {
 		return this.tools.some(({ cacheFiles }) => cacheFiles?.includes(name));
 	}
 
-	/** The compiler reads the source but writes nothing for it. */
+	isReadOnly(source: string): boolean {
+		return this.tools.some((tool) => tool.readsOnly?.(source));
+	}
+
 	emitsNothing(source: string): boolean {
-		return (
-			!this.scope.compiles(source) ||
-			this.tools.some((tool) => tool.readsOnly?.(source))
-		);
+		return !this.scope.compiles(source) || this.isReadOnly(source);
 	}
 
 	compiles(source: string): boolean {

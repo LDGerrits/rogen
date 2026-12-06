@@ -59,33 +59,30 @@ export class CompiledPathCheck {
 
 	private async placeholdersLeft({
 		placement: { config, layout, files },
-		compiledPath,
 		emittedTops,
 	}: CompiledPathRun): Promise<Diagnostic[]> {
 		const left: { source: string; emitted: string }[] = [];
+		let lastCompiled = -Infinity;
 		for (const { entry } of files) {
 			if (!emittedTops.get(entry.sourcePath)?.synced) continue;
 			const emitted = layout.emittedPath(entry.source);
+			if (!(await this.fileSystemService.isFile(emitted))) continue;
 			if (
-				(await this.fileSystemService.isFile(emitted)) &&
+				RojoFile.at(toPosix(emitted), config.syncRules).isLuau &&
 				isPlaceholder(await this.fileSystemService.readFile(emitted))
 			)
 				left.push({ source: entry.source, emitted });
-		}
-		if (left.length === 0) return [];
-
-		let lastEmitted = -Infinity;
-		for (const file of await this.filesUnder(compiledPath, true))
-			if (!isPlaceholder(await this.fileSystemService.readFile(file)))
-				lastEmitted = Math.max(
-					lastEmitted,
-					await this.fileSystemService.lastModified(file)
+			else
+				lastCompiled = Math.max(
+					lastCompiled,
+					await this.fileSystemService.lastModified(emitted)
 				);
+		}
 		const passedOver: string[] = [];
 		for (const { source, emitted } of left)
 			if (
 				(await this.fileSystemService.lastModified(source)) <
-				lastEmitted
+				lastCompiled
 			)
 				passedOver.push(layout.relativeToProject(emitted));
 		if (passedOver.length === 0) return [];
@@ -95,11 +92,10 @@ export class CompiledPathCheck {
 			warningDiagnostic(
 				"output.placeholderLeft",
 				{ resource: config.projectFile },
-				`${listLimited(passedOver, LISTED_PATHS)} still ${many ? "hold Rogen's placeholders" : "holds Rogen's placeholder"}, though files were compiled after ${many ? "their sources" : "its source"} last changed. If your compiler or processor leaves ${many ? "the sources out, add them" : "the source out, add it"} to globIgnorePaths.`
+				`${listLimited(passedOver, LISTED_PATHS)} still ${many ? "hold Rogen's placeholders" : "holds Rogen's placeholder"}, though newer files were compiled. If the compiler leaves ${many ? "their sources" : "its source"} out, add ${many ? "them" : "it"} to globIgnorePaths; else check the compiler's errors.`
 			),
 		];
 	}
-
 	private async emittedTops({
 		config,
 		layout,

@@ -7,6 +7,7 @@ import { FileSystemService } from "../../platform/file-system/file-system-servic
 
 const TSCONFIG = "tsconfig.json";
 const MAX_EXTENDS_DEPTH = 10;
+const CONFIG_DIR = "${configDir}";
 const DEFAULT_EXCLUDE = ["node_modules", "bower_components", "jspm_packages"];
 
 interface Link {
@@ -89,11 +90,16 @@ export class Tsconfig {
 	}
 
 	private patterns(key: string): string[] | undefined {
+		const configDir = path.dirname(this.chain[0].file);
 		for (const { file, value } of this.chain) {
 			if (!isObject(value) || !Array.isArray(value[key])) continue;
 			return value[key]
 				.filter((each) => typeof each === "string")
-				.map((each) => path.resolve(path.dirname(file), each));
+				.map((each) =>
+					each.startsWith(CONFIG_DIR)
+						? path.join(configDir, each.slice(CONFIG_DIR.length))
+						: path.resolve(path.dirname(file), each)
+				);
 		}
 		return undefined;
 	}

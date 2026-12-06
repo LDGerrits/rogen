@@ -15,4 +15,15 @@ describe("Tsconfig", () => {
 		expect(tsconfig.includes(file, true)(source)).toBe(false);
 		expect(tsconfig.includes(file, false)(source)).toBe(true);
 	});
+
+	it("should leave out node_modules without an exclude", async () => {
+		const fs = new MemoryFileSystemService();
+		await fs.writeFile(file, "{}");
+		const tsconfig = (await Tsconfig.read(fs, file))!;
+
+		const includes = tsconfig.includes(file);
+
+		expect(includes(path.resolve("/mock/node_modules/x/a.ts"))).toBe(false);
+		expect(includes(path.resolve("/mock/src/a.ts"))).toBe(true);
+	});
 });

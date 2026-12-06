@@ -19,7 +19,7 @@ import { UnmountedSources } from "./check/unmounted-sources.js";
 import { Placeholder } from "./compiled-layout.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-import { ToolchainService } from "../toolchain/toolchain-service.js";
+import { CompiledScopeReader } from "./compiled-scope-reader.js";
 
 export interface PreparedConfig {
 	readonly config: ResolvedConfig;
@@ -64,6 +64,7 @@ export class WritePipeline {
 	private readonly compiledPathCheck: CompiledPathCheck;
 	private readonly mountClashes: MountClashes;
 	private readonly otherProjectMounts: OtherProjectMounts;
+	private readonly scopeReader: CompiledScopeReader;
 	private readonly scopes = new Map<ResolvedConfig, Promise<CompilerScope>>();
 
 	constructor(
@@ -71,10 +72,13 @@ export class WritePipeline {
 		private readonly tools: readonly SyncTool[],
 		@InstantiationService instantiationService: InstantiationService,
 		@EnvironmentService
-		private readonly environmentService: EnvironmentService,
-		@ToolchainService
-		private readonly toolchainService: ToolchainService
+		private readonly environmentService: EnvironmentService
 	) {
+		this.scopeReader = instantiationService.createInstance(
+			CompiledScopeReader,
+			index,
+			tools
+		);
 		this.metaReader = instantiationService.createInstance(MetaReader);
 		this.projectNames = instantiationService.createInstance(
 			NestedProjectNames,
@@ -102,7 +106,7 @@ export class WritePipeline {
 	private scopeOf(config: ResolvedConfig): Promise<CompilerScope> {
 		let scope = this.scopes.get(config);
 		if (!scope) {
-			scope = this.toolchainService.compilerScope(config.compiled);
+			scope = this.scopeReader.of(config);
 			this.scopes.set(config, scope);
 		}
 		return scope;

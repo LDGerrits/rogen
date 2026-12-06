@@ -134,6 +134,66 @@ describe("CoreToolchainService.compilerScope", () => {
 		expect(scope.compiles(abs("src/testsuite/a.ts"))).toBe(true);
 	});
 
+	it("should compile everything when tsconfig files in two folders write the compiled path", async () => {
+		await write("tsconfig.lobby.json", {
+			compilerOptions: { outDir: "out/lobby" },
+			include: ["projects"],
+		});
+		await write("projects/lobby/tsconfig.json", {
+			compilerOptions: { outDir: "../../out/lobby" },
+			include: ["src"],
+		});
+
+		const scope = await toolchainOf(fs).compilerScope({
+			folder: abs("out/lobby"),
+			projectDir: abs("projects/lobby"),
+		});
+
+		expect(scope.compiles(abs("projects/common/src/a.ts"))).toBe(true);
+	});
+
+	it("should say it read every tsconfig it looked at", async () => {
+		await write("tsconfig.match.json", {
+			compilerOptions: { outDir: "out/match" },
+		});
+
+		const scope = await scopeOf("out/lobby");
+
+		expect(scope.files).toEqual(
+			expect.arrayContaining([
+				abs("tsconfig.json"),
+				abs("tsconfig.match.json"),
+			])
+		);
+	});
+
+	it("should not take a tsconfig that names no outDir as the one that compiles", async () => {
+		await write("tsconfig.json", {
+			files: [],
+			references: [{ path: "./tsconfig.game.json" }],
+		});
+
+		const scope = await scopeOf("out");
+
+		expect(scope.compiles(abs("src/a.ts"))).toBe(true);
+	});
+
+	it("should read ${configDir} as the folder of the tsconfig that compiles", async () => {
+		await fs.writeFile(
+			abs("config/base.json"),
+			JSON.stringify({ exclude: ["${configDir}/src/**/*.spec.ts"] })
+		);
+		await write("tsconfig.json", {
+			extends: "./config/base.json",
+			compilerOptions: { outDir: "out" },
+		});
+
+		const scope = await scopeOf("out");
+
+		expect(scope.compiles(abs("src/a.spec.ts"))).toBe(false);
+		expect(scope.compiles(abs("src/a.ts"))).toBe(true);
+	});
+
 	it("should read a trailing ** as everything below the folder", async () => {
 		await write("tsconfig.json", {
 			compilerOptions: { outDir: "out" },

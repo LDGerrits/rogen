@@ -968,13 +968,13 @@ Darklua converts data files into modules and can't copy them. After the processo
 
 ### `output.placeholderLeft` [#output-placeholderleft]
 
-Warning. Where Rojo maps a compiled file on its own, as when two source paths share a service, Rogen writes a placeholder at that file's path in the compiled path, so that Rojo watches it. The compiler or processor replaces the placeholder when it writes the file. This warning says a placeholder is still there although the compiler or processor has written files since its source last changed:
+Warning. Where Rojo maps a compiled file on its own, as when two source paths share a service, Rogen writes a placeholder at that file's path in the compiled path, so that Rojo watches it. The compiler or processor replaces the placeholder when it writes the file. This warning says a placeholder is still there although the compiler or processor has written files for the config's other sources since that source last changed:
 
 ```
-warning: out/src/Server/Report.spec.luau still holds Rogen's placeholder, though files were compiled after its source last changed. If your compiler or processor leaves the source out, add it to globIgnorePaths. (output.placeholderLeft)
+warning: out/src/Server/Report.spec.luau still holds Rogen's placeholder, though newer files were compiled. If the compiler leaves its source out, add it to globIgnorePaths; else check the compiler's errors. (output.placeholderLeft)
 ```
 
-The compiler or processor most likely leaves the source out, and Rojo would sync the placeholder as an empty script. Add the source to `globIgnorePaths`, so Rogen leaves it out too, and delete the placeholder. roblox-ts needs neither: Rogen reads the `files`, `include` and `exclude` of the tsconfig whose `outDir` is the compiled path, and lists no source it leaves out.
+Rojo would sync the placeholder as an empty script. If the compiler or processor leaves the source out on purpose, add the source to `globIgnorePaths`, so Rogen leaves it out too, and delete the placeholder. Otherwise the compiler or processor most likely failed on the source, so check its errors. roblox-ts needs neither: Rogen reads the `files`, `include` and `exclude` of the tsconfig whose `outDir` is the compiled path, and lists no source it leaves out.
 
 ### `compiled.orphan` [#compiled-orphan]
 
@@ -988,7 +988,7 @@ Delete the file. Or empty the compiled path, and run the compiler or processor a
 
 Where a folder collapses into one `$path`, Rojo syncs every file in it, including the stale one. In a folder that doesn't collapse, Rojo skips the stale file, but the file stays on disk.
 
-Rogen matches a file to its source by the name a tool gives it. roblox-ts compiles `.ts` and `.tsx` to `.luau`, and `index.ts` to `init.luau`. Darklua turns a data file into `.lua`. A source that `globIgnorePaths` leaves out still counts as making its file, and a source that the tsconfig writing the compiled path leaves out doesn't. A file the tree mounts, such as a compiler's runtime library, is no orphan. When Rogen can't tell, it doesn't warn. `rogen check` exits 1 on this warning, and `build` only prints it.
+Rogen matches a file to its source by the name a tool gives it. roblox-ts compiles `.ts` and `.tsx` to `.luau`, and `index.ts` to `init.luau`. Darklua turns a data file into `.lua`. A source that `globIgnorePaths` leaves out still counts as making its file, and a source that the tsconfig writing the compiled path leaves out doesn't, unless its output is there because an included file imports it. A file the tree mounts, such as a compiler's runtime library, is no orphan. When Rogen can't tell, it doesn't warn. `rogen check` exits 1 on this warning, and `build` only prints it.
 
 ## Format
 

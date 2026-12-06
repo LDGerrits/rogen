@@ -314,12 +314,22 @@ export class RobloxTsScopeReader {
 		projectDir,
 	}: CompiledFolder): Promise<CompilerScope> {
 		if (folder === undefined) return CompilerScope.ALL;
-		let writing: { tsconfig: Tsconfig; file: string }[] = [];
-		for (const dir of selfAndAncestors(projectDir)) {
-			writing = await this.writing(dir, folder);
-			if (writing.length > 0) break;
-		}
-		if (writing.length !== 1) return CompilerScope.ALL;
+		const read: string[] = [];
+		const writing: { tsconfig: Tsconfig; file: string }[] = [];
+		for (const dir of selfAndAncestors(projectDir))
+			for (const file of await this.tsconfigsIn(dir)) {
+				const tsconfig = await Tsconfig.read(
+					this.fileSystemService,
+					file
+				);
+				if (!tsconfig) continue;
+				read.push(...tsconfig.files);
+				const outDir = tsconfig.resolvedOption("outDir");
+				if (outDir !== undefined && samePath(outDir, folder))
+					writing.push({ tsconfig, file });
+			}
+		const files = [...new Set(read)];
+		if (writing.length !== 1) return new CompilerScope(() => true, files);
 		const [{ tsconfig, file }] = writing;
 		const includes = tsconfig.includes(file);
 		return new CompilerScope(
@@ -327,28 +337,18 @@ export class RobloxTsScopeReader {
 				!COMPILED_EXTENSION.test(source) ||
 				DECLARATION_FILE.test(source) ||
 				includes(source),
-			tsconfig.files
+			files
 		);
 	}
 
-	private async writing(
-		dir: string,
-		folder: string
-	): Promise<{ tsconfig: Tsconfig; file: string }[]> {
-		const writing: { tsconfig: Tsconfig; file: string }[] = [];
+	private async tsconfigsIn(dir: string): Promise<string[]> {
 		const entries = await this.fileSystemService
 			.readDirectory(dir)
 			.catch((): [string, FileType][] => []);
-		for (const [name, type] of entries) {
-			if (!isFileType(type) || !TSCONFIG_NAME.test(name)) continue;
-			const file = path.join(dir, name);
-			const tsconfig = await Tsconfig.read(this.fileSystemService, file);
-			const outDir =
-				tsconfig?.resolvedOption("outDir") ??
-				path.join(dir, DEFAULT_OUT_DIR);
-			if (tsconfig && samePath(outDir, folder))
-				writing.push({ tsconfig, file });
-		}
-		return writing;
+		return entries
+			.filter(
+				([name, type]) => isFileType(type) && TSCONFIG_NAME.test(name)
+			)
+			.map(([name]) => path.join(dir, name));
 	}
 }

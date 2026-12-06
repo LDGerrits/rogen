@@ -704,11 +704,12 @@ describe("WritePipeline", () => {
 
 		it("should neither list nor stand in for a source it leaves out", async () => {
 			const prepared = (await prepare(lobby())).unwrap();
-			const service = prepared.projectFile.tree.ServerScriptService;
+			const service = Object.keys(
+				prepared.projectFile.tree.ServerScriptService as object
+			);
 
-			expect(service).toHaveProperty("a");
-			expect(service).toHaveProperty("feature");
-			expect(service).not.toHaveProperty("a.spec");
+			expect(service).toEqual(expect.arrayContaining(["a", "feature"]));
+			expect(service).not.toContain("a.spec");
 			expect(prepared.placeholders.map(({ path }) => path)).toEqual(
 				expect.arrayContaining([
 					abs("out/lobby/common/src/server/a.luau"),
@@ -716,6 +717,38 @@ describe("WritePipeline", () => {
 			);
 			expect(prepared.placeholders.map(({ path }) => path)).not.toContain(
 				abs("out/lobby/common/src/server/a.spec.luau")
+			);
+		});
+
+		it("should keep a left-out source the compiler wrote anyway, as for an import", async () => {
+			await fs.writeFile(
+				abs("out/lobby/common/src/server/a.spec.luau"),
+				"return {}"
+			);
+
+			const prepared = (await prepare(lobby())).unwrap();
+
+			expect(
+				Object.keys(
+					prepared.projectFile.tree.ServerScriptService as object
+				)
+			).toContain("a.spec");
+		});
+
+		it("should still keep Rojo from a left-out source's output that globIgnorePaths names", async () => {
+			const prepared = (
+				await prepare(
+					configOf({
+						sourcePaths: [abs("common/src")],
+						compiledPath: abs("out/lobby"),
+						routes: { server: "ServerScriptService" },
+						ignored: [abs("common/src/server/a.spec.ts")],
+					})
+				)
+			).unwrap();
+
+			expect(prepared.projectFile.globIgnorePaths).toEqual(
+				expect.arrayContaining([expect.stringContaining("a.spec.luau")])
 			);
 		});
 

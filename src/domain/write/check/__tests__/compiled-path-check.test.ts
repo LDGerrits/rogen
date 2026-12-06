@@ -737,7 +737,7 @@ describe("CompiledPathCheck", () => {
 						code: "output.placeholderLeft",
 						resource: abs("default.project.json"),
 						message:
-							"dist/A/Skipped.luau still holds Rogen's placeholder, though files were compiled after its source last changed. If your compiler or processor leaves the source out, add it to globIgnorePaths.",
+							"dist/A/Skipped.luau still holds Rogen's placeholder, though newer files were compiled. If the compiler leaves its source out, add it to globIgnorePaths; else check the compiler's errors.",
 					}),
 				]);
 			});
@@ -764,9 +764,18 @@ describe("CompiledPathCheck", () => {
 				expect(await check()).toMatchObject([
 					{
 						message:
-							"dist/A/One.luau, dist/A/Two.luau still hold Rogen's placeholders, though files were compiled after their sources last changed. If your compiler or processor leaves the sources out, add them to globIgnorePaths.",
+							"dist/A/One.luau, dist/A/Two.luau still hold Rogen's placeholders, though newer files were compiled. If the compiler leaves their sources out, add them to globIgnorePaths; else check the compiler's errors.",
 					},
 				]);
+			});
+
+			it("should not count a newer file no source of the config makes", async () => {
+				await writeFiles(fs, "src/A/Real.ts", "dist/A/Real.luau");
+				await writeFiles(fs, "src/A/New.ts");
+				await fs.writeFile(abs("dist/A/New.luau"), PLACEHOLDER_SOURCE);
+				await writeFiles(fs, "dist/include/RuntimeLib.luau");
+
+				expect(await check()).toEqual([]);
 			});
 
 			it("should not count another placeholder as the compiler's work", async () => {
