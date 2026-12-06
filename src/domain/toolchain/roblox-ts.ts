@@ -322,8 +322,8 @@ export class RobloxTsScopeReader {
 					this.fileSystemService,
 					file
 				);
+				read.push(file, ...(tsconfig?.files ?? []));
 				if (!tsconfig) continue;
-				read.push(...tsconfig.files);
 				const outDir = tsconfig.resolvedOption("outDir");
 				if (outDir !== undefined && samePath(outDir, folder))
 					writing.push({ tsconfig, file });

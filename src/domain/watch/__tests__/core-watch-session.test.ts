@@ -759,6 +759,49 @@ describe("CoreWatchSession", () => {
 		expect(updates).toHaveLength(2);
 	});
 
+	describe("a tsconfig the write reads", () => {
+		const listed = async () =>
+			Object.keys(
+				JSON.parse(await fs.readFile("/repo/default.project.json")).tree
+					.ReplicatedStorage
+			);
+
+		beforeEach(async () => {
+			await write(
+				"/repo/default.rogen.json",
+				config({ compiledPath: "out", sourcePaths: ["src", "lib"] })
+			);
+			await fs.createDirectory("/repo/lib");
+			await fs.writeFile("/repo/src/a.ts", "");
+			await fs.writeFile("/repo/src/a.spec.ts", "");
+			await write("/repo/tsconfig.json", {
+				compilerOptions: { rootDir: ".", outDir: "out" },
+				exclude: ["src/**/*.spec.ts"],
+			});
+		});
+
+		it("should rewrite when it changes, though it lies outside the source paths", async () => {
+			await start();
+			expect(await listed()).not.toContain("a.spec");
+
+			await write("/repo/tsconfig.json", {
+				compilerOptions: { rootDir: ".", outDir: "out" },
+			});
+			await settle();
+
+			expect(await listed()).toContain("a.spec");
+		});
+
+		it("should rewrite when it is deleted", async () => {
+			await start();
+
+			await fs.delete("/repo/tsconfig.json");
+			await settle();
+
+			expect(await listed()).toContain("a.spec");
+		});
+	});
+
 	it("should rewrite for the fix to a folder meta that made the write fail", async () => {
 		await fs.createDirectory("/repo/src/Combat");
 		await fs.writeFile("/repo/src/Combat/Hit.luau", "");

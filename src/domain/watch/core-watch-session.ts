@@ -1,5 +1,11 @@
 import { isGlobsetMatch, negationOf } from "../../base/glob.js";
-import { isInside, relativeTo, toPosix } from "../../base/path.js";
+import {
+	contains,
+	isInside,
+	PathSet,
+	relativeTo,
+	toPosix,
+} from "../../base/path.js";
 import { Sequencer } from "../../base/async.js";
 import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, onUnexpectedError } from "../../base/errors.js";
@@ -193,6 +199,7 @@ export class CoreWatchSession
 			!this.selection.followedFolder ||
 			this.selection.concerns(file) ||
 			this.selection.reads(file) ||
+			this.readByWrite(file) ||
 			this.plan.watches(file) ||
 			this.plan.isCompiled(file)
 		);
@@ -204,7 +211,7 @@ export class CoreWatchSession
 		force: boolean
 	): Promise<RewriteReport | undefined> {
 		if (!this.writeSet.configOf(projectFile)) return undefined;
-		return watched.finished(
+		const report = watched.finished(
 			await this.writeService.rewrite(
 				this.writeSet,
 				projectFile,
@@ -213,6 +220,9 @@ export class CoreWatchSession
 				force || watched.stopped
 			)
 		);
+		if (this.watchKey() !== this.activeWatch)
+			this.queueRound(() => this.rewatch());
+		return report;
 	}
 
 	private async recheck(
@@ -330,7 +340,38 @@ export class CoreWatchSession
 			...this.selection.files,
 			...this.plan.roots,
 			...this.plan.compiledRoots,
+			...this.outsideFilesRead(),
 		];
+	}
+
+	private watchedReading(changes: readonly FileChange[]): string[] {
+		return [...this.watched]
+			.filter(([, config]) =>
+				changes.some((change) => config.reads(change.path))
+			)
+			.map(([projectFile]) => projectFile);
+	}
+
+	private readByWrite(file: string): boolean {
+		return [...this.watched.values()].some((config) => config.reads(file));
+	}
+
+	// A file a write reads outside the roots, such as the compiler's tsconfig,
+	// is watched too, so that a change to it writes again.
+	private outsideFilesRead(): string[] {
+		const dirs = [...this.plan.roots, ...this.plan.compiledRoots];
+		const configs = new PathSet(this.selection.files);
+		return [
+			...new Set(
+				[...this.watched.values()].flatMap((config) => config.files)
+			),
+		]
+			.filter(
+				(file) =>
+					!configs.has(file) &&
+					!dirs.some((dir) => contains(dir, file))
+			)
+			.sort();
 	}
 
 	// JSON.stringify drops a RegExp's source, so patterns are stringified
@@ -343,7 +384,7 @@ export class CoreWatchSession
 		]);
 	}
 
-	private async watchPlan(): Promise<void> {
+	private async rewatch(): Promise<void> {
 		const key = this.watchKey();
 		await this.watcher.watch(this.watchPaths(), {
 			ignored: [...this.plan.ignored],
@@ -351,6 +392,10 @@ export class CoreWatchSession
 			reportsUnreadable: this.plan.roots,
 		});
 		this.activeWatch = key;
+	}
+
+	private async watchPlan(): Promise<void> {
+		await this.rewatch();
 		this.listing = await this.indexService.list(this.plan.roots);
 	}
 
@@ -450,6 +495,7 @@ export class CoreWatchSession
 				.flatMap(({ path: file }) => this.plan.projectsFor(file))
 		);
 		const affected = new Set([
+			...this.watchedReading(changes),
 			...this.selection.configs
 				.filter(({ file }) => reindexed || reloaded.includes(file))
 				.map(({ projectFile }) => projectFile),

@@ -167,6 +167,14 @@ describe("CoreToolchainService.compilerScope", () => {
 		);
 	});
 
+	it("should say it read a tsconfig that doesn't parse, so that fixing it is noticed", async () => {
+		await fs.writeFile(abs("tsconfig.broken.json"), "{ not json");
+
+		const scope = await scopeOf("out");
+
+		expect(scope.files).toContain(abs("tsconfig.broken.json"));
+	});
+
 	it("should not take a tsconfig that names no outDir as the one that compiles", async () => {
 		await write("tsconfig.json", {
 			files: [],
