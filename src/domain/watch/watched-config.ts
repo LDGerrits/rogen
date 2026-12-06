@@ -13,9 +13,14 @@ export class WatchedConfig {
 	private pending = 0;
 	private _latest: LoadedConfig | undefined;
 	private readFiles = new PathSet([]);
+	private readPaths: readonly string[] = [];
 
 	reads(file: string): boolean {
 		return this.readFiles.has(file);
+	}
+
+	get files(): readonly string[] {
+		return this.readPaths;
 	}
 
 	queue<T>(rewrite: () => Promise<T>): Promise<T> {
@@ -65,7 +70,10 @@ export class WatchedConfig {
 						)
 				);
 		this._latest = outcome;
-		if (!isFailed(outcome)) this.readFiles = new PathSet(outcome.readFiles);
+		if (!isFailed(outcome)) {
+			this.readFiles = new PathSet(outcome.readFiles);
+			this.readPaths = outcome.readFiles;
+		}
 		return {
 			outcome,
 			unreported,

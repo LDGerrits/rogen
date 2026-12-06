@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `rogen write --watch` and `rogen serve` write again when you change the tsconfig that decides what a place compiles. Before, only a change to a source file or a config did that.
 - A roblox-ts place no longer lists the files its tsconfig excludes, such as shared tests that run in one place only, when two source paths share a service. Before, Rogen wrote a placeholder for each one that the compiler never replaced, so the place shipped empty scripts. `rogen check` now warns about a placeholder that a compiler or processor has passed over.
 
 ## [2.0.0-rc.3] - 2026-12-04
