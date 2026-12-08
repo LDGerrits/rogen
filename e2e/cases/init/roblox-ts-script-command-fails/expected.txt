@@ -1,0 +1,116 @@
+$ rogen init --non-interactive --skip-git --language roblox-ts --places
+exit 0
+stdout:
+  rogen init
+  Starts from create-roblox-ts, which writes package.json and the compiler's settings.
+  Syncing from out/lobby, where roblox-ts compiles to.
+  Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json.
+  Defaults: a place, the Greeter sample, agent rules. See 'rogen init --help' to change them.
+  Ran npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild.
+  Wrote lobby.project.json.
+  Next steps
+    Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
+    Run 'rogen plugin install' to install Rojo's Studio plugin.
+    Run each in its own terminal:
+      npm run watch
+      rogen serve lobby
+    In Studio, press Connect in the Rojo plugin.
+    See README.md for routes, the tree and adding a place.
+  Wrote 10 files.
+stderr:
+  warning: npm pkg set "scripts.build=rbxtsc -p tsconfig.lobby.json" "scripts.watch=rbxtsc -w -p tsconfig.lobby.json" failed (npm error pkg). Run it yourself: npm pkg set "scripts.build=rbxtsc -p tsconfig.lobby.json" "scripts.watch=rbxtsc -w -p tsconfig.lobby.json".
+
+ran:
+  npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild
+  npm pkg set scripts.build=rbxtsc -p tsconfig.lobby.json scripts.watch=rbxtsc -w -p tsconfig.lobby.json
+
+written:
+  AGENTS.md
+  README.md
+  lobby.project.json
+  lobby.rogen.json
+  package.json
+  rokit.toml
+  src/common/greeter/client/greeter.client.ts
+  src/common/greeter/server/greeter.server.ts
+  src/common/greeter/shared/greeting.ts
+  src/lobby/welcome/server/welcome.server.ts
+  tsconfig.json
+  tsconfig.lobby.json
+
+lobby.rogen.json:
+{
+  "name": "lobby",
+  "sourcePaths": [
+    "src/common",
+    "src/lobby"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "compiledPath": "out/lobby",
+  "tree": {
+    "$className": "DataModel",
+    "Lighting": {
+      "$properties": {
+        "Ambient": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Brightness": 2.0,
+        "GlobalShadows": true,
+        "Outlines": false,
+        "Technology": "Voxel"
+      }
+    },
+    "ReplicatedStorage": {
+      "rbxts_include": {
+        "node_modules": {
+          "$className": "Folder",
+          "@rbxts": {
+            "$path": "node_modules/@rbxts"
+          }
+        },
+        "$path": "include"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    },
+    "Workspace": {
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Color": {
+            "Color3uint8": [
+              99,
+              95,
+              99
+            ]
+          },
+          "Locked": true,
+          "Position": [
+            0.0,
+            -10.0,
+            0.0
+          ],
+          "Size": [
+            512.0,
+            20.0,
+            512.0
+          ]
+        }
+      },
+      "$properties": {
+        "FilteringEnabled": true
+      }
+    }
+  }
+}

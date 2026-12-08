@@ -1,0 +1,27 @@
+{
+  "source": [
+    "src"
+  ],
+  "luau": {
+    "output": "default.project.json",
+    "build": "src"
+  },
+  "globIgnorePaths": [
+    "**/*.test.luau"
+  ],
+  "project": {
+    "name": "game",
+    "globIgnorePaths": [
+      "**/*.spec.luau",
+      3
+    ],
+    "tree": {
+      "$className": "DataModel",
+      "ReplicatedStorage": {
+        "Lib": {
+          "$path": "lib"
+        }
+      }
+    }
+  }
+}

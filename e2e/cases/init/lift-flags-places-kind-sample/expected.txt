@@ -8,6 +8,11 @@ exit 2
 stderr:
   error: --kind model starts a new model, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
 
+$ rogen init --non-interactive --sample
+exit 2
+stderr:
+  error: --sample adds the sample to a new project, and init keeps the tree this folder has. Leave --sample out.
+
 $ rogen init --non-interactive --no-sample
 exit 0
 stdout: (not shown)

@@ -1,0 +1,12 @@
+$ rogen init --agent-hook
+exit 0
+stdout:
+  rogen init
+  The Rogen hook is registered for Claude Code already.
+  Defaults: agent rules. See 'rogen init --help' to change them.
+  Added Rogen's rules to AGENTS.md.
+  Wrote 2 files.
+
+written:
+  AGENTS.md
+  CLAUDE.md

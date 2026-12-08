@@ -1,0 +1,10 @@
+{
+  "source": [
+    "src"
+  ],
+  "luau": {
+    "output": "default.project.json",
+    "build": "src"
+  },
+  "project": "base.project.json"
+}
