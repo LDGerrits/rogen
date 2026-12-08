@@ -1,0 +1,7 @@
+{
+	"servePort": 34873,
+	"name": "Game",
+	"tree": { "ReplicatedStorage": { "$className": "ReplicatedStorage" }, "$className": "DataModel" },
+	"sourcePaths": ["src"],
+	"routes": { "server": "ServerScriptService", "*": "ReplicatedStorage" }
+}

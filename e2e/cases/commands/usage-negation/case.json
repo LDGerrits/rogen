@@ -1,0 +1,1 @@
+{"steps":[["init","--sample","--no-sample"],["init","--no-sample","--no-sample"],["init","--sample","--sample"],["init","--no-sample=1"],["init","--places=yes"],["write","--no-json"],["write","--no-quiet"],["write","--no-verbose"],["write","--no-color"],["write","--no-colour"],["write","--no-nope"],["write","--json","--no-json"]],"rojo":false}

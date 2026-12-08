@@ -1,0 +1,195 @@
+$ rogen build --output
+exit 2
+stderr:
+  error: Option '--output' needs a value.
+
+$ rogen build -o
+exit 2
+stderr:
+  error: Option '-o' needs a value.
+
+$ rogen build -o -p
+exit 2
+stderr:
+  error: Option '-o' needs a value.
+
+$ rogen build --output=
+exit 2
+stderr:
+  error: Option '--output' needs a value.
+
+$ rogen build --plugin=
+exit 2
+stderr:
+  error: Option '--plugin' needs a value.
+
+$ rogen build -p=
+exit 2
+stderr:
+  error: Option '--plugin' needs a value.
+
+$ rogen build --output a.rbxl --output b.rbxl
+exit 2
+stderr:
+  error: '--output' was given more than once, but takes one value.
+
+$ rogen build -o a.rbxl --output b.rbxl
+exit 2
+stderr:
+  error: '--output' was given more than once, but takes one value.
+
+$ rogen write --watch --watch
+exit 2
+stderr:
+  error: '--watch' was given more than once, but can be given only once.
+
+$ rogen write --json --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "'--json' was given more than once, but can be given only once."
+    }
+  }
+
+$ rogen write -q -q
+exit 2
+stderr:
+  error: '--quiet' was given more than once, but can be given only once.
+
+$ rogen write -q --quiet
+exit 2
+stderr:
+  error: '--quiet' was given more than once, but can be given only once.
+
+$ rogen write --quiet --verbose
+exit 2
+stderr:
+  error: --verbose can't be combined with --quiet.
+
+$ rogen write -q -v
+exit 2
+stderr:
+  error: --verbose can't be combined with --quiet.
+
+$ rogen write --quiet=1
+exit 2
+stderr:
+  error: Option '--quiet' is a flag and takes no value.
+
+$ rogen write --verbose=1
+exit 2
+stderr:
+  error: Option '--verbose' is a flag and takes no value.
+
+$ rogen write --json=1
+exit 2
+stderr:
+  error: Option '--json' is a flag and takes no value.
+
+$ rogen write --color
+exit 2
+stderr:
+  error: Option '--color' needs a value.
+
+$ rogen write --color=
+exit 2
+stderr:
+  error: '' is not a value of '--color'. The values are auto, always and never.
+
+$ rogen write --color=alwayz
+exit 2
+stderr:
+  error: 'alwayz' is not a value of '--color'. The values are always, auto and never.
+
+$ rogen write --color always --color never
+exit 2
+stderr:
+  error: '--color' was given more than once, but takes one value.
+
+$ rogen write --color=never --color=never
+exit 2
+stderr:
+  error: '--color' was given more than once, but takes one value.
+
+$ rogen write -h -h
+exit 0
+stdout:
+  rogen-write
+  Writes the project file of every .rogen.json of the working directory, or of the configs you name,
+  beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop
+  the others; the run then exits 1. A project file with no .rogen.json is left alone.
+  
+  USAGE:
+      rogen write [OPTIONS] [PROJECT]...
+  
+  ARGS:
+      <PROJECT>...    A folder, a .rogen.json file, or a name such as dist for dist.rogen.json.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+          --watch            Keep going: write the project files again whenever names or configs
+                             change.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        a config has errors, or a file could not be written
+      2        the command line is wrong
+      128+N    --watch stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen write
+      rogen write game lobby
+      rogen write --watch
+      rogen write --json
+  
+  Run with --help for details.
+
+$ rogen write --help --help
+exit 0
+stdout:
+  rogen-write
+  Writes the project file of every .rogen.json of the working directory, or of the configs you name,
+  beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop
+  the others; the run then exits 1. A project file with no .rogen.json is left alone.
+  
+  USAGE:
+      rogen write [OPTIONS] [PROJECT]...
+  
+  ARGS:
+      <PROJECT>...    A folder, a .rogen.json file, or a name such as dist for dist.rogen.json.
+                      Without one: every .rogen.json here.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+          --watch            Keep going: write the project files again whenever names or configs
+                             change. Press Ctrl+C to stop; --json prints one JSON object per line.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        a config has errors, or a file could not be written
+      2        the command line is wrong
+      128+N    --watch stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen write
+      rogen write game lobby
+      rogen write --watch
+      rogen write --json
+
+$ rogen write --version --version
+exit 0
+stdout: (not shown)

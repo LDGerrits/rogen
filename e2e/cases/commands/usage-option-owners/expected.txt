@@ -1,0 +1,54 @@
+$ rogen check --watch
+exit 2
+stderr:
+  error: check doesn't take '--watch'. build, sourcemap and write do.
+
+$ rogen where --output x
+exit 2
+stderr:
+  error: where doesn't take '--output'. build and sourcemap do.
+
+$ rogen check -y
+exit 2
+stderr:
+  error: check doesn't take '-y'. init and syncback do.
+
+$ rogen check -o
+exit 2
+stderr:
+  error: check doesn't take '-o'. build and sourcemap do.
+
+$ rogen --watch
+exit 2
+stderr:
+  error: '--watch' goes after a command. build, sourcemap and write take it.
+
+$ rogen -y
+exit 2
+stderr:
+  error: '-y' goes after a command. init and syncback take it.
+
+$ rogen --output x
+exit 2
+stderr:
+  error: '--output' goes after a command. build and sourcemap take it.
+
+$ rogen --sample
+exit 2
+stderr:
+  error: '--sample' goes after a command. init takes it.
+
+$ rogen --no-sample
+exit 2
+stderr:
+  error: '--no-sample' goes after a command. init takes it.
+
+$ rogen where --sample
+exit 2
+stderr:
+  error: where doesn't take '--sample'. init does.
+
+$ rogen check --no-sample
+exit 2
+stderr:
+  error: check doesn't take '--no-sample'. init does.
