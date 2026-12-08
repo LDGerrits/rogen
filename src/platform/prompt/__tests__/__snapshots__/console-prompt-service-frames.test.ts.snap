@@ -1,0 +1,114 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ConsolePromptService frames should draw a confirm answered no 1`] = `
+"<esc>[?25l<esc>[90m│<esc>[39m
+◆  Add the Greeter sample?
+│  <esc>[32m●<esc>[39m Yes <esc>[2m/<esc>[22m <esc>[2m○<esc>[22m <esc>[2mNo<esc>[22m
+<esc>[36m└<esc>[39m
+<esc>[1A
+<esc>[?25h<esc>[999D<esc>[4A<esc>[1B<esc>[J◇  Add the Greeter sample?
+<esc>[90m│<esc>[39m  <esc>[2mNo<esc>[22m
+"
+`;
+
+exports[`ConsolePromptService frames should draw a confirm that starts on no and is answered yes 1`] = `
+"<esc>[?25l<esc>[90m│<esc>[39m
+◆  Add a hook that reports Rogen warnings to Claude Code?
+│  <esc>[2mWrites .agents/hooks/rogen-check.mjs and registers it with the agent. It runs<esc>[22m
+│  <esc>[2m when the agent is about to stop, on the files it changed.<esc>[22m
+│  <esc>[2m○<esc>[22m <esc>[2mYes<esc>[22m <esc>[2m/<esc>[22m <esc>[32m●<esc>[39m No
+<esc>[36m└<esc>[39m
+<esc>[1A
+<esc>[?25h<esc>[999D<esc>[6A<esc>[1B<esc>[J◇  Add a hook that reports Rogen warnings to Claude Code?
+<esc>[90m│<esc>[39m  <esc>[2mYes<esc>[22m
+"
+`;
+
+exports[`ConsolePromptService frames should draw a confirm without colours as plain text 1`] = `
+"<esc>[?25l│
+◆  Add the Greeter sample?
+│  three scripts
+│  ● Yes / ○ No
+└
+<esc>[999D<esc>[5A<esc>[1B<esc>[J◇  Add the Greeter sample?
+│  Yes
+<esc>[?25h"
+`;
+
+exports[`ConsolePromptService frames should draw a language question with a hint on the detected choice 1`] = `
+"<esc>[?25l<esc>[90m│<esc>[39m
+◆  Language
+│  <esc>[2m○<esc>[22m <esc>[2mLuau<esc>[22m
+│  <esc>[32m●<esc>[39m roblox-ts <esc>[2m(found tsconfig.json)<esc>[22m
+│  ↑/↓ to navigate • Enter: confirm
+└
+<esc>[999D<esc>[6A<esc>[1B<esc>[J◇  Language
+<esc>[90m│<esc>[39m  <esc>[2mroblox-ts<esc>[22m
+<esc>[?25h"
+`;
+
+exports[`ConsolePromptService frames should draw the summary prompt after a move down and pick Customise 1`] = `
+"<esc>[?25l<esc>[90m│<esc>[39m
+◆  Create this project?
+│  <esc>[2mProject   one place, Luau, lifting default.project.json<esc>[22m
+│  <esc>[2mCode      src → server, client, shared; other files to <esc>[22m
+│  <esc>[2mReplicatedStorage/Shared<esc>[22m
+│  <esc>[2mAgents    rules in AGENTS.md<esc>[22m
+│  <esc>[2mRojo      ready<esc>[22m
+│  <esc>[2mFiles     AGENTS.md, default.rogen.json, a very long file name that goes past<esc>[22m
+│  <esc>[2m the width of the terminal.txt<esc>[22m
+│  <esc>[32m●<esc>[39m Yes
+│  <esc>[2m○<esc>[22m <esc>[2mCustomise<esc>[22m <esc>[2m(change the defaults)<esc>[22m
+│  <esc>[2m○<esc>[22m <esc>[2mCancel<esc>[22m
+│  ↑/↓ to navigate • Enter: confirm
+└
+<esc>[999D<esc>[14A<esc>[9B<esc>[J│  <esc>[2m○<esc>[22m <esc>[2mYes<esc>[22m
+│  <esc>[32m●<esc>[39m Customise <esc>[2m(change the defaults)<esc>[22m
+│  <esc>[2m○<esc>[22m <esc>[2mCancel<esc>[22m
+│  ↑/↓ to navigate • Enter: confirm
+└
+<esc>[999D<esc>[14A<esc>[1B<esc>[J◇  Create this project?
+<esc>[90m│<esc>[39m  <esc>[2mCustomise<esc>[22m
+<esc>[?25h"
+`;
+
+exports[`ConsolePromptService frames should draw the summary prompt and accept the first choice 1`] = `
+"<esc>[?25l<esc>[90m│<esc>[39m
+◆  Create this project?
+│  <esc>[2mProject   one place, Luau, lifting default.project.json<esc>[22m
+│  <esc>[2mCode      src → server, client, shared; other files to <esc>[22m
+│  <esc>[2mReplicatedStorage/Shared<esc>[22m
+│  <esc>[2mAgents    rules in AGENTS.md<esc>[22m
+│  <esc>[2mRojo      ready<esc>[22m
+│  <esc>[2mFiles     AGENTS.md, default.rogen.json, a very long file name that goes past<esc>[22m
+│  <esc>[2m the width of the terminal.txt<esc>[22m
+│  <esc>[32m●<esc>[39m Yes
+│  <esc>[2m○<esc>[22m <esc>[2mCustomise<esc>[22m <esc>[2m(change the defaults)<esc>[22m
+│  <esc>[2m○<esc>[22m <esc>[2mCancel<esc>[22m
+│  ↑/↓ to navigate • Enter: confirm
+└
+<esc>[999D<esc>[14A<esc>[1B<esc>[J◇  Create this project?
+<esc>[90m│<esc>[39m  <esc>[2mYes<esc>[22m
+<esc>[?25h"
+`;
+
+exports[`ConsolePromptService frames should draw the summary prompt cancelled with Ctrl+C 1`] = `
+"<esc>[?25l<esc>[90m│<esc>[39m
+◆  Create this project?
+│  <esc>[2mProject   one place, Luau, lifting default.project.json<esc>[22m
+│  <esc>[2mCode      src → server, client, shared; other files to <esc>[22m
+│  <esc>[2mReplicatedStorage/Shared<esc>[22m
+│  <esc>[2mAgents    rules in AGENTS.md<esc>[22m
+│  <esc>[2mRojo      ready<esc>[22m
+│  <esc>[2mFiles     AGENTS.md, default.rogen.json, a very long file name that goes past<esc>[22m
+│  <esc>[2m the width of the terminal.txt<esc>[22m
+│  <esc>[32m●<esc>[39m Yes
+│  <esc>[2m○<esc>[22m <esc>[2mCustomise<esc>[22m <esc>[2m(change the defaults)<esc>[22m
+│  <esc>[2m○<esc>[22m <esc>[2mCancel<esc>[22m
+│  ↑/↓ to navigate • Enter: confirm
+└
+<esc>[999D<esc>[14A<esc>[1B<esc>[J■  Create this project?
+<esc>[90m│<esc>[39m  <esc>[9m<esc>[2mYes<esc>[22m<esc>[29m
+<esc>[90m│<esc>[39m
+<esc>[?25h"
+`;

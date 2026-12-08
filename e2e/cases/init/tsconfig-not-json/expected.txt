@@ -1,0 +1,38 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout: (not shown)
+
+written:
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  out/Main.server.luau
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "compiledPath": "out",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "rbxts_include": {
+        "node_modules": {
+          "$className": "Folder",
+          "@rbxts": {
+            "$path": "node_modules/@rbxts"
+          }
+        },
+        "$path": "include"
+      }
+    }
+  }
+}

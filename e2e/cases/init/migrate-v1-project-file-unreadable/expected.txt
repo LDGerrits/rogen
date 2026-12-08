@@ -1,0 +1,5 @@
+$ rogen init --non-interactive
+exit 1
+stdout: (not shown)
+stderr:
+  .rogen.json - error: its "project" names base.project.json, which can't be read as a project file. Fix it, then run 'rogen init' again. (legacy.projectUnreadable)

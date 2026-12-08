@@ -1,0 +1,4 @@
+$ rogen init --non-interactive --places
+exit 2
+stderr:
+  error: --places starts a new tree, and src is laid out as Rojo's place template, which init keeps. Leave --places out.

@@ -1,0 +1,41 @@
+$ rogen init --non-interactive --skip-git --agent-hook
+exit 0
+stdout:
+  rogen init
+  .claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents
+  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Wrote default.project.json.
+  Next steps
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 3 files.
+
+written:
+  AGENTS.md
+  CLAUDE.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    Main: Script  <- src/Main.server.luau

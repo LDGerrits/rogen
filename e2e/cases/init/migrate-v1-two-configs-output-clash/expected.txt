@@ -1,0 +1,35 @@
+$ rogen init --non-interactive
+exit 0
+stdout: (not shown)
+stderr:
+  other.rogen.json - warning: its luau mode wrote default.project.json, as an earlier mode did, so init writes one default.rogen.json. Copy it under another name to keep both. (legacy.outputClash)
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  other.rogen.json.v1
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Util: ModuleScript  <- src/Util.luau

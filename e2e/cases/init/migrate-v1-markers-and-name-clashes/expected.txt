@@ -1,0 +1,50 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout: (not shown)
+stderr:
+  src/Layout/.structure - warning: v1 kept the names in this folder from routing. v2 has no such marker: a folder's route covers everything inside it, so put an @ marker of the route here, such as @Shared, and delete this file. (legacy.marker)
+  src/Menus/.unwrap - warning: v1 left out the wrapper folder for this folder. v2 has no such marker: give the folder a route of its own whose target has no wrapper, and delete this file. (legacy.marker)
+  src/Raw/.sync - warning: v1 mounted this folder as it is. v2 has no such marker: mount the folder with a $path node in the tree, and delete this file. (legacy.marker)
+  src/Combat/HudClient.ts - warning: v1 routed this file by a word in its name. init leaves it: rename it to Hud@Client.ts and update its imports. (legacy.typeScriptName)
+  src/Combat/server/Panel_Client.luau - warning: v1 put this file in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it out of the folder that routes to ServerScriptService/server. (legacy.outrankedRoute)
+  src/Combat/Combat_Server.luau - warning: v1 routed this file by a word in its name, and Combat@server.luau, which keeps it there in v2, is taken. init leaves it: rename one of them. .rogen.json is the config that routed it. (legacy.renameClash)
+  src/Combat/HudClient.ts - warning: is TypeScript, and the config has no "compiledPath". Set "compiledPath" to the folder roblox-ts writes, as "out", or remove the file. (scan.uncompiled)
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  src/Combat/Damage@server.luau
+  src/Combat/Damage@server.meta.json
+  src/Keep/Door_Server@server.luau
+  src/Models/Data@server.json
+  src/Models/Door@Client.rbxm
+  src/Prefixes/Boot@server.luau
+  src/Prefixes/Hud@Client.luau
+  src/Prefixes/Util@Shared.luau
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+exit 1
+stderr:
+  [ERROR rojo] Malformed rbxm file: <dir>/src/Models/Door@Client.rbxm
+          
+          Caused by:
+              Invalid file header

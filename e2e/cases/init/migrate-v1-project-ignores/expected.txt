@@ -1,0 +1,43 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout: (not shown)
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "game",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Lib": {
+        "$path": "lib"
+      }
+    }
+  },
+  "globIgnorePaths": [
+    "**/*.spec.luau",
+    "**/*.test.luau"
+  ]
+}
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Lib: Folder
+      Lib: ModuleScript  <- lib/Lib.luau
+    shared: Folder
+      Util: ModuleScript  <- src/Util.luau

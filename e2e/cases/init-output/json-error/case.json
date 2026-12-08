@@ -1,0 +1,7 @@
+{
+	"steps": [["init", "--json", "--skip-git", "--language", "roblox-ts"]],
+	"rojo": false,
+	"tools": {
+		"npm": "exit 1"
+	}
+}

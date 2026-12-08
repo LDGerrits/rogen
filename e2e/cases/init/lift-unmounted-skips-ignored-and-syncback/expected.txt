@@ -1,0 +1,52 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout:
+  rogen init
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Left out ReplicatedStorage/Lib, since it points into src/lib and Rogen generates that code now.
+  Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
+  Wrote default.project.json.
+  Next steps
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 2 files.
+stderr:
+  default.rogen.json - warning: src/extra holds code outside the source paths and mounts, so it is not placed. Move it into src/lib, or add its folder to "sourcePaths". (init.codeOutsideSourcePaths)
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "game",
+  "sourcePaths": [
+    "src/lib"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Lib"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {}
+  },
+  "globIgnorePaths": [
+    "**/*.spec.luau"
+  ]
+}
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Lib: Folder
+      A: ModuleScript  <- src/lib/A.luau

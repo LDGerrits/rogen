@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["$", "git", "init", "-q"],
+		["$", "git", "add", "default.project.json"],
+		["init", "--non-interactive"]
+	],
+	"output": ["init"]
+}

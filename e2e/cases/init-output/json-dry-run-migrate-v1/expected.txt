@@ -1,0 +1,53 @@
+$ rogen init --json --skip-git --dry-run
+exit 0
+stdout:
+  {
+    "changed": false,
+    "dryRun": true,
+    "moves": [
+      {
+        "from": "<dir>/src/Combat/Damage_Server.luau",
+        "to": "<dir>/src/Combat/Damage@Server.luau",
+        "outcome": "wouldMove"
+      },
+      {
+        "from": "<dir>/.rogen.json",
+        "to": "<dir>/.rogen.json.v1",
+        "outcome": "wouldMove"
+      }
+    ],
+    "files": [
+      {
+        "file": "<dir>/AGENTS.md",
+        "outcome": "wouldWrite"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "outcome": "wouldWrite"
+      }
+    ],
+    "directories": [],
+    "decided": [
+      {
+        "question": "agentRules",
+        "value": true,
+        "flag": "--no-agent-rules"
+      }
+    ],
+    "notes": [
+      "Took the tree v1 made for .rogen.json, which has no \"project\".",
+      "The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.",
+      "Renames 1 file that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name."
+    ],
+    "nextSteps": {
+      "setup": [],
+      "run": [
+        "rogen serve"
+      ],
+      "edits": [
+        "Run 'rogen check' and fix what it reports.",
+        "Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.",
+        "Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder."
+      ]
+    }
+  }

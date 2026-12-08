@@ -1,0 +1,4 @@
+$ rogen init --non-interactive --sample
+exit 2
+stderr:
+  error: --sample adds the sample to a new project, and this folder already has code or a project. Leave --sample out.

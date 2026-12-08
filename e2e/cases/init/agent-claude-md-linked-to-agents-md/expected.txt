@@ -1,0 +1,57 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout:
+  rogen init
+  Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
+  Defaults: a place, luau, one place, agent rules, no agent hook. See 'rogen init --help' to change them.
+  Added Rogen's rules to AGENTS.md.
+  Wrote default.project.json.
+  Next steps
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 2 files.
+
+written:
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+AGENTS.md:
+# Notes
+
+<!-- rogen -->
+## Rogen
+
+This repo uses Rogen: each `*.rogen.json` generates the `*.project.json` beside it from folder and file names.
+
+- A file's path on disk is not its path in the game. Run `rogen where <path>` to see where it lands and how to require it.
+- The outermost route wins, so `shared/server/Save.luau` ships to clients. Keep server-only code under a server route.
+- After you add, move or delete files, run `rogen check <paths>` and fix what it prints.
+- Edit the `*.rogen.json`, never the `*.project.json`. Packages go in its `tree`, and a change to `routes` goes in every `*.rogen.json` it concerns.
+- To sync to Studio, use the repo's serve script, or run `rogen serve --json` in the background.
+- For anything else, run `rogen doc <topic>` or `rogen help <command> --json`.
+<!-- /rogen -->
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    Main: Script  <- src/Main.server.luau

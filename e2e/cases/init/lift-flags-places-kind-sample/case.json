@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["init", "--non-interactive", "--places"],
+		["init", "--non-interactive", "--kind", "model"],
+		["init", "--non-interactive", "--sample"],
+		["init", "--non-interactive", "--no-sample"]
+	]
+}

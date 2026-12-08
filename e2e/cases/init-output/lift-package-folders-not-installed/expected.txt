@@ -1,0 +1,43 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout:
+  rogen init
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
+  Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
+  Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
+  Wrote default.project.json.
+  Next steps
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 2 files.
+
+written:
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "game",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  },
+  "globIgnorePaths": [
+    "src/Combat"
+  ]
+}
+
+$ rojo sourcemap default.project.json
+game: DataModel

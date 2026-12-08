@@ -1,0 +1,5 @@
+$ rogen init --non-interactive
+exit 1
+stdout: (not shown)
+stderr:
+  default.project.json - error: this is not a valid project file, so it can't be lifted: invalid JSONC at 1:27: expected '}'. Fix the file, or move it away to start a new project. (init.projectUnreadable)

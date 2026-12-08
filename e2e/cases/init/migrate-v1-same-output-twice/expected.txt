@@ -1,0 +1,34 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout: (not shown)
+stderr:
+  .rogen.json - warning: its luau-copy mode wrote b.project.json, the same as a.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy a.rogen.json to b.rogen.json to write it again. (legacy.outputClash)
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  a.project.json
+  a.rogen.json
+
+a.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap a.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Util: ModuleScript  <- src/Util.luau

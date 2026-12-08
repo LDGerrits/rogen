@@ -1,0 +1,27 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout: (not shown)
+stderr:
+  src - warning: this source path places nothing: Rojo reads none of its files (Main.server.ts). Set "compiledPath" to the folder roblox-ts writes, as "out". (scan.noSyncedFiles)
+
+written:
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}

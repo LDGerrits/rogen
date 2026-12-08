@@ -1,0 +1,6 @@
+{
+  "name": "compiler-in-dev-dependencies",
+  "devDependencies": {
+    "roblox-ts": "^3.0.0"
+  }
+}

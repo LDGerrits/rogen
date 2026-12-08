@@ -1,0 +1,9 @@
+{
+  "name": "Lib",
+  "tree": {
+    "$className": "Folder",
+    "Sub": {
+      "$path": "sub"
+    }
+  }
+}

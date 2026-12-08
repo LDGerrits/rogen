@@ -1,0 +1,42 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout: (not shown)
+
+written:
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "game",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Lib"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "Sub": {
+        "$path": "sub",
+        "$properties": {
+          "Name": "Renamed"
+        },
+        "$className": "Model"
+      }
+    },
+    "ReplicatedStorage": {}
+  }
+}
+
+$ rojo sourcemap default.project.json
+exit 0
+stdout:
+  {"name":"game","className":"DataModel","filePaths":["default.project.json"],"children":[{"name":"ReplicatedStorage","className":"ReplicatedStorage","children":[{"name":"Lib","className":"Folder","children":[{"name":"Util","className":"ModuleScript","filePaths":["src/Util.luau"]}]}]},{"name":"Workspace","className":"Workspace","children":[{"name":"Sub","className":"Model","children":[{"name":"A","className":"ModuleScript","filePaths":["sub/A.luau"]}]}]}]}
+stderr:
+  [WARN  librojo::snapshot_middleware::project] Property 'Name' cannot be set manually, ignoring. Attempted to set in 'Sub' at <dir>/default.project.json
