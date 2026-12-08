@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["where", "ReplicatedStorage.Fresh.Thing"],
+		["where", "--json", "ReplicatedStorage.Fresh.Thing"]
+	],
+	"rojo": false
+}

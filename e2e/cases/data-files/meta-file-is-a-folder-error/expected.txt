@@ -1,0 +1,37 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/Net/init.meta.json - error: the meta file could not be read: it is a folder. (meta.unreadable)
+  src/Save.meta.json - error: the meta file could not be read: it is a folder. (meta.unreadable)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/Net/init.meta.json",
+        "severity": "error",
+        "code": "meta.unreadable",
+        "message": "the meta file could not be read: it is a folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-unreadable"
+      },
+      {
+        "file": "<dir>/src/Save.meta.json",
+        "severity": "error",
+        "code": "meta.unreadable",
+        "message": "the meta file could not be read: it is a folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-unreadable"
+      }
+    ]
+  }
+
+$ rogen where src
+exit 1
+stdout:
+  src/Net/init.luau -> ReplicatedStorage/shared/Net · route * (fallback)
+    error: the meta file could not be read: it is a folder. (meta.unreadable)
+  src/Save.luau -> ReplicatedStorage/shared/Save · route * (fallback)
+    error: the meta file could not be read: it is a folder. (meta.unreadable)

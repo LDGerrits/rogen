@@ -1,0 +1,59 @@
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json - warning: the tree mounts lib.project.json, which lib.rogen.json writes and nobody has written yet, so Rojo can't read it. Run 'rogen write lib'. (output.mountedProjectMissing)
+  default.rogen.json - warning: the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'. (output.mountedProjectMissing)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "severity": "warning",
+        "code": "output.mountedProjectMissing",
+        "message": "the tree mounts lib.project.json, which lib.rogen.json writes and nobody has written yet, so Rojo can't read it. Run 'rogen write lib'.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-mountedprojectmissing",
+        "fixes": [
+          {
+            "run": {
+              "command": "rogen write lib",
+              "cwd": "<dir>"
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "severity": "warning",
+        "code": "output.mountedProjectMissing",
+        "message": "the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-mountedprojectmissing",
+        "fixes": [
+          {
+            "run": {
+              "command": "rogen write sub",
+              "cwd": "<dir>"
+            }
+          }
+        ]
+      }
+    ]
+  }
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen write lib sub
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 0
+
+written:
+  default.project.json
+  lib.project.json
+  sub/default.project.json

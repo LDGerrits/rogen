@@ -1,0 +1,58 @@
+$ touch src/shared/hud.luau
+exit 0
+
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  src/shared/Hud.luau - warning: its name differs from hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
+  src/shared/hud.luau - warning: its name differs from Hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
+
+$ rogen check
+exit 1
+stdout:
+  src/shared/Hud.luau - warning: its name differs from hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
+  src/shared/hud.luau - warning: its name differs from Hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/shared/Hud.luau",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name differs from hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      },
+      {
+        "file": "<dir>/src/shared/hud.luau",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name differs from Hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      }
+    ]
+  }
+
+$ rogen where src/shared/Hud.luau src/shared/hud.luau
+exit 0
+stdout:
+  src/shared/Hud.luau -> ReplicatedStorage/shared/Hud · route shared (folder)
+    warning: its name differs from hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
+    require(game:GetService("ReplicatedStorage").shared.Hud)
+  src/shared/hud.luau -> ReplicatedStorage/shared/hud · route shared (folder)
+    warning: its name differs from Hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
+    require(game:GetService("ReplicatedStorage").shared.hud)
+
+written:
+  default.project.json
+  src/shared/hud.luau
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Hud: ModuleScript  <- src/shared/Hud.luau
+      hud: ModuleScript  <- src/shared/hud.luau

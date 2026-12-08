@@ -1,0 +1,19 @@
+{
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"server": "ServerScriptService",
+		"client": "StarterPlayer/StarterPlayerScripts",
+		"shared": "ReplicatedStorage/shared",
+		"*": "ReplicatedStorage/shared"
+	},
+	"tree": {
+		"$className": "DataModel",
+		"ServerScriptService": {
+			"Combat": {
+				"$path": "vendor/combat"
+			}
+		}
+	}
+}

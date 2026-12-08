@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["$", "touch", "src/shared/hud.luau"],
+		["write"],
+		["check"],
+		["check", "--json"],
+		["where", "src/shared/Hud.luau", "src/shared/hud.luau"]
+	]
+}

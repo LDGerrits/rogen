@@ -1,0 +1,4 @@
+{
+	// the second file wins where both set a field
+	"attributes": { "Level": 2, "Tier": 3 }
+}

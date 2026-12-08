@@ -1,0 +1,43 @@
+$ rogen check src/New.luau
+exit 1
+stdout:
+  default.project.json - warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+
+$ rogen check src/New.luau --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.project.json",
+        "severity": "warning",
+        "code": "output.differs",
+        "message": "this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-differs",
+        "fixes": [
+          {
+            "run": {
+              "command": "rogen write",
+              "cwd": "<dir>"
+            }
+          }
+        ]
+      }
+    ]
+  }
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check src/New.luau
+exit 0
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Util: ModuleScript  <- src/Util.luau

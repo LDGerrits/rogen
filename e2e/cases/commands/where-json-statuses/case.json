@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["$", "mkdir", "src/Empty"],
+		["where", "src/Loose.luau", "src/server/Combat/Hit.luau", "src/Nested/A.luau", "src/Nested", "src/shared/Save.LUAU", "src/shared/Gone.luau", "src/Empty", "src/Absent/"],
+		["where", "--json", "src/Loose.luau", "src/server/Combat/Hit.luau", "src/Nested/A.luau", "src/Nested", "src/shared/Save.LUAU", "src/shared/Gone.luau", "src/Empty", "src/Absent/"]
+	],
+	"rojo": false
+}
