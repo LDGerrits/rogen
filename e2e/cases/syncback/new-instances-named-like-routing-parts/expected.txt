@@ -1,0 +1,34 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Combat/server/Foo.meta.luau
+  Writing src/Combat/server/Hud.meta.json
+  Writing src/Combat/server/Hud.server.luau
+  Writing src/Combat/server/ShopController.luau
+  Writing src/Combat/server/Util.server.luau
+  Writing src/Combat/server/notes.md.luau
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerScriptService/Combat/a@client was left out: the write would stop on src/Combat/server/a@client.luau (route.ignoredAt); rename it in Studio. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Combat/init was left out: routing would read src/Combat/server/init.luau as ServerScriptService/Combat; rename it in Studio. (syncback.unplaced)
+  Syncback wrote 6 changes.
+
+written:
+  default.project.json
+  src/Combat/server/Foo.meta.luau
+  src/Combat/server/Hud.meta.json
+  src/Combat/server/Hud.server.luau
+  src/Combat/server/ShopController.luau
+  src/Combat/server/Util.server.luau
+  src/Combat/server/notes.md.luau
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Foo.meta: ModuleScript  <- src/Combat/server/Foo.meta.luau
+      Hit: ModuleScript  <- src/Combat/server/Hit.luau
+      Hud: Script  <- src/Combat/server/Hud.meta.json, src/Combat/server/Hud.server.luau
+      ShopController: ModuleScript  <- src/Combat/server/ShopController.luau
+      Util: Script  <- src/Combat/server/Util.server.luau
+      notes.md: ModuleScript  <- src/Combat/server/notes.md.luau
