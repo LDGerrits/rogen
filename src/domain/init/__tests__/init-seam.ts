@@ -191,7 +191,10 @@ export function errorLines(error: Error): string[] {
 	];
 }
 
-export function planLines(plan: InitPlan | undefined): string[] {
+export function planLines(
+	plan: InitPlan | undefined,
+	contents: "all" | "configs" = "all"
+): string[] {
 	if (plan === undefined) return ["(no plan: cancelled)"];
 	const { nextSteps } = plan;
 	return [
@@ -239,9 +242,11 @@ export function planLines(plan: InitPlan | undefined): string[] {
 		]),
 		...plan.files.flatMap((file) => [
 			`file ${file.fileName}${file.addition === undefined ? "" : " (added to the file there)"}`,
-			...(file.addition === undefined ? file.content : file.addition)
-				.split("\n")
-				.map((line) => `  | ${line}`),
+			...(contents === "all" || file.fileName.endsWith(".rogen.json")
+				? (file.addition === undefined ? file.content : file.addition)
+						.split("\n")
+						.map((line) => `  | ${line}`)
+				: []),
 		]),
 	];
 }

@@ -1,0 +1,3258 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`CoreInitService interactive sessions in a code folder should ask the same questions and make the same plans each time 1`] = `
+"### accept the defaults
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place, Luau
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### cancel at the summary
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### customise and change nothing
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place; leaves src/Inventory unplaced)
+  initial: "one"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### customise, then cancel
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place; leaves src/Inventory unplaced)
+  initial: "one"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### dismiss "language" in the customise
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (dismissed)
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place, Luau
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### customise and change "language"
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: roblox-ts
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Project   one place
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+### dismiss "places" in the customise
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place; leaves src/Inventory unplaced)
+  initial: "one"
+  answered: (dismissed)
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place, Luau
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### customise and change "places"
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place; leaves src/Inventory unplaced)
+  initial: "one"
+  answered: several
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Code      src/common, src/lobby → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/common/.gitkeep, src/lobby/.gitkeep, .gitignore,
+  description|           .vscode/settings.json, AGENTS.md, lobby.rogen.json
+  description| Warning   src/Inventory holds code outside the source paths and mounts, so
+  description|           it is not placed. Move it into src/common, or add its folder to
+  description|           "sourcePaths".
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Code: src/common, src/lobby → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  lobby.rogen.json
+warnings:
+  warning init.codeOutsideSourcePaths at lobby.rogen.json
+    src/Inventory holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
+next steps:
+  directory: (here)
+  run: rogen serve lobby
+  edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
+file src/common/.gitkeep
+file src/lobby/.gitkeep
+file .gitignore
+file .vscode/settings.json
+file AGENTS.md
+file lobby.rogen.json
+  | {
+  |   "name": "lobby",
+  |   "sourcePaths": [
+  |     "src/common",
+  |     "src/lobby"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### dismiss "agentRules" in the customise
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place; leaves src/Inventory unplaced)
+  initial: "one"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (dismissed)
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place, Luau
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### customise and change "agentRules"
+select (no id): Create this project?
+  description| Project   one place, Luau
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place; leaves src/Inventory unplaced)
+  initial: "one"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: no
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    none
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: none
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }"
+`;
+
+exports[`CoreInitService interactive sessions in a config folder should ask the same questions and make the same plans each time 1`] = `
+"### accept the defaults
+== result
+DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+
+### cancel at the summary
+== result
+DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+
+### customise and change nothing
+== result
+DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+
+### customise, then cancel
+== result
+DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'."
+`;
+
+exports[`CoreInitService interactive sessions in a config with --agent-rules folder should ask the same questions and make the same plans each time 1`] = `
+"### accept the defaults
+== result
+action: agents
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Agents: rules in AGENTS.md
+notes:
+  Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current.
+next steps:
+  directory: (here)
+
+### cancel at the summary
+== result
+action: agents
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Agents: rules in AGENTS.md
+notes:
+  Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current.
+next steps:
+  directory: (here)
+
+### customise and change nothing
+== result
+action: agents
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Agents: rules in AGENTS.md
+notes:
+  Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current.
+next steps:
+  directory: (here)
+
+### customise, then cancel
+== result
+action: agents
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Agents: rules in AGENTS.md
+notes:
+  Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current.
+next steps:
+  directory: (here)"
+`;
+
+exports[`CoreInitService interactive sessions in a empty folder should ask the same questions and make the same plans each time 1`] = `
+"### accept the defaults
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Sample: Greeter
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Greeter sample in src/Greeter, Rojo's Baseplate in default.rogen.json.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: See README.md for routes and the tree.
+file .gitignore
+file src/Greeter/shared/Greeting.luau
+file src/Greeter/server/Greeter.server.luau
+file src/Greeter/client/Greeter.client.luau
+file README.md
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0.0,
+  |           0.0,
+  |           0.0
+  |         ],
+  |         "Brightness": 2.0,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
+  |       }
+  |     },
+  |     "Workspace": {
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": {
+  |             "Color3uint8": [
+  |               99,
+  |               95,
+  |               99
+  |             ]
+  |           },
+  |           "Locked": true,
+  |           "Position": [
+  |             0.0,
+  |             -10.0,
+  |             0.0
+  |           ],
+  |           "Size": [
+  |             512.0,
+  |             20.0,
+  |             512.0
+  |           ]
+  |         }
+  |       },
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       }
+  |     }
+  |   }
+  | }
+
+### cancel at the summary
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### customise and change nothing
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm sample: Add the Greeter sample?
+  description| Three hello-world scripts and a README, with Rojo's Baseplate and lighting in the place's tree.
+  initial: true
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Greeter sample in src/Greeter, Rojo's Baseplate in default.rogen.json.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: See README.md for routes and the tree.
+file .gitignore
+file src/Greeter/shared/Greeting.luau
+file src/Greeter/server/Greeter.server.luau
+file src/Greeter/client/Greeter.client.luau
+file README.md
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0.0,
+  |           0.0,
+  |           0.0
+  |         ],
+  |         "Brightness": 2.0,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
+  |       }
+  |     },
+  |     "Workspace": {
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": {
+  |             "Color3uint8": [
+  |               99,
+  |               95,
+  |               99
+  |             ]
+  |           },
+  |           "Locked": true,
+  |           "Position": [
+  |             0.0,
+  |             -10.0,
+  |             0.0
+  |           ],
+  |           "Size": [
+  |             512.0,
+  |             20.0,
+  |             512.0
+  |           ]
+  |         }
+  |       },
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise, then cancel
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm sample: Add the Greeter sample?
+  description| Three hello-world scripts and a README, with Rojo's Baseplate and lighting in the place's tree.
+  initial: true
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### dismiss "language" in the first pass
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (dismissed)
+== result
+(no plan: cancelled)
+
+### dismiss "places" in the first pass
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (dismissed)
+== result
+(no plan: cancelled)
+
+### dismiss "sample" in the customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm sample: Add the Greeter sample?
+  description| Three hello-world scripts and a README, with Rojo's Baseplate and lighting in the place's tree.
+  initial: true
+  answered: (dismissed)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Sample: Greeter
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Greeter sample in src/Greeter, Rojo's Baseplate in default.rogen.json.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: See README.md for routes and the tree.
+file .gitignore
+file src/Greeter/shared/Greeting.luau
+file src/Greeter/server/Greeter.server.luau
+file src/Greeter/client/Greeter.client.luau
+file README.md
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0.0,
+  |           0.0,
+  |           0.0
+  |         ],
+  |         "Brightness": 2.0,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
+  |       }
+  |     },
+  |     "Workspace": {
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": {
+  |             "Color3uint8": [
+  |               99,
+  |               95,
+  |               99
+  |             ]
+  |           },
+  |           "Locked": true,
+  |           "Position": [
+  |             0.0,
+  |             -10.0,
+  |             0.0
+  |           ],
+  |           "Size": [
+  |             512.0,
+  |             20.0,
+  |             512.0
+  |           ]
+  |         }
+  |       },
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise and change "sample"
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm sample: Add the Greeter sample?
+  description| Three hello-world scripts and a README, with Rojo's Baseplate and lighting in the place's tree.
+  initial: true
+  answered: no
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file src/.gitkeep
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### dismiss "agentRules" in the customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm sample: Add the Greeter sample?
+  description| Three hello-world scripts and a README, with Rojo's Baseplate and lighting in the place's tree.
+  initial: true
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (dismissed)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Sample: Greeter
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Greeter sample in src/Greeter, Rojo's Baseplate in default.rogen.json.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: See README.md for routes and the tree.
+file .gitignore
+file src/Greeter/shared/Greeting.luau
+file src/Greeter/server/Greeter.server.luau
+file src/Greeter/client/Greeter.client.luau
+file README.md
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0.0,
+  |           0.0,
+  |           0.0
+  |         ],
+  |         "Brightness": 2.0,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
+  |       }
+  |     },
+  |     "Workspace": {
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": {
+  |             "Color3uint8": [
+  |               99,
+  |               95,
+  |               99
+  |             ]
+  |           },
+  |           "Locked": true,
+  |           "Position": [
+  |             0.0,
+  |             -10.0,
+  |             0.0
+  |           ],
+  |           "Size": [
+  |             512.0,
+  |             20.0,
+  |             512.0
+  |           ]
+  |         }
+  |       },
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise and change "agentRules"
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+select places: One place or several?
+  choice one: One place (the code is in src)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place)
+  initial: "one"
+  answered: (default)
+select (no id): Create this project?
+  description| Sample    Greeter
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md, AGENTS.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm sample: Add the Greeter sample?
+  description| Three hello-world scripts and a README, with Rojo's Baseplate and lighting in the place's tree.
+  initial: true
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: no
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    none
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, src/Greeter/shared/Greeting.luau,
+  description|           src/Greeter/server/Greeter.server.luau,
+  description|           src/Greeter/client/Greeter.client.luau, README.md,
+  description|           default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: none
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Greeter sample in src/Greeter, Rojo's Baseplate in default.rogen.json.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: See README.md for routes and the tree.
+file .gitignore
+file src/Greeter/shared/Greeting.luau
+file src/Greeter/server/Greeter.server.luau
+file src/Greeter/client/Greeter.client.luau
+file README.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0.0,
+  |           0.0,
+  |           0.0
+  |         ],
+  |         "Brightness": 2.0,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
+  |       }
+  |     },
+  |     "Workspace": {
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": {
+  |             "Color3uint8": [
+  |               99,
+  |               95,
+  |               99
+  |             ]
+  |           },
+  |           "Locked": true,
+  |           "Position": [
+  |             0.0,
+  |             -10.0,
+  |             0.0
+  |           ],
+  |           "Size": [
+  |             512.0,
+  |             20.0,
+  |             512.0
+  |           ]
+  |         }
+  |       },
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       }
+  |     }
+  |   }
+  | }"
+`;
+
+exports[`CoreInitService interactive sessions in a lift folder should ask the same questions and make the same plans each time 1`] = `
+"### accept the defaults
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: lift
+directory: <dir>
+asked: true
+gitInit: true
+liftedFrom: default.project.json
+summary:
+  Project: one place, Luau, lifting default.project.json
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
+  Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file src/.gitkeep
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Shared": {
+  |         "$path": "shared"
+  |       }
+  |     },
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "client"
+  |         }
+  |       }
+  |     }
+  |   }
+  | }
+
+### cancel at the summary
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### customise and change nothing
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Set up Rogen in this project?
+  description| Project   one place, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: lift
+directory: <dir>
+asked: true
+gitInit: true
+liftedFrom: default.project.json
+summary:
+  Project: one place, lifting default.project.json
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
+  Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file src/.gitkeep
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Shared": {
+  |         "$path": "shared"
+  |       }
+  |     },
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "client"
+  |         }
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise, then cancel
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Set up Rogen in this project?
+  description| Project   one place, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### dismiss "language" in the customise
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (dismissed)
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: lift
+directory: <dir>
+asked: true
+gitInit: true
+liftedFrom: default.project.json
+summary:
+  Project: one place, Luau, lifting default.project.json
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
+  Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file src/.gitkeep
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Shared": {
+  |         "$path": "shared"
+  |       }
+  |     },
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "client"
+  |         }
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise and change "language"
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: roblox-ts
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Set up Rogen in this project?
+  description| Project   one place, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: lift
+directory: <dir>
+asked: true
+gitInit: true
+liftedFrom: default.project.json
+summary:
+  Project: one place, lifting default.project.json
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
+  Syncing from out, where roblox-ts compiles to.
+  Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file src/.gitkeep
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Shared": {
+  |         "$path": "shared"
+  |       },
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     },
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "client"
+  |         }
+  |       }
+  |     }
+  |   }
+  | }
+
+### dismiss "agentRules" in the customise
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (dismissed)
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: lift
+directory: <dir>
+asked: true
+gitInit: true
+liftedFrom: default.project.json
+summary:
+  Project: one place, Luau, lifting default.project.json
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
+  Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file src/.gitkeep
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Shared": {
+  |         "$path": "shared"
+  |       }
+  |     },
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "client"
+  |         }
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise and change "agentRules"
+select (no id): Set up Rogen in this project?
+  description| Project   one place, Luau, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts
+  initial: "luau"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: no
+select (no id): Set up Rogen in this project?
+  description| Project   one place, lifting default.project.json
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    none
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     src/.gitkeep, .gitignore, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: lift
+directory: <dir>
+asked: true
+gitInit: true
+liftedFrom: default.project.json
+summary:
+  Project: one place, lifting default.project.json
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: none
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
+  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
+  Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file src/.gitkeep
+file .gitignore
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Shared": {
+  |         "$path": "shared"
+  |       }
+  |     },
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "client"
+  |         }
+  |       }
+  |     }
+  |   }
+  | }"
+`;
+
+exports[`CoreInitService interactive sessions in a roblox-ts folder should ask the same questions and make the same plans each time 1`] = `
+"### accept the defaults
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Inventory/Server -> src/Inventory/server (to match the route "server")
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+### cancel at the summary
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### customise and change nothing
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts (found tsconfig.json and roblox-ts)
+  initial: "roblox-ts"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Project   one place
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Inventory/Server -> src/Inventory/server (to match the route "server")
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise, then cancel
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts (found tsconfig.json and roblox-ts)
+  initial: "roblox-ts"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Project   one place
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### dismiss "language" in the customise
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts (found tsconfig.json and roblox-ts)
+  initial: "roblox-ts"
+  answered: (dismissed)
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Inventory/Server -> src/Inventory/server (to match the route "server")
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise and change "language"
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts (found tsconfig.json and roblox-ts)
+  initial: "roblox-ts"
+  answered: luau
+select places: One place or several?
+  choice one: One place (the code is in src; leaves include and out unplaced)
+  choice several: Several places (src/common holds the shared code, src/lobby the first place; leaves include, out, src/Inventory and src/Trading unplaced)
+  initial: "one"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Create this project?
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/Shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  description| Warning   include and out hold code outside the source paths and mounts, so
+  description|           it is not placed. Move it into src, or add its folder to
+  description|           "sourcePaths".
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+warnings:
+  warning init.codeOutsideSourcePaths at default.rogen.json
+    include and out hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+### dismiss "agentRules" in the customise
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts (found tsconfig.json and roblox-ts)
+  initial: "roblox-ts"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (dismissed)
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Inventory/Server -> src/Inventory/server (to match the route "server")
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise and change "agentRules"
+select (no id): Create this project?
+  description| Project   one place, roblox-ts
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+select language: Language
+  choice luau: Luau
+  choice roblox-ts: roblox-ts (found tsconfig.json and roblox-ts)
+  initial: "roblox-ts"
+  answered: (default)
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: no
+select (no id): Create this project?
+  description| Project   one place
+  description| Code      src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Packages  include → ReplicatedStorage/rbxts_include, node_modules/@rbxts →
+  description|           ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  description| Agents    none
+  description| Rojo      ready
+  description| Git       .gitignore, git init
+  description| Renames   src/Inventory/Server → src/Inventory/server
+  description| Files     .gitignore, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: create
+directory: <dir>
+asked: true
+gitInit: true
+summary:
+  Project: one place
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: none
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Inventory/Server -> src/Inventory/server (to match the route "server")
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }"
+`;
+
+exports[`CoreInitService interactive sessions in a v1 folder should ask the same questions and make the same plans each time 1`] = `
+"### accept the defaults
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: migrate
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Project: migrating a Rogen 1 config
+  Code: default.rogen.json: src → server, client, shared; other files to ReplicatedStorage/shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Features/Anticheat/.server -> src/Features/Anticheat/@server
+  src/Features/Combat/Combat_Server.luau -> src/Features/Combat/Combat@server.luau
+  src/Features/Combat/HudClient.luau -> src/Features/Combat/Hud@client.luau
+  src/Features/Combat/Types.shared.luau -> src/Features/Combat/Types@shared.luau
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree from the "project" of .rogen.json.
+  v1 wrote default.project.json, which init doesn't lift: 'rogen write' writes it now.
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+  Renames 4 files that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "survivors",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/client",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Packages": {
+  |         "$path": "Packages"
+  |       }
+  |     }
+  |   }
+  | }
+
+### cancel at the summary
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### customise and change nothing
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: migrate
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Project: migrating a Rogen 1 config
+  Code: default.rogen.json: src → server, client, shared; other files to ReplicatedStorage/shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Features/Anticheat/.server -> src/Features/Anticheat/@server
+  src/Features/Combat/Combat_Server.luau -> src/Features/Combat/Combat@server.luau
+  src/Features/Combat/HudClient.luau -> src/Features/Combat/Hud@client.luau
+  src/Features/Combat/Types.shared.luau -> src/Features/Combat/Types@shared.luau
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree from the "project" of .rogen.json.
+  v1 wrote default.project.json, which init doesn't lift: 'rogen write' writes it now.
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+  Renames 4 files that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "survivors",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/client",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Packages": {
+  |         "$path": "Packages"
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise, then cancel
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (default)
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: cancel
+== result
+(no plan: cancelled)
+
+### dismiss "agentRules" in the customise
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: (dismissed)
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: migrate
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Project: migrating a Rogen 1 config
+  Code: default.rogen.json: src → server, client, shared; other files to ReplicatedStorage/shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Features/Anticheat/.server -> src/Features/Anticheat/@server
+  src/Features/Combat/Combat_Server.luau -> src/Features/Combat/Combat@server.luau
+  src/Features/Combat/HudClient.luau -> src/Features/Combat/Hud@client.luau
+  src/Features/Combat/Types.shared.luau -> src/Features/Combat/Types@shared.luau
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree from the "project" of .rogen.json.
+  v1 wrote default.project.json, which init doesn't lift: 'rogen write' writes it now.
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+  Renames 4 files that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+file AGENTS.md
+file default.rogen.json
+  | {
+  |   "name": "survivors",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/client",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Packages": {
+  |         "$path": "Packages"
+  |       }
+  |     }
+  |   }
+  | }
+
+### customise and change "agentRules"
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    rules in AGENTS.md
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     AGENTS.md, default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: customise
+confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
+  description| About 10 lines, read by every agent that opens this repo.
+  initial: true
+  answered: no
+select (no id): Migrate this project?
+  description| Project   migrating a Rogen 1 config
+  description| Code      default.rogen.json: src → server, client, shared; other files to
+  description|           ReplicatedStorage/shared
+  description| Agents    none
+  description| Rojo      ready
+  description| Renames   src/Features/Anticheat/.server → src/Features/Anticheat/@server,
+  description|           src/Features/Combat/Combat_Server.luau →
+  description|           src/Features/Combat/Combat@server.luau,
+  description|           src/Features/Combat/HudClient.luau →
+  description|           src/Features/Combat/Hud@client.luau,
+  description|           src/Features/Combat/Types.shared.luau →
+  description|           src/Features/Combat/Types@shared.luau, .rogen.json →
+  description|           .rogen.json.v1
+  description| Files     default.rogen.json
+  choice yes: Yes
+  choice customise: Customise (change the defaults)
+  choice cancel: Cancel
+  initial: "yes"
+  answered: yes
+== result
+action: migrate
+directory: <dir>
+asked: true
+gitInit: false
+summary:
+  Project: migrating a Rogen 1 config
+  Code: default.rogen.json: src → server, client, shared; other files to ReplicatedStorage/shared
+  Agents: none
+  Rojo: ready
+configs:
+  default.rogen.json
+moves:
+  src/Features/Anticheat/.server -> src/Features/Anticheat/@server
+  src/Features/Combat/Combat_Server.luau -> src/Features/Combat/Combat@server.luau
+  src/Features/Combat/HudClient.luau -> src/Features/Combat/Hud@client.luau
+  src/Features/Combat/Types.shared.luau -> src/Features/Combat/Types@shared.luau
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree from the "project" of .rogen.json.
+  v1 wrote default.project.json, which init doesn't lift: 'rogen write' writes it now.
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+  Renames 4 files that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+file default.rogen.json
+  | {
+  |   "name": "survivors",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/client",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Packages": {
+  |         "$path": "Packages"
+  |       }
+  |     }
+  |   }
+  | }"
+`;
