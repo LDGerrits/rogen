@@ -8,7 +8,7 @@ import {
 	useFakeServe,
 	writeServeRecord,
 } from "./serve-fake-fixtures.js";
-import { config, projectFiles } from "./serve-fixtures.js";
+import { config } from "./serve-fixtures.js";
 
 const describeOnPosix = WINDOWS ? describe.skip : describe;
 
