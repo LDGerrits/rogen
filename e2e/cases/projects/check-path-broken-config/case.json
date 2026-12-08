@@ -1,0 +1,11 @@
+{
+	"steps": [
+		["check", "src/A.luau"],
+		["check", "lib/B.luau"],
+		["check", "lib/B.luau:3:1"],
+		["check", "broken.rogen.json", "src/A.luau"],
+		["check", "broken"],
+		["check", "nope"]
+	],
+	"rojo": false
+}

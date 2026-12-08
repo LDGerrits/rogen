@@ -1,0 +1,14 @@
+$ rogen build -o game.rbxl
+exit 1
+stderr:
+  error: No default.rogen.json or default.project.json in this folder. It holds dist.rogen.json, lobby.rogen.json. Name one of them.
+
+$ rogen write nothere
+exit 1
+stderr:
+  error: "nothere" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+
+$ rogen check nothere
+exit 2
+stderr:
+  error: "nothere" is not a config here, and no file or folder has that name. Name one of dist, lobby, or a path.

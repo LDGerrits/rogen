@@ -1,0 +1,97 @@
+$ rogen where - dist
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - dist.rogen.json
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - lobby
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - lobby/default.rogen.json
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - plain
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - x
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - x.project.json
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - dist.project.json
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - nothing.rogen.json
+stdin:
+  nothing to rewrite here
+exit 0
+stdout:
+  nothing to rewrite here
+
+$ rogen where - notes.txt
+stdin:
+  nothing to rewrite here
+exit 2
+stderr:
+  error: '-' takes only configs beside it; notes.txt is not a config. Name a config as game, game.rogen.json or a folder with a default.rogen.json.
+
+$ rogen where - empty
+stdin:
+  nothing to rewrite here
+exit 2
+stderr:
+  error: '-' takes only configs beside it; empty is not a config. Name a config as game, game.rogen.json or a folder with a default.rogen.json.
+
+$ rogen where - missing
+stdin:
+  nothing to rewrite here
+exit 2
+stderr:
+  error: '-' takes only configs beside it; missing is not a config. Name a config as game, game.rogen.json or a folder with a default.rogen.json.
+
+$ rogen where - src
+stdin:
+  nothing to rewrite here
+exit 2
+stderr:
+  error: '-' takes only configs beside it; src is not a config. Name a config as game, game.rogen.json or a folder with a default.rogen.json.
+
+$ rogen where - ./dist
+stdin:
+  nothing to rewrite here
+exit 2
+stderr:
+  error: '-' takes only configs beside it; ./dist is not a config. Name a config as game, game.rogen.json or a folder with a default.rogen.json.
