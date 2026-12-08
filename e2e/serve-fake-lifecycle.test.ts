@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { WINDOWS } from "./harness.js";
+import { RunningProcess, WINDOWS, invocation } from "./harness.js";
 import { useFakeServe } from "./serve-fake-fixtures.js";
 import { config } from "./serve-fixtures.js";
 
@@ -62,7 +62,9 @@ describeOnPosix("end to end serve and the ways Rojo and Rogen end", () => {
 		const serving = await started();
 		serve.fake.command("crash");
 		await serving.waitFor(() => {
-			expect(serve.fake.launches()).toBe(2);
+			expect(serving.output).toContain(
+				"Rojo crashed, so Rogen restarted"
+			);
 		}, 20_000);
 		serve.fake.command("crash");
 		await new Promise((resolve) => setTimeout(resolve, 200));
@@ -111,5 +113,70 @@ describeOnPosix("end to end serve and the ways Rojo and Rogen end", () => {
 		}, 20_000);
 
 		expect(await building.stop()).toBe(130);
+	}, 40_000);
+
+	it("should keep the server when the config is renamed to another name that serves the same file", async () => {
+		const serving = await started();
+
+		fs.renameSync(
+			path.join(serve.dir, "default.rogen.json"),
+			path.join(serve.dir, "default.rogen.jsonc")
+		);
+
+		await serving.waitFor(() => {
+			expect(serving.output).toContain("default.rogen.jsonc added");
+		}, 20_000);
+		await new Promise((resolve) => setTimeout(resolve, 1_000));
+		expect(serve.fake.launches()).toBe(1);
+		expect(serving.output).not.toContain("Stopped serving");
+	}, 40_000);
+
+	it("should end though what Rojo started keeps its output open", async () => {
+		serve.fake.configure({ shim: true, inherit: true });
+		const serving = await started();
+
+		serve.fake.command("crash");
+
+		expect(await serving.exited).toBe(1);
+		expect(serving.output).toContain(
+			"Rojo stopped serving Game with exit code 1, without saying why."
+		);
+	}, 40_000);
+
+	it("should say as JSON that a build was stopped, when it is stopped while it looks for Rojo", async () => {
+		serve.fake.configure({ versionDelayMs: 20_000 });
+		const building = serve.start(["-o", "game.rbxlx", "--json"], "build");
+		await building.waitFor(() => {
+			expect(serve.fake.versionChecks()).toBe(1);
+		}, 20_000);
+
+		expect(await building.stop()).toBe(130);
+		expect(building.stdout).toContain(
+			"build was stopped before it finished."
+		);
+	}, 40_000);
+
+	it("should stop when what reads its output goes away", async () => {
+		const [file, args] = invocation(serve.cli, [
+			"write",
+			"--watch",
+			"--json",
+		]);
+		const quoted = [file, ...args].map((word) => JSON.stringify(word));
+		const piped = new RunningProcess(
+			"sh",
+			["-c", `${quoted.join(" ")} | head -n 1; echo finished`],
+			serve.dir,
+			serve.fake.env
+		);
+		await piped.waitFor(() => {
+			expect(piped.output).toContain('"write"');
+		}, 20_000);
+		fs.writeFileSync(path.join(serve.dir, "src/B.luau"), "");
+
+		await piped.waitFor(() => {
+			expect(piped.output).toContain("finished");
+		}, 20_000);
+		await piped.stop();
 	}, 40_000);
 });

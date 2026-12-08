@@ -50,6 +50,9 @@ export function useFakeServe(
 		get dir() {
 			return project.dir;
 		},
+		get cli() {
+			return bundle.cli;
+		},
 		get port() {
 			return port;
 		},

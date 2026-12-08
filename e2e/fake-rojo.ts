@@ -19,6 +19,7 @@ export interface FakeLaunch {
 	stubborn?: boolean;
 	hang?: boolean;
 	shim?: boolean;
+	inherit?: boolean;
 }
 
 export interface FakeRojoControl extends FakeLaunch {
@@ -26,6 +27,7 @@ export interface FakeRojoControl extends FakeLaunch {
 	unusableVersion?: boolean;
 	silentVersion?: boolean;
 	lockAfterVersion?: boolean;
+	versionDelayMs?: number;
 }
 
 const SCRIPT = String.raw`#!/usr/bin/env node
@@ -47,15 +49,19 @@ const err = (text) => process.stderr.write(text + "\n");
 setTimeout(() => process.exit(0), 120000);
 
 if (args[0] === "--version") {
-	if (control.unusableVersion) {
-		err("rojo: broken install");
-		process.exit(1);
-	}
-	if (control.silentVersion) process.exit(0);
-	out("Rojo " + (control.version || "7.7.1"));
-	if (control.lockAfterVersion) fs.chmodSync(__filename, 0o644);
-	process.exit(0);
-}
+	fs.appendFileSync(path.join(dir, "fake-rojo.versions"), process.pid + "\n");
+	setTimeout(() => {
+		if (control.unusableVersion) {
+			err("rojo: broken install");
+			process.exit(1);
+		}
+		if (control.silentVersion) process.exit(0);
+		out("Rojo " + (control.version || "7.7.1"));
+		if (control.lockAfterVersion) fs.chmodSync(__filename, 0o644);
+		process.exit(0);
+	}, control.versionDelayMs || 0);
+} else {
+
 
 const counter = path.join(dir, "fake-rojo.launches");
 const count = Number(read("fake-rojo.launches") || "0");
@@ -149,7 +155,7 @@ if (args[0] === "serve") {
 		const child = require("child_process").spawn(
 			process.execPath,
 			["-e", SERVER, flag("--port"), projectName(), launch.session || "shim"],
-			{ detached: true, stdio: "ignore" }
+			{ detached: true, stdio: launch.inherit ? "inherit" : "ignore" }
 		);
 		child.unref();
 		fs.appendFileSync(path.join(dir, "fake-rojo.pids"), child.pid + "\n");
@@ -195,6 +201,7 @@ if (args[0] === "serve") {
 		else exitNow(0);
 	}
 }
+}
 `;
 
 export function createFakeRojo(): {
@@ -205,6 +212,7 @@ export function createFakeRojo(): {
 	launches(): number;
 	calls(): string[];
 	logFilters(): string[];
+	versionChecks(): number;
 	dispose(): void;
 } {
 	if (WINDOWS)
@@ -226,6 +234,7 @@ export function createFakeRojo(): {
 		launches: () => Number(lines("fake-rojo.launches")[0] ?? 0),
 		calls: () => lines("fake-rojo.calls"),
 		logFilters: () => lines("fake-rojo.env"),
+		versionChecks: () => lines("fake-rojo.versions").length,
 		dispose: () => {
 			for (const pid of lines("fake-rojo.pids")) {
 				try {
