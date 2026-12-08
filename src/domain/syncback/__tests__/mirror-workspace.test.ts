@@ -486,7 +486,7 @@ describe("MirrorWorkspace", () => {
 						unplaced: [
 							{
 								instance,
-								reason: expect.stringContaining("Yaml"),
+								reason: "Rojo can't sync back a Yaml file, so its change stays in the place; copy it by hand",
 							},
 						],
 					},

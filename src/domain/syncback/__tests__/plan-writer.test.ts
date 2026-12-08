@@ -737,9 +737,7 @@ describe("PlanWriter", () => {
 			expect(result.warnings).toMatchObject([
 				{
 					code: "syncback.misplaced",
-					message: expect.stringContaining(
-						"no instance comes from it"
-					),
+					message: `this file was written for ServerScriptService/Inventory/Bag, and no instance comes from it. Check the routes of ${config.label}.`,
 				},
 			]);
 		});

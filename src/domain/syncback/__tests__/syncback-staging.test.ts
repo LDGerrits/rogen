@@ -126,7 +126,11 @@ describe("SyncbackStaging", () => {
 		const used = await staging.use(work);
 
 		expect(busyDiagnostics(used)).toMatchObject([
-			{ code: "syncback.busy", message: expect.stringContaining("88") },
+			{
+				code: "syncback.busy",
+				message:
+					"another rogen syncback (process 88) is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock; a crash can leave it naming a process that another program now has.",
+			},
 		]);
 		expect(await read(LOCK)).toBe("88");
 		expect(work).not.toHaveBeenCalled();
@@ -155,7 +159,11 @@ describe("SyncbackStaging", () => {
 		const used = await staging.use(async () => ok(undefined));
 
 		expect(busyDiagnostics(used)).toMatchObject([
-			{ code: "syncback.busy", message: expect.stringContaining("88") },
+			{
+				code: "syncback.busy",
+				message:
+					"another rogen syncback (process 88) is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock; a crash can leave it naming a process that another program now has.",
+			},
 		]);
 	});
 
@@ -214,7 +222,11 @@ describe("SyncbackStaging", () => {
 		const used = await staging.use(work);
 
 		expect(busyDiagnostics(used)).toMatchObject([
-			{ code: "syncback.busy", message: expect.stringContaining("88") },
+			{
+				code: "syncback.busy",
+				message:
+					"another rogen syncback (process 88) is running in this folder, so this one stopped. Wait for it to end. If none is running, delete this lock; a crash can leave it naming a process that another program now has.",
+			},
 		]);
 		expect(work).not.toHaveBeenCalled();
 	});
@@ -257,7 +269,8 @@ describe("SyncbackStaging", () => {
 				{
 					code: "syncback.workFolder",
 					resource: abs(".rogen-syncback"),
-					message: expect.stringContaining("permission denied"),
+					message:
+						"syncback could not make its working folder here: permission denied. Remove what is there, or fix the folder's permissions, then run syncback again.",
 				},
 			],
 		});
@@ -278,7 +291,8 @@ describe("SyncbackStaging", () => {
 		expect(busyDiagnostics(used)).toMatchObject([
 			{
 				code: "syncback.workFolder",
-				message: expect.stringContaining("resource busy or locked"),
+				message:
+					"this is left from an earlier syncback and could not be removed: resource busy or locked. Remove it, then run syncback again.",
 			},
 		]);
 		expect(work).not.toHaveBeenCalled();

@@ -620,9 +620,7 @@ describe("MirrorPlanner", () => {
 			expect(plan.unplaced).toEqual([
 				{
 					instance: "ServerScriptService",
-					reason: expect.stringContaining(
-						"no one folder holds this instance"
-					),
+					reason: "a property or attribute changed in Studio, and no one folder holds this instance; set it on its node in the tree of the config",
 				},
 			]);
 		});
@@ -643,7 +641,7 @@ describe("MirrorPlanner", () => {
 		expect(plan.unplaced).toEqual([
 			{
 				instance: "ServerScriptService",
-				reason: expect.stringContaining("its class changed in Studio"),
+				reason: "its class changed in Studio, and no one folder holds this instance; set the class on its node in the tree of the config",
 			},
 		]);
 	});
@@ -1952,7 +1950,7 @@ describe("MirrorPlanner", () => {
 			expect(plan.unplaced).toEqual([
 				{
 					instance: "ServerScriptService/Store",
-					reason: expect.stringContaining("matches an ignore glob"),
+					reason: `${abs("src/Store/Server/ShopService.luau")} matches an ignore glob of the project, so it is left alone`,
 				},
 			]);
 		});
