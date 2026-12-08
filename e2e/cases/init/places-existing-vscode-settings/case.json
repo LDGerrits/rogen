@@ -1,0 +1,5 @@
+{
+	"steps": [["init", "--non-interactive", "--skip-git", "--places"]],
+	"output": ["init"],
+	"show": [".vscode/settings.json"]
+}

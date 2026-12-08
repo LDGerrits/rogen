@@ -1,0 +1,44 @@
+$ rogen init --non-interactive --places
+exit 2
+stderr:
+  error: --places starts a new tree, and default.project.json is here, which init lifts. Move default.project.json away first, or leave --places out.
+
+$ rogen init --non-interactive --kind model
+exit 2
+stderr:
+  error: --kind model starts a new model, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
+
+$ rogen init --non-interactive --no-sample
+exit 0
+stdout: (not shown)
+
+written:
+  .git/
+  .gitignore
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "game",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Lib"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {}
+  }
+}
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Lib: Folder
+      Util: ModuleScript  <- src/Util.luau

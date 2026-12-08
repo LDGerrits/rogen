@@ -1,0 +1,9 @@
+{
+	"steps": [["init", "--non-interactive", "--dry-run"]],
+	"rojo": false,
+	"output": ["init"],
+	"tools": {
+		"rokit": "",
+		"rojo": "echo 'Rojo 7.7.1'"
+	}
+}

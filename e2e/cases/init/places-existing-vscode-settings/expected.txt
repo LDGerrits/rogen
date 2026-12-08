@@ -1,0 +1,109 @@
+$ rogen init --non-interactive --skip-git --places
+exit 0
+stdout:
+  rogen init
+  .vscode/settings.json is there already: set "luau-lsp.sourcemap.generatorCommand" in it to "rogen sourcemap lobby --watch -o sourcemap.json", so luau-lsp reads the sourcemap of the lobby place.
+  Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json.
+  Defaults: a place, luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
+  Wrote lobby.project.json.
+  Next steps
+    Run:
+      rogen serve lobby
+    In Studio, press Connect in the Rojo plugin.
+    See README.md for routes, the tree and adding a place.
+  Wrote 7 files.
+
+written:
+  AGENTS.md
+  README.md
+  lobby.project.json
+  lobby.rogen.json
+  src/common/Greeter/client/Greeter.client.luau
+  src/common/Greeter/server/Greeter.server.luau
+  src/common/Greeter/shared/Greeting.luau
+  src/lobby/Welcome/server/Welcome.server.luau
+
+lobby.rogen.json:
+{
+  "name": "lobby",
+  "sourcePaths": [
+    "src/common",
+    "src/lobby"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "Lighting": {
+      "$properties": {
+        "Ambient": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "Brightness": 2.0,
+        "GlobalShadows": true,
+        "Outlines": false,
+        "Technology": "Voxel"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    },
+    "Workspace": {
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Color": {
+            "Color3uint8": [
+              99,
+              95,
+              99
+            ]
+          },
+          "Locked": true,
+          "Position": [
+            0.0,
+            -10.0,
+            0.0
+          ],
+          "Size": [
+            512.0,
+            20.0,
+            512.0
+          ]
+        }
+      },
+      "$properties": {
+        "FilteringEnabled": true
+      }
+    }
+  }
+}
+
+$ rojo sourcemap lobby.project.json
+lobby: DataModel
+  Lighting: Lighting
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Greeter: Folder
+        Greeting: ModuleScript  <- src/common/Greeter/shared/Greeting.luau
+  ServerScriptService: ServerScriptService
+    Greeter: Folder
+      Greeter: Script  <- src/common/Greeter/server/Greeter.server.luau
+    Welcome: Folder
+      Welcome: Script  <- src/lobby/Welcome/server/Welcome.server.luau
+  SoundService: SoundService
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      Greeter: Folder
+        Greeter: LocalScript  <- src/common/Greeter/client/Greeter.client.luau
+  Workspace: Workspace
+    Baseplate: Part

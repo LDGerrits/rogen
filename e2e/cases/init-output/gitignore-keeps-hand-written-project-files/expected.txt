@@ -1,0 +1,62 @@
+$ rogen init --non-interactive
+exit 0
+stdout:
+  rogen init
+  Left alone: test.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of test.project.json together and is none of them. Serve it with 'rogen serve test', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.
+  Defaults: a place, luau, one place, a git repository, agent rules. See 'rogen init --help' to change them.
+  Initialised a git repository.
+  Wrote default.project.json.
+  Next steps
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 3 files.
+
+written:
+  .git/
+  .gitignore
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+.gitignore:
+# Place files
+/*.rbxl
+/*.rbxlx
+
+# Roblox Studio lock files
+/*.rbxlx.lock
+/*.rbxl.lock
+
+sourcemap.json
+*.project.json
+/.rogen-syncback/
+
+# Project files Rogen doesn't write
+!/src/Lib/default.project.json
+!/test.project.json
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Lib: Folder  <- src/Lib/default.project.json
+        Util: ModuleScript  <- src/Lib/Util.luau
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Damage: Script  <- src/Combat/Damage.server.luau

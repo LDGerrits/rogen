@@ -1,0 +1,12 @@
+$ rogen init --agent-hook
+exit 0
+stdout:
+  rogen init
+  The Rogen hook of Claude Code runs .agents/hooks/rogen-check.mjs, which is missing, so init writes it back.
+  Defaults: agent rules. See 'rogen init --help' to change them.
+  Wrote 3 files.
+
+written:
+  .agents/hooks/rogen-check.mjs
+  AGENTS.md
+  CLAUDE.md

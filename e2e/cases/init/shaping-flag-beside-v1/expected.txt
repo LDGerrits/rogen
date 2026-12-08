@@ -1,0 +1,14 @@
+$ rogen init --non-interactive --places
+exit 2
+stderr:
+  error: --places shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
+
+$ rogen init --non-interactive --kind model
+exit 2
+stderr:
+  error: --kind model shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
+
+$ rogen init --non-interactive --language roblox-ts
+exit 2
+stderr:
+  error: --language roblox-ts shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
