@@ -1,0 +1,9 @@
+$ rogen syncback -i Game.RBXL -y
+exit 1
+stderr:
+  error: The input file Game.RBXL is not a place or model file. Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio; Rojo reads the extension in lower case.
+
+$ rogen syncback -i notes.txt -y
+exit 1
+stderr:
+  error: The input file notes.txt is not a place or model file. Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio; Rojo reads the extension in lower case.

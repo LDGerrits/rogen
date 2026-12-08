@@ -116,8 +116,8 @@ describe("syncback command", () => {
 			["a", "b"]
 		);
 
-		expect(((await running) as ResultError<Error>).error.message).toContain(
-			"syncback takes one [PROJECT], and 'b' is a second"
+		expect(((await running) as ResultError<Error>).error.message).toBe(
+			"syncback takes one [PROJECT], and 'b' is a second. Usage: rogen syncback [OPTIONS] [PROJECT]"
 		);
 		expect(processes.spawned).toEqual([]);
 	});

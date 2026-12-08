@@ -72,7 +72,9 @@ describe("PlanWriter where the file system ignores case", () => {
 		const result = await writeRename(fs);
 
 		expect(await fs.readFile(old)).toBe("return 1");
-		expect(result.isErr() && result.error.message).toContain("disk full");
+		expect(result.isErr() && result.error.message).toBe(
+			`Syncback could not change ${abs("src/Inventory/bag@Server.luau")}: disk full. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
+		);
 	});
 
 	it("should say so when a renamed file can't get its old name back", async () => {
@@ -89,8 +91,8 @@ describe("PlanWriter where the file system ignores case", () => {
 
 		const result = await writeRename(fs);
 
-		expect(result.isErr() && result.error.message).toContain(
-			`${fresh} could not be renamed back to ${old}`
+		expect(result.isErr() && result.error.message).toBe(
+			`Syncback stopped (${abs("src/Inventory/bag@Server.luau")}: disk full) and could not undo all of it, so the source tree is not as it was: ${abs("src/Inventory/bag@Server.luau")} could not be renamed back to ${abs("src/Inventory/Bag@Server.luau")}. Put these right by hand, then run syncback again.`
 		);
 	});
 
@@ -160,8 +162,8 @@ describe("PlanWriter where the file system ignores case", () => {
 
 			const result = await rename(fs);
 
-			expect(result.isErr() && result.error.message).toContain(
-				`Syncback could not change ${oldFolder}: busy. Nothing was changed.`
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback could not change ${abs("src/Shop")}: busy. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 			);
 			expect(await fs.exists(abs("src/shop/A.luau"))).toBe(false);
 			expect(await fs.readFile(abs("src/Shop/Keep.luau"))).toBe("old");

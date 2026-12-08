@@ -1,0 +1,3 @@
+Writing src/Shop/Sub/Inner.luau
+Writing src/Shop/Sub
+Syncback wrote 2 changes.

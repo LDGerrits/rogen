@@ -1,0 +1,9 @@
+$ rogen syncback Game.rbxl -y
+exit 2
+stderr:
+  error: --input names the place or model file to bring changes from, and Rojo needs it. 'Game.rbxl' is a place or model file, not a project: pass it as --input Game.rbxl.
+
+$ rogen syncback -y
+exit 2
+stderr:
+  error: --input names the place or model file to bring changes from, and Rojo needs it.

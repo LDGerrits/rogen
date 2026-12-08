@@ -1,0 +1,1 @@
+{"steps": [["syncback", "-i", "Game.rbxl"], ["syncback", "-i", "Game.rbxl", "--json"]]}

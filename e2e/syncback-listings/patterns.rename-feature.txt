@@ -1,0 +1,7 @@
+Writing src/ShopX/Prices.luau
+Writing src/ShopX/ShopService.luau
+Writing src/ShopX/ShopController.luau
+Removing src/Shop
+Wrote default.project.json.
+src/Input/InputController - warning: matches the pattern "*Controller", but a pattern never routes a folder or its init script, so it goes to "*". Name it InputController@Client to route it there. (route.folderPattern)
+Syncback wrote 4 changes.

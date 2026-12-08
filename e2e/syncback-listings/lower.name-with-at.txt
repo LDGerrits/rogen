@@ -1,0 +1,3 @@
+Writing src/Shop/server/Bar@Zed.luau
+default.rogen.json - warning: ServerScriptService/Shop/Foo@Server was left out: the write would stop on src/Shop/server/Foo@Server.luau (route.strayAt); see `rogen help route.strayAt`. (syncback.unplaced)
+Syncback wrote 1 change.

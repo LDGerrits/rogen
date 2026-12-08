@@ -1,0 +1,4 @@
+Writing src/Shop/Server/Bar@Zed.luau
+Wrote default.project.json.
+default.rogen.json - warning: ServerScriptService/Shop/Foo@Server was left out: routing would read src/Shop/Server/Foo@Server.luau as ServerScriptService/Shop/Foo; rename it in Studio. (syncback.unplaced)
+Syncback wrote 1 change.

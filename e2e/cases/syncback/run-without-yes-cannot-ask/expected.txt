@@ -1,0 +1,15 @@
+$ rogen syncback -i Game.rbxl
+exit 2
+stderr:
+  error: syncback writes and removes files, and this run can't ask. Pass -y/--non-interactive to write without asking, or --dry-run to list what it would do.
+
+$ rogen syncback -i Game.rbxl --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "syncback writes and removes files, and this run can't ask.",
+      "hint": "Pass -y/--non-interactive to write without asking, or --dry-run to list what it would do."
+    }
+  }
