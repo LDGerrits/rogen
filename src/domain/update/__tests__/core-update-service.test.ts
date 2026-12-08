@@ -4,6 +4,7 @@ import { EnvironmentService } from "../../../platform/environment/environment-se
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
+import { LogLevel } from "../../../platform/log/log-service.js";
 import { MockProductService } from "../../../platform/product/__tests__/mock-product-service.js";
 import { ProductService } from "../../../platform/product/product-service.js";
 import { MockRequestService } from "../../../platform/request/__tests__/mock-request-service.js";
@@ -28,6 +29,9 @@ describe("CoreUpdateService", () => {
 			checks?: boolean;
 			installDir?: string;
 			cwd?: string;
+			quiet?: boolean;
+			plain?: boolean;
+			variables?: Record<string, string>;
 		} = {}
 	) => {
 		const {
@@ -41,7 +45,20 @@ describe("CoreUpdateService", () => {
 			[ProductService, new MockProductService(version)],
 			[
 				EnvironmentService,
-				new MockEnvironmentService(cwd, undefined, checks),
+				new MockEnvironmentService(
+					cwd,
+					options.quiet ? LogLevel.Error : LogLevel.Info,
+					checks,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					options.variables,
+					options.plain ?? !checks
+				),
 			],
 			[ToolchainService, toolchainOf(fs)]
 		).createInstance(
@@ -75,6 +92,13 @@ describe("CoreUpdateService", () => {
 			body: new TextEncoder().encode(
 				JSON.stringify(tags.map((tag_name) => ({ tag_name })))
 			),
+		});
+
+	const answerWith = (status: number, body: unknown) =>
+		requests.responses.set(RELEASES_URL, {
+			status,
+			contentType: "application/json",
+			body: new TextEncoder().encode(JSON.stringify(body)),
 		});
 
 	beforeEach(async () => {
@@ -133,6 +157,45 @@ describe("CoreUpdateService", () => {
 			expect(await service.check()).toBeUndefined();
 		});
 
+		it.each([
+			["a listing that is no list", 200, { message: "rate limited" }],
+			["a failed request", 500, [{ tag_name: "v2.0.3" }]],
+			["drafts", 200, [{ tag_name: "v2.0.3", draft: true }]],
+			["tags that are no version", 200, [{ tag_name: "nightly" }]],
+			["releases with no tag", 200, [{}, null, { tag_name: 3 }]],
+		])("should say nothing for %s", async (_, status, body) => {
+			answerWith(status, body);
+			const service = serviceOf();
+			await service.check();
+			await service.whenRefreshed();
+
+			expect(await service.check()).toBeUndefined();
+		});
+
+		it("should keep what it knew when a check finds nothing", async () => {
+			await publish(["2.0.3"]);
+			clock += DAY;
+			answerWith(200, []);
+			const service = serviceOf();
+			const first = await service.check();
+			await service.whenRefreshed();
+
+			expect(first).toContain("Rogen 2.0.3 is out");
+			expect(JSON.parse(await fs.readFile(CACHE_FILE)).versions).toEqual([
+				"2.0.3",
+			]);
+		});
+
+		it("should say nothing when it can't write what it found", async () => {
+			answer("v2.0.3");
+			fs.writeFile = () => Promise.reject(new Error("read-only"));
+			const service = serviceOf();
+			await service.check();
+			await service.whenRefreshed();
+
+			expect(await service.check()).toBeUndefined();
+		});
+
 		it("should say nothing when no check has ever worked", async () => {
 			const service = serviceOf();
 
@@ -179,6 +242,28 @@ describe("CoreUpdateService", () => {
 			);
 		});
 
+		it.each([
+			["a later number", "2.0.0-beta.2", "2.0.0-beta.10"],
+			["a number before a name", "2.0.0-beta.1", "2.0.0-beta.x"],
+			["a later name", "2.0.0-beta.1", "2.0.0-rc.1"],
+			["one more identifier", "2.0.0-beta", "2.0.0-beta.1"],
+		])(
+			"should tell of a prerelease with %s",
+			async (_, installed, later) => {
+				await publish([later]);
+
+				expect(await check({ version: installed })).toContain(
+					`Rogen ${later} is out`
+				);
+			}
+		);
+
+		it("should not tell of a prerelease with a name before the installed one", async () => {
+			await publish(["2.0.0-alpha.1", "2.0.0-beta"]);
+
+			expect(await check({ version: "2.0.0-beta.1" })).toBeUndefined();
+		});
+
 		it("should say nothing when the installed version is not known", async () => {
 			await publish(["2.0.3"]);
 
@@ -197,6 +282,34 @@ describe("CoreUpdateService", () => {
 			expect(await check({ checks: false })).toBeUndefined();
 			expect(requests.requested).toEqual([]);
 		});
+
+		it.each([
+			["--quiet", { quiet: true }],
+			["--json", { plain: true }],
+			[
+				"ROGEN_NO_UPDATE_CHECK=1",
+				{ variables: { ROGEN_NO_UPDATE_CHECK: "1" } },
+			],
+			[
+				"ROGEN_NO_UPDATE_CHECK=TRUE",
+				{ variables: { ROGEN_NO_UPDATE_CHECK: "TRUE" } },
+			],
+			[
+				"NO_UPDATE_NOTIFIER=1",
+				{ variables: { NO_UPDATE_NOTIFIER: "1" } },
+			],
+		])("should say nothing under %s", async (_, options) => {
+			expect(await check(options)).toBeUndefined();
+		});
+
+		it.each(["", "0", "false", "FALSE"])(
+			"should still say it with ROGEN_NO_UPDATE_CHECK=%j",
+			async (value) => {
+				expect(
+					await check({ variables: { ROGEN_NO_UPDATE_CHECK: value } })
+				).toContain("Rogen 2.0.3 is out");
+			}
+		);
 
 		it("should say it once for a version", async () => {
 			expect(await check()).toBeDefined();
