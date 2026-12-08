@@ -1,0 +1,18 @@
+$ rogen check other/Loose.luau src/shared/Hello.luau
+exit 0
+stderr:
+  note: other/Loose.luau: nothing in the tree of default.project.json mounts it, so Rojo leaves it out.
+
+$ rogen check other/Loose.luau --json
+exit 0
+stdout:
+  {
+    "diagnostics": [],
+    "skipped": [
+      {
+        "path": "<dir>/other/Loose.luau",
+        "reason": "outsideSourcePaths",
+        "config": "default.project.json"
+      }
+    ]
+  }
