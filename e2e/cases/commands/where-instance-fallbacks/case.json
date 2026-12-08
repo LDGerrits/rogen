@@ -6,8 +6,10 @@
 			"ReplicatedStorage.shared.Shop:4",
 			"ReplicatedStorage.Vendor:2",
 			"ReplicatedStorage.Vendor.Lib:2",
-			"Workspace.Hud", "Workspace.Player.Anim",
+			"Workspace.Hud",
+			"Workspace.Player.Anim",
 			"ReplicatedStorage.shared.Shop.Missing",
+			"ReplicatedStorage.shared.Gui.Button",
 			"ReplicatedStorage.shared.Fresh.Deep.Thing",
 			"StarterPlayer.StarterPlayerScripts.Hud.Main",
 			"ServerScriptService.Boot",
@@ -17,7 +19,8 @@
 			"where",
 			"--json",
 			"ReplicatedStorage.shared.Shop:4",
-			"Workspace.Hud", "Workspace.Player.Anim",
+			"Workspace.Hud",
+			"Workspace.Player.Anim",
 			"ReplicatedStorage.shared.Fresh.Deep.Thing"
 		]
 	],

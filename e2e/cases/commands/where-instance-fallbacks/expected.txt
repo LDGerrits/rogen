@@ -1,4 +1,4 @@
-$ rogen where ReplicatedStorage.shared.Shop.Types:4 ReplicatedStorage.shared.Shop:4 ReplicatedStorage.Vendor:2 ReplicatedStorage.Vendor.Lib:2 Workspace.Hud Workspace.Player.Anim ReplicatedStorage.shared.Shop.Missing ReplicatedStorage.shared.Fresh.Deep.Thing StarterPlayer.StarterPlayerScripts.Hud.Main ServerScriptService.Boot ReplicatedStorage.Elsewhere.Thing
+$ rogen where ReplicatedStorage.shared.Shop.Types:4 ReplicatedStorage.shared.Shop:4 ReplicatedStorage.Vendor:2 ReplicatedStorage.Vendor.Lib:2 Workspace.Hud Workspace.Player.Anim ReplicatedStorage.shared.Shop.Missing ReplicatedStorage.shared.Gui.Button ReplicatedStorage.shared.Fresh.Deep.Thing StarterPlayer.StarterPlayerScripts.Hud.Main ServerScriptService.Boot ReplicatedStorage.Elsewhere.Thing
 exit 0
 stdout:
   src/Shop/Types.luau:4 -> ReplicatedStorage/shared/Shop/Types · route * (fallback)
@@ -7,7 +7,8 @@ stdout:
   Workspace.Hud -> no file places it
   src/character/Anim.luau -> StarterPlayer/StarterCharacterScripts/Anim · route character (folder)
   ReplicatedStorage.shared.Shop.Missing -> no file places it · a new file goes in src/Shop/
-  ReplicatedStorage.shared.Fresh.Deep.Thing -> no file places it · a new file goes in src/Fresh/Deep/shared/
+  ReplicatedStorage.shared.Gui.Button -> no file places it · a new file goes in src/Gui/
+  ReplicatedStorage.shared.Fresh.Deep.Thing -> no file places it · a new file goes in src/
   src/client/Hud/Main.luau -> StarterPlayer/StarterPlayerScripts/Hud/Main · route client (folder)
   ServerScriptService.Boot -> no file places it · a new file goes in src/server/
   ReplicatedStorage.Elsewhere.Thing -> no file places it
@@ -64,7 +65,7 @@ stdout:
         "instance": "ReplicatedStorage.shared.Fresh.Deep.Thing",
         "status": "noFile",
         "folders": [
-          "<dir>/src/Fresh/Deep/shared"
+          "<dir>/src"
         ],
         "diagnostics": []
       }

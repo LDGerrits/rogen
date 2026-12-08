@@ -25,10 +25,11 @@ stdout:
     "diagnostics": []
   }
 
-$ rogen where ServerScriptService.inventory
+$ rogen where ServerScriptService.inventory ReplicatedStorage.Vendor.Lib
 exit 0
 stdout:
   src/server/inventory.ts -> ServerScriptService/inventory · route server (folder)
+  vendor/Lib.luau -> ReplicatedStorage/Vendor/Lib · inside the mount at ReplicatedStorage/Vendor, which Rojo reads
 
 $ rogen where ServerScriptService.inventory --json
 exit 0
