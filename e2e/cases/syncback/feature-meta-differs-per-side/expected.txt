@@ -1,0 +1,22 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ReplicatedStorage/Shared/Inventory was left out: it differs between the instances src/Inventory makes, which share src/Inventory/init.meta.json; set it alike in Studio, or edit src/Inventory/init.meta.json. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Inventory was left out: it differs between the instances src/Inventory makes, which share src/Inventory/init.meta.json; set it alike in Studio, or edit src/Inventory/init.meta.json. (syncback.unplaced)
+  Syncback changed nothing.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Inventory: Folder
+        Item: ModuleScript  <- src/Inventory/Shared/Item.luau
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Hit: Script  <- src/Combat/Server/Hit.server.luau
+    Inventory: Folder
+      Bag: ModuleScript  <- src/Inventory/Server/Bag.luau
