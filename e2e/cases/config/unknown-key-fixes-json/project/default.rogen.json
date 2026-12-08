@@ -1,20 +1,17 @@
 {
 	"name": "Game",
-	"sourcePaths": [
-		"src"
-	],
-	"routes": {
-		"server": "ServerScriptService",
-		"client": "StarterPlayer/StarterPlayerScripts",
-		"*": "ReplicatedStorage"
-	},
-	"tree": {
-		"$className": "DataModel"
-	},
 	"sourcePath": [
 		"src"
 	],
-	"rotes": {},
+	"rotes": {
+		"*": "ReplicatedStorage"
+	},
+	"compiledpath": "out",
+	"gameID": 5,
+	"servePorts": 34872,
 	"name2": "x",
-	"qqqqqqqq": 1
+	"qqqqqqqq": 1,
+	"tree": {
+		"$className": "DataModel"
+	}
 }
