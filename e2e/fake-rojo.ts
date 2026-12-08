@@ -16,6 +16,9 @@ export interface FakeLaunch {
 	noListen?: boolean;
 	crash?: boolean;
 	noBuild?: boolean;
+	stubborn?: boolean;
+	hang?: boolean;
+	shim?: boolean;
 }
 
 export interface FakeRojoControl extends FakeLaunch {
@@ -66,6 +69,10 @@ const launch = Object.assign(
 	control,
 	launches.length > 0 ? launches[Math.min(count, launches.length - 1)] : {}
 );
+if (launch.stubborn) {
+	process.on("SIGINT", () => {});
+	process.on("SIGTERM", () => {});
+}
 const flag = (name) => {
 	const at = args.findIndex((arg) => arg === name || arg.startsWith(name + "="));
 	if (at < 0) return undefined;
@@ -106,6 +113,7 @@ const commands = {
 	built,
 	crash,
 	exit: (rest) => exitNow(Number(rest || "0")),
+	interrupt: () => process.kill(process.pid, "SIGINT"),
 	say: (rest) => err(rest),
 	out: (rest) => out(rest),
 };
@@ -126,8 +134,27 @@ const afterwards = () => {
 	setInterval(poll, 50);
 };
 
+const SERVER = [
+	'const http = require("http");',
+	"const [port, project, session] = process.argv.slice(1);",
+	"http.createServer((request, response) => {",
+	'response.setHeader("content-type", "application/json");',
+	'response.end(JSON.stringify({ projectName: project, serverVersion: "7.7.1", sessionId: session }));',
+	'}).listen(Number(port), "127.0.0.1");',
+	"setTimeout(() => process.exit(0), 120000);",
+].join("\n");
+
 if (args[0] === "serve") {
-	if (launch.noListen) {
+	if (launch.shim) {
+		const child = require("child_process").spawn(
+			process.execPath,
+			["-e", SERVER, flag("--port"), projectName(), launch.session || "shim"],
+			{ detached: true, stdio: "ignore" }
+		);
+		child.unref();
+		fs.appendFileSync(path.join(dir, "fake-rojo.pids"), child.pid + "\n");
+		setTimeout(afterwards, 500);
+	} else if (launch.noListen) {
 		afterwards();
 		if (launch.exitAfterMs === undefined) exitNow(launch.exitCode || 1);
 	} else {
@@ -164,7 +191,8 @@ if (args[0] === "serve") {
 		}
 		if (launch.exitCode) exitNow(launch.exitCode);
 		if (args[0] === "build" || args[0] === "sourcemap") built();
-		exitNow(0);
+		if (launch.hang) setInterval(poll, 50);
+		else exitNow(0);
 	}
 }
 `;
