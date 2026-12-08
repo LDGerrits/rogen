@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["write"],
+		["check", "--json"],
+		["where", "src"]
+	],
+	"rojo": false
+}
