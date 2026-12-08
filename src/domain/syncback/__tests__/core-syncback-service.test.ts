@@ -837,7 +837,7 @@ describe("CoreSyncbackService", () => {
 		expect(plan.unplaced).toMatchObject([
 			{
 				instance: "ServerStorage/Packages/Lib",
-				reason: expect.stringContaining("edited differently"),
+				reason: `its file ${abs("Packages/Lib.luau")} is also ReplicatedStorage/Packages/Lib, which was edited differently, and that change was kept`,
 			},
 		]);
 		await syncback("apply");
@@ -857,7 +857,7 @@ describe("CoreSyncbackService", () => {
 		expect(plan.unplaced).toMatchObject([
 			{
 				instance: "ServerStorage/Packages/Lib",
-				reason: expect.stringContaining("so the file was kept"),
+				reason: `its file ${abs("Packages/Lib.luau")} is also ReplicatedStorage/Packages/Lib, which is still there, so the file was kept`,
 			},
 		]);
 	});
@@ -1057,7 +1057,7 @@ describe("CoreSyncbackService", () => {
 		expect(plan.unplaced).toMatchObject([
 			{
 				instance: "ReplicatedStorage/Packages/Lib",
-				reason: expect.stringContaining("edited"),
+				reason: `its file ${abs("Packages/Lib.luau")} is also ServerStorage/Packages/Lib, which was edited, so the file was kept`,
 			},
 		]);
 		await syncback("apply");
@@ -1172,7 +1172,7 @@ describe("CoreSyncbackService", () => {
 		expect(plan.unplaced).toMatchObject([
 			{
 				instance: "ServerScriptService/Inventory/Mail",
-				reason: expect.stringContaining("more than one place"),
+				reason: `files beside it are in more than one place, as many in each: ${abs("lib/Inventory/Server")}, ${abs("src/Inventory/Server")}`,
 			},
 		]);
 	});
@@ -1241,7 +1241,7 @@ describe("CoreSyncbackService", () => {
 
 		expect(plan.changes).toEqual([]);
 		expect(plan.unplaced).toMatchObject([
-			{ reason: expect.stringContaining("already there") },
+			{ reason: `${abs("src/Quest/Server/Main.luau")} is already there` },
 		]);
 	});
 
@@ -1459,7 +1459,7 @@ describe("CoreSyncbackService", () => {
 			expect(plan.unplaced).toMatchObject([
 				{
 					instance: "StarterPlayer/StarterPlayerScripts/Shop/Cart",
-					reason: expect.stringContaining("ReplicatedStorage/Shared"),
+					reason: `routing would read ${abs("src/Shop/Cart.luau")} as ReplicatedStorage/Shared/Shop/Cart; rename it in Studio`,
 				},
 			]);
 		});
@@ -2127,7 +2127,7 @@ describe("CoreSyncbackService", () => {
 			expect(plan.unplaced).toMatchObject([
 				{
 					instance: "ServerScriptService/Inventory/Mail",
-					reason: expect.stringContaining("more than one place"),
+					reason: `files beside it are in more than one place, as many in each: ${abs("lib/Inventory/Server")}, ${abs("src/Inventory/Server")}`,
 				},
 			]);
 		});
@@ -2456,9 +2456,7 @@ describe("CoreSyncbackService", () => {
 			expect(plan.unplaced).toMatchObject([
 				{
 					instance: "ServerScriptService/Inventory",
-					reason: expect.stringContaining(
-						"ReplicatedStorage/Shared/Inventory"
-					),
+					reason: `${abs("src/Inventory/init.meta.json")} would also set it on ReplicatedStorage/Shared/Inventory; set it on all of them in Studio, or edit ${abs("src/Inventory/init.meta.json")}`,
 				},
 			]);
 		});
@@ -2693,7 +2691,7 @@ describe("CoreSyncbackService", () => {
 			expect(plan.unplaced).toMatchObject([
 				{
 					instance: "ServerScriptService/Combat",
-					reason: expect.stringContaining("ignore glob"),
+					reason: `${abs("src/Combat/init.meta.json")} matches an ignore glob of the project, so it is left alone`,
 				},
 			]);
 		});
@@ -2727,9 +2725,7 @@ describe("CoreSyncbackService", () => {
 			expect(plan.unplaced).toMatchObject([
 				{
 					instance: "ServerScriptService/Inventory",
-					reason: expect.stringContaining(
-						"ReplicatedStorage/Shared/Inventory"
-					),
+					reason: `${abs("src/Inventory/init.meta.json")} would also set it on ReplicatedStorage/Shared/Inventory; set it on all of them in Studio, or edit ${abs("src/Inventory/init.meta.json")}`,
 				},
 			]);
 		});
@@ -3218,13 +3214,7 @@ describe("CoreSyncbackService", () => {
 		expect(error.diagnostics).toMatchObject([
 			{
 				code: "syncback.removedFromProjectFile",
-				message: expect.stringContaining(
-					path
-						.join("src", "Inventory", "Bag@Server.luau")
-						.replaceAll("\\", "/")
-						.split("/")
-						.join(path.sep)
-				),
+				message: `Inventory/Bag is gone from the place, but the tree of the config defines it. Delete ${abs("src/Inventory/Bag@Server.luau")}, then run syncback again.`,
 			},
 		]);
 	});
