@@ -79980,6 +79980,90 @@ git
 git ls-files --error-unmatch -- default.project.json"
 `;
 
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --agent-hook 1`] = `
+"DiagnosticsError:
+error init.noCodingAgent at <dir>
+  no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --kind model 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --kind plugin 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --language luau 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --language roblox-ts 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --no-agent-rules 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --no-sample 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --places 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with --skip-git 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with no flags 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with only none on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-in-foreman-source-table with only rokit on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
 exports[`CoreInitService plans init/rojo-no-manager with --agent-hook 1`] = `
 "action: create
 directory: <dir>
@@ -91760,6 +91844,174 @@ git
 == ran"
 `;
 
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --agent-hook 1`] = `
+"DiagnosticsError:
+error init.noCodingAgent at <dir>
+  no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --kind model 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --kind plugin 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --language luau 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --language roblox-ts 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --no-agent-rules 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --no-sample 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --places 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with --skip-git 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with no flags 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with only none on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-but-not-installed with only rokit on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --agent-hook 1`] = `
+"DiagnosticsError:
+error init.noCodingAgent at <dir>
+  no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --kind model 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --kind plugin 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --language luau 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --language roblox-ts 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --no-agent-rules 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --no-sample 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --places 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with --skip-git 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with no flags 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with only none on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-pinned-in-foreman-table with only rokit on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
 exports[`CoreInitService plans init/rojo-root-dir-mount with --agent-hook 1`] = `
 "action: lift
 directory: <dir>
@@ -92548,6 +92800,90 @@ file default.rogen.json
 git
 == ran
 git ls-files --error-unmatch -- default.project.json"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --agent-hook 1`] = `
+"DiagnosticsError:
+error init.noCodingAgent at <dir>
+  no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --kind model 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --kind plugin 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --language luau 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --language roblox-ts 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --no-agent-rules 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --no-sample 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --places 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with --skip-git 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with no flags 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with only none on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest with only rokit on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
 `;
 
 exports[`CoreInitService plans init/routing-luau with --agent-hook 1`] = `
@@ -107598,6 +107934,2125 @@ git
 == ran"
 `;
 
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --agent-hook 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+warnings:
+  warning init.noCodingAgent at <dir>
+    no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --kind model 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: a model, roblox-ts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: rogen build -o "my-game.rbxmx"
+file README.md
+  | # my-game
+  | Generated by [Rogen](https://rogen-roblox.vercel.app/).
+  | 
+  | ## Getting Started
+  | To build this library, use:
+  | 
+  | \`\`\`bash
+  | rogen build -o "my-game.rbxmx"
+  | \`\`\`
+  | 
+  | For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).
+  | 
+file .gitignore
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file src/init.luau
+  | return {
+  | 	hello = function()
+  | 		print("Hello world, from my-game!")
+  | 	end,
+  | }
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$path": "src"
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file README.md
+file .gitignore
+file src/init.luau
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --kind plugin 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: a plugin, roblox-ts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: rogen build -p "my-game.rbxm"
+file README.md
+  | # my-game
+  | Generated by [Rogen](https://rogen-roblox.vercel.app/).
+  | 
+  | ## Getting Started
+  | To build this plugin to your local plugins folder, use:
+  | 
+  | \`\`\`bash
+  | rogen build -p "my-game.rbxm"
+  | \`\`\`
+  | 
+  | You can include the \`watch\` flag to re-build it on save:
+  | 
+  | \`\`\`bash
+  | rogen build -p "my-game.rbxm" --watch
+  | \`\`\`
+  | 
+  | For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).
+  | 
+file .gitignore
+  | # Plugin model files
+  | /my-game.rbxmx
+  | /my-game.rbxm
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file src/init.server.luau
+  | print("Hello world, from plugin!")
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$path": "src"
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file README.md
+file .gitignore
+file src/init.server.luau
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --language luau 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  places = false (--places)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, Luau
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+warnings:
+  warning init.codeOutsideSourcePaths at default.rogen.json
+    out holds code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --language roblox-ts 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --no-agent-rules 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: none
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --no-sample 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --places 1`] = `
+"UsageError: --places starts a new roblox-ts project with places, and this folder already has one. Start with one place, then add more by hand, as the places guide shows.
+== ran
+git ls-files --error-unmatch -- node_modules"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with --skip-git 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file AGENTS.md
+file default.rogen.json
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with no flags 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with only none on the machine 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: pin Rojo 7.7.1 in rokit.toml
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
+  setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file rokit.toml
+  | [tools]
+  | rojo = "rojo-rbx/rojo@7.7.1"
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file rokit.toml
+file default.rogen.json
+== ran"
+`;
+
+exports[`CoreInitService plans init/tsconfig-extends-and-files with only rokit on the machine 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: pin Rojo 7.7.1 in rokit.toml
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  setup: Run 'rokit install' to install Rojo.
+  setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file rokit.toml
+  | [tools]
+  | rojo = "rojo-rbx/rojo@7.7.1"
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file rokit.toml
+file default.rogen.json
+git
+== ran
+git ls-files --error-unmatch -- node_modules"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --agent-hook 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+warnings:
+  warning init.noCodingAgent at <dir>
+    no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --kind model 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: a model, roblox-ts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: rogen build -o "my-game.rbxmx"
+file README.md
+  | # my-game
+  | Generated by [Rogen](https://rogen-roblox.vercel.app/).
+  | 
+  | ## Getting Started
+  | To build this library, use:
+  | 
+  | \`\`\`bash
+  | rogen build -o "my-game.rbxmx"
+  | \`\`\`
+  | 
+  | For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).
+  | 
+file .gitignore
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file src/init.luau
+  | return {
+  | 	hello = function()
+  | 		print("Hello world, from my-game!")
+  | 	end,
+  | }
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$path": "src"
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file README.md
+file .gitignore
+file src/init.luau
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --kind plugin 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: a plugin, roblox-ts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+notes:
+  Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: rogen build -p "my-game.rbxm"
+file README.md
+  | # my-game
+  | Generated by [Rogen](https://rogen-roblox.vercel.app/).
+  | 
+  | ## Getting Started
+  | To build this plugin to your local plugins folder, use:
+  | 
+  | \`\`\`bash
+  | rogen build -p "my-game.rbxm"
+  | \`\`\`
+  | 
+  | You can include the \`watch\` flag to re-build it on save:
+  | 
+  | \`\`\`bash
+  | rogen build -p "my-game.rbxm" --watch
+  | \`\`\`
+  | 
+  | For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).
+  | 
+file .gitignore
+  | # Plugin model files
+  | /my-game.rbxmx
+  | /my-game.rbxm
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file src/init.server.luau
+  | print("Hello world, from plugin!")
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$path": "src"
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file README.md
+file .gitignore
+file src/init.server.luau
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --language luau 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  places = false (--places)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, Luau
+  Code: src → server, client, shared; other files to ReplicatedStorage/Shared
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --language roblox-ts 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --no-agent-rules 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: none
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --no-sample 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --places 1`] = `
+"UsageError: --places starts a new roblox-ts project with places, and this folder already has one. Start with one place, then add more by hand, as the places guide shows.
+== ran"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with --skip-git 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file AGENTS.md
+file default.rogen.json
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with no flags 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: ready
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file default.rogen.json
+git
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with only none on the machine 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: pin Rojo 7.7.1 in rokit.toml
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
+  setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file rokit.toml
+  | [tools]
+  | rojo = "rojo-rbx/rojo@7.7.1"
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file rokit.toml
+file default.rogen.json
+== ran"
+`;
+
+exports[`CoreInitService plans init/tsconfig-not-json with only rokit on the machine 1`] = `
+"action: create
+directory: <dir>
+asked: false
+gitInit: true
+decided:
+  kind = "place" (--kind)
+  language = "roblox-ts" (--language)
+  skipGit = false (--skip-git)
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: one place, roblox-ts
+  Code: src → server, client, shared; other files to ReplicatedStorage/shared
+  Packages: include → ReplicatedStorage/rbxts_include, node_modules/@rbxts → ReplicatedStorage/rbxts_include/node_modules/@rbxts
+  Agents: rules in AGENTS.md
+  Rojo: pin Rojo 7.7.1 in rokit.toml
+configs:
+  default.rogen.json
+directories:
+  src
+notes:
+  Syncing from out, where roblox-ts compiles to.
+next steps:
+  directory: (here)
+  setup: Run 'rokit install' to install Rojo.
+  setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+  run: npx rbxtsc -w
+  run: rogen serve
+  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+file .gitignore
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Compiler output
+  | /out
+  | /include
+  | *.tsbuildinfo
+  | 
+  | # Installed packages
+  | /node_modules
+  | 
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file rokit.toml
+  | [tools]
+  | rojo = "rojo-rbx/rojo@7.7.1"
+  | 
+file default.rogen.json
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+== check
+clean
+== written (dry run)
+file .gitignore
+file AGENTS.md
+file rokit.toml
+file default.rogen.json
+git
+== ran"
+`;
+
 exports[`CoreInitService plans init/wally with --agent-hook 1`] = `
 "action: create
 directory: <dir>
@@ -108684,6 +111139,121 @@ file default.rogen.json
 git
 == ran
 git ls-files --error-unmatch -- Packages"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --agent-hook 1`] = `
+"action: agents
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Agents: rules in AGENTS.md
+notes:
+  The Rogen hook is registered for Claude Code and Codex already.
+next steps:
+  directory: (here)
+file AGENTS.md
+  | <!-- rogen -->
+  | ## Rogen
+  | 
+  | This repo uses Rogen: each \`*.rogen.json\` generates the \`*.project.json\` beside it from folder and file names.
+  | 
+  | - A file's path on disk is not its path in the game. Run \`rogen where <path>\` to see where it lands and how to require it.
+  | - The outermost route wins, so \`shared/server/Save.luau\` ships to clients. Keep server-only code under a server route.
+  | - After you add, move or delete files, run \`rogen check <paths>\` and fix what it prints.
+  | - Edit the \`*.rogen.json\`, never the \`*.project.json\`. Packages go in its \`tree\`, and a change to \`routes\` goes in every \`*.rogen.json\` it concerns.
+  | - To sync to Studio, use the repo's serve script, or run \`rogen serve --json\` in the background.
+  | - For anything else, run \`rogen doc <topic>\` or \`rogen help <command> --json\`.
+  | <!-- /rogen -->
+  | 
+file CLAUDE.md
+  | @AGENTS.md
+  | 
+== check
+clean
+== written (dry run)
+file AGENTS.md
+file CLAUDE.md
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --kind model 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --kind plugin 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --language luau 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --language roblox-ts 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --no-agent-rules 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --no-sample 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --places 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with --skip-git 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with no flags 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with only none on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
+`;
+
+exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration with only rokit on the machine 1`] = `
+"DiagnosticsError:
+error init.configExists at <dir>/default.rogen.json
+  this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
+== ran"
 `;
 
 exports[`CoreInitService plans init-output/case-rename-note with --agent-hook 1`] = `
