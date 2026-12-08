@@ -9,8 +9,12 @@ import {
 	sourcemapTree,
 	writeProjectFile,
 	INTERRUPTED_EXIT,
+	WINDOWS,
 } from "./harness.js";
 import { jsonLines } from "./serve-fake-fixtures.js";
+
+const describeOnPosixUser =
+	WINDOWS || process.getuid?.() === 0 ? describe.skip : describe;
 
 const CONFIG = JSON.stringify({
 	sourcePaths: ["src"],
@@ -298,6 +302,78 @@ describeWithRojo("end to end watch of changes", () => {
 					watching.stdout
 				)
 			).toBeUndefined();
+		}, 60_000);
+	});
+
+	describeOnPosixUser("a folder it cannot read", () => {
+		const locked = () => path.join(project.dir, "src/Locked");
+
+		afterEach(() => {
+			if (fs.existsSync(locked())) fs.chmodSync(locked(), 0o755);
+		});
+
+		it("should say at debug level that it can't watch the folder, and write the files in it once it can be read", async () => {
+			writeProjectFile(project.dir, "src/Locked/Early.luau");
+			fs.chmodSync(locked(), 0o000);
+			const running = start(["-v"]);
+			await waitFor(() => {
+				expect(running.output).toContain(
+					"Can't watch part of the project"
+				);
+			}, 20_000);
+
+			fs.chmodSync(locked(), 0o755);
+			writeProjectFile(project.dir, "src/Locked/Later.luau");
+
+			await waitFor(async () => {
+				expect(await tree()).toContain("<- src/Locked/Later.luau");
+			}, 20_000);
+		}, 60_000);
+
+		it("should warn when the folder is one the compiler writes to", async () => {
+			writeProjectFile(
+				project.dir,
+				"default.rogen.json",
+				JSON.stringify({
+					sourcePaths: ["src"],
+					routes: { "*": "ReplicatedStorage" },
+					compiledPath: "out",
+				})
+			);
+			fs.rmSync(path.join(project.dir, "src/A.server.luau"));
+			writeProjectFile(project.dir, "src/A.ts");
+			writeProjectFile(project.dir, "out/Sealed/A.luau");
+			fs.chmodSync(path.join(project.dir, "out/Sealed"), 0o000);
+			try {
+				const running = start();
+				await waitFor(() => {
+					expect(running.output).toContain(
+						"warning: Can't watch part of the project"
+					);
+				}, 20_000);
+			} finally {
+				fs.chmodSync(path.join(project.dir, "out/Sealed"), 0o755);
+			}
+		}, 60_000);
+	});
+
+	describeOnPosixUser("a link that leads back into its own folder", () => {
+		it("should write the project again when the link comes and goes", async () => {
+			const running = start();
+			await waitFor(async () => {
+				expect(await tree()).toContain("<- src/A.server.luau");
+			}, 20_000);
+			await new Promise((resolve) => setTimeout(resolve, 1_000));
+
+			fs.symlinkSync("..", path.join(project.dir, "src/Up"), "dir");
+			await waitFor(() => {
+				expect(running.output).toContain("1 file changed");
+			}, 20_000);
+			fs.rmSync(path.join(project.dir, "src/Up"));
+
+			await waitFor(() => {
+				expect(running.output.split("1 file changed")).toHaveLength(3);
+			}, 20_000);
 		}, 60_000);
 	});
 
