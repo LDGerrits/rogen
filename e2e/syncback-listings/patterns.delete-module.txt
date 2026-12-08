@@ -1,0 +1,5 @@
+Writing src/Shop/@Server/.gitkeep
+Removing src/Shop/ShopService.luau
+Wrote default.project.json.
+src/Input/InputController - warning: matches the pattern "*Controller", but a pattern never routes a folder or its init script, so it goes to "*". Name it InputController@Client to route it there. (route.folderPattern)
+Syncback wrote 2 changes.

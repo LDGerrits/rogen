@@ -1,0 +1,5 @@
+Writing src/Shop/Bar@Zed@Server.luau
+Wrote default.project.json.
+src/Input/InputController - warning: matches the pattern "*Controller", but a pattern never routes a folder or its init script, so it goes to "*". Name it InputController@Client to route it there. (route.folderPattern)
+default.rogen.json - warning: ServerScriptService/Shop/Foo@Server was left out: routing would read src/Shop/Foo@Server.luau as ServerScriptService/Shop/Foo; rename it in Studio. (syncback.unplaced)
+Syncback wrote 1 change.

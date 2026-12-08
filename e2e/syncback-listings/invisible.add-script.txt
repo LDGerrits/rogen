@@ -1,0 +1,4 @@
+Writing src/Shop/Server/Boot2.server.luau
+Writing src/Shop/Client/(Ui)/Hud2.client.luau
+Wrote default.project.json.
+Syncback wrote 2 changes.

@@ -1,0 +1,4 @@
+Writing src/Bag/@Client/.gitkeep
+Removing src/Bag/BagComponent.luau
+Wrote default.project.json.
+Syncback wrote 2 changes.
