@@ -1,0 +1,27 @@
+$ rogen where bare
+exit 0
+stdout:
+  bare.rogen.json has no routes, so it places no file. Name a file to see how Rojo reads it.
+
+$ rogen where mounted
+exit 0
+stdout:
+  mounted.rogen.json has no routes; its tree mounts vendor. Name a file to see how Rojo reads it.
+
+$ rogen where bare mounted
+exit 0
+stdout:
+  bare.rogen.json has no routes, so it places no file. Name a file to see how Rojo reads it.
+  mounted.rogen.json has no routes; its tree mounts vendor. Name a file to see how Rojo reads it.
+
+$ rogen where bare mounted --json
+exit 0
+stdout:
+  {
+    "locations": [],
+    "diagnostics": [],
+    "notes": [
+      "bare.rogen.json has no routes, so it places no file. Name a file to see how Rojo reads it.",
+      "mounted.rogen.json has no routes; its tree mounts vendor. Name a file to see how Rojo reads it."
+    ]
+  }
