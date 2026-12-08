@@ -170,6 +170,39 @@ describe("fmt-project command", () => {
 		]);
 	});
 
+	it("should tell a config it can't write, leave the file, and exit 1", async () => {
+		await harness.fs.writeFile("/repo/default.rogen.json", CONFIG);
+		jest.spyOn(harness.fs, "writeFile").mockRejectedValue(
+			new Error("disk full")
+		);
+
+		const result = await harness.run("fmt-project", {
+			positionals: [],
+			options: { json: true },
+		});
+
+		expect(result.isErr()).toBe(true);
+		const document = JSON.parse(logService.texts("result")[0]);
+		expect(document.files[0]).toMatchObject({
+			outcome: "notWritten",
+			diagnostics: [{ code: "format.writeFailed", severity: "error" }],
+		});
+		expect(document.changed).toBe(false);
+	});
+
+	it("should tell a config it can't read, and exit 1", async () => {
+		await harness.fs.writeFile("/repo/default.rogen.json", CONFIG);
+		jest.spyOn(harness.fs, "readFile").mockRejectedValue(
+			new Error("permission denied")
+		);
+
+		const result = await fmt();
+
+		expect((result as ResultError<Error>).error.message).toContain(
+			"config.unreadable"
+		);
+	});
+
 	it("should leave out a config that is gone by the time it formats", async () => {
 		await harness.fs.writeFile("/repo/default.rogen.json", CONFIG);
 		const exists = harness.fs.exists.bind(harness.fs);
