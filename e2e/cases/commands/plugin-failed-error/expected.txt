@@ -1,0 +1,37 @@
+$ rogen plugin install
+exit 1
+stderr:
+  . - error: Rojo couldn't run 'rojo plugin install': (rojo.commandFailed)
+    The plugins folder can't be written.
+
+$ rogen plugin install --json
+exit 1
+stdout:
+  {
+    "action": "install",
+    "outcome": "failed",
+    "messages": [
+      {
+        "severity": "error",
+        "message": "The plugins folder can't be written."
+      }
+    ],
+    "diagnostics": [
+      {
+        "file": "<dir>",
+        "severity": "error",
+        "code": "rojo.commandFailed",
+        "message": "Rojo couldn't run 'rojo plugin install':",
+        "details": [
+          "The plugins folder can't be written."
+        ],
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-commandfailed"
+      }
+    ]
+  }
+
+ran:
+  rojo --version
+  rojo plugin install
+  rojo --version
+  rojo plugin install

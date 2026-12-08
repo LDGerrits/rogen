@@ -1,0 +1,11 @@
+$ rogen build -o game.rbxlx
+exit 1
+stdout: (not shown)
+stderr:
+  default.rogen.json - error: 'rojo --version' printed no version. If Rojo isn't pinned yet, run 'rokit init' and 'rokit add rojo-rbx/rojo'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation. (rojo.unusable)
+
+ran:
+  rojo --version
+
+written:
+  default.project.json

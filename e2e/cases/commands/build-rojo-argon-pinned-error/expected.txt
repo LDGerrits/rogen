@@ -1,0 +1,8 @@
+$ rogen build -o game.rbxlx
+exit 1
+stdout: (not shown)
+stderr:
+  rokit.toml - error: No Rojo found in a toolchain file or on the PATH. Run 'rokit add rojo-rbx/rojo', then 'rogen plugin install'. Argon is pinned, but rogen serve starts only Rojo. Run 'rogen write --watch' and 'argon serve'. (rojo.notFound)
+
+written:
+  default.project.json

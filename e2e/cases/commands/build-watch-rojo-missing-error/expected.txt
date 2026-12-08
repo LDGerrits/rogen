@@ -1,0 +1,14 @@
+$ rogen build -o game.rbxlx --watch
+exit 1
+stdout: (not shown)
+stderr:
+  default.rogen.json - error: No Rojo found in a toolchain file or on the PATH. Run 'rokit init', then 'rokit add rojo-rbx/rojo', then 'rogen plugin install'. (rojo.notFound)
+
+$ rogen build -o game.rbxlx --watch --json
+exit 1
+stdout:
+  {"write":{"config":"default.rogen.json","projectFile":"<dir>/default.project.json","outcome":"unchanged","diagnostics":[]}}
+  {"diagnostics":[{"file":"<dir>/default.rogen.json","severity":"error","code":"rojo.notFound","message":"No Rojo found in a toolchain file or on the PATH. Run 'rokit init', then 'rokit add rojo-rbx/rojo', then 'rogen plugin install'.","url":"https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-notfound","fixes":[{"run":{"command":"rokit init","cwd":"<dir>"}},{"run":{"command":"rokit add rojo-rbx/rojo","cwd":"<dir>"}},{"run":{"command":"rogen plugin install","cwd":"<dir>"}}]}]}
+
+written:
+  default.project.json

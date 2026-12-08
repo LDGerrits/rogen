@@ -1,0 +1,9 @@
+$ rogen plugin install
+exit 2
+stderr:
+  error: Rojo refused the command line:
+    Found argument 'bogus' which wasn't expected
+
+ran:
+  rojo --version
+  rojo plugin install

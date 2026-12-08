@@ -1,0 +1,10 @@
+{
+	"steps": [
+		["plugin", "install"],
+		["plugin", "install", "--json"]
+	],
+	"rojo": false,
+	"tools": {
+		"rojo": "[ \"$1\" = \"--version\" ] && { echo \"Rojo 7.7.1\"; exit 0; }\n[ \"$1\" = \"plugin\" ] && { echo \"[ERROR rojo] The plugins folder can't be written.\" >&2; exit 1; }\nexit 0"
+	}
+}

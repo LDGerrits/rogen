@@ -1,0 +1,10 @@
+{
+	"steps": [
+		["plugin", "install"],
+		["plugin", "install", "--json"]
+	],
+	"rojo": false,
+	"tools": {
+		"rojo": "[ \"$1\" = \"--version\" ] && { echo \"Rojo 7.7.1\"; exit 0; }\n[ \"$1\" = \"plugin\" ] && echo \"Installed the plugin.\"\nexit 0"
+	}
+}

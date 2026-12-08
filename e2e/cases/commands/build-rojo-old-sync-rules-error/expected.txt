@@ -1,0 +1,11 @@
+$ rogen build -o game.rbxlx
+exit 1
+stdout: (not shown)
+stderr:
+  default.project.json - error: Rojo 7.4.0 does not read "syncRules" before 7.5.0, and this file has 1. Update Rojo to 7.5.0 or later. (rojo.syncRulesUnsupported)
+
+ran:
+  rojo --version
+
+written:
+  default.project.json

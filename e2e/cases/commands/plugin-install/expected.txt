@@ -1,0 +1,25 @@
+$ rogen plugin install
+exit 0
+stdout:
+  Rojo: Installed the plugin.
+  Installed Rojo's plugin.
+
+$ rogen plugin install --json
+exit 0
+stdout:
+  {
+    "action": "install",
+    "outcome": "done",
+    "messages": [
+      {
+        "severity": "info",
+        "message": "Installed the plugin."
+      }
+    ]
+  }
+
+ran:
+  rojo --version
+  rojo plugin install
+  rojo --version
+  rojo plugin install

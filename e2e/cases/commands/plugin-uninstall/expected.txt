@@ -1,0 +1,25 @@
+$ rogen plugin uninstall
+exit 0
+stdout:
+  Rojo: Removed the plugin.
+  Removed Rojo's plugin.
+
+$ rogen plugin uninstall --json
+exit 0
+stdout:
+  {
+    "action": "uninstall",
+    "outcome": "done",
+    "messages": [
+      {
+        "severity": "info",
+        "message": "Removed the plugin."
+      }
+    ]
+  }
+
+ran:
+  rojo --version
+  rojo plugin uninstall
+  rojo --version
+  rojo plugin uninstall

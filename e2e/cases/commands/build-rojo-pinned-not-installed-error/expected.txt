@@ -1,0 +1,8 @@
+$ rogen build -o game.rbxlx
+exit 1
+stdout: (not shown)
+stderr:
+  rokit.toml - error: rokit.toml pins Rojo as rojo, but it isn't installed. Run 'rokit install'. (rojo.notInstalled)
+
+written:
+  default.project.json

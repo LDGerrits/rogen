@@ -1,0 +1,11 @@
+$ rogen build -o game.rbxlx
+exit 1
+stdout: (not shown)
+stderr:
+  rokit.toml - error: 'rojo --version' failed: rojo: not the pinned version. If rokit.toml pins a version that isn't installed here yet, run 'rokit install'. To set Rojo up by hand, see https://rogen-roblox.vercel.app/docs/v2/installation. (rojo.unusable)
+
+ran:
+  rojo --version
+
+written:
+  default.project.json
