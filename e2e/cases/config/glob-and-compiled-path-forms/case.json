@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["check", "glob-negated-and-open"],
+		["check", "compiled-empty"],
+		["check", "compiled-beside-source"]
+	],
+	"rojo": false
+}

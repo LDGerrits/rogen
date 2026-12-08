@@ -1,0 +1,17 @@
+{
+	"steps": [
+		["check", "name-empty"],
+		["check", "name-number"],
+		["check", "path-dot-and-plain"],
+		["check", "path-trailing-slash"],
+		["check", "path-parent-hop"],
+		["check", "path-empty"],
+		["check", "path-outside"],
+		["check", "path-backslash"],
+		["check", "path-other-case"],
+		["check", "path-root"],
+		["check", "path-not-array"],
+		["check", "path-not-string"]
+	],
+	"rojo": false
+}

@@ -1,0 +1,11 @@
+{
+	"steps": [
+		["check", "trailing-garbage"],
+		["check", "unclosed-object"],
+		["check", "single-quotes"],
+		["check", "comments-and-trailing-commas"],
+		["check", "line-comment-first"],
+		["check", "empty-object"]
+	],
+	"rojo": false
+}

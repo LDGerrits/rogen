@@ -1,0 +1,19 @@
+{
+	"steps": [
+		["check", "routes-value-number"],
+		["check", "routes-array"],
+		["check", "glob-ignore-string"],
+		["check", "legacy-scripts-string"],
+		["check", "schema-number"],
+		["check", "tree-array"],
+		["check", "class-number"],
+		["check", "ignore-unknown-string"],
+		["check", "id-number"],
+		["check", "sync-rules-string"],
+		["check", "place-ids-wrong"],
+		["check", "hosts-number"],
+		["check", "address-number"],
+		["check", "game-id-null"]
+	],
+	"rojo": false
+}

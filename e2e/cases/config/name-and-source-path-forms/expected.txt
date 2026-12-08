@@ -1,0 +1,56 @@
+$ rogen check name-empty
+exit 0
+
+$ rogen check name-number
+exit 1
+stdout:
+  name-number/default.rogen.json:1:9 - error: "name": expected a string, found a number. (config.wrongType)
+
+$ rogen check path-dot-and-plain
+exit 1
+stdout:
+  path-dot-and-plain/default.rogen.json:1:25 - error: source path "path-dot-and-plain/src" is listed twice. Remove one. (config.duplicateSourcePath)
+
+$ rogen check path-trailing-slash
+exit 1
+stdout:
+  path-trailing-slash/default.rogen.json:1:23 - error: source path "path-trailing-slash/src" is listed twice. Remove one. (config.duplicateSourcePath)
+
+$ rogen check path-parent-hop
+exit 0
+
+$ rogen check path-empty
+exit 0
+
+$ rogen check path-outside
+exit 1
+stdout:
+  outside - error: no source path exists, so default.project.json was left as it was. Check the spelling in "sourcePaths". (scan.missingSourcePath)
+stderr:
+  note: path-outside: in no source path of path-outside/default.rogen.json, so Rogen leaves it out of the project file.
+  warning: The write stops on the error above, so the paths were checked only as far as it gets; fix it and check again.
+
+$ rogen check path-backslash
+exit 1
+stdout:
+  path-backslash/src\sub - error: no source path exists, so default.project.json was left as it was. Check the spelling in "sourcePaths". (scan.missingSourcePath)
+stderr:
+  note: path-backslash: in no source path of path-backslash/default.rogen.json, so Rogen leaves it out of the project file.
+
+$ rogen check path-other-case
+exit 1
+stdout:
+  path-other-case/SRC - warning: this source path does not exist or is not a folder, so it contributes nothing. (scan.missingSourcePath)
+
+$ rogen check path-root
+exit 0
+
+$ rogen check path-not-array
+exit 1
+stdout:
+  path-not-array/default.rogen.json:1:51 - error: "sourcePaths": expected an array, found a string. (config.wrongType)
+
+$ rogen check path-not-string
+exit 1
+stdout:
+  path-not-string/default.rogen.json:1:52 - error: "sourcePaths[0]": expected a string, found a number. (config.wrongType)

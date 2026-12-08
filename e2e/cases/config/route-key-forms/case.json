@@ -1,0 +1,12 @@
+{
+	"steps": [
+		["check", "unrouted-only-server"],
+		["check", "pattern-with-space"],
+		["check", "pattern-prefix-suffix"],
+		["check", "keys-differ-by-case"],
+		["check", "pattern-dot-client"],
+		["check", "pattern-classes"],
+		["check", "pattern-braces"]
+	],
+	"rojo": false
+}
