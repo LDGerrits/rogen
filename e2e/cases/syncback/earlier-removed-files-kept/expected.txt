@@ -1,0 +1,23 @@
+$ rogen syncback -i place.rbxl --dry-run
+exit 0
+stdout:
+  Removing src/Combat/Server/Hit.luau
+stderr:
+  .rogen-syncback/removed-1-1 - warning: this folder holds the files an earlier syncback removed before it stopped. Check them, then delete the folder; syncback leaves it alone until you do. (syncback.workFolder)
+  Syncback would change 1 path (1 to remove).
+
+$ rogen syncback -i place.rbxl -y
+exit 0
+stderr:
+  Wrote default.project.json.
+  .rogen-syncback/removed-1-1 - warning: this folder holds the files an earlier syncback removed before it stopped. Check them, then delete the folder; syncback leaves it alone until you do. (syncback.workFolder)
+  Syncback wrote 1 change.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Dodge: ModuleScript  <- src/Combat/Server/Dodge.luau

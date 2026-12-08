@@ -1,0 +1,15 @@
+$ rogen syncback -i place.rbxl -y
+exit 1
+stderr:
+  Wrote default.project.json.
+  .rogen-syncback - error: syncback could not make its working folder here: file already exists. Remove what is there, or fix the folder's permissions, then run syncback again. (syncback.workFolder)
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Dodge: ModuleScript  <- src/Combat/Server/Dodge.luau
+      Hit: ModuleScript  <- src/Combat/Server/Hit.luau
