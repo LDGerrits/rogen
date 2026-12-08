@@ -1,0 +1,11 @@
+{
+	"steps": [
+		["check"],
+		["check", "src/shared/Hud.client.luau"],
+		["check", "--json"],
+		["write"],
+		["where", "src/shared/Hud.client.luau"],
+		["where", "src/shared/Hud.client.luau", "--json"]
+	],
+	"rojo": false
+}
