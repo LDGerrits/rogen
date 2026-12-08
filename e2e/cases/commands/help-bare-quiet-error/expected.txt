@@ -1,0 +1,154 @@
+$ rogen --quiet
+exit 2
+stderr:
+  error: No command given. Run 'rogen help' to see the commands.
+
+$ rogen -q
+exit 2
+stderr:
+  error: No command given. Run 'rogen help' to see the commands.
+
+$ rogen --quiet --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "No command given.",
+      "hint": "Run 'rogen help' to see the commands."
+    }
+  }
+
+$ rogen --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "No command given.",
+      "hint": "Run 'rogen help' to see the commands."
+    }
+  }
+
+$ rogen
+exit 2
+stderr:
+  rogen
+  A superset of Rojo that generates Rojo project files from your file system
+  
+  USAGE:
+      rogen [OPTIONS] <SUBCOMMAND>
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  SUBCOMMANDS:
+      build          Writes the project file, then builds with Rojo
+      check          Prints the diagnostics, and exits 1 when there are any
+      doc            Opens the documentation, or prints one topic offline
+      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
+      help           Prints usage, a command's details, or what a code means
+      init           Starts a project with a default.rogen.json
+      plugin         Installs or removes Rojo's Studio plugin
+      serve          Serves with Rojo, and rewrites the project file on changes
+      sourcemap      Writes the project file, then a sourcemap with Rojo
+      syncback       Brings a place file's changes back into the source files
+      upload         Writes the project file, then uploads it with Rojo
+      where          Prints where each file lands in the game, and why
+      write          Writes the project file of every config here
+  
+  EXAMPLES:
+      rogen write
+      rogen serve
+      rogen help build
+      rogen help route.strayAt
+  
+  Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen
+  help <code>' to explain a diagnostic code.
+
+$ rogen --color never
+exit 2
+stderr:
+  rogen
+  A superset of Rojo that generates Rojo project files from your file system
+  
+  USAGE:
+      rogen [OPTIONS] <SUBCOMMAND>
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  SUBCOMMANDS:
+      build          Writes the project file, then builds with Rojo
+      check          Prints the diagnostics, and exits 1 when there are any
+      doc            Opens the documentation, or prints one topic offline
+      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
+      help           Prints usage, a command's details, or what a code means
+      init           Starts a project with a default.rogen.json
+      plugin         Installs or removes Rojo's Studio plugin
+      serve          Serves with Rojo, and rewrites the project file on changes
+      sourcemap      Writes the project file, then a sourcemap with Rojo
+      syncback       Brings a place file's changes back into the source files
+      upload         Writes the project file, then uploads it with Rojo
+      where          Prints where each file lands in the game, and why
+      write          Writes the project file of every config here
+  
+  EXAMPLES:
+      rogen write
+      rogen serve
+      rogen help build
+      rogen help route.strayAt
+  
+  Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen
+  help <code>' to explain a diagnostic code.
+
+$ rogen --verbose
+exit 2
+stderr:
+  rogen
+  A superset of Rojo that generates Rojo project files from your file system
+  
+  USAGE:
+      rogen [OPTIONS] <SUBCOMMAND>
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  SUBCOMMANDS:
+      build          Writes the project file, then builds with Rojo
+      check          Prints the diagnostics, and exits 1 when there are any
+      doc            Opens the documentation, or prints one topic offline
+      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
+      help           Prints usage, a command's details, or what a code means
+      init           Starts a project with a default.rogen.json
+      plugin         Installs or removes Rojo's Studio plugin
+      serve          Serves with Rojo, and rewrites the project file on changes
+      sourcemap      Writes the project file, then a sourcemap with Rojo
+      syncback       Brings a place file's changes back into the source files
+      upload         Writes the project file, then uploads it with Rojo
+      where          Prints where each file lands in the game, and why
+      write          Writes the project file of every config here
+  
+  EXAMPLES:
+      rogen write
+      rogen serve
+      rogen help build
+      rogen help route.strayAt
+  
+  Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen
+  help <code>' to explain a diagnostic code.
