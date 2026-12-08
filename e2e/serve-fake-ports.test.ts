@@ -253,6 +253,78 @@ describeOnPosix("end to end serve and the port it needs", () => {
 			);
 		}, 60_000);
 
+		it("should say as JSON that the server stopped and that another serve has the new port", async () => {
+			const serving = serve.start(["--json"]);
+			await serving.waitFor(() => {
+				expect(serving.stdout).toContain('"serving"');
+			}, 20_000);
+			await serve.pretendRojo(serve.port + 1, "Game", "there");
+			writeServeRecord(serve.records, {
+				port: serve.port + 1,
+				project: "Game",
+				session: "there",
+				projectFile: projectFile(),
+				owner: process.pid,
+				pid: process.pid,
+			});
+
+			moveTo(serve.port + 1);
+
+			await serving.waitFor(() => {
+				expect(
+					jsonLines(serving.stdout).filter(
+						(line) => "serving" in line
+					)
+				).toHaveLength(2);
+			}, 20_000);
+			const lines = jsonLines(serving.stdout).filter(
+				(line) => "serving" in line || "stopped" in line
+			);
+			expect(lines).toMatchObject([
+				{ serving: { port: serve.port } },
+				{ stopped: { reason: "moved" } },
+				{
+					serving: {
+						port: serve.port + 1,
+						session: "there",
+						alreadyRunning: true,
+					},
+				},
+			]);
+		}, 60_000);
+
+		it("should say as JSON that the server stopped when its config is deleted, and when Rogen is stopped", async () => {
+			const serving = serve.start(["--json"]);
+			await serving.waitFor(() => {
+				expect(serving.stdout).toContain('"serving"');
+			}, 20_000);
+
+			fs.rmSync(path.join(serve.dir, "default.rogen.json"));
+
+			await serving.waitFor(() => {
+				expect(serving.stdout).toContain('"reason":"removed"');
+			}, 20_000);
+			writeProjectFile(
+				serve.dir,
+				"default.rogen.json",
+				config(serve.port)
+			);
+			await serving.waitFor(() => {
+				expect(
+					jsonLines(serving.stdout).filter(
+						(line) => "serving" in line
+					)
+				).toHaveLength(2);
+			}, 20_000);
+			await serving.stop();
+
+			expect(
+				jsonLines(serving.stdout)
+					.filter((line) => "stopped" in line)
+					.map((line) => (line.stopped as { reason: string }).reason)
+			).toEqual(["removed", "shutdown"]);
+		}, 60_000);
+
 		it("should keep the server and say once, as JSON, that the new port is held, and move when it is free", async () => {
 			const serving = serve.start(["--json"]);
 			await serving.waitFor(() => {
