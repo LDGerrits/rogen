@@ -1,0 +1,34 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/Combat/init.meta.json - error: id "combat" would be copied onto 2 instances (StarterPlayer/StarterPlayerScripts/Combat, ServerScriptService/Combat). Remove the id, or keep the folder's files in one service. (meta.idOnSeveralNodes)
+
+$ rogen check
+exit 1
+stdout:
+  src/Combat/init.meta.json - error: id "combat" would be copied onto 2 instances (StarterPlayer/StarterPlayerScripts/Combat, ServerScriptService/Combat). Remove the id, or keep the folder's files in one service. (meta.idOnSeveralNodes)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/Combat/init.meta.json",
+        "severity": "error",
+        "code": "meta.idOnSeveralNodes",
+        "message": "id \"combat\" would be copied onto 2 instances (StarterPlayer/StarterPlayerScripts/Combat, ServerScriptService/Combat). Remove the id, or keep the folder's files in one service.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-idonseveralnodes"
+      }
+    ]
+  }
+
+$ rogen where src
+exit 1
+stdout:
+  src/Combat/Aim.client.luau -> StarterPlayer/StarterPlayerScripts/Combat/Aim · route client (suffix)
+  src/Combat/Hit.server.luau -> ServerScriptService/Combat/Hit · route server (suffix)
+stderr:
+  src/Combat/init.meta.json - error: id "combat" would be copied onto 2 instances (StarterPlayer/StarterPlayerScripts/Combat, ServerScriptService/Combat). Remove the id, or keep the folder's files in one service. (meta.idOnSeveralNodes)

@@ -1,0 +1,33 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/Net/init.meta.json - error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)
+
+$ rogen check
+exit 1
+stdout:
+  src/Net/init.meta.json - error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/Net/init.meta.json",
+        "severity": "error",
+        "code": "meta.classNameOnScript",
+        "message": "sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-classnameonscript"
+      }
+    ]
+  }
+
+$ rogen where src
+exit 1
+stdout:
+  src/Net/Send.luau -> ReplicatedStorage/shared/Net/Send · route * (fallback)
+  src/Net/init.luau -> ReplicatedStorage/shared/Net · route * (fallback)
+    error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)
