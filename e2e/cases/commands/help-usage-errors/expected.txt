@@ -1,0 +1,220 @@
+$ rogen help a b c
+exit 2
+stderr:
+  error: help takes at most two arguments, and 'c' is a third.
+
+$ rogen help build x
+exit 2
+stderr:
+  error: help takes a second argument only after codes. Run 'rogen help codes <prefix>' for the codes that start with it.
+
+$ rogen help plugin install
+exit 2
+stderr:
+  error: help takes a second argument only after codes. Run 'rogen help codes <prefix>' for the codes that start with it.
+
+$ rogen help build x --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "help takes a second argument only after codes.",
+      "hint": "Run 'rogen help codes <prefix>' for the codes that start with it."
+    }
+  }
+
+$ rogen help route
+exit 2
+stderr:
+  error: Unknown command "route". Run 'rogen help' to see the commands.
+
+$ rogen help topics
+exit 2
+stderr:
+  error: Unknown command "topics". Run 'rogen help' to see the commands.
+
+$ rogen help --nope
+exit 2
+stderr:
+  error: Unknown option '--nope'. Run 'rogen help help' to see what help accepts.
+
+$ rogen help --short
+exit 2
+stderr:
+  error: Unknown option '--short'. Run 'rogen help help' to see what help accepts.
+
+$ rogen help build --json --quiet
+exit 0
+stdout:
+  {
+    "name": "build",
+    "summary": "Writes the project file, then builds with Rojo",
+    "description": "Writes the project file, then builds a place, model or plugin from it with Rojo, as 'rojo build' does. Give -o or -p. To write only the project file, run 'rogen write'.",
+    "args": [
+      {
+        "name": "project",
+        "optional": true,
+        "description": "A folder, a .rogen.json file, a *.project.json path, or a name such as dist for dist.rogen.json. Without one: default.rogen.json here, else default.project.json."
+      }
+    ],
+    "options": [
+      {
+        "name": "json",
+        "type": "boolean",
+        "description": "Print one JSON document instead of text."
+      },
+      {
+        "name": "output",
+        "short": "o",
+        "type": "string",
+        "description": "Build the project into this place or model file with Rojo (.rbxl, .rbxlx, .rbxm or .rbxmx). This or -p is required."
+      },
+      {
+        "name": "plugin",
+        "short": "p",
+        "type": "string",
+        "description": "Build the project into Roblox's plugins folder with Rojo, under this file name. This or -o is required."
+      },
+      {
+        "name": "watch",
+        "type": "boolean",
+        "description": "Keep going, and build with Rojo's own build --watch. Rogen writes the project file again whenever names or configs change, and Rojo builds again after a change to any path the project file mounts. Press Ctrl+C to stop; --json prints one JSON object per line."
+      }
+    ],
+    "effects": [
+      "writesFiles",
+      "runsProcesses",
+      "longRunning"
+    ],
+    "examples": [
+      "rogen build -o game.rbxl",
+      "rogen build lobby -o lobby.rbxl",
+      "rogen build -p Tool.rbxm",
+      "rogen build -o game.rbxl --watch",
+      "rogen build -o game.rbxl --json"
+    ],
+    "exitCodes": {
+      "0": "done (warnings included)",
+      "1": "the project has errors, or Rojo failed",
+      "2": "the command line is wrong",
+      "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
+    },
+    "output": {
+      "document": "{changed:bool,configs:[WriteEntry],rojo?:RojoEntry}",
+      "lines": "{write:WriteEntry}|{rojo:RojoEntry}|{notice:{kind:\"added\"|\"removed\"|\"broken\"|\"recovered\",config:string,keptLastValid?:bool,diagnostics?:[Diagnostic]}}|{error:Error}|{diagnostics:[Diagnostic]}"
+    },
+    "failure": "{diagnostics:[Diagnostic]}|{error:Error}",
+    "shapes": {
+      "WriteEntry": "{config:string,projectFile:string|null,outcome:\"wrote\"|\"unchanged\"|\"wouldWrite\"|\"notWritten\",blockedBy?:[string],diagnostics:[Diagnostic]}",
+      "Diagnostic": "{file:string,line?:int,column?:int,severity:\"error\"|\"warning\",code:string,message:string,details?:[string],url:string,related?:[{file:string,message:string}],fixes?:[Fix]}",
+      "Fix": "{rename:{from:string,to:string}}|{replace:{file:string,line:int,column:int,from:string,to:string}}|{run:{command:string,cwd:string}}",
+      "RojoEntry": "{command:\"build\",outcome:\"built\"|\"failed\"|\"notRun\",projectFile:string|null,output?:string,plugin?:string,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
+      "Error": "{kind:\"usage\"|\"project\"|\"tool\"|\"io\"|\"cancelled\"|\"internal\",message:string,hint?:string}"
+    }
+  }
+
+$ rogen help --version
+exit 0
+stdout:
+  rogen unknown
+
+$ rogen help --version --json
+exit 0
+stdout:
+  {
+    "version": "<version>"
+  }
+
+$ rogen --version
+exit 0
+stdout:
+  rogen unknown
+
+$ rogen -V
+exit 0
+stdout:
+  rogen unknown
+
+$ rogen --version --json
+exit 0
+stdout:
+  {
+    "version": "<version>"
+  }
+
+$ rogen help --help
+exit 0
+stdout:
+  rogen-help
+  Prints usage, a command's details, or what a diagnostic code means.
+  
+  USAGE:
+      rogen help [OPTIONS] [NAME] [PREFIX]
+  
+  ARGS:
+      <NAME>      A command, a topic such as routing, a diagnostic code, or 'codes' to list every
+                  code.
+      <PREFIX>    With 'codes': only the codes that start with it, such as route or route.stray.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        an error stopped it
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen help where
+      rogen help route.strayAt
+      rogen help codes --json
+      rogen help codes route --json
+      rogen help --json
+      rogen help build --json
+
+$ rogen help -h
+exit 0
+stdout:
+  rogen-help
+  Prints usage, a command's details, or what a diagnostic code means.
+  
+  USAGE:
+      rogen help [OPTIONS] [NAME] [PREFIX]
+  
+  ARGS:
+      <NAME>      A command, a topic such as routing, a diagnostic code, or 'codes' to list every
+                  code.
+      <PREFIX>    With 'codes': only the codes that start with it, such as route or route.stray.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        an error stopped it
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen help where
+      rogen help route.strayAt
+      rogen help codes --json
+      rogen help codes route --json
+      rogen help --json
+      rogen help build --json
+  
+  Run with --help for details.

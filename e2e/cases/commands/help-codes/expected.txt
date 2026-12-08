@@ -1,0 +1,1541 @@
+$ rogen help codes
+exit 0
+stdout:
+  compiled.orphan                        warning The compiled path holds a file that no source file
+                                         makes.
+  config.ambiguousKey                    error   Two declared keys differ only in letter case.
+  config.bothExtensions                  error   A config has a twin with the other extension, such as
+                                         `default.rogen.json` and `default.rogen.jsonc`.
+  config.compiledPathOverlapsSourcePath  error   The compiled path is a source path, is inside one, or
+                                         contains one.
+  config.duplicateKey                    error   A route key, or one of Rogen's own keys such as
+                                         `routes`, is written more than once in one object.
+  config.duplicateSourcePath             error   One folder appears twice in `sourcePaths`, so every
+                                         file in it would belong to both entries.
+  config.identicalConfig                 error   Two configs in one folder are the same except for
+                                         their file names.
+  config.invalidRouteKey                 error   A route key is neither a name nor a file-name
+                                         pattern.
+  config.invalidSyncRule                 error   A rule in `syncRules` isn't one that Rojo can read.
+  config.invalidSyntax                   error   The config isn't valid JSONC.
+  config.nestedSourcePath                error   One source path is inside another, so the files in it
+                                         would belong to both.
+  config.notAnObject                     error   The config holds a JSON value that isn't an object,
+                                         such as an array or a string.
+  config.sourcePathsWithoutRoutes        error   The config lists `sourcePaths` but declares no
+                                         `routes`.
+  config.unknownField                    error   The config has a key that is neither one of Rojo's
+                                         nor one of Rogen's.
+  config.unnamedProjectFile              error   A project file other than `default.project.json` has
+                                         no `name`.
+  config.unreadable                      error   Rogen can't read the config.
+  config.wrongType                       error   A field holds the wrong type of value, such as a
+                                         string where `sourcePaths` needs an array.
+  format.writeFailed                     error   `rogen fmt-project` couldn't write the formatted
+                                         config.
+  init.codeOutsideSourcePaths            warning `init` found code that no source path holds and that
+                                         the tree doesn't mount, so Rogen places none of it.
+  init.commentsDropped                   warning `init` lifted a `default.project.json` with comments,
+                                         and `default.rogen.json` doesn't keep all of them.
+  init.configExists                      error   The folder already has a `.rogen.json` or
+                                         `.rogen.jsonc`, either `default` or named.
+  init.fileExists                        error   A file that `init` would write already exists, such
+                                         as a roblox-ts `tsconfig.json`.
+  init.liftDiffers                       error   `init` found a hand-written `default.project.json`,
+                                         and the `default.rogen.json` it would write puts at least one
+                                         file in another place than Rojo does.
+  init.mountNarrowed                     warning `init` lifted a `default.project.json` with a node
+                                         that mounts a whole source path, beside nodes that mount
+                                         folders inside it.
+  init.noCodingAgent                     warning `--agent-hook` was given, and `init` found no coding
+                                         agent in use in the folder.
+  init.projectUnreadable                 error   `init` found a hand-written `default.project.json` to
+                                         lift into `default.rogen.json`, but it couldn't read the
+                                         file, or the file isn't a valid project file.
+  init.settingsDropped                   warning `init` couldn't keep the settings of a node that it
+                                         lifted from `default.project.json`.
+  legacy.aliasKey                        warning An alias of the v1 config can't become a route.
+  legacy.config                          error   A `.rogen.json` has keys from Rogen 1, such as
+                                         `source`, `aliases` or a mode.
+  legacy.marker                          warning A folder has a v1 marker file that v2 has no use for:
+                                         `.structure`, `.unwrap` or `.sync`.
+  legacy.migrationUnfinished             error   A `<name>.v1` copy of a v1 config is in the folder,
+                                         and no v2 config is beside it, or the only ones are empty.
+  legacy.outputClash                     warning Two modes of the v1 config wrote the same project
+                                         file, or wrote project files that come out as the same config
+                                         once v1's tags are gone, so `init` writes one config for
+                                         them, from the first mode.
+  legacy.outrankedRoute                  warning A file lands somewhere other than where v1 put it.
+  legacy.projectUnreadable               error   The v1 config's `project` names a file that `init`
+                                         can't read as a project file, so `init` has no tree to start
+                                         from.
+  legacy.renameClash                     warning `init` can't rename a file that v1 routed by its
+                                         name.
+  legacy.setAsideTaken                   error   `init` sets a v1 config aside as `<name>.v1` when it
+                                         writes the v2 config, and that name is already taken, for
+                                         example by the copy an earlier migration left.
+  legacy.tags                            warning The v1 config has tags, which v2 doesn't have.
+  legacy.typeScriptName                  warning A roblox-ts file has a routing word in its name that
+                                         v1 read and v2 doesn't, such as `CombatServer.ts`.
+  meta.appliesToNothing                  warning An `init.meta.json` is in a folder that never becomes
+                                         an instance, such as a routing folder without an init script
+                                         or an invisible folder.
+  meta.byteOrderMark                     error   A meta file starts with a byte order mark, which Rojo
+                                         can't read.
+  meta.classNameOnScript                 error   A folder's `init.meta.json` sets `className`, but the
+                                         folder holds an init script.
+  meta.idOnSeveralNodes                  error   A folder's meta sets an `id`, but the folder's files
+                                         are split across services.
+  meta.invalidSyntax                     error   A meta file that Rojo reads, a folder's
+                                         `init.meta.json` or the meta of a file such as
+                                         `Save.meta.json`, isn't valid JSONC.
+  meta.notAnObject                       error   A meta file that Rojo reads holds a JSON value that
+                                         isn't an object.
+  meta.runContextOnModule                error   A meta file sets `RunContext` on a ModuleScript.
+  meta.sameNode                          error   Two folders in one source path become the same
+                                         instance, and both have an `init.meta.json`.
+  meta.sharedWithScript                  warning A folder and a script become the same instance, and
+                                         the folder has an `init.meta.json`.
+  meta.treeClass                         warning The `tree` and a folder's meta give one instance
+                                         different classes.
+  meta.treePath                          warning The `tree` gives the folder's instance its own
+                                         `$path`, so Rogen can't copy the folder's meta to it.
+  meta.unclaimed                         warning A `.meta.json` file belongs to no file, so Rojo
+                                         ignores it.
+  meta.unknownField                      warning A meta file has a field that looks like a misspelling
+                                         of one that Rojo reads, such as `classname` for `className`
+                                         in an `init.meta.json`.
+  meta.unreadable                        error   Rogen found a `.meta.json` file when it scanned, but
+                                         it couldn't read the file.
+  meta.unreadableValue                   error   A value in a meta file's `properties` or `attributes`
+                                         is one that Rojo can't read, such as `null`, a list of
+                                         numbers of the wrong length, a `{ "Type": value }` of a type
+                                         Rojo doesn't know, or an object of several keys that is
+                                         neither attributes of types Rojo knows nor material colors of
+                                         whole numbers from 0 to 255.
+  meta.wrongType                         error   A field in a meta file that Rojo reads holds the
+                                         wrong type of value.
+  output.dataFileConverted               warning A processor turned data files, such as `.json` or
+                                         `.txt` files, into Lua modules in the compiled path.
+  output.differs                         warning `rogen check` found a project file on disk that
+                                         differs from what `rogen write` would write now, so the file
+                                         is stale.
+  output.metaNotSynced                   warning Some `.meta.json` files have no copy in the compiled
+                                         path, so Rojo doesn't apply them.
+  output.mountedProjectMissing           warning The `tree` has a `$path` to a project file such as
+                                         `lib.project.json`, the file does not exist, and a config
+                                         beside it, `lib.rogen.json`, is the one that writes it.
+  output.nothingEmitted                  warning The config has a `compiledPath`, but the compiled
+                                         path holds nothing that the compiler or processor should have
+                                         written for a source path.
+  output.placeholderLeft                 warning Where Rojo maps a compiled file on its own, as when
+                                         two source paths share a service, Rogen writes a placeholder
+                                         at that file's path in the compiled path, so that Rojo
+                                         watches it.
+  output.writeFailed                     error   Rogen couldn't write the project file.
+  roblox.invalidFolder                   error   A route's target has a folder whose name is empty,
+                                         `.` or `..`, or one of Rojo's `$` fields (`$className`,
+                                         `$path`, `$properties`, `$attributes`,
+                                         `$ignoreUnknownInstances`, `$id`).
+  roblox.unsupportedService              error   A route's target doesn't start with a Roblox service
+                                         that Rojo can write to.
+  rojo.commandFailed                     error   Rojo exited with an error while Rogen ran it, such as
+                                         `rojo build` for `rogen build -o`, or `rojo plugin install`
+                                         for `rogen plugin install`.
+  rojo.commandUnsupported                error   The Rojo that would run doesn't have the command,
+                                         because it is older than the release that added it.
+  rojo.crashed                           error   Rojo crashed again before it served after a restart,
+                                         so Rogen stopped.
+  rojo.negationUnsupported               error   The Rojo that would run is older than 7.7.0, and a
+                                         project file that Rogen wrote has a `globIgnorePaths` glob
+                                         that starts with `!`.
+  rojo.notFound                          error   A command that runs Rojo, such as `rogen serve` or
+                                         `rogen build -o`, found no Rojo.
+  rojo.notInstalled                      error   A toolchain file pins Rojo, but Rojo isn't installed,
+                                         so its command isn't on the PATH.
+  rojo.syncRulesUnsupported              error   The Rojo that would run is older than 7.5.0, and a
+                                         project file that Rogen wrote has `syncRules`.
+  rojo.unusable                          error   `<tool> --version` failed, so Rojo can't start.
+  rojo.windowsRules                      error   On Windows, Rojo 7.7.0 applies no sync rule and no
+                                         ignore glob to a file under a `$path` outside the project
+                                         file's folder.
+  route.caseMismatch                     error   A folder matches a declared key except for letter
+                                         case.
+  route.dotRoute                         error   A name writes a route key after a dot where a dot can
+                                         only have meant a route, so the key routes nothing, and Rogen
+                                         stops until it is fixed.
+  route.folderPattern                    warning A folder with an init script goes to `*` though its
+                                         name matches a pattern route, as `InputController/init.luau`
+                                         under a `*Controller` pattern.
+  route.ignoredAt                        error   A name or marker file has an `@key` that does
+                                         nothing, so the name says the file goes somewhere that it
+                                         doesn't.
+  route.markerClash                      error   Two marker files in one folder name different routes,
+                                         such as `@server` beside `@client`.
+  route.patternClash                     error   Two or more pattern routes match a file's name with
+                                         as many characters that aren't `*`, and they send it to
+                                         different places.
+  route.scriptClassMismatch              warning A script's name and its sync rule disagree on its
+                                         class.
+  route.scriptSuffixBeforeAt             warning A script has `.server`, `.client` or `.plugin` before
+                                         its `@` suffix, as in `Start.server@client.luau`.
+  route.serverCodeShipped                warning A file is in a plain folder named after a server
+                                         route in any letter case, such as `Server/`, `server/` or
+                                         `(Server)/`, but an outer route outranks that folder.
+  route.strayAt                          error   A name, folder or marker file has an `@` that doesn't
+                                         route.
+  route.unrouted                         warning No route matches the file, and the config has no `*`
+                                         route, so Rogen leaves the file out of the project file.
+  scan.emptyName                         warning A script file's name is only its suffix, such as
+                                         `.server.luau`, so it becomes an instance with an empty name.
+  scan.extensionCase                     warning A file's extension has capital letters, so Rojo
+                                         ignores the file.
+  scan.missingSourcePath                 warning A folder in `sourcePaths` doesn't exist, or is a
+                                         file.
+  scan.nestedProject                     warning A `default.project.json` or `default.project.jsonc`
+                                         is directly in a source path, not in a folder below it.
+  scan.noSyncedFiles                     warning A source path holds files, but Rojo reads none of
+                                         them, such as the files of a language that compiles to Luau.
+  scan.outsideSourcePaths                warning `rogen check <path>` got a path that is in no source
+                                         path, and the path's first folder is one edit from a source
+                                         path, or differs from one only in letter case.
+  scan.portableName                      warning A file or folder name works on this machine, but
+                                         fails on Windows or macOS, or Rogen can't read it.
+  scan.sourcePathNamedAfterKey           warning A source path is named after a route key, but its
+                                         name routes nothing.
+  scan.syncRuleSuffix                    warning A sync rule takes a file, but the rule's `suffix`
+                                         doesn't end the file's name.
+  scan.uncompiled                        warning A `.ts` or `.tsx` file sits in a source path, but the
+                                         config has no `compiledPath`.
+  scan.unmountedSource                   warning The default `src` folder holds files that Rojo never
+                                         syncs.
+  scan.unreadable                        error   Rogen can't list a folder in a source path, because
+                                         the folder has no read permission, or its path is longer than
+                                         the file system allows.
+  scan.unresolvedLink                    warning A symlink or junction in a source path points at
+                                         nothing, or back at a folder that contains it.
+  scan.unwrittenNestedConfig             warning A `default.rogen.json` is in a folder of a source
+                                         path, and the folder has no `default.project.json` yet.
+  serve.portTaken                        error   Another process holds the port that a config would be
+                                         served on.
+  serve.serverExited                     error   A server stopped on its own with a non-zero exit
+                                         code, or couldn't start.
+  syncback.busy                          error   Another `rogen syncback` is running in the same
+                                         project folder, so this one stopped before it touched
+                                         anything.
+  syncback.compiledPath                  warning The project has a `compiledPath`, and an instance
+                                         that comes from it changed in the place, was removed, or is
+                                         new: a script, or a folder or model the compiler copies
+                                         there.
+  syncback.leftBehind                    warning Syncback removed every instance file of a folder, but
+                                         the folder still holds files that Rojo doesn't sync: a
+                                         README, a `.luaurc`, an image, or a file that
+                                         `globIgnorePaths` matches.
+  syncback.misplaced                     warning After syncback, Rogen checked where the files it
+                                         wrote land, and one of them lands at a different instance
+                                         than the one in the place.
+  syncback.removedFromProjectFile        error   The place no longer holds an instance that a node of
+                                         the config's own `tree` defines.
+  syncback.unplaced                      warning The place holds an instance that no folder of the
+                                         project can take, so syncback left it out.
+  syncback.unwritableName                error   The place holds instances that Rojo can't write as
+                                         files, because two of them share a name in one folder, or a
+                                         name is one no file can have (`CON`, `a:b`, a trailing dot, a
+                                         name too long for the file system).
+  syncback.workFolder                    error   Syncback keeps its working files in a
+                                         `.rogen-syncback` folder beside the config, and it couldn't
+                                         make that folder or clear what an earlier run left in it.
+  tree.deadScript                        warning A Script or LocalScript lands in a service where
+                                         Roblox never runs it, such as a LocalScript in
+                                         `ServerScriptService`.
+  tree.hoistedInit                       error   An init script's name starts with `^`, but an init
+                                         script can't be hoisted alone.
+  tree.initWithoutFolder                 error   An init script becomes the folder it is in, but that
+                                         folder never becomes an instance.
+  tree.instanceClash                     warning Two files in one source path become the same
+                                         instance, such as `Types.lua` and `Types.luau`, or two `^`
+                                         files that hoist to one place.
+  tree.mountClash                        warning A route puts files at or below a node of the `tree`
+                                         that has a `$path`, and the mounted folder holds an instance
+                                         with the same name.
+  tree.mountsSourcePath                  error   A `$path` in the `tree` mounts a source path, or a
+                                         folder that holds one.
+  tree.nodeClash                         warning The `tree` defines a node at the same instance path
+                                         as a file or folder.
+  tree.reservedName                      warning The project file gets an instance whose name starts
+                                         with `$`, which Rojo reserves for its own fields.
+  tree.rootNotDataModel                  error   The config declares `routes`, but the root of its
+                                         `tree` isn't a DataModel.
+  tree.runContextTarget                  warning With `emitLegacyScripts: false`, a route puts a
+                                         client script in `StarterPlayerScripts` or
+                                         `StarterCharacterScripts`.
+  tree.unreadableValue                   error   A value in the `$properties` or `$attributes` of a
+                                         node in the config's `tree` is one that Rojo can't read
+                                         without the property's type.
+
+$ rogen help CODES route.s
+exit 0
+stdout:
+  route.scriptClassMismatch   warning A script's name and its sync rule disagree on its class.
+  route.scriptSuffixBeforeAt  warning A script has `.server`, `.client` or `.plugin` before its `@`
+                              suffix, as in `Start.server@client.luau`.
+  route.serverCodeShipped     warning A file is in a plain folder named after a server route in any
+                              letter case, such as `Server/`, `server/` or `(Server)/`, but an outer
+                              route outranks that folder.
+  route.strayAt               error   A name, folder or marker file has an `@` that doesn't route.
+
+$ rogen help codes route
+exit 0
+stdout:
+  route.caseMismatch          error   A folder matches a declared key except for letter case.
+  route.dotRoute              error   A name writes a route key after a dot where a dot can only have
+                              meant a route, so the key routes nothing, and Rogen stops until it is
+                              fixed.
+  route.folderPattern         warning A folder with an init script goes to `*` though its name matches
+                              a pattern route, as `InputController/init.luau` under a `*Controller`
+                              pattern.
+  route.ignoredAt             error   A name or marker file has an `@key` that does nothing, so the
+                              name says the file goes somewhere that it doesn't.
+  route.markerClash           error   Two marker files in one folder name different routes, such as
+                              `@server` beside `@client`.
+  route.patternClash          error   Two or more pattern routes match a file's name with as many
+                              characters that aren't `*`, and they send it to different places.
+  route.scriptClassMismatch   warning A script's name and its sync rule disagree on its class.
+  route.scriptSuffixBeforeAt  warning A script has `.server`, `.client` or `.plugin` before its `@`
+                              suffix, as in `Start.server@client.luau`.
+  route.serverCodeShipped     warning A file is in a plain folder named after a server route in any
+                              letter case, such as `Server/`, `server/` or `(Server)/`, but an outer
+                              route outranks that folder.
+  route.strayAt               error   A name, folder or marker file has an `@` that doesn't route.
+  route.unrouted              warning No route matches the file, and the config has no `*` route, so
+                              Rogen leaves the file out of the project file.
+
+$ rogen help codes ROUTE
+exit 0
+stdout:
+  route.caseMismatch          error   A folder matches a declared key except for letter case.
+  route.dotRoute              error   A name writes a route key after a dot where a dot can only have
+                              meant a route, so the key routes nothing, and Rogen stops until it is
+                              fixed.
+  route.folderPattern         warning A folder with an init script goes to `*` though its name matches
+                              a pattern route, as `InputController/init.luau` under a `*Controller`
+                              pattern.
+  route.ignoredAt             error   A name or marker file has an `@key` that does nothing, so the
+                              name says the file goes somewhere that it doesn't.
+  route.markerClash           error   Two marker files in one folder name different routes, such as
+                              `@server` beside `@client`.
+  route.patternClash          error   Two or more pattern routes match a file's name with as many
+                              characters that aren't `*`, and they send it to different places.
+  route.scriptClassMismatch   warning A script's name and its sync rule disagree on its class.
+  route.scriptSuffixBeforeAt  warning A script has `.server`, `.client` or `.plugin` before its `@`
+                              suffix, as in `Start.server@client.luau`.
+  route.serverCodeShipped     warning A file is in a plain folder named after a server route in any
+                              letter case, such as `Server/`, `server/` or `(Server)/`, but an outer
+                              route outranks that folder.
+  route.strayAt               error   A name, folder or marker file has an `@` that doesn't route.
+  route.unrouted              warning No route matches the file, and the config has no `*` route, so
+                              Rogen leaves the file out of the project file.
+
+$ rogen help codes route.strayAt
+exit 0
+stdout:
+  route.strayAt  error   A name, folder or marker file has an `@` that doesn't route.
+
+$ rogen help codes route --json
+exit 0
+stdout:
+  {
+    "codes": [
+      {
+        "code": "route.caseMismatch",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A folder matches a declared key except for letter case.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-casemismatch"
+      },
+      {
+        "code": "route.dotRoute",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A name writes a route key after a dot where a dot can only have meant a route, so the key routes nothing, and Rogen stops until it is fixed.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute"
+      },
+      {
+        "code": "route.folderPattern",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A folder with an init script goes to `*` though its name matches a pattern route, as `InputController/init.luau` under a `*Controller` pattern.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-folderpattern"
+      },
+      {
+        "code": "route.ignoredAt",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A name or marker file has an `@key` that does nothing, so the name says the file goes somewhere that it doesn't.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-ignoredat"
+      },
+      {
+        "code": "route.markerClash",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Two marker files in one folder name different routes, such as `@server` beside `@client`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-markerclash"
+      },
+      {
+        "code": "route.patternClash",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Two or more pattern routes match a file's name with as many characters that aren't `*`, and they send it to different places.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-patternclash"
+      },
+      {
+        "code": "route.scriptClassMismatch",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A script's name and its sync rule disagree on its class.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-scriptclassmismatch"
+      },
+      {
+        "code": "route.scriptSuffixBeforeAt",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A script has `.server`, `.client` or `.plugin` before its `@` suffix, as in `Start.server@client.luau`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-scriptsuffixbeforeat"
+      },
+      {
+        "code": "route.serverCodeShipped",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A file is in a plain folder named after a server route in any letter case, such as `Server/`, `server/` or `(Server)/`, but an outer route outranks that folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-servercodeshipped"
+      },
+      {
+        "code": "route.strayAt",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A name, folder or marker file has an `@` that doesn't route.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-strayat"
+      },
+      {
+        "code": "route.unrouted",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "No route matches the file, and the config has no `*` route, so Rogen leaves the file out of the project file.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-unrouted"
+      }
+    ]
+  }
+
+$ rogen help codes zzz
+exit 2
+stderr:
+  error: No diagnostic code starts with "zzz". Run 'rogen help codes' to see every code.
+
+$ rogen help codes zzz --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "No diagnostic code starts with \"zzz\".",
+      "hint": "Run 'rogen help codes' to see every code."
+    }
+  }
+
+$ rogen help codes --json
+exit 0
+stdout:
+  {
+    "codes": [
+      {
+        "code": "compiled.orphan",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The compiled path holds a file that no source file makes.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#compiled-orphan"
+      },
+      {
+        "code": "config.ambiguousKey",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Two declared keys differ only in letter case.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-ambiguouskey"
+      },
+      {
+        "code": "config.bothExtensions",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A config has a twin with the other extension, such as `default.rogen.json` and `default.rogen.jsonc`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-bothextensions"
+      },
+      {
+        "code": "config.compiledPathOverlapsSourcePath",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The compiled path is a source path, is inside one, or contains one.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-compiledpathoverlapssourcepath"
+      },
+      {
+        "code": "config.duplicateKey",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A route key, or one of Rogen's own keys such as `routes`, is written more than once in one object.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-duplicatekey"
+      },
+      {
+        "code": "config.duplicateSourcePath",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "One folder appears twice in `sourcePaths`, so every file in it would belong to both entries.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-duplicatesourcepath"
+      },
+      {
+        "code": "config.identicalConfig",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Two configs in one folder are the same except for their file names.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-identicalconfig"
+      },
+      {
+        "code": "config.invalidRouteKey",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A route key is neither a name nor a file-name pattern.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-invalidroutekey"
+      },
+      {
+        "code": "config.invalidSyncRule",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A rule in `syncRules` isn't one that Rojo can read.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-invalidsyncrule"
+      },
+      {
+        "code": "config.invalidSyntax",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The config isn't valid JSONC.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-invalidsyntax"
+      },
+      {
+        "code": "config.nestedSourcePath",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "One source path is inside another, so the files in it would belong to both.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-nestedsourcepath"
+      },
+      {
+        "code": "config.notAnObject",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The config holds a JSON value that isn't an object, such as an array or a string.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-notanobject"
+      },
+      {
+        "code": "config.sourcePathsWithoutRoutes",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The config lists `sourcePaths` but declares no `routes`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-sourcepathswithoutroutes"
+      },
+      {
+        "code": "config.unknownField",
+        "severity": "error",
+        "severities": [
+          "error",
+          "warning"
+        ],
+        "summary": "The config has a key that is neither one of Rojo's nor one of Rogen's.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      },
+      {
+        "code": "config.unnamedProjectFile",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A project file other than `default.project.json` has no `name`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unnamedprojectfile"
+      },
+      {
+        "code": "config.unreadable",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Rogen can't read the config.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unreadable"
+      },
+      {
+        "code": "config.wrongType",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A field holds the wrong type of value, such as a string where `sourcePaths` needs an array.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-wrongtype"
+      },
+      {
+        "code": "format.writeFailed",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "`rogen fmt-project` couldn't write the formatted config.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#format-writefailed"
+      },
+      {
+        "code": "init.codeOutsideSourcePaths",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "`init` found code that no source path holds and that the tree doesn't mount, so Rogen places none of it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-codeoutsidesourcepaths"
+      },
+      {
+        "code": "init.commentsDropped",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "`init` lifted a `default.project.json` with comments, and `default.rogen.json` doesn't keep all of them.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-commentsdropped"
+      },
+      {
+        "code": "init.configExists",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The folder already has a `.rogen.json` or `.rogen.jsonc`, either `default` or named.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-configexists"
+      },
+      {
+        "code": "init.fileExists",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A file that `init` would write already exists, such as a roblox-ts `tsconfig.json`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-fileexists"
+      },
+      {
+        "code": "init.liftDiffers",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "`init` found a hand-written `default.project.json`, and the `default.rogen.json` it would write puts at least one file in another place than Rojo does.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-liftdiffers"
+      },
+      {
+        "code": "init.mountNarrowed",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "`init` lifted a `default.project.json` with a node that mounts a whole source path, beside nodes that mount folders inside it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-mountnarrowed"
+      },
+      {
+        "code": "init.noCodingAgent",
+        "severity": "warning",
+        "severities": [
+          "warning",
+          "error"
+        ],
+        "summary": "`--agent-hook` was given, and `init` found no coding agent in use in the folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-nocodingagent"
+      },
+      {
+        "code": "init.projectUnreadable",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "`init` found a hand-written `default.project.json` to lift into `default.rogen.json`, but it couldn't read the file, or the file isn't a valid project file.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-projectunreadable"
+      },
+      {
+        "code": "init.settingsDropped",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "`init` couldn't keep the settings of a node that it lifted from `default.project.json`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-settingsdropped"
+      },
+      {
+        "code": "legacy.aliasKey",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "An alias of the v1 config can't become a route.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-aliaskey"
+      },
+      {
+        "code": "legacy.config",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A `.rogen.json` has keys from Rogen 1, such as `source`, `aliases` or a mode.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-config"
+      },
+      {
+        "code": "legacy.marker",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A folder has a v1 marker file that v2 has no use for: `.structure`, `.unwrap` or `.sync`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-marker"
+      },
+      {
+        "code": "legacy.migrationUnfinished",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A `<name>.v1` copy of a v1 config is in the folder, and no v2 config is beside it, or the only ones are empty.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-migrationunfinished"
+      },
+      {
+        "code": "legacy.outputClash",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "Two modes of the v1 config wrote the same project file, or wrote project files that come out as the same config once v1's tags are gone, so `init` writes one config for them, from the first mode.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-outputclash"
+      },
+      {
+        "code": "legacy.outrankedRoute",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A file lands somewhere other than where v1 put it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-outrankedroute"
+      },
+      {
+        "code": "legacy.projectUnreadable",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The v1 config's `project` names a file that `init` can't read as a project file, so `init` has no tree to start from.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-projectunreadable"
+      },
+      {
+        "code": "legacy.renameClash",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "`init` can't rename a file that v1 routed by its name.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-renameclash"
+      },
+      {
+        "code": "legacy.setAsideTaken",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "`init` sets a v1 config aside as `<name>.v1` when it writes the v2 config, and that name is already taken, for example by the copy an earlier migration left.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-setasidetaken"
+      },
+      {
+        "code": "legacy.tags",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The v1 config has tags, which v2 doesn't have.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-tags"
+      },
+      {
+        "code": "legacy.typeScriptName",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A roblox-ts file has a routing word in its name that v1 read and v2 doesn't, such as `CombatServer.ts`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-typescriptname"
+      },
+      {
+        "code": "meta.appliesToNothing",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "An `init.meta.json` is in a folder that never becomes an instance, such as a routing folder without an init script or an invisible folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-appliestonothing"
+      },
+      {
+        "code": "meta.byteOrderMark",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A meta file starts with a byte order mark, which Rojo can't read.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-byteordermark"
+      },
+      {
+        "code": "meta.classNameOnScript",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A folder's `init.meta.json` sets `className`, but the folder holds an init script.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-classnameonscript"
+      },
+      {
+        "code": "meta.idOnSeveralNodes",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A folder's meta sets an `id`, but the folder's files are split across services.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-idonseveralnodes"
+      },
+      {
+        "code": "meta.invalidSyntax",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A meta file that Rojo reads, a folder's `init.meta.json` or the meta of a file such as `Save.meta.json`, isn't valid JSONC.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-invalidsyntax"
+      },
+      {
+        "code": "meta.notAnObject",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A meta file that Rojo reads holds a JSON value that isn't an object.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-notanobject"
+      },
+      {
+        "code": "meta.runContextOnModule",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A meta file sets `RunContext` on a ModuleScript.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-runcontextonmodule"
+      },
+      {
+        "code": "meta.sameNode",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Two folders in one source path become the same instance, and both have an `init.meta.json`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-samenode"
+      },
+      {
+        "code": "meta.sharedWithScript",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A folder and a script become the same instance, and the folder has an `init.meta.json`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-sharedwithscript"
+      },
+      {
+        "code": "meta.treeClass",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The `tree` and a folder's meta give one instance different classes.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-treeclass"
+      },
+      {
+        "code": "meta.treePath",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The `tree` gives the folder's instance its own `$path`, so Rogen can't copy the folder's meta to it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-treepath"
+      },
+      {
+        "code": "meta.unclaimed",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A `.meta.json` file belongs to no file, so Rojo ignores it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-unclaimed"
+      },
+      {
+        "code": "meta.unknownField",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A meta file has a field that looks like a misspelling of one that Rojo reads, such as `classname` for `className` in an `init.meta.json`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-unknownfield"
+      },
+      {
+        "code": "meta.unreadable",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Rogen found a `.meta.json` file when it scanned, but it couldn't read the file.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-unreadable"
+      },
+      {
+        "code": "meta.unreadableValue",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A value in a meta file's `properties` or `attributes` is one that Rojo can't read, such as `null`, a list of numbers of the wrong length, a `{ \"Type\": value }` of a type Rojo doesn't know, or an object of several keys that is neither attributes of types Rojo knows nor material colors of whole numbers from 0 to 255.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-unreadablevalue"
+      },
+      {
+        "code": "meta.wrongType",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A field in a meta file that Rojo reads holds the wrong type of value.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-wrongtype"
+      },
+      {
+        "code": "output.dataFileConverted",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A processor turned data files, such as `.json` or `.txt` files, into Lua modules in the compiled path.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-datafileconverted"
+      },
+      {
+        "code": "output.differs",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "`rogen check` found a project file on disk that differs from what `rogen write` would write now, so the file is stale.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-differs"
+      },
+      {
+        "code": "output.metaNotSynced",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "Some `.meta.json` files have no copy in the compiled path, so Rojo doesn't apply them.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-metanotsynced"
+      },
+      {
+        "code": "output.mountedProjectMissing",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The `tree` has a `$path` to a project file such as `lib.project.json`, the file does not exist, and a config beside it, `lib.rogen.json`, is the one that writes it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-mountedprojectmissing"
+      },
+      {
+        "code": "output.nothingEmitted",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The config has a `compiledPath`, but the compiled path holds nothing that the compiler or processor should have written for a source path.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-nothingemitted"
+      },
+      {
+        "code": "output.placeholderLeft",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "Where Rojo maps a compiled file on its own, as when two source paths share a service, Rogen writes a placeholder at that file's path in the compiled path, so that Rojo watches it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-placeholderleft"
+      },
+      {
+        "code": "output.writeFailed",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Rogen couldn't write the project file.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-writefailed"
+      },
+      {
+        "code": "roblox.invalidFolder",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A route's target has a folder whose name is empty, `.` or `..`, or one of Rojo's `$` fields (`$className`, `$path`, `$properties`, `$attributes`, `$ignoreUnknownInstances`, `$id`).",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-invalidfolder"
+      },
+      {
+        "code": "roblox.unsupportedService",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A route's target doesn't start with a Roblox service that Rojo can write to.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice"
+      },
+      {
+        "code": "rojo.commandFailed",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Rojo exited with an error while Rogen ran it, such as `rojo build` for `rogen build -o`, or `rojo plugin install` for `rogen plugin install`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-commandfailed"
+      },
+      {
+        "code": "rojo.commandUnsupported",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The Rojo that would run doesn't have the command, because it is older than the release that added it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-commandunsupported"
+      },
+      {
+        "code": "rojo.crashed",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Rojo crashed again before it served after a restart, so Rogen stopped.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-crashed"
+      },
+      {
+        "code": "rojo.negationUnsupported",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The Rojo that would run is older than 7.7.0, and a project file that Rogen wrote has a `globIgnorePaths` glob that starts with `!`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-negationunsupported"
+      },
+      {
+        "code": "rojo.notFound",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A command that runs Rojo, such as `rogen serve` or `rogen build -o`, found no Rojo.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-notfound"
+      },
+      {
+        "code": "rojo.notInstalled",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A toolchain file pins Rojo, but Rojo isn't installed, so its command isn't on the PATH.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-notinstalled"
+      },
+      {
+        "code": "rojo.syncRulesUnsupported",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The Rojo that would run is older than 7.5.0, and a project file that Rogen wrote has `syncRules`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-syncrulesunsupported"
+      },
+      {
+        "code": "rojo.unusable",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "`<tool> --version` failed, so Rojo can't start.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-unusable"
+      },
+      {
+        "code": "rojo.windowsRules",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "On Windows, Rojo 7.7.0 applies no sync rule and no ignore glob to a file under a `$path` outside the project file's folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-windowsrules"
+      },
+      {
+        "code": "route.caseMismatch",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A folder matches a declared key except for letter case.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-casemismatch"
+      },
+      {
+        "code": "route.dotRoute",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A name writes a route key after a dot where a dot can only have meant a route, so the key routes nothing, and Rogen stops until it is fixed.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-dotroute"
+      },
+      {
+        "code": "route.folderPattern",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A folder with an init script goes to `*` though its name matches a pattern route, as `InputController/init.luau` under a `*Controller` pattern.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-folderpattern"
+      },
+      {
+        "code": "route.ignoredAt",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A name or marker file has an `@key` that does nothing, so the name says the file goes somewhere that it doesn't.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-ignoredat"
+      },
+      {
+        "code": "route.markerClash",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Two marker files in one folder name different routes, such as `@server` beside `@client`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-markerclash"
+      },
+      {
+        "code": "route.patternClash",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Two or more pattern routes match a file's name with as many characters that aren't `*`, and they send it to different places.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-patternclash"
+      },
+      {
+        "code": "route.scriptClassMismatch",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A script's name and its sync rule disagree on its class.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-scriptclassmismatch"
+      },
+      {
+        "code": "route.scriptSuffixBeforeAt",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A script has `.server`, `.client` or `.plugin` before its `@` suffix, as in `Start.server@client.luau`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-scriptsuffixbeforeat"
+      },
+      {
+        "code": "route.serverCodeShipped",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A file is in a plain folder named after a server route in any letter case, such as `Server/`, `server/` or `(Server)/`, but an outer route outranks that folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-servercodeshipped"
+      },
+      {
+        "code": "route.strayAt",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A name, folder or marker file has an `@` that doesn't route.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-strayat"
+      },
+      {
+        "code": "route.unrouted",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "No route matches the file, and the config has no `*` route, so Rogen leaves the file out of the project file.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-unrouted"
+      },
+      {
+        "code": "scan.emptyName",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A script file's name is only its suffix, such as `.server.luau`, so it becomes an instance with an empty name.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-emptyname"
+      },
+      {
+        "code": "scan.extensionCase",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A file's extension has capital letters, so Rojo ignores the file.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-extensioncase"
+      },
+      {
+        "code": "scan.missingSourcePath",
+        "severity": "warning",
+        "severities": [
+          "warning",
+          "error"
+        ],
+        "summary": "A folder in `sourcePaths` doesn't exist, or is a file.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-missingsourcepath"
+      },
+      {
+        "code": "scan.nestedProject",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A `default.project.json` or `default.project.jsonc` is directly in a source path, not in a folder below it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-nestedproject"
+      },
+      {
+        "code": "scan.noSyncedFiles",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A source path holds files, but Rojo reads none of them, such as the files of a language that compiles to Luau.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-nosyncedfiles"
+      },
+      {
+        "code": "scan.outsideSourcePaths",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "`rogen check <path>` got a path that is in no source path, and the path's first folder is one edit from a source path, or differs from one only in letter case.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-outsidesourcepaths"
+      },
+      {
+        "code": "scan.portableName",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A file or folder name works on this machine, but fails on Windows or macOS, or Rogen can't read it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      },
+      {
+        "code": "scan.sourcePathNamedAfterKey",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A source path is named after a route key, but its name routes nothing.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-sourcepathnamedafterkey"
+      },
+      {
+        "code": "scan.syncRuleSuffix",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A sync rule takes a file, but the rule's `suffix` doesn't end the file's name.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-syncrulesuffix"
+      },
+      {
+        "code": "scan.uncompiled",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A `.ts` or `.tsx` file sits in a source path, but the config has no `compiledPath`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-uncompiled"
+      },
+      {
+        "code": "scan.unmountedSource",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The default `src` folder holds files that Rojo never syncs.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-unmountedsource"
+      },
+      {
+        "code": "scan.unreadable",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Rogen can't list a folder in a source path, because the folder has no read permission, or its path is longer than the file system allows.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-unreadable"
+      },
+      {
+        "code": "scan.unresolvedLink",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A symlink or junction in a source path points at nothing, or back at a folder that contains it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-unresolvedlink"
+      },
+      {
+        "code": "scan.unwrittenNestedConfig",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A `default.rogen.json` is in a folder of a source path, and the folder has no `default.project.json` yet.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-unwrittennestedconfig"
+      },
+      {
+        "code": "serve.portTaken",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Another process holds the port that a config would be served on.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#serve-porttaken"
+      },
+      {
+        "code": "serve.serverExited",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A server stopped on its own with a non-zero exit code, or couldn't start.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#serve-serverexited"
+      },
+      {
+        "code": "syncback.busy",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "Another `rogen syncback` is running in the same project folder, so this one stopped before it touched anything.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-busy"
+      },
+      {
+        "code": "syncback.compiledPath",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The project has a `compiledPath`, and an instance that comes from it changed in the place, was removed, or is new: a script, or a folder or model the compiler copies there.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-compiledpath"
+      },
+      {
+        "code": "syncback.leftBehind",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "Syncback removed every instance file of a folder, but the folder still holds files that Rojo doesn't sync: a README, a `.luaurc`, an image, or a file that `globIgnorePaths` matches.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-leftbehind"
+      },
+      {
+        "code": "syncback.misplaced",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "After syncback, Rogen checked where the files it wrote land, and one of them lands at a different instance than the one in the place.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-misplaced"
+      },
+      {
+        "code": "syncback.removedFromProjectFile",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The place no longer holds an instance that a node of the config's own `tree` defines.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-removedfromprojectfile"
+      },
+      {
+        "code": "syncback.unplaced",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The place holds an instance that no folder of the project can take, so syncback left it out.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-unplaced"
+      },
+      {
+        "code": "syncback.unwritableName",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (`CON`, `a:b`, a trailing dot, a name too long for the file system).",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-unwritablename"
+      },
+      {
+        "code": "syncback.workFolder",
+        "severity": "error",
+        "severities": [
+          "error",
+          "warning"
+        ],
+        "summary": "Syncback keeps its working files in a `.rogen-syncback` folder beside the config, and it couldn't make that folder or clear what an earlier run left in it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-workfolder"
+      },
+      {
+        "code": "tree.deadScript",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A Script or LocalScript lands in a service where Roblox never runs it, such as a LocalScript in `ServerScriptService`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-deadscript"
+      },
+      {
+        "code": "tree.hoistedInit",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "An init script's name starts with `^`, but an init script can't be hoisted alone.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-hoistedinit"
+      },
+      {
+        "code": "tree.initWithoutFolder",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "An init script becomes the folder it is in, but that folder never becomes an instance.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-initwithoutfolder"
+      },
+      {
+        "code": "tree.instanceClash",
+        "severity": "warning",
+        "severities": [
+          "warning",
+          "error"
+        ],
+        "summary": "Two files in one source path become the same instance, such as `Types.lua` and `Types.luau`, or two `^` files that hoist to one place.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-instanceclash"
+      },
+      {
+        "code": "tree.mountClash",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A route puts files at or below a node of the `tree` that has a `$path`, and the mounted folder holds an instance with the same name.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountclash"
+      },
+      {
+        "code": "tree.mountsSourcePath",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A `$path` in the `tree` mounts a source path, or a folder that holds one.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountssourcepath"
+      },
+      {
+        "code": "tree.nodeClash",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The `tree` defines a node at the same instance path as a file or folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-nodeclash"
+      },
+      {
+        "code": "tree.reservedName",
+        "severity": "warning",
+        "severities": [
+          "warning",
+          "error"
+        ],
+        "summary": "The project file gets an instance whose name starts with `$`, which Rojo reserves for its own fields.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-reservedname"
+      },
+      {
+        "code": "tree.rootNotDataModel",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "The config declares `routes`, but the root of its `tree` isn't a DataModel.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-rootnotdatamodel"
+      },
+      {
+        "code": "tree.runContextTarget",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "With `emitLegacyScripts: false`, a route puts a client script in `StarterPlayerScripts` or `StarterCharacterScripts`.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-runcontexttarget"
+      },
+      {
+        "code": "tree.unreadableValue",
+        "severity": "error",
+        "severities": [
+          "error"
+        ],
+        "summary": "A value in the `$properties` or `$attributes` of a node in the config's `tree` is one that Rojo can't read without the property's type.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-unreadablevalue"
+      }
+    ]
+  }
