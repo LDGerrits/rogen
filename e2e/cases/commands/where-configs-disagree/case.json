@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["where", "src/Hud.client.luau", "src/Util.luau"],
+		["where", "src/Hud.client.luau", "--json"]
+	],
+	"rojo": false
+}

@@ -1,13 +1,14 @@
-$ rogen where vendor/Lib.luau docs/readme.txt
+$ rogen where vendor/Lib.luau vendor/icon.png docs/readme.txt
 exit 0
 stdout:
   vendor/Lib.luau -> ReplicatedStorage/Vendor/Lib · inside the mount at ReplicatedStorage/Vendor, which Rojo reads
     require(game:GetService("ReplicatedStorage").Vendor.Lib)
+  vendor/icon.png -> mounted · the tree mounts it at ReplicatedStorage/Vendor
   docs/readme.txt -> outside the source paths
 stderr:
   note: docs/readme.txt: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
 
-$ rogen where vendor/Lib.luau docs/readme.txt --json
+$ rogen where vendor/Lib.luau vendor/icon.png docs/readme.txt --json
 exit 0
 stdout:
   {
@@ -23,6 +24,17 @@ stdout:
           "Lib"
         ],
         "require": "game:GetService(\"ReplicatedStorage\").Vendor.Lib",
+        "mount": [
+          "ReplicatedStorage",
+          "Vendor"
+        ],
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/vendor/icon.png",
+        "status": "mounted",
+        "exists": true,
         "mount": [
           "ReplicatedStorage",
           "Vendor"

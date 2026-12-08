@@ -1,0 +1,55 @@
+$ rogen where src/Hud.client.luau src/Util.luau
+exit 0
+stdout:
+  game.rogen.json: src/Hud.client.luau -> ReplicatedStorage/shared/Hud · route * (fallback)
+    warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
+  other.rogen.json: src/Hud.client.luau -> StarterPlayer/StarterPlayerScripts/Hud · route client (suffix)
+    game.rogen.json: no require by this path: a script runs on its own and is not a module
+    other.rogen.json: no require by this path: a script runs on its own and is not a module
+  src/Util.luau -> ReplicatedStorage/shared/Util · route * (fallback)
+    require(game:GetService("ReplicatedStorage").shared.Util)
+
+$ rogen where src/Hud.client.luau --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "game.rogen.json",
+        "source": "<dir>/src/Hud.client.luau",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "ReplicatedStorage",
+          "shared",
+          "Hud"
+        ],
+        "route": "*",
+        "routeMatch": "fallback",
+        "diagnostics": [
+          {
+            "file": "<dir>/src/Hud.client.luau",
+            "severity": "warning",
+            "code": "tree.deadScript",
+            "message": "a LocalScript never runs in ReplicatedStorage: no route is named \"client\", so \".client\" routes nothing",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-deadscript"
+          }
+        ]
+      },
+      {
+        "config": "other.rogen.json",
+        "source": "<dir>/src/Hud.client.luau",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "StarterPlayer",
+          "StarterPlayerScripts",
+          "Hud"
+        ],
+        "route": "client",
+        "routeMatch": "suffix",
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }

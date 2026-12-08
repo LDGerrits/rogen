@@ -1,0 +1,56 @@
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 2,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"sourcePath\" is not a Rojo or Rogen key. Did you mean \"sourcePaths\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 2,
+              "column": 2,
+              "from": "\"sourcePath\"",
+              "to": "\"sourcePaths\""
+            }
+          }
+        ]
+      }
+    ]
+  }
+
+$ rogen where src/Util.luau --json
+exit 1
+stdout:
+  {
+    "locations": [],
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 2,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"sourcePath\" is not a Rojo or Rogen key. Did you mean \"sourcePaths\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 2,
+              "column": 2,
+              "from": "\"sourcePath\"",
+              "to": "\"sourcePaths\""
+            }
+          }
+        ]
+      }
+    ]
+  }

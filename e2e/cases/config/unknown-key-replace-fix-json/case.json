@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["check", "--json"],
+		["where", "src/Util.luau", "--json"]
+	],
+	"rojo": false
+}

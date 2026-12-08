@@ -1,0 +1,8 @@
+{
+	"sourcePath": [
+		"src"
+	],
+	"routes": {
+		"*": "ReplicatedStorage/shared"
+	}
+}
