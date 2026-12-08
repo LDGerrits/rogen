@@ -117,7 +117,7 @@ stdout:
 $ rogen help --version
 exit 0
 stdout:
-  rogen unknown
+  rogen <version>
 
 $ rogen help --version --json
 exit 0
@@ -129,12 +129,12 @@ stdout:
 $ rogen --version
 exit 0
 stdout:
-  rogen unknown
+  rogen <version>
 
 $ rogen -V
 exit 0
 stdout:
-  rogen unknown
+  rogen <version>
 
 $ rogen --version --json
 exit 0
