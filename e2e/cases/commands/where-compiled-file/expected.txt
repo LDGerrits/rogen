@@ -1,0 +1,55 @@
+$ rogen where out/server/inventory.luau src/server/inventory.ts
+exit 0
+stdout:
+  out/server/inventory.luau -> ServerScriptService/inventory · compiled from src/server/inventory.ts
+  src/server/inventory.ts -> ServerScriptService/inventory · route server (folder)
+
+$ rogen where out/server/inventory.luau --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/out/server/inventory.luau",
+        "status": "compiled",
+        "exists": true,
+        "instancePath": [
+          "ServerScriptService",
+          "inventory"
+        ],
+        "from": "<dir>/src/server/inventory.ts",
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }
+
+$ rogen where ServerScriptService.inventory
+exit 0
+stdout:
+  src/server/inventory.ts -> ServerScriptService/inventory · route server (folder)
+
+$ rogen where ServerScriptService.inventory --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "instance": "ServerScriptService.inventory",
+        "source": "<dir>/src/server/inventory.ts",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "ServerScriptService",
+          "inventory"
+        ],
+        "route": "server",
+        "routeMatch": "folder",
+        "synced": "<dir>/out/server/inventory.luau",
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }

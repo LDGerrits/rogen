@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["where", "vendor/Lib.luau", "docs/readme.txt"],
+		["where", "vendor/Lib.luau", "docs/readme.txt", "--json"]
+	],
+	"rojo": false
+}

@@ -1,0 +1,10 @@
+{
+	"steps": [
+		["where", "src/Real/Back", "src/Real/Thing.luau"],
+		["where", "src/Real/Back", "--json"]
+	],
+	"links": {
+		"src/Real/Back": ".."
+	},
+	"rojo": false
+}
