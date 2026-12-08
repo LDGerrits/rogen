@@ -609,6 +609,20 @@ describe("CoreRojoCommandService", () => {
 				expect(processes.spawned).toEqual([]);
 			});
 
+			it("should count a run that stopped before Rojo started as built, though Rojo never ran", async () => {
+				const stopped = new AbortController();
+				stopped.abort();
+
+				const done = (
+					await service.run(request({ signal: stopped.signal }))
+				).unwrap();
+
+				expect(processes.spawned).toEqual([]);
+				expect(done.ran?.unwrap().messages).toEqual([]);
+				expect(done.failure).toBeUndefined();
+				expect(done.changed).toBe(true);
+			});
+
 			it("should count an upload as no change when the project file was already written", async () => {
 				const first = service.run(request());
 				await new Promise((resolve) => setTimeout(resolve, 20));
