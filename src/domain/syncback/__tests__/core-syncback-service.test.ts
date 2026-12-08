@@ -213,8 +213,8 @@ describe("CoreSyncbackService", () => {
 
 			const error = (prepared as ResultError<Error>).error;
 			expect(error).toMatchObject({ kind: "io" });
-			expect(error.message).toContain(
-				"The input file game.txt is not a place or model file."
+			expect(error.message).toBe(
+				"The input file game.txt is not a place or model file. Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio; Rojo reads the extension in lower case."
 			);
 		});
 
@@ -223,8 +223,8 @@ describe("CoreSyncbackService", () => {
 
 			const prepared = await service.prepare([], "GAME.RBXL", "/repo");
 
-			expect(prepared.isErr() && prepared.error.message).toContain(
-				"The input file GAME.RBXL is not a place or model file."
+			expect(prepared.isErr() && prepared.error.message).toBe(
+				"The input file GAME.RBXL is not a place or model file. Pass a .rbxl, .rbxlx, .rbxm or .rbxmx file saved from Studio; Rojo reads the extension in lower case."
 			);
 		});
 
@@ -328,8 +328,8 @@ describe("CoreSyncbackService", () => {
 		const outcome = await syncback();
 
 		expect(outcome.kind).toBe("failed");
-		expect(errorOf(outcome).message).toContain(
-			abs(".rogen-syncback/mirror")
+		expect(errorOf(outcome).message).toBe(
+			`${abs(".rogen-syncback/mirror")}, where Rojo wrote the place's changes, could not be read: operation not permitted. Run syncback again.`
 		);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(false);
 	});
@@ -344,8 +344,8 @@ describe("CoreSyncbackService", () => {
 		const outcome = await syncback();
 
 		expect(outcome.kind).toBe("failed");
-		expect(errorOf(outcome).message).toContain(
-			abs(".rogen-syncback/mirror")
+		expect(errorOf(outcome).message).toBe(
+			`${abs(".rogen-syncback/mirror")}, where Rojo wrote the place's changes, could not be read: operation not permitted. Run syncback again.`
 		);
 		expect(await fs.exists(abs("src/Combat/Server/Combat.luau"))).toBe(
 			true
@@ -616,8 +616,8 @@ describe("CoreSyncbackService", () => {
 
 		const outcome = await syncback("apply");
 
-		expect(errorOf(outcome).message).toContain(
-			`Syncback could not change ${abs("src/Inventory/Bag@Server.luau")}: resource busy or locked. Nothing was changed.`
+		expect(errorOf(outcome).message).toBe(
+			`Syncback could not change ${abs("src/Inventory/Bag@Server.luau")}: resource busy or locked. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 		);
 	});
 
@@ -645,8 +645,8 @@ describe("CoreSyncbackService", () => {
 
 		const outcome = await syncback("apply");
 
-		expect(errorOf(outcome).message).toContain(
-			"could not undo all of it, so the source tree is not as it was"
+		expect(errorOf(outcome).message).toBe(
+			`Syncback stopped (${abs("src/Inventory/Pouch@Server.luau")}: locked) and could not undo all of it, so the source tree is not as it was: ${abs("src/Inventory/Bag@Server.luau")} could not be set back to its earlier content. Put these right by hand, then run syncback again.`
 		);
 		expect(await fs.exists(abs(".rogen-syncback"))).toBe(true);
 		expect(await fs.exists(abs(".rogen-syncback/lock"))).toBe(false);
@@ -950,7 +950,9 @@ describe("CoreSyncbackService", () => {
 
 		const error = errorOf(await syncback("apply"));
 
-		expect(error.message).toContain("changed while syncback ran");
+		expect(error.message).toBe(
+			`${abs("src/Inventory/Bag@Server.luau")} changed while syncback ran, so nothing was written. Run syncback again.`
+		);
 		expect(await fs.readFile(file)).toBe("saved");
 	});
 
@@ -962,7 +964,9 @@ describe("CoreSyncbackService", () => {
 
 		const error = errorOf(await syncback());
 
-		expect(error.message).toContain("denied");
+		expect(error.message).toBe(
+			`Syncback could not finish: ${abs("src/Inventory/Bag@Server.luau")}: denied. Run syncback again.`
+		);
 		expect(rojo.requests).toHaveLength(0);
 	});
 
@@ -975,7 +979,9 @@ describe("CoreSyncbackService", () => {
 
 		const error = errorOf(await syncback());
 
-		expect(error.message).toContain("stopped before it finished");
+		expect(error.message).toBe(
+			"Syncback stopped before it finished, so nothing was written."
+		);
 	});
 
 	it("should stop with an error when a folder can't be read for the copy", async () => {
@@ -997,7 +1003,9 @@ describe("CoreSyncbackService", () => {
 
 		const error = errorOf(await syncback());
 
-		expect(error.message).toContain("locked");
+		expect(error.message).toBe(
+			"Syncback could not finish: locked. Run syncback again."
+		);
 		expect(rojo.requests).toHaveLength(0);
 	});
 

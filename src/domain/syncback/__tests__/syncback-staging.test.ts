@@ -424,8 +424,8 @@ describe("SyncbackStaging", () => {
 
 			const used = await staging.use(work);
 
-			expect((used as ResultError<Error>).error.message).toContain(
-				abs(left)
+			expect((used as ResultError<Error>).error.message).toBe(
+				`${abs(left)} - error: this is left from an earlier syncback and could not be removed: resource busy. Remove it, then run syncback again. (syncback.workFolder)`
 			);
 			expect(work).not.toHaveBeenCalled();
 			expect(await fs.exists(LOCK)).toBe(false);

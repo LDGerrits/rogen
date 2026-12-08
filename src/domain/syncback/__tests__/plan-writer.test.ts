@@ -119,8 +119,8 @@ describe("PlanWriter", () => {
 		const result = await written(remove(old), write(fresh));
 
 		expect(await fs.exists(old)).toBe(true);
-		expect(result.isErr() && result.error.message).toContain(
-			`Syncback could not change ${fresh}: denied. Nothing was changed.`
+		expect(result.isErr() && result.error.message).toBe(
+			`Syncback could not change ${abs("src/Pouch.luau")}: denied. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 		);
 	});
 
@@ -132,8 +132,8 @@ describe("PlanWriter", () => {
 		const result = await written(write(refused), write(fine));
 
 		expect(await fs.exists(fine)).toBe(false);
-		expect(result.isErr() && result.error.message).toContain(
-			`Syncback could not change ${refused}: denied. Nothing was changed.`
+		expect(result.isErr() && result.error.message).toBe(
+			`Syncback could not change ${abs("src/Quest.luau")}: denied. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 		);
 	});
 
@@ -163,8 +163,8 @@ describe("PlanWriter", () => {
 		);
 
 		expect(await fs.exists(old)).toBe(true);
-		expect(result.isErr() && result.error.message).toContain(
-			`Syncback could not change ${made}:`
+		expect(result.isErr() && result.error.message).toBe(
+			`Syncback could not change ${abs("src/Made")}: denied. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 		);
 	});
 
@@ -182,8 +182,8 @@ describe("PlanWriter", () => {
 		const result = await written(remove(gone), remove(stuck));
 
 		expect(await fs.exists(gone)).toBe(true);
-		expect(result.isErr() && result.error.message).toContain(
-			`Syncback could not change ${stuck}: busy. Nothing was changed.`
+		expect(result.isErr() && result.error.message).toBe(
+			`Syncback could not change ${abs("src/Stuck.luau")}: busy. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 		);
 	});
 
@@ -335,8 +335,8 @@ describe("PlanWriter", () => {
 			);
 
 			expect(await fs.readFile(gone)).toBe("old gone");
-			expect(result.isErr() && result.error.message).toContain(
-				"Nothing was changed."
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback could not change ${abs("src/Stuck.luau")}: busy. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 			);
 		});
 
@@ -377,8 +377,8 @@ describe("PlanWriter", () => {
 
 			const result = await written(write(abs("src/Store/Types.luau")));
 
-			expect(result.isErr() && result.error.message).toContain(
-				`Syncback could not change ${abs("src/Store/Types.luau")}: not a directory. Nothing was changed.`
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback could not change ${abs("src/Store/Types.luau")}: not a directory. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 			);
 			expect(await fs.readFile(abs("src/Store"))).toBe("mine");
 			expect(trashKept).toBe(0);
@@ -389,8 +389,8 @@ describe("PlanWriter", () => {
 
 			const result = await written(write(abs("src/Types.luau")));
 
-			expect(result.isErr() && result.error.message).toContain(
-				"Nothing was changed."
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback could not change ${abs("src/Types.luau")}: illegal operation on a directory. Nothing was changed. Close whatever holds it, or fix its permissions, then run syncback again.`
 			);
 			expect(await fs.isDirectory(abs("src/Types.luau"))).toBe(true);
 		});
@@ -406,11 +406,8 @@ describe("PlanWriter", () => {
 			const result = await written(write(file));
 
 			expect(await fs.exists(file)).toBe(false);
-			expect(result.isErr() && result.error.message).toContain(
-				`Syncback could not change ${file}: no space. Nothing was changed.`
-			);
-			expect(result.isErr() && result.error.message).toContain(
-				"Free some space on the disk, then run syncback again."
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback could not change ${abs("src/Part.luau")}: no space. Nothing was changed. Free some space on the disk, then run syncback again.`
 			);
 		});
 
@@ -457,8 +454,8 @@ describe("PlanWriter", () => {
 			expect(await fs.readFile(a)).toBe("old a");
 			expect(await fs.exists(abs("src/B.luau"))).toBe(false);
 			expect(result.isErr() && result.error.name).toBe("CancelledError");
-			expect(result.isErr() && result.error.message).toContain(
-				"nothing was changed"
+			expect(result.isErr() && result.error.message).toBe(
+				"Syncback stopped before it finished, so nothing was changed."
 			);
 		});
 
@@ -506,8 +503,8 @@ describe("PlanWriter", () => {
 				write(abs("src/B.luau"))
 			);
 
-			expect(result.isErr() && result.error.message).toContain(
-				`Syncback stopped (it was interrupted) and could not undo all of it`
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback stopped (it was interrupted) and could not undo all of it, so the source tree is not as it was: ${abs("src/A.luau")} could not be set back to its earlier content. Put these right by hand, then run syncback again.`
 			);
 			expect(trashKept).toBe(1);
 		});
@@ -548,14 +545,8 @@ describe("PlanWriter", () => {
 			);
 
 			const error = result.isErr() ? result.error : undefined;
-			expect(error?.message).toContain(
-				`Syncback stopped (${abs("src/Stuck.luau")}: locked) and could not undo all of it, so the source tree is not as it was: ` +
-					`${gone} was removed by this run and could not be put back; its content is kept at ${path.join(TRASH, "src", "Gone.luau")}; ` +
-					`${old} could not be set back to its earlier content; ` +
-					`${fresh} was made by this run and could not be removed.`
-			);
-			expect(error?.message).toContain(
-				`the removed files are in ${TRASH}`
+			expect(error?.message).toBe(
+				`Syncback stopped (${abs("src/Stuck.luau")}: locked) and could not undo all of it, so the source tree is not as it was: ${abs("src/Gone.luau")} was removed by this run and could not be put back; its content is kept at ${abs(".rogen-syncback/removed/src/Gone.luau")}; ${abs("src/Old.luau")} could not be set back to its earlier content; ${abs("src/Fresh.luau")} was made by this run and could not be removed. Put these right by hand: the removed files are in ${abs(".rogen-syncback/removed")}, then run syncback again.`
 			);
 			expect(trashKept).toBe(1);
 			expect(
@@ -587,8 +578,8 @@ describe("PlanWriter", () => {
 				prune(abs("src/Empty"))
 			);
 
-			expect(result.isErr() && result.error.message).toContain(
-				`${abs("src/Empty")} was removed by this run and could not be made again; ${abs("src/Made")} was a folder made by this run and could not be removed.`
+			expect(result.isErr() && result.error.message).toBe(
+				`Syncback stopped (${abs("src/Empty")}: busy) and could not undo all of it, so the source tree is not as it was: ${abs("src/Empty")} was removed by this run and could not be made again; ${abs("src/Made")} was a folder made by this run and could not be removed. Put these right by hand, then run syncback again.`
 			);
 		});
 
@@ -613,8 +604,8 @@ describe("PlanWriter", () => {
 				);
 
 				expect(await fs.exists(`${made}/${theirs}`)).toBe(true);
-				expect(result.isErr() && result.error.message).toContain(
-					`${made} was a folder made by this run and could not be removed.`
+				expect(result.isErr() && result.error.message).toBe(
+					`Syncback stopped (${abs("src/Stuck.luau")}: busy) and could not undo all of it, so the source tree is not as it was: ${abs("src/Made")} was a folder made by this run and could not be removed. Put these right by hand, then run syncback again.`
 				);
 			}
 		);

@@ -94,8 +94,8 @@ describe("MirrorWorkspace", () => {
 			requestOf(configOf({ routes: ROUTES }))
 		);
 
-		expect((opened as ResultError<Error>).error.message).toContain(
-			"does not build"
+		expect((opened as ResultError<Error>).error.message).toBe(
+			"repo does not build, so there is no project file to read; run 'rogen write' to see why."
 		);
 	});
 
@@ -147,8 +147,8 @@ describe("MirrorWorkspace", () => {
 
 		const opened = await workspaceOpenerOf(fakes()).open(requestOf(config));
 
-		expect((opened as ResultError<Error>).error.message).toContain(
-			`${abs("src/Inventory/Bag@Server.luau")} and ${abs("src/Inventory/bag@Server.luau")} make instances whose names differ only in letter case`
+		expect((opened as ResultError<Error>).error.message).toBe(
+			`${abs("src/Inventory/Bag@Server.luau")} and ${abs("src/Inventory/bag@Server.luau")} make instances whose names differ only in letter case, which syncback can't tell apart on every system. Rename one of them, then run syncback again.`
 		);
 	});
 
@@ -226,8 +226,16 @@ describe("MirrorWorkspace", () => {
 	});
 
 	it.each([
-		["EBUSY", "resource busy or locked", "Close whatever holds it"],
-		["ENOSPC", "no space left on device", "Free some space on the disk"],
+		[
+			"EBUSY",
+			"resource busy or locked",
+			"Close whatever holds it, or fix its permissions, then run syncback again.",
+		],
+		[
+			"ENOSPC",
+			"no space left on device",
+			"Free some space on the disk, then run syncback again.",
+		],
 		["EIO", "i/o error", "Run syncback again."],
 	] as const)(
 		"should name the file it can't copy, when it fails with %s",
@@ -243,7 +251,7 @@ describe("MirrorWorkspace", () => {
 				return copyFile(from, to);
 			});
 
-			expect(failureOf(await syncback(config)).message).toContain(
+			expect(failureOf(await syncback(config)).message).toBe(
 				`Syncback could not finish: ${abs("src/Combat/Server/Combat.luau")}: ${reason}. ${hint}`
 			);
 		}
@@ -305,25 +313,46 @@ describe("MirrorWorkspace", () => {
 		const root = ".rogen-syncback/mirror/ServerScriptService/Inventory";
 
 		it.each([
-			["..", [`${root}/../Escaped`, `${root}/../Escaped/Bag.luau`]],
-			[".", [`${root}/./Bag.luau`]],
-			["a backslash", [`${root}/a\\b/Bag.luau`]],
-			["a slash", [`${root}/a/b`, `${root}/a/b/Bag.luau`]],
-		])("should write nothing for a name with %s", async (_, files) => {
-			const config = await prepared(["src/Inventory/Bag@Server.luau"]);
-			rojo.say = async () => files.map((file) => `Writing ${file}`);
+			[
+				"..",
+				[`${root}/../Escaped`, `${root}/../Escaped/Bag.luau`],
+				"ServerScriptService/Inventory/../Escaped",
+			],
+			[
+				".",
+				[`${root}/./Bag.luau`],
+				"ServerScriptService/Inventory/./Bag.luau",
+			],
+			[
+				"a backslash",
+				[`${root}/a\\b/Bag.luau`],
+				"ServerScriptService/Inventory/a\\b/Bag.luau",
+			],
+			[
+				"a slash",
+				[`${root}/a/b`, `${root}/a/b/Bag.luau`],
+				"ServerScriptService/Inventory/a/b",
+			],
+		])(
+			"should write nothing for a name with %s",
+			async (_, files, written) => {
+				const config = await prepared([
+					"src/Inventory/Bag@Server.luau",
+				]);
+				rojo.say = async () => files.map((file) => `Writing ${file}`);
 
-			const outcome = await syncback(config);
+				const outcome = await syncback(config);
 
-			expect(failureOf(outcome).message).toContain(
-				files[0].replace(".rogen-syncback/mirror/", "")
-			);
-			expect(failureOf(outcome)).toMatchObject({
-				kind: "project",
-				diagnostics: [{ code: "syncback.unwritableName" }],
-			});
-			expect(await fs.exists(abs("src/Inventory"))).toBe(true);
-		});
+				expect(failureOf(outcome).message).toBe(
+					`${abs("default.rogen.json")} - error: an instance has a name no file can have, so Rojo would write ${written}. Rename it in Studio, then run syncback again. (syncback.unwritableName)`
+				);
+				expect(failureOf(outcome)).toMatchObject({
+					kind: "project",
+					diagnostics: [{ code: "syncback.unwritableName" }],
+				});
+				expect(await fs.exists(abs("src/Inventory"))).toBe(true);
+			}
+		);
 
 		it.each([
 			[
@@ -374,8 +403,8 @@ describe("MirrorWorkspace", () => {
 
 			const outcome = await syncback(config);
 
-			expect(failureOf(outcome).message).toContain(
-				"ServerScriptService/Inventory holds instances that share a name, or one with a name no file can have"
+			expect(failureOf(outcome).message).toBe(
+				`${abs("default.rogen.json")} - error: ServerScriptService/Inventory holds instances that share a name, or one with a name no file can have. Rename them in Studio, then run syncback again. (syncback.unwritableName)`
 			);
 		});
 
@@ -390,8 +419,8 @@ describe("MirrorWorkspace", () => {
 
 				const outcome = await syncback(config);
 
-				expect(failureOf(outcome).message).toContain(
-					"ServerScriptService/Inventory holds instances that share a name"
+				expect(failureOf(outcome).message).toBe(
+					`${abs("default.rogen.json")} - error: ServerScriptService/Inventory holds instances that share a name, or one with a name no file can have. Rename them in Studio, then run syncback again. (syncback.unwritableName)`
 				);
 			}
 		);
@@ -500,8 +529,8 @@ describe("MirrorWorkspace", () => {
 			const failure = refusing("Workspace/Other");
 			rojo.say = async () => failure;
 
-			expect(failureOf(await syncback(config)).message).toContain(
-				"Rojo couldn't sync back"
+			expect(failureOf(await syncback(config)).message).toBe(
+				`${abs("rogen-syncback.project.json")} - error: Rojo couldn't sync back into this project: (rojo.commandFailed)\n  Failed to syncback Workspace/Other because cannot syncback Yaml middleware`
 			);
 		});
 	});
