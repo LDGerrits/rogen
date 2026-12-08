@@ -1,25 +1,13 @@
-$ rogen check name-empty
-exit 0
-
-$ rogen check name-number
+$ rogen check name-number path-dot-and-plain path-trailing-slash path-not-array path-not-string
 exit 1
 stdout:
   name-number/default.rogen.json:1:9 - error: "name": expected a string, found a number. (config.wrongType)
-
-$ rogen check path-dot-and-plain
-exit 1
-stdout:
   path-dot-and-plain/default.rogen.json:1:25 - error: source path "path-dot-and-plain/src" is listed twice. Remove one. (config.duplicateSourcePath)
-
-$ rogen check path-trailing-slash
-exit 1
-stdout:
   path-trailing-slash/default.rogen.json:1:23 - error: source path "path-trailing-slash/src" is listed twice. Remove one. (config.duplicateSourcePath)
+  path-not-array/default.rogen.json:1:51 - error: "sourcePaths": expected an array, found a string. (config.wrongType)
+  path-not-string/default.rogen.json:1:52 - error: "sourcePaths[0]": expected a string, found a number. (config.wrongType)
 
-$ rogen check path-parent-hop
-exit 0
-
-$ rogen check path-empty
+$ rogen check name-empty path-parent-hop path-empty path-root
 exit 0
 
 $ rogen check path-outside
@@ -41,16 +29,3 @@ $ rogen check path-other-case
 exit 1
 stdout:
   path-other-case/SRC - warning: this source path does not exist or is not a folder, so it contributes nothing. (scan.missingSourcePath)
-
-$ rogen check path-root
-exit 0
-
-$ rogen check path-not-array
-exit 1
-stdout:
-  path-not-array/default.rogen.json:1:51 - error: "sourcePaths": expected an array, found a string. (config.wrongType)
-
-$ rogen check path-not-string
-exit 1
-stdout:
-  path-not-string/default.rogen.json:1:52 - error: "sourcePaths[0]": expected a string, found a number. (config.wrongType)

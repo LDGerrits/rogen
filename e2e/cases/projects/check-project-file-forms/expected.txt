@@ -1,32 +1,18 @@
-$ rogen check x.project.json
+$ rogen check x.project.json y.project.jsonc
 exit 0
 
-$ rogen check y.project.jsonc
-exit 0
-
-$ rogen check dist.project.json
+$ rogen check dist.project.json default.project.json z.project.json
 exit 0
 stderr:
   note: dist.project.json: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
-
-$ rogen check default.project.json
-exit 0
-stderr:
   note: default.project.json: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
-
-$ rogen check z.project.json
-exit 0
-stderr:
   note: z.project.json: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
 
 $ rogen write
 exit 0
 stdout: (not shown)
 
-$ rogen check dist.project.json
-exit 0
-
-$ rogen check default.project.json
+$ rogen check dist.project.json default.project.json z.project.json
 exit 0
 
 $ rogen check z.project.json

@@ -1,70 +1,18 @@
-$ rogen check routes-value-number
+$ rogen check routes-value-number routes-array glob-ignore-string legacy-scripts-string schema-number tree-array class-number ignore-unknown-string id-number sync-rules-string place-ids-wrong hosts-number address-number game-id-null
 exit 1
 stdout:
   routes-value-number/default.rogen.json:1:16 - error: "routes.*": expected a string, found a number. (config.wrongType)
-
-$ rogen check routes-array
-exit 1
-stdout:
   routes-array/default.rogen.json:1:11 - error: "routes": expected an object, found an array. (config.wrongType)
-
-$ rogen check glob-ignore-string
-exit 1
-stdout:
   glob-ignore-string/default.rogen.json:1:55 - error: "globIgnorePaths": expected an array, found a string. (config.wrongType)
-
-$ rogen check legacy-scripts-string
-exit 1
-stdout:
   legacy-scripts-string/default.rogen.json:1:57 - error: "emitLegacyScripts": expected a boolean, found a string. (config.wrongType)
-
-$ rogen check schema-number
-exit 1
-stdout:
   schema-number/default.rogen.json:1:47 - error: "$schema": expected a string, found a number. (config.wrongType)
-
-$ rogen check tree-array
-exit 1
-stdout:
   tree-array/default.rogen.json:1:44 - error: "tree": expected an object, found an array. (config.wrongType)
-
-$ rogen check class-number
-exit 1
-stdout:
   class-number/default.rogen.json:1:58 - error: "tree.$className": expected a string, found a number. (config.wrongType)
-
-$ rogen check ignore-unknown-string
-exit 1
-stdout:
   ignore-unknown-string/default.rogen.json:1:96 - error: "tree.$ignoreUnknownInstances": expected a boolean, found a string. (config.wrongType)
-
-$ rogen check id-number
-exit 1
-stdout:
   id-number/default.rogen.json:1:76 - error: "tree.$id": expected a string, found a number. (config.wrongType)
-
-$ rogen check sync-rules-string
-exit 1
-stdout:
   sync-rules-string/default.rogen.json:1:49 - error: "syncRules": expected an array, found a string. (config.wrongType)
-
-$ rogen check place-ids-wrong
-exit 1
-stdout:
   place-ids-wrong/default.rogen.json:1:55 - error: "blockedPlaceIds": expected an array, found a string. (config.wrongType)
   place-ids-wrong/default.rogen.json:1:75 - error: "servePlaceIds": expected an array, found an object. (config.wrongType)
-
-$ rogen check hosts-number
-exit 1
-stdout:
   hosts-number/default.rogen.json:1:58 - error: "serveAllowedHosts[0]": expected a string, found a number. (config.wrongType)
-
-$ rogen check address-number
-exit 1
-stdout:
   address-number/default.rogen.json:1:52 - error: "serveAddress": expected a string, found a number. (config.wrongType)
-
-$ rogen check game-id-null
-exit 1
-stdout:
   game-id-null/default.rogen.json:1:46 - error: "gameId": expected a number, found null. (config.wrongType)

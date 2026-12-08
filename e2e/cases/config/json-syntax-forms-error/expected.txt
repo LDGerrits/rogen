@@ -1,22 +1,11 @@
-$ rogen check trailing-garbage
+$ rogen check trailing-garbage unclosed-object single-quotes
 exit 1
 stdout:
   trailing-garbage/default.rogen.json:1:38 - error: invalid JSONC: unexpected character. (config.invalidSyntax)
-
-$ rogen check unclosed-object
-exit 1
-stdout:
   unclosed-object/default.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
-
-$ rogen check single-quotes
-exit 1
-stdout:
   single-quotes/default.rogen.json:1:2 - error: invalid JSONC: unexpected character. (config.invalidSyntax)
 
-$ rogen check comments-and-trailing-commas
-exit 0
-
-$ rogen check line-comment-first
+$ rogen check comments-and-trailing-commas line-comment-first
 exit 0
 
 $ rogen check empty-object

@@ -1,17 +1,17 @@
 {
 	"steps": [
-		["check", "name-empty"],
-		["check", "name-number"],
-		["check", "path-dot-and-plain"],
-		["check", "path-trailing-slash"],
-		["check", "path-parent-hop"],
-		["check", "path-empty"],
+		[
+			"check",
+			"name-number",
+			"path-dot-and-plain",
+			"path-trailing-slash",
+			"path-not-array",
+			"path-not-string"
+		],
+		["check", "name-empty", "path-parent-hop", "path-empty", "path-root"],
 		["check", "path-outside"],
 		["check", "path-backslash"],
-		["check", "path-other-case"],
-		["check", "path-root"],
-		["check", "path-not-array"],
-		["check", "path-not-string"]
+		["check", "path-other-case"]
 	],
 	"rojo": false
 }

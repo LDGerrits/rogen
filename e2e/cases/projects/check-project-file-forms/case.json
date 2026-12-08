@@ -1,13 +1,19 @@
 {
 	"steps": [
-		["check", "x.project.json"],
-		["check", "y.project.jsonc"],
-		["check", "dist.project.json"],
-		["check", "default.project.json"],
-		["check", "z.project.json"],
+		["check", "x.project.json", "y.project.jsonc"],
+		[
+			"check",
+			"dist.project.json",
+			"default.project.json",
+			"z.project.json"
+		],
 		["write"],
-		["check", "dist.project.json"],
-		["check", "default.project.json"],
+		[
+			"check",
+			"dist.project.json",
+			"default.project.json",
+			"z.project.json"
+		],
 		["check", "z.project.json"],
 		["where", "x.project.json"],
 		["where", "dist.project.json"]

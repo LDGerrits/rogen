@@ -1,31 +1,13 @@
-$ rogen check root-path-and-class
+$ rogen check root-path-and-class properties-unreadable attributes-null reserved-dollar-name
 exit 1
 stdout:
   root-path-and-class/default.rogen.json - error: "" mounts the source path root-path-and-class/src, so nothing is placed there. Mount a folder inside it, or remove the source path. (tree.mountsSourcePath)
-
-$ rogen check properties-unreadable
-exit 1
-stdout:
   properties-unreadable/default.rogen.json:1:89 - error: "tree.$properties.A": Rojo can't read this value. Write a boolean, number, string, list of 2, 3, 4 or 12 numbers, list of strings, or { "Type": value }. (tree.unreadableValue)
   properties-unreadable/default.rogen.json:1:98 - error: "tree.$properties.B": Rojo can't read this value. Write a boolean, number, string, list of 2, 3, 4 or 12 numbers, list of strings, or { "Type": value }. (tree.unreadableValue)
   properties-unreadable/default.rogen.json:1:110 - error: "tree.$properties.C": Rojo can't read this value. Write a boolean, number, string, list of 2, 3, 4 or 12 numbers, list of strings, or { "Type": value }. (tree.unreadableValue)
   properties-unreadable/default.rogen.json:1:126 - error: "tree.$properties.D": Rojo can't read this value. Write a boolean, number, string, list of 2, 3, 4 or 12 numbers, list of strings, or { "Type": value }. (tree.unreadableValue)
-
-$ rogen check attributes-null
-exit 1
-stdout:
   attributes-null/default.rogen.json:1:89 - error: "tree.$attributes.A": Rojo can't read this value. Write a boolean, number, string, list of 2, 3, 4 or 12 numbers, list of strings, or { "Type": value }. (tree.unreadableValue)
-
-$ rogen check path-optional-number
-exit 0
-
-$ rogen check path-required-key
-exit 0
-
-$ rogen check reserved-dollar-name
-exit 1
-stdout:
   reserved-dollar-name/default.rogen.json:1:83 - warning: "tree.$Workspace": Rojo reserves keys that start with $, so it warns on every build. Rename it without the $. (tree.reservedName)
 
-$ rogen check serve-port-zero
+$ rogen check path-optional-number path-required-key serve-port-zero
 exit 0

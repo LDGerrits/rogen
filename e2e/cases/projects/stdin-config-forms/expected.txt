@@ -1,60 +1,25 @@
-$ rogen where - dist
+$ rogen where - dist lobby
 stdin:
   nothing to rewrite here
 exit 0
 stdout:
   nothing to rewrite here
 
-$ rogen where - dist.rogen.json
+$ rogen where - dist.rogen.json lobby/default.rogen.json
 stdin:
   nothing to rewrite here
 exit 0
 stdout:
   nothing to rewrite here
 
-$ rogen where - lobby
+$ rogen where - plain x
 stdin:
   nothing to rewrite here
 exit 0
 stdout:
   nothing to rewrite here
 
-$ rogen where - lobby/default.rogen.json
-stdin:
-  nothing to rewrite here
-exit 0
-stdout:
-  nothing to rewrite here
-
-$ rogen where - plain
-stdin:
-  nothing to rewrite here
-exit 0
-stdout:
-  nothing to rewrite here
-
-$ rogen where - x
-stdin:
-  nothing to rewrite here
-exit 0
-stdout:
-  nothing to rewrite here
-
-$ rogen where - x.project.json
-stdin:
-  nothing to rewrite here
-exit 0
-stdout:
-  nothing to rewrite here
-
-$ rogen where - dist.project.json
-stdin:
-  nothing to rewrite here
-exit 0
-stdout:
-  nothing to rewrite here
-
-$ rogen where - nothing.rogen.json
+$ rogen where - x.project.json dist.project.json nothing.rogen.json
 stdin:
   nothing to rewrite here
 exit 0

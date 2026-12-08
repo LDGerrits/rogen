@@ -1,14 +1,15 @@
 {
 	"steps": [
-		["where", "-", "dist"],
-		["where", "-", "dist.rogen.json"],
-		["where", "-", "lobby"],
-		["where", "-", "lobby/default.rogen.json"],
-		["where", "-", "plain"],
-		["where", "-", "x"],
-		["where", "-", "x.project.json"],
-		["where", "-", "dist.project.json"],
-		["where", "-", "nothing.rogen.json"],
+		["where", "-", "dist", "lobby"],
+		["where", "-", "dist.rogen.json", "lobby/default.rogen.json"],
+		["where", "-", "plain", "x"],
+		[
+			"where",
+			"-",
+			"x.project.json",
+			"dist.project.json",
+			"nothing.rogen.json"
+		],
 		["where", "-", "notes.txt"],
 		["where", "-", "empty"],
 		["where", "-", "missing"],
