@@ -398,8 +398,8 @@ describe("DraftRouting", () => {
 
 		const misses = await routingOf().misses([], [proposal]);
 
-		expect(misses.get(proposal)).toContain(
-			"would apply to nothing, because"
+		expect(misses.get(proposal)).toBe(
+			`${abs("src/BagX/@Server/init.meta.json")} would apply to nothing, because a routing folder never becomes an instance; set the change on every instance of the feature in Studio, or edit the feature's init.meta.json`
 		);
 	});
 

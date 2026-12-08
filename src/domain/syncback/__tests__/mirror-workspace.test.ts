@@ -387,7 +387,9 @@ describe("MirrorWorkspace", () => {
 
 				const outcome = await syncback(config);
 
-				expect(failureOf(outcome).message).toContain(message);
+				expect(failureOf(outcome).message).toBe(
+					`${abs("default.rogen.json")} - error: ${message} in Studio, then run syncback again. (syncback.unwritableName)`
+				);
 			}
 		);
 
