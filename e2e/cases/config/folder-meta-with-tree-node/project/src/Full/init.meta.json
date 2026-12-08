@@ -1,0 +1,12 @@
+{
+	"className": "Actor",
+	"properties": {
+		"Archivable": true,
+		"Name": "Renamed"
+	},
+	"attributes": {
+		"Speed": 5
+	},
+	"ignoreUnknownInstances": true,
+	"id": "combat"
+}

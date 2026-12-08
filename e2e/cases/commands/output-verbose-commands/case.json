@@ -1,0 +1,17 @@
+{
+	"steps": [
+		["fmt-project", "-v"],
+		["fmt-project", "-v"],
+		["fmt-project", "-vv"],
+		["check", "-v"],
+		["check", "-vv"],
+		["where", "-v", "src/A.luau"],
+		["where", "-vv", "src/server/B.luau"],
+		["write", "-vv", "--json"],
+		["doc", "-vv", "layout"],
+		["help", "-vv", "write"],
+		["write", "-vvv"]
+	],
+	"rojo": false,
+	"output": ["write"]
+}

@@ -1,0 +1,51 @@
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json:14:2 - error: "sourcePath" is not a Rojo or Rogen key. Remove it. (config.unknownField)
+  default.rogen.json:17:2 - error: "rotes" is not a Rojo or Rogen key. Remove it. (config.unknownField)
+  default.rogen.json:18:2 - error: "name2" is not a Rojo or Rogen key. Remove it. (config.unknownField)
+  default.rogen.json:19:2 - error: "qqqqqqqq" is not a Rojo or Rogen key. Remove it. (config.unknownField)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 14,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"sourcePath\" is not a Rojo or Rogen key. Remove it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 17,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"rotes\" is not a Rojo or Rogen key. Remove it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 18,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"name2\" is not a Rojo or Rogen key. Remove it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 19,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"qqqqqqqq\" is not a Rojo or Rogen key. Remove it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      }
+    ]
+  }

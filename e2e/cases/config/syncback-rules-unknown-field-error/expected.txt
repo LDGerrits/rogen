@@ -1,0 +1,10 @@
+$ rogen check typo far wrong-type not-object
+exit 1
+stdout:
+  typo/default.rogen.json:15:3 - error: unknown field "syncbackRules.ignorePath". Did you mean "syncbackRules.ignorePaths"? (config.unknownField)
+  typo/default.rogen.json:18:3 - error: unknown field "syncbackRules.syncCurentCamera". Did you mean "syncbackRules.syncCurrentCamera"? (config.unknownField)
+  far/default.rogen.json:15:3 - error: unknown field "syncbackRules.zzzzzzzzzz". (config.unknownField)
+  wrong-type/default.rogen.json:15:18 - error: "syncbackRules.ignoreTrees": expected an array, found a string. (config.wrongType)
+  wrong-type/default.rogen.json:17:12 - error: "syncbackRules.ignoreProperties.Part": expected an array, found a string. (config.wrongType)
+  wrong-type/default.rogen.json:19:23 - error: "syncbackRules.syncUnscriptable": expected a boolean, found a number. (config.wrongType)
+  not-object/default.rogen.json:14:19 - error: "syncbackRules": expected an object, found an array. (config.wrongType)

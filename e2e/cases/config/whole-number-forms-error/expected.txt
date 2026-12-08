@@ -1,0 +1,13 @@
+$ rogen check negative fraction too-big exponent string place-fraction place-negative place-huge place-list zero max
+exit 1
+stdout:
+  negative/default.rogen.json:14:15 - error: "servePort": expected a whole number from 0 to 65535, found -1. (config.wrongType)
+  fraction/default.rogen.json:14:15 - error: "servePort": expected a whole number from 0 to 65535, found 1.5. (config.wrongType)
+  too-big/default.rogen.json:14:15 - error: "servePort": expected a whole number from 0 to 65535, found 65536. (config.wrongType)
+  string/default.rogen.json:14:15 - error: "servePort": expected a number, found a string. (config.wrongType)
+  place-fraction/default.rogen.json:14:13 - error: "placeId": expected a whole number from 0 to 9007199254740991, found 1.5. (config.wrongType)
+  place-negative/default.rogen.json:14:13 - error: "placeId": expected a whole number from 0 to 9007199254740991, found -5. (config.wrongType)
+  place-huge/default.rogen.json:14:12 - error: "gameId": expected a whole number from 0 to 9007199254740991, found 18446744073709552000. (config.wrongType)
+  place-list/default.rogen.json:16:3 - error: "servePlaceIds[1]": expected a whole number from 0 to 9007199254740991, found 2.5. (config.wrongType)
+  place-list/default.rogen.json:17:3 - error: "servePlaceIds[2]": expected a whole number from 0 to 9007199254740991, found -3. (config.wrongType)
+  place-list/default.rogen.json:18:3 - error: "servePlaceIds[3]": expected a number, found a string. (config.wrongType)
