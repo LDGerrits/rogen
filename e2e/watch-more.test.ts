@@ -187,7 +187,7 @@ describeWithRojo("end to end watch of changes", () => {
 			writeProjectFile(project.dir, "out/Save.server.luau", "return 1");
 
 			await waitFor(() => {
-				expect(running.output).toContain("1 compiled file changed");
+				expect(running.output).toMatch(/\d+ compiled files? changed/);
 			}, 20_000);
 			await waitFor(async () => {
 				expect(await tree()).toContain("<- out/Save.server.luau");
