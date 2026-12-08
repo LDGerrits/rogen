@@ -1,0 +1,48 @@
+$ mkdir a/default.project.json
+exit 0
+
+$ rogen write a b
+exit 1
+stdout: (not shown)
+stderr:
+  error: a/default.project.json · not written
+  a/default.project.json - error: the project file could not be written: illegal operation on a directory. (output.writeFailed)
+
+$ rogen write a b --json
+exit 1
+stdout:
+  {
+    "changed": false,
+    "configs": [
+      {
+        "config": "a/default.rogen.json",
+        "projectFile": "<dir>/a/default.project.json",
+        "outcome": "notWritten",
+        "diagnostics": [
+          {
+            "file": "<dir>/a/default.project.json",
+            "severity": "error",
+            "code": "output.writeFailed",
+            "message": "the project file could not be written: illegal operation on a directory.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-writefailed"
+          }
+        ]
+      },
+      {
+        "config": "b/default.rogen.json",
+        "projectFile": "<dir>/b/default.project.json",
+        "outcome": "unchanged",
+        "diagnostics": []
+      }
+    ],
+    "plainProjects": []
+  }
+
+$ rogen build a --output out.rbxl
+exit 1
+stderr:
+  error: a/default.project.json · not written
+  a/default.project.json - error: the project file could not be written: illegal operation on a directory. (output.writeFailed)
+
+written:
+  b/default.project.json

@@ -1,0 +1,40 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ touch -d 2020-01-01 src/Save.server.luau src/Hud.client.luau
+exit 0
+
+$ touch out/Types.luau
+exit 0
+
+$ rogen check
+exit 1
+stdout:
+  default.project.json - warning: out/Hud.client.luau, out/Save.server.luau still hold Rogen's placeholders, though newer files were compiled. If the compiler leaves their sources out, add them to globIgnorePaths; else check the compiler's errors. (output.placeholderLeft)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.project.json",
+        "severity": "warning",
+        "code": "output.placeholderLeft",
+        "message": "out/Hud.client.luau, out/Save.server.luau still hold Rogen's placeholders, though newer files were compiled. If the compiler leaves their sources out, add them to globIgnorePaths; else check the compiler's errors.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-placeholderleft"
+      }
+    ]
+  }
+
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  default.project.json - warning: out/Hud.client.luau, out/Save.server.luau still hold Rogen's placeholders, though newer files were compiled. If the compiler leaves their sources out, add them to globIgnorePaths; else check the compiler's errors. (output.placeholderLeft)
+
+written:
+  default.project.json
+  out/Hud.client.luau
+  out/Save.server.luau

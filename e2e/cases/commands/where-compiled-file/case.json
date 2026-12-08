@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["where", "out/server/inventory.luau", "src/server/inventory.ts"],
+		["where", "out/server/inventory.luau", "--json"],
+		["where", "ServerScriptService.inventory", "ReplicatedStorage.Vendor.Lib"],
+		["where", "ServerScriptService.inventory", "--json"]
+	],
+	"rojo": false
+}

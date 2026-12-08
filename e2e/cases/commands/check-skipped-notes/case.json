@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["check", "src/shared/Nope", "src/Missing/", "docs/guide.md", "elsewhere/Loose.luau", "ServerScriptService.Nothing", "src/shared/Util.luau"],
+		["check", "src/shared/Nope", "src/Missing/", "docs/guide.md", "elsewhere/Loose.luau", "ServerScriptService.Nothing", "--json"],
+		["check", "gaem"],
+		["check", "src/shared/Util.luau", "nowhere/At/All.luau"]
+	],
+	"rojo": false
+}

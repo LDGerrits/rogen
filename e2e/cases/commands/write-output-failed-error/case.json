@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["$", "mkdir", "a/default.project.json"],
+		["write", "a", "b"],
+		["write", "a", "b", "--json"],
+		["build", "a", "--output", "out.rbxl"]
+	],
+	"rojo": false
+}

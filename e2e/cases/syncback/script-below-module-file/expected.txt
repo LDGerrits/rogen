@@ -1,0 +1,17 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ReplicatedStorage/Shared/Holder/Alpha was left out: its new parent ReplicatedStorage/Shared/Holder is a module stored as a file, which Rojo can't give children, so its old file src/Pets/Alpha.luau was kept. Make ReplicatedStorage/Shared/Holder a folder module (a folder holding init.luau) in the source, then run syncback again. (syncback.unplaced)
+  Syncback changed nothing.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Holder: ModuleScript  <- src/Holder.luau
+      Pets: Folder
+        Alpha: ModuleScript  <- src/Pets/Alpha.luau

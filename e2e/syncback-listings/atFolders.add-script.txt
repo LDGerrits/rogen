@@ -1,0 +1,3 @@
+Writing src/Shop@Server/Boot2.server.luau
+Writing src/Shop@Client/Hud2.client.luau
+Syncback wrote 2 changes.

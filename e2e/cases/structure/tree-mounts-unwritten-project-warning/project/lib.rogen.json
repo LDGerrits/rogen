@@ -1,0 +1,9 @@
+{
+	"name": "lib",
+	"sourcePaths": [
+		"lib"
+	],
+	"routes": {
+		"*": "ReplicatedStorage"
+	}
+}

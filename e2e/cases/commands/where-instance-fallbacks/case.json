@@ -1,0 +1,28 @@
+{
+	"steps": [
+		[
+			"where",
+			"ReplicatedStorage.shared.Shop.Types:4",
+			"ReplicatedStorage.shared.Shop:4",
+			"ReplicatedStorage.Vendor:2",
+			"ReplicatedStorage.Vendor.Lib:2",
+			"Workspace.Hud",
+			"Workspace.Player.Anim",
+			"ReplicatedStorage.shared.Shop.Missing",
+			"ReplicatedStorage.shared.Gui.Button",
+			"ReplicatedStorage.shared.Fresh.Deep.Thing",
+			"StarterPlayer.StarterPlayerScripts.Hud.Main",
+			"ServerScriptService.Boot",
+			"ReplicatedStorage.Elsewhere.Thing"
+		],
+		[
+			"where",
+			"--json",
+			"ReplicatedStorage.shared.Shop:4",
+			"Workspace.Hud",
+			"Workspace.Player.Anim",
+			"ReplicatedStorage.shared.Fresh.Deep.Thing"
+		]
+	],
+	"rojo": false
+}

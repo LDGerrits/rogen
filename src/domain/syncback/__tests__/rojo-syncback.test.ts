@@ -331,7 +331,7 @@ describe("RojoSyncback", () => {
 				"ServerScriptService",
 				"Shop",
 				["src/Shop/Server/A.luau", "src/Shop/Server/B.luau"],
-				`Delete ${abs("src/Shop/Server/A.luau")}, ${abs("src/Shop/Server/B.luau")}, or put it back`,
+				`ServerScriptService/Shop is gone from the place, but the project file holds it as a node of its own. Delete ${abs("src/Shop/Server/A.luau")}, ${abs("src/Shop/Server/B.luau")}, or put it back in Studio, then run syncback again.`,
 			],
 			[
 				"a service a route makes",
@@ -343,7 +343,7 @@ describe("RojoSyncback", () => {
 					"src/C/Shared/C.luau",
 					"src/D/Shared/D.luau",
 				],
-				"and 1 more, or put it back",
+				`Game/ReplicatedStorage is gone from the place, but the project file holds it as a node of its own. Delete ${abs("src/A/Shared/A.luau")}, ${abs("src/B/Shared/B.luau")}, ${abs("src/C/Shared/C.luau")} and 1 more, or put it back in Studio, then run syncback again.`,
 			],
 		])(
 			"should name the files of %s that Rojo would not remove",
@@ -365,7 +365,7 @@ describe("RojoSyncback", () => {
 					await layoutOf(files)
 				) as DiagnosticsError;
 
-				expect(explained.diagnostics[0].message).toContain(advice);
+				expect(explained.diagnostics[0].message).toBe(advice);
 				expect(explained.diagnostics[0].message).not.toContain(
 					"Remove its node"
 				);

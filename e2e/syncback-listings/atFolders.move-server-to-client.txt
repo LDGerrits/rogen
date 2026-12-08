@@ -1,0 +1,5 @@
+Writing src/Shop@Server/.gitkeep
+Writing src/Shop@Client/ShopService.luau
+Removing src/Shop@Server/ShopService.luau
+Wrote default.project.json.
+Syncback wrote 3 changes.

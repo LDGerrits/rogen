@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["where", "-", "game"],
+		["where", "-", "other"],
+		["where", "-"]
+	],
+	"stdin": "Script 'ServerScriptService.Main', Line 3\nScript 'ServerScriptService.Both', Line 4\n",
+	"rojo": false
+}

@@ -1,0 +1,74 @@
+$ rogen check
+exit 1
+stdout:
+  src/Net/init.meta.json - error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)
+
+$ rogen check src/shared/Hud.client.luau
+exit 1
+stdout:
+  src/Net/init.meta.json - error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)
+stderr:
+  warning: The write stops on the error above, so the paths were checked only as far as it gets; fix it and check again.
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/Net/init.meta.json",
+        "severity": "error",
+        "code": "meta.classNameOnScript",
+        "message": "sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-classnameonscript"
+      }
+    ]
+  }
+
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/Net/init.meta.json - error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)
+
+$ rogen where src/shared/Hud.client.luau
+exit 0
+stdout:
+  src/shared/Hud.client.luau -> ReplicatedStorage/shared/Hud · route shared (folder)
+    no require by this path: a script runs on its own and is not a module
+stderr:
+  src/Net/init.meta.json - error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)
+  The error above stops the write, but none of it is about what you asked; 'rogen check' lists everything to fix.
+
+$ rogen where src/shared/Hud.client.luau --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/shared/Hud.client.luau",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "ReplicatedStorage",
+          "shared",
+          "Hud"
+        ],
+        "route": "shared",
+        "routeMatch": "folder",
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": [],
+    "stoppedBy": [
+      {
+        "file": "<dir>/src/Net/init.meta.json",
+        "severity": "error",
+        "code": "meta.classNameOnScript",
+        "message": "sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-classnameonscript"
+      }
+    ]
+  }

@@ -380,9 +380,14 @@ describe("SyncbackMirror", () => {
 		expect(
 			mirror.dropCompiled("ServerScriptService", "Other")
 		).toBeUndefined();
-		expect(mirror.dropCompiled("ServerScriptService", "Combat")).toEqual(
-			expect.arrayContaining([expect.stringContaining("Combat.luau")])
-		);
+		expect(
+			mirror.dropCompiled("ServerScriptService", "Combat")?.map(toPosix)
+		).toEqual([
+			"~kept/0/Combat.luau",
+			"~kept/0/Combat.meta.json",
+			"~kept/1/Hit.luau",
+			"~kept/1/Hit.meta.json",
+		]);
 		expect(
 			mirror.dropCompiled("ServerScriptService", "Combat")
 		).toBeUndefined();

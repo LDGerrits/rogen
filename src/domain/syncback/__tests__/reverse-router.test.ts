@@ -137,7 +137,7 @@ describe("ReverseRouter", () => {
 
 			expect(router.place(mail)).toMatchObject({
 				kind: "conflict",
-				reason: expect.stringContaining("more than one place"),
+				reason: `files beside it are in more than one place, as many in each: ${abs("lib/Inventory/Server")}, ${abs("src/Inventory/Server")}`,
 			});
 		});
 
@@ -225,7 +225,7 @@ describe("ReverseRouter", () => {
 				})
 			).toMatchObject({
 				kind: "conflict",
-				reason: expect.stringContaining("Sub@Server.luau"),
+				reason: `${abs("src/Inventory/Sub@Server.luau")} makes ServerScriptService/Inventory/Sub, and a file holds no other files; make it a folder with an init file`,
 			});
 		});
 
@@ -539,7 +539,7 @@ describe("ReverseRouter", () => {
 				})
 			).toMatchObject({
 				kind: "conflict",
-				reason: expect.stringContaining("more than one route"),
+				reason: "more than one route puts files there: Server, Admin",
 			});
 		});
 
@@ -556,7 +556,7 @@ describe("ReverseRouter", () => {
 				})
 			).toMatchObject({
 				kind: "conflict",
-				reason: expect.stringContaining("source path"),
+				reason: `no file beside it says which source path holds it: ${abs("src")}, ${abs("lib")}`,
 			});
 		});
 
@@ -646,7 +646,7 @@ describe("ReverseRouter", () => {
 
 			expect(router.place(quest)).toMatchObject({
 				kind: "conflict",
-				reason: expect.stringContaining("source path"),
+				reason: `no file beside it says which source path holds it: ${abs("shared")}, ${abs("place")}`,
 			});
 		});
 	});
@@ -674,9 +674,7 @@ describe("ReverseRouter", () => {
 				})
 			).toMatchObject({
 				kind: "conflict",
-				reason: expect.stringContaining(
-					"make it a folder with an init file, named MouseController@Client/ to keep its route"
-				),
+				reason: `${abs("src/Input/MouseController.luau")} makes StarterPlayer/StarterPlayerScripts/Input/MouseController, and a file holds no other files; make it a folder with an init file, named MouseController@Client/ to keep its route, since the pattern *Controller matches no folder`,
 			});
 		});
 
@@ -694,9 +692,7 @@ describe("ReverseRouter", () => {
 				})
 			).toMatchObject({
 				kind: "conflict",
-				reason: expect.stringContaining(
-					"make it a folder with an init file, and route that folder by its name, since the pattern *Controller matches no folder"
-				),
+				reason: `${abs("src/Input/MouseController.luau")} makes Workspace/Input/MouseController, and a file holds no other files; make it a folder with an init file, and route that folder by its name, since the pattern *Controller matches no folder`,
 			});
 		});
 

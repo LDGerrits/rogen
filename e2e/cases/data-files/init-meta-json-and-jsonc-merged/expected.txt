@@ -1,0 +1,35 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 0
+
+written:
+  default.project.json
+
+default.project.json:
+{
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "shared": {
+        "$className": "Folder",
+        "Net": {
+          "$path": {
+            "optional": "src/Net"
+          }
+        },
+        "$ignoreUnknownInstances": false
+      }
+    }
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Net: Folder  <- src/Net/init.meta.json, src/Net/init.meta.jsonc
+        Send: ModuleScript  <- src/Net/Send.luau

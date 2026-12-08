@@ -1,0 +1,4 @@
+Writing src/Shop/Deep/ShopService.luau
+Writing src/Shop/Deep
+Removing src/Shop/ShopService.luau
+Syncback wrote 3 changes.

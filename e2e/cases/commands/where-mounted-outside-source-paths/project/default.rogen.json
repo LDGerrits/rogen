@@ -1,0 +1,17 @@
+{
+	"sourcePaths": [
+		"src"
+	],
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Vendor": {
+				"$path": "vendor"
+			}
+		}
+	},
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage/shared"
+	}
+}

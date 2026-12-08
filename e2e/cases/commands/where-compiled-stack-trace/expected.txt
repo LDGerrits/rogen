@@ -1,0 +1,14 @@
+$ rogen where -
+stdin:
+  ServerScriptService.inventory:4: attempt to index nil
+  Stack Begin
+  Script 'ServerScriptService.inventory', Line 4 - function load
+  Stack End
+exit 0
+stdout:
+  out/server/inventory.luau:4: attempt to index nil
+  Stack Begin
+  out/server/inventory.luau:4 - function load
+  Stack End
+stderr:
+  note: out/server/inventory.luau is compiled from src/server/inventory.ts, which has the code to change.

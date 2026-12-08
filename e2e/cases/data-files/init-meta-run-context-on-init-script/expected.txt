@@ -1,0 +1,72 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  default.rogen.json - warning: 1 script will never run where it lands: (tree.deadScript)
+    src/Net/init.server.luau (a Script with RunContext Client never runs in ServerScriptService)
+  A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterPlayerScripts, StarterCharacterScripts, StarterGui, StarterPack or ReplicatedFirst. A Script with RunContext Client never runs in ServerScriptService, which clients can't see.
+
+$ rogen check
+exit 1
+stdout:
+  src/Net/init.server.luau - warning: a Script with RunContext Client never runs in ServerScriptService (tree.deadScript)
+
+written:
+  default.project.json
+
+default.project.json:
+{
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "shared": {
+        "$className": "Folder",
+        "Net": {
+          "$className": "Folder",
+          "Send": {
+            "$path": {
+              "optional": "src/Net/Send.luau"
+            }
+          },
+          "$ignoreUnknownInstances": false
+        },
+        "$ignoreUnknownInstances": false
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Net": {
+        "$path": {
+          "optional": "src/Net"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Ui": {
+          "$path": {
+            "optional": "src/Ui"
+          }
+        }
+      }
+    }
+  },
+  "globIgnorePaths": [
+    "src/Net/Send.luau"
+  ]
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Net: Folder
+        Send: ModuleScript  <- src/Net/Send.luau
+  ServerScriptService: ServerScriptService
+    Net: Script  <- src/Net/init.meta.json, src/Net/init.server.luau
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      Ui: LocalScript  <- src/Ui/init.client.luau, src/Ui/init.meta.json

@@ -1,0 +1,17 @@
+{
+	"sourcePaths": [
+		"src"
+	],
+	"tree": {
+		"$className": "DataModel",
+		"ServerScriptService": {
+			"Combat": {
+				"$path": "vendor/combat"
+			}
+		}
+	},
+	"routes": {
+		"server": "ServerScriptService",
+		"shared": "ReplicatedStorage/shared"
+	}
+}

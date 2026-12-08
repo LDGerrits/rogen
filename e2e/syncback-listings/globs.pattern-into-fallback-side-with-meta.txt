@@ -1,0 +1,4 @@
+Writing src/Shop/PayService@Shared.luau
+Writing src/Shop/PayService@Shared.meta.json
+Wrote default.project.json.
+Syncback wrote 2 changes.

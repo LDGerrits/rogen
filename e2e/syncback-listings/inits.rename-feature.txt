@@ -1,0 +1,8 @@
+Writing src/NetX/Types.luau
+Writing src/NetX/init.luau
+Writing src/NetX/Server/Remote.luau
+Removing src/Net/Server
+Removing src/Net/Types.luau
+Removing src/Net/init.luau
+Wrote default.project.json.
+Syncback wrote 6 changes.

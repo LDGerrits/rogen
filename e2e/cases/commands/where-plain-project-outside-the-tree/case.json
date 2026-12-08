@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["where", "other/Loose.luau"],
+		["where", "other/Loose.luau", "--json"]
+	],
+	"rojo": false
+}

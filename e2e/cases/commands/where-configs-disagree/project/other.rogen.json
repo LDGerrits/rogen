@@ -1,0 +1,10 @@
+{
+	"name": "other",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"client": "StarterPlayer/StarterPlayerScripts",
+		"*": "ReplicatedStorage/shared"
+	}
+}

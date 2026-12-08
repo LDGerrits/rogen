@@ -1,0 +1,1 @@
+{ "name":"Game", "tree":{"$className":"DataModel"}, "sourcePaths":["src"], "routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*Controller":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/shared"} }

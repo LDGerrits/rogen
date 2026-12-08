@@ -1,0 +1,10 @@
+{
+	"steps": [
+		["check"],
+		["check", "--json"],
+		["write"],
+		["write", "lib", "sub"],
+		["check"]
+	],
+	"rojo": false
+}

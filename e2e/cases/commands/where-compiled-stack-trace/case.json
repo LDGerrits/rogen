@@ -1,0 +1,5 @@
+{
+	"steps": [["where", "-"]],
+	"stdin": "ServerScriptService.inventory:4: attempt to index nil\nStack Begin\nScript 'ServerScriptService.inventory', Line 4 - function load\nStack End\n",
+	"rojo": false
+}

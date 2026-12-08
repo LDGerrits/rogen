@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["write"],
+		["check", "src/New.luau"],
+		["check", "src/New.luau", "--json"],
+		["check"]
+	]
+}

@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["check", "other/Loose.luau", "src/shared/Hello.luau"],
+		["check", "other/Loose.luau", "--json"]
+	],
+	"rojo": false
+}
