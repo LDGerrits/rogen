@@ -190,6 +190,18 @@ describe("fmt-project command", () => {
 		expect(document.changed).toBe(false);
 	});
 
+	it("should say it could not look for a config when the folder can't be listed", async () => {
+		jest.spyOn(harness.fs, "readDirectory").mockRejectedValue(
+			new Error("permission denied")
+		);
+
+		const result = await fmt();
+
+		expect((result as ResultError<Error>).error.message).toBe(
+			"Could not look for a config file in /repo: permission denied"
+		);
+	});
+
 	it("should tell a config it can't read, and exit 1", async () => {
 		await harness.fs.writeFile("/repo/default.rogen.json", CONFIG);
 		jest.spyOn(harness.fs, "readFile").mockRejectedValue(
