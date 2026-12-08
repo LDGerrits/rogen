@@ -1,4 +1,4 @@
-$ rogen where src/Hud.client.luau src/Util.luau
+$ rogen where src/Hud.client.luau src/Util.luau docs/readme.txt ServerScriptService.Nothing
 exit 0
 stdout:
   game.rogen.json: src/Hud.client.luau -> ReplicatedStorage/shared/Hud · route * (fallback)
@@ -8,8 +8,11 @@ stdout:
     other.rogen.json: no require by this path: a script runs on its own and is not a module
   src/Util.luau -> ReplicatedStorage/shared/Util · route * (fallback)
     require(game:GetService("ReplicatedStorage").shared.Util)
+  ServerScriptService.Nothing -> no file places it
+stderr:
+  note: docs/readme.txt: no config reads it.
 
-$ rogen where src/Hud.client.luau --json
+$ rogen where src/Hud.client.luau docs/readme.txt ServerScriptService.Nothing --json
 exit 0
 stdout:
   {
@@ -49,7 +52,32 @@ stdout:
         "route": "client",
         "routeMatch": "suffix",
         "diagnostics": []
+      },
+      {
+        "config": "game.rogen.json",
+        "instance": "ServerScriptService.Nothing",
+        "status": "noFile",
+        "diagnostics": []
+      },
+      {
+        "config": "other.rogen.json",
+        "instance": "ServerScriptService.Nothing",
+        "status": "noFile",
+        "diagnostics": []
       }
     ],
-    "diagnostics": []
+    "diagnostics": [],
+    "skipped": [
+      {
+        "path": "<dir>/docs/readme.txt",
+        "reason": "noConfig"
+      }
+    ]
   }
+
+$ rogen check src/Util.luau docs/readme.txt ServerScriptService.Nothing src/Absent/
+exit 0
+stderr:
+  note: docs/readme.txt: no config reads it.
+  note: src/Absent: does not exist, so there is nothing to check. Check the spelling.
+  note: ServerScriptService.Nothing: no file places it, so there is nothing to check.

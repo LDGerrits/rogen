@@ -1,7 +1,8 @@
 {
 	"steps": [
-		["where", "src/Hud.client.luau", "src/Util.luau"],
-		["where", "src/Hud.client.luau", "--json"]
+		["where", "src/Hud.client.luau", "src/Util.luau", "docs/readme.txt", "ServerScriptService.Nothing"],
+		["where", "src/Hud.client.luau", "docs/readme.txt", "ServerScriptService.Nothing", "--json"],
+		["check", "src/Util.luau", "docs/readme.txt", "ServerScriptService.Nothing", "src/Absent/"]
 	],
 	"rojo": false
 }

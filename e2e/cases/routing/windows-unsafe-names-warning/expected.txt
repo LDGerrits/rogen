@@ -1,4 +1,4 @@
-$ touch src/Bad?Name.luau src/aux.luau src/Tail .luau src/back\slash.luau
+$ touch src/Bad?Name.luau src/aux.luau src/Tail .luau src/back\slash.luau src/Bad�Name.luau
 exit 0
 
 $ mkdir src/Dir.
@@ -12,6 +12,7 @@ exit 0
 stdout: (not shown)
 stderr:
   src/Bad?Name.luau - warning: its name has "?", which Windows file names cannot hold. Rename it so a checkout works on every system. (scan.portableName)
+  src/Bad�Name.luau - warning: its name has bytes that are not valid UTF-8, which Rojo cannot read, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
   src/Dir. - warning: its name ends in a space or a dot, which Windows removes from the end of a name. Rename it so a checkout works on every system. (scan.portableName)
   src/aux.luau - warning: its name is the name of a Windows device, which Windows cannot create. Rename it so a checkout works on every system. (scan.portableName)
   src/back\slash.luau - warning: its name has a backslash, which is read as a folder separator, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
@@ -20,6 +21,7 @@ $ rogen check
 exit 1
 stdout:
   src/Bad?Name.luau - warning: its name has "?", which Windows file names cannot hold. Rename it so a checkout works on every system. (scan.portableName)
+  src/Bad�Name.luau - warning: its name has bytes that are not valid UTF-8, which Rojo cannot read, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
   src/Dir. - warning: its name ends in a space or a dot, which Windows removes from the end of a name. Rename it so a checkout works on every system. (scan.portableName)
   src/aux.luau - warning: its name is the name of a Windows device, which Windows cannot create. Rename it so a checkout works on every system. (scan.portableName)
   src/back\slash.luau - warning: its name has a backslash, which is read as a folder separator, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
@@ -34,6 +36,13 @@ stdout:
         "severity": "warning",
         "code": "scan.portableName",
         "message": "its name has \"?\", which Windows file names cannot hold. Rename it so a checkout works on every system.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      },
+      {
+        "file": "<dir>/src/Bad�Name.luau",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name has bytes that are not valid UTF-8, which Rojo cannot read, so Rogen leaves it out. Rename it to put it in the game.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
       },
       {
@@ -74,6 +83,7 @@ stdout:
 written:
   default.project.json
   src/Bad?Name.luau
+  src/Bad�Name.luau
   src/Dir./Inner.luau
   src/Tail .luau
   src/aux.luau
