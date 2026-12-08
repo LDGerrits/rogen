@@ -1,0 +1,26 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"dotted": "ServerStorage.Shared",
+		"dottedDeep": "ServerStorage.Shared/Net",
+		"slash": "/ServerStorage",
+		"slashUnknown": "/Nowhere",
+		"doubled": "ServerStorage//Net",
+		"trailing": "ServerStorage/",
+		"dot": "ServerStorage/./Net",
+		"parent": "ServerStorage/../Net",
+		"lower": "serverstorage",
+		"typo": "ServerScriptServise",
+		"container": "PlayerScripts",
+		"containerTypo": "StarterPlayerScript",
+		"far": "Qwertyuiop",
+		"empty": "",
+		"*": "ReplicatedStorage"
+	},
+	"tree": {
+		"$className": "DataModel"
+	}
+}

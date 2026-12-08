@@ -1,0 +1,23 @@
+{
+	"steps": [
+		["where", "game.Players.Me.PlayerGui.Menu.Open"],
+		["where", "Players/Me/PlayerGui/Menu/Open"],
+		["where", "Players.Me.PlayerGui.Menu.Open:5"],
+		["where", "Players.Me.PlayerGui"],
+		["where", "Players.Me.Backpack.Tool"],
+		["where", "Players.Me.PlayerScripts.X"],
+		["where", "game.Workspace.Me.Animate"],
+		["where", "Workspace.Me.Animate:4"],
+		["where", "Workspace.Me.Animate.Sub"],
+		["where", "Workspace.Me"],
+		["where", "Workspace"],
+		["where", "StarterGui.Menu.Open."],
+		["where", "StarterGui/Menu/Open/"],
+		["where", "'StarterGui.Menu.Open', Line 12"],
+		["where", "Script 'StarterGui.Menu.Open', line 3"],
+		["where", "Foo.Bar"],
+		["where", "game.Foo"],
+		["where", "Players.Me"]
+	],
+	"rojo": false
+}

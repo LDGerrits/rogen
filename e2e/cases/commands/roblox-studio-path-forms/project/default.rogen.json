@@ -1,0 +1,15 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"Menu": "StarterGui/Menu",
+		"Rig": "StarterPlayer/StarterCharacterScripts",
+		"Bag": "StarterPack",
+		"*": "ReplicatedStorage"
+	},
+	"tree": {
+		"$className": "DataModel"
+	}
+}
