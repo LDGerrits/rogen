@@ -1,0 +1,31 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "Big": 1e21,
+        "Edge": 1e16,
+        "EdgeBelow": 1000000000000000.0,
+        "Gravity": 196.2,
+        "Huge": 1.2345678901234568e20,
+        "Max": 1.7976931348623157e308,
+        "Negative": -0.5,
+        "NegativeZero": -0.0,
+        "Small": 1e-7,
+        "Third": 0.3333333333333333,
+        "Tiny": 0.00001,
+        "Whole": 3.0,
+        "Zero": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"Game","tree":{"$className":"DataModel","Workspace":{"$className":"Workspace","$properties":{"Gravity":196.2,"Big":1e21,"Small":1e-7,"Whole":3,"Negative":-0.5,"Tiny":0.00001,"Huge":123456789012345680000,"Edge":1e16,"EdgeBelow":1e15,"Zero":0,"NegativeZero":-0,"Third":0.3333333333333333,"Max":1.7976931348623157e308}}}}

@@ -1,0 +1,46 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "Attributes": {
+          "Attributes": {
+            "Plain": 1.5,
+            "Typed": {
+              "Float32": 0.1
+            }
+          }
+        }
+      },
+      "$attributes": {
+        "Name": "x",
+        "Nested": {
+          "Attributes": {
+            "Inner": 0.25
+          }
+        },
+        "On": true,
+        "Pair": {
+          "Vector2": [
+            0.1,
+            2.0
+          ]
+        },
+        "Speed": 16.5,
+        "Typed": {
+          "Float64": 0.1
+        },
+        "Whole": 3.0
+      }
+    }
+  }
+}

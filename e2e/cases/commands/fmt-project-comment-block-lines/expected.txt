@@ -1,0 +1,29 @@
+$ rogen fmt-project
+exit 0
+
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "Game",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    /*
+     * A comment over
+     * several lines.
+     */
+    "server": "ServerScriptService",
+    /* deeper than its entry
+       keeps its extra indent */
+    "*": "ReplicatedStorage"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}

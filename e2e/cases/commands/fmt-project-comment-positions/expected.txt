@@ -1,0 +1,43 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+// before the document
+/* block before */
+{
+  // opening of the document
+  /* between */
+  "name": "Game", // beside name
+  "sourcePaths": [
+    // opening of the list
+    "src", // beside src
+    /* above lib */
+    "lib",
+    "tools" /* after tools */
+    // closing of the list
+  ],
+  "routes": {
+    // first of routes
+    "server": "ServerScriptService", /* beside server */
+    /* above fallback */
+    "*": "ReplicatedStorage"
+    // closing of routes
+  },
+  "tree": {
+    "$className": "DataModel",
+    "Lighting": {
+      "$properties": {
+        "Brightness": 2.0 // beside brightness
+      }
+    },
+    "Workspace": {
+      /* inside empty */
+    }
+    // closing of the tree
+  }
+  // closing of the document
+}
+// after the document

@@ -1,0 +1,23 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      // nothing in it
+      /* none */
+    }
+  },
+  "servePlaceIds": [
+    1, // first
+    2,
+    3
+    // the duplicate
+  ]
+}

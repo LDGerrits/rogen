@@ -1,0 +1,7 @@
+{
+	"name": "Game",
+	"serveAddress": "2001:0DB8:0000:0000:0000:FF00:0042:8329",
+	"tree": {
+		"$className": "DataModel"
+	}
+}

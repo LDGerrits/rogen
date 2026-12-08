@@ -1,0 +1,124 @@
+$ rogen fmt-project v6-loopback v6-short-loopback v6-padded v6-longest-run v6-first-of-tie v6-single-zero v6-unspecified v6-mapped v6-mapped-dotted v6-dotted-tail v6-compressed-tail v4-plain
+exit 0
+
+written:
+  v4-plain/default.rogen.json
+  v6-compressed-tail/default.rogen.json
+  v6-dotted-tail/default.rogen.json
+  v6-first-of-tie/default.rogen.json
+  v6-longest-run/default.rogen.json
+  v6-loopback/default.rogen.json
+  v6-mapped-dotted/default.rogen.json
+  v6-mapped/default.rogen.json
+  v6-padded/default.rogen.json
+  v6-short-loopback/default.rogen.json
+  v6-single-zero/default.rogen.json
+  v6-unspecified/default.rogen.json
+
+v4-plain/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "127.0.0.1"
+}
+
+v6-compressed-tail/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "1:2::"
+}
+
+v6-dotted-tail/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "1:2:3:4:5:6:102:304"
+}
+
+v6-first-of-tie/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "1::2:0:0:3:4"
+}
+
+v6-longest-run/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "1:0:0:2::3"
+}
+
+v6-loopback/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "::1"
+}
+
+v6-mapped-dotted/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "::ffff:192.168.0.1"
+}
+
+v6-mapped/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "::ffff:192.168.0.1"
+}
+
+v6-padded/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "2001:db8::ff00:42:8329"
+}
+
+v6-short-loopback/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "::1"
+}
+
+v6-single-zero/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "1:2:3:0:5:6:7:8"
+}
+
+v6-unspecified/default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  },
+  "serveAddress": "::"
+}
