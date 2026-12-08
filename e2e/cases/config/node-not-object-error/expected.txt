@@ -1,0 +1,12 @@
+$ rogen write number null nested string
+exit 1
+stdout: (not shown)
+stderr:
+  error: number/default.rogen.json · not loaded
+  number/default.rogen.json:12:12 - error: "tree.Lobby": expected an object, found a number. (config.wrongType)
+  error: null/default.rogen.json · not loaded
+  null/default.rogen.json:12:12 - error: "tree.Lobby": expected an object, found null. (config.wrongType)
+  error: nested/default.rogen.json · not loaded
+  nested/default.rogen.json:14:13 - error: "tree.Workspace.Lobby" must be an object. (config.wrongType)
+  error: string/default.rogen.json · not loaded
+  string/default.rogen.json:12:12 - error: "tree.Lobby": expected an object, found a string. (config.wrongType)

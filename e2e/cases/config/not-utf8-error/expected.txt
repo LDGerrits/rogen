@@ -1,0 +1,11 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.rogen.json · not loaded
+  default.rogen.json:1:1 - error: the config could not be read: the file is not UTF-8 (Windows PowerShell's > writes UTF-16). Save it as UTF-8. (config.unreadable)
+
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json:1:1 - error: the config could not be read: the file is not UTF-8 (Windows PowerShell's > writes UTF-16). Save it as UTF-8. (config.unreadable)

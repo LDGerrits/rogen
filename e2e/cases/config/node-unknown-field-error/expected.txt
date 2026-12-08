@@ -1,0 +1,10 @@
+$ rogen write typo far deep
+exit 1
+stdout: (not shown)
+stderr:
+  error: typo/default.rogen.json · not loaded
+  typo/default.rogen.json:13:17 - error: "tree.Lobby.$clasName" is not a field of a node. Did you mean "$className"? (config.unknownField)
+  error: far/default.rogen.json · not loaded
+  far/default.rogen.json:13:19 - error: "tree.Lobby.$zzzzzzzzzz" is not a field of a node. Remove it. (config.unknownField)
+  error: deep/default.rogen.json · not loaded
+  deep/default.rogen.json:15:19 - error: "tree.Workspace.Lobby.$propertes" is not a field of a node. Did you mean "$properties"? (config.unknownField)

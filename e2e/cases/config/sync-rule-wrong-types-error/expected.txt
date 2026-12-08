@@ -1,0 +1,8 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.rogen.json · not loaded
+  default.rogen.json:16:15 - error: "syncRules[0].exclude": expected a string, found a number. (config.wrongType)
+  default.rogen.json:20:15 - error: "syncRules[1].pattern": expected a string, found a number. (config.wrongType)
+  default.rogen.json:23:3 - error: "syncRules[2]": expected an object, found a string. (config.wrongType)

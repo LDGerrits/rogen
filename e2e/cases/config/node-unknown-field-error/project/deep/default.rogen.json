@@ -1,0 +1,21 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage"
+	},
+	"tree": {
+		"$className": "DataModel",
+		"Workspace": {
+			"$className": "Workspace",
+			"Lobby": {
+				"$propertes": {
+					"Name": "x"
+				}
+			}
+		}
+	}
+}
