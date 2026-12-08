@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`CoreInitService write should put the folder back when a file can't be written 1`] = `"IoError: Failed to write default.rogen.json: disk full"`;
+
+exports[`CoreInitService write should put the folder back when a rename fails during a migration 1`] = `"IoError: Failed to rename src/Features/Combat/Combat_Server.luau to src/Features/Combat/Combat@server.luau: locked"`;
+
+exports[`CoreInitService write should stop and put the folder back when shut down in the middle 1`] = `"CancelledError: init stopped before it finished, and put the folder back as it was."`;
+
+exports[`CoreInitService write should write every planned file and report each one 1`] = `
+[
+  "file .gitignore",
+  "file src/Greeter/shared/Greeting.luau",
+  "file src/Greeter/server/Greeter.server.luau",
+  "file src/Greeter/client/Greeter.client.luau",
+  "file README.md",
+  "file AGENTS.md",
+  "file default.rogen.json",
+  "git",
+]
+`;
+
+exports[`CoreInitService write should write nothing in a dry run, and still list what it would write 1`] = `
+[
+  "file .gitignore",
+  "file src/Greeter/shared/Greeting.luau",
+  "file src/Greeter/server/Greeter.server.luau",
+  "file src/Greeter/client/Greeter.client.luau",
+  "file README.md",
+  "file AGENTS.md",
+  "file default.rogen.json",
+  "git",
+]
+`;

@@ -77,7 +77,11 @@ class SeamProcessService extends MockProcessService {
 		if (file === ROJO && args[0] === "sourcemap")
 			return ok({ code: 1, stdout: "", stderr: "not read here" });
 		if (path.basename(file) === "git")
-			return ok({ code: 1, stdout: "", stderr: "" });
+			return ok({
+				code: args[0] === "init" ? 0 : 1,
+				stdout: "",
+				stderr: "",
+			});
 		return super.exec(file, args, options);
 	}
 }
@@ -112,7 +116,8 @@ export function initSeamOf(
 	prompt: PromptService,
 	files: MemoryFileSystemService,
 	profile: ToolProfile = "rojo",
-	cwd = SEAM_DIRECTORY
+	cwd = SEAM_DIRECTORY,
+	lifecycle: MockLifecycleService = new MockLifecycleService()
 ): InitSeam {
 	const processes = new SeamProcessService(profile);
 	const checks = new ConfigChecks();
@@ -128,7 +133,7 @@ export function initSeamOf(
 	services.set(ToolchainService, new SyncDescriptor(CoreToolchainService));
 	services.set(WriteService, new SyncDescriptor(CoreWriteService));
 	services.set(InitService, new SyncDescriptor(CoreInitService));
-	services.set(LifecycleService, new MockLifecycleService());
+	services.set(LifecycleService, lifecycle);
 	services.set(ProcessService, processes);
 	services.set(ToolLocator, new SyncDescriptor(CoreToolLocator));
 	const instantiation = new CoreInstantiationService(services, true);

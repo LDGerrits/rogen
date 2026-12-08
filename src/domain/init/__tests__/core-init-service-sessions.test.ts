@@ -22,6 +22,7 @@ const FOLDERS: Readonly<Record<string, readonly [string, InitChoices]>> = {
 	config: ["init/config-exists", {}],
 	"config with --agent-rules": ["init/config-exists", { agentRules: true }],
 	"roblox-ts": ["init/routing-roblox-ts", {}],
+	"code outside the source path": ["init/code-outside-source-path", {}],
 };
 
 type Phase = "first pass" | "customise";
