@@ -224,6 +224,32 @@ describeOnPosix("end to end serve with a fake Rojo", () => {
 		}, 40_000);
 	});
 
+	describe("how Rojo is started", () => {
+		beforeAll(() => {
+			delete process.env.RUST_LOG;
+		});
+
+		it.each([
+			[[], {}, "info,librojo::web=debug", "serve"],
+			[["-v"], {}, "info,librojo=debug", "-v"],
+			[["-vv"], {}, "info,librojo=trace", "-vv"],
+			[[], { RUST_LOG: "warn" }, "warn,librojo::web=debug", "serve"],
+		] as const)(
+			"should start it with %j and %j as the log filter %s",
+			async (args, env, filter, flag) => {
+				const serving = serve.start(args, "serve", env);
+				await serving.waitFor(() => {
+					expect(serving.output).toContain("Serving ");
+				}, 20_000);
+
+				expect(serve.fake.logFilters()).toEqual([filter]);
+				expect(serve.fake.calls()[0]).toContain(flag);
+				expect(serve.fake.calls()[0]).toContain(`--port ${serve.port}`);
+			},
+			40_000
+		);
+	});
+
 	describe("while Rojo is slow to answer", () => {
 		it("should warn after ten seconds that Rojo hasn't answered, and serve once it does", async () => {
 			serve.fake.configure({ listenAfterMs: 12_000 });

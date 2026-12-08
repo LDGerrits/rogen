@@ -15,6 +15,7 @@ export interface FakeLaunch {
 	exitCode?: number;
 	noListen?: boolean;
 	crash?: boolean;
+	noBuild?: boolean;
 }
 
 export interface FakeRojoControl extends FakeLaunch {
@@ -58,6 +59,7 @@ const count = Number(read("fake-rojo.launches") || "0");
 fs.writeFileSync(counter, String(count + 1));
 fs.appendFileSync(path.join(dir, "fake-rojo.pids"), process.pid + "\n");
 fs.appendFileSync(path.join(dir, "fake-rojo.calls"), args.join(" ") + "\n");
+fs.appendFileSync(path.join(dir, "fake-rojo.env"), (process.env.RUST_LOG || "-") + "\n");
 const launches = control.launches || [];
 const launch = Object.assign(
 	{},
@@ -65,14 +67,16 @@ const launch = Object.assign(
 	launches.length > 0 ? launches[Math.min(count, launches.length - 1)] : {}
 );
 const flag = (name) => {
-	const at = args.indexOf(name);
-	return at < 0 ? undefined : args[at + 1];
+	const at = args.findIndex((arg) => arg === name || arg.startsWith(name + "="));
+	if (at < 0) return undefined;
+	return args[at].includes("=") ? args[at].split("=")[1] : args[at + 1];
 };
+const output = () => flag("-o") || flag("--output");
 const projectFile = args[1] && !args[1].startsWith("-") ? args[1] : undefined;
 const projectName = () => {
 	if (launch.project) return launch.project;
 	try {
-		return JSON.parse(fs.readFileSync(projectFile, "utf8")).name;
+		return JSON.parse(fs.readFileSync(projectFile, "utf8")).name || "Game";
 	} catch {
 		return "Fake";
 	}
@@ -90,9 +94,9 @@ const exitNow = (code) => process.exit(code);
 
 let seen = read("fake-rojo.cmd").split("\n").filter(Boolean).length;
 const built = () => {
-	const target = flag("-o") || flag("--output");
+	const target = output();
 	if (args[0] === "sourcemap") {
-		if (target) err("Created sourcemap at " + target);
+		if (target) out("Created sourcemap at " + target);
 		else out('{"name":"' + projectName() + '"}');
 	} else out("Built project to " + target);
 };
@@ -147,19 +151,15 @@ if (args[0] === "serve") {
 		}, launch.listenAfterMs || 0);
 	}
 } else {
-	out(
-		args[0] === "build"
-			? "Building project '" + projectName() + "'"
-			: "Running " + args[0]
-	);
+	if (args[0] === "build") out("Building project '" + projectName() + "'");
 	for (const line of launch.say || []) err(line);
 	for (const line of launch.sayOut || []) out(line);
 	if (args.includes("--watch")) {
-		built();
+		if (!launch.noBuild) built();
 		afterwards();
 	} else {
 		if (args[0] === "build" || args[0] === "sourcemap") {
-			const target = flag("-o") || flag("--output");
+			const target = output();
 			if (target) fs.writeFileSync(path.resolve(target), "fake");
 		}
 		if (launch.exitCode) exitNow(launch.exitCode);
@@ -176,6 +176,7 @@ export function createFakeRojo(): {
 	command(line: string): void;
 	launches(): number;
 	calls(): string[];
+	logFilters(): string[];
 	dispose(): void;
 } {
 	if (WINDOWS)
@@ -196,6 +197,7 @@ export function createFakeRojo(): {
 			fs.appendFileSync(file("fake-rojo.cmd"), `${line}\n`),
 		launches: () => Number(lines("fake-rojo.launches")[0] ?? 0),
 		calls: () => lines("fake-rojo.calls"),
+		logFilters: () => lines("fake-rojo.env"),
 		dispose: () => {
 			for (const pid of lines("fake-rojo.pids")) {
 				try {

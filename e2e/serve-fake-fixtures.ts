@@ -59,14 +59,24 @@ export function useFakeServe(
 		get records() {
 			return path.join(records, "rogen-serve");
 		},
-		start(args: readonly string[] = [], command = "serve") {
+		start(
+			args: readonly string[] = [],
+			command = "serve",
+			extraEnv: Readonly<Record<string, string>> = {}
+		) {
 			const session = new RunningRogen(
 				bundle.cli,
 				project.dir,
 				args,
 				project.dir,
 				command,
-				{ ...fake.env, TMPDIR: records, TEMP: records, TMP: records }
+				{
+					...fake.env,
+					TMPDIR: records,
+					TEMP: records,
+					TMP: records,
+					...extraEnv,
+				}
 			);
 			sessions.push(session);
 			return session;
