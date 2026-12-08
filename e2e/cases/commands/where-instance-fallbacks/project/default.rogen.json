@@ -1,0 +1,20 @@
+{
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"server": "ServerScriptService",
+		"character": "StarterPlayer/StarterCharacterScripts",
+		"client": "StarterPlayer/StarterPlayerScripts",
+		"shared": "ReplicatedStorage/shared",
+		"*": "ReplicatedStorage/shared"
+	},
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Vendor": {
+				"$path": "vendor"
+			}
+		}
+	}
+}

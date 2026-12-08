@@ -1,0 +1,21 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/Hud/Server - error: "Server" differs from the route "server" only in letter case, so it routes nothing. Spell it "server", or, if the script beside it requires it as a child, add the route "shared": "ReplicatedStorage/shared" and a marker file @shared in it to keep it there. (route.caseMismatch)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/Hud/Server",
+        "severity": "error",
+        "code": "route.caseMismatch",
+        "message": "\"Server\" differs from the route \"server\" only in letter case, so it routes nothing. Spell it \"server\", or, if the script beside it requires it as a child, add the route \"shared\": \"ReplicatedStorage/shared\" and a marker file @shared in it to keep it there.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-casemismatch"
+      }
+    ]
+  }

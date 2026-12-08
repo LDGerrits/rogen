@@ -1,0 +1,15 @@
+{
+	"name": "game",
+	"syncRules": [
+		{ "pattern": "*.md", "use": "text", "sufix": ".md" }
+	],
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"server": "ServerScriptService",
+		"shared": "ReplicatedStorage/shared",
+		"*": "ReplicatedStorage/shared"
+	},
+	"compiledPath": "out"
+}

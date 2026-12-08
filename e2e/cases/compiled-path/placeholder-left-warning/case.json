@@ -1,0 +1,11 @@
+{
+	"steps": [
+		["write"],
+		["$", "touch", "-d", "2020-01-01", "src/Save.server.luau", "src/Hud.client.luau"],
+		["$", "touch", "out/Types.luau"],
+		["check"],
+		["check", "--json"],
+		["write"]
+	],
+	"rojo": false
+}

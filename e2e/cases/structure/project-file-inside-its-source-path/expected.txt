@@ -1,0 +1,23 @@
+$ rogen check
+exit 0
+
+$ rogen where default.project.json Loose.luau
+exit 0
+stdout:
+  default.project.json -> ignored · matches default.project.json
+  Loose.luau -> ReplicatedStorage/shared/Loose · route * (fallback)
+    require(game:GetService("ReplicatedStorage").shared.Loose)
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Loose: ModuleScript  <- Loose.luau
+      rokit: ModuleScript  <- rokit.toml

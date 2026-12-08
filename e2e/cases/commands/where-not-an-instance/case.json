@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["where", "src/shared/icon.png", "src/shared/Util.luau"],
+		["where", "src/shared/icon.png", "--json"]
+	],
+	"rojo": false
+}

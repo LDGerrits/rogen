@@ -1,0 +1,101 @@
+$ touch src/Bad?Name.luau src/aux.luau src/Tail .luau src/back\slash.luau src/Bad�Name.luau
+exit 0
+
+$ mkdir src/Dir.
+exit 0
+
+$ touch src/Dir./Inner.luau
+exit 0
+
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  src/Bad?Name.luau - warning: its name has "?", which Windows file names cannot hold. Rename it so a checkout works on every system. (scan.portableName)
+  src/Bad�Name.luau - warning: its name has bytes that are not valid UTF-8, which Rojo cannot read, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
+  src/Dir. - warning: its name ends in a space or a dot, which Windows removes from the end of a name. Rename it so a checkout works on every system. (scan.portableName)
+  src/aux.luau - warning: its name is the name of a Windows device, which Windows cannot create. Rename it so a checkout works on every system. (scan.portableName)
+  src/back\slash.luau - warning: its name has a backslash, which is read as a folder separator, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
+
+$ rogen check
+exit 1
+stdout:
+  src/Bad?Name.luau - warning: its name has "?", which Windows file names cannot hold. Rename it so a checkout works on every system. (scan.portableName)
+  src/Bad�Name.luau - warning: its name has bytes that are not valid UTF-8, which Rojo cannot read, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
+  src/Dir. - warning: its name ends in a space or a dot, which Windows removes from the end of a name. Rename it so a checkout works on every system. (scan.portableName)
+  src/aux.luau - warning: its name is the name of a Windows device, which Windows cannot create. Rename it so a checkout works on every system. (scan.portableName)
+  src/back\slash.luau - warning: its name has a backslash, which is read as a folder separator, so Rogen leaves it out. Rename it to put it in the game. (scan.portableName)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/Bad?Name.luau",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name has \"?\", which Windows file names cannot hold. Rename it so a checkout works on every system.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      },
+      {
+        "file": "<dir>/src/Bad�Name.luau",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name has bytes that are not valid UTF-8, which Rojo cannot read, so Rogen leaves it out. Rename it to put it in the game.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      },
+      {
+        "file": "<dir>/src/Dir.",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name ends in a space or a dot, which Windows removes from the end of a name. Rename it so a checkout works on every system.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      },
+      {
+        "file": "<dir>/src/aux.luau",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name is the name of a Windows device, which Windows cannot create. Rename it so a checkout works on every system.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      },
+      {
+        "file": "<dir>/src/back\\slash.luau",
+        "severity": "warning",
+        "code": "scan.portableName",
+        "message": "its name has a backslash, which is read as a folder separator, so Rogen leaves it out. Rename it to put it in the game.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-portablename"
+      }
+    ]
+  }
+
+$ rogen where src
+exit 0
+stdout:
+  src/Bad?Name.luau -> ReplicatedStorage/shared/Bad?Name · route * (fallback)
+    warning: its name has "?", which Windows file names cannot hold. Rename it so a checkout works on every system. (scan.portableName)
+  src/Dir./Inner.luau -> ReplicatedStorage/shared/Dir./Inner · route * (fallback)
+  src/Fine.luau -> ReplicatedStorage/shared/Fine · route * (fallback)
+  src/Tail .luau -> ReplicatedStorage/shared/Tail  · route * (fallback)
+  src/aux.luau -> ReplicatedStorage/shared/aux · route * (fallback)
+    warning: its name is the name of a Windows device, which Windows cannot create. Rename it so a checkout works on every system. (scan.portableName)
+
+written:
+  default.project.json
+  src/Bad?Name.luau
+  src/Bad�Name.luau
+  src/Dir./Inner.luau
+  src/Tail .luau
+  src/aux.luau
+  src/back\slash.luau
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Bad?Name: ModuleScript  <- src/Bad?Name.luau
+      Dir.: Folder
+        Inner: ModuleScript  <- src/Dir./Inner.luau
+      Fine: ModuleScript  <- src/Fine.luau
+      Tail : ModuleScript  <- src/Tail .luau
+      aux: ModuleScript  <- src/aux.luau

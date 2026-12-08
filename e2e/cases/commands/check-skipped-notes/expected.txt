@@ -1,0 +1,51 @@
+$ rogen check src/shared/Nope src/Missing/ docs/guide.md elsewhere/Loose.luau ServerScriptService.Nothing src/shared/Util.luau
+exit 0
+stderr:
+  note: docs/guide.md: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+  note: elsewhere/Loose.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+  note: src/shared/Nope: does not exist, so there is nothing to check. Check the spelling.
+  note: src/Missing: does not exist, so there is nothing to check. Check the spelling.
+  note: ServerScriptService.Nothing: no file places it, so there is nothing to check.
+
+$ rogen check src/shared/Nope src/Missing/ docs/guide.md elsewhere/Loose.luau ServerScriptService.Nothing --json
+exit 0
+stdout:
+  {
+    "diagnostics": [],
+    "skipped": [
+      {
+        "path": "<dir>/docs/guide.md",
+        "reason": "outsideSourcePaths",
+        "config": "default.rogen.json"
+      },
+      {
+        "path": "<dir>/elsewhere/Loose.luau",
+        "reason": "outsideSourcePaths",
+        "config": "default.rogen.json"
+      },
+      {
+        "path": "<dir>/src/shared/Nope",
+        "reason": "notFound",
+        "config": "default.rogen.json"
+      },
+      {
+        "path": "<dir>/src/Missing",
+        "reason": "notFound",
+        "config": "default.rogen.json"
+      },
+      {
+        "path": "ServerScriptService.Nothing",
+        "reason": "noFile"
+      }
+    ]
+  }
+
+$ rogen check gaem
+exit 2
+stderr:
+  error: "gaem" is not a config here, and no file or folder has that name. Name one of default, or a path.
+
+$ rogen check src/shared/Util.luau nowhere/At/All.luau
+exit 0
+stderr:
+  note: nowhere/At/All.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.

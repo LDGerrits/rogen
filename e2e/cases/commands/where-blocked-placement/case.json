@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["where", "src/Save.luau", "src", "docs/readme.txt", "default.rogen.json"],
+		["where", "src/Save.luau", "docs/readme.txt", "--json"]
+	],
+	"rojo": false
+}

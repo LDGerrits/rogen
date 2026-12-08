@@ -1,0 +1,40 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  src/server/Net/init.meta.json - warning: this folder shares "ServerScriptService/Net" with Net.server.luau, so its meta applies to nothing. Put it in Net.meta.json beside the script, or turn the folder into an init folder. (meta.sharedWithScript)
+
+$ rogen check
+exit 1
+stdout:
+  src/server/Net/init.meta.json - warning: this folder shares "ServerScriptService/Net" with Net.server.luau, so its meta applies to nothing. Put it in Net.meta.json beside the script, or turn the folder into an init folder. (meta.sharedWithScript)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/server/Net/init.meta.json",
+        "severity": "warning",
+        "code": "meta.sharedWithScript",
+        "message": "this folder shares \"ServerScriptService/Net\" with Net.server.luau, so its meta applies to nothing. Put it in Net.meta.json beside the script, or turn the folder into an init folder.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-sharedwithscript"
+      }
+    ]
+  }
+
+$ rogen where src
+exit 0
+stdout:
+  src/server/Net.server.luau -> ServerScriptService/Net · route server (folder)
+  src/server/Net/Send.luau -> ServerScriptService/Net/Send · route server (folder)
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    Net: Script  <- src/server/Net.server.luau
+      Send: ModuleScript  <- src/server/Net/Send.luau

@@ -1,0 +1,22 @@
+$ rogen where ReplicatedStorage.Fresh.Thing
+exit 0
+stdout:
+  ReplicatedStorage.Fresh.Thing -> no file places it · a new file goes in src/Fresh/
+
+$ rogen where --json ReplicatedStorage.Fresh.Thing
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "instance": "ReplicatedStorage.Fresh.Thing",
+        "status": "noFile",
+        "folders": [
+          "<dir>/src/Fresh"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }

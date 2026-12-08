@@ -1,0 +1,23 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 0
+
+$ rogen where src/shared/Save.luau src/shared/Save.meta.json src/shared/Gone.meta.json
+exit 0
+stdout:
+  src/shared/Save.luau -> ReplicatedStorage/shared/Save · route shared (folder)
+    require(game:GetService("ReplicatedStorage").shared.Save)
+  src/shared/Save.meta.json -> not an instance
+  src/shared/Gone.meta.json -> does not exist
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Save: ModuleScript  <- src/shared/Save.luau, src/shared/Save.meta.json

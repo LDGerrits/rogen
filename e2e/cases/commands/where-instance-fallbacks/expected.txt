@@ -1,0 +1,77 @@
+$ rogen where ReplicatedStorage.shared.Shop.Types:4 ReplicatedStorage.shared.Shop:4 ReplicatedStorage.Vendor:2 ReplicatedStorage.Vendor.Lib:2 Workspace.Hud Workspace.Player.Anim ReplicatedStorage.shared.Shop.Missing ReplicatedStorage.shared.Gui.Button ReplicatedStorage.shared.Fresh.Deep.Thing StarterPlayer.StarterPlayerScripts.Hud.Main ServerScriptService.Boot ReplicatedStorage.Elsewhere.Thing
+exit 0
+stdout:
+  src/Shop/Types.luau:4 -> ReplicatedStorage/shared/Shop/Types · route * (fallback)
+  vendor -> ReplicatedStorage/Vendor · mounted, which Rojo reads
+  vendor/Lib.luau:2 -> ReplicatedStorage/Vendor/Lib · inside the mount at ReplicatedStorage/Vendor, which Rojo reads
+  Workspace.Hud -> no file places it
+  src/character/Anim.luau -> StarterPlayer/StarterCharacterScripts/Anim · route character (folder)
+  ReplicatedStorage.shared.Shop.Missing -> no file places it · a new file goes in src/Shop/
+  ReplicatedStorage.shared.Gui.Button -> no file places it · a new file goes in src/Gui/
+  ReplicatedStorage.shared.Fresh.Deep.Thing -> no file places it · a new file goes in src/
+  src/client/Hud/Main.luau -> StarterPlayer/StarterPlayerScripts/Hud/Main · route client (folder)
+  ServerScriptService.Boot -> no file places it · a new file goes in src/server/
+  ReplicatedStorage.Elsewhere.Thing -> no file places it
+stderr:
+  ReplicatedStorage.shared.Shop is not a script, so it has no line 4. Name a script inside it to place a line.
+  ReplicatedStorage.Vendor is not a script, so it has no line 2. Name a script inside it to place a line.
+
+$ rogen where --json ReplicatedStorage.shared.Shop:4 Workspace.Hud Workspace.Player.Anim ReplicatedStorage.shared.Fresh.Deep.Thing
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "instance": "ReplicatedStorage.shared.Shop",
+        "source": "<dir>/src/Shop/Types.luau",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "ReplicatedStorage",
+          "shared",
+          "Shop",
+          "Types"
+        ],
+        "require": "game:GetService(\"ReplicatedStorage\").shared.Shop.Types",
+        "route": "*",
+        "routeMatch": "fallback",
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "instance": "Workspace.Hud",
+        "status": "noFile",
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "instance": "Workspace.Player.Anim",
+        "source": "<dir>/src/character/Anim.luau",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "StarterPlayer",
+          "StarterCharacterScripts",
+          "Anim"
+        ],
+        "requireNote": "StarterCharacterScripts is cloned into each character",
+        "route": "character",
+        "routeMatch": "folder",
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "instance": "ReplicatedStorage.shared.Fresh.Deep.Thing",
+        "status": "noFile",
+        "folders": [
+          "<dir>/src"
+        ],
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": [],
+    "notes": [
+      "ReplicatedStorage.shared.Shop is not a script, so it has no line 4. Name a script inside it to place a line."
+    ]
+  }

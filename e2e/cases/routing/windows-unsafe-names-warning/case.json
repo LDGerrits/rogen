@@ -1,0 +1,11 @@
+{
+	"steps": [
+		["$", "touch", "src/Bad?Name.luau", "src/aux.luau", "src/Tail .luau", "src/back\\slash.luau", "src/Bad\uFFFDName.luau"],
+		["$", "mkdir", "src/Dir."],
+		["$", "touch", "src/Dir./Inner.luau"],
+		["write"],
+		["check"],
+		["check", "--json"],
+		["where", "src"]
+	]
+}

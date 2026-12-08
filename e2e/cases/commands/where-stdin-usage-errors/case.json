@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["where", "-", "--json"],
+		["where", "-", "src/shared/Util.luau"],
+		["where", "-", "nothing"]
+	],
+	"stdin": "ServerScriptService.Main:3: boom\n",
+	"rojo": false
+}

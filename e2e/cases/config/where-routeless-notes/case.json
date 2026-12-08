@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["where", "bare"],
+		["where", "mounted"],
+		["where", "bare", "mounted"],
+		["where", "bare", "mounted", "--json"]
+	],
+	"rojo": false
+}

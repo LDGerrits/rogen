@@ -1,0 +1,33 @@
+$ rogen where src/Save.luau src docs/readme.txt default.rogen.json
+exit 1
+stdout:
+  src/Save.luau -> not placed · the write stops on default.rogen.json (tree.mountsSourcePath); run 'rogen check'
+  src -> not placed · the write stops on default.rogen.json (tree.mountsSourcePath); run 'rogen check'
+  docs/readme.txt -> not placed · the write stops on default.rogen.json (tree.mountsSourcePath); run 'rogen check'
+
+$ rogen where src/Save.luau docs/readme.txt --json
+exit 1
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Save.luau",
+        "status": "blocked",
+        "exists": true,
+        "by": "<dir>/default.rogen.json",
+        "code": "tree.mountsSourcePath",
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/docs/readme.txt",
+        "status": "blocked",
+        "exists": true,
+        "by": "<dir>/default.rogen.json",
+        "code": "tree.mountsSourcePath",
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }

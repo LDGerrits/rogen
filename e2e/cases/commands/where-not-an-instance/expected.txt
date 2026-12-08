@@ -1,0 +1,22 @@
+$ rogen where src/shared/icon.png src/shared/Util.luau
+exit 0
+stdout:
+  src/shared/icon.png -> not an instance
+  src/shared/Util.luau -> ReplicatedStorage/shared/Util · route shared (folder)
+    require(game:GetService("ReplicatedStorage").shared.Util)
+
+$ rogen where src/shared/icon.png --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/shared/icon.png",
+        "status": "notInstance",
+        "exists": true,
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }
