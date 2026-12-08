@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["write"],
+		["check"],
+		["build", "-o", "x.rbxl"],
+		["where", "src/A.luau"]
+	]
+}

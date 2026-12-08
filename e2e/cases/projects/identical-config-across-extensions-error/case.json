@@ -1,0 +1,1 @@
+{ "steps": [["write"], ["write", "dist"], ["check"]], "rojo": false }

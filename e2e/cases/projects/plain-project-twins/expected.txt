@@ -1,0 +1,15 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 1
+stdout:
+  src - warning: 1 file here is mounted by nothing in the tree (A.luau). Mount the folder with "$path", or run 'rogen init' to route it. (scan.unmountedSource)
+
+$ rogen build -o x.rbxl
+exit 0
+stdout: (not shown)
+
+written:
+  x.rbxl

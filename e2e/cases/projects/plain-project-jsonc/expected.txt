@@ -1,0 +1,23 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 1
+stdout:
+  src - warning: 1 file here is mounted by nothing in the tree (A.luau). Mount the folder with "$path", or run 'rogen init' to route it. (scan.unmountedSource)
+
+$ rogen build -o x.rbxl
+exit 0
+stdout: (not shown)
+
+$ rogen where src/A.luau
+exit 0
+stdout:
+  src/A.luau -> not mounted by the tree
+    src - warning: 1 file here is mounted by nothing in the tree (A.luau). Mount the folder with "$path", or run 'rogen init' to route it. (scan.unmountedSource)
+stderr:
+  note: src/A.luau: nothing in the tree of default.project.jsonc mounts it, so Rojo leaves it out.
+
+written:
+  x.rbxl
