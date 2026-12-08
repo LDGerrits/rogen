@@ -1,0 +1,8 @@
+$ rogen build -o game.rbxl
+exit 1
+stdout: (not shown)
+stderr:
+  rokit.toml - error: No Rojo found in a toolchain file or on the PATH. Run 'rokit add rojo-rbx/rojo', then 'rogen plugin install'. (rojo.notFound)
+
+written:
+  default.project.json

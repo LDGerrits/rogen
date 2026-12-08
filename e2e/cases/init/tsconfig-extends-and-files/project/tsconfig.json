@@ -1,0 +1,1 @@
+{ "extends": ["@rbxts/types/include/tsconfig.json", "./base", "./missing", "nothing-here"], "compilerOptions": { "rootDir": "src", "outDir": "out" }, "include": ["src/**"], "exclude": ["src/legacy/**"] }
