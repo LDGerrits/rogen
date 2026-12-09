@@ -1,0 +1,3 @@
+Writing src/Store/Client/Added.luau
+Wrote default.project.json.
+Syncback wrote 1 change.

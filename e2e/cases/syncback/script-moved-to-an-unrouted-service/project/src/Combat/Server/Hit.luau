@@ -1,0 +1,1 @@
+return { damage = 1 }

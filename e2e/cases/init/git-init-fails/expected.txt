@@ -1,0 +1,43 @@
+$ rogen init --non-interactive
+exit 0
+stdout:
+  rogen init
+  Defaults: a place, luau, one place, a git repository, agent rules. See 'rogen init --help' to change them.
+  Wrote default.project.json.
+  Next steps
+    Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
+    Run 'rogen plugin install' to install Rojo's Studio plugin.
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 4 files.
+stderr:
+  warning: git init failed (fatal: no), so the project has no repository. Run it yourself, or pass --skip-git.
+
+ran:
+  git init
+
+written:
+  .gitignore
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  rokit.toml
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}

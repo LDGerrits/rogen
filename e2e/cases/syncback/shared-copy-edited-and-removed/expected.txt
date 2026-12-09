@@ -1,0 +1,28 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing Packages/Lib.luau
+  Removing Packages/Lib.luau
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerStorage/Packages/Lib was left out: its file Packages/Lib.luau is also ReplicatedStorage/Packages/Lib, which was edited, so the file was kept. (syncback.unplaced)
+  Syncback wrote 2 changes.
+
+written:
+  Packages/Lib.luau
+  default.project.json
+
+Packages/Lib.luau:
+return 1
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Packages: Folder
+      Lib: ModuleScript  <- Packages/Lib.luau
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Combat: ModuleScript  <- src/Combat/Server/Combat.luau
+  ServerStorage: ServerStorage
+    Packages: Folder
+      Lib: ModuleScript  <- Packages/Lib.luau

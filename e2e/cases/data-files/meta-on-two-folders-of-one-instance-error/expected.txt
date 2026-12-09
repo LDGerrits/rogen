@@ -1,0 +1,34 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/Combat/init.meta.json - error: src/Combat/init.meta.json and src/server/Combat/init.meta.json both apply to "ServerScriptService/Combat" from one source path. Keep one of them. (meta.sameNode)
+
+$ rogen check
+exit 1
+stdout:
+  src/Combat/init.meta.json - error: src/Combat/init.meta.json and src/server/Combat/init.meta.json both apply to "ServerScriptService/Combat" from one source path. Keep one of them. (meta.sameNode)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/Combat/init.meta.json",
+        "severity": "error",
+        "code": "meta.sameNode",
+        "message": "src/Combat/init.meta.json and src/server/Combat/init.meta.json both apply to \"ServerScriptService/Combat\" from one source path. Keep one of them.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-samenode"
+      }
+    ]
+  }
+
+$ rogen where src
+exit 1
+stdout:
+  src/Combat/Hit.server.luau -> ServerScriptService/Combat/Hit · route server (suffix)
+  src/server/Combat/Brain.luau -> ServerScriptService/Combat/Brain · route server (folder)
+stderr:
+  src/Combat/init.meta.json - error: src/Combat/init.meta.json and src/server/Combat/init.meta.json both apply to "ServerScriptService/Combat" from one source path. Keep one of them. (meta.sameNode)

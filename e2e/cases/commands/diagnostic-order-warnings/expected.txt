@@ -1,0 +1,121 @@
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json:4:48 - warning: "sufix" is not a field of a sync rule, so Rojo ignores it. Did you mean "suffix"? (config.unknownField)
+  src/shared/Hud.client.luau - warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
+  src/shared/Loose.server.luau - warning: a Script never runs in ReplicatedStorage: the "shared" route governs this file, so ".server" routes nothing here (tree.deadScript)
+  default.project.json - warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+  out - warning: the compiled path "out" doesn't exist yet. Run your compiler or processor first. (output.nothingEmitted)
+
+$ rogen check src/shared/Hud.client.luau
+exit 1
+stdout:
+  src/shared/Hud.client.luau - warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
+  default.rogen.json:4:48 - warning: "sufix" is not a field of a sync rule, so Rojo ignores it. Did you mean "suffix"? (config.unknownField)
+  default.project.json - warning: this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json. (output.differs)
+  out - warning: the compiled path "out" doesn't exist yet. Run your compiler or processor first. (output.nothingEmitted)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 4,
+        "column": 48,
+        "severity": "warning",
+        "code": "config.unknownField",
+        "message": "\"sufix\" is not a field of a sync rule, so Rojo ignores it. Did you mean \"suffix\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      },
+      {
+        "file": "<dir>/src/shared/Hud.client.luau",
+        "severity": "warning",
+        "code": "tree.deadScript",
+        "message": "a LocalScript never runs in ReplicatedStorage: no route is named \"client\", so \".client\" routes nothing",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-deadscript"
+      },
+      {
+        "file": "<dir>/src/shared/Loose.server.luau",
+        "severity": "warning",
+        "code": "tree.deadScript",
+        "message": "a Script never runs in ReplicatedStorage: the \"shared\" route governs this file, so \".server\" routes nothing here",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-deadscript"
+      },
+      {
+        "file": "<dir>/default.project.json",
+        "severity": "warning",
+        "code": "output.differs",
+        "message": "this file differs from what its config writes. Run 'rogen write'; to change it, edit default.rogen.json.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-differs",
+        "fixes": [
+          {
+            "run": {
+              "command": "rogen write",
+              "cwd": "<dir>"
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/out",
+        "severity": "warning",
+        "code": "output.nothingEmitted",
+        "message": "the compiled path \"out\" doesn't exist yet. Run your compiler or processor first.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-nothingemitted"
+      }
+    ]
+  }
+
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  default.rogen.json:4:48 - warning: "sufix" is not a field of a sync rule, so Rojo ignores it. Did you mean "suffix"? (config.unknownField)
+  default.rogen.json - warning: 2 scripts will never run where they land: (tree.deadScript)
+    src/shared/Hud.client.luau (a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing)
+    src/shared/Loose.server.luau (a Script never runs in ReplicatedStorage: the "shared" route governs this file, so ".server" routes nothing here)
+  A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterPlayerScripts, StarterCharacterScripts, StarterGui, StarterPack or ReplicatedFirst. A Script with RunContext Client never runs in ServerScriptService, which clients can't see.
+  out - warning: the compiled path "out" doesn't exist yet. Run your compiler or processor first. (output.nothingEmitted)
+
+$ rogen where src/shared/Hud.client.luau
+exit 0
+stdout:
+  src/shared/Hud.client.luau -> ReplicatedStorage/shared/Hud · route shared (folder)
+    warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
+    no require by this path: a script runs on its own and is not a module
+
+$ rogen where src/shared/Hud.client.luau --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/shared/Hud.client.luau",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "ReplicatedStorage",
+          "shared",
+          "Hud"
+        ],
+        "route": "shared",
+        "routeMatch": "folder",
+        "diagnostics": [
+          {
+            "file": "<dir>/src/shared/Hud.client.luau",
+            "severity": "warning",
+            "code": "tree.deadScript",
+            "message": "a LocalScript never runs in ReplicatedStorage: no route is named \"client\", so \".client\" routes nothing",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-deadscript"
+          }
+        ]
+      }
+    ],
+    "diagnostics": []
+  }
+
+written:
+  default.project.json

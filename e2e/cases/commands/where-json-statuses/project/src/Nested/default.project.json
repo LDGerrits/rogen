@@ -1,0 +1,6 @@
+{
+	"name": "nested",
+	"tree": {
+		"$className": "Folder"
+	}
+}

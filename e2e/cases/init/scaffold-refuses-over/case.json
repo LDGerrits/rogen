@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["init", "--non-interactive", "--skip-git", "--language", "roblox-ts"]
+	],
+	"rojo": false,
+	"tools": {
+		"npm": "echo should not run >&2; exit 1"
+	}
+}

@@ -1,0 +1,51 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  Updated .agents/hooks/rogen-check.mjs to this version of Rogen.
+  Updated .claude/settings.json to this version of Rogen.
+  Updated .codex/hooks.json to this version of Rogen.
+
+written:
+  .agents/hooks/rogen-check.mjs
+  .claude/settings.json
+  .codex/hooks.json
+  default.project.json
+
+.claude/settings.json:
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.agents/hooks/rogen-check.mjs"]
+          }
+        ]
+      }
+    ]
+  }
+}
+
+.codex/hooks.json:
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/rogen-check.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Util: ModuleScript  <- src/Util.luau

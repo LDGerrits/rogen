@@ -1,0 +1,25 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check src/New.luau
+exit 0
+
+$ rogen check src/New.luau --json
+exit 0
+stdout:
+  {
+    "diagnostics": []
+  }
+
+$ rogen check
+exit 0
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Util: ModuleScript  <- src/Util.luau

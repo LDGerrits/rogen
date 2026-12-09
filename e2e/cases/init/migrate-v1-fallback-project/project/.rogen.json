@@ -1,0 +1,13 @@
+{
+  "source": [
+    "src"
+  ],
+  "ts": {
+    "output": "default.project.json",
+    "build": "out"
+  },
+  "darklua": {
+    "output": "dist.project.json",
+    "build": "dist"
+  }
+}

@@ -1,0 +1,30 @@
+$ rogen init --non-interactive --skip-git
+exit 1
+stdout:
+  rogen init
+  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Wrote 2 files, but errors in the code stop the project file. Fix the errors above and run 'rogen write'.
+stderr:
+  error: default.project.json · not written
+  src/Dup.luau - error: becomes "ReplicatedStorage/Shared/Dup", like src/Dup/init.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
+
+written:
+  AGENTS.md
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}

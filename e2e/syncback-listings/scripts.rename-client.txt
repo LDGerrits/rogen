@@ -1,0 +1,3 @@
+Writing src/Shop/Client/Renamed2.client.luau
+Removing src/Shop/Client/Hud.client.luau
+Syncback wrote 2 changes.

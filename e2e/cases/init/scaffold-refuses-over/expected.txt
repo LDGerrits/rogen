@@ -1,0 +1,5 @@
+$ rogen init --non-interactive --skip-git --language roblox-ts
+exit 1
+stdout: (not shown)
+stderr:
+  .prettierrc - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)

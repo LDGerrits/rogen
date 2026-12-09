@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["$", "git", "init", "-q"],
+		["$", "git", "add", "Packages"],
+		["init", "--non-interactive"]
+	],
+	"output": ["init"],
+	"show": [".gitignore"]
+}

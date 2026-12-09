@@ -1,0 +1,16 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: lib/Inventory/Server, src/Inventory/Server. (syncback.unplaced)
+  Syncback changed nothing.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Inventory: Folder
+      Bag: ModuleScript  <- src/Inventory/Server/Bag.luau
+      Cart: ModuleScript  <- lib/Inventory/Server/Cart.luau

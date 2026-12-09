@@ -1,0 +1,6 @@
+Writing src/ShopY/ShopService.luau
+Writing src/ShopY/Util.luau
+Removing src/Shop
+Writing src/ShopY/@Server
+Wrote default.project.json.
+Syncback wrote 4 changes.

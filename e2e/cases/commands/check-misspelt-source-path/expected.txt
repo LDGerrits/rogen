@@ -1,0 +1,38 @@
+$ rogen check Src/Thing.luau scr/Other.luau docs/Guide.luau
+exit 1
+stdout:
+  Src/Thing.luau - warning: this path is in no source path, and "Src" differs from "src" only in letter case. Check the spelling. (scan.outsideSourcePaths)
+  scr/Other.luau - warning: this path is in no source path, and "scr" is one edit from "src". Check the spelling. (scan.outsideSourcePaths)
+stderr:
+  note: docs/Guide.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+
+$ rogen check Src/Thing.luau scr/Other.luau --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/Src/Thing.luau",
+        "severity": "warning",
+        "code": "scan.outsideSourcePaths",
+        "message": "this path is in no source path, and \"Src\" differs from \"src\" only in letter case. Check the spelling.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-outsidesourcepaths"
+      },
+      {
+        "file": "<dir>/scr/Other.luau",
+        "severity": "warning",
+        "code": "scan.outsideSourcePaths",
+        "message": "this path is in no source path, and \"scr\" is one edit from \"src\". Check the spelling.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-outsidesourcepaths"
+      }
+    ]
+  }
+
+$ rogen where Src/Thing.luau scr/Other.luau
+exit 0
+stdout:
+  Src/Thing.luau -> outside the source paths
+  scr/Other.luau -> outside the source paths
+stderr:
+  note: Src/Thing.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+  note: scr/Other.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.

@@ -6,6 +6,8 @@ import { bundleCli, invocation, run } from "./harness.js";
 import { MatrixRun, PRELUDE, syncbackMatrix } from "./syncback-matrix.js";
 
 const RUN_TIMEOUT_MS = 120_000;
+const LISTINGS_DIR = path.resolve("e2e", "syncback-listings");
+const UPDATE = process.env.UPDATE_E2E === "1";
 
 const runs = syncbackMatrix();
 
@@ -92,7 +94,10 @@ describeWithRojo("syncback round trip", () => {
 
 	const roundTrip = async (entry: MatrixRun) => {
 		const dir = await editedPlace(entry);
-		const said = await rogen(["syncback", "-i", "edited.rbxl", "-y"], dir);
+		const said = await rogen(
+			["syncback", "-i", "edited.rbxl", "-y", "--list"],
+			dir
+		);
 		await rogen(["write"], dir);
 		await step(
 			"rojo",
@@ -110,6 +115,20 @@ describeWithRojo("syncback round trip", () => {
 		};
 	};
 
+	const expectListing = (entry: MatrixRun, said: string) => {
+		const file = path.join(
+			LISTINGS_DIR,
+			`${entry.name.replace(" \u00b7 ", ".")}.txt`
+		);
+		if (UPDATE) {
+			fs.mkdirSync(LISTINGS_DIR, { recursive: true });
+			fs.writeFileSync(file, said);
+		}
+		if (!fs.existsSync(file))
+			throw new Error(`Missing ${file}; run "npm run test:e2e:update".`);
+		expect(said).toBe(fs.readFileSync(file, "utf8"));
+	};
+
 	const named = (kind: MatrixRun["outcome"]["kind"]) =>
 		runs
 			.filter(({ outcome }) => outcome.kind === kind)
@@ -120,6 +139,7 @@ describeWithRojo("syncback round trip", () => {
 		async (_, entry) => {
 			const { said, again, edited, rebuilt } = await roundTrip(entry);
 
+			expectListing(entry, said);
 			expect(rebuilt).toBe(edited);
 			expect(said).not.toContain("syncback.misplaced");
 			expect(again).toContain("Syncback would change nothing.");
@@ -132,6 +152,7 @@ describeWithRojo("syncback round trip", () => {
 		async (_, entry) => {
 			const { said, again } = await roundTrip(entry);
 
+			expectListing(entry, said);
 			expect(said).toContain("syncback.unplaced");
 			expect(said).not.toContain("syncback.misplaced");
 			expect(again).toContain("Syncback would change nothing.");
@@ -144,6 +165,7 @@ describeWithRojo("syncback round trip", () => {
 		async (_, entry) => {
 			const { said, again } = await roundTrip(entry);
 
+			expectListing(entry, said);
 			expect(said).not.toContain("syncback.misplaced");
 			expect(again).toContain("Syncback would change nothing.");
 		},

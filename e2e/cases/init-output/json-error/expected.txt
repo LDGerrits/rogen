@@ -1,0 +1,34 @@
+$ rogen init --json --skip-git --language roblox-ts
+exit 1
+stdout:
+  {
+    "changed": false,
+    "files": [],
+    "directories": [],
+    "decided": [
+      {
+        "question": "kind",
+        "value": "place",
+        "flag": "--kind"
+      },
+      {
+        "question": "places",
+        "value": false,
+        "flag": "--places"
+      },
+      {
+        "question": "sample",
+        "value": true,
+        "flag": "--no-sample"
+      },
+      {
+        "question": "agentRules",
+        "value": true,
+        "flag": "--no-agent-rules"
+      }
+    ],
+    "error": {
+      "kind": "project",
+      "message": "<dir>/.prettierrc - error: create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again. (init.fileExists)"
+    }
+  }

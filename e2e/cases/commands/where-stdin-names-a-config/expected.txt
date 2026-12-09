@@ -1,0 +1,28 @@
+$ rogen where - game
+stdin:
+  Script 'ServerScriptService.Main', Line 3
+  Script 'ServerScriptService.Both', Line 4
+exit 0
+stdout:
+  src/server/Main.luau:3
+  src/server/Both.luau:4
+
+$ rogen where - other
+stdin:
+  Script 'ServerScriptService.Main', Line 3
+  Script 'ServerScriptService.Both', Line 4
+exit 0
+stdout:
+  lib/server/Main.luau:3
+  Script 'ServerScriptService.Both', Line 4
+
+$ rogen where -
+stdin:
+  Script 'ServerScriptService.Main', Line 3
+  Script 'ServerScriptService.Both', Line 4
+exit 0
+stdout:
+  Script 'ServerScriptService.Main', Line 3
+  src/server/Both.luau:4
+stderr:
+  warning: ServerScriptService.Main is placed by more than one file, so it is left as it is: game.rogen.json: src/server/Main.luau; other.rogen.json: lib/server/Main.luau.

@@ -1,0 +1,2 @@
+Writing src/Shop/server/ShopService.meta.json
+Syncback wrote 1 change.

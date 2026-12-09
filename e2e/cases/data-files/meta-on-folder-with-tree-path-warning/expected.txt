@@ -1,0 +1,48 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  src/server/Combat - warning: the tree defines "ServerScriptService/Combat" too, so its node is kept and this folder is left out. Rename one of them to keep both. (tree.nodeClash)
+  src/server/Combat/init.meta.json - warning: the tree gives "ServerScriptService/Combat" its own $path, so this meta isn't copied there. Set the fields on the tree's node instead. (meta.treePath)
+
+$ rogen check
+exit 1
+stdout:
+  src/server/Combat - warning: the tree defines "ServerScriptService/Combat" too, so its node is kept and this folder is left out. Rename one of them to keep both. (tree.nodeClash)
+  src/server/Combat/init.meta.json - warning: the tree gives "ServerScriptService/Combat" its own $path, so this meta isn't copied there. Set the fields on the tree's node instead. (meta.treePath)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/src/server/Combat",
+        "severity": "warning",
+        "code": "tree.nodeClash",
+        "message": "the tree defines \"ServerScriptService/Combat\" too, so its node is kept and this folder is left out. Rename one of them to keep both.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-nodeclash"
+      },
+      {
+        "file": "<dir>/src/server/Combat/init.meta.json",
+        "severity": "warning",
+        "code": "meta.treePath",
+        "message": "the tree gives \"ServerScriptService/Combat\" its own $path, so this meta isn't copied there. Set the fields on the tree's node instead.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#meta-treepath"
+      }
+    ]
+  }
+
+$ rogen where src
+exit 0
+stdout:
+  src/server/Combat/Hit.luau -> displaced · the tree defines ServerScriptService/Combat
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Core: ModuleScript  <- vendor/combat/Core.luau

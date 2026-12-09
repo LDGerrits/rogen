@@ -1,0 +1,24 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  places/lobby - warning: source path "places/lobby" has no output under "out/places/lobby". The nearest path that exists is "out" — has your compiler or processor run? (output.nothingEmitted)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/places/lobby",
+        "severity": "warning",
+        "code": "output.nothingEmitted",
+        "message": "source path \"places/lobby\" has no output under \"out/places/lobby\". Has your compiler or processor run?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#output-nothingemitted"
+      }
+    ]
+  }
+
+written:
+  default.project.json
+  out/places/lobby/Save.server.luau

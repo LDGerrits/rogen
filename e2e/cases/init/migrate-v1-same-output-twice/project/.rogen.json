@@ -1,0 +1,13 @@
+{
+  "source": [
+    "src"
+  ],
+  "luau": {
+    "output": "a.project.json",
+    "build": "src"
+  },
+  "luau-copy": {
+    "output": "b.project.json",
+    "build": "src"
+  }
+}

@@ -1,0 +1,72 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing default.rogen.json
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ReplicatedStorage/Config/Rig was left out: Rojo writes it as Rig.rbxm, but its parent ReplicatedStorage/Config is a tree node with no $path; give it a $path, or create the file by hand. (syncback.unplaced)
+  Syncback wrote 1 change.
+
+written:
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "game",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Config": {
+        "$className": "Folder",
+        "Seed": { "$className": "IntValue" },
+        "Limit": {
+          "$className": "NumberValue",
+          "$properties": {
+            "Value": 5.0
+          }
+        },
+        "Motd": {
+          "$className": "StringValue",
+          "$properties": {
+            "Value": "hello"
+          },
+          "$attributes": {
+            "Lang": "en"
+          }
+        },
+        "Rates": {
+          "$className": "Folder",
+          "Base": {
+            "$className": "IntValue",
+            "$properties": {
+              "Value": 2.0
+            }
+          },
+          "$attributes": {
+            "Owner": "me"
+          }
+        }
+      }
+    }
+  }
+}
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Config: Folder
+      Limit: NumberValue
+      Motd: StringValue
+      Rates: Folder
+        Base: IntValue
+      Seed: IntValue
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Hit: ModuleScript  <- src/Combat/Server/Hit.luau

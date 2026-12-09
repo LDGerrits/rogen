@@ -1,0 +1,8 @@
+$ rogen build -o game.rbxl
+exit 1
+stdout: (not shown)
+stderr:
+  foreman.toml - error: foreman.toml pins Rojo as rojo, but it isn't installed. Run 'foreman install'. (rojo.notInstalled)
+
+written:
+  default.project.json

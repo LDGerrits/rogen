@@ -1,0 +1,31 @@
+$ rogen where src/Real/Back src/Real/Thing.luau
+exit 0
+stdout:
+  src/Real/Back -> skipped · the link loops or points at nothing
+    warning: this link points at nothing, or back at a directory that contains it, so it contributes nothing. (scan.unresolvedLink)
+  src/Real/Thing.luau -> ReplicatedStorage/shared/Real/Thing · route * (fallback)
+    require(game:GetService("ReplicatedStorage").shared.Real.Thing)
+
+$ rogen where src/Real/Back --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Real/Back",
+        "status": "skipped",
+        "exists": true,
+        "diagnostics": [
+          {
+            "file": "<dir>/src/Real/Back",
+            "severity": "warning",
+            "code": "scan.unresolvedLink",
+            "message": "this link points at nothing, or back at a directory that contains it, so it contributes nothing.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-unresolvedlink"
+          }
+        ]
+      }
+    ],
+    "diagnostics": []
+  }

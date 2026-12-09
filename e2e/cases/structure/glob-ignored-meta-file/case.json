@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["write"],
+		["check"],
+		["where", "src/shared/Save.luau", "src/shared/Save.meta.json", "src/shared/Gone.meta.json"]
+	]
+}

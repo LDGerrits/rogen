@@ -1,0 +1,52 @@
+$ rogen init --non-interactive --skip-git
+exit 0
+stdout:
+  rogen init
+  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Renamed src/Trading/server to src/Trading/Server, to match the route "Server".
+  Wrote default.project.json.
+  Next steps
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 2 files.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  src/Trading/Server/C.luau
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService",
+    "Client": "StarterPlayer/StarterPlayerScripts",
+    "Shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    Bag: Folder
+      B: ModuleScript  <- src/Bag/Server/B.luau
+    Cart: Folder
+      D: ModuleScript  <- src/Cart/Server/D.luau
+    Shop: Folder
+      A: ModuleScript  <- src/Shop/Server/A.luau
+    Trading: Folder
+      C: ModuleScript  <- src/Trading/Server/C.luau

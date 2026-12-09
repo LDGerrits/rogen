@@ -1,0 +1,2 @@
+Writing src/Shop/server/ShopService.luau
+Syncback wrote 1 change.

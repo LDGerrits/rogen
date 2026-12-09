@@ -1,0 +1,4 @@
+{
+	"steps": [["write"]],
+	"show": [".claude/settings.json", ".codex/hooks.json"]
+}

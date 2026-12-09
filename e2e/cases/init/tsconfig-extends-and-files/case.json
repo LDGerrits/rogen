@@ -1,0 +1,4 @@
+{
+	"steps": [["init", "--non-interactive", "--skip-git"]],
+	"rojo": false
+}

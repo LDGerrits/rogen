@@ -1,0 +1,138 @@
+$ mkdir src/Empty
+exit 0
+
+$ rogen where src/Loose.luau src/server/Combat/Hit.luau src/Nested/A.luau src/Nested src/shared/Save.LUAU src/shared/Gone.luau src/Empty src/Absent/
+exit 0
+stdout:
+  src/Loose.luau -> unrouted · no route matches it
+    warning: matched no route, so it is left out. Move it into a routing folder such as src/server, end its name with @server, or declare a "*" route. (route.unrouted)
+  src/server/Combat/Hit.luau -> displaced · the tree defines ServerScriptService/Combat
+    warning: the tree defines "ServerScriptService/Combat" too, so its node is kept and this folder is left out. Rename one of them to keep both. (tree.nodeClash)
+  src/Nested/A.luau -> in a nested project · src/Nested/default.project.json decides what Rojo reads of its folder
+  src/Nested/default.project.json -> unrouted · no route matches it
+    warning: matched no route, so it is left out. Move it into a routing folder such as src/Nested/server, end its name with @server, or declare a "*" route. (route.unrouted)
+  src/shared/Save.LUAU -> not an instance · its extension is not in lowercase
+    warning: Rojo reads an extension only in lowercase, so it ignores this file. Rename it to Save.luau. (scan.extensionCase)
+  src/shared/Gone.luau -> ReplicatedStorage/shared/Gone · route shared (folder) · the file does not exist yet
+    require(game:GetService("ReplicatedStorage").shared.Gone)
+  src/Empty -> empty · no file in it places
+  src/Absent -> does not exist · name a file in it to see where it would land
+
+$ rogen where --json src/Loose.luau src/server/Combat/Hit.luau src/Nested/A.luau src/Nested src/shared/Save.LUAU src/shared/Gone.luau src/Empty src/Absent/
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Loose.luau",
+        "status": "unrouted",
+        "exists": true,
+        "diagnostics": [
+          {
+            "file": "<dir>/src/Loose.luau",
+            "severity": "warning",
+            "code": "route.unrouted",
+            "message": "matched no route, so it is left out. Move it into a routing folder such as src/server, end its name with @server, or declare a \"*\" route.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-unrouted"
+          }
+        ]
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/server/Combat/Hit.luau",
+        "status": "displaced",
+        "exists": true,
+        "instancePath": [
+          "ServerScriptService",
+          "Combat"
+        ],
+        "diagnostics": [
+          {
+            "file": "<dir>/src/server/Combat",
+            "severity": "warning",
+            "code": "tree.nodeClash",
+            "message": "the tree defines \"ServerScriptService/Combat\" too, so its node is kept and this folder is left out. Rename one of them to keep both.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-nodeclash"
+          }
+        ]
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Nested/A.luau",
+        "status": "inProject",
+        "exists": true,
+        "project": "<dir>/src/Nested/default.project.json",
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Nested/default.project.json",
+        "status": "unrouted",
+        "exists": true,
+        "diagnostics": [
+          {
+            "file": "<dir>/src/Nested/default.project.json",
+            "severity": "warning",
+            "code": "route.unrouted",
+            "message": "matched no route, so it is left out. Move it into a routing folder such as src/Nested/server, end its name with @server, or declare a \"*\" route.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-unrouted"
+          }
+        ]
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/shared/Save.LUAU",
+        "status": "extensionCase",
+        "exists": true,
+        "rename": "Save.luau",
+        "diagnostics": [
+          {
+            "file": "<dir>/src/shared/Save.LUAU",
+            "severity": "warning",
+            "code": "scan.extensionCase",
+            "message": "Rojo reads an extension only in lowercase, so it ignores this file. Rename it to Save.luau.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-extensioncase",
+            "fixes": [
+              {
+                "rename": {
+                  "from": "<dir>/src/shared/Save.LUAU",
+                  "to": "<dir>/src/shared/Save.luau"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/shared/Gone.luau",
+        "status": "placed",
+        "exists": false,
+        "instancePath": [
+          "ReplicatedStorage",
+          "shared",
+          "Gone"
+        ],
+        "require": "game:GetService(\"ReplicatedStorage\").shared.Gone",
+        "route": "shared",
+        "routeMatch": "folder",
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Empty",
+        "status": "empty",
+        "exists": true,
+        "diagnostics": []
+      },
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Absent",
+        "status": "missing",
+        "exists": false,
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }

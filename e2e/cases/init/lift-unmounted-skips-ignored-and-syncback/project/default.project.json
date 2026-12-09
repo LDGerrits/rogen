@@ -1,0 +1,14 @@
+{
+  "name": "game",
+  "globIgnorePaths": [
+    "**/*.spec.luau"
+  ],
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Lib": {
+        "$path": "src/lib"
+      }
+    }
+  }
+}

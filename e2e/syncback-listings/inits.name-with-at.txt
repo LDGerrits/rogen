@@ -1,0 +1,3 @@
+Writing src/Net/Server/Bar@Zed.luau
+default.rogen.json - warning: ServerScriptService/Net/Foo@Server was left out: routing would read src/Net/Server/Foo@Server.luau as ServerScriptService/Net/Foo; rename it in Studio. (syncback.unplaced)
+Syncback wrote 1 change.

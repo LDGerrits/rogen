@@ -1,0 +1,8 @@
+{
+	"steps": [["init", "--non-interactive", "--skip-git"]],
+	"links": {
+		"CLAUDE.md": "AGENTS.md"
+	},
+	"show": ["AGENTS.md"],
+	"output": ["init"]
+}

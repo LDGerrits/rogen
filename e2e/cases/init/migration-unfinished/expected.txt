@@ -1,0 +1,5 @@
+$ rogen init --non-interactive
+exit 1
+stdout: (not shown)
+stderr:
+  .rogen.json.v1 - error: .rogen.json.v1 is here with no v2 config beside it, which a migration that stopped early leaves. Move it back to .rogen.json and run 'rogen init' again to finish it. (legacy.migrationUnfinished)

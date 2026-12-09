@@ -1,0 +1,3 @@
+Writing src/Hud/Renamed2.luau
+Removing src/Hud/Bar.luau
+Syncback wrote 2 changes.

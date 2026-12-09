@@ -1,0 +1,14 @@
+{
+	"name": "game",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Lib": {
+				"$path": "lib.project.json"
+			},
+			"Sub": {
+				"$path": "sub"
+			}
+		}
+	}
+}

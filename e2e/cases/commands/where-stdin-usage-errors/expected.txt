@@ -1,0 +1,26 @@
+$ rogen where - --json
+stdin:
+  ServerScriptService.Main:3: boom
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "'-' reads text on stdin and prints it, so it takes no --json.",
+      "hint": "Run 'rogen where -' without --json, or name the paths without '-'."
+    }
+  }
+
+$ rogen where - src/shared/Util.luau
+stdin:
+  ServerScriptService.Main:3: boom
+exit 2
+stderr:
+  error: '-' takes only configs beside it; src/shared/Util.luau is not a config. Name a config as game, game.rogen.json or a folder with a default.rogen.json.
+
+$ rogen where - nothing
+stdin:
+  ServerScriptService.Main:3: boom
+exit 2
+stderr:
+  error: '-' takes only configs beside it; nothing is not a config. Name a config as game, game.rogen.json or a folder with a default.rogen.json.

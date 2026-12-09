@@ -165,9 +165,7 @@ describe("featureMetas", () => {
 		expect(metas.unplaced).toEqual([
 			{
 				instance: "ServerScriptService/Inventory",
-				reason: expect.stringContaining(
-					"ReplicatedStorage/Shared/Inventory"
-				),
+				reason: `${abs("src/Inventory/init.meta.json")} would also set it on ReplicatedStorage/Shared/Inventory; set it on all of them in Studio, or edit ${abs("src/Inventory/init.meta.json")}`,
 			},
 		]);
 	});

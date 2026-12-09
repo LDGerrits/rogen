@@ -1,0 +1,7 @@
+{
+	"steps": [["init", "--non-interactive", "--skip-git"]],
+	"links": {
+		"AGENTS.md": "missing.md"
+	},
+	"output": ["init"]
+}

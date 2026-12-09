@@ -1,0 +1,5 @@
+$ rogen init --non-interactive
+exit 1
+stdout: (not shown)
+stderr:
+  .rogen.json - error: .rogen.json.v1 is already here, and init never overwrites it. Move or remove .rogen.json.v1, then run 'rogen init' again. (legacy.setAsideTaken)

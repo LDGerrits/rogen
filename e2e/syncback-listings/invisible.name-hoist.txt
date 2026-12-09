@@ -1,0 +1,2 @@
+default.rogen.json - warning: ServerScriptService/Shop/^Odd was left out: routing would read src/Shop/Server/^Odd.luau as ServerScriptService/Odd; rename it in Studio. (syncback.unplaced)
+Syncback changed nothing.

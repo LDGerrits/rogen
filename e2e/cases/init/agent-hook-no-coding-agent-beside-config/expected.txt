@@ -1,0 +1,5 @@
+$ rogen init --agent-hook
+exit 1
+stdout: (not shown)
+stderr:
+  . - error: no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'. (init.noCodingAgent)

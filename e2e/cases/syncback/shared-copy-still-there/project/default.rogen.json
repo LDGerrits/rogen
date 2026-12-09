@@ -1,0 +1,10 @@
+{
+	"name": "Game",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": { "Packages": { "$path": "Packages" } },
+		"ServerStorage": { "Packages": { "$path": "Packages" } }
+	},
+	"sourcePaths": ["src"],
+	"routes": { "Server": "ServerScriptService" }
+}

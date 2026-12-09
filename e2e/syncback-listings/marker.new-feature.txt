@@ -1,0 +1,4 @@
+Writing src/Quest/Server/Tracker.luau
+Writing src/Quest/Client/Log.luau
+Wrote default.project.json.
+Syncback wrote 2 changes.

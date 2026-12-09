@@ -1,0 +1,29 @@
+$ rogen where other/Loose.luau
+exit 0
+stdout:
+  other/Loose.luau -> not mounted by the tree
+stderr:
+  note: other/Loose.luau: nothing in the tree of default.project.json mounts it, so Rojo leaves it out.
+
+$ rogen where other/Loose.luau --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.project.json",
+        "source": "<dir>/other/Loose.luau",
+        "status": "outside",
+        "exists": true,
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": [],
+    "skipped": [
+      {
+        "path": "<dir>/other/Loose.luau",
+        "reason": "outsideSourcePaths",
+        "config": "default.project.json"
+      }
+    ]
+  }

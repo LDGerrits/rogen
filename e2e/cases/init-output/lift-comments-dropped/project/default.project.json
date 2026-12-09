@@ -1,0 +1,9 @@
+{
+  // The game
+  "name": "game", // inline
+  "tree": {
+    "$className": "DataModel",
+    // shared code
+    "ReplicatedStorage": { "$path": "src" }
+  }
+}
