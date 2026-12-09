@@ -1,0 +1,21 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.rogen.json · not loaded
+  default.rogen.json - error: dist.rogen.jsonc and default.rogen.json are the same config. Edit the copy, or delete it. (config.identicalConfig)
+  error: dist.rogen.jsonc · not loaded
+  dist.rogen.jsonc - error: default.rogen.json and dist.rogen.jsonc are the same config. Edit the copy, or delete it. (config.identicalConfig)
+
+$ rogen write dist
+exit 1
+stdout: (not shown)
+stderr:
+  error: dist.rogen.jsonc · not loaded
+  dist.rogen.jsonc - error: default.rogen.json and dist.rogen.jsonc are the same config. Edit the copy, or delete it. (config.identicalConfig)
+
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json - error: dist.rogen.jsonc and default.rogen.json are the same config. Edit the copy, or delete it. (config.identicalConfig)
+  dist.rogen.jsonc - error: default.rogen.json and dist.rogen.jsonc are the same config. Edit the copy, or delete it. (config.identicalConfig)

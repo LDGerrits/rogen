@@ -1,0 +1,17 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"a": "ServerScriptService",
+		"b": "ServerScriptService",
+		"c": "ServerScriptService",
+		"e": "ServerScriptService",
+		"f": "ServerScriptService",
+		"g": "ServerScriptService"
+	},
+	"tree": {
+		"$className": "DataModel"
+	}
+}

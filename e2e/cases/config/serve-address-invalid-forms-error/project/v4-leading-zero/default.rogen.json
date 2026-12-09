@@ -1,0 +1,7 @@
+{
+	"name": "Game",
+	"serveAddress": "01.2.3.4",
+	"tree": {
+		"$className": "DataModel"
+	}
+}

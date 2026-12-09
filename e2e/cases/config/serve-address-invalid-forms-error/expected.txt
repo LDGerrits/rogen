@@ -1,0 +1,17 @@
+$ rogen check hostname v4-octet-range v4-leading-zero v4-port v6-brackets v6-two-gaps v6-too-long v6-too-short v6-trailing-colon v6-bad-group v6-group-too-wide v6-dotted-not-last v6-gap-full empty
+exit 1
+stdout:
+  hostname/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "localhost". Host names go in "serveAllowedHosts". (config.wrongType)
+  v4-octet-range/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "256.0.0.1". Host names go in "serveAllowedHosts". (config.wrongType)
+  v4-leading-zero/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "01.2.3.4". Host names go in "serveAllowedHosts". (config.wrongType)
+  v4-port/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "1.2.3.4:80". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-brackets/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "[::1]". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-two-gaps/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "1::2::3". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-too-long/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "1:2:3:4:5:6:7:8:9". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-too-short/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "1:2:3:4:5:6:7". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-trailing-colon/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "1:2:3:4:5:6:7:". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-bad-group/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "::g". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-group-too-wide/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "12345::1". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-dotted-not-last/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "1.2.3.4::1". Host names go in "serveAllowedHosts". (config.wrongType)
+  v6-gap-full/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "1:2:3:4:5:6:7::8". Host names go in "serveAllowedHosts". (config.wrongType)
+  empty/default.rogen.json:3:18 - error: "serveAddress": expected an IP address such as 127.0.0.1, found "". Host names go in "serveAllowedHosts". (config.wrongType)

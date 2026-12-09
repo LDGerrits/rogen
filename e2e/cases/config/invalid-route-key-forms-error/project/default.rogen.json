@@ -1,0 +1,21 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"*": "ReplicatedStorage",
+		"a/b": "ServerScriptService",
+		"**x": "ServerScriptService",
+		"[ab": "ServerScriptService",
+		"{a,b": "ServerScriptService",
+		"{a{b}": "ServerScriptService",
+		"x@y": "ServerScriptService",
+		"1abc": "ServerScriptService",
+		"a b": "ServerScriptService",
+		"": "ServerScriptService"
+	},
+	"tree": {
+		"$className": "DataModel"
+	}
+}

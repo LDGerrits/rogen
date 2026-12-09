@@ -1,0 +1,64 @@
+$ rogen init --sample --no-sample
+exit 2
+stderr:
+  error: '--sample' and '--no-sample' contradict each other. Give only one of them.
+
+$ rogen init --no-sample --no-sample
+exit 2
+stderr:
+  error: '--no-sample' was given more than once, but can be given only once.
+
+$ rogen init --sample --sample
+exit 2
+stderr:
+  error: '--sample' was given more than once, but can be given only once.
+
+$ rogen init --no-sample=1
+exit 2
+stderr:
+  error: Unknown option '--no-sample'. Did you mean '--sample'?
+
+$ rogen init --places=yes
+exit 2
+stderr:
+  error: Option '--places' is a flag and takes no value.
+
+$ rogen write --no-json
+exit 2
+stderr:
+  error: '--no-json' is the default; only '--json' changes it.
+
+$ rogen write --no-quiet
+exit 2
+stderr:
+  error: '--no-quiet' is the default; only '--quiet' changes it.
+
+$ rogen write --no-verbose
+exit 2
+stderr:
+  error: '--no-verbose' is the default; only '--verbose' changes it.
+
+$ rogen write --no-color
+exit 2
+stderr:
+  error: Unknown option '--no-color'. Did you mean '--color'?
+
+$ rogen write --no-colour
+exit 2
+stderr:
+  error: Unknown option '--no-colour'. Did you mean '--color'?
+
+$ rogen write --no-nope
+exit 2
+stderr:
+  error: Unknown option '--no-nope'. Run 'rogen help write' to see what write accepts.
+
+$ rogen write --json --no-json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "'--no-json' is the default; only '--json' changes it."
+    }
+  }

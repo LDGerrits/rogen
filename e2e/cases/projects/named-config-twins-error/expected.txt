@@ -1,0 +1,19 @@
+$ rogen write
+exit 1
+stderr:
+  dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)
+
+$ rogen write dist
+exit 1
+stderr:
+  dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)
+
+$ rogen check
+exit 1
+stderr:
+  dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)
+
+$ rogen build dist -o x.rbxl
+exit 1
+stderr:
+  dist.rogen.json - error: dist.rogen.json and dist.rogen.jsonc both write dist.project.json. Keep one of them. (config.bothExtensions)

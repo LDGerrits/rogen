@@ -1,0 +1,15 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+// first
+{
+  /* above name */
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel"
+  } // beside the tree
+}

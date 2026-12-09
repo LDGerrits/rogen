@@ -1,0 +1,5 @@
+{
+	"steps": [["write"], ["check"], ["build", "-o", "game.rbxl"]],
+	"rojo": false,
+	"cwd": "deeper"
+}

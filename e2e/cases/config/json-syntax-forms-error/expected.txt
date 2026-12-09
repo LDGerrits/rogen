@@ -1,0 +1,16 @@
+$ rogen check trailing-garbage unclosed-object single-quotes
+exit 1
+stdout:
+  trailing-garbage/default.rogen.json:1:38 - error: invalid JSONC: unexpected character. (config.invalidSyntax)
+  unclosed-object/default.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+  single-quotes/default.rogen.json:1:2 - error: invalid JSONC: unexpected character. (config.invalidSyntax)
+
+$ rogen check comments-and-trailing-commas line-comment-first
+exit 0
+
+$ rogen check empty-object
+exit 1
+stdout:
+  empty-object/src - warning: 1 file here is mounted by nothing in the tree (A.luau). Add "routes" to place it, or mount the folder with "$path". (scan.unmountedSource)
+stderr:
+  note: empty-object: in no source path of empty-object/default.rogen.json, so Rogen leaves it out of the project file.

@@ -1,0 +1,5 @@
+// a comment
+{
+	"name": "Game",
+	"unknownKey": 1 // beside the unknown key
+}

@@ -1,0 +1,15 @@
+{
+	"steps": [
+		["help", "routing"],
+		["help", "config"],
+		["help", "layout"],
+		["help", "output"],
+		["help", "Routing"],
+		["help", "routing", "--json"],
+		["help", "output", "--json"],
+		["doc", "routing"],
+		["doc", "config"],
+		["doc", "output"]
+	],
+	"rojo": false
+}

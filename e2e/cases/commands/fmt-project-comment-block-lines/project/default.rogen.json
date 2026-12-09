@@ -1,0 +1,15 @@
+{
+	"name": "Game",
+	"routes": {
+		/*
+		 * A comment over
+		 * several lines.
+		 */
+		"server": "ServerScriptService",
+			/* deeper than its entry
+			   keeps its extra indent */
+		"*": "ReplicatedStorage"
+	},
+	"sourcePaths": ["src"],
+	"tree": { "$className": "DataModel" }
+}

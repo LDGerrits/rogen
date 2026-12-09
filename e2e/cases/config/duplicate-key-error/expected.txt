@@ -1,0 +1,7 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.rogen.json · not loaded
+  default.rogen.json:3:2 - error: "sourcePaths" is written more than once, and only the last counts. Remove this one. (config.duplicateKey)
+  default.rogen.json:5:3 - error: route "server" is written more than once, and only the last counts. Remove this one. (config.duplicateKey)

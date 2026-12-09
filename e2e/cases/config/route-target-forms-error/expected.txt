@@ -1,0 +1,217 @@
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json:7:13 - error: "ServerStorage.Shared" is not a supported service; separate folders with "/", as in "ServerStorage/Shared". (roblox.unsupportedService)
+  default.rogen.json:8:17 - error: "ServerStorage.Shared" is not a supported service; separate folders with "/", as in "ServerStorage/Shared/Net". (roblox.unsupportedService)
+  default.rogen.json:9:12 - error: "/ServerStorage" is not a supported service; a target starts with the service, not with "/". Did you mean "ServerStorage"? (roblox.unsupportedService)
+  default.rogen.json:10:19 - error: "/Nowhere" is not a supported service; a target starts with the service, not with "/". (roblox.unsupportedService)
+  default.rogen.json:11:14 - error: the target "ServerStorage//Net" has an empty folder name; write each folder between single slashes, such as "ServerStorage/Folder". (roblox.invalidFolder)
+  default.rogen.json:12:15 - error: the target "ServerStorage/" has an empty folder name; write each folder between single slashes, such as "ServerStorage/Folder". (roblox.invalidFolder)
+  default.rogen.json:13:10 - error: the target "ServerStorage/./Net" has "." as a folder name; write each folder between single slashes, such as "ServerStorage/Folder". (roblox.invalidFolder)
+  default.rogen.json:14:13 - error: the target "ServerStorage/../Net" has ".." as a folder name; write each folder between single slashes, such as "ServerStorage/Folder". (roblox.invalidFolder)
+  default.rogen.json:15:12 - error: "serverstorage" is not a supported service. Did you mean "ServerStorage"? (roblox.unsupportedService)
+  default.rogen.json:16:11 - error: "ServerScriptServise" is not a supported service. Did you mean "ServerScriptService"? (roblox.unsupportedService)
+  default.rogen.json:17:16 - error: "PlayerScripts" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage. (roblox.unsupportedService)
+  default.rogen.json:18:20 - error: "StarterPlayerScript" is not a supported service. Did you mean "StarterPlayer/StarterPlayerScripts"? (roblox.unsupportedService)
+  default.rogen.json:19:10 - error: "Qwertyuiop" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage. (roblox.unsupportedService)
+  default.rogen.json:20:12 - error: "" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage. (roblox.unsupportedService)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 7,
+        "column": 13,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"ServerStorage.Shared\" is not a supported service; separate folders with \"/\", as in \"ServerStorage/Shared\".",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 7,
+              "column": 13,
+              "from": "\"ServerStorage.Shared\"",
+              "to": "\"ServerStorage/Shared\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 8,
+        "column": 17,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"ServerStorage.Shared\" is not a supported service; separate folders with \"/\", as in \"ServerStorage/Shared/Net\".",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 8,
+              "column": 17,
+              "from": "\"ServerStorage.Shared/Net\"",
+              "to": "\"ServerStorage/Shared/Net\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 9,
+        "column": 12,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"/ServerStorage\" is not a supported service; a target starts with the service, not with \"/\". Did you mean \"ServerStorage\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 9,
+              "column": 12,
+              "from": "\"/ServerStorage\"",
+              "to": "\"ServerStorage\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 10,
+        "column": 19,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"/Nowhere\" is not a supported service; a target starts with the service, not with \"/\".",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 11,
+        "column": 14,
+        "severity": "error",
+        "code": "roblox.invalidFolder",
+        "message": "the target \"ServerStorage//Net\" has an empty folder name; write each folder between single slashes, such as \"ServerStorage/Folder\".",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-invalidfolder"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 12,
+        "column": 15,
+        "severity": "error",
+        "code": "roblox.invalidFolder",
+        "message": "the target \"ServerStorage/\" has an empty folder name; write each folder between single slashes, such as \"ServerStorage/Folder\".",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-invalidfolder"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 13,
+        "column": 10,
+        "severity": "error",
+        "code": "roblox.invalidFolder",
+        "message": "the target \"ServerStorage/./Net\" has \".\" as a folder name; write each folder between single slashes, such as \"ServerStorage/Folder\".",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-invalidfolder"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 14,
+        "column": 13,
+        "severity": "error",
+        "code": "roblox.invalidFolder",
+        "message": "the target \"ServerStorage/../Net\" has \"..\" as a folder name; write each folder between single slashes, such as \"ServerStorage/Folder\".",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-invalidfolder"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 15,
+        "column": 12,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"serverstorage\" is not a supported service. Did you mean \"ServerStorage\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 15,
+              "column": 12,
+              "from": "\"serverstorage\"",
+              "to": "\"ServerStorage\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 16,
+        "column": 11,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"ServerScriptServise\" is not a supported service. Did you mean \"ServerScriptService\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 16,
+              "column": 11,
+              "from": "\"ServerScriptServise\"",
+              "to": "\"ServerScriptService\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 17,
+        "column": 16,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"PlayerScripts\" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 18,
+        "column": 20,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"StarterPlayerScript\" is not a supported service. Did you mean \"StarterPlayer/StarterPlayerScripts\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 18,
+              "column": 20,
+              "from": "\"StarterPlayerScript\"",
+              "to": "\"StarterPlayer/StarterPlayerScripts\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 19,
+        "column": 10,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"Qwertyuiop\" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 20,
+        "column": 12,
+        "severity": "error",
+        "code": "roblox.unsupportedService",
+        "message": "\"\" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#roblox-unsupportedservice"
+      }
+    ]
+  }

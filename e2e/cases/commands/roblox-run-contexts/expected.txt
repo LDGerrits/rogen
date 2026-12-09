@@ -1,0 +1,10 @@
+$ rogen check
+exit 1
+stdout:
+  src/gui/LegacyCtx.server.luau - warning: a Script never runs in StarterGui: no route is named "server", so ".server" routes nothing (tree.deadScript)
+  src/gui/PlainServer.server.luau - warning: a Script never runs in StarterGui: no route is named "server", so ".server" routes nothing (tree.deadScript)
+  src/rs/LegacyCtx.server.luau - warning: a Script never runs in ReplicatedStorage: no route is named "server", so ".server" routes nothing (tree.deadScript)
+  src/rs/Plain.client.luau - warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
+  src/rs/PlainServer.server.luau - warning: a Script never runs in ReplicatedStorage: no route is named "server", so ".server" routes nothing (tree.deadScript)
+  src/ss/ClientCtx.server.luau - warning: a Script with RunContext Client never runs in ServerScriptService: no route is named "server", so ".server" routes nothing (tree.deadScript)
+  src/ss/Plain.client.luau - warning: a LocalScript never runs in ServerScriptService: no route is named "client", so ".client" routes nothing (tree.deadScript)

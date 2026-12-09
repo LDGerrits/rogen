@@ -1,0 +1,10 @@
+$ rogen write path bare folder
+exit 1
+stdout: (not shown)
+stderr:
+  error: path/default.rogen.json · not loaded
+  path/default.rogen.json:10:10 - error: routes name services, but the root of the tree is a $path, not a DataModel. Give it "$className": "DataModel", or remove the routes. (tree.rootNotDataModel)
+  error: bare/default.rogen.json · not loaded
+  bare/default.rogen.json:10:10 - error: routes name services, but the root of the tree is a node without a class, not a DataModel. Give it "$className": "DataModel", or remove the routes. (tree.rootNotDataModel)
+  error: folder/default.rogen.json · not loaded
+  folder/default.rogen.json:10:10 - error: routes name services, but the root of the tree is a Folder, not a DataModel. Give it "$className": "DataModel", or remove the routes. (tree.rootNotDataModel)

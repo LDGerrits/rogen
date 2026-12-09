@@ -1,0 +1,14 @@
+$ rogen write
+exit 1
+stderr:
+  error: No default.rogen.json or default.project.json in this folder. The configs nearest above are in "..": dist.rogen.json. Run Rogen there, or name one.
+
+$ rogen check
+exit 1
+stderr:
+  error: No default.rogen.json or default.project.json in this folder. The configs nearest above are in "..": dist.rogen.json. Run Rogen there, or name one.
+
+$ rogen build -o game.rbxl
+exit 1
+stderr:
+  error: No default.rogen.json or default.project.json in this folder. The configs nearest above are in "..": dist.rogen.json. Run Rogen there, or name one.

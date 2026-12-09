@@ -1,0 +1,49 @@
+$ rogen write nothing.rogen.json
+exit 1
+stderr:
+  error: "nothing.rogen.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+
+$ rogen write notes.txt
+exit 1
+stderr:
+  error: "notes.txt" is not a folder with a default.rogen.json, a .rogen.json file, nor a *.project.json path.
+
+$ rogen write missing
+exit 1
+stderr:
+  error: "missing" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+
+$ rogen write empty
+exit 1
+stderr:
+  error: No default.rogen.json or default.project.json in "empty". A project is in ".". Run Rogen there, or name that folder.
+
+$ rogen write .rogen.json
+exit 1
+stderr:
+  error: ".rogen.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+
+$ rogen write dist dist
+exit 2
+stderr:
+  error: "dist" was named more than once. Name each config once.
+
+$ rogen write dist.rogen.json dist
+exit 2
+stderr:
+  error: "dist" was named more than once. Name each config once.
+
+$ rogen write dist ./dist.rogen.json
+exit 2
+stderr:
+  error: "./dist.rogen.json" was named more than once. Name each config once.
+
+$ rogen check missing
+exit 2
+stderr:
+  error: "missing" is not a config here, and no file or folder has that name. Name one of default, dist, or a path.
+
+$ rogen check nothing.rogen.json
+exit 1
+stderr:
+  error: "nothing.rogen.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.

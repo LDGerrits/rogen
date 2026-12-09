@@ -1,0 +1,25 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage"
+	},
+	"tree": {
+		"$className": "DataModel"
+	},
+	"syncRules": [
+		{
+			"pattern": "*.lua",
+			"exclude": 5,
+			"use": "lua"
+		},
+		{
+			"pattern": 5,
+			"use": "lua"
+		},
+		"text"
+	]
+}

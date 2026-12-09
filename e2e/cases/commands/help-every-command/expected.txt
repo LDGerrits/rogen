@@ -1,0 +1,569 @@
+$ rogen help build
+exit 0
+stdout:
+  rogen-build
+  Writes the project file, then builds a place, model or plugin from it with Rojo, as 'rojo build'
+  does. Give -o or -p. To write only the project file, run 'rogen write'.
+  
+  USAGE:
+      rogen build [OPTIONS] [PROJECT]
+  
+  ARGS:
+      <PROJECT>    A folder, a .rogen.json file, a *.project.json path, or a name such as dist for
+                   dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
+  
+  OPTIONS:
+          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+                               always, never]
+      -h, --help               Print help.
+          --json               Print one JSON document instead of text.
+      -o, --output <OUTPUT>    Build the project into this place or model file with Rojo (.rbxl,
+                               .rbxlx, .rbxm or .rbxmx). This or -p is required.
+      -p, --plugin <PLUGIN>    Build the project into Roblox's plugins folder with Rojo, under this
+                               file name. This or -o is required.
+      -q, --quiet              Only print errors.
+      -v, --verbose            Print debug output; -vv, trace output. (repeatable)
+      -V, --version            Print the version.
+          --watch              Keep going, and build with Rojo's own build --watch. Rogen writes the
+                               project file again whenever names or configs change, and Rojo builds
+                               again after a change to any path the project file mounts. Press Ctrl+C
+                               to stop; --json prints one JSON object per line.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        the project has errors, or Rojo failed
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen build -o game.rbxl
+      rogen build lobby -o lobby.rbxl
+      rogen build -p Tool.rbxm
+      rogen build -o game.rbxl --watch
+      rogen build -o game.rbxl --json
+
+$ rogen help check
+exit 0
+stdout:
+  rogen-check
+  Prints the diagnostics about the given paths, or about every config of the working directory, and
+  exits 1 when there are any.
+  
+  USAGE:
+      rogen check [OPTIONS] [PATH]...
+  
+  ARGS:
+      <PATH>...    A file or a directory. A directory gives the files in it, and a file that doesn't
+                   exist yet is checked as if it did. A :line or :line:col after a file is ignored.
+                   - Config: the default config at or above the path if it reads it, else the configs
+                     above or beside it that do. Naming a .rogen.json, or a config as build reads it
+                     (game for game.rogen.json), checks that config whole.
+                   - Findings: those of a whole check that are about the path, a folder it is in or a
+                     folder in it, and those about the config itself, such as an out-of-date project
+                     file or the compiled path. An error elsewhere that stops the write is listed
+                     under stoppedBy, and fails the check.
+                   - Skipped: a path Rogen leaves out (in no source path of its config, or covered by
+                     no config), a missing path nothing would place, and an instance path no file
+                     places get a note on stderr and are listed under skipped in the JSON document.
+                   - No path: every .rogen.json of the working directory, whole; with none, the plain
+                     project file there.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  EXIT CODES:
+      0        no diagnostics
+      1        any diagnostic, a warning included, or an out-of-date project file of a config it
+               checks
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen check src/inventory/server/Save.luau
+      rogen check src --json
+      rogen check
+
+$ rogen help doc
+exit 0
+stdout:
+  rogen-doc
+  Opens the documentation in a browser, or prints one topic of it offline.
+  
+  USAGE:
+      rogen doc [OPTIONS] [TOPIC]
+  
+  ARGS:
+      <TOPIC>    One of routing, config, layout, output. Without one, the documentation's address is
+                 printed, and the documentation opened in a browser when there is a terminal.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        an error stopped it
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen doc
+      rogen doc routing
+      rogen doc --json
+
+$ rogen help fmt-project
+exit 0
+stdout:
+  rogen-fmt-project
+  Formats default.rogen.json (else default.project.json), or the configs you name, as 'rojo
+  fmt-project' formats a project file, with Rogen's keys before the tree. Comments stay with the entry
+  they were written with. A config that 'rogen check' refuses fails, and nothing is written.
+  
+  USAGE:
+      rogen fmt-project [OPTIONS] [PROJECT]...
+  
+  ARGS:
+      <PROJECT>...    A folder, a .rogen.json file, a *.project.json path, or a name such as dist for
+                      dist.rogen.json. Without one: default.rogen.json here, else
+                      default.project.json.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        a config has errors, or a file could not be written
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen fmt-project
+      rogen fmt-project lobby
+      rogen fmt-project --json
+
+$ rogen help help
+exit 0
+stdout:
+  rogen-help
+  Prints usage, a command's details, or what a diagnostic code means.
+  
+  USAGE:
+      rogen help [OPTIONS] [NAME] [PREFIX]
+  
+  ARGS:
+      <NAME>      A command, a topic such as routing, a diagnostic code, or 'codes' to list every
+                  code.
+      <PREFIX>    With 'codes': only the codes that start with it, such as route or route.stray.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        an error stopped it
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen help where
+      rogen help route.strayAt
+      rogen help codes --json
+      rogen help codes route --json
+      rogen help --json
+      rogen help build --json
+
+$ rogen help init
+exit 0
+stdout:
+  rogen-init
+  Starts a project with a default.rogen.json, as 'rojo init' does. It reads what the folder holds and,
+  in a terminal, shows the plan and asks before it writes.
+  - Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as
+    the code's folders do, and renames a folder spelled in another case to match. It mounts the
+    package folders that are installed.
+  - Beside a hand-written default.project.json: lifts its tree into default.rogen.json, with the
+    closest folder that holds the code it mounts as the source path. 'rogen write' then writes
+    default.project.json from the config.
+  - Beside a Rogen 1 .rogen.json: migrates it to a config for each v1 mode, with routes that put every
+    file where v1 did and the tree from v1's project. It renames the files v1 routed by their names to
+    the @ form, and keeps the v1 config as .rogen.json.v1.
+  - Beside a config: writes nothing, but --agent-rules and --agent-hook still add the agent files. To
+    change a config, edit the .rogen.json and run 'rogen check'.
+  
+  USAGE:
+      rogen init [OPTIONS] [PATH]
+  
+  ARGS:
+      <PATH>    The folder to start the project in, made when it is not there.
+  
+  OPTIONS:
+          --agent-hook          Add the hook that reports Rogen warnings to the coding agents found.
+                                Added only when given, or chosen under Customise. Also works where a
+                                config exists.
+          --[no-]agent-rules    Whether to add Rogen's rules for coding agents to the agent file.
+                                Added when not given, and imported into CLAUDE.md and GEMINI.md. Also
+                                works where a config exists.
+          --color <COLOR>       Whether to colour the output. [default: auto] [possible values: auto,
+                                always, never]
+      -n, --dry-run             Plan without writing: print the files and choices, then stop.
+      -h, --help                Print help.
+          --json                Print one JSON document instead of text.
+          --kind <KIND>         What a new project is, as Rojo's init names it: a place, a model or a
+                                plugin. A place when not given, or a model where the code is one
+                                folder with an init.luau at its top. A model or a plugin starts with
+                                Rojo's template of that kind and no routes. [possible values: place,
+                                model, plugin]
+          --language <ID>       The language: luau or roblox-ts. Detected from the folder when not
+                                given. For roblox-ts in a folder with no code, package.json or
+                                tsconfig.json, init first runs 'npm create roblox-ts', which needs npm
+                                and the network.
+      -y, --non-interactive     Write the defaults without asking. A run without a terminal, or under
+                                a coding agent or CI, does so anyway. --json implies it. Any flag
+                                still answers its own question.
+          --[no-]places         Whether a new project is several places. The code they share goes in
+                                src/common, a first place in src/lobby and a lobby.rogen.json at the
+                                root for it. Luau adds editor settings for luau-lsp, and roblox-ts a
+                                tsconfig.lobby.json that compiles the place into out/lobby. More
+                                places by copying those files. One place when not given.
+      -q, --quiet               Only print errors.
+          --[no-]sample         Whether to add the Greeter sample, which a new place in a folder with
+                                no code gets by default. --no-sample leaves it out: empty source
+                                folders, and no Baseplate in the tree. The sample is a Greeter feature
+                                folder of three hello-world scripts, a README at the project root, and
+                                Rojo's Baseplate and lighting in the tree.
+          --skip-git            Leave git out of a new project: write no .gitignore and run no git
+                                init. Otherwise a .gitignore is written where none is, and git init
+                                runs where no work tree holds the folder.
+      -v, --verbose             Print debug output; -vv, trace output. (repeatable)
+      -V, --version             Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        the folder can't be set up as asked, you cancelled, or errors in the code stop the
+               project file (init still writes its own files)
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen init
+      rogen init --non-interactive
+      rogen init game
+      rogen init --dry-run --json
+      rogen init --agent-hook
+
+$ rogen help plugin
+exit 0
+stdout:
+  rogen-plugin
+  Installs or removes Rojo's Studio plugin, with the Rojo your project pins, so the plugin matches the
+  server 'rogen serve' starts.
+  
+  USAGE:
+      rogen plugin [OPTIONS] <SUBCOMMAND>
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  SUBCOMMANDS:
+      install      Installs Rojo's Studio plugin.
+      uninstall    Removes Rojo's Studio plugin.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        Rojo failed
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen plugin install
+      rogen plugin uninstall
+
+$ rogen help serve
+exit 0
+stdout:
+  rogen-serve
+  Writes the project file, serves it with Rojo, and writes it again on every change. A failed write
+  keeps it running: fix the error and it writes again. With --json, a serving line says Studio can
+  connect, and a connected line says a Studio plugin is connected and gets your edits. When none
+  comes, press Connect in the Rojo plugin.
+  
+  USAGE:
+      rogen serve [OPTIONS] [PROJECT]
+  
+  ARGS:
+      <PROJECT>    A folder, a .rogen.json file, a *.project.json path, or a name such as dist for
+                   dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
+  
+  OPTIONS:
+          --address <ADDRESS>                The address to listen on. Rojo's own flag; it overrides
+                                             the project's serveAddress.
+          --allowed-hosts <ALLOWED_HOSTS>    A host, besides the address, that may reach the server.
+                                             Rojo's own flag, from Rojo 7.7.0. (repeatable)
+          --color <COLOR>                    Whether to colour the output. [default: auto] [possible
+                                             values: auto, always, never]
+      -h, --help                             Print help.
+          --json                             Print one JSON object per line: each write, each server
+                                             when it serves, and failures.
+          --port <PORT>                      The port to listen on. Rojo's own flag; it overrides the
+                                             project's servePort.
+      -q, --quiet                            Only print errors.
+      -v, --verbose                          Print debug output; -vv, trace output. (repeatable)
+      -V, --version                          Print the version.
+  
+  EXIT CODES:
+      0        another rogen serve already serves the project, or a server stopped on its own with
+               exit code 0
+      1        the project has errors, or Rojo failed or exited with another code
+      2        the command line is wrong
+      128+N    a signal stopped it: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen serve
+      rogen serve lobby --port <port>
+      rogen serve dist
+
+$ rogen help sourcemap
+exit 0
+stdout:
+  rogen-sourcemap
+  Writes the project file, then has Rojo write a sourcemap of the project, printed unless -o names a
+  file.
+  
+  USAGE:
+      rogen sourcemap [OPTIONS] [PROJECT]
+  
+  ARGS:
+      <PROJECT>    A folder, a .rogen.json file, a *.project.json path, or a name such as dist for
+                   dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
+  
+  OPTIONS:
+          --absolute               Write absolute paths in the sourcemap instead of paths relative to
+                                   the project.
+          --color <COLOR>          Whether to colour the output. [default: auto] [possible values:
+                                   auto, always, never]
+      -h, --help                   Print help.
+          --include-non-scripts    Include instances that are not scripts, such as folders, models and
+                                   values.
+          --json                   Print one JSON document instead of text.
+      -o, --output <OUTPUT>        Write the sourcemap to this file instead of printing it.
+      -q, --quiet                  Only print errors.
+      -v, --verbose                Print debug output; -vv, trace output. (repeatable)
+      -V, --version                Print the version.
+          --watch                  Keep going, with Rojo's own sourcemap --watch. Rogen writes the
+                                   project file again whenever names or configs change, and Rojo
+                                   writes the sourcemap again whenever it changes. Without -o it
+                                   prints each sourcemap, which leaves no room for --json. Press
+                                   Ctrl+C to stop; --json prints one JSON object per line.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        the project has errors, or Rojo failed
+      2        the command line is wrong, or Rojo refused it
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen sourcemap
+      rogen sourcemap -o sourcemap.json
+      rogen sourcemap lobby --include-non-scripts
+      rogen sourcemap --watch -o sourcemap.json
+      rogen sourcemap --json
+
+$ rogen help syncback
+exit 0
+stdout:
+  rogen-syncback
+  Writes the project file (not in a dry run), then has Rojo's syncback read a place or model file and
+  write what changed into your source folders, as 'rojo syncback' does for a project file. A changed
+  instance goes back to its own file, and a new one goes where routing would put it, beside the files
+  like it. It removes the files of instances the place no longer holds, so look first with --dry-run.
+  
+  USAGE:
+      rogen syncback [OPTIONS] [PROJECT]
+  
+  ARGS:
+      <PROJECT>    A folder, a .rogen.json file, a *.project.json path, or a name such as dist for
+                   dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
+  
+  OPTIONS:
+          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+                               always, never]
+      -n, --dry-run            Plan the run and list it; nothing is written.
+      -h, --help               Print help.
+      -i, --input <FILE>       The place or model file (.rbxl, .rbxlx, .rbxm, .rbxmx) to bring changes
+                               from. Rojo needs it.
+          --json               Print one JSON document instead of text.
+      -l, --list               List the files that are written and removed, as Rojo's syncback does. A
+                               run that asks first, or that is a dry run, lists them anyway.
+      -y, --non-interactive    Write and remove without asking. A run without a terminal, or under a
+                               coding agent or CI, needs it, or --dry-run.
+      -q, --quiet              Only print errors.
+      -v, --verbose            Print debug output; -vv, trace output. (repeatable)
+      -V, --version            Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        the project has errors, or Rojo failed
+      2        the command line is wrong, or a run with no terminal got neither --non-interactive nor
+               --dry-run
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen syncback --input game.rbxl --dry-run
+      rogen syncback -i game.rbxl -y
+      rogen syncback lobby -i lobby.rbxl --list
+
+$ rogen help upload
+exit 0
+stdout:
+  rogen-upload
+  Writes the project file, then has Rojo build the project and upload it to Roblox, as 'rojo upload'
+  does.
+  
+  USAGE:
+      rogen upload [OPTIONS] [PROJECT]
+  
+  ARGS:
+      <PROJECT>    A folder, a .rogen.json file, a *.project.json path, or a name such as dist for
+                   dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
+  
+  OPTIONS:
+          --api_key <API_KEY>            An API key from create.roblox.com/credentials. Rojo uploads
+                                         with Open Cloud, to a place only, and needs --universe_id.
+          --asset_id <ASSET_ID>          The place or model to upload to. Rojo needs it, and spells it
+                                         with an underscore.
+          --color <COLOR>                Whether to colour the output. [default: auto] [possible
+                                         values: auto, always, never]
+          --cookie <COOKIE>              The authentication cookie to upload with. Without it, on
+                                         Windows, Rojo uses the cookie Roblox Studio stored; elsewhere
+                                         it needs this option.
+      -h, --help                         Print help.
+          --json                         Print one JSON document instead of text.
+      -q, --quiet                        Only print errors.
+          --universe_id <UNIVERSE_ID>    The universe of the place, for an upload with --api_key.
+      -v, --verbose                      Print debug output; -vv, trace output. (repeatable)
+      -V, --version                      Print the version.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        the project has errors, or Rojo failed
+      2        the command line is wrong, or Rojo refused it
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen upload --asset_id 123456
+      rogen upload lobby --asset_id 123456 --api_key $KEY --universe_id 7890
+      rogen upload --asset_id 123456 --json
+
+$ rogen help where
+exit 0
+stdout:
+  rogen-where
+  Prints where each file lands in the game, and why, with its warnings.
+  
+  USAGE:
+      rogen where [OPTIONS] [PATH]...
+  
+  ARGS:
+      <PATH>...    A file, a directory, a Studio instance path, or '-' for text on stdin. A directory
+                   gives the files in it, and a file that doesn't exist yet is placed as if it did. A
+                   :line or :line:col after a file is ignored.
+                   - Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files
+                     behind it, in the named configs, else the nearest that place it.
+                   - '-': reads text on stdin and writes each instance path in it (Service.Name:12 or
+                     Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo
+                     reads; one several files place stays, listed on stderr.
+                   - Config: the default config at or above the path if it reads it, else the configs
+                     above or beside it that do. A config named beside the paths (game for
+                     game.rogen.json) answers them alone; named by itself, it lists all its files.
+                   - Several configs: each answer that differs names its config.
+                   - Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the
+                     JSON.
+                   - No path: every file of every config of the working directory.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  EXIT CODES:
+      0        every path answered, one that no file places included
+      1        the config has errors, or an error about what you asked stops its write
+      2        the command line is wrong
+      128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen where src/inventory/server/Save.luau
+      rogen where ServerScriptService.inventory.Save:12
+      rogen where src --json
+      pbpaste | rogen where -
+
+$ rogen help write
+exit 0
+stdout:
+  rogen-write
+  Writes the project file of every .rogen.json of the working directory, or of the configs you name,
+  beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop
+  the others; the run then exits 1. A project file with no .rogen.json is left alone.
+  
+  USAGE:
+      rogen write [OPTIONS] [PROJECT]...
+  
+  ARGS:
+      <PROJECT>...    A folder, a .rogen.json file, or a name such as dist for dist.rogen.json.
+                      Without one: every .rogen.json here.
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+          --json             Print one JSON document instead of text.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+          --watch            Keep going: write the project files again whenever names or configs
+                             change. Press Ctrl+C to stop; --json prints one JSON object per line.
+  
+  EXIT CODES:
+      0        done (warnings included)
+      1        a config has errors, or a file could not be written
+      2        the command line is wrong
+      128+N    --watch stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
+  
+  EXAMPLES:
+      rogen write
+      rogen write game lobby
+      rogen write --watch
+      rogen write --json

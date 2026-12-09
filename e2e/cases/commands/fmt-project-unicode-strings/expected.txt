@@ -1,0 +1,25 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "Spel é 😀 \"quoted\" \\ back/slash \t tab",
+  "routes": {
+    "*": "ReplicatedStorage"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "a\u0000b": {
+        "$className": "Folder"
+      },
+      "Über": {
+        "$className": "Folder"
+      }
+    }
+  }
+}

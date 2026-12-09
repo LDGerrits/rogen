@@ -1,0 +1,1 @@
+{"routes":{"*":"ReplicatedStorage","{a,b}.x":"ServerStorage","*.{ts,tsx}":"ServerStorage"}}

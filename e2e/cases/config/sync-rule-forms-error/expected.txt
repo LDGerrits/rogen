@@ -1,0 +1,11 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.rogen.json · not loaded
+  default.rogen.json:14:3 - error: "syncRules[0]": a sync rule needs a "pattern" string. (config.invalidSyncRule)
+  default.rogen.json:17:3 - error: "syncRules[1]": a sync rule needs a "use" that Rojo knows, such as moduleScript, serverScript or ignore. (config.invalidSyncRule)
+  default.rogen.json:20:3 - error: "syncRules[2]": a sync rule needs a "use" that Rojo knows, such as moduleScript, serverScript or ignore. (config.invalidSyncRule)
+  default.rogen.json:32:13 - warning: "extra" is not a field of a sync rule, so Rojo ignores it. (config.unknownField)
+  default.rogen.json:33:14 - warning: "patern" is not a field of a sync rule, so Rojo ignores it. Did you mean "pattern"? (config.unknownField)
+  default.rogen.json:38:16 - warning: "zzzzzzzz" is not a field of a sync rule, so Rojo ignores it. (config.unknownField)

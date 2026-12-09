@@ -1,0 +1,6 @@
+﻿// first
+{
+	"tree": { "$className": "DataModel" }, // beside the tree
+	/* above name */
+	"name": "Game"
+}

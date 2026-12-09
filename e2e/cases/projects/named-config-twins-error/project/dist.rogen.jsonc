@@ -1,0 +1,12 @@
+{
+	"name": "Dist",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"*": "ReplicatedStorage"
+	},
+	"tree": {
+		"$className": "DataModel"
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"steps": [
+		["help", "build"],
+		["help", "check"],
+		["help", "doc"],
+		["help", "fmt-project"],
+		["help", "help"],
+		["help", "init"],
+		["help", "plugin"],
+		["help", "serve"],
+		["help", "sourcemap"],
+		["help", "syncback"],
+		["help", "upload"],
+		["help", "where"],
+		["help", "write"]
+	],
+	"rojo": false
+}

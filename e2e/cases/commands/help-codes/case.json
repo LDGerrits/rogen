@@ -1,0 +1,14 @@
+{
+	"steps": [
+		["help", "codes"],
+		["help", "CODES", "route.s"],
+		["help", "codes", "route"],
+		["help", "codes", "ROUTE"],
+		["help", "codes", "route.strayAt"],
+		["help", "codes", "route", "--json"],
+		["help", "codes", "zzz"],
+		["help", "codes", "zzz", "--json"],
+		["help", "codes", "--json"]
+	],
+	"rojo": false
+}

@@ -1,0 +1,20 @@
+{
+	"steps": [
+		[
+			"fmt-project",
+			"v6-loopback",
+			"v6-short-loopback",
+			"v6-padded",
+			"v6-longest-run",
+			"v6-first-of-tie",
+			"v6-single-zero",
+			"v6-unspecified",
+			"v6-mapped",
+			"v6-mapped-dotted",
+			"v6-dotted-tail",
+			"v6-compressed-tail",
+			"v4-plain"
+		]
+	],
+	"rojo": false
+}

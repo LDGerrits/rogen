@@ -1,0 +1,27 @@
+$ rogen check src/A.luau
+exit 0
+
+$ rogen check lib/B.luau
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check lib/B.luau:3:1
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check broken.rogen.json src/A.luau
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check broken
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check nope
+exit 2
+stderr:
+  error: "nope" is not a config here, and no file or folder has that name. Name one of broken, default, lib, or a path.

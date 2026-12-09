@@ -1,0 +1,13 @@
+{
+	"steps": [
+		["help", "route.strayAt"],
+		["help", "ROUTE.STRAYAT"],
+		["help", "config.unknownField"],
+		["help", "tree.deadScript"],
+		["help", "route.strayAt", "--json"],
+		["help", "route.nope"],
+		["help", "config.unknwnField"],
+		["help", "config.unknwnField", "--json"]
+	],
+	"rojo": false
+}

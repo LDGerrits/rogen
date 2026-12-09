@@ -1,0 +1,136 @@
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json:3:2 - error: "sourcePath" is not a Rojo or Rogen key. Did you mean "sourcePaths"? (config.unknownField)
+  default.rogen.json:6:2 - error: "rotes" is not a Rojo or Rogen key. Did you mean "routes"? (config.unknownField)
+  default.rogen.json:9:2 - error: "compiledpath" is not a Rojo or Rogen key. Did you mean "compiledPath"? (config.unknownField)
+  default.rogen.json:10:2 - error: "gameID" is not a Rojo or Rogen key. Did you mean "gameId"? (config.unknownField)
+  default.rogen.json:11:2 - error: "servePorts" is not a Rojo or Rogen key. Did you mean "servePort"? (config.unknownField)
+  default.rogen.json:12:2 - error: "name2" is not a Rojo or Rogen key. Remove it. (config.unknownField)
+  default.rogen.json:13:2 - error: "qqqqqqqq" is not a Rojo or Rogen key. Remove it. (config.unknownField)
+
+$ rogen check --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 3,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"sourcePath\" is not a Rojo or Rogen key. Did you mean \"sourcePaths\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 3,
+              "column": 2,
+              "from": "\"sourcePath\"",
+              "to": "\"sourcePaths\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 6,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"rotes\" is not a Rojo or Rogen key. Did you mean \"routes\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 6,
+              "column": 2,
+              "from": "\"rotes\"",
+              "to": "\"routes\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 9,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"compiledpath\" is not a Rojo or Rogen key. Did you mean \"compiledPath\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 9,
+              "column": 2,
+              "from": "\"compiledpath\"",
+              "to": "\"compiledPath\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 10,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"gameID\" is not a Rojo or Rogen key. Did you mean \"gameId\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 10,
+              "column": 2,
+              "from": "\"gameID\"",
+              "to": "\"gameId\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 11,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"servePorts\" is not a Rojo or Rogen key. Did you mean \"servePort\"?",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield",
+        "fixes": [
+          {
+            "replace": {
+              "file": "<dir>/default.rogen.json",
+              "line": 11,
+              "column": 2,
+              "from": "\"servePorts\"",
+              "to": "\"servePort\""
+            }
+          }
+        ]
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 12,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"name2\" is not a Rojo or Rogen key. Remove it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      },
+      {
+        "file": "<dir>/default.rogen.json",
+        "line": 13,
+        "column": 2,
+        "severity": "error",
+        "code": "config.unknownField",
+        "message": "\"qqqqqqqq\" is not a Rojo or Rogen key. Remove it.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+      }
+    ]
+  }

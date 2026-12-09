@@ -1,0 +1,22 @@
+{
+	"steps": [
+		[
+			"check",
+			"hostname",
+			"v4-octet-range",
+			"v4-leading-zero",
+			"v4-port",
+			"v6-brackets",
+			"v6-two-gaps",
+			"v6-too-long",
+			"v6-too-short",
+			"v6-trailing-colon",
+			"v6-bad-group",
+			"v6-group-too-wide",
+			"v6-dotted-not-last",
+			"v6-gap-full",
+			"empty"
+		]
+	],
+	"rojo": false
+}

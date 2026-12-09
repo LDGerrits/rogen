@@ -1,0 +1,81 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "$schema": "https://example.invalid/schema.json",
+  "name": "Game",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "*": "ReplicatedStorage"
+  },
+  "compiledPath": "out",
+  "tree": {
+    "$className": "DataModel",
+    "$id": "root",
+    "Alpha": {
+      "$className": "Folder",
+      "$path": "src/sub"
+    },
+    "Beta": {
+      "$path": {
+        "optional": "src/x"
+      }
+    },
+    "Zeta": {
+      "$className": "Folder"
+    },
+    "$properties": {
+      "B": 1.0
+    },
+    "$attributes": {
+      "A": 2.0,
+      "Z": 1.0
+    },
+    "$ignoreUnknownInstances": false,
+    "$path": "src"
+  },
+  "servePort": 34872,
+  "servePlaceIds": [
+    3,
+    2
+  ],
+  "blockedPlaceIds": [],
+  "placeId": 5,
+  "gameId": 6,
+  "serveAllowedHosts": [
+    "b",
+    "a"
+  ],
+  "emitLegacyScripts": false,
+  "syncbackRules": {
+    "ignorePaths": [
+      "a"
+    ],
+    "ignoreProperties": {
+      "Folder": [],
+      "Part": [
+        "Size",
+        "Anchored"
+      ]
+    },
+    "syncCurrentCamera": true,
+    "syncUnscriptable": false,
+    "ignoreReferents": false,
+    "createIgnoreDirPaths": true
+  },
+  "syncRules": [
+    {
+      "pattern": "*.x.luau",
+      "exclude": "*.skip",
+      "use": "moduleScript",
+      "suffix": ".x"
+    }
+  ]
+}

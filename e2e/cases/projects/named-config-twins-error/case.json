@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["write"],
+		["write", "dist"],
+		["check"],
+		["build", "dist", "-o", "x.rbxl"]
+	],
+	"rojo": false
+}

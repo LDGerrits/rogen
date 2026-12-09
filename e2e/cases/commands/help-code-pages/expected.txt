@@ -1,0 +1,115 @@
+$ rogen help route.strayAt
+exit 0
+stdout:
+  route.strayAt
+  
+  Error. A name, folder or marker file has an `@` that doesn't route. An `@` can only mean a route, so
+  Rogen stops rather than send the file where its route doesn't reach, such as server code to clients.
+  This happens in two cases:
+  
+  - The text after the `@` nearly spells a declared route key, with a typo or the wrong letter case,
+    in a file, a folder or a marker file such as `@SERVER`.
+  - The text spells a route key, but it isn't at the end of the name, as in `Report@server.bak.luau`.
+  
+    error: 2 names have an "@" that misses its route, so Rogen stops until they are fixed: (route.strayAt)
+      src/Inventory/Load@SERVER.luau ("@SERVER" names no route; did you mean "@server"?)
+      src/Inventory/Report@server.bak.luau ("@server" must end the name to route it)
+  
+  Rename the file to the spelling that the message suggests, or move the `@key` to the end of the
+  name. In `--json`, `fixes` holds the rename when exactly one key is closest and nothing is at that
+  name already. Inside a folder that another route already governs, an `@` for another route would do
+  nothing however it is spelled, so it is `route.ignoredAt` instead, with no rename to follow.
+  
+  Rogen doesn't report an `@` that is nowhere near a route key, such as the `@` in a package name like
+  `@rbxts`. See The `@` Suffix (https://rogen-roblox.vercel.app/docs/v2/routing/names#the--suffix).
+
+$ rogen help ROUTE.STRAYAT
+exit 0
+stdout:
+  route.strayAt
+  
+  Error. A name, folder or marker file has an `@` that doesn't route. An `@` can only mean a route, so
+  Rogen stops rather than send the file where its route doesn't reach, such as server code to clients.
+  This happens in two cases:
+  
+  - The text after the `@` nearly spells a declared route key, with a typo or the wrong letter case,
+    in a file, a folder or a marker file such as `@SERVER`.
+  - The text spells a route key, but it isn't at the end of the name, as in `Report@server.bak.luau`.
+  
+    error: 2 names have an "@" that misses its route, so Rogen stops until they are fixed: (route.strayAt)
+      src/Inventory/Load@SERVER.luau ("@SERVER" names no route; did you mean "@server"?)
+      src/Inventory/Report@server.bak.luau ("@server" must end the name to route it)
+  
+  Rename the file to the spelling that the message suggests, or move the `@key` to the end of the
+  name. In `--json`, `fixes` holds the rename when exactly one key is closest and nothing is at that
+  name already. Inside a folder that another route already governs, an `@` for another route would do
+  nothing however it is spelled, so it is `route.ignoredAt` instead, with no rename to follow.
+  
+  Rogen doesn't report an `@` that is nowhere near a route key, such as the `@` in a package name like
+  `@rbxts`. See The `@` Suffix (https://rogen-roblox.vercel.app/docs/v2/routing/names#the--suffix).
+
+$ rogen help config.unknownField
+exit 0
+stdout:
+  config.unknownField
+  
+  Error, or warning. The config has a key that is neither one of Rojo's nor one of Rogen's. It is
+  often a typo, or a key from Rogen 1. Rojo refuses a project file with a key it doesn't know, so
+  Rogen leaves the project file as it was.
+  
+    error: "sourcePath" is not a Rojo or Rogen key. Did you mean "sourcePaths"? (config.unknownField)
+  
+  Rename the key to the one that the message suggests, or remove it.
+  
+  The message suggests a key only when one of Rojo's or Rogen's keys is close. A `$` key of a node in
+  the `tree` gets this error too when it isn't one of Rojo's fields, such as `$clasName`. The
+  exception is a `$` key whose value is an object that Rojo can read as a child, such as `"$Thing": {
+  "$className": "Folder" }`. A misspelled field such as `"$propertes": { "Anchored": true }` is no
+  child, so it gets this error. An unknown field in a sync rule gets this code as a warning instead.
+  Rojo ignores that field, so the rule doesn't do what it seems to say. A config with Rogen 1 keys
+  gets `legacy.config` instead.
+
+$ rogen help tree.deadScript
+exit 0
+stdout:
+  tree.deadScript
+  
+  Warning. A Script or LocalScript lands in a service where Roblox never runs it, such as a
+  LocalScript in `ServerScriptService`.
+  
+    warning: 1 script will never run where it lands: (tree.deadScript)
+      src/shared/Secret.server.luau (a Script never runs in ReplicatedStorage)
+    A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterPlayerScripts, StarterCharacterScripts, StarterGui, StarterPack or ReplicatedFirst. A Script with RunContext Client never runs in ServerScriptService, which clients can't see.
+  
+  Move the script under a route whose target runs it. Or remove `.server` or `.client` from its name
+  to make it a ModuleScript.
+
+$ rogen help route.strayAt --json
+exit 0
+stdout:
+  {
+    "code": "route.strayAt",
+    "text": "route.strayAt\n\nError. A name, folder or marker file has an `@` that doesn't route. An `@` can only mean a route, so Rogen stops rather than send the file where its route doesn't reach, such as server code to clients. This happens in two cases:\n\n- The text after the `@` nearly spells a declared route key, with a typo or the wrong letter case, in a file, a folder or a marker file such as `@SERVER`.\n- The text spells a route key, but it isn't at the end of the name, as in `Report@server.bak.luau`.\n\n  error: 2 names have an \"@\" that misses its route, so Rogen stops until they are fixed: (route.strayAt)\n    src/Inventory/Load@SERVER.luau (\"@SERVER\" names no route; did you mean \"@server\"?)\n    src/Inventory/Report@server.bak.luau (\"@server\" must end the name to route it)\n\nRename the file to the spelling that the message suggests, or move the `@key` to the end of the name. In `--json`, `fixes` holds the rename when exactly one key is closest and nothing is at that name already. Inside a folder that another route already governs, an `@` for another route would do nothing however it is spelled, so it is `route.ignoredAt` instead, with no rename to follow.\n\nRogen doesn't report an `@` that is nowhere near a route key, such as the `@` in a package name like `@rbxts`. See The `@` Suffix (https://rogen-roblox.vercel.app/docs/v2/routing/names#the--suffix).",
+    "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-strayat"
+  }
+
+$ rogen help route.nope
+exit 2
+stderr:
+  error: Unknown diagnostic code "route.nope". Run 'rogen help codes' to see every code.
+
+$ rogen help config.unknwnField
+exit 2
+stderr:
+  error: Unknown diagnostic code "config.unknwnField". Did you mean 'rogen help config.unknownField'?
+
+$ rogen help config.unknwnField --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "Unknown diagnostic code \"config.unknwnField\".",
+      "hint": "Did you mean 'rogen help config.unknownField'?"
+    }
+  }

@@ -1,0 +1,8 @@
+$ rogen check compiled-empty compiled-beside-source
+exit 1
+stdout:
+  compiled-empty/default.rogen.json:1:52 - error: the compiled path "compiled-empty" contains source path "compiled-empty/src". Set "compiledPath" to a folder outside the source paths. (config.compiledPathOverlapsSourcePath)
+  compiled-beside-source/src - warning: source path "src" has no output under "lib". Has your compiler or processor run? (output.nothingEmitted)
+
+$ rogen check glob-negated-and-open
+exit 0

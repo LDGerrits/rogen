@@ -1,0 +1,18 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "Game",
+  "routes": {},
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {}
+  },
+  "servePlaceIds": [],
+  "blockedPlaceIds": [],
+  "syncbackRules": {}
+}

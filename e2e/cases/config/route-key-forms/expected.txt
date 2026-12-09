@@ -1,0 +1,10 @@
+$ rogen check unrouted-only-server pattern-with-space keys-differ-by-case
+exit 1
+stdout:
+  unrouted-only-server/src/A.luau - warning: matched no route, so it is left out. Move it into a routing folder such as unrouted-only-server/src/server, end its name with @server, or declare a "*" route. (route.unrouted)
+  pattern-with-space/default.rogen.json:1:129 - error: route key "*.tsx " is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
+  pattern-with-space/default.rogen.json:1:129 - error: "X" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage. (roblox.unsupportedService)
+  keys-differ-by-case/default.rogen.json:1:76 - error: "SERVER" and "server" differ only in letter case. Keep one of them. (config.ambiguousKey)
+
+$ rogen check pattern-prefix-suffix pattern-dot-client pattern-classes pattern-braces
+exit 0

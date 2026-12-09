@@ -1,0 +1,1 @@
+{"routes":{"*":"ReplicatedStorage"},"tree":{"$className":"DataModel","$properties":{"A":null,"B":{"x":1},"C":[1,2,3,4,5],"D":[[1]]}}}

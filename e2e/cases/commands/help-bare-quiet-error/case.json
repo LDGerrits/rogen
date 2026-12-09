@@ -1,0 +1,12 @@
+{
+	"steps": [
+		["--quiet"],
+		["-q"],
+		["--quiet", "--json"],
+		["--json"],
+		[],
+		["--color", "never"],
+		["--verbose"]
+	],
+	"rojo": false
+}
