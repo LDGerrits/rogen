@@ -1,0 +1,18 @@
+{
+	"steps": [
+		["build", "-h"],
+		["check", "-h"],
+		["doc", "-h"],
+		["fmt-project", "-h"],
+		["help", "-h"],
+		["init", "-h"],
+		["plugin", "-h"],
+		["serve", "-h"],
+		["sourcemap", "-h"],
+		["syncback", "-h"],
+		["upload", "-h"],
+		["where", "-h"],
+		["write", "-h"]
+	],
+	"rojo": false
+}

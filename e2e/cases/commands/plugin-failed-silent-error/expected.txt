@@ -1,0 +1,8 @@
+$ rogen plugin uninstall
+exit 1
+stderr:
+  . - error: Rojo couldn't run 'rojo plugin uninstall' (exit code 1). (rojo.commandFailed)
+
+ran:
+  rojo --version
+  rojo plugin uninstall

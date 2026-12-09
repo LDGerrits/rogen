@@ -1,0 +1,17 @@
+{
+	"name": "Game",
+	"sourcePath": [
+		"src"
+	],
+	"rotes": {
+		"*": "ReplicatedStorage"
+	},
+	"compiledpath": "out",
+	"gameID": 5,
+	"servePorts": 34872,
+	"name2": "x",
+	"qqqqqqqq": 1,
+	"tree": {
+		"$className": "DataModel"
+	}
+}

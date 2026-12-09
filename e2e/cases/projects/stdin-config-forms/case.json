@@ -1,0 +1,21 @@
+{
+	"steps": [
+		["where", "-", "dist", "lobby"],
+		["where", "-", "dist.rogen.json", "lobby/default.rogen.json"],
+		["where", "-", "plain", "x"],
+		[
+			"where",
+			"-",
+			"x.project.json",
+			"dist.project.json",
+			"nothing.rogen.json"
+		],
+		["where", "-", "notes.txt"],
+		["where", "-", "empty"],
+		["where", "-", "missing"],
+		["where", "-", "src"],
+		["where", "-", "./dist"]
+	],
+	"rojo": false,
+	"stdin": "nothing to rewrite here\n"
+}

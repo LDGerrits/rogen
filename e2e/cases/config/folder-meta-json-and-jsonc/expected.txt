@@ -1,0 +1,57 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  default.project.json
+
+default.project.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Combat": {
+        "$className": "Actor",
+        "Hit": {
+          "$path": {
+            "optional": "src/Combat/Hit.server.luau"
+          }
+        },
+        "$properties": {
+          "Archivable": true,
+          "Name": "Two",
+          "RobloxLocked": true
+        },
+        "$attributes": {
+          "B": 2.0
+        },
+        "$ignoreUnknownInstances": false
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Combat": {
+          "$className": "Actor",
+          "Aim": {
+            "$path": {
+              "optional": "src/Combat/Aim.client.luau"
+            }
+          },
+          "$properties": {
+            "Archivable": true,
+            "Name": "Two",
+            "RobloxLocked": true
+          },
+          "$attributes": {
+            "B": 2.0
+          },
+          "$ignoreUnknownInstances": false
+        }
+      }
+    }
+  }
+}

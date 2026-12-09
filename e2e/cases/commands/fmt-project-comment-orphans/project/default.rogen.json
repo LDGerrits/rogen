@@ -1,0 +1,17 @@
+{
+	"name": "Game",
+	"servePlaceIds": [
+		1, // first
+		2,
+		1, // the duplicate
+		3
+	],
+	"globIgnorePaths": [],
+	"tree": {
+		"$className": "DataModel",
+		"Workspace": {
+			"$properties": {}, // nothing in it
+			"$attributes": { /* none */ }
+		}
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"steps": [
+		["write", "nothing.rogen.json"],
+		["write", "notes.txt"],
+		["write", "missing"],
+		["write", "empty"],
+		["write", ".rogen.json"],
+		["write", "dist", "dist"],
+		["write", "dist.rogen.json", "dist"],
+		["write", "dist", "./dist.rogen.json"],
+		["check", "missing"],
+		["check", "nothing.rogen.json"]
+	],
+	"rojo": false
+}

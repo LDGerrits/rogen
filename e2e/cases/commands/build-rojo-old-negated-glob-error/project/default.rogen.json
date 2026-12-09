@@ -1,0 +1,9 @@
+{
+	"name": "Game",
+	"sourcePaths": ["src"],
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage"
+	},
+	"globIgnorePaths": ["src/**/*.skip.luau", "!src/keep.skip.luau"]
+}

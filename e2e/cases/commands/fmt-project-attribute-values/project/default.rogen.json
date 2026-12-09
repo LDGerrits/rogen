@@ -1,0 +1,1 @@
+{"name":"Game","tree":{"$className":"DataModel","Workspace":{"$className":"Workspace","$attributes":{"Speed":16.5,"Whole":3,"Name":"x","On":true,"Pair":{"Vector2":[0.1,2]},"Typed":{"Float64":0.1},"Nested":{"Attributes":{"Inner":0.25}}},"$properties":{"Attributes":{"Attributes":{"Plain":1.5,"Typed":{"Float32":0.1}}}}}}}

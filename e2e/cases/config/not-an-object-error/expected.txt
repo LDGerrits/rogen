@@ -1,0 +1,14 @@
+$ rogen write array string number null empty
+exit 1
+stdout: (not shown)
+stderr:
+  error: array/default.rogen.json · not loaded
+  array/default.rogen.json:1:1 - error: a config must be a JSON object. (config.notAnObject)
+  error: string/default.rogen.json · not loaded
+  string/default.rogen.json:1:1 - error: a config must be a JSON object. (config.notAnObject)
+  error: number/default.rogen.json · not loaded
+  number/default.rogen.json:1:1 - error: a config must be a JSON object. (config.notAnObject)
+  error: null/default.rogen.json · not loaded
+  null/default.rogen.json:1:1 - error: a config must be a JSON object. (config.notAnObject)
+  error: empty/default.rogen.json · not loaded
+  empty/default.rogen.json:1:1 - error: invalid JSONC: expected a value. (config.invalidSyntax)

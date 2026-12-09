@@ -1,0 +1,16 @@
+{
+	"steps": [
+		["write", "-q"],
+		["check", "-q"],
+		["where", "-q", "src/A.client.luau"],
+		["fmt-project", "-q"],
+		["fmt-project", "-q", "broken"],
+		["write", "-q", "broken"],
+		["doc", "-q"],
+		["doc", "-q", "layout"],
+		["help", "-q", "codes", "route.strayAt"],
+		["write", "--quiet", "--json"]
+	],
+	"rojo": false,
+	"output": ["write"]
+}

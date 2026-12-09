@@ -1,0 +1,11 @@
+$ rogen build -o game.rbxlx
+exit 1
+stdout: (not shown)
+stderr:
+  default.project.json - error: Rojo 7.6.1 reads no "!" glob before 7.7.0, and this file has 1: "!src/keep.skip.luau". Update Rojo to 7.7.0 or later. (rojo.negationUnsupported)
+
+ran:
+  rojo --version
+
+written:
+  default.project.json

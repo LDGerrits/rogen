@@ -1,0 +1,10 @@
+{
+	"steps": [
+		["plugin"],
+		["plugin", "instal"],
+		["plugin", "install", "now"],
+		["plugin", "help"]
+	],
+	"rojo": false,
+	"tools": {}
+}

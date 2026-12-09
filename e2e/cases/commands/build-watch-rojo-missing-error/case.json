@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["build", "-o", "game.rbxlx", "--watch"],
+		["build", "-o", "game.rbxlx", "--watch", "--json"]
+	],
+	"rojo": false,
+	"tools": {}
+}

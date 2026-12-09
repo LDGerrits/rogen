@@ -1,0 +1,5 @@
+{
+	"steps": [["build", "-o", "game.rbxlx"]],
+	"rojo": false,
+	"tools": {}
+}

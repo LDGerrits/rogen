@@ -1,0 +1,41 @@
+$ rogen build -o game.rbxlx
+exit 2
+stdout: (not shown)
+stderr:
+  error: Rojo refused the command line:
+    Found argument '--bogus' which wasn't expected
+
+$ rogen build -o game.rbxlx --json
+exit 2
+stdout:
+  {
+    "changed": false,
+    "configs": [
+      {
+        "config": "default.rogen.json",
+        "projectFile": "<dir>/default.project.json",
+        "outcome": "unchanged",
+        "diagnostics": []
+      }
+    ],
+    "rojo": {
+      "command": "build",
+      "output": "<dir>/game.rbxlx",
+      "outcome": "failed",
+      "projectFile": "<dir>/default.project.json",
+      "messages": [],
+      "error": {
+        "kind": "usage",
+        "message": "Rojo refused the command line:\n  Found argument '--bogus' which wasn't expected"
+      }
+    }
+  }
+
+ran:
+  rojo --version
+  rojo build default.project.json --output=game.rbxlx
+  rojo --version
+  rojo build default.project.json --output=game.rbxlx
+
+written:
+  default.project.json

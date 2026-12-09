@@ -1,0 +1,41 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage"
+	},
+	"tree": {
+		"$className": "DataModel"
+	},
+	"syncRules": [
+		{
+			"use": "lua"
+		},
+		{
+			"pattern": "*.x"
+		},
+		{
+			"pattern": "*.y",
+			"use": "nope"
+		},
+		{
+			"pattern": "*.z",
+			"use": "moduleScript",
+			"suffix": ".z"
+		},
+		{
+			"pattern": "*.w",
+			"use": "moduleScript",
+			"extra": true,
+			"patern": "x"
+		},
+		{
+			"pattern": "*.v",
+			"use": "moduleScript",
+			"zzzzzzzz": 1
+		}
+	]
+}

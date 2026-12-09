@@ -1,0 +1,34 @@
+$ rogen check
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check src/A.luau
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check lib/B.luau
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check src
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen check lib.rogen.json src/A.luau
+exit 1
+stdout:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen where src/A.luau
+exit 1
+stderr:
+  broken.rogen.json:2:1 - error: invalid JSONC: expected '}'. (config.invalidSyntax)
+
+$ rogen write src
+exit 1
+stderr:
+  error: No default.rogen.json or default.project.json in "src". The folder you are in holds broken.rogen.json, lib.rogen.json. Name one of them.

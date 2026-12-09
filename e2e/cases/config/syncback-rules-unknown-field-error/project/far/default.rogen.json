@@ -1,0 +1,17 @@
+{
+	"name": "Game",
+	"sourcePaths": [
+		"src"
+	],
+	"routes": {
+		"server": "ServerScriptService",
+		"client": "StarterPlayer/StarterPlayerScripts",
+		"*": "ReplicatedStorage"
+	},
+	"tree": {
+		"$className": "DataModel"
+	},
+	"syncbackRules": {
+		"zzzzzzzzzz": 1
+	}
+}

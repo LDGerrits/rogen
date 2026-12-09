@@ -1,0 +1,30 @@
+$ rogen fmt-project
+exit 0
+
+written:
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel",
+    "Terrain": {
+      "$className": "Terrain",
+      "$properties": {
+        "MaterialColors": {
+          "Grass": [
+            10,
+            20,
+            30
+          ],
+          "Sand": [
+            255,
+            255,
+            255
+          ]
+        }
+      }
+    }
+  }
+}

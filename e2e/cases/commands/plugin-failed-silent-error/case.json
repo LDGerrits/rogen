@@ -1,0 +1,7 @@
+{
+	"steps": [["plugin", "uninstall"]],
+	"rojo": false,
+	"tools": {
+		"rojo": "[ \"$1\" = \"--version\" ] && { echo \"Rojo 7.7.1\"; exit 0; }\n[ \"$1\" = \"plugin\" ] && exit 1\nexit 0"
+	}
+}

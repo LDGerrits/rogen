@@ -1,0 +1,8 @@
+{
+	"steps": [
+		["build", "-o", "game.rbxl"],
+		["write", "nothere"],
+		["check", "nothere"]
+	],
+	"rojo": false
+}

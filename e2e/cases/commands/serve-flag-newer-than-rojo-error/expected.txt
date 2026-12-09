@@ -1,0 +1,19 @@
+$ rogen serve --allowed-hosts example.com
+exit 2
+stderr:
+  error: --allowed-hosts needs Rojo 7.7.0 or later, and the Rojo that runs here is 7.6.1. Change your Rojo pin to 7.7.0 or later, or update the Rojo on the PATH, or leave the flag out.
+
+$ rogen serve --allowed-hosts example.com --json
+exit 2
+stdout:
+  {
+    "error": {
+      "kind": "usage",
+      "message": "--allowed-hosts needs Rojo 7.7.0 or later, and the Rojo that runs here is 7.6.1.",
+      "hint": "Change your Rojo pin to 7.7.0 or later, or update the Rojo on the PATH, or leave the flag out."
+    }
+  }
+
+ran:
+  rojo --version
+  rojo --version

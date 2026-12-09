@@ -1,0 +1,6 @@
+{
+	"name": "Plain",
+	"tree": {
+		"$className": "DataModel"
+	}
+}

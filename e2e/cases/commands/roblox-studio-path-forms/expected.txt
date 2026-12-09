@@ -1,0 +1,94 @@
+$ rogen where game.Players.Me.PlayerGui.Menu.Open
+exit 0
+stdout:
+  src/Menu/Open.client.luau -> StarterGui/Menu/Open · route Menu (folder)
+
+$ rogen where Players/Me/PlayerGui/Menu/Open
+exit 0
+stdout:
+  src/Menu/Open.client.luau -> StarterGui/Menu/Open · route Menu (folder)
+
+$ rogen where Players.Me.PlayerGui.Menu.Open:5
+exit 0
+stdout:
+  src/Menu/Open.client.luau:5 -> StarterGui/Menu/Open · route Menu (folder)
+
+$ rogen where Players.Me.PlayerGui
+exit 0
+stdout:
+  src/Menu/Open.client.luau -> StarterGui/Menu/Open · route Menu (folder)
+  src/Menu/Sub/Deep.luau -> StarterGui/Menu/Sub/Deep · route Menu (folder)
+
+$ rogen where Players.Me.Backpack.Tool
+exit 0
+stdout:
+  src/Bag/Tool.client.luau -> StarterPack/Tool · route Bag (folder)
+
+$ rogen where Players.Me.PlayerScripts.X
+exit 0
+stdout:
+  StarterPlayer.StarterPlayerScripts.X -> no file places it
+
+$ rogen where game.Workspace.Me.Animate
+exit 0
+stdout:
+  src/Rig/Animate.client.luau -> StarterPlayer/StarterCharacterScripts/Animate · route Rig (folder)
+
+$ rogen where Workspace.Me.Animate:4
+exit 0
+stdout:
+  src/Rig/Animate.client.luau:4 -> StarterPlayer/StarterCharacterScripts/Animate · route Rig (folder)
+
+$ rogen where Workspace.Me.Animate.Sub
+exit 0
+stdout:
+  Workspace.Me.Animate.Sub -> no file places it
+
+$ rogen where Workspace.Me
+exit 0
+stdout:
+  Workspace.Me -> no file places it
+
+$ rogen where Workspace
+exit 0
+stdout:
+  Workspace -> no file places it
+
+$ rogen where StarterGui.Menu.Open.
+exit 0
+stdout:
+  src/Menu/Open.client.luau -> StarterGui/Menu/Open · route Menu (folder)
+
+$ rogen where StarterGui/Menu/Open/
+exit 0
+stdout:
+  src/Menu/Open.client.luau -> StarterGui/Menu/Open · route Menu (folder)
+
+$ rogen where 'StarterGui.Menu.Open', Line 12
+exit 0
+stdout:
+  src/Menu/Open.client.luau:12 -> StarterGui/Menu/Open · route Menu (folder)
+
+$ rogen where Script 'StarterGui.Menu.Open', line 3
+exit 0
+stdout:
+  src/Menu/Open.client.luau:3 -> StarterGui/Menu/Open · route Menu (folder)
+
+$ rogen where Foo.Bar
+exit 0
+stdout:
+  Foo.Bar -> outside the source paths
+stderr:
+  note: Foo.Bar: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+
+$ rogen where game.Foo
+exit 0
+stdout:
+  game.Foo -> outside the source paths
+stderr:
+  note: game.Foo: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+
+$ rogen where Players.Me
+exit 0
+stdout:
+  Players.Me -> no file places it

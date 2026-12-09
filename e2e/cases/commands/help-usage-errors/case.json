@@ -1,0 +1,21 @@
+{
+	"steps": [
+		["help", "a", "b", "c"],
+		["help", "build", "x"],
+		["help", "plugin", "install"],
+		["help", "build", "x", "--json"],
+		["help", "route"],
+		["help", "topics"],
+		["help", "--nope"],
+		["help", "--short"],
+		["help", "build", "--json", "--quiet"],
+		["help", "--version"],
+		["help", "--version", "--json"],
+		["--version"],
+		["-V"],
+		["--version", "--json"],
+		["help", "--help"],
+		["help", "-h"]
+	],
+	"rojo": false
+}

@@ -1,0 +1,7 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/Combat/init.meta.json:1:1 - error: starts with a byte order mark, which Rojo can't read. Save the file as UTF-8 without one. (meta.byteOrderMark)
+  src/Save.meta.json:1:1 - error: starts with a byte order mark, which Rojo can't read. Save the file as UTF-8 without one. (meta.byteOrderMark)

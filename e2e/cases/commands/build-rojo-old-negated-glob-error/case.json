@@ -1,0 +1,7 @@
+{
+	"steps": [["build", "-o", "game.rbxlx"]],
+	"rojo": false,
+	"tools": {
+		"rojo": "[ \"$1\" = \"--version\" ] && { echo \"Rojo 7.6.1\"; exit 0; }\nexit 0"
+	}
+}

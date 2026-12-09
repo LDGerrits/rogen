@@ -1,0 +1,18 @@
+{
+	"steps": [
+		["help", "build", "--json"],
+		["help", "check", "--json"],
+		["help", "doc", "--json"],
+		["help", "fmt-project", "--json"],
+		["help", "help", "--json"],
+		["help", "init", "--json"],
+		["help", "plugin", "--json"],
+		["help", "serve", "--json"],
+		["help", "sourcemap", "--json"],
+		["help", "syncback", "--json"],
+		["help", "upload", "--json"],
+		["help", "where", "--json"],
+		["help", "write", "--json"]
+	],
+	"rojo": false
+}

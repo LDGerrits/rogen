@@ -1,0 +1,28 @@
+$ rogen fmt-project
+exit 1
+stderr:
+  default.rogen.json:4:2 - error: "unknownKey" is not a Rojo or Rogen key. Remove it. (config.unknownField)
+
+$ rogen fmt-project --json
+exit 1
+stdout:
+  {
+    "changed": false,
+    "files": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "outcome": "notWritten",
+        "diagnostics": [
+          {
+            "file": "<dir>/default.rogen.json",
+            "line": 4,
+            "column": 2,
+            "severity": "error",
+            "code": "config.unknownField",
+            "message": "\"unknownKey\" is not a Rojo or Rogen key. Remove it.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unknownfield"
+          }
+        ]
+      }
+    ]
+  }

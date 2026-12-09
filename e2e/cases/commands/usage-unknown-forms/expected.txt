@@ -1,0 +1,122 @@
+$ rogen write -x
+exit 2
+stderr:
+  error: Unknown option '-x'. Run 'rogen help write' to see what write accepts.
+
+$ rogen write -jv
+exit 2
+stderr:
+  error: Unknown option '-j'. Run 'rogen help write' to see what write accepts.
+
+$ rogen write -h=1
+exit 2
+stderr:
+  error: Unknown option '-='. Run 'rogen help write' to see what write accepts.
+
+$ rogen write --colour=always
+exit 2
+stderr:
+  error: Unknown option '--colour'. Did you mean '--color'?
+
+$ rogen write --
+exit 0
+stdout: (not shown)
+
+$ rogen -- write
+exit 2
+stderr:
+  error: 'write' comes after '--', which ends the options, so it can't be the command. Remove the '--' before it.
+
+$ rogen -- -x
+exit 2
+stderr:
+  error: '-x' comes after '--', which ends the options, so it can't be the command. Remove the '--' before it.
+
+$ rogen write -- --nope
+exit 1
+stderr:
+  error: "--nope" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+
+$ rogen -x
+exit 2
+stderr:
+  error: Unknown option '-x'. Run 'rogen help' to see the commands.
+
+$ rogen -
+exit 2
+stderr:
+  error: Unknown command "-". If it names a config, to write its project file, run 'rogen write -'; run 'rogen help' to see the commands.
+
+$ rogen --
+exit 2
+stderr:
+  rogen
+  A superset of Rojo that generates Rojo project files from your file system
+  
+  USAGE:
+      rogen [OPTIONS] <SUBCOMMAND>
+  
+  OPTIONS:
+          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+                             always, never]
+      -h, --help             Print help.
+      -q, --quiet            Only print errors.
+      -v, --verbose          Print debug output; -vv, trace output. (repeatable)
+      -V, --version          Print the version.
+  
+  SUBCOMMANDS:
+      build          Writes the project file, then builds with Rojo
+      check          Prints the diagnostics, and exits 1 when there are any
+      doc            Opens the documentation, or prints one topic offline
+      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
+      help           Prints usage, a command's details, or what a code means
+      init           Starts a project with a default.rogen.json
+      plugin         Installs or removes Rojo's Studio plugin
+      serve          Serves with Rojo, and rewrites the project file on changes
+      sourcemap      Writes the project file, then a sourcemap with Rojo
+      syncback       Brings a place file's changes back into the source files
+      upload         Writes the project file, then uploads it with Rojo
+      where          Prints where each file lands in the game, and why
+      write          Writes the project file of every config here
+  
+  EXAMPLES:
+      rogen write
+      rogen serve
+      rogen help build
+      rogen help route.strayAt
+  
+  Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen
+  help <code>' to explain a diagnostic code.
+
+$ rogen --=x
+exit 2
+stderr:
+  error: Unknown option '--=x'. Run 'rogen help' to see the commands.
+
+$ rogen write ---json
+exit 2
+stderr:
+  error: Unknown option '---json'. Did you mean '--json'?
+
+$ rogen write --nope=1
+exit 2
+stderr:
+  error: Unknown option '--nope'. Run 'rogen help write' to see what write accepts.
+
+$ rogen write --jsn=1
+exit 2
+stderr:
+  error: Unknown option '--jsn'. Did you mean '--json'?
+
+$ rogen where --jsno
+exit 2
+stderr:
+  error: Unknown option '--jsno'. Did you mean '--json'?
+
+$ rogen write --qiet
+exit 2
+stderr:
+  error: Unknown option '--qiet'. Did you mean '--quiet'?
+
+written:
+  default.project.json

@@ -1,0 +1,10 @@
+{
+	"className": "Actor",
+	"properties": {
+		"Archivable": true,
+		"Name": "One"
+	},
+	"attributes": {
+		"A": 1
+	}
+}

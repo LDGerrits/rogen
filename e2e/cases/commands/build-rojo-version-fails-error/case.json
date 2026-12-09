@@ -1,0 +1,7 @@
+{
+	"steps": [["build", "-o", "game.rbxlx"]],
+	"rojo": false,
+	"tools": {
+		"rojo": "echo \"rojo: the install is broken\" >&2\nexit 1"
+	}
+}

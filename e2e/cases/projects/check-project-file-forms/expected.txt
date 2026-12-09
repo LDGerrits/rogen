@@ -1,0 +1,45 @@
+$ rogen check x.project.json y.project.jsonc
+exit 0
+
+$ rogen check dist.project.json default.project.json z.project.json
+exit 0
+stderr:
+  note: dist.project.json: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+  note: default.project.json: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+  note: z.project.json: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check dist.project.json default.project.json z.project.json
+exit 0
+
+$ rogen check z.project.json
+exit 0
+stderr:
+  note: z.project.json: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
+
+$ rogen where x.project.json
+exit 0
+stdout:
+  x.project.json has no routes, so it places no file. Name a file to see how Rojo reads it.
+
+$ rogen where dist.project.json
+exit 0
+stdout:
+  src/A.luau -> ReplicatedStorage/A · route * (fallback)
+
+written:
+  default.project.json
+  dist.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    A: ModuleScript  <- src/A.luau
+
+$ rojo sourcemap dist.project.json
+Dist: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    A: ModuleScript  <- src/A.luau

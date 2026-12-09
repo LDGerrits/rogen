@@ -642,7 +642,8 @@ function normalize(text: string, dir: string): string {
 		result = result.split(root).join("<dir>");
 	return result
 		.replace(/\r\n/g, "\n")
-		.replace(/^(\s*"version": )"[^"]*"/gm, '$1"<version>"');
+		.replace(/^(\s*"version": )"[^"]*"/gm, '$1"<version>"')
+		.replace(/^(\s*rogen )(?:unknown|\d+\.\d+\.\d+\S*)$/gm, "$1<version>");
 }
 
 const WINDOWS_NOT_FOUND =

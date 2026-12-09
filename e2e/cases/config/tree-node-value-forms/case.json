@@ -1,0 +1,18 @@
+{
+	"steps": [
+		[
+			"check",
+			"root-path-and-class",
+			"properties-unreadable",
+			"attributes-null",
+			"reserved-dollar-name"
+		],
+		[
+			"check",
+			"path-optional-number",
+			"path-required-key",
+			"serve-port-zero"
+		]
+	],
+	"rojo": false
+}

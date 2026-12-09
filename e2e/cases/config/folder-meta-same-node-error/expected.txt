@@ -1,0 +1,11 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.project.json · not written
+  src/b/Net/init.meta.json - error: src/b/Net/init.meta.json and src/e/Net/init.meta.json both apply to "ServerScriptService/Net" from one source path. Keep one of them. (meta.sameNode)
+
+$ rogen check
+exit 1
+stdout:
+  src/b/Net/init.meta.json - error: src/b/Net/init.meta.json and src/e/Net/init.meta.json both apply to "ServerScriptService/Net" from one source path. Keep one of them. (meta.sameNode)

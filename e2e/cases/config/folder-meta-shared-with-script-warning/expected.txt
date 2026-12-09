@@ -1,0 +1,21 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  src/a/Net.server.luau - warning: becomes "ServerScriptService/Net", and src/b/Net/X.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
+  src/f/Bus.luau - warning: becomes "ServerScriptService/Bus", and src/g/Bus/Z.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
+  src/b/Net/init.meta.json - warning: this folder shares "ServerScriptService/Net" with Net.server.luau, so its meta applies to nothing. Put it in Net.meta.json beside the script, or turn the folder into an init folder. (meta.sharedWithScript)
+  src/e/Hub/init.meta.json - warning: this folder shares "ServerScriptService/Hub" with src/c/Hub/init.server.luau, the init script of another folder, so its meta applies to nothing. Put it in src/c/Hub/init.meta.json instead. (meta.sharedWithScript)
+  src/g/Bus/init.meta.json - warning: this folder shares "ServerScriptService/Bus" with Bus.luau, so its meta applies to nothing. Put it in Bus.meta.json beside the script, or turn the folder into an init folder. (meta.sharedWithScript)
+
+$ rogen check
+exit 1
+stdout:
+  src/a/Net.server.luau - warning: becomes "ServerScriptService/Net", and src/b/Net/X.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
+  src/f/Bus.luau - warning: becomes "ServerScriptService/Bus", and src/g/Bus/Z.luau lands inside it as a child. Rename one of them to keep them apart. (tree.instanceClash)
+  src/b/Net/init.meta.json - warning: this folder shares "ServerScriptService/Net" with Net.server.luau, so its meta applies to nothing. Put it in Net.meta.json beside the script, or turn the folder into an init folder. (meta.sharedWithScript)
+  src/e/Hub/init.meta.json - warning: this folder shares "ServerScriptService/Hub" with src/c/Hub/init.server.luau, the init script of another folder, so its meta applies to nothing. Put it in src/c/Hub/init.meta.json instead. (meta.sharedWithScript)
+  src/g/Bus/init.meta.json - warning: this folder shares "ServerScriptService/Bus" with Bus.luau, so its meta applies to nothing. Put it in Bus.meta.json beside the script, or turn the folder into an init folder. (meta.sharedWithScript)
+
+written:
+  default.project.json

@@ -1,0 +1,19 @@
+{
+	"steps": [
+		[
+			"check",
+			"negative",
+			"fraction",
+			"too-big",
+			"exponent",
+			"string",
+			"place-fraction",
+			"place-negative",
+			"place-huge",
+			"place-list",
+			"zero",
+			"max"
+		]
+	],
+	"rojo": false
+}

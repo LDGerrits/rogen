@@ -1,0 +1,14 @@
+$ rogen write
+exit 1
+stdout: (not shown)
+stderr:
+  error: default.rogen.json · not loaded
+  default.rogen.json:8:10 - error: route key "a/b" is invalid: a pattern matches a file name, so it has no "/". (config.invalidRouteKey)
+  default.rogen.json:9:10 - error: route key "**x" is invalid: a pattern has no "**". (config.invalidRouteKey)
+  default.rogen.json:10:10 - error: route key "[ab" is invalid: a "[" needs its "]". (config.invalidRouteKey)
+  default.rogen.json:11:11 - error: route key "{a,b" is invalid: a "{" needs its "}", with no "{" inside. (config.invalidRouteKey)
+  default.rogen.json:12:12 - error: route key "{a{b}" is invalid: a "{" needs its "}", with no "{" inside. (config.invalidRouteKey)
+  default.rogen.json:13:10 - error: route key "x@y" is invalid: a key has no "@". (config.invalidRouteKey)
+  default.rogen.json:14:11 - error: route key "1abc" is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
+  default.rogen.json:15:10 - error: route key "a b" is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)
+  default.rogen.json:16:7 - error: route key "" is invalid: use a name of ASCII letters and digits that starts with a letter, or a file-name pattern such as "*.tsx". (config.invalidRouteKey)

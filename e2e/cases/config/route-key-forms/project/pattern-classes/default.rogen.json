@@ -1,0 +1,1 @@
+{"routes":{"*":"ReplicatedStorage","*.lua?":"ServerStorage","[ab]x":"ServerStorage"}}

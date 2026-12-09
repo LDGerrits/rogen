@@ -1,0 +1,10 @@
+{
+	"steps": [
+		["build", "-o", "game.rbxlx"],
+		["build", "-o", "game.rbxlx", "--json"]
+	],
+	"rojo": false,
+	"tools": {
+		"rojo": "[ \"$1\" = \"--version\" ] && { echo \"Rojo 7.7.1\"; exit 0; }\n[ \"$1\" = \"build\" ] && { echo \"error: Found argument '--bogus' which wasn't expected\" >&2; echo \"For more information try --help\" >&2; exit 2; }\nexit 0"
+	}
+}

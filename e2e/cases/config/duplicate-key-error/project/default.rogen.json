@@ -1,0 +1,13 @@
+{
+	"name": "Game",
+	"sourcePaths": ["src"],
+	"routes": {
+		"server": "ServerScriptService",
+		"client": "StarterPlayer/StarterPlayerScripts",
+		"server": "ServerStorage",
+		"*": "ReplicatedStorage"
+	},
+	"tree": { "$className": "DataModel" },
+	"sourcePaths": ["src"],
+	"name": "Game"
+}

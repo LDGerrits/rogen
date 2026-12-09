@@ -1,0 +1,12 @@
+$ rogen build -o game.rbxlx
+exit 1
+stdout: (not shown)
+stderr:
+  default.project.json - error: Rojo couldn't build this project (exit code 1). (rojo.commandFailed)
+
+ran:
+  rojo --version
+  rojo build default.project.json --output=game.rbxlx
+
+written:
+  default.project.json

@@ -1,0 +1,76 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  src/Full/init.meta.json - warning: the tree makes "ServerScriptService/Full" a Configuration, so its class is kept over this meta's Actor. (meta.treeClass)
+  src/Typed/init.meta.json - warning: the tree makes "ServerScriptService/Typed" a Configuration, so its class is kept over this meta's Actor. (meta.treeClass)
+
+written:
+  default.project.json
+
+default.project.json:
+{
+  "name": "Game",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Empty": {
+        "$className": "Actor",
+        "$id": "combat",
+        "Hit": {
+          "$path": {
+            "optional": "src/Empty/Hit.server.luau"
+          }
+        },
+        "$properties": {
+          "Archivable": true,
+          "Name": "Renamed"
+        },
+        "$attributes": {
+          "Speed": 5.0
+        },
+        "$ignoreUnknownInstances": true
+      },
+      "Fresh": {
+        "$path": {
+          "optional": "src/Fresh"
+        }
+      },
+      "Full": {
+        "$className": "Configuration",
+        "$id": "tree-id",
+        "Hit": {
+          "$path": {
+            "optional": "src/Full/Hit.server.luau"
+          }
+        },
+        "$properties": {
+          "Archivable": false,
+          "Name": "Renamed"
+        },
+        "$attributes": {
+          "Other": 1.0
+        },
+        "$ignoreUnknownInstances": false
+      },
+      "Typed": {
+        "$className": "Configuration",
+        "$id": "combat",
+        "Hit": {
+          "$path": {
+            "optional": "src/Typed/Hit.server.luau"
+          }
+        },
+        "$properties": {
+          "Archivable": true,
+          "Name": "Renamed"
+        },
+        "$attributes": {
+          "Speed": 5.0
+        },
+        "$ignoreUnknownInstances": true
+      }
+    }
+  }
+}
