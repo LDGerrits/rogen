@@ -164,7 +164,12 @@ export const scrubbed = (text: string): string =>
 		.join("<dir>")
 		.split(toPosix(SEAM_DIRECTORY))
 		.join("<dir>")
-		.replace(/<dir>[\\/]+/g, "<dir>/");
+		.replace(/<dir>[\\/]+/g, "<dir>/")
+		.replace(/<dir>\/[^\s"']*/g, toPosix)
+		.replace(
+			/Invoke-RestMethod (\S+)\.ps1 \| Invoke-Expression/g,
+			"curl -sSf $1.sh | bash"
+		);
 
 const list = (title: string, lines: readonly string[]): string[] =>
 	lines.length === 0
@@ -237,7 +242,7 @@ export function planLines(
 					`${command} [${file} ${shown(args)} ${timeout}ms]`
 			)
 		),
-		...list("notes", plan.notes),
+		...list("notes", plan.notes.map(toPosix)),
 		...list("warnings", diagnosticLines(plan.warnings)),
 		...list("next steps", [
 			`directory: ${nextSteps.directory ?? "(here)"}`,

@@ -54,6 +54,7 @@ export interface CaseSpec {
 	readonly place?: string;
 	readonly tools?: Readonly<Record<string, string>>;
 	readonly network?: boolean;
+	readonly windows?: boolean;
 }
 
 const SPEC_KEYS: Record<keyof CaseSpec, true> = {
@@ -68,6 +69,7 @@ const SPEC_KEYS: Record<keyof CaseSpec, true> = {
 	place: true,
 	tools: true,
 	network: true,
+	windows: true,
 };
 
 const FILE_CACHE = fs.mkdtempSync(path.join(os.tmpdir(), "rogen-e2e-cache-"));
@@ -287,6 +289,10 @@ function fileStep(
 	const same =
 		program !== "cmp" || fs.readFileSync(from).equals(fs.readFileSync(to));
 	return { exitCode: same ? 0 : 1, stdout: "", stderr: "" };
+}
+
+export function skipsWindows(name: string): boolean {
+	return WINDOWS && readSpec(path.join(CASES_DIR, name)).windows === false;
 }
 
 export function needsShell(name: string): boolean {
@@ -640,6 +646,8 @@ function normalize(text: string, dir: string): string {
 	let result = text;
 	for (const root of [...roots].sort((a, b) => b.length - a.length))
 		result = result.split(root).join("<dir>");
+	// Rojo's own messages join the project folder with a backslash.
+	if (WINDOWS) result = result.replace(/<dir>\\(?!\\)/g, "<dir>/");
 	return result
 		.replace(/\r\n/g, "\n")
 		.replace(/^(\s*"version": )"[^"]*"/gm, '$1"<version>"')

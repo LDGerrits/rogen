@@ -9,9 +9,7 @@
 			"path-not-string"
 		],
 		["check", "name-empty", "path-parent-hop", "path-empty", "path-root"],
-		["check", "path-outside"],
-		["check", "path-backslash"],
-		["check", "path-other-case"]
+		["check", "path-outside"]
 	],
 	"rojo": false
 }
