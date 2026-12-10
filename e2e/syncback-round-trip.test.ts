@@ -2,8 +2,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { describeWithRojo } from "../src/domain/rojo/__tests__/rojo-cli.js";
-import { WINDOWS, bundleCli, invocation, run } from "./harness.js";
-import { toPosix } from "../src/base/path.js";
+import { bundleCli, expectSameOutput, invocation, run } from "./harness.js";
 import { MatrixRun, PRELUDE, syncbackMatrix } from "./syncback-matrix.js";
 
 const RUN_TIMEOUT_MS = 120_000;
@@ -127,9 +126,7 @@ describeWithRojo("syncback round trip", () => {
 		}
 		if (!fs.existsSync(file))
 			throw new Error(`Missing ${file}; run "npm run test:e2e:update".`);
-		expect(WINDOWS ? toPosix(said) : said).toBe(
-			fs.readFileSync(file, "utf8")
-		);
+		expectSameOutput(said, fs.readFileSync(file, "utf8"));
 	};
 
 	const named = (kind: MatrixRun["outcome"]["kind"]) =>

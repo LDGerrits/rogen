@@ -151,10 +151,6 @@ pinned Rojo on a random port.
 
 ## On Windows
 
-The suite runs on Linux. To check a transcript on Windows, run the harness's `runCase` over every case with Windows' Node and compare with `expected.txt` after turning `\` into `/` and CRLF into LF. Five cases differ there, and are meant to:
-
-- `commands/build-output-failed-error`, `commands/build-output-json` and `commands/sourcemap-output` quote Rojo's own message for a missing folder, which names the operating system's error: `No such file or directory (os error 2)` on Linux, `The system cannot find the path specified. (os error 3)` on Windows.
-- `commands/color-always` draws the frame with the ASCII characters (`T`, `|`) that the terminal layout falls back to where it does not detect Unicode support.
-- `commands/write-output-failed-error` quotes Node's message for writing over a folder, which names the operating system's error.
+On Windows, compare output with `expectSameOutput`, which reads `\` and `/` as the same on both sides, so a test needs no path handling of its own.
 
 A case with `"windows": false` is skipped there, because it needs file names Windows can't hold or a file system that tells letter case apart.

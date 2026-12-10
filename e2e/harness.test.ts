@@ -1,5 +1,6 @@
 import {
 	RunningProcess,
+	comparable,
 	eventually,
 	formatStep,
 	showsStdout,
@@ -8,6 +9,19 @@ import {
 
 const describeOnPosix = WINDOWS ? describe.skip : describe;
 describe("e2e harness", () => {
+	describe("comparable", () => {
+		it("should read a Windows path as the posix one, escaped or not", () => {
+			const posix = comparable("<dir>/src/A.luau", true);
+
+			expect(comparable("<dir>\\src\\A.luau", true)).toBe(posix);
+			expect(comparable("<dir>\\\\src\\\\A.luau", true)).toBe(posix);
+		});
+
+		it("should compare exactly elsewhere", () => {
+			expect(comparable("src\\A.luau", false)).toBe("src\\A.luau");
+		});
+	});
+
 	describe("showsStdout", () => {
 		it("should leave out the output of build and init, which frame every case alike", () => {
 			expect(showsStdout(["build"], {})).toBe(false);
