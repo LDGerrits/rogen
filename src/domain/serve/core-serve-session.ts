@@ -134,7 +134,7 @@ export class CoreServeSession
 
 	async run(shutdown: AbortSignal): Promise<ServeEnding> {
 		const onShutdown = () => this.stop().catch(onUnexpectedError);
-		if (shutdown.aborted) onShutdown();
+		if (shutdown.aborted) void onShutdown();
 		else shutdown.addEventListener("abort", onShutdown, { once: true });
 		try {
 			const watching = await this.watch.start();
