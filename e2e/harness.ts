@@ -1,4 +1,4 @@
-import { afterAll } from "@jest/globals";
+import { afterAll, expect } from "@jest/globals";
 import Ajv, { ValidateFunction } from "ajv";
 import { ChildProcess, execFile, execFileSync, spawn } from "child_process";
 import { createHash } from "crypto";
@@ -238,7 +238,7 @@ export async function runCase(cli: string, name: string): Promise<string> {
 			sections.push(
 				formatStep(
 					external ? [program, ...programArgs] : ["rogen", ...args],
-					external ? result : withPosixPaths(result),
+					result,
 					!external && showsStdout(args, spec),
 					spec.stdin
 				)
@@ -642,12 +642,11 @@ function changedFiles(
 
 function normalize(text: string, dir: string): string {
 	const real = [dir, fs.realpathSync(dir), fs.realpathSync.native(dir)];
-	const roots = new Set([...real, ...real.map(toPosix)]);
+	const escaped = real.map((root) => JSON.stringify(root).slice(1, -1));
+	const roots = new Set([...real, ...real.map(toPosix), ...escaped]);
 	let result = text;
 	for (const root of [...roots].sort((a, b) => b.length - a.length))
 		result = result.split(root).join("<dir>");
-	// Rojo's own messages join the project folder with a backslash.
-	if (WINDOWS) result = result.replace(/<dir>\\(?!\\)/g, "<dir>/");
 	return result
 		.replace(/\r\n/g, "\n")
 		.replace(/^(\s*"version": )"[^"]*"/gm, '$1"<version>"')
@@ -657,34 +656,23 @@ function normalize(text: string, dir: string): string {
 const WINDOWS_NOT_FOUND =
 	"The system cannot find the path specified. (os error 3)";
 
-function posixLine(line: string): string {
-	try {
-		return JSON.stringify(
-			JSON.parse(line, (_, value: unknown) =>
-				typeof value === "string" ? toPosix(value) : value
-			)
+/**
+ * The form two outputs are compared in. On Windows every run of backslashes
+ * reads as one slash, on both sides, so a backslash that separates no path
+ * still matches itself.
+ */
+export function comparable(text: string, windows = WINDOWS): string {
+	if (!windows) return text;
+	return text
+		.replace(/\\+/g, "/")
+		.replaceAll(
+			WINDOWS_NOT_FOUND,
+			"No such file or directory (os error 2)"
 		);
-	} catch {
-		return toPosix(line);
-	}
 }
 
-function withPosixPaths(result: RunResult): RunResult {
-	if (!WINDOWS) return result;
-	const posix = (text: string) =>
-		text
-			.split("\n")
-			.map(posixLine)
-			.join("\n")
-			.replaceAll(
-				WINDOWS_NOT_FOUND,
-				"No such file or directory (os error 2)"
-			);
-	return {
-		...result,
-		stdout: posix(result.stdout),
-		stderr: posix(result.stderr),
-	};
+export function expectSameOutput(actual: string, expected: string): void {
+	expect(comparable(actual)).toBe(comparable(expected));
 }
 
 export function createProject(files: Readonly<Record<string, string>>): {

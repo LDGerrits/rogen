@@ -6,6 +6,7 @@ import {
 	NETWORK_TIMEOUT_MS,
 	bundleCli,
 	discoverCases,
+	expectSameOutput,
 	needsNetwork,
 	needsShell,
 	runCase,
@@ -56,7 +57,7 @@ describeWithRojo("end to end", () => {
 		async (name) => {
 			const { transcript, expected } = await transcriptOf(name);
 
-			expect(transcript).toBe(expected);
+			expectSameOutput(transcript, expected);
 		},
 		LOCAL_TIMEOUT_MS
 	);
@@ -67,7 +68,7 @@ describeWithRojo("end to end", () => {
 			async (name) => {
 				const { transcript, expected } = await transcriptOf(name);
 
-				expect(transcript).toBe(expected);
+				expectSameOutput(transcript, expected);
 			},
 			NETWORK_TIMEOUT_MS * 2
 		);
