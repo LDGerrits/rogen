@@ -317,7 +317,7 @@ export default defineConfig(
 			},
 		},
 		rules: {
-			"@typescript-eslint/no-explicit-any": "warn",
+			"@typescript-eslint/no-explicit-any": "error",
 			"@typescript-eslint/no-unused-vars": [
 				"error",
 				{
@@ -328,6 +328,33 @@ export default defineConfig(
 		},
 	},
 	...layerConfigs,
+	{
+		files: ["src/**/*.ts"],
+		ignores: ["**/__tests__/**"],
+		languageOptions: {
+			parserOptions: {
+				projectService: true,
+				tsconfigRootDir: import.meta.dirname,
+			},
+		},
+		rules: {
+			"@typescript-eslint/no-floating-promises": "error",
+		},
+	},
+	{
+		files: ["src/**/*.ts"],
+		ignores: ["**/__tests__/**", "src/main.ts"],
+		rules: {
+			"no-restricted-syntax": [
+				"error",
+				{
+					selector: "ExportDefaultDeclaration",
+					message:
+						"Export by name. Only main.ts has a default export, its run function.",
+				},
+			],
+		},
+	},
 	{
 		files: ["src/**/*.ts"],
 		ignores: ["**/__tests__/**"],
@@ -369,6 +396,10 @@ export default defineConfig(
 		},
 		rules: {
 			...jestPlugin.configs["flat/recommended"].rules,
+			"jest/expect-expect": [
+				"warn",
+				{ assertFunctionNames: ["expect", "expect*"] },
+			],
 		},
 	}
 );

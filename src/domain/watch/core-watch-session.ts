@@ -128,7 +128,7 @@ export class CoreWatchSession
 		const initialRound = this.rounds.queue(() =>
 			tryWithAsync(async () => {
 				await this.watchPlan();
-				this.announce(
+				void this.announce(
 					{ kind: "initial" },
 					this.selection.configs.map(({ projectFile }) =>
 						this.queueRewrite(projectFile)
@@ -503,7 +503,7 @@ export class CoreWatchSession
 				this.plan.projectsFor(change.path)
 			),
 		]);
-		this.announce(
+		void this.announce(
 			{
 				kind: "change",
 				sourceFiles: sourceChanges.length,
@@ -525,7 +525,7 @@ export class CoreWatchSession
 		const projects = new Set(
 			changes.flatMap((change) => this.plan.compiledFor(change.path))
 		);
-		this.announce(
+		void this.announce(
 			{ kind: "compiled", files: changes.length },
 			[...projects].map((file) =>
 				this.queueRecheck(
@@ -545,7 +545,7 @@ export class CoreWatchSession
 		]);
 		if (!reindexed)
 			this.listing = await this.indexService.list(this.plan.roots);
-		this.announce(
+		void this.announce(
 			{ kind: "burst", ...burst },
 			this.selection.configs.map(({ projectFile }) =>
 				this.queueRewrite(projectFile)
