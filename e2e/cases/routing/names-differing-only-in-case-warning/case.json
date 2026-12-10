@@ -5,5 +5,6 @@
 		["check"],
 		["check", "--json"],
 		["where", "src/shared/Hud.luau", "src/shared/hud.luau"]
-	]
+	],
+	"windows": false
 }

@@ -9,6 +9,7 @@ import {
 	needsNetwork,
 	needsShell,
 	runCase,
+	skipsWindows,
 } from "./harness.js";
 
 const LOCAL_TIMEOUT_MS = 60_000;
@@ -18,7 +19,8 @@ const online = process.env.ROGEN_E2E_NETWORK === "1";
 const cases = discoverCases();
 const downloading = cases.filter(needsNetwork);
 const local = cases.filter(
-	(name) => !downloading.includes(name) && !needsShell(name)
+	(name) =>
+		!downloading.includes(name) && !needsShell(name) && !skipsWindows(name)
 );
 
 describeWithRojo("end to end", () => {
@@ -74,4 +76,6 @@ describeWithRojo("end to end", () => {
 			it.todo(`${name} (needs ROGEN_E2E_NETWORK=1)`);
 	for (const name of cases.filter(needsShell))
 		it.todo(`${name} (its fake programs are shell scripts)`);
+	for (const name of cases.filter(skipsWindows))
+		it.todo(`${name} (needs a file system Windows doesn't have)`);
 });

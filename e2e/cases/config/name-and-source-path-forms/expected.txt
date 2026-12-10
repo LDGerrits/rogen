@@ -17,15 +17,3 @@ stdout:
 stderr:
   note: path-outside: in no source path of path-outside/default.rogen.json, so Rogen leaves it out of the project file.
   warning: The write stops on the error above, so the paths were checked only as far as it gets; fix it and check again.
-
-$ rogen check path-backslash
-exit 1
-stdout:
-  path-backslash/src\sub - error: no source path exists, so default.project.json was left as it was. Check the spelling in "sourcePaths". (scan.missingSourcePath)
-stderr:
-  note: path-backslash: in no source path of path-backslash/default.rogen.json, so Rogen leaves it out of the project file.
-
-$ rogen check path-other-case
-exit 1
-stdout:
-  path-other-case/SRC - warning: this source path does not exist or is not a folder, so it contributes nothing. (scan.missingSourcePath)

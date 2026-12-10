@@ -7,5 +7,6 @@
 		["check"],
 		["check", "--json"],
 		["where", "src"]
-	]
+	],
+	"windows": false
 }

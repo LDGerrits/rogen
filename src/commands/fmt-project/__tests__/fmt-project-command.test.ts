@@ -1,3 +1,4 @@
+import path from "path";
 import { jest } from "@jest/globals";
 import { ResultError } from "../../../base/result.js";
 import { LogLevel } from "../../../platform/log/log-service.js";
@@ -198,7 +199,7 @@ describe("fmt-project command", () => {
 		const result = await fmt();
 
 		expect((result as ResultError<Error>).error.message).toBe(
-			"Could not look for a config file in /repo: permission denied"
+			`Could not look for a config file in ${path.resolve("/repo")}: permission denied`
 		);
 	});
 

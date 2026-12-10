@@ -4,5 +4,6 @@
 		["check", "Src/Thing.luau", "scr/Other.luau", "--json"],
 		["where", "Src/Thing.luau", "scr/Other.luau"]
 	],
-	"rojo": false
+	"rojo": false,
+	"windows": false
 }
