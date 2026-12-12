@@ -247,53 +247,6 @@ html > body[data-scroll-locked] {
 .ide-vs .ide-bar b {
 	color: var(--vs-muted);
 }
-.ide-main {
-	display: flex;
-	flex: 1;
-	min-height: 0;
-}
-.ide-act {
-	position: relative;
-	flex: none;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 24px;
-	width: 48px;
-	padding-top: 16px;
-	border-right: 1px solid var(--vs-bd);
-}
-.ide-act::before {
-	content: "";
-	position: absolute;
-	top: 4px;
-	left: 0;
-	width: 2px;
-	height: 48px;
-	background: var(--vs-acc);
-}
-.ide-act svg {
-	width: 24px;
-	height: 24px;
-	fill: none;
-	stroke: var(--vs-muted);
-	stroke-width: 1.4;
-}
-.ide-act svg.on {
-	stroke: var(--vs-fg);
-}
-.ide-side {
-	flex: 1;
-	min-width: 0;
-}
-.ide-hd {
-	display: flex;
-	align-items: center;
-	height: 35px;
-	padding-left: 20px;
-	font-size: 11px;
-	letter-spacing: 0.04em;
-}
 .ide-panel {
 	flex: none;
 	border-top: 1px solid var(--vs-bd);
