@@ -13,6 +13,18 @@ const installs = {
 type Manager = keyof typeof installs;
 const managers = Object.keys(installs) as Manager[];
 
+function CopyIcon() {
+	return (
+		<svg viewBox="0 0 16 16" aria-hidden="true">
+			<g className="ic-copy">
+				<rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
+				<path d="M10.5 3.25A1.75 1.75 0 008.75 1.5h-5A1.75 1.75 0 002 3.25v5A1.75 1.75 0 003.75 10" />
+			</g>
+			<path className="ic-done" d="M3.5 8.5l3 3 6-7" />
+		</svg>
+	);
+}
+
 function copyText(text: string) {
 	if (navigator.clipboard && window.isSecureContext)
 		return navigator.clipboard.writeText(text);
@@ -106,24 +118,48 @@ export function InstallCommand({ className = "" }: { className?: string }) {
 					onClick={copy}
 					aria-label="Copy the command"
 				>
-					<svg viewBox="0 0 16 16" aria-hidden="true">
-						<g className="ic-copy">
-							<rect
-								x="5.5"
-								y="5.5"
-								width="8"
-								height="8"
-								rx="1.75"
-							/>
-							<path d="M10.5 3.25A1.75 1.75 0 008.75 1.5h-5A1.75 1.75 0 002 3.25v5A1.75 1.75 0 003.75 10" />
-						</g>
-						<path className="ic-done" d="M3.5 8.5l3 3 6-7" />
-					</svg>
+					<CopyIcon />
 				</button>
 				<span className="copied" aria-live="polite">
 					{copied ? "Copied" : ""}
 				</span>
 			</div>
+		</div>
+	);
+}
+
+export function InstallChip() {
+	const [copied, setCopied] = useState(false);
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const { command } = installs.rokit;
+
+	useEffect(() => () => clearTimeout(timer.current), []);
+
+	const copy = () => {
+		const done = () => {
+			setCopied(true);
+			clearTimeout(timer.current);
+			timer.current = setTimeout(() => setCopied(false), 1600);
+		};
+		copyText(command).then(done, done);
+	};
+
+	return (
+		<div className="hero-chip">
+			<code>
+				<i>$</i> {command}
+			</code>
+			<button
+				type="button"
+				className={`copy${copied ? " done" : ""}`}
+				onClick={copy}
+				aria-label="Copy the install command"
+			>
+				<CopyIcon />
+			</button>
+			<span className="sr" aria-live="polite">
+				{copied ? "Copied" : ""}
+			</span>
 		</div>
 	);
 }
