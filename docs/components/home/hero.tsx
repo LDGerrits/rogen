@@ -8,7 +8,6 @@ export function Hero() {
 	preload("/hero/baseplate.webp", { as: "image" });
 	return (
 		<section className="hero">
-			<div className="hs-atmos" aria-hidden="true" />
 			<div className="hero-copy wrap">
 				<h1 className="in-1">Organize your game by feature.</h1>
 				<p className="in-2">

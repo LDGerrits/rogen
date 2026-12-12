@@ -334,18 +334,12 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 .home {
 	--hero-chip: rgba(255, 255, 255, 0.55);
 	--hero-chip-line: rgba(16, 38, 43, 0.14);
-	--hero-glow: blur(90px) saturate(1.6) brightness(1.45);
-	--hero-glow-o: 0.7;
-	--hero-haze: rgba(90, 160, 205, 0.1);
 	--hero-shade: 16, 38, 43;
 	--hero-shade-o: 0.32;
 }
 .dark .home {
 	--hero-chip: rgba(7, 21, 24, 0.55);
 	--hero-chip-line: rgba(240, 246, 242, 0.12);
-	--hero-glow: blur(100px) saturate(1.15) brightness(0.7);
-	--hero-glow-o: 0.55;
-	--hero-haze: rgba(150, 205, 230, 0.08);
 	--hero-shade: 0, 0, 0;
 	--hero-shade-o: 0.65;
 }
@@ -354,41 +348,6 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	isolation: isolate;
 	overflow: clip;
 	padding-bottom: var(--sec);
-}
-.home .hs-atmos {
-	position: absolute;
-	z-index: -1;
-	left: 50%;
-	top: 200px;
-	bottom: 0;
-	width: 2200px;
-	margin-left: -1100px;
-	pointer-events: none;
-	mask-image: radial-gradient(
-		closest-side,
-		#000 18%,
-		rgba(0, 0, 0, 0.55) 52%,
-		transparent 100%
-	);
-}
-.home .hs-atmos::before {
-	content: "";
-	position: absolute;
-	inset: 120px 180px;
-	background: url(/hero/baseplate.webp) 50% 30% / cover no-repeat;
-	filter: var(--hero-glow);
-	opacity: var(--hero-glow-o);
-	transform: translateX(80px);
-}
-.home .hs-atmos::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	background: radial-gradient(
-		55% 45% at 56% 40%,
-		var(--hero-haze),
-		transparent 70%
-	);
 }
 .home .hero-copy {
 	padding-top: 46px;
@@ -603,8 +562,7 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	box-shadow:
 		0 0 0 1px rgba(0, 0, 0, 0.7),
 		inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-		0 36px 70px -24px rgba(var(--hero-shade), var(--hero-shade-o)),
-		0 0 170px -10px rgba(140, 195, 230, 0.16);
+		0 36px 70px -24px rgba(var(--hero-shade), var(--hero-shade-o));
 }
 .home .hs-studio text {
 	font-family: var(--font-studio), sans-serif;
@@ -994,11 +952,9 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 .home .st-tree li::before {
 	content: "";
 	position: absolute;
-	inset: 0 2px;
-	z-index: 0;
-	border-radius: 3px;
-	background: rgba(255, 107, 91, 0.2);
-	box-shadow: inset 2px 0 0 #ff6b5b;
+	inset: 0;
+	z-index: 1;
+	background: #4a4c55;
 	opacity: 0;
 	pointer-events: none;
 	transition: opacity 1.6s ease;
@@ -1009,9 +965,6 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 .home .st-tree li.hit::before {
 	opacity: 1;
 	transition-duration: 0.25s;
-}
-.home .st-tree li.hit .st-nm {
-	color: #fff;
 }
 .home .st-tri {
 	position: relative;
@@ -1208,9 +1161,6 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	font-size: 12px;
 	white-space: nowrap;
 }
-.home .hs-code .sfx {
-	color: #ff6b5b;
-}
 .home .vs-tree .dim {
 	color: #9d9d9d;
 }
@@ -1218,7 +1168,6 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	background: #37373d;
 }
 .home .vs-tree li.sel.focus {
-	background: #04395e;
 	box-shadow: inset 0 0 0 1px #0078d4;
 }
 .home .vs-tree .nm {
@@ -1387,19 +1336,11 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	.home .hs {
 		animation: hs-rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
 	}
-	.home .hs-atmos {
-		animation: hs-fade 2s ease 0.3s both;
-	}
 }
 @keyframes hs-rise {
 	from {
 		opacity: 0;
 		transform: translateY(56px);
-	}
-}
-@keyframes hs-fade {
-	from {
-		opacity: 0;
 	}
 }
 /* phone: Studio plus a strip of VS Code, cropped from x = 214 */
@@ -1450,16 +1391,6 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 		position: static;
 		justify-content: center;
 		margin-top: 20px;
-	}
-	.home .hs-atmos {
-		top: 260px;
-		width: 1000px;
-		margin-left: -500px;
-	}
-	.home .hs-atmos::before {
-		inset: 100px;
-		transform: none;
-		opacity: calc(var(--hero-glow-o) * 0.75);
 	}
 	.home .hs-code {
 		left: 232px;
