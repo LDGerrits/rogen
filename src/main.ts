@@ -71,7 +71,8 @@ import { WatchService } from "./domain/watch/watch-service.js";
 import { CoreConfigService } from "./domain/config/core-config-service.js";
 import { ConfigChecks } from "./domain/config/config-checks.js";
 import { CoreRojoRunner } from "./domain/runner/core-rojo-runner.js";
-import { RojoRunner, ServerWait } from "./domain/runner/rojo-runner.js";
+import { RojoRunner } from "./domain/runner/rojo-runner.js";
+import { VersionCheck } from "./domain/runner/version-check.js";
 import { CoreRojoCommandService } from "./domain/runner/core-rojo-command-service.js";
 import { RojoCommandService } from "./domain/runner/rojo-command-service.js";
 import { CoreServeService } from "./domain/serve/core-serve-service.js";
@@ -131,13 +132,18 @@ export class UpdateNotice {
 	}
 }
 
-export class RojoWaitNotice {
+export class VersionCheckProgress {
 	constructor(@LogService private readonly logService: LogService) {}
 
-	readonly print = ({ command, timeoutSeconds }: ServerWait): void =>
-		this.logService.notice(
-			`Waiting for '${command}' to answer. A toolchain manager may be installing Rojo; Rogen gives up after ${timeoutSeconds} s.`
+	readonly show = (check: VersionCheck): void => {
+		const wait = this.logService.wait(
+			`Waiting for '${check.command}' (up to ${check.timeoutSeconds} s)`
 		);
+		const store = new DisposableStore();
+		store.add(wait);
+		check.onDidPrint((line) => wait.detail(line), store);
+		check.onDidEnd(() => store[Symbol.dispose](), store);
+	};
 }
 
 export default function run(
@@ -362,7 +368,9 @@ class RogenMain {
 		disposables.add(
 			accessor.get(InitService).registerMigration(new LegacyMigration())
 		);
-		const notice = new RojoWaitNotice(accessor.get(LogService));
-		disposables.add(accessor.get(RojoRunner).onDidWait(notice.print));
+		const progress = new VersionCheckProgress(accessor.get(LogService));
+		disposables.add(
+			accessor.get(RojoRunner).onDidStartCheck(progress.show)
+		);
 	}
 }

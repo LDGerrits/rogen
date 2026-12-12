@@ -11,11 +11,11 @@ import {
 	RojoProcess,
 	RojoRunner,
 	ServerExecutable,
-	ServerWait,
 	SupervisedRojoOptions,
 	SupervisedRojoProcess,
 } from "./rojo-runner.js";
 import { ServerFinder } from "./server-finder.js";
+import { VersionCheck } from "./version-check.js";
 import { SupervisedRojo } from "./supervised-rojo.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 
@@ -24,7 +24,7 @@ export class CoreRojoRunner extends AbstractDisposable implements RojoRunner {
 
 	private readonly finder: ServerFinder;
 	private readonly logLevel: LogLevel;
-	readonly onDidWait: Event<ServerWait>;
+	readonly onDidStartCheck: Event<VersionCheck>;
 
 	constructor(
 		@ProcessService private readonly processService: ProcessService,
@@ -36,7 +36,7 @@ export class CoreRojoRunner extends AbstractDisposable implements RojoRunner {
 		this.finder = this._register(
 			instantiationService.createInstance(ServerFinder)
 		);
-		this.onDidWait = this.finder.onDidWait;
+		this.onDidStartCheck = this.finder.onDidStartCheck;
 	}
 
 	find(

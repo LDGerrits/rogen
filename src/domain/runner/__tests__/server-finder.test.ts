@@ -1,12 +1,11 @@
 import path from "path";
-import { jest } from "@jest/globals";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { CoreToolLocator } from "../../toolchain/core-tool-locator.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { ok } from "../../../base/result.js";
-import { ServerWait } from "../rojo-runner.js";
-import { ServerFinder, VERSION_WAIT_NOTICE_MS } from "../server-finder.js";
+import { ServerFinder } from "../server-finder.js";
+import { VersionCheck } from "../version-check.js";
 import { toolchainOf } from "../../toolchain/__tests__/toolchain-of.js";
 
 const ROJO_VERSION = { code: 0, stdout: "Rojo 7.7.1\n", stderr: "" };
@@ -89,44 +88,73 @@ describe("ServerFinder", () => {
 		expect(processes.execs[0].signal).toBe(controller.signal);
 	});
 
-	describe("a slow version check", () => {
-		let answer: (output: typeof ROJO_VERSION) => void;
-		let waits: ServerWait[];
+	describe("the version check", () => {
+		let checks: VersionCheck[];
 
 		beforeEach(() => {
-			jest.useFakeTimers();
 			processes.installed.set("rojo", "/usr/bin/rojo");
-			processes.exec = () =>
-				new Promise((resolve) => {
-					answer = (output) => resolve(ok(output));
-				});
-			waits = [];
-			finder.onDidWait((wait) => waits.push(wait));
+			checks = [];
+			finder.onDidStartCheck((check) => checks.push(check));
 		});
 
-		afterEach(() => jest.useRealTimers());
+		it("should report the check from its start, with what the program prints on stderr, to its end", async () => {
+			const printed: string[] = [];
+			let ended = false;
+			finder.onDidStartCheck((check) => {
+				check.onDidPrint((line) => printed.push(line));
+				check.onDidEnd(() => (ended = true));
+			});
+			processes.exec = async (_file, _args, options) => {
+				expect(checks).toHaveLength(1);
+				expect(ended).toBe(false);
+				options.onStderrLine?.("Installing rojo v7.7.1...");
+				return ok(ROJO_VERSION);
+			};
 
-		it("should say what it waits for once the check is slow", async () => {
-			const found = find();
-
-			await jest.advanceTimersByTimeAsync(VERSION_WAIT_NOTICE_MS);
-			answer(ROJO_VERSION);
-
-			expect((await found).unwrap().version).toBe("7.7.1");
-			expect(waits).toEqual([
-				{ command: "rojo --version", timeoutSeconds: 60 },
-			]);
+			expect((await find()).unwrap().version).toBe("7.7.1");
+			expect(checks[0].command).toBe("rojo --version");
+			expect(checks[0].timeoutSeconds).toBe(60);
+			expect(printed).toEqual(["Installing rojo v7.7.1..."]);
+			expect(ended).toBe(true);
 		});
 
-		it("should say nothing when the check answers in time", async () => {
-			const found = find();
+		it("should end the check when the program fails to start", async () => {
+			let ended = false;
+			finder.onDidStartCheck((check) =>
+				check.onDidEnd(() => (ended = true))
+			);
 
-			await jest.advanceTimersByTimeAsync(VERSION_WAIT_NOTICE_MS - 1);
-			answer(ROJO_VERSION);
-			await found;
-			await jest.advanceTimersByTimeAsync(VERSION_WAIT_NOTICE_MS);
+			await find();
 
-			expect(waits).toEqual([]);
+			expect(ended).toBe(true);
+		});
+
+		it("should quote the error a toolchain manager printed after its progress", async () => {
+			processes.outputs.set("/usr/bin/rojo", {
+				code: 1,
+				stdout: "",
+				stderr: "Downloading rojo v7.7.1...\nERROR download failed: timed out\n",
+			});
+
+			const diagnostic = await diagnosticOf();
+
+			expect(diagnostic.message).toMatch(
+				/^'rojo --version' failed: ERROR download failed: timed out\. /
+			);
+		});
+
+		it("should quote the first line when no line names an error", async () => {
+			processes.outputs.set("/usr/bin/rojo", {
+				code: 1,
+				stdout: "",
+				stderr: "No such tool\nRun rokit install\n",
+			});
+
+			const diagnostic = await diagnosticOf();
+
+			expect(diagnostic.message).toMatch(
+				/^'rojo --version' failed: No such tool\. /
+			);
 		});
 	});
 

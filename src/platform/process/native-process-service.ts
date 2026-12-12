@@ -337,6 +337,7 @@ export class NativeProcessService implements ProcessService {
 		return new Promise((resolve) => {
 			let stdout = "";
 			let stderr = "";
+			const stderrLines = new LineBuffer();
 			let stopped: string | undefined;
 			let killer: NodeJS.Timeout | undefined;
 			const child = childProcess.spawn(run.command, run.args, {
@@ -357,6 +358,8 @@ export class NativeProcessService implements ProcessService {
 			const finish = (result: Result<ProcessOutput, Error>) => {
 				if (done) return;
 				done = true;
+				const last = stderrLines.flush();
+				if (last !== undefined) options.onStderrLine?.(last);
 				clearTimeout(timer);
 				clearTimeout(killer);
 				signal?.removeEventListener("abort", onAbort);
@@ -365,7 +368,11 @@ export class NativeProcessService implements ProcessService {
 			child.stdout?.setEncoding("utf8");
 			child.stderr?.setEncoding("utf8");
 			child.stdout?.on("data", (text: string) => (stdout += text));
-			child.stderr?.on("data", (text: string) => (stderr += text));
+			child.stderr?.on("data", (text: string) => {
+				stderr += text;
+				for (const line of stderrLines.push(text))
+					options.onStderrLine?.(line);
+			});
 			child.once("error", (error) =>
 				finish(err(ErrorUtils.fromUnknown(error)))
 			);

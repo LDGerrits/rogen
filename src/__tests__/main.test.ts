@@ -18,7 +18,12 @@ import {
 import { JsonOption } from "../platform/environment/args.js";
 import { Registry } from "../platform/registry/registry.js";
 import { MockLogService } from "../platform/log/__tests__/mock-log-service.js";
-import run, { RojoWaitNotice, UpdateNotice, isLongRunning } from "../main.js";
+import run, {
+	UpdateNotice,
+	VersionCheckProgress,
+	isLongRunning,
+} from "../main.js";
+import { VersionCheck } from "../domain/runner/version-check.js";
 
 const testCommand = (
 	id: string,
@@ -453,17 +458,28 @@ describe("UpdateNotice", () => {
 	});
 });
 
-describe("RojoWaitNotice", () => {
-	it("should name the command it waits for and when it gives up", () => {
+describe("VersionCheckProgress", () => {
+	it("should wait while the check lasts, with what the program prints", () => {
 		const log = new MockLogService();
+		const shown: string[] = [];
+		let ended = false;
+		log.wait = (text) => {
+			shown.push(text);
+			return {
+				detail: (line) => shown.push(line),
+				[Symbol.dispose]: () => (ended = true),
+			};
+		};
+		const check = new VersionCheck("rojo --version", 60);
 
-		new RojoWaitNotice(log).print({
-			command: "rojo --version",
-			timeoutSeconds: 60,
-		});
+		new VersionCheckProgress(log).show(check);
+		check.print("Installing rojo v7.7.1...");
+		check.end();
 
-		expect(log.texts("notice")).toEqual([
-			"Waiting for 'rojo --version' to answer. A toolchain manager may be installing Rojo; Rogen gives up after 60 s.",
+		expect(shown).toEqual([
+			"Waiting for 'rojo --version' (up to 60 s)",
+			"Installing rojo v7.7.1...",
 		]);
+		expect(ended).toBe(true);
 	});
 });
