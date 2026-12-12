@@ -56,6 +56,7 @@ type HeroStudioRow = {
 	name: string;
 	depth: number;
 	icon: string;
+	parent?: string;
 	key?: string;
 	colour?: Service;
 	closed?: boolean;
@@ -82,10 +83,13 @@ function studioRows(lang: Lang): HeroStudioRow[] {
 		{ name: "Players", depth: 0, icon: "Players" },
 		{ name: "Lighting", depth: 0, icon: "Lighting", closed: true },
 	];
+	const path: string[] = [];
 	for (const [key, name, depth, icon, colour] of studio[lang]) {
+		path[depth] = name;
 		rows.push({
 			name,
 			depth,
+			parent: depth ? path[depth - 1] : "game",
 			icon: studioClass(icon, name),
 			key: key || undefined,
 			colour,
@@ -129,6 +133,9 @@ export function HeroDemo() {
 			wires
 				.querySelectorAll<SVGPathElement>("path")
 				.forEach((p) => p.classList.toggle("on", p.dataset.k === k));
+			stage
+				.querySelectorAll<HTMLElement>("[data-p]")
+				.forEach((el) => (el.hidden = el.dataset.p !== k));
 		};
 		const next = () => {
 			clearTimeout(timer);
@@ -408,6 +415,42 @@ export function HeroDemo() {
 						</ul>
 					);
 				})}
+				<div className="ide-props" aria-hidden="true">
+					{LANGS.map((lang) => (
+						<div key={lang} data-only={lang}>
+							{studioRows(lang)
+								.filter((row) => row.key)
+								.map((row) => (
+									<div
+										key={row.key}
+										data-p={row.key}
+										hidden={row.key !== cycle[0]}
+									>
+										<div className="ide-props-h">
+											Properties - {row.icon} &quot;
+											{row.name}&quot;
+										</div>
+										<div className="ide-props-g">
+											<Triangle open />
+											Data
+										</div>
+										<dl>
+											<dt>Archivable</dt>
+											<dd>
+												<i className="ide-check" />
+											</dd>
+											<dt>ClassName</dt>
+											<dd>{row.icon}</dd>
+											<dt>Name</dt>
+											<dd>{row.name}</dd>
+											<dt>Parent</dt>
+											<dd>{row.parent}</dd>
+										</dl>
+									</div>
+								))}
+						</div>
+					))}
+				</div>
 			</StudioWindow>
 			<svg className="wires" data-wires="" aria-hidden="true" />
 		</figure>
