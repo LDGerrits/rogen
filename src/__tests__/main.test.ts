@@ -470,14 +470,14 @@ describe("VersionCheckProgress", () => {
 				[Symbol.dispose]: () => (ended = true),
 			};
 		};
-		const check = new VersionCheck("rojo --version", 60);
+		const check = new VersionCheck();
 
 		new VersionCheckProgress(log).show(check);
 		check.print("Installing rojo v7.7.1...");
 		check.end();
 
 		expect(shown).toEqual([
-			"Waiting for 'rojo --version' (up to 60 s)",
+			"Waiting for Rojo…",
 			"Installing rojo v7.7.1...",
 		]);
 		expect(ended).toBe(true);

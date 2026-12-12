@@ -136,9 +136,7 @@ export class VersionCheckProgress {
 	constructor(@LogService private readonly logService: LogService) {}
 
 	readonly show = (check: VersionCheck): void => {
-		const wait = this.logService.wait(
-			`Waiting for '${check.command}' (up to ${check.timeoutSeconds} s)`
-		);
+		const wait = this.logService.wait("Waiting for Rojo…");
 		const store = new DisposableStore();
 		store.add(wait);
 		check.onDidPrint((line) => wait.detail(line), store);

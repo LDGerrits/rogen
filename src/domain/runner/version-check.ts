@@ -11,13 +11,6 @@ export class VersionCheck extends AbstractDisposable {
 	private readonly _onDidEnd = this._register(new Emitter<void>());
 	readonly onDidEnd: Event<void> = this._onDidEnd.event;
 
-	constructor(
-		readonly command: string,
-		readonly timeoutSeconds: number
-	) {
-		super();
-	}
-
 	print(line: string): void {
 		const text = stripVTControlCharacters(line).trim();
 		if (text) this._onDidPrint.fire(text);

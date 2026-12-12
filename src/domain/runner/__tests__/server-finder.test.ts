@@ -112,8 +112,6 @@ describe("ServerFinder", () => {
 			};
 
 			expect((await find()).unwrap().version).toBe("7.7.1");
-			expect(checks[0].command).toBe("rojo --version");
-			expect(checks[0].timeoutSeconds).toBe(60);
 			expect(printed).toEqual(["Installing rojo v7.7.1..."]);
 			expect(ended).toBe(true);
 		});

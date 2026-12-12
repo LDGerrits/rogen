@@ -2,7 +2,7 @@ import { VersionCheck } from "../version-check.js";
 
 describe("VersionCheck", () => {
 	it("should pass on each line the program prints, without its colours or blank lines", () => {
-		const check = new VersionCheck("rojo --version", 60);
+		const check = new VersionCheck();
 		const printed: string[] = [];
 		check.onDidPrint((line) => printed.push(line));
 
@@ -13,7 +13,7 @@ describe("VersionCheck", () => {
 	});
 
 	it("should say when it ends, and then pass on nothing more", () => {
-		const check = new VersionCheck("rojo --version", 60);
+		const check = new VersionCheck();
 		const printed: string[] = [];
 		let ended = 0;
 		check.onDidPrint((line) => printed.push(line));

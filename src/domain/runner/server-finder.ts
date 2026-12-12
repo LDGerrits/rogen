@@ -104,10 +104,7 @@ export class ServerFinder extends AbstractDisposable {
 		resource: string,
 		signal?: AbortSignal
 	): Promise<Result<string, DiagnosticsError>> {
-		const check = new VersionCheck(
-			`${candidate.command} --version`,
-			VERSION_TIMEOUT_MS / 1000
-		);
+		const check = new VersionCheck();
 		this._onDidStartCheck.fire(check);
 		const output = await this.processService
 			.exec(file, ["--version"], {
