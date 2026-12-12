@@ -13,6 +13,11 @@ import {
 } from "../../platform/process/process-service.js";
 import { ServerMessage } from "./rojo-server.js";
 
+export interface ServerWait {
+	readonly command: string;
+	readonly timeoutSeconds: number;
+}
+
 export interface ServerExecutable {
 	readonly file: string;
 	readonly version: string;
@@ -85,6 +90,9 @@ export function crashedAgain(
 
 export interface RojoRunner {
 	readonly _serviceBrand: undefined;
+
+	/** Fires when Rojo is slow to say its version, as while a toolchain manager installs it. */
+	readonly onDidWait: Event<ServerWait>;
 
 	find(
 		directory: string,

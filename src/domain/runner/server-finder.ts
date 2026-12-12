@@ -1,4 +1,6 @@
 import path from "path";
+import { AbstractDisposable } from "../../base/disposable.js";
+import { Emitter, Event } from "../../base/event.js";
 import { Result, err, ok } from "../../base/result.js";
 import { firstLine, joinedWithAnd } from "../../base/strings.js";
 import {
@@ -7,7 +9,7 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { ProcessService } from "../../platform/process/process-service.js";
-import { ServerExecutable } from "./rojo-runner.js";
+import { ServerExecutable, ServerWait } from "./rojo-runner.js";
 import { RojoServer } from "./rojo-server.js";
 import { ToolManifest } from "../toolchain/tool-manifest.js";
 import { ToolLocator } from "../toolchain/tool-locator.js";
@@ -16,6 +18,9 @@ import { DOCS_URL } from "../../platform/product/product-service.js";
 
 /** A toolchain manager may download the tool before `--version` answers. */
 const VERSION_TIMEOUT_MS = 60_000;
+
+/** How long `--version` may take before Rogen says it is waiting. */
+export const VERSION_WAIT_NOTICE_MS = 3_000;
 
 interface Candidate {
 	readonly command: string;
@@ -32,12 +37,17 @@ const SET_UP = `To set Rojo up by hand, see ${DOCS_URL}/installation.`;
 
 const ARGON_REPOSITORY = "argon-rbx/argon";
 
-export class ServerFinder {
+export class ServerFinder extends AbstractDisposable {
+	private readonly _onDidWait = this._register(new Emitter<ServerWait>());
+	readonly onDidWait: Event<ServerWait> = this._onDidWait.event;
+
 	constructor(
 		@ToolchainService private readonly toolchainService: ToolchainService,
 		@ProcessService private readonly processService: ProcessService,
 		@ToolLocator private readonly locator: ToolLocator
-	) {}
+	) {
+		super();
+	}
 
 	async find(
 		directory: string,
@@ -86,11 +96,21 @@ export class ServerFinder {
 		resource: string,
 		signal?: AbortSignal
 	): Promise<Result<string, DiagnosticsError>> {
-		const output = await this.processService.exec(file, ["--version"], {
-			cwd: directory,
-			timeout: VERSION_TIMEOUT_MS,
-			signal,
-		});
+		const waiting = setTimeout(
+			() =>
+				this._onDidWait.fire({
+					command: `${candidate.command} --version`,
+					timeoutSeconds: VERSION_TIMEOUT_MS / 1000,
+				}),
+			VERSION_WAIT_NOTICE_MS
+		);
+		const output = await this.processService
+			.exec(file, ["--version"], {
+				cwd: directory,
+				timeout: VERSION_TIMEOUT_MS,
+				signal,
+			})
+			.finally(() => clearTimeout(waiting));
 		const printed = output.isOk()
 			? (firstLine(output.value.stderr) ?? firstLine(output.value.stdout))
 			: firstLine(output.error.message);

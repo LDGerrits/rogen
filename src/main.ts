@@ -71,7 +71,7 @@ import { WatchService } from "./domain/watch/watch-service.js";
 import { CoreConfigService } from "./domain/config/core-config-service.js";
 import { ConfigChecks } from "./domain/config/config-checks.js";
 import { CoreRojoRunner } from "./domain/runner/core-rojo-runner.js";
-import { RojoRunner } from "./domain/runner/rojo-runner.js";
+import { RojoRunner, ServerWait } from "./domain/runner/rojo-runner.js";
 import { CoreRojoCommandService } from "./domain/runner/core-rojo-command-service.js";
 import { RojoCommandService } from "./domain/runner/rojo-command-service.js";
 import { CoreServeService } from "./domain/serve/core-serve-service.js";
@@ -129,6 +129,15 @@ export class UpdateNotice {
 		const notice = await this.found;
 		if (notice) this.logService.notice(notice);
 	}
+}
+
+export class RojoWaitNotice {
+	constructor(@LogService private readonly logService: LogService) {}
+
+	readonly print = ({ command, timeoutSeconds }: ServerWait): void =>
+		this.logService.notice(
+			`Waiting for '${command}' to answer. A toolchain manager may be installing Rojo; Rogen gives up after ${timeoutSeconds} s.`
+		);
 }
 
 export default function run(
@@ -353,5 +362,7 @@ class RogenMain {
 		disposables.add(
 			accessor.get(InitService).registerMigration(new LegacyMigration())
 		);
+		const notice = new RojoWaitNotice(accessor.get(LogService));
+		disposables.add(accessor.get(RojoRunner).onDidWait(notice.print));
 	}
 }

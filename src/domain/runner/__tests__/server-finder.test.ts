@@ -1,9 +1,12 @@
 import path from "path";
+import { jest } from "@jest/globals";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { CoreToolLocator } from "../../toolchain/core-tool-locator.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
-import { ServerFinder } from "../server-finder.js";
+import { ok } from "../../../base/result.js";
+import { ServerWait } from "../rojo-runner.js";
+import { ServerFinder, VERSION_WAIT_NOTICE_MS } from "../server-finder.js";
 import { toolchainOf } from "../../toolchain/__tests__/toolchain-of.js";
 
 const ROJO_VERSION = { code: 0, stdout: "Rojo 7.7.1\n", stderr: "" };
@@ -84,6 +87,47 @@ describe("ServerFinder", () => {
 		await finder.find("/repo/game", "/repo/game", controller.signal);
 
 		expect(processes.execs[0].signal).toBe(controller.signal);
+	});
+
+	describe("a slow version check", () => {
+		let answer: (output: typeof ROJO_VERSION) => void;
+		let waits: ServerWait[];
+
+		beforeEach(() => {
+			jest.useFakeTimers();
+			processes.installed.set("rojo", "/usr/bin/rojo");
+			processes.exec = () =>
+				new Promise((resolve) => {
+					answer = (output) => resolve(ok(output));
+				});
+			waits = [];
+			finder.onDidWait((wait) => waits.push(wait));
+		});
+
+		afterEach(() => jest.useRealTimers());
+
+		it("should say what it waits for once the check is slow", async () => {
+			const found = find();
+
+			await jest.advanceTimersByTimeAsync(VERSION_WAIT_NOTICE_MS);
+			answer(ROJO_VERSION);
+
+			expect((await found).unwrap().version).toBe("7.7.1");
+			expect(waits).toEqual([
+				{ command: "rojo --version", timeoutSeconds: 60 },
+			]);
+		});
+
+		it("should say nothing when the check answers in time", async () => {
+			const found = find();
+
+			await jest.advanceTimersByTimeAsync(VERSION_WAIT_NOTICE_MS - 1);
+			answer(ROJO_VERSION);
+			await found;
+			await jest.advanceTimersByTimeAsync(VERSION_WAIT_NOTICE_MS);
+
+			expect(waits).toEqual([]);
+		});
 	});
 
 	it("should say to install a server that is pinned but not installed", async () => {
