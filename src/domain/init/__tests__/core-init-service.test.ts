@@ -258,9 +258,13 @@ describe("CoreInitService", () => {
 			const lines =
 				prompts.prompts.at(-1)?.description?.split("\n") ?? [];
 			expect(lines.some((line) => line.startsWith("Writes"))).toBe(true);
-			for (const line of lines)
-				if (/^\S/.test(line) || line.startsWith(" ".repeat(9)))
-					expect(line.length).toBeLessThanOrEqual(40);
+			expect(
+				lines.filter(
+					(line) =>
+						(/^\S/.test(line) || line.startsWith(" ".repeat(9))) &&
+						line.length > 40
+				)
+			).toEqual([]);
 		});
 
 		it("should mark the plan reviewed once its summary is accepted, since the summary showed its warnings", async () => {

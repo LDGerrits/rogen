@@ -116,6 +116,7 @@ describe("ConsolePromptService", () => {
 		});
 
 		it("should wrap a description to the terminal and keep each line's indent", async () => {
+			expect(service.detailWidth).toBeUndefined();
 			Object.assign(terminal.output, { columns: 30 });
 			const answer = service.confirm({
 				message: "Source paths",
