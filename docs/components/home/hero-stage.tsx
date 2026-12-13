@@ -495,7 +495,13 @@ function CodeWindow({ scene }: { scene: Scene }) {
 
 class Stopped extends Error {}
 
-export function HeroStage({ studio }: { studio: ReactNode }) {
+export function HeroStage({
+	children,
+	studio,
+}: {
+	children: ReactNode;
+	studio: ReactNode;
+}) {
 	const [scene, setScene] = useState(START);
 	const reduced = useSyncExternalStore(
 		noop,
@@ -625,60 +631,65 @@ export function HeroStage({ studio }: { studio: ReactNode }) {
 
 	return (
 		<Stage.Provider value={{ scene: shown, tree }}>
-			<div className="hs">
-				<div className="hs-frame">
-					<div className="hs-fit">
-						<div
-							ref={stage}
-							className="hs-stage"
-							role="img"
-							aria-label="VS Code renames inventory-store to inventory-store@server, and Roblox Studio's Explorer moves it from ReplicatedStorage to ServerScriptService."
-						>
-							<div aria-hidden="true">
-								{studio}
-								<CodeWindow scene={shown} />
+			<div className="hero-in">
+				<div className="hero-copy">
+					{children}
+					<div className="hs-ctl in-3">
+						<LangSwitch />
+						{hydrated && !reduced && (
+							<button
+								type="button"
+								className="hs-pause"
+								aria-label={
+									paused
+										? "Play the animation"
+										: "Pause the animation"
+								}
+								onClick={() => setPaused((p) => !p)}
+							>
+								<svg viewBox="0 0 10 10" aria-hidden="true">
+									{paused ? (
+										<path d="M2 1l7 4-7 4z" />
+									) : (
+										<>
+											<rect
+												x="1.5"
+												y="1"
+												width="2.4"
+												height="8"
+												rx=".6"
+											/>
+											<rect
+												x="6.1"
+												y="1"
+												width="2.4"
+												height="8"
+												rx=".6"
+											/>
+										</>
+									)}
+								</svg>
+								{paused ? "Play" : "Pause"}
+							</button>
+						)}
+					</div>
+				</div>
+				<div className="hs">
+					<div className="hs-frame">
+						<div className="hs-fit">
+							<div
+								ref={stage}
+								className="hs-stage"
+								role="img"
+								aria-label="VS Code renames inventory-store to inventory-store@server, and Roblox Studio's Explorer moves it from ReplicatedStorage to ServerScriptService."
+							>
+								<div aria-hidden="true">
+									{studio}
+									<CodeWindow scene={shown} />
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-				<div className="hs-ctl">
-					<LangSwitch />
-					{hydrated && !reduced && (
-						<button
-							type="button"
-							className="hs-pause"
-							aria-label={
-								paused
-									? "Play the animation"
-									: "Pause the animation"
-							}
-							onClick={() => setPaused((p) => !p)}
-						>
-							<svg viewBox="0 0 10 10" aria-hidden="true">
-								{paused ? (
-									<path d="M2 1l7 4-7 4z" />
-								) : (
-									<>
-										<rect
-											x="1.5"
-											y="1"
-											width="2.4"
-											height="8"
-											rx=".6"
-										/>
-										<rect
-											x="6.1"
-											y="1"
-											width="2.4"
-											height="8"
-											rx=".6"
-										/>
-									</>
-								)}
-							</svg>
-							{paused ? "Play" : "Pause"}
-						</button>
-					)}
 				</div>
 			</div>
 		</Stage.Provider>

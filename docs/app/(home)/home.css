@@ -325,7 +325,7 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	transform: scale(0.96);
 }
 
-/* hero: centred copy over Studio and VS Code, laid out at 1320×900 and scaled as one picture */
+/* hero: copy on the left; Studio and VS Code laid out at 1240×810, scaled as one picture and run off the right edge */
 @property --hs-scale {
 	syntax: "<number>";
 	inherits: true;
@@ -347,32 +347,41 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	position: relative;
 	isolation: isolate;
 	overflow: clip;
+	container-type: inline-size;
 	padding-bottom: var(--sec);
 }
+.home .hero-in {
+	display: grid;
+	grid-template-columns: 480px minmax(0, 1fr);
+	column-gap: 26px;
+	align-items: center;
+	min-height: clamp(720px, calc(100svh - 80px), 960px);
+	max-width: var(--max);
+	margin: 0 auto;
+	padding: 0 var(--pad);
+}
 .home .hero-copy {
-	padding-top: 46px;
-	text-align: center;
+	padding-bottom: 56px;
 }
 .home .hero h1 {
-	font-size: clamp(40px, 5.6vw, 64px);
-	line-height: 1.04;
+	font-size: 58px;
+	line-height: 1.03;
 	letter-spacing: -0.04em;
 	text-wrap: balance;
 }
 .home .hero-copy p {
-	max-width: 720px;
-	margin: 18px auto 0;
-	font-size: 17px;
+	max-width: 400px;
+	margin-top: 22px;
+	font-size: 17.5px;
 	line-height: 1.6;
-	text-wrap: balance;
+	text-wrap: pretty;
 }
 .home .hero-acts {
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	align-items: center;
+	flex-direction: column;
+	align-items: flex-start;
 	gap: 12px;
-	margin-top: 28px;
+	margin-top: 34px;
 }
 .home .hero-btn {
 	display: inline-flex;
@@ -447,25 +456,37 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 }
 
 .home .hs {
+	--hs-scale: clamp(
+		0.82,
+		min(
+			tan(
+				atan2(
+					100cqw - max(0px, (100cqw - var(--max)) / 2) - var(--pad) -
+						266px,
+					1132px
+				)
+			),
+			tan(atan2(clamp(720px, 100svh - 80px, 960px) - 40px, 810px))
+		),
+		1.12
+	);
 	position: relative;
-	width: min(1320px, 100% - 2 * var(--pad));
-	margin: 52px auto 0;
-	container-type: inline-size;
+	width: calc(1240px * var(--hs-scale));
+	margin: 8px 0 0 -50px;
 }
 .home .hs-frame {
 	position: relative;
-	aspect-ratio: 1320 / 900;
+	aspect-ratio: 1240 / 810;
 }
 .home .hs-fit {
-	--hs-scale: min(1, tan(atan2(100cqw, 1320px)));
 	position: absolute;
 	left: 0;
 	top: 0;
 }
 .home .hs-stage {
 	position: relative;
-	width: 1320px;
-	height: 900px;
+	width: 1240px;
+	height: 810px;
 	zoom: var(--hs-scale);
 }
 .home .hs-win {
@@ -508,12 +529,10 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	background: #4a4a4a;
 }
 .home .hs-ctl {
-	position: absolute;
-	right: 0;
-	top: calc(100cqw * 722 / 1320);
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	margin-top: 40px;
 }
 .home .hs-ctl .seg button {
 	height: 24px;
@@ -547,13 +566,13 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	}
 }
 
-/* Roblox Studio, built as a real 1320×880 window and shrunk to fit */
+/* Roblox Studio, built as a real 1460×930 window and shrunk to fit */
 .home .hs-studio {
-	--k: 0.803;
-	left: calc(260px / var(--k));
+	--k: 0.7;
+	left: calc(110px / var(--k));
 	top: 0;
-	width: 1320px;
-	height: 880px;
+	width: 1460px;
+	height: 930px;
 	zoom: var(--k);
 	border-radius: 13px;
 	background: #191a1f;
@@ -846,7 +865,7 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	flex: none;
 	display: flex;
 	flex-direction: column;
-	width: 378px;
+	width: 540px;
 	margin-top: 4px;
 	background: #353741;
 }
@@ -996,10 +1015,10 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	--seti-ts: #519aba;
 	--seti-file: #d4d7d6;
 	left: 0;
-	top: 500px;
+	top: 420px;
 	z-index: 3;
-	width: 720px;
-	height: 400px;
+	width: 610px;
+	height: 390px;
 	background: #1f1f1f;
 	box-shadow:
 		0 0 0 1px rgba(0, 0, 0, 0.6),
@@ -1245,7 +1264,9 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	align-items: center;
 	gap: 6px;
 	height: 22px;
+	overflow: hidden;
 	padding: 0 16px;
+	white-space: nowrap;
 	font-size: 12px;
 	color: #a9a9a9;
 }
@@ -1343,67 +1364,91 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 		transform: translateY(56px);
 	}
 }
-/* phone: Studio plus a strip of VS Code, cropped from x = 214 */
+/* tablet: copy on top, the stage below and still running off the right edge */
+@media (max-width: 1100px) {
+	.home .hero-in {
+		display: block;
+		min-height: 0;
+	}
+	.home .hero-copy {
+		max-width: 560px;
+		padding: 56px 0 0;
+	}
+	.home .hs {
+		--hs-scale: min(1, tan(atan2(100cqw, 1180px)));
+		margin: 56px 0 0;
+	}
+}
+/* phone: the stage runs off both edges */
 @media (max-width: 720px) {
 	.home .hero-copy {
-		padding-top: 36px;
+		padding-top: 40px;
 	}
 	.home .hero h1 {
-		line-height: 1.08;
+		font-size: 42px;
+		line-height: 1.06;
 	}
 	.home .hero-copy p {
-		font-size: 16px;
+		margin-top: 18px;
+		font-size: 16.5px;
 	}
 	.home .hero-acts {
-		flex-direction: column;
+		align-items: stretch;
 		gap: 10px;
+		margin-top: 28px;
 	}
 	.home .hero-btn,
 	.home .hero-chip {
-		justify-content: center;
-		width: 100%;
-		max-width: 340px;
 		height: 46px;
+	}
+	.home .hero-btn {
+		align-self: flex-start;
 	}
 	.home .hero-chip {
 		justify-content: space-between;
-		padding-left: 20px;
+		gap: 6px;
+		padding-left: 16px;
 	}
 	.home .hero-chip code {
-		font-size: 12.5px;
+		font-size: 12px;
 		mask-image: linear-gradient(
 			to right,
 			#000 calc(100% - 16px),
 			transparent
 		);
 	}
+	.home .hs-ctl {
+		margin-top: 28px;
+	}
 	.home .hs {
-		width: 100%;
+		--hs-scale: tan(atan2(100cqw, 480px));
+		width: 100cqw;
+		margin: 44px 0 0 calc(-1 * var(--pad));
 	}
 	.home .hs-frame {
-		aspect-ratio: 1120 / 900;
+		aspect-ratio: 480 / 560;
 	}
-	.home .hs-fit {
-		--hs-scale: tan(atan2(100cqw, 1120px));
-		left: calc(100cqw * -214 / 1120);
+	.home .hs-stage {
+		width: 480px;
+		height: 560px;
 	}
-	.home .hs-ctl {
-		position: static;
-		justify-content: center;
-		margin-top: 20px;
+	.home .hs-studio {
+		--k: 0.5;
+		left: calc(-150px / var(--k));
+		height: 880px;
 	}
 	.home .hs-code {
-		left: 232px;
-		top: 540px;
-		width: 500px;
-		height: 340px;
+		left: -60px;
+		top: 300px;
+		width: 520px;
+		height: 260px;
 	}
-	.home .hs-code :is(.vs-side, .vs-nav),
+	.home .hs-code :is(.vs-nav, .vs-lay),
 	.home .vs-tab:not(.on) {
 		display: none;
 	}
 	.home .vs-cc {
-		width: 220px;
+		width: 200px;
 	}
 }
 

@@ -8,11 +8,11 @@ export function Hero() {
 	preload("/hero/baseplate.webp", { as: "image" });
 	return (
 		<section className="hero">
-			<div className="hero-copy wrap">
+			<HeroStage studio={<HeroStudio />}>
 				<h1 className="in-1">Organize your game by feature.</h1>
 				<p className="in-2">
-					Server and client code side by side, synced to Studio with
-					Rojo.
+					A Rojo superset that keeps each feature’s client and server
+					code side by side.
 				</p>
 				<div className="hero-acts in-3">
 					<Link className="hero-btn" href="/docs/v2/installation">
@@ -23,8 +23,7 @@ export function Hero() {
 					</Link>
 					<InstallChip />
 				</div>
-			</div>
-			<HeroStage studio={<HeroStudio />} />
+			</HeroStage>
 		</section>
 	);
 }
