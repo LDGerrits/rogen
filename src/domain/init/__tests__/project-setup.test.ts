@@ -324,16 +324,14 @@ describe("ProjectSetup plan", () => {
 				]);
 			});
 
-			it("should tell to serve each place, and to edit the configs", async () => {
+			it("should tell to serve one place at a time, and to edit the configs", async () => {
 				const { nextSteps } = await plan({ files: places });
 
-				expect(nextSteps.run).toEqual([
-					"rogen serve lobby",
-					"rogen serve match",
+				expect(nextSteps.run).toEqual(["rogen serve lobby"]);
+				expect(nextSteps.edits).toEqual([
+					"Serve one place at a time, since they share Rojo's port: stop it, then run 'rogen serve match'.",
+					"Edit lobby.rogen.json and match.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
 				]);
-				expect(nextSteps.edits).toContain(
-					"Edit lobby.rogen.json and match.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing"
-				);
 			});
 
 			it("should name one lifted place a single place", async () => {

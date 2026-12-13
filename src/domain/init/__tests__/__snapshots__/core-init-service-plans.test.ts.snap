@@ -1306,7 +1306,7 @@ exports[`CoreInitService plans init/rojo-pinned-in-foreman-table should plan for
 `;
 
 exports[`CoreInitService plans init/rojo-places-lifted should plan for every flag and tool profile 1`] = `
-"== no flags -> 7989b28c
+"== no flags -> 99d8053b
 == with --kind model -> bfd31fcb
 == with --kind plugin -> e8c8dcc5
 == with --places -> 0b65e1d1
@@ -4655,47 +4655,6 @@ UsageError: --places starts a new tree, and src is laid out as Rojo's place temp
 @@ after   kind = "place" (--kind)
 - 1 line
 
-== 7989b28c: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: arena.project.json,lobby.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, multi-place, from arena.project.json and lobby.project.json
-+   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-+   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 1 line
-+   arena.rogen.json
-+   lobby.rogen.json
-@@ after notes:
-- 1 line
-+   Rojo couldn't read arena.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-+   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve arena
-+   run: rogen serve lobby
-+   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file arena.rogen.json -> e9e0e85f
-+ file lobby.rogen.json -> 422228f6
-@@ after == ran
-+ git ls-files --error-unmatch -- arena.project.json
-+ git ls-files --error-unmatch -- lobby.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts arena.project.json
-+ rojo --version
-+ rojo sourcemap --include-non-scripts lobby.project.json
-
 == 7c690477: whole plan
 action: migrate
 directory: <dir>
@@ -5430,6 +5389,47 @@ rojo --version
 == 9819bd42: whole plan
 UsageError: --places starts a new multi-place project, and this folder already has code. Start with a single place, then add places by hand, as the multi-place guide shows.
 == ran
+
+== 99d8053b: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: arena.project.json,lobby.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, multi-place, from arena.project.json and lobby.project.json
++   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
++   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after configs:
+- 1 line
++   arena.rogen.json
++   lobby.rogen.json
+@@ after notes:
+- 1 line
++   Rojo couldn't read arena.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
++   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   directory: (here)
+- 2 lines
++   run: rogen serve arena
++   edit: Serve one place at a time, since they share Rojo's port: stop it, then run 'rogen serve lobby'.
++   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file arena.rogen.json -> e9e0e85f
++ file lobby.rogen.json -> 422228f6
+@@ after == ran
++ git ls-files --error-unmatch -- arena.project.json
++ git ls-files --error-unmatch -- lobby.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts arena.project.json
++ rojo --version
++ rojo sourcemap --include-non-scripts lobby.project.json
 
 == 9bcbe282: changes from the plan of init/sample-luau
 @@ after (start)

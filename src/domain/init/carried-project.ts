@@ -1,11 +1,12 @@
 import { commonFolderPosix } from "../../base/path.js";
-import { joinedWithAnd } from "../../base/strings.js";
+import { joinedWithAnd, joinedWithOr } from "../../base/strings.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import {
 	DEFAULT_CONFIG_FILE,
 	DEFAULT_PROJECT_FILE,
 	configFileName,
+	projectStem,
 } from "../config/config.js";
 import { projectFileName } from "../rojo/rojo-project.js";
 import { DerivedRoutes } from "./derived-routes.js";
@@ -162,6 +163,13 @@ export class CarriedProject implements SetupProject {
 			builder.addRun(BUILD_COMMANDS[tree.template](code.folderName));
 			return;
 		}
+		const { among } = this;
+		const others = among?.lifted.slice(1).map(projectStem) ?? [];
+		const first = !among || among.lifted[0] === this.projectFile;
+		if (first && others.length > 0)
+			builder.addEdit(
+				`Serve one place at a time, since they share Rojo's port: stop it, then run ${joinedWithOr(others.map((place) => `'rogen serve ${place}'`))}.`
+			);
 		builder.addEdit(...code.edits);
 		if (writes.projectFilesHint) builder.addEdit(writes.projectFilesHint);
 		if (tree.kind === "lift" && code.tracksProjectFile)
@@ -185,13 +193,14 @@ export class CarriedProject implements SetupProject {
 			);
 			return;
 		}
+		if (!first) return;
 		const { compiler } = this.code.language;
 		builder.addRun(
 			...(compiler ? [compiler.compileCommand] : []),
 			this.processedPath
 				? `rogen serve ${PROCESSED_OUTPUT}`
-				: this.among
-					? `rogen serve ${this.among.place}`
+				: among
+					? `rogen serve ${among.place}`
 					: "rogen serve"
 		);
 	}

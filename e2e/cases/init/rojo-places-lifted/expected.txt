@@ -7,10 +7,10 @@ stdout:
   Wrote arena.project.json.
   Wrote lobby.project.json.
   Next steps
-    Run each in its own terminal:
+    Run:
       rogen serve arena
-      rogen serve lobby
     In Studio, press Connect in the Rojo plugin.
+    Serve one place at a time, since they share Rojo's port: stop it, then run 'rogen serve lobby'.
     Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
   Wrote 4 files.
 
