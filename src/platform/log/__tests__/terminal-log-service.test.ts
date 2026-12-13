@@ -2,7 +2,11 @@ import { jest } from "@jest/globals";
 import { stripVTControlCharacters } from "util";
 import { warningDiagnostic } from "../../diagnostics/diagnostic.js";
 import { LogLevel } from "../log-service.js";
-import { TerminalLogService } from "../terminal-log-service.js";
+import {
+	TERMINAL_WAIT_MS,
+	TerminalLogService,
+} from "../terminal-log-service.js";
+import { PLAIN_WAIT_MS } from "../abstract-log-service.js";
 
 describe("TerminalLogService", () => {
 	let written: string;
@@ -259,5 +263,135 @@ describe("TerminalLogService", () => {
 		new TerminalLogService().warn("careful");
 
 		expect(error).toHaveBeenCalledWith("▲ careful");
+	});
+
+	describe("wait", () => {
+		let status: string;
+		const saved = {
+			isTTY: Object.getOwnPropertyDescriptor(process.stderr, "isTTY"),
+			columns: Object.getOwnPropertyDescriptor(process.stderr, "columns"),
+		};
+		const setStderr = (name: keyof typeof saved, value: unknown) =>
+			Object.defineProperty(process.stderr, name, {
+				value,
+				configurable: true,
+				writable: true,
+			});
+
+		beforeEach(() => {
+			jest.useFakeTimers();
+			status = "";
+			setStderr("isTTY", true);
+			setStderr("columns", 40);
+			jest.spyOn(process.stderr, "write").mockImplementation((chunk) => {
+				status += String(chunk);
+				return true;
+			});
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+			for (const [name, descriptor] of Object.entries(saved))
+				if (descriptor)
+					Object.defineProperty(process.stderr, name, descriptor);
+				else
+					delete (
+						process.stderr as unknown as Record<string, unknown>
+					)[name];
+		});
+
+		const erase = "\r\u001b[2K";
+
+		it("should draw nothing for a wait that ends at once", () => {
+			const wait = new TerminalLogService().wait("Waiting");
+
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS - 1);
+			wait[Symbol.dispose]();
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+
+			expect(status).toBe("");
+		});
+
+		it("should show the wait on one line with the latest line printed, and clear it when the wait ends", () => {
+			const wait = new TerminalLogService().wait("Waiting");
+
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+			wait.detail("Installing rojo");
+			wait[Symbol.dispose]();
+
+			expect(status).toBe(
+				`${erase}Waiting${erase}Waiting · Installing rojo${erase}`
+			);
+		});
+
+		it("should keep the latest line for when the wait shows", () => {
+			const wait = new TerminalLogService().wait("Waiting");
+
+			wait.detail("Installing rojo");
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+
+			expect(status).toBe(`${erase}Waiting · Installing rojo`);
+		});
+
+		it("should cut a line that is wider than the terminal", () => {
+			new TerminalLogService().wait("x".repeat(60));
+
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+
+			expect(status).toBe(`${erase}${"x".repeat(38)}…`);
+		});
+
+		it("should assume 80 columns when the terminal gives none", () => {
+			setStderr("columns", 0);
+			new TerminalLogService().wait("x".repeat(100));
+
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+
+			expect(status).toBe(`${erase}${"x".repeat(78)}…`);
+		});
+
+		it("should clear the wait for a line written while it shows, and draw it again after", () => {
+			const error = jest
+				.spyOn(console, "error")
+				.mockImplementation(() => (status += "[line]"));
+			const logService = new TerminalLogService();
+			logService.wait("Waiting");
+			logService.notice("before it shows");
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+
+			logService.notice("while it shows");
+
+			expect(error).toHaveBeenCalledTimes(2);
+			expect(status).toBe(
+				`[line]${erase}Waiting${erase}[line]${erase}Waiting`
+			);
+		});
+
+		it("should leave a newer wait's line alone when an older one ends", () => {
+			const logService = new TerminalLogService();
+			const older = logService.wait("Older");
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+			logService.wait("Newer");
+			jest.advanceTimersByTime(TERMINAL_WAIT_MS);
+
+			older[Symbol.dispose]();
+
+			expect(status).toBe(`${erase}Older${erase}Newer`);
+		});
+
+		it("should write a plain line when stderr is no terminal", () => {
+			setStderr("isTTY", false);
+			const error = jest
+				.spyOn(console, "error")
+				.mockImplementation(() => {});
+
+			new TerminalLogService().wait("Waiting");
+			jest.advanceTimersByTime(PLAIN_WAIT_MS);
+
+			expect(status).toBe("");
+			expect(
+				stripVTControlCharacters(String(error.mock.calls[0][0]))
+			).toBe("Waiting");
+		});
 	});
 });

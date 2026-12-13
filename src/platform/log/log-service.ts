@@ -1,3 +1,4 @@
+import { Disposable } from "../../base/disposable.js";
 import { Diagnostic } from "../diagnostics/diagnostic.js";
 import { createDecorator } from "../instantiation/instantiation.js";
 
@@ -17,6 +18,17 @@ export interface DiagnosticsPresentation {
 	readonly asResult?: true;
 }
 
+/** Something the user waits on, shown while it lasts; dispose it when it ends. */
+export interface LogWait extends Disposable {
+	/** A line the awaited program printed, shown with the wait. */
+	detail(text: string): void;
+}
+
+export const NullLogWait: LogWait = Object.freeze({
+	detail: () => {},
+	[Symbol.dispose]: () => {},
+});
+
 export interface LogService {
 	readonly _serviceBrand: undefined;
 
@@ -34,6 +46,7 @@ export interface LogService {
 	success(message: string): void;
 	outro(message: string): void;
 	closeFrame(message: string): void;
+	wait(text: string): LogWait;
 	diagnostics(
 		found: readonly Diagnostic[],
 		how?: DiagnosticsPresentation

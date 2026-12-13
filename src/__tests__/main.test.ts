@@ -18,7 +18,12 @@ import {
 import { JsonOption } from "../platform/environment/args.js";
 import { Registry } from "../platform/registry/registry.js";
 import { MockLogService } from "../platform/log/__tests__/mock-log-service.js";
-import run, { UpdateNotice, isLongRunning } from "../main.js";
+import run, {
+	UpdateNotice,
+	VersionCheckProgress,
+	isLongRunning,
+} from "../main.js";
+import { VersionCheck } from "../domain/runner/version-check.js";
 
 const testCommand = (
 	id: string,
@@ -450,5 +455,31 @@ describe("UpdateNotice", () => {
 		await new UpdateNotice(undefined, true, logService).print();
 
 		expect(logService.entries).toEqual([]);
+	});
+});
+
+describe("VersionCheckProgress", () => {
+	it("should wait while the check lasts, with what the program prints", () => {
+		const log = new MockLogService();
+		const shown: string[] = [];
+		let ended = false;
+		log.wait = (text) => {
+			shown.push(text);
+			return {
+				detail: (line) => shown.push(line),
+				[Symbol.dispose]: () => (ended = true),
+			};
+		};
+		const check = new VersionCheck();
+
+		new VersionCheckProgress(log).show(check);
+		check.print("Installing rojo v7.7.1...");
+		check.end();
+
+		expect(shown).toEqual([
+			"Waiting for Rojo…",
+			"Installing rojo v7.7.1...",
+		]);
+		expect(ended).toBe(true);
 	});
 });

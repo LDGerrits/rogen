@@ -32,6 +32,8 @@ export interface ExecOptions {
 	readonly cwd: string;
 	readonly timeout: number;
 	readonly signal?: AbortSignal;
+	/** Gets each line the program prints on stderr as it prints it. */
+	readonly onStderrLine?: (line: string) => void;
 }
 
 /**

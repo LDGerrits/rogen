@@ -1,12 +1,24 @@
 import * as clack from "@clack/prompts";
 import { Writable } from "stream";
 import { stripVTControlCharacters } from "util";
+import { defanged } from "../../base/strings.js";
 import {
 	AbstractLogService,
 	LogKind,
 	LogServiceOptions,
 } from "./abstract-log-service.js";
-import { OutputStream } from "./log-service.js";
+import { LogWait, OutputStream } from "./log-service.js";
+
+/** Long enough that a wait which ends at once never flickers. */
+export const TERMINAL_WAIT_MS = 300;
+
+const ERASE_LINE = "\r\x1b[2K";
+
+interface Status {
+	readonly text: string;
+	detail?: string;
+	shown: boolean;
+}
 
 class Uncoloured extends Writable {
 	constructor(private readonly stream: NodeJS.WriteStream) {
@@ -32,6 +44,7 @@ export class TerminalLogService extends AbstractLogService {
 		Record<"success" | "warning" | "error", string>
 	>;
 	private readonly outputs: Readonly<Record<OutputStream, Writable>>;
+	private status?: Status;
 
 	constructor(options: LogServiceOptions = {}) {
 		super(options);
@@ -48,7 +61,47 @@ export class TerminalLogService extends AbstractLogService {
 				};
 	}
 
+	protected override waitFor(text: string): LogWait {
+		if (!process.stderr.isTTY) return super.waitFor(text);
+		const status: Status = { text, shown: false };
+		this.status = status;
+		const timer = setTimeout(() => {
+			status.shown = true;
+			this.draw(status);
+		}, TERMINAL_WAIT_MS);
+		return {
+			detail: (line) => {
+				status.detail = line;
+				if (status.shown) this.draw(status);
+			},
+			[Symbol.dispose]: () => {
+				clearTimeout(timer);
+				if (this.status !== status) return;
+				this.status = undefined;
+				if (status.shown) process.stderr.write(ERASE_LINE);
+			},
+		};
+	}
+
+	private draw({ text, detail }: Status): void {
+		const line = defanged(
+			detail === undefined ? text : `${text} · ${detail}`
+		);
+		const width = Math.max((process.stderr.columns || 80) - 1, 1);
+		const fitted =
+			line.length > width ? `${line.slice(0, width - 1)}…` : line;
+		process.stderr.write(`${ERASE_LINE}${this.style("dim", fitted)}`);
+	}
+
 	protected write(kind: LogKind, stream: OutputStream, text: string): void {
+		const { status } = this;
+		if (!status?.shown) return this.writeLine(kind, stream, text);
+		process.stderr.write(ERASE_LINE);
+		this.writeLine(kind, stream, text);
+		this.draw(status);
+	}
+
+	private writeLine(kind: LogKind, stream: OutputStream, text: string): void {
 		const line = stream === "stderr" ? console.error : console.info;
 		const output = this.outputs[stream];
 		switch (kind) {

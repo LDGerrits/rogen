@@ -9,7 +9,8 @@ import {
 	errorDiagnostic,
 } from "../../diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../diagnostics/diagnostics-error.js";
-import { LogKind, streamOf } from "../abstract-log-service.js";
+import { LogKind, PLAIN_WAIT_MS, streamOf } from "../abstract-log-service.js";
+import { LogLevel } from "../log-service.js";
 import { PlainLogService } from "../plain-log-service.js";
 import { MockLogService } from "./mock-log-service.js";
 
@@ -313,5 +314,50 @@ describe("AbstractLogService formatting", () => {
 			"error: outer\nCaused by: root"
 		);
 		consoleSpy.mockRestore();
+	});
+});
+
+describe("AbstractLogService wait", () => {
+	beforeEach(() => jest.useFakeTimers());
+	afterEach(() => jest.useRealTimers());
+
+	it("should say nothing about a wait that ends in time", () => {
+		const log = new MockLogService();
+
+		const wait = log.wait("Waiting for Rojo…");
+		wait.detail("Installing rojo");
+		jest.advanceTimersByTime(PLAIN_WAIT_MS - 1);
+		wait[Symbol.dispose]();
+		jest.advanceTimersByTime(PLAIN_WAIT_MS);
+
+		expect(log.entries).toEqual([]);
+	});
+
+	it("should say what it waits for on stderr once the wait is long, with the lines printed so far and after", () => {
+		const log = new MockLogService();
+
+		const wait = log.wait("Waiting for Rojo…");
+		wait.detail("Downloading rojo");
+		jest.advanceTimersByTime(PLAIN_WAIT_MS);
+		wait.detail("Installing rojo");
+		wait[Symbol.dispose]();
+
+		expect(log.on("stderr")).toEqual([
+			"notice: Waiting for Rojo…",
+			"notice:   Downloading rojo",
+			"notice:   Installing rojo",
+		]);
+	});
+
+	it("should say nothing under --quiet", () => {
+		const log = new MockLogService();
+		log.setLevel(LogLevel.Error);
+
+		const wait = log.wait("Waiting for Rojo…");
+		wait.detail("Installing rojo");
+		jest.advanceTimersByTime(PLAIN_WAIT_MS);
+		wait[Symbol.dispose]();
+
+		expect(log.entries).toEqual([]);
 	});
 });
