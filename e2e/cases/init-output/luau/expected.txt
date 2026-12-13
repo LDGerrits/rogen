@@ -2,7 +2,7 @@ $ rogen init
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, one place, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote default.project.json.
   Next steps

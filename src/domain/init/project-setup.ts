@@ -2,8 +2,9 @@ import path from "path";
 import { JsoncComments } from "../../base/jsonc-comments.js";
 import { UsageError } from "../../base/errors.js";
 import { containsPosix, normalizeDir } from "../../base/path.js";
-import { Result, err, ok } from "../../base/result.js";
-import { DOCS_URL } from "../../platform/product/product-service.js";
+import { Result, err, ok, tryWithAsync } from "../../base/result.js";
+import { parse } from "../../base/jsonc.js";
+import { getOwn, isObject } from "../../base/objects.js";
 import { joinedBriefly, joinedWithAnd } from "../../base/strings.js";
 import {
 	Diagnostic,
@@ -20,13 +21,13 @@ import {
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { Language, Mount, PlannedFile } from "../toolchain/toolchain.js";
-import { CarriedProject, CarriedTree } from "./carried-project.js";
+import { CarriedProject, CarriedTree, LiftedPlace } from "./carried-project.js";
 import { GreeterSample } from "./greeter-sample.js";
 import { SampleGame } from "./sample-game.js";
 import { InitDirectory } from "./init-directory.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
 import { OutputConfigs, RELEASE_OUTPUT } from "./output-configs.js";
-import { InitQuestions, UnplacedCode } from "./init-questions.js";
+import { InitQuestions } from "./init-questions.js";
 import { InitKind } from "./init-service.js";
 import { NewStarter } from "./new-starter.js";
 import { LISTED_SHOWN, ProjectCode, SetupProject } from "./project-code.js";
@@ -46,6 +47,19 @@ import { UnmountedFiles } from "./unmounted-files.js";
 import { ProjectTree, TreeChoice, TreePlan } from "./tree-plan.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+
+interface ConfiguredProject {
+	readonly project: SetupProject;
+	readonly starting: StartingRoutes | undefined;
+	readonly tree: TreePlan;
+	readonly routes: Record<string, string> | undefined;
+}
+
+interface PlannedTogether {
+	readonly configs: readonly string[];
+	readonly lifted: readonly string[];
+	readonly named: boolean;
+}
 
 type ReadChoice =
 	| { readonly kind: "new" }
@@ -94,7 +108,7 @@ const isServerScript = (name: string): boolean => {
 
 const LIFTED_HERE = `${DEFAULT_PROJECT_FILE} is here, which init lifts.`;
 
-export class ProjectSetup implements Setup<SetupProject> {
+export class ProjectSetup implements Setup<readonly SetupProject[]> {
 	private readonly files: ProjectFiles;
 	private readonly reader: ProjectReader;
 
@@ -117,6 +131,55 @@ export class ProjectSetup implements Setup<SetupProject> {
 	}
 
 	async ask(): Promise<
+		Result<readonly SetupProject[] | undefined, Diagnostic[] | UsageError>
+	> {
+		const places = await this.placeFiles();
+		if (places.length > 0) return this.liftPlaces(places);
+		const one = await this.askOne();
+		return one.isOk() && one.value
+			? ok([one.value])
+			: one.map(() => undefined);
+	}
+
+	private async placeFiles(): Promise<string[]> {
+		const { directory, questions } = this;
+		const { kind } = questions.choices;
+		if (directory.hasHandWrittenProject || (kind && kind !== "place"))
+			return [];
+		return this.placesAmong(directory.otherProjectFiles());
+	}
+
+	private async liftPlaces(
+		files: readonly string[]
+	): Promise<
+		Result<CarriedProject[] | undefined, Diagnostic[] | UsageError>
+	> {
+		const { directory, questions } = this;
+		const kind = questions.kind(directory, "place");
+		const language = await questions.language(directory);
+		if (language.isErr()) return language;
+		if (language.value === undefined) return ok(undefined);
+		const projects: CarriedProject[] = [];
+		for (const from of files) {
+			const read = await this.reader.read(from);
+			if (read.isErr()) return err(read.error);
+			const carried = await this.carried(
+				{
+					kind: "lift",
+					from,
+					project: await this.reader.withInitFolders(read.value),
+				},
+				kind,
+				language.value,
+				{ place: projectStem(from), lifted: files }
+			);
+			if (carried.isErr()) return carried;
+			projects.push(carried.value);
+		}
+		return ok(projects);
+	}
+
+	private async askOne(): Promise<
 		Result<SetupProject | undefined, Diagnostic[] | UsageError>
 	> {
 		const { directory, questions } = this;
@@ -141,13 +204,22 @@ export class ProjectSetup implements Setup<SetupProject> {
 	private async carried(
 		tree: CarriedTree,
 		kind: InitKind,
-		language: Language
+		language: Language,
+		among?: LiftedPlace
 	): Promise<Result<CarriedProject, UsageError>> {
 		const { directory, questions } = this;
+		const first =
+			!among || (tree.kind === "lift" && among.lifted[0] === tree.from);
+		const liftedFiles =
+			among?.lifted ?? (tree.kind === "lift" ? [tree.from] : []);
 		if (questions.choices.places === true)
 			return err(
 				new UsageError(
-					`--places ${this.noPlacesBecause(kind, language, false)}`
+					`--places ${
+						among
+							? `starts a new tree, and init lifts ${joinedWithAnd(among.lifted)} here. Move ${among.lifted.length === 1 ? "it" : "them"} away first, or leave --places out.`
+							: this.noPlacesBecause(kind, language, false)
+					}`
 				)
 			);
 		if (questions.choices.sample === true)
@@ -172,7 +244,9 @@ export class ProjectSetup implements Setup<SetupProject> {
 					)
 				)
 			: [];
-		const processorConfig = directory.workspace.darkluaConfig;
+		const processorConfig = among
+			? undefined
+			: directory.workspace.darkluaConfig;
 		const code =
 			lifted && !language.compiler
 				? await this.instantiationService
@@ -224,26 +298,24 @@ export class ProjectSetup implements Setup<SetupProject> {
 							)
 					)
 				: [];
-		const outside = lifted
-			? await this.codeOutside(
-					[
-						...sourcePaths,
-						...liftedMounts,
-						...(await this.reader.mountedBy(liftedMounts)),
-						...alsoMounted,
-					],
-					language,
-					[compiledPath, processedFolder]
-				)
-			: [];
+		const outside =
+			lifted && first
+				? await this.codeOutside(
+						[
+							...sourcePaths,
+							...liftedMounts,
+							...(await this.reader.mountedBy(liftedMounts)),
+							...alsoMounted,
+						],
+						language,
+						[compiledPath, processedFolder]
+					)
+				: [];
 		const skipGit = questions.skipGit();
 		const template = await this.templateOf(
 			kind,
 			language,
-			[
-				DEFAULT_PROJECT_FILE,
-				...(tree.kind === "lift" ? [tree.from] : []),
-			],
+			[DEFAULT_PROJECT_FILE, ...liftedFiles],
 			compiledPath
 		);
 		const readme = tree.kind === "lift" ? undefined : template.readme;
@@ -251,11 +323,13 @@ export class ProjectSetup implements Setup<SetupProject> {
 			tree.kind === "template" && directory.moduleRoot === undefined
 				? template.script
 				: undefined;
-		const files = await this.absent([
-			...(readme ? [readme] : []),
-			...(skipGit ? [] : [template.gitignore]),
-			...(script ? [script] : []),
-		]);
+		const files = first
+			? await this.absent([
+					...(readme ? [readme] : []),
+					...(skipGit ? [] : [template.gitignore]),
+					...(script ? [script] : []),
+				])
+			: [];
 		const routeKeys = STANDARD_ROUTE_IDS.map((id) => language.routeKey(id));
 		const finder = this.instantiationService.createInstance(CodeFinder);
 		const capturedKeys =
@@ -318,7 +392,8 @@ export class ProjectSetup implements Setup<SetupProject> {
 					...(tree.kind === "lift" && {
 						comments: await this.reader.commentsIn(tree.from),
 					}),
-				}
+				},
+				among
 			)
 		);
 	}
@@ -398,21 +473,27 @@ export class ProjectSetup implements Setup<SetupProject> {
 				starter && {
 					tool: starter.scaffold(places !== undefined),
 					after: places ? [starter.scripts(places.place)] : [],
-				},
-				places
-					? []
-					: await this.placesAmong(directory.otherProjectFiles())
+				}
 			)
 		);
 	}
 
 	private async placesAmong(files: readonly string[]): Promise<string[]> {
 		const read = await Promise.all(
-			files.map((file) => this.reader.read(file))
+			files.map((file) =>
+				tryWithAsync(() =>
+					this.fileSystemService.readFile(
+						path.join(this.directory.path, file)
+					)
+				)
+			)
 		);
-		return files.filter(
-			(_, at) => read[at].isOk() && read[at].unwrap().takesRoutes
-		);
+		return files.filter((_, at) => {
+			const parsed = parse(read[at].unwrapOr(""));
+			if (!parsed.isOk() || !isObject(parsed.value)) return false;
+			const tree = getOwn(parsed.value, "tree");
+			return isObject(tree) && getOwn(tree, "$className") === "DataModel";
+		});
 	}
 
 	private async codeOf(
@@ -511,6 +592,8 @@ export class ProjectSetup implements Setup<SetupProject> {
 			return `starts a new tree, and ${LIFTED_HERE} Move ${DEFAULT_PROJECT_FILE} away first, or leave --places out.`;
 		if (this.directory.layout.templateFolders.length > 0)
 			return `starts a new tree, and ${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, which init keeps. Leave --places out.`;
+		if (this.directory.holdsCode)
+			return `starts a new project with places, and this folder already has code. ${later}`;
 		return undefined;
 	}
 
@@ -524,46 +607,16 @@ export class ProjectSetup implements Setup<SetupProject> {
 			starter !== undefined
 		);
 		if (problem === undefined)
-			return ok(
-				await this.questions.places(
-					this.directory,
-					language,
-					this.questions.showsPlaces(this.directory)
-						? await this.unplacedBy(language, starter)
-						: {}
-				)
-			);
+			return ok(await this.questions.places(this.directory, language));
 		if (this.questions.choices.places === true)
 			return err(new UsageError(`--places ${problem}`));
 		return ok(false);
 	}
 
-	private async unplacedBy(
-		language: Language,
-		starter: RobloxTsStarter | undefined
-	): Promise<UnplacedCode> {
-		if (starter) return {};
-		const places = await this.instantiationService
-			.createInstance(StarterPlaces)
-			.plan(this.directory.path, language, starter);
-		const [one, several] = await Promise.all(
-			[
-				[this.directory.defaultSourcePath(language)],
-				places.sourcePaths,
-			].map((held) => this.codeOutside(held, language))
-		);
-		return {
-			...(one.length > 0 && { one: joinedBriefly(one, LISTED_SHOWN) }),
-			...(several.length > 0 && {
-				several: joinedBriefly(several, LISTED_SHOWN),
-			}),
-		};
-	}
-
 	private codeOutside(
 		held: readonly string[],
 		language: Language,
-		skipped: readonly (string | undefined)[] = []
+		skipped: readonly (string | undefined)[]
 	): Promise<string[]> {
 		return this.instantiationService
 			.createInstance(CodeFinder)
@@ -678,7 +731,23 @@ export class ProjectSetup implements Setup<SetupProject> {
 		});
 	}
 
-	plan(project: SetupProject, builder: InitPlanBuilder): void {
+	plan(projects: readonly SetupProject[], builder: InitPlanBuilder): void {
+		const configured = projects.map((project) =>
+			this.planConfig(project, builder)
+		);
+		const configs = builder.configNames;
+		const lifted = projects.flatMap(({ tree }) =>
+			tree.kind === "lift" ? [tree.from] : []
+		);
+		const named = lifted.some((from) => from !== DEFAULT_PROJECT_FILE);
+		for (const each of configured)
+			this.planProject(each, builder, { configs, lifted, named });
+	}
+
+	private planConfig(
+		project: SetupProject,
+		builder: InitPlanBuilder
+	): ConfiguredProject {
 		const { code } = project;
 		const { language, sourcePaths, compiledPath } = code;
 		const dirs = [
@@ -703,6 +772,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 			dirs,
 			derived,
 			landings: Object.values(routes ?? {}),
+			configFile: project.configFile,
 		});
 		const { unmounted = [], written, processedPath } = project;
 		const { name: ownName, ...fields } = tree.fields;
@@ -732,7 +802,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 				warningDiagnostic(
 					"init.commentsDropped",
 					{ resource: project.tree.from },
-					`${project.configFile} keeps ${keptComments} of the ${liftedComments} comments of ${project.tree.from}, and init writes ${project.projectFile} over it, so the others are lost${this.directory.tracksProjectFile ? " from the folder, though git still has them" : `. 'rogen init --dry-run' shows this first`}.`
+					`${project.configFile} keeps ${keptComments} of the ${liftedComments} comments of ${project.tree.from}, and init writes ${project.projectFile} over it, so the others are lost${this.directory.tracks(project.tree.from) ? " from the folder, though git still has them" : `. 'rogen init --dry-run' shows this first`}.`
 				)
 			);
 		for (const { stem, config: output } of OutputConfigs.of(config, {
@@ -742,7 +812,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 				? `**/*.spec.${language.extension}`
 				: undefined,
 		})) {
-			const name = `${project.outputPrefix ?? ""}${stem}`;
+			const name = `${project.outputPrefix}${stem}`;
 			const file = configFileName(name);
 			builder.setConfig(output, written, file, false);
 			if (stem === RELEASE_OUTPUT)
@@ -750,7 +820,17 @@ export class ProjectSetup implements Setup<SetupProject> {
 					`Wrote ${file}, which is ${project.configFile} that also leaves out **/*.spec.${language.extension}. Build it with 'rogen build ${name}'.`
 				);
 		}
-		this.summarise(builder, project, routes);
+		return { project, starting, tree, routes };
+	}
+
+	private planProject(
+		{ project, starting, tree, routes }: ConfiguredProject,
+		builder: InitPlanBuilder,
+		{ configs, lifted, named }: PlannedTogether
+	): void {
+		const { code } = project;
+		const { language, sourcePaths, compiledPath } = code;
+		this.summarise(builder, project, routes, named);
 		for (const sourcePath of sourcePaths)
 			if (project.writes.emptyFolders.includes(sourcePath))
 				builder.addFile({
@@ -771,10 +851,9 @@ export class ProjectSetup implements Setup<SetupProject> {
 		const uninstalled = this.uninstalledPackages(project);
 		const others = this.directory.otherProjectFiles(
 			DEFAULT_PROJECT_FILE,
-			...(project.tree.kind === "lift" ? [project.tree.from] : [])
+			...lifted
 		);
 		const { compiler } = language;
-		const configs = builder.configNames;
 		const { trackedFolders } = this.directory;
 		const writesIgnore = project.writes.files.some(
 			({ fileName }) => fileName === ".gitignore"
@@ -801,12 +880,7 @@ export class ProjectSetup implements Setup<SetupProject> {
 					: []),
 			],
 			...(others.length > 0 && {
-				othersNote: ProjectSetup.othersNote(
-					others,
-					project.leftPlaces ?? [],
-					project.configFile,
-					sourcePaths
-				),
+				othersNote: `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is.`,
 			}),
 			...(compiler &&
 				compiledPath && {
@@ -818,7 +892,9 @@ export class ProjectSetup implements Setup<SetupProject> {
 					? `Edit ${joinedWithAnd(configs)}, not their project files, which 'rogen write' replaces.`
 					: `Edit ${configs[0]}, not ${project.projectFile}, which 'rogen write' replaces.`,
 			folderName: path.basename(this.directory.path),
-			tracksProjectFile: this.directory.tracksProjectFile,
+			tracksProjectFile:
+				project.tree.kind === "lift" &&
+				this.directory.tracks(project.tree.from),
 		});
 	}
 
@@ -837,26 +913,20 @@ export class ProjectSetup implements Setup<SetupProject> {
 	private summarise(
 		builder: InitPlanBuilder,
 		project: SetupProject,
-		routes: Record<string, string> | undefined
+		routes: Record<string, string> | undefined,
+		named: boolean
 	): void {
 		const { sourcePaths } = project.code;
 		project.summarise(builder);
 		if (routes)
 			builder.addSummary({
 				area: "Code",
-				routes: { sourcePaths, routes },
+				routes: {
+					...(named && { config: project.configFile }),
+					sourcePaths,
+					routes,
+				},
 			});
-	}
-
-	private static othersNote(
-		others: readonly string[],
-		places: readonly string[],
-		configFile: string,
-		sourcePaths: readonly string[]
-	): string {
-		const left = `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is`;
-		if (places.length === 0) return `${left}.`;
-		return `${left}, and init lifts only ${DEFAULT_PROJECT_FILE}. ${configFile} is a new place that routes all of ${joinedWithAnd(sourcePaths)}, so it holds the code of ${joinedWithAnd(places)} together and is none of them. Serve ${places.length === 1 ? "it" : "one"} with 'rogen serve ${projectStem(places[0])}', and move a place to Rogen as ${DOCS_URL}/multi-place#move-rojo-places says.`;
 	}
 
 	private static outsideWarning(

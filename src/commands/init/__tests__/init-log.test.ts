@@ -247,7 +247,7 @@ describe("InitLog", () => {
 		]);
 
 		const result = log.done(
-			planOf({ liftedFrom: "default.project.json" }),
+			planOf({ liftedFrom: ["default.project.json"] }),
 			run,
 			false
 		);
@@ -255,6 +255,27 @@ describe("InitLog", () => {
 		expect(result.isErr()).toBe(true);
 		expect(logService.texts("outro")).toEqual([
 			"Wrote 0 files, but writing the project file failed. default.project.json is as it was, so Rojo still reads it. Fix default.rogen.json and run 'rogen write'.",
+		]);
+	});
+	it("should say the lifted places are untouched when a project file fails", () => {
+		const { logService, log } = textLog();
+		const run = new WriteRun([
+			new FailedConfig(mockConfig(), [
+				errorDiagnostic("E", { resource: "/repo/x" }, "Broken."),
+			]),
+		]);
+
+		const result = log.done(
+			planOf({
+				liftedFrom: ["arena.project.json", "lobby.project.json"],
+			}),
+			run,
+			false
+		);
+
+		expect(result.isErr()).toBe(true);
+		expect(logService.texts("outro")).toEqual([
+			"Wrote 0 files, but writing the project file failed. arena.project.json and lobby.project.json are as they were, so Rojo still reads them. Fix default.rogen.json and run 'rogen write'.",
 		]);
 	});
 

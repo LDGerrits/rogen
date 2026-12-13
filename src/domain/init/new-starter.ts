@@ -29,8 +29,7 @@ export class NewStarter implements SetupProject {
 		readonly writes: ProjectWrites,
 		readonly places: StartingPlaces | undefined,
 		readonly game: SampleGame | undefined,
-		readonly scaffold: StarterScaffold | undefined,
-		readonly leftPlaces: readonly string[]
+		readonly scaffold: StarterScaffold | undefined
 	) {}
 
 	static serveCommand(places: StartingPlaces | undefined): string {
@@ -108,9 +107,7 @@ export class NewStarter implements SetupProject {
 		);
 		builder.addRun(
 			...(compiler ? [compiler.compileCommand] : []),
-			...(this.leftPlaces.length > 0
-				? []
-				: [NewStarter.serveCommand(places)])
+			NewStarter.serveCommand(places)
 		);
 	}
 }

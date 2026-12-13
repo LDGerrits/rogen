@@ -2901,13 +2901,14 @@ describe("CoreInitService", () => {
 
 		it("should show a warning of the plan before it is accepted", async () => {
 			await write("src/Combat/Hit.server.luau");
+			await write("tools/Gen.luau");
 			const prompts = new MockPromptService({ [CREATE]: "yes" });
 
-			await serviceFor(prompts).plan({ choices: { places: true } });
+			await serviceFor(prompts).plan();
 			const shown = prompts.prompts.at(-1)?.description ?? "";
 
 			expect(shown).toMatch(
-				/^Warning {2}src\/Combat holds code outside the source/m
+				/^Warning {2}tools holds code outside the source/m
 			);
 		});
 
@@ -3040,28 +3041,7 @@ describe("CoreInitService", () => {
 			}
 		});
 
-		it("should name the code that several places would leave unplaced", async () => {
-			await write("src/Combat/Hit.server.luau");
-			await write("src/Util.luau");
-			const prompts = new MockPromptService([
-				"customize",
-				ACCEPT_DEFAULT,
-				ACCEPT_DEFAULT,
-				ACCEPT_DEFAULT,
-				"yes",
-			]);
-
-			await review(prompts);
-			const places = prompts.prompts.find(
-				({ message }) => message === "One place or several?"
-			);
-
-			expect(places?.choiceHints?.several).toBe(
-				"src/common and src/lobby, leaves out src/Combat and src/Util.luau"
-			);
-		});
-
-		it("should not look for the code each layout leaves unplaced while the layout isn't asked", async () => {
+		it("should not plan the starter's places for a folder that holds code", async () => {
 			await write("src/Combat/Hit.server.luau");
 			const search = jest.spyOn(StarterPlaces.prototype, "plan");
 
@@ -3070,51 +3050,24 @@ describe("CoreInitService", () => {
 			expect(search).not.toHaveBeenCalled();
 		});
 
-		it("should name loose scripts at the root that neither layout places", async () => {
-			await write("Main.server.luau");
-			const prompts = new MockPromptService([
-				"customize",
-				ACCEPT_DEFAULT,
-				"one",
-				ACCEPT_DEFAULT,
-				"yes",
-			]);
-
-			await review(prompts);
-			const places = prompts.prompts.find(
-				({ message }) => message === "One place or several?"
-			);
-
-			expect(places?.choiceHints).toEqual({
-				one: "src, leaves out Main.server.luau",
-				several:
-					"src/common and src/lobby, leaves out Main.server.luau",
-			});
-		});
-
-		it("should not ask the layout of a folder that holds code, and offer it under Customize with the folder one place uses", async () => {
+		it("should not ask the layout of a folder that holds code, even under Customize", async () => {
 			await write("lib/Combat/Hit.luau");
 			const prompts = new MockPromptService([
 				"customize",
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
-				ACCEPT_DEFAULT,
 				"yes",
 			]);
 
-			await review(prompts);
-			const places = prompts.prompts.find(
-				({ message }) => message === "One place or several?"
-			);
+			const plan = (await review(prompts)).unwrap();
 
 			expect(prompts.asked).toEqual([
 				CREATE,
 				"Which language?",
-				"One place or several?",
 				"Add Rogen's rules for coding agents to AGENTS.md?",
 				CREATE,
 			]);
-			expect(places?.choiceHints?.one).toBe("lib");
+			expect(plan?.configs).toEqual(["default.rogen.json"]);
 		});
 
 		it("should offer no Customize when every question the summary shows was asked", async () => {
@@ -3658,6 +3611,119 @@ describe("CoreInitService", () => {
 			).plan();
 
 			expect(sourcemaps()).toHaveLength(1);
+		});
+	});
+
+	describe("place project files compared with Rojo's", () => {
+		const sourcemapOf = (file: string, folder: string) =>
+			JSON.stringify({
+				name: "mine",
+				className: "DataModel",
+				filePaths: [file],
+				children: [
+					{
+						name: "ReplicatedStorage",
+						className: "ReplicatedStorage",
+						children: [
+							{
+								name: folder,
+								className: "Folder",
+								children: [
+									{
+										name: "Util",
+										className: "ModuleScript",
+										filePaths: ["src/Util.luau"],
+									},
+								],
+							},
+						],
+					},
+				],
+			});
+
+		const answer = (folders: Readonly<Record<string, string>>) =>
+			jest
+				.spyOn(processes, "exec")
+				.mockImplementation(async (file, args, options) => {
+					processes.execs.push({ file, args, cwd: options.cwd });
+					const project = args.at(-1)!;
+					return ok(
+						args[0] === "sourcemap"
+							? {
+									code: 0,
+									stdout: sourcemapOf(
+										project,
+										folders[project]
+									),
+									stderr: "",
+								}
+							: ROJO_VERSION
+					);
+				});
+
+		beforeEach(async () => {
+			for (const place of ["arena", "lobby"])
+				await write(
+					`${place}.project.json`,
+					JSON.stringify({
+						name: place,
+						tree: {
+							$className: "DataModel",
+							ReplicatedStorage: { Game: { $path: "src" } },
+						},
+					})
+				);
+			await write("src/Util.luau", "return 1");
+		});
+
+		it("should compare each with the config lifted from it", async () => {
+			answer({
+				"arena.project.json": "Game",
+				"lobby.project.json": "Game",
+			});
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.liftedFrom).toEqual([
+				"arena.project.json",
+				"lobby.project.json",
+			]);
+			expect(
+				processes.execs
+					.filter(({ args }) => args[0] === "sourcemap")
+					.map(({ args }) => args.at(-1))
+			).toEqual(["arena.project.json", "lobby.project.json"]);
+		});
+
+		it("should refuse the lift, and name the project file that differs", async () => {
+			answer({
+				"arena.project.json": "Game",
+				"lobby.project.json": "Other",
+			});
+
+			const result = await serviceFor().plan();
+
+			expect(
+				result.isErr() &&
+					result.error instanceof DiagnosticsError &&
+					result.error.diagnostics
+			).toMatchObject([
+				{
+					code: "init.liftDiffers",
+					resource: path.join(directory, "lobby.project.json"),
+				},
+			]);
+		});
+
+		it("should say for each that it didn't compare when Rojo isn't there", async () => {
+			processes.installed.delete("rojo");
+
+			const plan = (await serviceFor().plan()).unwrap();
+
+			expect(plan?.notes.slice(-2)).toEqual([
+				"Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from arena.project.json.",
+				"Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.",
+			]);
 		});
 	});
 

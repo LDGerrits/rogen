@@ -1,60 +1,60 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`CoreInitService plans init/agent-claude-md-linked-to-agents-md should plan for every flag and tool profile 1`] = `
-"== no flags -> b1fb4f22
-== with --kind model -> 5a39b512
-== with --kind plugin -> f0fbd36f
-== with --places -> 7c7fb32a
+"== no flags -> ce1ab495
+== with --kind model -> e26b5aaf
+== with --kind plugin -> 8c0e818a
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> ae09d8f7
+== with --language roblox-ts -> 739b7168
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 1d79cca1
 == with only none on the machine -> eba403ed"
 `;
 
 exports[`CoreInitService plans init/agent-claude-md-only should plan for every flag and tool profile 1`] = `
-"== no flags -> 480ace08
-== with --kind model -> a448fa62
-== with --kind plugin -> 0322e4e5
-== with --places -> 657758a3
+"== no flags -> 5e8063ff
+== with --kind model -> 0ef39c63
+== with --kind plugin -> ea24f192
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> 849c9826
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> ca581daa
+== with --language roblox-ts -> e4c7ee41
 == with --language luau -> 783ce886
 == with only rokit on the machine -> e1fddf0d
 == with only none on the machine -> b4fe7102"
 `;
 
 exports[`CoreInitService plans init/agent-file-append should plan for every flag and tool profile 1`] = `
-"== no flags -> fa832416
-== with --kind model -> 14df7178
-== with --kind plugin -> b02eb07a
-== with --places -> 38576724
+"== no flags -> 8c75dc9e
+== with --kind model -> 0166d9ae
+== with --kind plugin -> 566f2e97
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> 2045a175
 == with --no-agent-rules -> 561efaf0
-== with --language roblox-ts -> 3f9e56b6
+== with --language roblox-ts -> 613e487a
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 8492d472
 == with only none on the machine -> eb6dd66a"
 `;
 
 exports[`CoreInitService plans init/agent-file-not-utf8 should plan for every flag and tool profile 1`] = `
-"== no flags -> 172033e2
-== with --kind model -> a5d11e5a
-== with --kind plugin -> 45eff4fa
-== with --places -> f1761bf5
+"== no flags -> 5d5a3d4a
+== with --kind model -> 02ac8514
+== with --kind plugin -> 6eddf02e
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> 261066dd
 == with --no-agent-rules -> same as no flags
-== with --language roblox-ts -> ce81bb1b
+== with --language roblox-ts -> 89c5f4ef
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 509232d1
 == with only none on the machine -> 6b1f82ea"
@@ -91,15 +91,15 @@ exports[`CoreInitService plans init/agent-hook-already-registered should plan fo
 `;
 
 exports[`CoreInitService plans init/agent-hook-no-coding-agent should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 3cf7d1a4
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -121,45 +121,45 @@ exports[`CoreInitService plans init/agent-hook-no-coding-agent-beside-config sho
 `;
 
 exports[`CoreInitService plans init/agent-hook-opt-in should plan for every flag and tool profile 1`] = `
-"== no flags -> 4bdad9b7
-== with --kind model -> 5d41313b
-== with --kind plugin -> a78fb682
-== with --places -> 455f965b
+"== no flags -> 9195741b
+== with --kind model -> 0e99d348
+== with --kind plugin -> ea969ba4
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> 831b2bf9
 == with --no-agent-rules -> 561efaf0
-== with --language roblox-ts -> 6390bf71
+== with --language roblox-ts -> 88df8b6f
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 7da26228
 == with only none on the machine -> 836278f3"
 `;
 
 exports[`CoreInitService plans init/agent-hook-settings-not-json should plan for every flag and tool profile 1`] = `
-"== no flags -> bf2f77cf
-== with --kind model -> 5d41313b
-== with --kind plugin -> a78fb682
-== with --places -> 8253f919
+"== no flags -> 2154b081
+== with --kind model -> 0e99d348
+== with --kind plugin -> ea969ba4
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> same as no flags
 == with --no-agent-rules -> 561efaf0
-== with --language roblox-ts -> 6390bf71
+== with --language roblox-ts -> 88df8b6f
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 7da26228
 == with only none on the machine -> 836278f3"
 `;
 
 exports[`CoreInitService plans init/agent-link-broken should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 3cf7d1a4
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -181,30 +181,30 @@ exports[`CoreInitService plans init/argument-error should plan for every flag an
 `;
 
 exports[`CoreInitService plans init/code-errors-stop-the-project-file should plan for every flag and tool profile 1`] = `
-"== no flags -> 8f3bf027
-== with --kind model -> 7fb3436f
-== with --kind plugin -> f58dfb32
-== with --places -> 31d3e1b3
+"== no flags -> f324ca8c
+== with --kind model -> 53c8026b
+== with --kind plugin -> f2c8df71
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 52cf7c37
+== with --language roblox-ts -> 0eca3d6d
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
 `;
 
 exports[`CoreInitService plans init/code-outside-source-path should plan for every flag and tool profile 1`] = `
-"== no flags -> ca6d633a
-== with --kind model -> 47d20610
-== with --kind plugin -> d3bf4af4
-== with --places -> d6080209
+"== no flags -> db781041
+== with --kind model -> 563c9b89
+== with --kind plugin -> dfcf45e4
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> 6dec0329
+== with --skip-git -> 5c9ed039
 == with --agent-hook -> b8536e7a
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 43568c58
+== with --language roblox-ts -> b8bb7bac
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -286,15 +286,15 @@ exports[`CoreInitService plans init/folder-beside-places should plan for every f
 `;
 
 exports[`CoreInitService plans init/git-init-fails should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 3cf7d1a4
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -886,33 +886,33 @@ exports[`CoreInitService plans init/new-project-folder-places should plan for ev
 `;
 
 exports[`CoreInitService plans init/non-interactive should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 2499e6b4
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
 `;
 
 exports[`CoreInitService plans init/other-project-files-left-alone should plan for every flag and tool profile 1`] = `
-"== no flags -> efcaeb32
-== with --kind model -> f643da0c
-== with --kind plugin -> 2bafcf9b
-== with --places -> 5aebd630
+"== no flags -> e371b127
+== with --kind model -> a734f365
+== with --kind plugin -> ec535d6b
+== with --places -> 5c68bb3b
 == with --no-sample -> same as no flags
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> b9548adb
 == with --language roblox-ts -> 23465743
 == with --language luau -> 783ce886
-== with only rokit on the machine -> b341fece
-== with only none on the machine -> b8282c89"
+== with only rokit on the machine -> 4135c542
+== with only none on the machine -> 5369e08d"
 `;
 
 exports[`CoreInitService plans init/places-existing-vscode-settings should plan for every flag and tool profile 1`] = `
@@ -928,6 +928,21 @@ exports[`CoreInitService plans init/places-existing-vscode-settings should plan 
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
+`;
+
+exports[`CoreInitService plans init/places-flag-refused-beside-a-place should plan for every flag and tool profile 1`] = `
+"== no flags -> bc895212
+== with --kind model -> 170cb012
+== with --kind plugin -> 133f36ba
+== with --places -> f60c5826
+== with --no-sample -> same as no flags
+== with --skip-git -> 5c9ed039
+== with --agent-hook -> 387704a5
+== with --no-agent-rules -> a663e3a5
+== with --language roblox-ts -> 6e8ede9d
+== with --language luau -> 783ce886
+== with only rokit on the machine -> 83e50197
+== with only none on the machine -> dd7c45f7"
 `;
 
 exports[`CoreInitService plans init/places-flag-refused-for-model should plan for every flag and tool profile 1`] = `
@@ -955,21 +970,6 @@ exports[`CoreInitService plans init/places-flag-refused-with-rojo-template shoul
 == with --agent-hook -> 646a031e
 == with --no-agent-rules -> a663e3a5
 == with --language roblox-ts -> 73a2bb10
-== with --language luau -> 783ce886
-== with only rokit on the machine -> 37e3a158
-== with only none on the machine -> 311d75b7"
-`;
-
-exports[`CoreInitService plans init/places-replaces-existing-project-file should plan for every flag and tool profile 1`] = `
-"== no flags -> 0bb204db
-== with --kind model -> e843364c
-== with --kind plugin -> 910ee1f6
-== with --places -> db24d0ee
-== with --no-sample -> e642d9af
-== with --skip-git -> d86d58cc
-== with --agent-hook -> ffb59a9b
-== with --no-agent-rules -> 21453a77
-== with --language roblox-ts -> 370e1edf
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1006,15 +1006,15 @@ exports[`CoreInitService plans init/project-below-project should plan for every 
 `;
 
 exports[`CoreInitService plans init/roblox-ts-compiler-in-dev-dependencies should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 43ecea20
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1030,7 +1030,7 @@ exports[`CoreInitService plans init/roblox-ts-default-out-dir should plan for ev
 == with --agent-hook -> b607105d
 == with --no-agent-rules -> a000e2b9
 == with --language roblox-ts -> 783ce886
-== with --language luau -> 303016c7
+== with --language luau -> 3c901282
 == with only rokit on the machine -> a26b24d8
 == with only none on the machine -> 6cf99970"
 `;
@@ -1290,6 +1290,21 @@ exports[`CoreInitService plans init/rojo-pinned-in-foreman-table should plan for
 == with only none on the machine -> same as no flags"
 `;
 
+exports[`CoreInitService plans init/rojo-places-lifted should plan for every flag and tool profile 1`] = `
+"== no flags -> c4fa8eaa
+== with --kind model -> e6d6de04
+== with --kind plugin -> 90fea9d1
+== with --places -> 0b65e1d1
+== with --no-sample -> same as no flags
+== with --skip-git -> 84c7bbe9
+== with --agent-hook -> 387704a5
+== with --no-agent-rules -> a663e3a5
+== with --language roblox-ts -> 629ba41d
+== with --language luau -> 783ce886
+== with only rokit on the machine -> 2e563417
+== with only none on the machine -> bb6a54d6"
+`;
+
 exports[`CoreInitService plans init/rojo-root-dir-mount should plan for every flag and tool profile 1`] = `
 "== no flags -> 9d44f776
 == with --kind model -> f643da0c
@@ -1321,15 +1336,15 @@ exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest should
 `;
 
 exports[`CoreInitService plans init/routing-luau should plan for every flag and tool profile 1`] = `
-"== no flags -> 2af171d3
-== with --kind model -> a10b8838
-== with --kind plugin -> 33d99298
-== with --places -> 2e6bd12a
+"== no flags -> 273705de
+== with --kind model -> e2d63de3
+== with --kind plugin -> 12961a3f
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> ea9badb8
+== with --language roblox-ts -> 72798396
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1345,21 +1360,21 @@ exports[`CoreInitService plans init/routing-roblox-ts should plan for every flag
 == with --agent-hook -> b607105d
 == with --no-agent-rules -> a000e2b9
 == with --language roblox-ts -> 783ce886
-== with --language luau -> 74e211f5
+== with --language luau -> 495710be
 == with only rokit on the machine -> a26b24d8
 == with only none on the machine -> 6cf99970"
 `;
 
 exports[`CoreInitService plans init/sample-flag-refused-with-code should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 3cf7d1a4
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1471,15 +1486,15 @@ exports[`CoreInitService plans init/tool-probes-lift should plan for every flag 
 `;
 
 exports[`CoreInitService plans init/tool-probes-new-project should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 3cf7d1a4
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1495,7 +1510,7 @@ exports[`CoreInitService plans init/tsconfig-extends-and-files should plan for e
 == with --agent-hook -> b607105d
 == with --no-agent-rules -> a000e2b9
 == with --language roblox-ts -> 783ce886
-== with --language luau -> 8651e22f
+== with --language luau -> e1007531
 == with only rokit on the machine -> a26b24d8
 == with only none on the machine -> 6cf99970"
 `;
@@ -1510,21 +1525,21 @@ exports[`CoreInitService plans init/tsconfig-not-json should plan for every flag
 == with --agent-hook -> b607105d
 == with --no-agent-rules -> a000e2b9
 == with --language roblox-ts -> 783ce886
-== with --language luau -> 3e68ec4d
+== with --language luau -> 9bf33169
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
 `;
 
 exports[`CoreInitService plans init/wally should plan for every flag and tool profile 1`] = `
-"== no flags -> f6f63f27
-== with --kind model -> 5a696213
-== with --kind plugin -> 16cfb976
-== with --places -> a5615bc1
+"== no flags -> 37e719f2
+== with --kind model -> 4c04625e
+== with --kind plugin -> 06ba47d9
+== with --places -> 3f60f2c7
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> ca7fc1ad
-== with --language roblox-ts -> f9a02b5e
+== with --language roblox-ts -> 60c4fea9
 == with --language luau -> 783ce886
 == with only rokit on the machine -> a17f570f
 == with only none on the machine -> 6cf99970"
@@ -1546,33 +1561,33 @@ exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-regi
 `;
 
 exports[`CoreInitService plans init-output/case-rename-note should plan for every flag and tool profile 1`] = `
-"== no flags -> f8cc54c3
-== with --kind model -> a10b8838
-== with --kind plugin -> 33d99298
-== with --places -> ec88e045
+"== no flags -> 1d157b10
+== with --kind model -> e2d63de3
+== with --kind plugin -> 12961a3f
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> de10b2b2
+== with --language roblox-ts -> 0532b34d
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
 `;
 
 exports[`CoreInitService plans init-output/gitignore-keeps-hand-written-project-files should plan for every flag and tool profile 1`] = `
-"== no flags -> d55c4d61
-== with --kind model -> 46c453d1
-== with --kind plugin -> 5e757009
-== with --places -> 8bb06a8f
+"== no flags -> 14ff426b
+== with --kind model -> 3e072642
+== with --kind plugin -> dd9a6c3e
+== with --places -> 18c93c31
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
-== with --agent-hook -> 220d9c05
+== with --skip-git -> 164a01ee
+== with --agent-hook -> 8c61f97e
 == with --no-agent-rules -> 1a03c909
-== with --language roblox-ts -> 61cff7c8
+== with --language roblox-ts -> f18c76d1
 == with --language luau -> 783ce886
-== with only rokit on the machine -> 37e3a158
-== with only none on the machine -> 311d75b7"
+== with only rokit on the machine -> 3d524fc2
+== with only none on the machine -> 6cf99970"
 `;
 
 exports[`CoreInitService plans init-output/hook-script-restored should plan for every flag and tool profile 1`] = `
@@ -1771,15 +1786,15 @@ exports[`CoreInitService plans init-output/lifted-project should plan for every 
 `;
 
 exports[`CoreInitService plans init-output/luau should plan for every flag and tool profile 1`] = `
-"== no flags -> d43eaafe
-== with --kind model -> fb2437bd
-== with --kind plugin -> e08296d9
-== with --places -> 2499e6b4
+"== no flags -> 0d357674
+== with --kind model -> a7c3b042
+== with --kind plugin -> 33e9885b
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 17b04928
+== with --language roblox-ts -> 1f63241c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1801,15 +1816,15 @@ exports[`CoreInitService plans init-output/migrated-v1-project should plan for e
 `;
 
 exports[`CoreInitService plans init-output/release-config-with-test-runner should plan for every flag and tool profile 1`] = `
-"== no flags -> 361d06d0
-== with --kind model -> 8d46469f
-== with --kind plugin -> 4d53435e
-== with --places -> 926caf15
+"== no flags -> 7a83d197
+== with --kind model -> 3907e996
+== with --kind plugin -> 267fa29a
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> 61dc26cb
+== with --skip-git -> 97c407b0
 == with --agent-hook -> cb467419
 == with --no-agent-rules -> ca7fc1ad
-== with --language roblox-ts -> 10d1cf09
+== with --language roblox-ts -> f2be2a89
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1825,7 +1840,7 @@ exports[`CoreInitService plans init-output/roblox-ts should plan for every flag 
 == with --agent-hook -> 36c51def
 == with --no-agent-rules -> 1272b307
 == with --language roblox-ts -> 783ce886
-== with --language luau -> 9a20df27
+== with --language luau -> 719d23b9
 == with only rokit on the machine -> a26b24d8
 == with only none on the machine -> 6cf99970"
 `;
@@ -1891,30 +1906,30 @@ exports[`CoreInitService plans init-output/rojo-template-folders-without-project
 `;
 
 exports[`CoreInitService plans init-output/tracked-folders-not-ignored should plan for every flag and tool profile 1`] = `
-"== no flags -> f6f63f27
-== with --kind model -> 5a696213
-== with --kind plugin -> 16cfb976
-== with --places -> 6d7b3eca
+"== no flags -> 37e719f2
+== with --kind model -> 4c04625e
+== with --kind plugin -> 06ba47d9
+== with --places -> 3f60f2c7
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> ed2f3830
 == with --no-agent-rules -> ca7fc1ad
-== with --language roblox-ts -> f9a02b5e
+== with --language roblox-ts -> 60c4fea9
 == with --language luau -> 783ce886
 == with only rokit on the machine -> a17f570f
 == with only none on the machine -> 6cf99970"
 `;
 
 exports[`CoreInitService plans init-output/wally-not-installed should plan for every flag and tool profile 1`] = `
-"== no flags -> 7558a105
-== with --kind model -> bae9b347
-== with --kind plugin -> 3a0ff40e
-== with --places -> 8cb4e834
+"== no flags -> d60b985a
+== with --kind model -> fbdb4230
+== with --kind plugin -> 58775a1d
+== with --places -> d1a87e7b
 == with --no-sample -> same as no flags
-== with --skip-git -> b300ea81
+== with --skip-git -> 164a01ee
 == with --agent-hook -> cb467419
 == with --no-agent-rules -> ca7fc1ad
-== with --language roblox-ts -> bbaf63f4
+== with --language roblox-ts -> 58826d3c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> 37e3a158
 == with only none on the machine -> 311d75b7"
@@ -1926,6 +1941,26 @@ exports[`CoreInitService plans should keep each distinct change once 1`] = `
 + warnings:
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+
+== 0166d9ae: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file CLAUDE.md (added to the file there) -> 0a3ef419
+- 1 line
++ file default.rogen.json -> b46bf9e2
 
 == 01877483: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -1971,26 +2006,22 @@ git ls-files --error-unmatch -- roblox_packages
 git ls-files --error-unmatch -- roblox_server_packages
 git ls-files --error-unmatch -- node_modules
 
-== 0322e4e5: changes from no flags
+== 02ac8514: changes from no flags
 @@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
 - 1 line
 @@ after summary:
 - 2 lines
-+   Project: Luau, a plugin
++   Project: Luau, a model
 @@ after   default.rogen.json
 - 2 lines
 @@ after notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
 @@ after   directory: (here)
-- 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-@@ after file CLAUDE.md (added to the file there) -> 76220b37
-- 1 line
+- 4 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
 + file default.rogen.json -> b46bf9e2
 
 == 033e2f8a: changes from no flags
@@ -2017,6 +2048,25 @@ git ls-files --error-unmatch -- node_modules
 - 2 lines
 @@ after   edit: Edit a.rogen.json, not a.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
 - 1 line
+
+== 0532b34d: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   src
++ notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 1ae9d8d1
 
 == 0595c628: changes from the plan of init/sample-luau
 @@ after (start)
@@ -2094,6 +2144,26 @@ UsageError: --language roblox-ts shapes a new config, and init migrates 2 Rogen 
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
+== 06ba47d9: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
++ notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> 883a7039
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
 == 074ded93: whole plan
 action: agents
 directory: <dir>
@@ -2156,14 +2226,11 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
-== 0bb204db: changes from the plan of init/sample-luau
-@@ after notes:
-+   Left alone: lobby.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json together and is none of them. Serve it with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.
-@@ after   directory: (here)
-- 1 line
-@@ after   edit: See README.md for routes and the tree.
-- 1 line
-+ file .gitignore -> 9632ce49
+== 0b65e1d1: whole plan
+UsageError: --places starts a new tree, and init lifts arena.project.json and lobby.project.json here. Move them away first, or leave --places out.
+== ran
+git ls-files --error-unmatch -- arena.project.json
+git ls-files --error-unmatch -- lobby.project.json
 
 == 0c27cf87: changes from no flags
 @@ after   skipGit = false (--skip-git)
@@ -2183,6 +2250,22 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
 @@ after git ls-files --error-unmatch -- node_modules
 - 3 lines
 
+== 0d357674: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, one place
+- 1 line
+@@ after   src
+- 2 lines
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8a71c581
+
 == 0d65246d: changes from no flags
 @@ after asked: false
 - 1 line
@@ -2199,6 +2282,69 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
 - 1 line
 @@ after == ran
 - 4 lines
+
+== 0e99d348: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file CLAUDE.md -> c9c9e28f
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
+== 0eca3d6d: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   src
++ notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 2dbb8ae1
+@@ after error tree.instanceClash at <dir>/src/Dup.luau
+- 2 lines
++   becomes "ReplicatedStorage/shared/Dup", like <dir>/src/Dup/init.luau, which takes its place. Rename one of them to keep both.
++   related <dir>/src/Dup/init.luau: takes its place as "ReplicatedStorage/shared/Dup"
+
+== 0ef39c63: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file CLAUDE.md (added to the file there) -> 76220b37
+- 1 line
++ file default.rogen.json -> b46bf9e2
 
 == 0fed0859: changes from no flags
 @@ after gitInit: true
@@ -2233,28 +2379,6 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
 + error init.fileExists at <dir>/.vscode/settings.json
 +   create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again.
 
-== 10d1cf09: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-- 1 line
-+   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.ts. Build it with 'rogen build release'.
-@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> b69ebba6
-@@ after file AGENTS.md -> fe6eea75
-- 2 lines
-+ file default.rogen.json -> 2dbb8ae1
-+ file release.rogen.json -> 0a6788e2
-
 == 1108bedd: changes from no flags
 @@ after asked: false
 - 1 line
@@ -2278,38 +2402,86 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
 @@ after file .gitignore -> 01dbfca3
 - 1 line
 
+== 12961a3f: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 4 lines
++ notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+@@ after == written (dry run)
+- 1 line
+
 == 131be356: changes from no flags
 @@ after   Renames 4 files that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.
 + warnings:
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
+== 133f36ba: changes from no flags
+@@ after (start)
+- 1 line
++ action: create
+@@ after gitInit: true
+- 1 line
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after configs:
+- 1 line
++   default.rogen.json
+@@ after notes:
+- 2 lines
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
++   Left alone: lobby.project.json. Rojo runs a plain project file as it is.
+@@ after   directory: (here)
+- 4 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> 632d359d
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+@@ after rojo --version
+- 2 lines
+
 == 1438fdde: changes from no flags
 @@ after     Workspace/Map mounted all of src, which holds src/props too. Rogen routes it only to Workspace/Level/Props, so a require through Workspace/Map breaks. Check with 'rogen where src/props'.
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
-== 14df7178: changes from no flags
-@@ after decided:
-- 1 line
+== 14ff426b: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, one place
 - 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
 @@ after notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-@@ after file CLAUDE.md (added to the file there) -> 0a3ef419
 - 1 line
-+ file default.rogen.json -> b46bf9e2
++   Left alone: test.project.json. Rojo runs a plain project file as it is.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> fbccf885
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8a71c581
+@@ after == ran
++ git ls-files --error-unmatch -- test.project.json
 
 == 164a01ee: changes from no flags
 @@ after asked: false
@@ -2322,27 +2494,35 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
 @@ after file items: as planned
 - 1 line
 
-== 16cfb976: changes from no flags
-@@ after decided:
+== 170cb012: changes from no flags
+@@ after (start)
 - 1 line
-@@ after   language = "luau" (--language)
++ action: create
+@@ after gitInit: true
+- 1 line
+@@ after decided:
 - 1 line
 @@ after summary:
 - 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
++   Project: Luau, a model
+@@ after configs:
+- 1 line
++   default.rogen.json
+@@ after notes:
 - 2 lines
-+ notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
++   Left alone: lobby.project.json. Rojo runs a plain project file as it is.
 @@ after   directory: (here)
-- 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> 883a7039
-+ file src/init.server.luau -> 8b080e7e
+- 4 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> fecea429
++ file src/init.luau -> f7fb5bc6
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> b46bf9e2
+@@ after rojo --version
+- 2 lines
 
 == 1719e1f6: changes from the plan of init/sample-luau
 @@ after (start)
@@ -2383,41 +2563,10 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== 172033e2: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   skipGit = false (--skip-git)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after notes:
-- 1 line
-+   Left AGENTS.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 6 lines
-+ file default.rogen.json -> 8a71c581
-
-== 17b04928: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   src
-+ notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
+== 18c93c31: whole plan
+UsageError: --places starts a new project with places, and this folder already has code. Start with one place, then add more by hand, as the places guide shows.
+== ran
+git ls-files --error-unmatch -- test.project.json
 
 == 1922190d: changes from the plan of init/sample-luau
 @@ after   agentRules = true (--no-agent-rules)
@@ -2547,6 +2696,28 @@ UsageError: --kind plugin shapes a new config, and init migrates 2 Rogen 1 confi
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
+== 1d157b10: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, one place
+- 2 lines
++   Code: {"sourcePaths":["src"],"routes":{"Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after   default.rogen.json
++ moves:
++   src/Trading/server -> src/Trading/Server (to match the route "Server")
+@@ after   src
+- 2 lines
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 795e7596
+@@ after == written (dry run)
++ move src/Trading/server -> src/Trading/Server
+
 == 1d79cca1: changes from no flags
 @@ after   directory: (here)
 +   setup: Run 'rokit install' to install Rojo.
@@ -2655,6 +2826,25 @@ error legacy.migrationUnfinished at <dir>/.rogen.json.v1
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
+== 1f63241c: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   src
++ notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 2dbb8ae1
+
 == 1f72b54f: whole plan
 UsageError: --kind model starts a new model, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
 == ran
@@ -2725,6 +2915,24 @@ git ls-files --error-unmatch -- node_modules
 @@ after file README.md -> 3cebb5e5
 - 1 line
 
+== 2154b081: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, one place
+- 1 line
+@@ after notes:
+- 1 line
++   .claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file CLAUDE.md -> c9c9e28f
++ file default.rogen.json -> 8a71c581
+
 == 217df978: changes from no flags
 @@ after decided:
 - 1 line
@@ -2765,12 +2973,6 @@ git ls-files --error-unmatch -- node_modules
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 46312612
-
-== 220d9c05: changes from no flags
-@@ after   Left alone: test.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of test.project.json together and is none of them. Serve it with 'rogen serve test', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.
-+ warnings:
-+   warning init.noCodingAgent at <dir>
-+     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
 == 2282b1ca: whole plan
 action: migrate
@@ -2877,31 +3079,6 @@ rojo --version
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== 2499e6b4: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Inventory holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-
 == 255ae121: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -2938,6 +3115,50 @@ DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
 == ran
+
+== 267fa29a: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
+@@ after   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'.
+- 1 line
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> 883a7039
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 2 lines
++ file default.rogen.json -> b46bf9e2
++ file release.rogen.json -> 13b78382
+
+== 273705de: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, one place
+- 2 lines
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after   default.rogen.json
++ moves:
++   src/Inventory/Server -> src/Inventory/server (to match the route "server")
+@@ after   src
+- 2 lines
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> e1ea44fc
+@@ after == written (dry run)
++ move src/Inventory/Server -> src/Inventory/server
 
 == 27999e61: changes from the plan of init/sample-luau
 @@ after (start)
@@ -2992,28 +3213,6 @@ error init.configExists at <dir>/default.rogen.json
 == 2953eaec: whole plan
 UsageError: --places is for a place, not for a model.
 == ran
-
-== 2af171d3: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 2 lines
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after   default.rogen.json
-+ moves:
-+   src/Inventory/Server -> src/Inventory/server (to match the route "server")
-@@ after   src
-- 2 lines
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> e1ea44fc
-@@ after == written (dry run)
-+ move src/Inventory/Server -> src/Inventory/server
 
 == 2bafcf9b: whole plan
 UsageError: --kind plugin starts a new plugin, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
@@ -3123,60 +3322,24 @@ git ls-files --error-unmatch -- default.project.json
 @@ after == ran
 - 4 lines
 
-== 2e6bd12a: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
+== 2e563417: changes from no flags
+@@ after   Left out src/arena with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
 - 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 5 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Inventory and src/Trading hold code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from arena.project.json.
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
 @@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
 @@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-@@ after == written (dry run)
-- 1 line
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- lobby.project.json
+- 5 lines
 
 == 2f302395: whole plan
 UsageError: --no-sample shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 git ls-files --error-unmatch -- default.project.json
-
-== 303016c7: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-+   places = false (--places)
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after   src
-- 2 lines
-+ warnings:
-+   warning init.codeOutsideSourcePaths at default.rogen.json
-+     include holds code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 1 line
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> f48696e6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
 
 == 3095dfe9: changes from no flags
 @@ after asked: false
@@ -3220,34 +3383,6 @@ git ls-files --error-unmatch -- default.project.json
 + file rokit.toml -> f9e06389
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
-
-== 31d3e1b3: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Dup and src/Dup.luau hold code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-@@ after == check
-- 3 lines
-+ clean
 
 == 3205b95a: changes from no flags
 @@ after   Left out ReplicatedStorage/Lib, since it points into lib and Rogen generates that code now.
@@ -3336,16 +3471,14 @@ git ls-files --error-unmatch -- default.project.json
 @@ after == written (dry run)
 - 1 line
 
-== 33d99298: changes from no flags
+== 33e9885b: changes from no flags
 @@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
 - 1 line
 @@ after summary:
 - 2 lines
 +   Project: Luau, a plugin
 @@ after   default.rogen.json
-- 4 lines
+- 2 lines
 + notes:
 +   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
 @@ after   directory: (here)
@@ -3357,26 +3490,6 @@ git ls-files --error-unmatch -- default.project.json
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> b46bf9e2
-@@ after == written (dry run)
-- 1 line
-
-== 361d06d0: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after notes:
-- 1 line
-+   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'.
-+   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
-+ file release.rogen.json -> f66e76a9
 
 == 365a2502: whole plan
 UsageError: --kind plugin starts a new plugin, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
@@ -3426,36 +3539,6 @@ git ls-files --error-unmatch -- ServerPackages
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== 370e1edf: changes from no flags
-@@ after gitInit: true
-+ scaffold: {"command":{"command":"npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild","file":"npm","args":["create","roblox-ts@latest","--","game","--dir",".","--yes","--git=false","--skipBuild"],"timeout":300000},"replaces":["default.project.json","src/client","src/server","src/shared"],"refusesOver":["package.json","package-lock.json","tsconfig.json",".gitignore",".eslintrc",".prettierrc",".vscode/settings.json",".vscode/extensions.json","default.project.json","src","src/client","src/server","src/shared"]}
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, one place
-@@ after   Sample: Greeter
-- 1 line
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   Left alone: lobby.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json together and is none of them. Serve it with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.
-- 1 line
-+   Syncing from out, where roblox-ts compiles to.
-+   Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json.
-@@ after   directory: (here)
-+   run: npm run watch
-@@ after   edit: See README.md for routes and the tree.
-- 5 lines
-+ file .gitignore -> 7344bbe4
-+ file src/greeter/shared/greeting.ts -> 4b99be85
-+ file src/greeter/server/greeter.server.ts -> 2d767269
-+ file src/greeter/client/greeter.client.ts -> 061dc3a3
-+ file README.md -> 0a3ab4c5
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> ffaaadd3
-@@ after == written (dry run)
-+ scaffold {"command":{"command":"npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild","file":"npm","args":["create","roblox-ts@latest","--","game","--dir",".","--yes","--git=false","--skipBuild"],"timeout":300000},"replaces":["default.project.json","src/client","src/server","src/shared"],"refusesOver":["package.json","package-lock.json","tsconfig.json",".gitignore",".eslintrc",".prettierrc",".vscode/settings.json",".vscode/extensions.json","default.project.json","src","src/client","src/server","src/shared"]}
-
 == 3714754d: whole plan
 action: migrate
 directory: <dir>
@@ -3498,31 +3581,28 @@ rojo --version
 @@ after == ran
 - 1 line
 
-== 38576724: changes from no flags
+== 37e719f2: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
 - 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-@@ after   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
+@@ after   Project: Luau, one place
+- 1 line
+@@ after   src
+- 2 lines
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 1e3ec5ee
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> eec61318
+@@ after == ran
++ git ls-files --error-unmatch -- Packages
+
+== 387704a5: changes from no flags
+@@ after   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 + warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.server.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file CLAUDE.md (added to the file there) -> 0a3ef419
-- 1 line
-+ file lobby.rogen.json -> 184012ae
++   warning init.noCodingAgent at <dir>
++     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
 == 38abc581: whole plan
 action: migrate
@@ -3557,58 +3637,62 @@ file items: as planned
 == ran
 rojo --version
 
-== 3a0ff40e: changes from no flags
+== 3907e996: changes from no flags
 @@ after decided:
 - 1 line
-@@ after   language = "luau" (--language)
-- 1 line
 @@ after summary:
 - 2 lines
-+   Project: Luau, a plugin
++   Project: Luau, a model
 @@ after   default.rogen.json
 - 2 lines
-@@ after notes:
+@@ after   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'.
 - 1 line
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
 @@ after   directory: (here)
 - 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> 883a7039
-+ file src/init.server.luau -> 8b080e7e
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> c42b0774
++ file src/init.luau -> f7fb5bc6
 @@ after file AGENTS.md -> fe6eea75
-- 1 line
+- 2 lines
 + file default.rogen.json -> b46bf9e2
++ file release.rogen.json -> 13b78382
 
-== 3cf7d1a4: changes from no flags
-@@ after   language = "luau" (--language)
+== 3c901282: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
 @@ after summary:
 - 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.server.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
++   Project: Luau, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after   src
 - 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
++ warnings:
++   warning init.codeOutsideSourcePaths at default.rogen.json
++     include holds code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
+@@ after   directory: (here)
+- 1 line
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> f48696e6
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file lobby.rogen.json -> 184012ae
++ file default.rogen.json -> 8a71c581
 
 == 3d2cf89d: changes from no flags
 @@ after     src/extra holds code outside the source paths and mounts, so it is not placed. Move it into src/lib, or add its folder to "sourcePaths".
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+
+== 3d524fc2: changes from no flags
+@@ after   directory: (here)
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- test.project.json
+- 1 line
 
 == 3d53d9ab: changes from no flags
 @@ after   Left out ServerScriptService/Admin, since it points into src/server/Admin and Rogen generates that code now.
@@ -3681,24 +3765,25 @@ rojo --version
 @@ after == written (dry run)
 + scaffold {"command":{"command":"npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild","file":"npm","args":["create","roblox-ts@latest","--","game","--dir",".","--yes","--git=false","--skipBuild"],"timeout":300000},"replaces":["default.project.json","src/client","src/server","src/shared"],"refusesOver":["package.json","package-lock.json","tsconfig.json",".gitignore",".eslintrc",".prettierrc",".vscode/settings.json",".vscode/extensions.json","default.project.json","src","src/client","src/server","src/shared"]}
 
-== 3e68ec4d: changes from no flags
-@@ after   kind = "place" (--kind)
+== 3e072642: changes from no flags
+@@ after decided:
 - 1 line
-+   places = false (--places)
 @@ after summary:
 - 2 lines
-+   Project: Luau, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after   src
++   Project: Luau, a model
+@@ after   default.rogen.json
 - 2 lines
+@@ after notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
 @@ after   directory: (here)
-- 1 line
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> 76805639
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> 4eae61e2
++ file src/init.luau -> f7fb5bc6
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 8a71c581
++ file default.rogen.json -> b46bf9e2
 
 == 3f14e75c: whole plan
 DiagnosticsError:
@@ -3707,23 +3792,10 @@ error init.projectUnreadable at <dir>/default.project.json
 == ran
 git ls-files --error-unmatch -- default.project.json
 
-== 3f9e56b6: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file CLAUDE.md (added to the file there) -> 0a3ef419
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
+== 3f60f2c7: whole plan
+UsageError: --places starts a new project with places, and this folder already has code. Start with one place, then add more by hand, as the places guide shows.
+== ran
+git ls-files --error-unmatch -- Packages
 
 == 3fc5ec83: changes from the plan of init/sample-luau
 @@ after (start)
@@ -3764,6 +3836,18 @@ UsageError: --places shapes a new config, and init migrates a Rogen 1 config her
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
+== 4135c542: changes from no flags
+@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after   directory: (here)
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- test.project.json
+- 3 lines
+
 == 415ca306: whole plan
 UsageError: --places starts a new tree, and default.project.json is here, which init lifts. Move default.project.json away first, or leave --places out.
 == ran
@@ -3775,25 +3859,6 @@ UsageError: --kind plugin shapes a new config, and init migrates a Rogen 1 confi
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 git ls-files --error-unmatch -- default.project.json
-
-== 43568c58: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   default.rogen.json
-+ notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after file src/.gitkeep -> e9823a76
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
 
 == 437ee8a4: changes from no flags
 @@ after decided:
@@ -3807,31 +3872,6 @@ git ls-files --error-unmatch -- default.project.json
 @@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces.
 - 1 line
 + file .gitignore -> e5988e21
-
-== 43ecea20: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.server.ts holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
 
 == 450b08fc: changes from no flags
 @@ after decided:
@@ -3848,57 +3888,11 @@ git ls-files --error-unmatch -- default.project.json
 + file README.md -> 93e9b61c
 + file .gitignore -> b25fbc28
 
-== 455f965b: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-@@ after   Claude Code and Codex are in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when they end their turn.
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/A.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file CLAUDE.md -> c9c9e28f
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-
 == 4560ff77: changes from no flags
 @@ after   skipGit = false (--skip-git)
 - 1 line
 @@ after file .gitignore -> 3f7f4fd2
 - 1 line
-
-== 45eff4fa: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
-@@ after notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-@@ after   directory: (here)
-- 4 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-+ file default.rogen.json -> b46bf9e2
 
 == 46171c98: changes from no flags
 @@ after   Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
@@ -3911,30 +3905,6 @@ git ls-files --error-unmatch -- default.project.json
 + file rokit.toml -> f9e06389
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
-
-== 46c453d1: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-@@ after notes:
-- 1 line
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-+   Left alone: test.project.json. Rojo runs a plain project file as it is.
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> 4eae61e2
-+ file src/init.luau -> f7fb5bc6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
 
 == 46f4bec4: changes from the plan of init/sample-luau
 @@ after (start)
@@ -3973,46 +3943,6 @@ git ls-files --error-unmatch -- default.project.json
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== 47d20610: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 3 lines
-+ notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 4 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-
-== 480ace08: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   agentRules = true (--no-agent-rules)
-+   agentHook = false (--agent-hook)
-@@ after   Project: Luau, one place
-- 1 line
-@@ after notes:
-- 1 line
-+   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 6 lines
-+ file CLAUDE.md (added to the file there) -> 76220b37
-+ file default.rogen.json -> 8a71c581
-
 == 48439981: changes from no flags
 @@ after   Left out ReplicatedStorage/Shared, ServerScriptService/Server and StarterPlayer/StarterPlayerScripts/Client, since they point into src and Rogen generates that code now.
 - 1 line
@@ -4043,6 +3973,31 @@ error legacy.setAsideTaken at <dir>/.rogen.json
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
 
+== 495710be: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after   default.rogen.json
+- 2 lines
+@@ after   src
+- 2 lines
++ warnings:
++   warning init.codeOutsideSourcePaths at default.rogen.json
++     include and out hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
+@@ after   directory: (here)
+- 1 line
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> f48696e6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8a71c581
+@@ after == written (dry run)
+- 1 line
+
 == 4a36098c: changes from no flags
 @@ after     its luau mode wrote default.project.json, as an earlier mode did, so init writes one default.rogen.json. Copy it under another name to keep both.
 +   warning init.noCodingAgent at <dir>
@@ -4063,26 +4018,6 @@ UsageError: --kind plugin starts a new plugin, and default.project.json is here,
 git ls-files --error-unmatch -- default.project.json
 git ls-files --error-unmatch -- node_modules
 
-== 4bdad9b7: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   agentRules = true (--no-agent-rules)
-+   agentHook = false (--agent-hook)
-@@ after   Project: Luau, one place
-- 1 line
-@@ after notes:
-- 1 line
-+   Claude Code and Codex are in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when they end their turn.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file CLAUDE.md -> c9c9e28f
-+ file default.rogen.json -> 8a71c581
-
 == 4bfb7aed: whole plan
 UsageError: --kind model shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -4090,6 +4025,26 @@ UsageError: --kind model shapes a new config, and init migrates a Rogen 1 config
 git ls-files --error-unmatch -- roblox_packages
 git ls-files --error-unmatch -- roblox_server_packages
 git ls-files --error-unmatch -- node_modules
+
+== 4c04625e: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 2 lines
++ notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> c42b0774
++ file src/init.luau -> f7fb5bc6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
 
 == 4c88dcd6: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -4116,30 +4071,6 @@ git ls-files --error-unmatch -- node_modules
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 435c44d3
-
-== 4d53435e: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
-@@ after   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'.
-- 1 line
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> 883a7039
-+ file src/init.server.luau -> 8b080e7e
-@@ after file AGENTS.md -> fe6eea75
-- 2 lines
-+ file default.rogen.json -> b46bf9e2
-+ file release.rogen.json -> 13b78382
 
 == 4ea9b36c: changes from no flags
 @@ after asked: false
@@ -4271,29 +4202,6 @@ file items: as planned
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== 52cf7c37: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   src
-+ notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
-@@ after error tree.instanceClash at <dir>/src/Dup.luau
-- 2 lines
-+   becomes "ReplicatedStorage/shared/Dup", like <dir>/src/Dup/init.luau, which takes its place. Rename one of them to keep both.
-+   related <dir>/src/Dup/init.luau: takes its place as "ReplicatedStorage/shared/Dup"
-
 == 5369e08d: changes from no flags
 @@ after asked: false
 - 1 line
@@ -4310,6 +4218,29 @@ file items: as planned
 - 1 line
 @@ after == ran
 - 5 lines
+
+== 53c8026b: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 2 lines
++ notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+@@ after == check
+- 3 lines
++ clean
 
 == 540748e8: changes from no flags
 @@ after asked: false
@@ -4357,6 +4288,46 @@ UsageError: --places starts a new roblox-ts project with places, and this folder
 - 1 line
 + file default.rogen.json -> 22cb97e9
 
+== 563c9b89: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 3 lines
++ notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 4 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
+== 566f2e97: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
+@@ after file CLAUDE.md (added to the file there) -> 0a3ef419
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
 == 576ed9c9: whole plan
 UsageError: --places starts a new tree, and default.project.json is here, which init lifts. Move default.project.json away first, or leave --places out.
 == ran
@@ -4386,6 +4357,45 @@ git ls-files --error-unmatch -- ServerPackages
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> b46bf9e2
+
+== 58775a1d: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
+- 1 line
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> 883a7039
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
+== 58826d3c: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> b69ebba6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 2dbb8ae1
 
 == 5a1fef98: whole plan
 action: migrate
@@ -4430,50 +4440,6 @@ file items: as planned
 == ran
 rojo --version
 
-== 5a39b512: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-+ notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-@@ after file AGENTS.md (added to the file there) -> 76220b37
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-
-== 5a696213: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-+ notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> c42b0774
-+ file src/init.luau -> f7fb5bc6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-
 == 5a98e61a: changes from no flags
 @@ after   kind = "model" (--kind)
 - 1 line
@@ -4499,6 +4465,12 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 @@ after file .gitignore -> cec16d48
 - 1 line
+
+== 5c68bb3b: whole plan
+UsageError: --places starts a new tree, and default.project.json is here, which init lifts. Move default.project.json away first, or leave --places out.
+== ran
+git ls-files --error-unmatch -- default.project.json
+git ls-files --error-unmatch -- test.project.json
 
 == 5c9ed039: changes from no flags
 @@ after asked: false
@@ -4544,56 +4516,82 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 + file default.rogen.json -> 96dfe94e
 
-== 5d41313b: changes from no flags
-@@ after decided:
-- 1 line
+== 5d5a3d4a: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
+- 2 lines
+@@ after   skipGit = false (--skip-git)
 - 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
+@@ after   Project: Luau, one place
+- 1 line
 @@ after notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-@@ after file CLAUDE.md -> c9c9e28f
 - 1 line
-+ file default.rogen.json -> b46bf9e2
++   Left AGENTS.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 6 lines
++ file default.rogen.json -> 8a71c581
 
-== 5e757009: changes from no flags
-@@ after decided:
-- 1 line
+== 5e8063ff: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
+- 2 lines
+@@ after   agentRules = true (--no-agent-rules)
++   agentHook = false (--agent-hook)
+@@ after   Project: Luau, one place
 - 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
 @@ after notes:
 - 1 line
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-+   Left alone: test.project.json. Rojo runs a plain project file as it is.
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> 3a97d3ce
-+ file src/init.server.luau -> 8b080e7e
-@@ after file AGENTS.md -> fe6eea75
++   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
+@@ after   run: rogen serve
 - 1 line
-+ file default.rogen.json -> b46bf9e2
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 6 lines
++ file CLAUDE.md (added to the file there) -> 76220b37
++ file default.rogen.json -> 8a71c581
 
 == 5f2bd4f9: changes from no flags
 @@ after     v1's tags (dev) aren't carried over. Move each tag's files into a folder, and list it last in "sourcePaths".
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+
+== 60c4fea9: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   src
++ notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> b69ebba6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 2c4f9660
+
+== 613e487a: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file CLAUDE.md (added to the file there) -> 0a3ef419
+- 1 line
++ file default.rogen.json -> 2dbb8ae1
 
 == 619476c6: changes from no flags
 @@ after asked: false
@@ -4612,34 +4610,27 @@ git ls-files --error-unmatch -- default.project.json
 @@ after == ran
 - 4 lines
 
-== 61cff7c8: changes from no flags
+== 629ba41d: changes from no flags
 @@ after   kind = "place" (--kind)
-- 2 lines
+- 1 line
 @@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   Left alone: test.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of test.project.json together and is none of them. Serve it with 'rogen serve test', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.
+- 1 line
++   Project: roblox-ts, 2 places, from arena.project.json and lobby.project.json
+@@ after   Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to arena.rogen.json.
+@@ after   Left out src/lobby with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
 +   Syncing from out, where roblox-ts compiles to.
+@@ after   Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to lobby.rogen.json.
 @@ after   directory: (here)
 +   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-+ file .gitignore -> 0c2e0d47
++ file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
-
-== 61dc26cb: changes from no flags
-@@ after asked: false
-- 1 line
-+ gitInit: false
-@@ after   places = false (--places)
-- 1 line
-@@ after   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-@@ after file items: as planned
-- 1 line
+- 2 lines
++ file arena.rogen.json -> d1e0a469
++ file lobby.rogen.json -> 99a3ed0d
 
 == 638b974f: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
@@ -4659,24 +4650,6 @@ git ls-files --error-unmatch -- default.project.json
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> a0d94f41
-
-== 6390bf71: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file CLAUDE.md -> c9c9e28f
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
 
 == 645f4a95: changes from no flags
 @@ after decided:
@@ -4703,32 +4676,6 @@ git ls-files --error-unmatch -- default.project.json
 + warnings:
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
-
-== 657758a3: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-@@ after   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.server.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file CLAUDE.md (added to the file there) -> 76220b37
-- 1 line
-+ file lobby.rogen.json -> 184012ae
 
 == 65dc725c: changes from no flags
 @@ after decided:
@@ -4928,41 +4875,42 @@ file items: as planned
 @@ after == ran
 - 2 lines
 
-== 6d7b3eca: changes from no flags
-@@ after   language = "luau" (--language)
+== 6e8ede9d: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
 @@ after summary:
 - 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.client.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
++   Project: roblox-ts, one place, from lobby.project.json
++   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to lobby.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
 @@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 1e3ec5ee
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> ce85d2d9
-
-== 6dec0329: changes from no flags
-@@ after asked: false
-- 1 line
-+ gitInit: false
-@@ after   places = false (--places)
-- 1 line
++   run: npx rbxtsc -w
 @@ after file src/.gitkeep -> e9823a76
 - 1 line
-@@ after file items: as planned
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
 - 1 line
++ file lobby.rogen.json -> f3376a62
+
+== 6eddf02e: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 4 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
++ file default.rogen.json -> b46bf9e2
 
 == 6fe0b8d7: changes from the plan of init/sample-luau
 @@ after (start)
@@ -5011,6 +4959,27 @@ file items: as planned
 + file .agents/hooks/rogen-check.mjs -> ddbb4e23
 + file .claude/settings.json -> 977ae7d5
 
+== 719d23b9: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after   src
+- 2 lines
++ warnings:
++   warning init.codeOutsideSourcePaths at default.rogen.json
++     dist-ts and include hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
+@@ after   directory: (here)
+- 1 line
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> f48696e6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8a71c581
+
 == 7221fd20: changes from the plan of init/sample-luau
 @@ after (start)
 - 1 line
@@ -5043,6 +5012,25 @@ file items: as planned
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
+== 72798396: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   src
++ notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8e0a4f46
+
 == 727a6d52: changes from no flags
 @@ after   Left out ReplicatedStorage/Lib, since it points into src/lib and Rogen generates that code now.
 - 1 line
@@ -5054,6 +5042,25 @@ file items: as planned
 + file rokit.toml -> f9e06389
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
+
+== 739b7168: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   src
++ notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md (added to the file there) -> 76220b37
+- 1 line
++ file default.rogen.json -> 2dbb8ae1
 
 == 73a2bb10: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -5153,48 +5160,6 @@ UsageError: --places starts a new roblox-ts project with places, and this folder
 == ran
 git ls-files --error-unmatch -- node_modules
 
-== 74e211f5: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-+   places = false (--places)
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after   default.rogen.json
-- 2 lines
-@@ after   src
-- 2 lines
-+ warnings:
-+   warning init.codeOutsideSourcePaths at default.rogen.json
-+     include and out hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 1 line
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> f48696e6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
-@@ after == written (dry run)
-- 1 line
-
-== 7558a105: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after notes:
-- 1 line
-+   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
-
 == 75b61c8e: whole plan
 UsageError: --places starts a new tree, and src is laid out as Rojo's place template, which init keeps. Leave --places out.
 == ran
@@ -5262,6 +5227,24 @@ UsageError: --places starts a new tree, and src is laid out as Rojo's place temp
 - 1 line
 + file lobby.rogen.json -> 650798e3
 
+== 7a83d197: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, one place
+- 1 line
+@@ after notes:
+- 1 line
++   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'.
++   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 1e3ec5ee
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8a71c581
++ file release.rogen.json -> f66e76a9
+
 == 7bc58194: changes from no flags
 @@ after asked: false
 - 1 line
@@ -5315,31 +5298,6 @@ file items: as planned
 == ran
 rojo --version
 
-== 7c7fb32a: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.server.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md (added to the file there) -> 76220b37
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-
 == 7d131cdd: whole plan
 UsageError: --places is for a place, not for a model.
 == ran
@@ -5370,31 +5328,6 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 @@ after == ran
 - 6 lines
-
-== 7fb3436f: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-+ notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-@@ after == check
-- 3 lines
-+ clean
 
 == 7fd4793e: changes from no flags
 @@ after asked: false
@@ -5469,32 +5402,6 @@ UsageError: --language roblox-ts shapes a new config, and init migrates a Rogen 
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
-== 8253f919: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-@@ after   .claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.server.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file CLAUDE.md -> c9c9e28f
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-
 == 831b2bf9: changes from no flags
 @@ after   agentRules = true (--no-agent-rules)
 - 1 line
@@ -5552,6 +5459,18 @@ UsageError: --language roblox-ts shapes a new config, and init migrates a Rogen 
 @@ after == ran
 - 1 line
 
+== 83e50197: changes from no flags
+@@ after   Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
+@@ after   directory: (here)
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- lobby.project.json
+- 3 lines
+
 == 8492d472: changes from no flags
 @@ after   directory: (here)
 +   setup: Run 'rokit install' to install Rojo.
@@ -5572,33 +5491,56 @@ UsageError: --language roblox-ts shapes a new config, and init migrates a Rogen 
 + file .agents/hooks/rogen-check.mjs -> ddbb4e23
 + file .claude/settings.json -> 977ae7d5
 
-== 8651e22f: changes from no flags
+== 84c7bbe9: changes from no flags
+@@ after asked: false
+- 1 line
++ gitInit: false
+@@ after   language = "luau" (--language)
+- 1 line
+@@ after   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
+@@ after file items: as planned
+- 1 line
+
+== 88df8b6f: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
-+   places = false (--places)
 @@ after summary:
 - 2 lines
-+   Project: Luau, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after   src
-- 2 lines
-+ warnings:
-+   warning init.codeOutsideSourcePaths at default.rogen.json
-+     out holds code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Syncing from out, where roblox-ts compiles to.
 @@ after   directory: (here)
-- 1 line
++   run: npx rbxtsc -w
 @@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-+ file .gitignore -> f48696e6
-@@ after file AGENTS.md -> fe6eea75
++ file .gitignore -> d320679a
+@@ after file CLAUDE.md -> c9c9e28f
 - 1 line
-+ file default.rogen.json -> 8a71c581
++ file default.rogen.json -> 2dbb8ae1
 
 == 899c944b: whole plan
 DiagnosticsError:
 error init.configExists at <dir>/game.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
 == ran
+
+== 89c5f4ef: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 2 lines
++ file .gitignore -> d320679a
++ file default.rogen.json -> 2dbb8ae1
 
 == 8aa0e5c5: changes from the plan of init/sample-luau
 @@ after (start)
@@ -5630,31 +5572,6 @@ error init.configExists at <dir>/game.rogen.json
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== 8bb06a8f: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 5 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Combat and src/Lib hold code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 1 line
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> fbccf885
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-
 == 8bcaa094: changes from the plan of init/sample-luau
 @@ after   kind = "place" (--kind)
 - 3 lines
@@ -5678,6 +5595,26 @@ error init.configExists at <dir>/game.rogen.json
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules
 
+== 8c0e818a: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
++ notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md (added to the file there) -> 76220b37
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
 == 8c5f7a2d: changes from no flags
 @@ after   Left out ReplicatedStorage/Lib, since it points into src and Rogen generates that code now.
 - 1 line
@@ -5689,6 +5626,31 @@ error init.configExists at <dir>/game.rogen.json
 + file rokit.toml -> f9e06389
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
+
+== 8c61f97e: changes from no flags
+@@ after   Left alone: test.project.json. Rojo runs a plain project file as it is.
++ warnings:
++   warning init.noCodingAgent at <dir>
++     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
+
+== 8c75dc9e: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   agentRules = true (--no-agent-rules)
++   agentHook = false (--agent-hook)
+@@ after   Project: Luau, one place
+- 1 line
+@@ after notes:
+- 1 line
++   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 6 lines
++ file AGENTS.md (added to the file there) -> 76220b37
++ file CLAUDE.md (added to the file there) -> 0a3ef419
++ file default.rogen.json -> 8a71c581
 
 == 8c9a5400: changes from no flags
 @@ after decided:
@@ -5707,56 +5669,6 @@ error init.configExists at <dir>/game.rogen.json
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> c67f0727
-
-== 8cb4e834: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/A.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 1e3ec5ee
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-
-== 8d46469f: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-@@ after   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'.
-- 1 line
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> c42b0774
-+ file src/init.luau -> f7fb5bc6
-@@ after file AGENTS.md -> fe6eea75
-- 2 lines
-+ file default.rogen.json -> b46bf9e2
-+ file release.rogen.json -> 13b78382
 
 == 8e0e4bf9: whole plan
 action: agents
@@ -5777,27 +5689,6 @@ clean
 file items: as planned
 == ran
 
-== 8f3bf027: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after   src
-- 2 lines
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
-@@ after == check
-- 1 line
-+ error tree.instanceClash at <dir>/src/Dup.luau
-+   becomes "ReplicatedStorage/Shared/Dup", like <dir>/src/Dup/init.luau, which takes its place. Rename one of them to keep both.
-+   related <dir>/src/Dup/init.luau: takes its place as "ReplicatedStorage/Shared/Dup"
-
 == 8f934c8d: changes from no flags
 @@ after asked: false
 - 1 line
@@ -5813,65 +5704,61 @@ file items: as planned
 @@ after decided:
 - 1 line
 
-== 910ee1f6: changes from no flags
+== 90fea9d1: changes from no flags
+@@ after (start)
+- 1 line
++ action: create
+@@ after gitInit: true
+- 1 line
 @@ after decided:
 - 1 line
-@@ after   language = "luau" (--language)
-- 2 lines
 @@ after summary:
 - 3 lines
 +   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
+@@ after configs:
+- 4 lines
++   default.rogen.json
 @@ after notes:
-- 2 lines
+- 8 lines
 +   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-+   Left alone: lobby.project.json. Rojo runs a plain project file as it is.
++   Left alone: arena.project.json, lobby.project.json. Rojo runs a plain project file as it is.
 @@ after   directory: (here)
-- 6 lines
+- 4 lines
 +   run: rogen build -p "my-game.rbxm"
 + file README.md -> 93e9b61c
-+ file .gitignore -> 632d359d
++ file .gitignore -> 58c939e6
 + file src/init.server.luau -> 8b080e7e
 @@ after file AGENTS.md -> fe6eea75
-- 1 line
+- 2 lines
 + file default.rogen.json -> b46bf9e2
+@@ after rojo --version
+- 4 lines
+
+== 9195741b: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   agentRules = true (--no-agent-rules)
++   agentHook = false (--agent-hook)
+@@ after   Project: Luau, one place
+- 1 line
+@@ after notes:
+- 1 line
++   Claude Code and Codex are in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when they end their turn.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file CLAUDE.md -> c9c9e28f
++ file default.rogen.json -> 8a71c581
 
 == 920809ee: whole plan
 DiagnosticsError:
 error legacy.projectUnreadable at <dir>/.rogen.json
   its "project" names base.project.json, which can't be read as a project file. Fix it, then run 'rogen init' again.
 == ran
-
-== 926caf15: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-@@ after notes:
-- 1 line
-+   Wrote lobby.release.rogen.json, which is lobby.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build lobby.release'.
-@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Util.luau and src/Util.spec.luau hold code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json and lobby.release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 1e3ec5ee
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 2 lines
-+ file lobby.rogen.json -> 184012ae
-+ file lobby.release.rogen.json -> 8509b661
 
 == 9496e948: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -5997,24 +5884,31 @@ git ls-files --error-unmatch -- roblox_server_packages
 git ls-files --error-unmatch -- node_modules
 rojo --version
 
-== 9a20df27: changes from no flags
+== 97c407b0: changes from no flags
+@@ after asked: false
+- 1 line
++ gitInit: false
+@@ after   language = "luau" (--language)
+- 1 line
+@@ after   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
+@@ after file items: as planned
+- 1 line
+
+== 9bf33169: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
-+   places = false (--places)
 @@ after summary:
 - 2 lines
 +   Project: Luau, one place
 +   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 @@ after   src
 - 2 lines
-+ warnings:
-+   warning init.codeOutsideSourcePaths at default.rogen.json
-+     dist-ts and include hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
 @@ after   directory: (here)
 - 1 line
 @@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-+ file .gitignore -> f48696e6
++ file .gitignore -> 76805639
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 8a71c581
@@ -6144,30 +6038,6 @@ rojo --version
 @@ after file .gitignore -> d320679a
 - 1 line
 
-== a10b8838: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 4 lines
-+ notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-@@ after == written (dry run)
-- 1 line
-
 == a17f570f: changes from no flags
 @@ after   directory: (here)
 +   setup: Run 'rokit install' to install Rojo.
@@ -6205,73 +6075,6 @@ rojo --version
 - 1 line
 + file default.rogen.json -> a6611ecc
 
-== a448fa62: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-@@ after notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-@@ after file CLAUDE.md (added to the file there) -> 76220b37
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-
-== a5615bc1: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/A.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 1e3ec5ee
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> ce85d2d9
-
-== a5d11e5a: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-@@ after notes:
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-@@ after   directory: (here)
-- 4 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> e5988e21
-+ file src/init.luau -> f7fb5bc6
-+ file default.rogen.json -> b46bf9e2
-
 == a6635523: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -6298,25 +6101,29 @@ rojo --version
 @@ after file .gitignore -> 76805639
 - 1 line
 
-== a78fb682: changes from no flags
+== a734f365: whole plan
+UsageError: --kind model starts a new model, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
+== ran
+git ls-files --error-unmatch -- default.project.json
+git ls-files --error-unmatch -- test.project.json
+
+== a7c3b042: changes from no flags
 @@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
 - 1 line
 @@ after summary:
 - 2 lines
-+   Project: Luau, a plugin
++   Project: Luau, a model
 @@ after   default.rogen.json
 - 2 lines
-@@ after notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
++ notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
 @@ after   directory: (here)
 - 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-@@ after file CLAUDE.md -> c9c9e28f
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> b46bf9e2
 
@@ -6467,25 +6274,6 @@ rojo --version
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
 
-== ae09d8f7: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   src
-+ notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md (added to the file there) -> 76220b37
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
-
 == aea815f2: whole plan
 UsageError: --language luau shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -6532,28 +6320,6 @@ git ls-files --error-unmatch -- default.project.json
 @@ after == ran
 - 4 lines
 
-== b02eb07a: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
-@@ after notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-@@ after file CLAUDE.md (added to the file there) -> 0a3ef419
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-
 == b13413ab: changes from the plan of init/sample-luau
 @@ after   kind = "place" (--kind)
 - 3 lines
@@ -6575,36 +6341,10 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 + file default.rogen.json -> 2dbb8ae1
 
-== b1fb4f22: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after   src
-- 2 lines
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 6 lines
-+ file AGENTS.md (added to the file there) -> 76220b37
-+ file default.rogen.json -> 8a71c581
-
 == b2933c1e: whole plan
 UsageError: --no-sample shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
-
-== b300ea81: changes from no flags
-@@ after asked: false
-- 1 line
-+ gitInit: false
-@@ after   places = false (--places)
-- 1 line
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-@@ after file items: as planned
-- 1 line
 
 == b341fece: changes from no flags
 @@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
@@ -6722,6 +6462,25 @@ git ls-files --error-unmatch -- Packages
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
+== b8bb7bac: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   default.rogen.json
++ notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after file src/.gitkeep -> e9823a76
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 2dbb8ae1
+
 == b9548adb: changes from no flags
 @@ after   skipGit = false (--skip-git)
 - 1 line
@@ -6740,46 +6499,23 @@ git ls-files --error-unmatch -- Packages
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
 
-== bae9b347: changes from no flags
-@@ after decided:
+== bb6a54d6: changes from no flags
+@@ after asked: false
 - 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
++ gitInit: false
+@@ after   Left out src/arena with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
 - 2 lines
-+   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
-@@ after notes:
-- 1 line
-+   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from arena.project.json.
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
 @@ after   directory: (here)
-- 3 lines
-+   run: rogen build -o "my-game.rbxmx"
-+ file README.md -> a45798b6
-+ file .gitignore -> c42b0774
-+ file src/init.luau -> f7fb5bc6
++   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
 @@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after file items: as planned
 - 1 line
-+ file default.rogen.json -> b46bf9e2
-
-== bbaf63f4: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> b69ebba6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
+@@ after == ran
+- 7 lines
 
 == bbcb50a4: whole plan
 action: migrate
@@ -6824,6 +6560,41 @@ file items: as planned
 == ran
 git ls-files --error-unmatch -- default.project.json
 rojo --version
+
+== bc895212: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: lobby.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from lobby.project.json
++   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after configs:
+- 3 lines
++   lobby.rogen.json
+@@ after notes:
+- 1 line
++   Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
++   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   directory: (here)
+- 2 lines
++   run: rogen serve lobby
++   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file src/.gitkeep -> e9823a76
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file lobby.rogen.json -> faef2b1f
+@@ after == ran
++ git ls-files --error-unmatch -- lobby.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts lobby.project.json
 
 == bd0ae797: changes from the plan of init/sample-luau
 @@ after (start)
@@ -6894,24 +6665,6 @@ rojo --version
 UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
-
-== bf2f77cf: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after notes:
-- 1 line
-+   .claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file CLAUDE.md -> c9c9e28f
-+ file default.rogen.json -> 8a71c581
 
 == c16828be: changes from no flags
 @@ after   Kept the mounts of src in the tree, since a folder with an init file is one instance.
@@ -6991,6 +6744,53 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 - 1 line
 + file default.rogen.json -> 0b02fd62
 
+== c4fa8eaa: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: arena.project.json,lobby.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, 2 places, from arena.project.json and lobby.project.json
++   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
++   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after configs:
+- 1 line
++   arena.rogen.json
++   lobby.rogen.json
+@@ after notes:
+- 1 line
++   Lifting arena.project.json into arena.rogen.json, since Rogen replaces arena.project.json on every write.
++   Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
++   Left out src/lobby with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
++   Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
++   Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
++   Left out src/arena with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
++   Rojo couldn't read arena.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
++   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   directory: (here)
+- 2 lines
++   run: rogen serve arena
++   run: rogen serve lobby
++   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file arena.rogen.json -> 070fdc7c
++ file lobby.rogen.json -> 87256c6c
+@@ after == ran
++ git ls-files --error-unmatch -- arena.project.json
++ git ls-files --error-unmatch -- lobby.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts arena.project.json
++ rojo --version
++ rojo sourcemap --include-non-scripts lobby.project.json
+
 == c55f9080: changes from no flags
 @@ after decided:
 - 1 line
@@ -7065,44 +6865,6 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 @@ after == ran
 - 1 line
 
-== ca581daa: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file CLAUDE.md (added to the file there) -> 76220b37
-- 1 line
-+ file default.rogen.json -> 2dbb8ae1
-
-== ca6d633a: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after   default.rogen.json
-- 4 lines
-+ warnings:
-+   warning init.codeOutsideSourcePaths at default.rogen.json
-+     game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file src/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
-
 == ca7fc1ad: changes from no flags
 @@ after   skipGit = false (--skip-git)
 - 1 line
@@ -7147,21 +6909,20 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 @@ after file items: as planned
 - 1 line
 
-== ce81bb1b: changes from no flags
-@@ after   kind = "place" (--kind)
+== ce1ab495: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
 - 2 lines
-@@ after summary:
+@@ after   Project: Luau, one place
+- 1 line
+@@ after   src
 - 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 2 lines
-+ file .gitignore -> d320679a
-+ file default.rogen.json -> 2dbb8ae1
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 6 lines
++ file AGENTS.md (added to the file there) -> 76220b37
++ file default.rogen.json -> 8a71c581
 
 == ceeeead9: changes from no flags
 @@ after     src/server/Main.server.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/server/Admin, or add its folder to "sourcePaths".
@@ -7184,6 +6945,10 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 - 1 line
 @@ after == ran
 - 4 lines
+
+== d1a87e7b: whole plan
+UsageError: --places starts a new project with places, and this folder already has code. Start with one place, then add more by hand, as the places guide shows.
+== ran
 
 == d247c326: whole plan
 action: migrate
@@ -7278,44 +7043,6 @@ rojo --version
 - 1 line
 + file default.rogen.json -> 426d5336
 
-== d3bf4af4: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 3 lines
-+ notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-@@ after   directory: (here)
-- 4 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-
-== d43eaafe: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after   src
-- 2 lines
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
-
 == d50eaaba: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -7336,47 +7063,21 @@ rojo --version
 - 1 line
 + file default.rogen.json -> 9c0b4893
 
-== d55c4d61: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
+== d60b985a: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
 @@ after   Project: Luau, one place
 - 1 line
 @@ after notes:
 - 1 line
-+   Left alone: test.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of test.project.json together and is none of them. Serve it with 'rogen serve test', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.
-@@ after   directory: (here)
-- 7 lines
++   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
+@@ after   run: rogen serve
+- 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> fbccf885
++ file .gitignore -> 1e3ec5ee
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 8a71c581
-
-== d6080209: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 1 line
-+   lobby.rogen.json
-@@ after warnings:
-- 2 lines
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
 
 == d86d58cc: changes from no flags
 @@ after asked: false
@@ -7420,40 +7121,25 @@ git ls-files --error-unmatch -- ServerPackages
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
 
-== db24d0ee: changes from no flags
+== db781041: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: Luau, several places
-@@ after   Sample: Greeter
-- 1 line
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 1 line
-+   lobby.rogen.json
-@@ after directories:
-- 1 line
-+   src/common
-+   src/lobby
-@@ after notes:
 - 2 lines
-+   Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json.
-@@ after   directory: (here)
+@@ after   Project: Luau, one place
 - 1 line
-+   run: rogen serve lobby
-+   edit: See README.md for routes, the tree and adding a place.
-@@ after file .gitignore -> 9632ce49
+@@ after   default.rogen.json
 - 4 lines
-+ file src/common/Greeter/shared/Greeting.luau -> 945470c8
-+ file src/common/Greeter/server/Greeter.server.luau -> d969f06a
-+ file src/common/Greeter/client/Greeter.client.luau -> 214d5a6c
-+ file src/lobby/Welcome/server/Welcome.server.luau -> ce2f2663
-+ file README.md -> 2d1e605b
-+ file .vscode/settings.json -> 3e3c3039
++ warnings:
++   warning init.codeOutsideSourcePaths at default.rogen.json
++     game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file src/.gitkeep -> e9823a76
+@@ after file .gitignore -> 76805639
+- 4 lines
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file lobby.rogen.json -> 650798e3
++ file default.rogen.json -> 8a71c581
 
 == dc9af84b: changes from no flags
 @@ after   directory: (here)
@@ -7463,6 +7149,43 @@ git ls-files --error-unmatch -- ServerPackages
 + file rokit.toml (added to the file there) -> f2cea3b1
 @@ after == ran
 - 1 line
+
+== dd7c45f7: changes from no flags
+@@ after asked: false
+- 1 line
++ gitInit: false
+@@ after   Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
+@@ after   directory: (here)
++   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after file items: as planned
+- 1 line
+@@ after == ran
+- 4 lines
+
+== dd9a6c3e: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> 3a97d3ce
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
 
 == ddcaafbe: changes from no flags
 @@ after decided:
@@ -7487,25 +7210,6 @@ git ls-files --error-unmatch -- ServerPackages
 - 1 line
 + file default.rogen.json -> b46bf9e2
 
-== de10b2b2: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   src
-+ notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 1ae9d8d1
-
 == df4f8bd1: whole plan
 UsageError: --kind model starts a new model, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
 == ran
@@ -7524,6 +7228,26 @@ git ls-files --error-unmatch -- Packages
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
 
+== dfcf45e4: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 3 lines
++ notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 4 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
 == e042bec5: whole plan
 UsageError: --kind model shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -7533,28 +7257,6 @@ UsageError: --kind model shapes a new config, and init migrates a Rogen 1 config
 UsageError: --language luau shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
-
-== e08296d9: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
-+ notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
 
 == e0b655e4: changes from no flags
 @@ after asked: false
@@ -7566,6 +7268,27 @@ UsageError: --language luau shapes a new config, and init migrates a Rogen 1 con
 - 1 line
 @@ after file items: as planned
 - 1 line
+
+== e1007531: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after   src
+- 2 lines
++ warnings:
++   warning init.codeOutsideSourcePaths at default.rogen.json
++     out holds code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
+@@ after   directory: (here)
+- 1 line
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> f48696e6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8a71c581
 
 == e15b5621: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -7613,6 +7336,79 @@ UsageError: --language luau shapes a new config, and init migrates a Rogen 1 con
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 9c0b4893
+
+== e26b5aaf: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 2 lines
++ notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file AGENTS.md (added to the file there) -> 76220b37
+- 1 line
++ file default.rogen.json -> b46bf9e2
+
+== e2d63de3: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a model
+@@ after   default.rogen.json
+- 4 lines
++ notes:
++   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -o "my-game.rbxmx"
++ file README.md -> a45798b6
++ file .gitignore -> e5988e21
++ file src/init.luau -> f7fb5bc6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+@@ after == written (dry run)
+- 1 line
+
+== e371b127: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 2 lines
++   Project: Luau, one place, from default.project.json
+@@ after notes:
+- 1 line
++   Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
++   Left alone: test.project.json. Rojo runs a plain project file as it is.
++   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 40f6d6b2
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 05ee48d7
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
++ git ls-files --error-unmatch -- test.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == e3f5d6da: whole plan
 UsageError: --kind model shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -7666,6 +7462,24 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 + file default.rogen.json -> 4fb760d7
 
+== e4c7ee41: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file CLAUDE.md (added to the file there) -> 76220b37
+- 1 line
++ file default.rogen.json -> 2dbb8ae1
+
 == e5a57a9d: changes from no flags
 @@ after   language = "luau" (--language)
 - 1 line
@@ -7701,48 +7515,35 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 + file lobby.rogen.json -> 650798e3
 
-== e642d9af: changes from no flags
-@@ after   places = false (--places)
+== e6d6de04: changes from no flags
+@@ after (start)
 - 1 line
-@@ after   Project: Luau, one place
++ action: create
+@@ after gitInit: true
 - 1 line
-@@ after   default.rogen.json
-- 2 lines
-@@ after   Left alone: lobby.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json together and is none of them. Serve it with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.
-- 1 line
-@@ after   directory: (here)
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file src/.gitkeep -> e9823a76
-@@ after file .gitignore -> 9632ce49
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8a71c581
-
-== e843364c: changes from no flags
 @@ after decided:
 - 1 line
-@@ after   language = "luau" (--language)
-- 2 lines
 @@ after summary:
 - 3 lines
 +   Project: Luau, a model
-@@ after   default.rogen.json
-- 2 lines
+@@ after configs:
+- 4 lines
++   default.rogen.json
 @@ after notes:
-- 2 lines
+- 8 lines
 +   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
-+   Left alone: lobby.project.json. Rojo runs a plain project file as it is.
++   Left alone: arena.project.json, lobby.project.json. Rojo runs a plain project file as it is.
 @@ after   directory: (here)
-- 6 lines
+- 4 lines
 +   run: rogen build -o "my-game.rbxmx"
 + file README.md -> a45798b6
-+ file .gitignore -> fecea429
++ file .gitignore -> bbed4110
 + file src/init.luau -> f7fb5bc6
 @@ after file AGENTS.md -> fe6eea75
-- 1 line
+- 2 lines
 + file default.rogen.json -> b46bf9e2
+@@ after rojo --version
+- 4 lines
 
 == e8ef5c91: changes from no flags
 @@ after   kind = "model" (--kind)
@@ -7759,24 +7560,45 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 + file default.rogen.json -> e9f0d427
 
-== ea9badb8: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
+== ea24f192: changes from no flags
+@@ after decided:
+- 1 line
 @@ after summary:
 - 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   src
-+ notes:
-+   Syncing from out, where roblox-ts compiles to.
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
 @@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
+@@ after file CLAUDE.md (added to the file there) -> 76220b37
 - 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
++ file default.rogen.json -> b46bf9e2
+
+== ea969ba4: changes from no flags
+@@ after decided:
 - 1 line
-+ file default.rogen.json -> 8e0a4f46
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
+@@ after file CLAUDE.md -> c9c9e28f
+- 1 line
++ file default.rogen.json -> b46bf9e2
 
 == eae091c2: changes from the plan of init/sample-luau
 @@ after   kind = "place" (--kind)
@@ -7838,32 +7660,11 @@ git ls-files --error-unmatch -- default.project.json
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
-== ec88e045: changes from no flags
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 5 lines
-+   lobby.rogen.json
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Bag, src/Cart, src/Shop and src/Trading hold code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-+ file .vscode/settings.json -> 3e3c3039
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file lobby.rogen.json -> 184012ae
-@@ after == written (dry run)
-- 1 line
+== ec535d6b: whole plan
+UsageError: --kind plugin starts a new plugin, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
+== ran
+git ls-files --error-unmatch -- default.project.json
+git ls-files --error-unmatch -- test.project.json
 
 == ed2f3830: changes from no flags
 @@ after   src
@@ -7883,36 +7684,6 @@ git ls-files --error-unmatch -- default.project.json
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
 
-== efcaeb32: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place, from default.project.json
-@@ after notes:
-- 1 line
-+   Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-+   Left alone: test.project.json. Rojo runs a plain project file as it is.
-+   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 40f6d6b2
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 05ee48d7
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == f065cde5: whole plan
 UsageError: --language luau shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -7926,52 +7697,23 @@ git ls-files --error-unmatch -- node_modules
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
-== f0fbd36f: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
+== f18c76d1: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
 @@ after summary:
 - 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
-+ notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after   Left alone: test.project.json. Rojo runs a plain project file as it is.
++   Syncing from out, where roblox-ts compiles to.
 @@ after   directory: (here)
-- 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-@@ after file AGENTS.md (added to the file there) -> 76220b37
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-+ file default.rogen.json -> b46bf9e2
-
-== f1761bf5: changes from no flags
-@@ after   language = "luau" (--language)
++ file .gitignore -> 0c2e0d47
+@@ after file AGENTS.md -> fe6eea75
 - 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, several places
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 3 lines
-+   lobby.rogen.json
-@@ after   Left AGENTS.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'.
-+ warnings:
-+   warning init.codeOutsideSourcePaths at lobby.rogen.json
-+     src/Main.server.luau holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-+ file src/common/.gitkeep -> e9823a76
-+ file src/lobby/.gitkeep -> e9823a76
-@@ after file .gitignore -> 76805639
-- 1 line
-+ file .vscode/settings.json -> 3e3c3039
-+ file lobby.rogen.json -> 184012ae
++ file default.rogen.json -> 2dbb8ae1
 
 == f1b93f1e: whole plan
 UsageError: --no-sample shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -7994,6 +7736,51 @@ UsageError: --no-sample shapes a new config, and init migrates 2 Rogen 1 configs
 - 1 line
 @@ after == ran
 - 4 lines
+
+== f2be2a89: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
+- 1 line
++   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.ts. Build it with 'rogen build release'.
+@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> b69ebba6
+@@ after file AGENTS.md -> fe6eea75
+- 2 lines
++ file default.rogen.json -> 2dbb8ae1
++ file release.rogen.json -> 0a6788e2
+
+== f2c8df71: changes from no flags
+@@ after decided:
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, a plugin
+@@ after   default.rogen.json
+- 2 lines
++ notes:
++   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
+@@ after   directory: (here)
+- 3 lines
++   run: rogen build -p "my-game.rbxm"
++ file README.md -> 93e9b61c
++ file .gitignore -> b25fbc28
++ file src/init.server.luau -> 8b080e7e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b46bf9e2
+@@ after == check
+- 3 lines
++ clean
 
 == f2d075ec: changes from no flags
 @@ after asked: false
@@ -8077,6 +7864,27 @@ file items: as planned
 == ran
 rojo --version
 
+== f324ca8c: changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, one place
+- 1 line
+@@ after   src
+- 2 lines
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8a71c581
+@@ after == check
+- 1 line
++ error tree.instanceClash at <dir>/src/Dup.luau
++   becomes "ReplicatedStorage/Shared/Dup", like <dir>/src/Dup/init.luau, which takes its place. Rename one of them to keep both.
++   related <dir>/src/Dup/init.luau: takes its place as "ReplicatedStorage/Shared/Dup"
+
 == f3b815d3: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -8137,31 +7945,6 @@ rojo --version
 @@ after rojo --version
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
-
-== f58dfb32: changes from no flags
-@@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, a plugin
-@@ after   default.rogen.json
-- 2 lines
-+ notes:
-+   Started a plugin project: its tree mounts src, and Rogen adds no routes to a plugin.
-@@ after   directory: (here)
-- 3 lines
-+   run: rogen build -p "my-game.rbxm"
-+ file README.md -> 93e9b61c
-+ file .gitignore -> b25fbc28
-+ file src/init.server.luau -> 8b080e7e
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b46bf9e2
-@@ after == check
-- 3 lines
-+ clean
 
 == f5cd5561: changes from no flags
 @@ after decided:
@@ -8243,6 +8026,11 @@ rojo --version
 - 1 line
 + file default.rogen.json -> 323b56a3
 
+== f60c5826: whole plan
+UsageError: --places starts a new tree, and init lifts lobby.project.json here. Move it away first, or leave --places out.
+== ran
+git ls-files --error-unmatch -- lobby.project.json
+
 == f643da0c: whole plan
 UsageError: --kind model starts a new model, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
 == ran
@@ -8314,23 +8102,6 @@ git ls-files --error-unmatch -- default.project.json
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== f6f63f27: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 1 line
-@@ after   src
-- 2 lines
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> eec61318
-@@ after == ran
-+ git ls-files --error-unmatch -- Packages
-
 == f76d7c78: whole plan
 UsageError: --kind model shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -8393,88 +8164,27 @@ UsageError: --kind model shapes a new config, and init migrates 2 Rogen 1 config
 + error init.fileExists at <dir>/src
 +   create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again.
 
-== f8cc54c3: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   Project: Luau, one place
-- 2 lines
-+   Code: {"sourcePaths":["src"],"routes":{"Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after   default.rogen.json
-+ moves:
-+   src/Trading/server -> src/Trading/Server (to match the route "Server")
-@@ after   src
-- 2 lines
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 795e7596
-@@ after == written (dry run)
-+ move src/Trading/server -> src/Trading/Server
-
 == f96e5d33: whole plan
 UsageError: --language luau shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
-== f9a02b5e: changes from no flags
-@@ after   kind = "place" (--kind)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after   src
-+ notes:
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> b69ebba6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 2c4f9660
-
-== fa832416: changes from the plan of init/sample-luau
-@@ after   places = false (--places)
-- 1 line
-@@ after   agentRules = true (--no-agent-rules)
-+   agentHook = false (--agent-hook)
-@@ after   Project: Luau, one place
-- 1 line
-@@ after notes:
-- 1 line
-+   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 6 lines
-+ file AGENTS.md (added to the file there) -> 76220b37
-+ file CLAUDE.md (added to the file there) -> 0a3ef419
-+ file default.rogen.json -> 8a71c581
-
-== fb2437bd: changes from no flags
+== fbdb4230: changes from no flags
 @@ after decided:
-- 1 line
-@@ after   language = "luau" (--language)
 - 1 line
 @@ after summary:
 - 2 lines
 +   Project: Luau, a model
 @@ after   default.rogen.json
 - 2 lines
-+ notes:
+@@ after notes:
+- 1 line
 +   Started a model project: its tree mounts src, and Rogen adds no routes to a model.
 @@ after   directory: (here)
 - 3 lines
 +   run: rogen build -o "my-game.rbxmx"
 + file README.md -> a45798b6
-+ file .gitignore -> e5988e21
++ file .gitignore -> c42b0774
 + file src/init.luau -> f7fb5bc6
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -8622,6 +8332,29 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | 
   | print(greeting("client"));
   | 
+
+== 070fdc7c
+  | {
+  |   "name": "Arena",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "arena": "ServerScriptService/Arena",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {},
+  |     "ServerScriptService": {}
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/lobby"
+  |   ]
+  | }
 
 == 0a0e9619
   | {
@@ -8940,24 +8673,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "globIgnorePaths": [
   |     "**/*.spec.luau"
   |   ]
-  | }
-
-== 184012ae
-  | {
-  |   "name": "lobby",
-  |   "sourcePaths": [
-  |     "src/common",
-  |     "src/lobby"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel"
-  |   }
   | }
 
 == 19196050
@@ -9783,6 +9498,20 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
 == 54726884
   | the Rogen hook
 
+== 58c939e6
+  | # Plugin model files
+  | /my-game.rbxmx
+  | /my-game.rbxm
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Project files Rogen doesn't write
+  | !/arena.project.json
+  | !/lobby.project.json
+  | 
+
 == 58ed1ef4
   | # Roblox Studio lock files
   | /*.rbxlx.lock
@@ -10100,31 +9829,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     }
   |   }
   | }
-
-== 7344bbe4
-  | # Place files
-  | /*.rbxl
-  | /*.rbxlx
-  | 
-  | # Roblox Studio lock files
-  | /*.rbxlx.lock
-  | /*.rbxl.lock
-  | 
-  | sourcemap.json
-  | *.project.json
-  | /.rogen-syncback/
-  | 
-  | # Project files Rogen doesn't write
-  | !/lobby.project.json
-  | 
-  | # Compiler output
-  | /out
-  | /include
-  | *.tsbuildinfo
-  | 
-  | # Installed packages
-  | /node_modules
-  | 
 
 == 73850e4c
   | {
@@ -10489,24 +10193,26 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 8509b661
+== 87256c6c
   | {
-  |   "name": "lobby",
+  |   "name": "Lobby",
   |   "sourcePaths": [
-  |     "src/common",
-  |     "src/lobby"
+  |     "src"
   |   ],
   |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "lobby": "ServerScriptService/Lobby",
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
   |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "tree": {
-  |     "$className": "DataModel"
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {},
+  |     "ServerScriptService": {}
   |   },
   |   "globIgnorePaths": [
-  |     "**/*.spec.luau"
+  |     "src/arena"
   |   ]
   | }
 
@@ -10650,23 +10356,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | end
   | 
 
-== 9632ce49
-  | # Place files
-  | /*.rbxl
-  | /*.rbxlx
-  | 
-  | # Roblox Studio lock files
-  | /*.rbxlx.lock
-  | /*.rbxl.lock
-  | 
-  | sourcemap.json
-  | *.project.json
-  | /.rogen-syncback/
-  | 
-  | # Project files Rogen doesn't write
-  | !/lobby.project.json
-  | 
-
 == 96dfe94e
   | {
   |   "name": "game",
@@ -10772,6 +10461,40 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "tree": {
   |     "$className": "DataModel"
   |   }
+  | }
+
+== 99a3ed0d
+  | {
+  |   "name": "Lobby",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "lobby": "ServerScriptService/Lobby",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     },
+  |     "ServerScriptService": {}
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/arena"
+  |   ]
   | }
 
 == 99c875ea
@@ -11211,6 +10934,20 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
+== bbed4110
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | *.project.json
+  | /.rogen-syncback/
+  | 
+  | # Project files Rogen doesn't write
+  | !/arena.project.json
+  | !/lobby.project.json
+  | 
+
 == c045d59a
   | {
   |   "name": "my-game",
@@ -11421,29 +11158,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | print(Greeting("lobby"))
   | 
 
-== ce85d2d9
-  | {
-  |   "name": "lobby",
-  |   "sourcePaths": [
-  |     "src/common",
-  |     "src/lobby"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "Packages": {
-  |         "$path": "Packages"
-  |       }
-  |     }
-  |   }
-  | }
-
 == cec16d48
   | # Place files
   | /*.rbxl
@@ -11460,6 +11174,40 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | # Project files Rogen doesn't write
   | !/lib/default.project.json
   | 
+
+== d1e0a469
+  | {
+  |   "name": "Arena",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "arena": "ServerScriptService/Arena",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     },
+  |     "ServerScriptService": {}
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/lobby"
+  |   ]
+  | }
 
 == d320679a
   | # Place files
@@ -11869,6 +11617,35 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
 == f2cea3b1
   | Rojo's pin
 
+== f3376a62
+  | {
+  |   "name": "lobby",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
 == f48696e6
   | # Place files
   | /*.rbxl
@@ -11936,6 +11713,23 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | [tools]
   | rojo = "rojo-rbx/rojo@7.7.1"
   | 
+
+== faef2b1f
+  | {
+  |   "name": "lobby",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
 
 == fbccf885
   | # Place files

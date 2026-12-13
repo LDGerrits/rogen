@@ -2,7 +2,7 @@ $ rogen init --non-interactive --skip-git
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
   Renamed src/Trading/server to src/Trading/Server, to match the route "Server".
   Wrote default.project.json.
   Next steps

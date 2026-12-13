@@ -396,7 +396,7 @@ describe("TreePlan", () => {
 				expect(files.nextSteps.edits).not.toContainEqual(
 					expect.stringContaining("Add your own routes")
 				);
-				expect(files.liftedFrom).toBe("default.project.json");
+				expect(files.liftedFrom).toEqual(["default.project.json"]);
 			});
 
 			it("should name each node it couldn't route", async () => {

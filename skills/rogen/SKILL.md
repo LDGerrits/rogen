@@ -14,7 +14,7 @@ Rogen's [agent rules](agent-rules.md) belong in the repo's `AGENTS.md`, where ev
 3. Run `rogen init` with those flags. It writes the `*.rogen.json` and adds the agent rules to `AGENTS.md`.
 4. Do what its `nextSteps` say, then run `rogen check` and fix what it prints.
 
-`init` lifts the tree of an existing `default.project.json` into `default.rogen.json`, and from then on changes go in the config. To start a new tree instead, move `default.project.json` away first. When the lift would put a file elsewhere in the game, `init` stops with `init.liftDiffers` and writes nothing: show the user what it prints.
+`init` lifts the tree of an existing `default.project.json` into `default.rogen.json`, or, with none there, each place's project file, such as `lobby.project.json` into `lobby.rogen.json`. From then on changes go in the configs. To start a new tree instead, move `default.project.json` away first. When the lift would put a file elsewhere in the game, `init` stops with `init.liftDiffers` and writes nothing: show the user what it prints.
 
 Beside a Rogen 1 config (a `.rogen.json` with `source`, `aliases` or a mode), `init` migrates it instead: `moves` in the dry run lists each file it renames, the v1 config to `.rogen.json.v1` first. Commit before you run it, so `git diff` shows the renames. It never lifts the `default.project.json` that v1 generated.
 

@@ -1,0 +1,12 @@
+{
+	"name": "Arena",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Shared": { "$path": "src/shared" }
+		},
+		"ServerScriptService": {
+			"Arena": { "$path": "src/arena" }
+		}
+	}
+}

@@ -78,7 +78,7 @@ export interface InitPlan {
 	readonly configs: readonly string[];
 	readonly notes: readonly string[];
 	readonly warnings: readonly Diagnostic[];
-	readonly liftedFrom?: string;
+	readonly liftedFrom?: readonly string[];
 	readonly processed?: ProcessedFolder;
 	readonly nextSteps: NextSteps;
 	readonly asked: boolean;

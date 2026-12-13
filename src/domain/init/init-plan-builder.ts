@@ -46,7 +46,7 @@ export class InitPlanBuilder {
 	private readonly directories = new Set<string>();
 	private readonly notes: string[] = [];
 	private readonly warnings: Diagnostic[] = [];
-	private liftedFrom: string | undefined;
+	private readonly liftedFrom: string[] = [];
 	private processed: ProcessedFolder | undefined;
 	private action: InitAction = "create";
 	private readonly setup = new Set<string>();
@@ -136,11 +136,11 @@ export class InitPlanBuilder {
 	}
 
 	addNote(note: string): void {
-		this.notes.push(note);
+		if (!this.notes.includes(note)) this.notes.push(note);
 	}
 
-	setLiftedFrom(fileName: string): void {
-		this.liftedFrom = fileName;
+	addLiftedFrom(fileName: string): void {
+		this.liftedFrom.push(fileName);
 	}
 
 	setProcessed(processed: ProcessedFolder): void {
@@ -156,7 +156,8 @@ export class InitPlanBuilder {
 	}
 
 	addRun(...commands: readonly string[]): void {
-		this.run.push(...commands);
+		for (const command of commands)
+			if (!this.run.includes(command)) this.run.push(command);
 	}
 
 	setAction(action: InitAction): void {
@@ -164,7 +165,8 @@ export class InitPlanBuilder {
 	}
 
 	addEdit(...lines: readonly string[]): void {
-		this.edits.push(...lines);
+		for (const line of lines)
+			if (!this.edits.includes(line)) this.edits.push(line);
 	}
 
 	build(): Result<InitPlan, Diagnostic[]> {
@@ -212,8 +214,8 @@ export class InitPlanBuilder {
 			),
 			notes: [...this.notes],
 			warnings: [...this.warnings],
-			...(this.liftedFrom !== undefined && {
-				liftedFrom: this.liftedFrom,
+			...(this.liftedFrom.length > 0 && {
+				liftedFrom: [...this.liftedFrom],
 			}),
 			...(this.processed && { processed: this.processed }),
 			nextSteps: {

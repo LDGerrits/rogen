@@ -43,8 +43,7 @@ export interface SetupProject {
 	readonly configFile: string;
 	readonly projectFile: string;
 	readonly name?: string;
-	readonly outputPrefix?: string;
-	readonly leftPlaces?: readonly string[];
+	readonly outputPrefix: string;
 	readonly written?: WrittenTree;
 	readonly processedPath?: string;
 	readonly capturedKeys?: readonly string[];

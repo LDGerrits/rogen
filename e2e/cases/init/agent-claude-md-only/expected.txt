@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
-  Defaults: a place, luau, one place, agent rules, no agent hook. See 'rogen init --help' to change them.
+  Defaults: a place, luau, agent rules, no agent hook. See 'rogen init --help' to change them.
   Added Rogen's rules to CLAUDE.md.
   Wrote default.project.json.
   Next steps

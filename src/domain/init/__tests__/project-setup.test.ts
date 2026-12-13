@@ -270,13 +270,7 @@ describe("ProjectSetup ask, --sample", () => {
 
 describe("ProjectSetup plan", () => {
 	it("should plan every source path it writes", async () => {
-		const planned = await plan({
-			files: {
-				"src/common/Util.luau": "",
-				"src/lobby/Main.server.luau": "",
-			},
-			choices: { places: true },
-		});
+		const planned = await plan({ choices: { places: true } });
 
 		expect(planned.directories).toEqual(["src/common", "src/lobby"]);
 	});
@@ -310,26 +304,143 @@ describe("ProjectSetup plan", () => {
 				"match.project.json": place,
 			};
 
-			it("should say the new default place is none of them, and how to serve one", async () => {
-				const { notes } = await plan({ files: places });
+			it("should lift each into a config of its own", async () => {
+				const { configs, notes } = await plan({ files: places });
 
+				expect(configs).toEqual([
+					"lobby.rogen.json",
+					"match.rogen.json",
+				]);
 				expect(notes).toEqual([
-					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json and match.project.json together and is none of them. Serve one with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.",
+					"Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.",
+					"Lifting match.project.json into match.rogen.json, since Rogen replaces match.project.json on every write.",
 				]);
 			});
 
-			it("should not tell to serve the new default place", async () => {
-				const { nextSteps } = await plan({ files: places });
+			it("should sum up the places, then the routes of each config", async () => {
+				const { summary } = await plan({ files: places });
 
-				expect(nextSteps.run).toEqual([]);
+				expect(summary).toEqual([
+					{
+						area: "Project",
+						text: "Luau, 2 places, from lobby.project.json and match.project.json",
+					},
+					{
+						area: "Code",
+						routes: expect.objectContaining({
+							config: "lobby.rogen.json",
+							sourcePaths: ["src"],
+						}),
+					},
+					{
+						area: "Code",
+						routes: expect.objectContaining({
+							config: "match.rogen.json",
+						}),
+					},
+				]);
 			});
 
-			it("should name the one place in the singular", async () => {
-				const { notes } = await plan({
+			it("should tell to serve each place, and to edit the configs", async () => {
+				const { nextSteps } = await plan({ files: places });
+
+				expect(nextSteps.run).toEqual([
+					"rogen serve lobby",
+					"rogen serve match",
+				]);
+				expect(nextSteps.edits).toContain(
+					"Edit lobby.rogen.json and match.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing"
+				);
+			});
+
+			it("should name one lifted place as one place", async () => {
+				const { summary, configs } = await plan({
 					files: { "lobby.project.json": place },
 				});
 
-				expect(notes[0]).toContain("Serve it with 'rogen serve lobby'");
+				expect(configs).toEqual(["lobby.rogen.json"]);
+				expect(summary[0]).toEqual({
+					area: "Project",
+					text: "Luau, one place, from lobby.project.json",
+				});
+			});
+
+			it("should warn once of code that no place holds", async () => {
+				const { warnings } = await plan({
+					files: {
+						...places,
+						"src/Main.server.luau": "",
+						"tools/Gen.luau": "",
+					},
+				});
+
+				expect(
+					warnings.map(({ code, resource }) => [code, resource])
+				).toEqual([
+					["init.codeOutsideSourcePaths", "lobby.rogen.json"],
+				]);
+			});
+
+			it("should write .gitignore once", async () => {
+				const { files } = await plan({ files: places });
+
+				expect(
+					files.filter(({ fileName }) => fileName === ".gitignore")
+				).toHaveLength(1);
+			});
+
+			it("should refuse --places, since it would start a new tree", async () => {
+				await expect(
+					askProject({ files: places, choices: { places: true } })
+				).rejects.toMatchObject({
+					message:
+						"--places starts a new tree, and init lifts lobby.project.json and match.project.json here. Move them away first, or leave --places out.",
+				});
+			});
+
+			it("should name one lifted file in --places's refusal", async () => {
+				await expect(
+					askProject({
+						files: { "lobby.project.json": place },
+						choices: { places: true },
+					})
+				).rejects.toMatchObject({
+					message: expect.stringContaining("Move it away first"),
+				});
+			});
+
+			it("should leave them alone for a model or a plugin", async () => {
+				const { configs, notes } = await plan({
+					files: { ...places, "src/init.luau": "" },
+					choices: { kind: "model" },
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
+				expect(notes).toContainEqual(
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is."
+				);
+			});
+
+			it("should leave them alone beside default.project.json, which init lifts", async () => {
+				const { configs, notes } = await plan({
+					files: { ...places, "default.project.json": place },
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
+				expect(notes).toContainEqual(
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is."
+				);
+			});
+
+			it("should lift only a project file whose root is a DataModel", async () => {
+				const { configs } = await plan({
+					files: {
+						"lobby.project.json": "{ not json",
+						"match.project.json": { name: "match", tree: {} },
+					},
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
 			});
 
 			it("should leave the run step alone for a project file that is no place", async () => {
@@ -346,15 +457,13 @@ describe("ProjectSetup plan", () => {
 				expect(notes.join("\n")).not.toContain("none of them");
 			});
 
-			it("should name the lines that keep them in .gitignore's next step", async () => {
+			it("should count them as written by Rogen in .gitignore's next step", async () => {
 				const { nextSteps } = await plan({
 					files: { ...places, ".gitignore": "node_modules\n" },
 				});
 
-				expect(nextSteps.edits).toContainEqual(
-					expect.stringContaining(
-						"then !/lobby.project.json and !/match.project.json"
-					)
+				expect(nextSteps.edits).toContain(
+					"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
 				);
 			});
 		});
@@ -864,6 +973,56 @@ describe("ProjectSetup ask", () => {
 		expect(
 			await askIn({}, new MockPromptService({ sample: CANCEL }))
 		).toBeUndefined();
+	});
+
+	describe("place project files", () => {
+		const place = JSON.stringify({ tree: { $className: "DataModel" } });
+
+		it("should answer nothing when the language question is cancelled", async () => {
+			expect(
+				await askIn(
+					{ "lobby.project.json": place },
+					new MockPromptService({ language: CANCEL })
+				)
+			).toBeUndefined();
+		});
+
+		it("should refuse a language it doesn't know", async () => {
+			await expect(
+				askProject({
+					files: { "lobby.project.json": place },
+					choices: { language: "lua" as never },
+				})
+			).rejects.toMatchObject({
+				message: expect.stringContaining("'lua' is not"),
+			});
+		});
+
+		it("should refuse a place whose tree it can't read", async () => {
+			await expect(
+				askProject({
+					files: {
+						"lobby.project.json": {
+							tree: { $className: "DataModel", Lobby: 1 },
+						},
+					},
+				})
+			).rejects.toThrow("init.projectUnreadable");
+		});
+
+		it("should name each place's release config after the place", async () => {
+			const { files } = await plan({
+				workspace: { ...luau, testRunner: "Jest" },
+				files: {
+					"lobby.project.json": place,
+					"src/Main.server.luau": "",
+				},
+			});
+
+			expect(files.map(({ fileName }) => fileName)).toContain(
+				"lobby.release.rogen.json"
+			);
+		});
 	});
 
 	it.each([

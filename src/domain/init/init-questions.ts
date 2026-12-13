@@ -31,11 +31,6 @@ function oneOf<T extends string>(
 	);
 }
 
-export interface UnplacedCode {
-	readonly one?: string;
-	readonly several?: string;
-}
-
 export class InitQuestions {
 	readonly decided: InitDecision[] = [];
 
@@ -55,10 +50,6 @@ export class InitQuestions {
 		return essential ? this.review.essential : this.review.quick;
 	}
 
-	private sees(essential: boolean): boolean {
-		return essential || this.review?.mode !== "quick";
-	}
-
 	private ask<T>(
 		essential: boolean,
 		prompt: (view: PromptService) => Promise<T | undefined>
@@ -71,7 +62,8 @@ export class InitQuestions {
 		value: T,
 		flag: string
 	): T {
-		this.decided.push({ question, value, flag });
+		if (!this.decided.some((decision) => decision.question === question))
+			this.decided.push({ question, value, flag });
 		return value;
 	}
 
@@ -137,28 +129,15 @@ export class InitQuestions {
 		);
 	}
 
-	private placesEssential(directory: InitDirectory): boolean {
-		return !directory.holdsCode;
-	}
-
-	showsPlaces(directory: InitDirectory): boolean {
-		return (
-			this.interactive &&
-			this.choices.places === undefined &&
-			this.sees(this.placesEssential(directory))
-		);
-	}
-
 	async places(
 		directory: InitDirectory,
-		language: Language,
-		unplaced: UnplacedCode
+		language: Language
 	): Promise<boolean | undefined> {
 		const given = this.choices.places;
 		if (given !== undefined) return given;
 		if (!this.interactive)
 			return this.decide("places", false, booleanFlag("--places", true));
-		const answer = await this.ask(this.placesEssential(directory), (view) =>
+		const answer = await this.ask(true, (view) =>
 			view.select<"one" | "several">({
 				id: "places",
 				message: "One place or several?",
@@ -166,12 +145,12 @@ export class InitQuestions {
 					{
 						value: "one",
 						label: "One place",
-						hint: `${directory.defaultSourcePath(language)}${unplaced.one ? `, leaves out ${unplaced.one}` : ""}`,
+						hint: directory.defaultSourcePath(language),
 					},
 					{
 						value: "several",
 						label: "Several places",
-						hint: `src/${COMMON_FOLDER} and src/${FIRST_PLACE}${unplaced.several ? `, leaves out ${unplaced.several}` : ""}`,
+						hint: `src/${COMMON_FOLDER} and src/${FIRST_PLACE}`,
 					},
 				],
 				initialValue: "one",

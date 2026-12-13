@@ -27,7 +27,7 @@ const askInitChoices = async (prompts: MockPromptService, context: Context) => {
 		questionsOf(prompts, prompts.isInteractive, { sample: false }),
 		fileSystem
 	);
-	return setup.ask();
+	return (await setup.ask()).map((projects) => projects?.[0]);
 };
 
 const defaultInitChoices = async (

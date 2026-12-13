@@ -95,11 +95,6 @@ select language: Which language?
   choice roblox-ts: roblox-ts
   initial: "luau"
   answered: (default)
-select places: One place or several?
-  choice one: One place (src)
-  choice several: Several places (src/common and src/lobby, leaves out src/Inventory)
-  initial: "one"
-  answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
   answered: (default)
@@ -175,11 +170,6 @@ select language: Which language?
   choice luau: Luau
   choice roblox-ts: roblox-ts
   initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src)
-  choice several: Several places (src/common and src/lobby, leaves out src/Inventory)
-  initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
@@ -367,173 +357,6 @@ file default.rogen.json
   |   }
   | }
 
-### dismiss "places" in the customize
-select (no id): Create this project?
-  description| Luau, one place
-  description| 
-  description| src
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   default.rogen.json, .gitignore, AGENTS.md
-  description| Runs     git init
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: customize
-select language: Which language?
-  choice luau: Luau
-  choice roblox-ts: roblox-ts
-  initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src)
-  choice several: Several places (src/common and src/lobby, leaves out src/Inventory)
-  initial: "one"
-  answered: (dismissed)
-select (no id): Create this project?
-  description| Luau, one place
-  description| 
-  description| src
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   default.rogen.json, .gitignore, AGENTS.md
-  description| Runs     git init
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: yes
-== result
-action: create
-directory: <dir>
-asked: true
-gitInit: true
-summary:
-  Project: Luau, one place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-configs:
-  default.rogen.json
-directories:
-  src
-next steps:
-  directory: (here)
-  run: rogen serve
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-file .gitignore
-file AGENTS.md
-file default.rogen.json
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel"
-  |   }
-  | }
-
-### customize and change "places"
-select (no id): Create this project?
-  description| Luau, one place
-  description| 
-  description| src
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   default.rogen.json, .gitignore, AGENTS.md
-  description| Runs     git init
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: customize
-select language: Which language?
-  choice luau: Luau
-  choice roblox-ts: roblox-ts
-  initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src)
-  choice several: Several places (src/common and src/lobby, leaves out src/Inventory)
-  initial: "one"
-  answered: several
-confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  initial: true
-  answered: (default)
-select (no id): Create this project?
-  description| Luau, several places
-  description| 
-  description| src/common, src/lobby
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   lobby.rogen.json, .gitignore, AGENTS.md, src/, .vscode/
-  description| Runs     git init
-  description| Warning  src/Inventory holds code outside the source paths and mounts, so it
-  description|          is not placed. Move it into src/common, or add its folder to
-  description|          "sourcePaths".
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: yes
-== result
-action: create
-directory: <dir>
-asked: true
-gitInit: true
-summary:
-  Project: Luau, several places
-  Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-configs:
-  lobby.rogen.json
-warnings:
-  warning init.codeOutsideSourcePaths at lobby.rogen.json
-    src/Inventory holds code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-next steps:
-  directory: (here)
-  run: rogen serve lobby
-  edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-file src/common/.gitkeep
-file src/lobby/.gitkeep
-file .gitignore
-file .vscode/settings.json
-file AGENTS.md
-file lobby.rogen.json
-  | {
-  |   "name": "lobby",
-  |   "sourcePaths": [
-  |     "src/common",
-  |     "src/lobby"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel"
-  |   }
-  | }
-
 ### dismiss "agentRules" in the customize
 select (no id): Create this project?
   description| Luau, one place
@@ -555,11 +378,6 @@ select language: Which language?
   choice luau: Luau
   choice roblox-ts: roblox-ts
   initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src)
-  choice several: Several places (src/common and src/lobby, leaves out src/Inventory)
-  initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
@@ -636,11 +454,6 @@ select language: Which language?
   choice luau: Luau
   choice roblox-ts: roblox-ts
   initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src)
-  choice several: Several places (src/common and src/lobby, leaves out src/Inventory)
-  initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
@@ -802,11 +615,6 @@ select language: Which language?
   choice roblox-ts: roblox-ts
   initial: "luau"
   answered: (default)
-select places: One place or several?
-  choice one: One place (src, leaves out game and lib)
-  choice several: Several places (src/common and src/lobby, leaves out game and lib)
-  initial: "one"
-  answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
   answered: (default)
@@ -890,11 +698,6 @@ select language: Which language?
   choice luau: Luau
   choice roblox-ts: roblox-ts
   initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src, leaves out game and lib)
-  choice several: Several places (src/common and src/lobby, leaves out game and lib)
-  initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
@@ -1101,184 +904,6 @@ file default.rogen.json
   |   }
   | }
 
-### dismiss "places" in the customize
-select (no id): Create this project?
-  description| Luau, one place
-  description| 
-  description| src
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   default.rogen.json, .gitignore, AGENTS.md, src/
-  description| Runs     git init
-  description| Warning  game and lib hold code outside the source paths and mounts, so it
-  description|          is not placed. Move it into src, or add its folder to
-  description|          "sourcePaths".
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: customize
-select language: Which language?
-  choice luau: Luau
-  choice roblox-ts: roblox-ts
-  initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src, leaves out game and lib)
-  choice several: Several places (src/common and src/lobby, leaves out game and lib)
-  initial: "one"
-  answered: (dismissed)
-select (no id): Create this project?
-  description| Luau, one place
-  description| 
-  description| src
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   default.rogen.json, .gitignore, AGENTS.md, src/
-  description| Runs     git init
-  description| Warning  game and lib hold code outside the source paths and mounts, so it
-  description|          is not placed. Move it into src, or add its folder to
-  description|          "sourcePaths".
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: yes
-== result
-action: create
-directory: <dir>
-asked: true
-gitInit: true
-summary:
-  Project: Luau, one place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-configs:
-  default.rogen.json
-warnings:
-  warning init.codeOutsideSourcePaths at default.rogen.json
-    game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
-next steps:
-  directory: (here)
-  run: rogen serve
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-file src/.gitkeep
-file .gitignore
-file AGENTS.md
-file default.rogen.json
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel"
-  |   }
-  | }
-
-### customize and change "places"
-select (no id): Create this project?
-  description| Luau, one place
-  description| 
-  description| src
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   default.rogen.json, .gitignore, AGENTS.md, src/
-  description| Runs     git init
-  description| Warning  game and lib hold code outside the source paths and mounts, so it
-  description|          is not placed. Move it into src, or add its folder to
-  description|          "sourcePaths".
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: customize
-select language: Which language?
-  choice luau: Luau
-  choice roblox-ts: roblox-ts
-  initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src, leaves out game and lib)
-  choice several: Several places (src/common and src/lobby, leaves out game and lib)
-  initial: "one"
-  answered: several
-confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  initial: true
-  answered: (default)
-select (no id): Create this project?
-  description| Luau, several places
-  description| 
-  description| src/common, src/lobby
-  description|   server       → ServerScriptService
-  description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/Shared
-  description|   other files  → ReplicatedStorage/Shared
-  description| 
-  description| Writes   lobby.rogen.json, .gitignore, AGENTS.md, src/, .vscode/
-  description| Runs     git init
-  description| Warning  game and lib hold code outside the source paths and mounts, so it
-  description|          is not placed. Move it into src/common, or add its folder to
-  description|          "sourcePaths".
-  choice yes: Yes
-  choice customize: Customize
-  choice cancel: Cancel
-  initial: "yes"
-  answered: yes
-== result
-action: create
-directory: <dir>
-asked: true
-gitInit: true
-summary:
-  Project: Luau, several places
-  Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-configs:
-  lobby.rogen.json
-warnings:
-  warning init.codeOutsideSourcePaths at lobby.rogen.json
-    game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src/common, or add its folder to "sourcePaths".
-next steps:
-  directory: (here)
-  run: rogen serve lobby
-  edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place
-file src/common/.gitkeep
-file src/lobby/.gitkeep
-file .gitignore
-file .vscode/settings.json
-file AGENTS.md
-file lobby.rogen.json
-  | {
-  |   "name": "lobby",
-  |   "sourcePaths": [
-  |     "src/common",
-  |     "src/lobby"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel"
-  |   }
-  | }
-
 ### dismiss "agentRules" in the customize
 select (no id): Create this project?
   description| Luau, one place
@@ -1303,11 +928,6 @@ select language: Which language?
   choice luau: Luau
   choice roblox-ts: roblox-ts
   initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src, leaves out game and lib)
-  choice several: Several places (src/common and src/lobby, leaves out game and lib)
-  initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
@@ -1392,11 +1012,6 @@ select language: Which language?
   choice luau: Luau
   choice roblox-ts: roblox-ts
   initial: "luau"
-  answered: (default)
-select places: One place or several?
-  choice one: One place (src, leaves out game and lib)
-  choice several: Several places (src/common and src/lobby, leaves out game and lib)
-  initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
@@ -3369,11 +2984,6 @@ select language: Which language?
   choice roblox-ts: roblox-ts (found tsconfig.json and roblox-ts)
   initial: "roblox-ts"
   answered: luau
-select places: One place or several?
-  choice one: One place (src, leaves out include and out)
-  choice several: Several places (src/common and src/lobby, leaves out include, out, src/Inventory and src/Trading)
-  initial: "one"
-  answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
   initial: true
   answered: (default)

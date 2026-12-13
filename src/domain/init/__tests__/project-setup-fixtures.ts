@@ -74,7 +74,7 @@ const setupIn = async ({
 		),
 		detected,
 		await codeFinderOf(fileSystem).layoutOf(directory, detected),
-		tracksProjectFile
+		tracksProjectFile ? [PROJECT_FILE] : []
 	);
 	const setup = setupOf(
 		target,
@@ -88,12 +88,16 @@ const setupIn = async ({
 	return { setup, target };
 };
 
-export const askProject = async (
+export const askProjects = async (
 	spec: ProjectSpec = {}
-): Promise<SetupProject> => {
+): Promise<readonly SetupProject[]> => {
 	const { setup } = await setupIn(spec);
 	return (await setup.ask()).unwrap()!;
 };
+
+export const askProject = async (
+	spec: ProjectSpec = {}
+): Promise<SetupProject> => (await askProjects(spec))[0];
 
 export const planResult = async (spec: ProjectSpec = {}) => {
 	const { setup, target } = await setupIn(spec);

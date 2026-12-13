@@ -1,0 +1,98 @@
+$ rogen init --non-interactive
+exit 0
+stdout:
+  rogen init
+  Lifting arena.project.json into arena.rogen.json, since Rogen replaces arena.project.json on every write.
+  Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
+  Left out src/lobby with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
+  Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
+  Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
+  Left out src/arena with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
+  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Initialized a git repository.
+  Wrote arena.project.json.
+  Wrote lobby.project.json.
+  Next steps
+    Run each in its own terminal:
+      rogen serve arena
+      rogen serve lobby
+    In Studio, press Connect in the Rojo plugin.
+    Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 4 files.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  .git/
+  .gitignore
+  AGENTS.md
+  arena.project.json
+  arena.rogen.json
+  lobby.project.json
+  lobby.rogen.json
+
+arena.rogen.json:
+{
+  "name": "Arena",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "shared": "ReplicatedStorage/Shared",
+    "arena": "ServerScriptService/Arena",
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {},
+    "ServerScriptService": {}
+  },
+  "globIgnorePaths": [
+    "src/lobby"
+  ]
+}
+
+lobby.rogen.json:
+{
+  "name": "Lobby",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "shared": "ReplicatedStorage/Shared",
+    "lobby": "ServerScriptService/Lobby",
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {},
+    "ServerScriptService": {}
+  },
+  "globIgnorePaths": [
+    "src/arena"
+  ]
+}
+
+$ rojo sourcemap arena.project.json
+Arena: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Util: ModuleScript  <- src/shared/Util.luau
+  ServerScriptService: ServerScriptService
+    Arena: Folder
+      Arena: Script  <- src/arena/Arena.server.luau
+
+$ rojo sourcemap lobby.project.json
+Lobby: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Util: ModuleScript  <- src/shared/Util.luau
+  ServerScriptService: ServerScriptService
+    Lobby: Folder
+      Lobby: Script  <- src/lobby/Lobby.server.luau

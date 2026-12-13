@@ -7,6 +7,7 @@ import {
 	DEFAULT_PROJECT_FILE,
 	configFileName,
 } from "../config/config.js";
+import { projectFileName } from "../rojo/rojo-project.js";
 import { DerivedRoutes } from "./derived-routes.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
 import { InitKind } from "./init-service.js";
@@ -27,6 +28,12 @@ export interface ProcessedOutput {
 	readonly config: string;
 }
 
+/** One of the place project files init lifts where no default.project.json is. */
+export interface LiftedPlace {
+	readonly place: string;
+	readonly lifted: readonly string[];
+}
+
 export interface CarriedCode {
 	readonly capturedKeys: readonly string[];
 	readonly processed?: ProcessedOutput;
@@ -44,16 +51,30 @@ const BUILD_COMMANDS: Readonly<
 };
 
 export class CarriedProject implements SetupProject {
-	readonly configFile = DEFAULT_CONFIG_FILE;
-	readonly projectFile = DEFAULT_PROJECT_FILE;
-
 	constructor(
 		readonly kind: InitKind,
 		readonly tree: CarriedTree,
 		readonly code: ProjectCode,
 		readonly writes: ProjectWrites,
-		private readonly carried: CarriedCode
+		private readonly carried: CarriedCode,
+		private readonly among?: LiftedPlace
 	) {}
+
+	get configFile(): string {
+		return this.among
+			? configFileName(this.among.place)
+			: DEFAULT_CONFIG_FILE;
+	}
+
+	get projectFile(): string {
+		return this.among
+			? projectFileName(this.among.place)
+			: DEFAULT_PROJECT_FILE;
+	}
+
+	get outputPrefix(): string {
+		return this.among ? `${this.among.place}.` : "";
+	}
 
 	get takesRoutes(): boolean {
 		return this.tree.kind !== "template" && this.tree.project.takesRoutes;
@@ -97,11 +118,20 @@ export class CarriedProject implements SetupProject {
 	}
 
 	summarise(builder: InitPlanBuilder): void {
-		const { kind, tree } = this;
+		const { kind, tree, among } = this;
+		if (among && among.lifted[0] !== this.projectFile) return;
 		const project = [
 			this.code.language.copy.label,
-			kind === "place" ? "one place" : `a ${kind}`,
-			...(tree.kind === "lift" ? [`from ${tree.from}`] : []),
+			among && among.lifted.length > 1
+				? `${among.lifted.length} places`
+				: kind === "place"
+					? "one place"
+					: `a ${kind}`,
+			...(among
+				? [`from ${joinedWithAnd(among.lifted)}`]
+				: tree.kind === "lift"
+					? [`from ${tree.from}`]
+					: []),
 		];
 		builder.addSummary({ area: "Project", text: project.join(", ") });
 	}
@@ -111,7 +141,7 @@ export class CarriedProject implements SetupProject {
 		const { processed, keptCode, unmounted } = this.carried;
 		const { sourcePaths } = this.code;
 		if (tree.kind === "lift") {
-			builder.setLiftedFrom(tree.from);
+			builder.addLiftedFrom(tree.from);
 			builder.setAction("lift");
 		}
 		for (const note of code.notes) builder.addNote(note);
@@ -175,7 +205,9 @@ export class CarriedProject implements SetupProject {
 			...(compiler ? [compiler.compileCommand] : []),
 			this.processedPath
 				? `rogen serve ${PROCESSED_OUTPUT}`
-				: "rogen serve"
+				: this.among
+					? `rogen serve ${this.among.place}`
+					: "rogen serve"
 		);
 	}
 

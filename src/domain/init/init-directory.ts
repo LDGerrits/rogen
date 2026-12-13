@@ -23,7 +23,7 @@ export class InitDirectory {
 		private readonly entries: ReadonlySet<string>,
 		readonly workspace: DetectedWorkspace,
 		readonly layout: DirectoryLayout,
-		readonly tracksProjectFile: boolean,
+		private readonly trackedProjectFiles: readonly string[],
 		caseInsensitive = ignoresPathCase,
 		readonly trackedFolders: readonly string[] = []
 	) {
@@ -50,6 +50,12 @@ export class InitDirectory {
 					!except.some((own) => samePath(name, own))
 			)
 			.sort();
+	}
+
+	tracks(projectFile: string): boolean {
+		return this.trackedProjectFiles.some((file) =>
+			samePath(file, projectFile)
+		);
 	}
 
 	get hasHandWrittenProject(): boolean {

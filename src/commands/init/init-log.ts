@@ -268,7 +268,7 @@ export class InitLog implements InitReporter {
 			this.logService.outro(
 				`Wrote ${files}, but ${inCode ? "errors in the code stop the project file" : "writing the project file failed"}.${
 					plan.liftedFrom
-						? ` ${plan.liftedFrom} is as it was, so Rojo still reads it.`
+						? ` ${joinedWithAnd(plan.liftedFrom)} ${plan.liftedFrom.length === 1 ? "is as it was, so Rojo still reads it" : "are as they were, so Rojo still reads them"}.`
 						: ""
 				} ${inCode || unwritable ? "Fix the errors above" : `Fix ${joinedWithAnd(run.outcomes.filter(isFailed).map(({ file }) => path.basename(file)))}`} and run 'rogen write'.`
 			);

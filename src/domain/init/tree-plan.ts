@@ -6,7 +6,6 @@ import {
 	warningDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
 import {
-	DEFAULT_CONFIG_FILE,
 	DEFAULT_SOURCE_PATH,
 	RogenConfig,
 } from "../config/config.js";
@@ -54,6 +53,7 @@ interface TreeInputs {
 	readonly derived: DerivedRoutes | undefined;
 	readonly landings: readonly string[];
 	readonly bare: readonly string[];
+	readonly configFile: string;
 }
 
 const describeMount = ({ instancePath }: MountedPath): string =>
@@ -81,6 +81,7 @@ export class TreePlan {
 		derived,
 		landings,
 		bare,
+		configFile,
 	}: TreeInputs): TreePlan {
 		switch (tree.kind) {
 			case "lift":
@@ -91,7 +92,8 @@ export class TreePlan {
 					dirs,
 					derived,
 					landings,
-					bare
+					bare,
+					configFile
 				);
 			case "template":
 				return new TreePlan(
@@ -116,7 +118,8 @@ export class TreePlan {
 		dirs: readonly string[],
 		derived: DerivedRoutes | undefined,
 		landings: readonly string[],
-		bare: readonly string[]
+		bare: readonly string[],
+		configFile: string
 	): TreePlan {
 		const { project } = tree;
 		const stripped = project.withoutNodesIn(dirs);
@@ -178,19 +181,20 @@ export class TreePlan {
 			({ mount }) => !restoredPlaces.has(placeOf(mount))
 		);
 		const { added, skipped } = mounted;
-		const resource = tree.kind === "lift" ? tree.from : DEFAULT_CONFIG_FILE;
+		const resource = tree.kind === "lift" ? tree.from : configFile;
 		return new TreePlan(
 			mounted.project.toConfig(),
 			[
 				...(tree.kind === "lift"
 					? TreePlan.liftNotes(
 							tree.from,
+							configFile,
 							project,
 							leftOut,
 							leftOutDirs
 						)
 					: [
-							`${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, so ${DEFAULT_CONFIG_FILE} places its folders where the project file of 'rojo init' does.`,
+							`${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, so ${configFile} places its folders where the project file of 'rojo init' does.`,
 						]),
 				...(routedMounts.length > 0
 					? [
@@ -214,27 +218,25 @@ export class TreePlan {
 						]
 					: []),
 				...(added.length > 0
-					? [
-							`Added ${joinedWithAnd(added)} to ${DEFAULT_CONFIG_FILE}.`,
-						]
+					? [`Added ${joinedWithAnd(added)} to ${configFile}.`]
 					: []),
 				...(skipped.length > 0
 					? [
-							`Didn't add ${joinedWithAnd(skipped)} to ${DEFAULT_CONFIG_FILE}, since it already has ${skipped.length === 1 ? "a node" : "nodes"} there.`,
+							`Didn't add ${joinedWithAnd(skipped)} to ${configFile}, since it already has ${skipped.length === 1 ? "a node" : "nodes"} there.`,
 						]
 					: []),
 			],
 			stripped
 				? []
 				: [
-						`Remove the nodes in the tree of ${DEFAULT_CONFIG_FILE} that point into ${joinedWithOr(dirs)}; Rogen generates those now.`,
+						`Remove the nodes in the tree of ${configFile} that point into ${joinedWithOr(dirs)}; Rogen generates those now.`,
 					],
 			[
 				...dropped.map(({ node, mount }) =>
 					warningDiagnostic(
 						"init.settingsDropped",
 						{ resource },
-						`${node} set ${joinedWithAnd(Object.keys(mount.settings))}, which ${DEFAULT_CONFIG_FILE} drops, since no route lands on it. Add them to its tree by hand.`
+						`${node} set ${joinedWithAnd(Object.keys(mount.settings))}, which ${configFile} drops, since no route lands on it. Add them to its tree by hand.`
 					)
 				),
 				...TreePlan.narrowedWarnings(resource, derived, landings),
@@ -244,16 +246,17 @@ export class TreePlan {
 
 	private static liftNotes(
 		from: string,
+		configFile: string,
 		project: StarterProject,
 		leftOut: readonly string[],
 		leftOutDirs: readonly string[]
 	): string[] {
 		return [
-			`Lifting ${from} into ${DEFAULT_CONFIG_FILE}, since Rogen replaces ${from} on every write.`,
+			`Lifting ${from} into ${configFile}, since Rogen replaces ${from} on every write.`,
 			...(project.takesRoutes
 				? []
 				: [
-						`The root of ${from} is not a DataModel, so ${DEFAULT_CONFIG_FILE} keeps its tree and adds no routes.`,
+						`The root of ${from} is not a DataModel, so ${configFile} keeps its tree and adds no routes.`,
 					]),
 			...(leftOut.length > 0
 				? [

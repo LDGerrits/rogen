@@ -1,0 +1,12 @@
+{
+	"name": "Lobby",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Shared": { "$path": "src/shared" }
+		},
+		"ServerScriptService": {
+			"Lobby": { "$path": "src/lobby" }
+		}
+	}
+}

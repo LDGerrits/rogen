@@ -1,1 +1,1 @@
-{"name": "test", "tree": {"$className": "DataModel"}}
+{"name": "test", "tree": {"$path": "src/Lib"}}

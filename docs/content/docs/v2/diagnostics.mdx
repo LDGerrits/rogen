@@ -1006,7 +1006,7 @@ Check that the file is writable, and that no other program locks it.
 
 ## Init
 
-These diagnostics come from `rogen init`, which starts projects and lifts a hand-written `default.project.json` into a config.
+These diagnostics come from `rogen init`, which starts projects and lifts a hand-written `default.project.json`, or each place project file where there is none, into a config.
 
 ### `init.configExists` [#init-configexists]
 
@@ -1042,7 +1042,7 @@ Fix the file's permissions or its contents. To start a new project instead, move
 
 ### `init.liftDiffers` [#init-liftdiffers]
 
-Error. `init` found a hand-written `default.project.json`, and the `default.rogen.json` it would write puts at least one file in another place than Rojo does. `init` compares what Rojo reads from the project file (`rojo sourcemap --include-non-scripts`) with where the new config would place the same files, and writes nothing when they differ, since the lifted project would build another place. `--dry-run` shows the same error.
+Error. `init` found a hand-written project file, such as `default.project.json`, and the config it would write from it puts at least one file in another place than Rojo does. `init` compares what Rojo reads from the project file (`rojo sourcemap --include-non-scripts`) with where the new config would place the same files, and writes nothing when they differ, since the lifted project would build another place. `--dry-run` shows the same error.
 
 ```
 error: the config init would write builds a different place than default.project.json (2 instances differ), so init writes nothing. Keep using default.project.json, which Rogen runs as Rojo does, or report this project. (init.liftDiffers)

@@ -23,7 +23,7 @@ import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { ConfigService } from "../config/config-service.js";
-import { DEFAULT_PROJECT_FILE } from "../config/config.js";
+import { isProjectFileName } from "../rojo/rojo-project.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import { WriteService } from "../write/write-service.js";
 import { isRouteRespelling } from "../write/write.js";
@@ -403,8 +403,11 @@ export class CoreInitService implements InitService {
 				await this.instantiationService
 					.createInstance(CodeFinder)
 					.layoutOf(directory, workspace),
-				entries.has(DEFAULT_PROJECT_FILE) &&
-					(await this.git.tracks(directory, DEFAULT_PROJECT_FILE)),
+				await this.trackedAmong(
+					directory,
+					entries,
+					[...entries].filter(isProjectFileName)
+				),
 				undefined,
 				await this.trackedAmong(directory, entries, [
 					...(workspace.packageManager?.installedDirs ?? []),
@@ -514,16 +517,20 @@ export class CoreInitService implements InitService {
 		plan: InitPlan,
 		check: LiftCheck
 	): Promise<Result<InitPlan, Error>> {
-		const file = plan.liftedFrom;
-		if (file === undefined) return ok(plan);
+		const files = plan.liftedFrom ?? [];
+		if (files.length === 0) return ok(plan);
 		const draft = this.writeService.openDraft(draftOf(plan));
 		try {
-			const verdict = await check.verdict(plan, file, draft);
-			if (verdict.kind === "differs")
-				return err(new DiagnosticsError([verdict.error]));
+			const notes: string[] = [];
+			for (const file of files) {
+				const verdict = await check.verdict(plan, file, draft);
+				if (verdict.kind === "differs")
+					return err(new DiagnosticsError([verdict.error]));
+				if (verdict.kind === "unchecked") notes.push(verdict.note);
+			}
 			return ok(
-				verdict.kind === "unchecked"
-					? { ...plan, notes: [...plan.notes, verdict.note] }
+				notes.length > 0
+					? { ...plan, notes: [...plan.notes, ...notes] }
 					: plan
 			);
 		} finally {
