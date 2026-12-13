@@ -1,7 +1,6 @@
 import path from "path";
 import { JsoncComments } from "../../base/jsonc-comments.js";
 import { UsageError } from "../../base/errors.js";
-import { containsPosix, normalizeDir } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { parse } from "../../base/jsonc.js";
 import { getOwn, isObject } from "../../base/objects.js";
@@ -13,7 +12,6 @@ import {
 import {
 	DEFAULT_PROJECT_FILE,
 	projectStem,
-	DEFAULT_SOURCE_PATH,
 	RogenConfig,
 	configFileContent,
 	configFileName,
@@ -21,30 +19,19 @@ import {
 import { RojoFile } from "../rojo/rojo.js";
 import { projectFileName } from "../rojo/rojo-project.js";
 import { SyncRules } from "../rojo/sync-rules.js";
-import { Language, Mount, PlannedFile } from "../toolchain/toolchain.js";
-import { CarriedProject, CarriedTree, LiftedPlace } from "./carried-project.js";
-import { GreeterSample } from "./greeter-sample.js";
-import { SampleGame } from "./sample-game.js";
+import { CarriedProject } from "./carried-project.js";
+import { CarriedProjectReader } from "./carried-project-reader.js";
 import { InitDirectory } from "./init-directory.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
 import { OutputConfigs, RELEASE_OUTPUT } from "./output-configs.js";
 import { InitQuestions } from "./init-questions.js";
 import { InitKind } from "./init-service.js";
-import { NewStarter } from "./new-starter.js";
-import { LISTED_SHOWN, ProjectCode, SetupProject } from "./project-code.js";
-import { ProjectFiles } from "./project-files.js";
-import { IgnoredFiles, ProjectTemplate } from "./project-template.js";
+import { NewStarterReader } from "./new-starter-reader.js";
+import { LISTED_SHOWN, SetupProject } from "./project-code.js";
 import { StarterProject } from "./starter-project.js";
 import { ProjectReader } from "./project-reader.js";
 import { Setup } from "./setup.js";
-import { RobloxTsStarter } from "./roblox-ts-starter.js";
-import { STANDARD_ROUTE_IDS, StartingRoutes } from "./starting-routes.js";
-import { StarterPlaces, StartingPlaces } from "./starter-places.js";
-import { ProcessedFolder } from "./processed-folder.js";
-import { DerivedRoutes } from "./derived-routes.js";
-import { MountedCode } from "./mounted-code.js";
-import { CodeFinder } from "./code-finder.js";
-import { UnmountedFiles } from "./unmounted-files.js";
+import { StartingRoutes } from "./starting-routes.js";
 import { ProjectTree, TreeChoice, TreePlan } from "./tree-plan.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
@@ -74,34 +61,6 @@ type ReadChoice =
 			readonly project: StarterProject;
 	  };
 
-function mountsOf(directory: InitDirectory, language: Language): Mount[] {
-	return [
-		...language.mounts(),
-		...directory.workspace.packageMounts(language),
-	];
-}
-
-function ignoredFilesOf(
-	directory: InitDirectory,
-	language: Language,
-	handWritten: readonly string[]
-): IgnoredFiles {
-	const { workspace } = directory;
-	const robloxTs = RobloxTsStarter.of(language) !== undefined;
-	return {
-		compiled: robloxTs
-			? RobloxTsStarter.ignored(language.compiler?.outDir)
-			: [],
-		installed: [
-			...(robloxTs || workspace.nodeModules ? ["node_modules"] : []),
-			...(workspace.packageManager?.installedDirs ?? []),
-		]
-			.filter((dir) => !directory.trackedFolders.includes(dir))
-			.map((dir) => `/${dir}`),
-		handWritten,
-	};
-}
-
 const defined = <T>(value: T | undefined): value is T => value !== undefined;
 
 const GITKEEP = ".gitkeep";
@@ -111,11 +70,10 @@ const isServerScript = (name: string): boolean => {
 	return file.isLuau && file.scriptSuffix === "server";
 };
 
-const LIFTED_HERE = `${DEFAULT_PROJECT_FILE} is here, which init lifts.`;
-
 export class ProjectSetup implements Setup<readonly SetupProject[]> {
-	private readonly files: ProjectFiles;
 	private readonly reader: ProjectReader;
+	private readonly carried: CarriedProjectReader;
+	private readonly starter: NewStarterReader;
 
 	constructor(
 		private readonly directory: InitDirectory,
@@ -125,13 +83,19 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		@InstantiationService
 		private readonly instantiationService: InstantiationService
 	) {
-		this.files = instantiationService.createInstance(
-			ProjectFiles,
-			directory.path
-		);
 		this.reader = instantiationService.createInstance(
 			ProjectReader,
 			directory.path
+		);
+		this.carried = instantiationService.createInstance(
+			CarriedProjectReader,
+			directory,
+			questions
+		);
+		this.starter = instantiationService.createInstance(
+			NewStarterReader,
+			directory,
+			questions
 		);
 	}
 
@@ -175,7 +139,7 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		const files = places.map(({ from }) => from);
 		const projects: CarriedProject[] = [];
 		for (const { from, project } of places) {
-			const carried = await this.carried(
+			const carried = await this.carried.read(
 				{
 					kind: "lift",
 					from,
@@ -209,270 +173,8 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		if (language.isErr()) return language;
 		if (language.value === undefined) return ok(undefined);
 		return tree.value.kind === "new"
-			? this.newStarter(language.value)
-			: this.carried(tree.value, kind, language.value);
-	}
-
-	private async carried(
-		tree: CarriedTree,
-		kind: InitKind,
-		language: Language,
-		among?: LiftedPlace
-	): Promise<Result<CarriedProject, UsageError>> {
-		const { directory, questions } = this;
-		const first =
-			!among || (tree.kind === "lift" && among.lifted[0] === tree.from);
-		const liftedFiles =
-			among?.lifted ?? (tree.kind === "lift" ? [tree.from] : []);
-		if (questions.choices.places === true)
-			return err(
-				new UsageError(
-					`--places ${
-						among
-							? `starts a new tree, and init lifts ${joinedWithAnd(among.lifted)} here. Move ${among.lifted.length === 1 ? "it" : "them"} away first, or leave --places out.`
-							: this.noPlacesBecause(kind, language, false)
-					}`
-				)
-			);
-		if (questions.choices.sample === true)
-			return err(
-				new UsageError(
-					kind === "place"
-						? "--sample adds the sample to a new project, and init keeps the tree this folder has. Leave --sample out."
-						: `--sample is for a place, not for a ${kind}.`
-				)
-			);
-		const compiledPath = language.compiler?.outDir;
-		const lifted =
-			tree.kind !== "template" && tree.project.takesRoutes
-				? tree.project
-				: undefined;
-		const liftedMounts = lifted?.mountedFolders() ?? [];
-		const processorConfig = among
-			? undefined
-			: directory.workspace.darkluaConfig;
-		const code =
-			lifted && !language.compiler
-				? await this.instantiationService
-						.createInstance(MountedCode, directory.path)
-						.find(
-							lifted,
-							[...directory.workspace.packageDirs],
-							directory.layout.codeFolders,
-							processorConfig !== undefined
-						)
-				: undefined;
-		const sourcePaths = !lifted
-			? []
-			: code && (code.sourcePaths.length > 0 || code.keptOnly)
-				? [...code.sourcePaths]
-				: [directory.defaultSourcePath(language)];
-		const processedFolder = code
-			? code.processed
-			: lifted && processorConfig !== undefined
-				? await this.instantiationService
-						.createInstance(ProcessedFolder, directory.path)
-						.find(
-							sourcePaths,
-							liftedMounts,
-							[compiledPath].filter(defined)
-						)
-				: undefined;
-		const unmounted =
-			lifted && tree.kind === "lift"
-				? await this.instantiationService
-						.createInstance(UnmountedFiles, directory.path)
-						.find(
-							sourcePaths,
-							liftedMounts,
-							lifted.toConfig().globIgnorePaths ?? [],
-							[compiledPath, processedFolder].filter(defined)
-						)
-				: [];
-		const ignoredPaths = [
-			...(lifted?.toConfig().globIgnorePaths ?? []),
-			...unmounted,
-		];
-		const outside =
-			tree.kind === "rojoTemplate"
-				? await this.codeOutside(
-						[
-							...sourcePaths,
-							...liftedMounts,
-							...(await this.reader.mountedBy(
-								directory.otherProjectFiles(
-									DEFAULT_PROJECT_FILE
-								)
-							)),
-						],
-						language,
-						[compiledPath, processedFolder]
-					)
-				: [];
-		const skipGit = questions.skipGit();
-		const template = await this.templateOf(
-			kind,
-			language,
-			[DEFAULT_PROJECT_FILE, ...liftedFiles],
-			compiledPath
-		);
-		const readme = tree.kind === "lift" ? undefined : template.readme;
-		const script =
-			tree.kind === "template" && directory.moduleRoot === undefined
-				? template.script
-				: undefined;
-		const files = first
-			? await this.absent([
-					...(readme ? [readme] : []),
-					...(skipGit ? [] : [template.gitignore]),
-					...(script ? [script] : []),
-				])
-			: [];
-		const routeKeys = STANDARD_ROUTE_IDS.map((id) => language.routeKey(id));
-		const finder = this.instantiationService.createInstance(CodeFinder);
-		const capturedKeys =
-			tree.kind === "lift"
-				? [
-						...(
-							await finder.keySpellings(
-								directory.path,
-								sourcePaths,
-								routeKeys,
-								liftedMounts
-							)
-						).keys(),
-						...(await finder.scriptSuffixKeys(
-							directory.path,
-							sourcePaths,
-							[
-								...((lifted &&
-									DerivedRoutes.of(
-										lifted,
-										sourcePaths
-									)?.routes.keys()) ??
-									[]),
-							],
-							liftedMounts,
-							ignoredPaths
-						)),
-					]
-				: [];
-		return ok(
-			new CarriedProject(
-				kind,
-				tree,
-				await this.codeOf(
-					language,
-					sourcePaths,
-					compiledPath,
-					lifted ? mountsOf(directory, language) : [],
-					outside
-				),
-				{
-					files,
-					emptyFolders: await this.emptyFolders(sourcePaths, files),
-					skipGit,
-					projectFilesHint: await this.files.projectFilesHint(
-						template.ignored.handWritten
-					),
-				},
-				{
-					capturedKeys,
-					...(processedFolder && {
-						processed: {
-							folder: processedFolder,
-							config: processorConfig!,
-						},
-					}),
-					unmounted,
-					bare: await this.bareFolders(finder, liftedMounts),
-					...(tree.kind === "lift" && {
-						comments: await this.reader.commentsIn(tree.from),
-					}),
-				},
-				among
-			)
-		);
-	}
-
-	private async bareFolders(
-		finder: CodeFinder,
-		mounted: readonly string[]
-	): Promise<string[]> {
-		const bare = await Promise.all(
-			mounted.map((folder) =>
-				finder.holdsNoInstances(path.join(this.directory.path, folder))
-			)
-		);
-		return mounted.filter((_, at) => bare[at]);
-	}
-
-	private async newStarter(
-		picked: Language
-	): Promise<Result<NewStarter | undefined, UsageError>> {
-		const { directory, questions } = this;
-		const starter = this.starterFor(picked);
-		const language = starter ? picked.scaffolded!() : picked;
-		const several = await this.severalPlaces(language, starter);
-		if (several.isErr()) return several;
-		if (several.value === undefined) return ok(undefined);
-		const places = several.value
-			? await this.instantiationService
-					.createInstance(StarterPlaces)
-					.plan(directory.path, language, starter)
-			: undefined;
-		const compiledPath = places?.compiledPath ?? language.compiler?.outDir;
-		const sourcePaths = places
-			? [...places.sourcePaths]
-			: [directory.defaultSourcePath(language)];
-		const outside = await this.codeOutside(sourcePaths, language, [
-			compiledPath,
-		]);
-		const sample = await this.wantsSample(language, starter !== undefined);
-		if (sample === undefined) return ok(undefined);
-		if (sample === false && questions.choices.sample === true)
-			return err(
-				new UsageError(
-					"--sample adds the sample to a new project, and this folder already has code or a project. Leave --sample out."
-				)
-			);
-		const skipGit = questions.skipGit();
-		const template = await this.templateOf(
-			"place",
-			language,
-			[],
-			compiledPath
-		);
-		const files = await this.absent([
-			...(skipGit ? [] : [template.gitignore]),
-			...(sample ? this.sampleFiles(language, sourcePaths, places) : []),
-			...(places?.files ?? []),
-		]);
-		return ok(
-			new NewStarter(
-				await this.codeOf(
-					language,
-					sourcePaths,
-					compiledPath,
-					mountsOf(directory, language),
-					outside
-				),
-				{
-					files,
-					emptyFolders: await this.emptyFolders(sourcePaths, files),
-					skipGit,
-					projectFilesHint: await this.files.projectFilesHint(
-						template.ignored.handWritten
-					),
-				},
-				places,
-				sample ? new SampleGame() : undefined,
-				starter && {
-					tool: starter.scaffold(places !== undefined),
-					after: places ? [starter.scripts(places.place)] : [],
-				}
-			)
-		);
+			? this.starter.read(language.value)
+			: this.carried.read(tree.value, kind, language.value);
 	}
 
 	private async placesAmong(files: readonly string[]): Promise<PlaceFile[]> {
@@ -497,177 +199,6 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 				found.push({ from, project: project.value });
 		}
 		return found;
-	}
-
-	private async codeOf(
-		language: Language,
-		sourcePaths: readonly string[],
-		compiledPath: string | undefined,
-		mounts: readonly Mount[],
-		outside: readonly string[]
-	): Promise<ProjectCode> {
-		const keySpellings = await this.instantiationService
-			.createInstance(CodeFinder)
-			.keySpellings(
-				this.directory.path,
-				sourcePaths,
-				STANDARD_ROUTE_IDS.map((id) => language.routeKey(id))
-			);
-		return {
-			language,
-			sourcePaths,
-			...(compiledPath && { compiledPath }),
-			mounts,
-			keySpellings,
-			outside,
-		};
-	}
-
-	private async templateOf(
-		kind: InitKind,
-		language: Language,
-		generated: readonly string[],
-		compiledPath: string | undefined
-	): Promise<ProjectTemplate> {
-		const { directory } = this;
-		const handWritten = await this.files.handWritten(generated, [
-			...directory.workspace.packageDirs,
-			...(directory.workspace.packageManager?.installedDirs ?? []),
-			...[compiledPath].filter(defined),
-		]);
-		return new ProjectTemplate(
-			kind,
-			path.basename(directory.path),
-			ignoredFilesOf(directory, language, handWritten)
-		);
-	}
-
-	private sampleFiles(
-		language: Language,
-		sourcePaths: readonly string[],
-		places: StartingPlaces | undefined
-	): PlannedFile[] {
-		const sample = new GreeterSample(
-			language,
-			path.basename(this.directory.path)
-		);
-		const common = places?.commonSourcePath ?? sourcePaths[0];
-		return [
-			...sample.featureFiles(common),
-			...(places ? sample.place(places.placeSourcePath) : []),
-			sample.readme(
-				common,
-				NewStarter.serveCommand(places),
-				places?.place
-			),
-		];
-	}
-
-	private async emptyFolders(
-		folders: readonly string[],
-		files: readonly PlannedFile[]
-	): Promise<string[]> {
-		const there = await Promise.all(
-			folders.map((folder) =>
-				this.fileSystemService.exists(
-					path.join(this.directory.path, folder)
-				)
-			)
-		);
-		return folders.filter(
-			(folder, at) =>
-				!there[at] &&
-				!files.some(({ fileName }) => containsPosix(folder, fileName))
-		);
-	}
-
-	private noPlacesBecause(
-		kind: InitKind,
-		language: Language,
-		scaffolded: boolean
-	): string | undefined {
-		if (kind !== "place") return `is for a place, not for a ${kind}.`;
-		const later =
-			"Start with a single place, then add places by hand, as the multi-place guide shows.";
-		if (language.compiler && !scaffolded)
-			return `starts a new multi-place ${language.copy.label} project, and this folder already has one. ${later}`;
-		if (this.directory.hasHandWrittenProject)
-			return `starts a new tree, and ${LIFTED_HERE} Move ${DEFAULT_PROJECT_FILE} away first, or leave --places out.`;
-		if (this.directory.layout.templateFolders.length > 0)
-			return `starts a new tree, and ${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, which init keeps. Leave --places out.`;
-		if (this.directory.holdsCode)
-			return `starts a new multi-place project, and this folder already has code. ${later}`;
-		return undefined;
-	}
-
-	private async severalPlaces(
-		language: Language,
-		starter: RobloxTsStarter | undefined
-	): Promise<Result<boolean | undefined, UsageError>> {
-		const problem = this.noPlacesBecause(
-			"place",
-			language,
-			starter !== undefined
-		);
-		if (problem === undefined)
-			return ok(await this.questions.places(this.directory, language));
-		if (this.questions.choices.places === true)
-			return err(new UsageError(`--places ${problem}`));
-		return ok(false);
-	}
-
-	private codeOutside(
-		held: readonly string[],
-		language: Language,
-		skipped: readonly (string | undefined)[]
-	): Promise<string[]> {
-		return this.instantiationService
-			.createInstance(CodeFinder)
-			.codeOutside(
-				this.directory.path,
-				held.map(normalizeDir),
-				[
-					...this.directory.workspace.packageDirs,
-					...language.reservedFolders,
-					...skipped,
-				]
-					.filter(defined)
-					.map(normalizeDir)
-			);
-	}
-
-	private starterFor(language: Language): RobloxTsStarter | undefined {
-		const { directory } = this;
-		return !directory.hasHandWrittenProject &&
-			!directory.has("package.json") &&
-			!language.present &&
-			!directory.holdsCode
-			? RobloxTsStarter.of(language)
-			: undefined;
-	}
-
-	private async wantsSample(
-		language: Language,
-		scaffolded: boolean
-	): Promise<boolean | undefined> {
-		const writable =
-			(!language.compiler || scaffolded) && !this.directory.holdsCode;
-		return writable && this.questions.sample();
-	}
-
-	private async absent(
-		files: readonly PlannedFile[]
-	): Promise<PlannedFile[]> {
-		const there = await Promise.all(
-			files.map(({ fileName }) =>
-				this.fileSystemService.exists(
-					path.join(this.directory.path, fileName)
-				)
-			)
-		);
-		return files.filter(
-			(file, at) => file.addition !== undefined || !there[at]
-		);
 	}
 
 	private async kindOf(project: StarterProject): Promise<InitKind> {
