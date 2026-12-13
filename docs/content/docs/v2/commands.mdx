@@ -38,7 +38,7 @@ To sync with Argon or another tool instead of Rojo, run `rogen write --watch` be
 
 A command exits 0 when it did what it was asked, warnings included, 1 when the project has errors, and 2 when the command line is wrong or a command needs a terminal and there is none. A command a signal stops exits 128 plus the signal's number: 130 on Ctrl+C, 143 on SIGTERM and 129 on SIGHUP. `rogen check` exits 1 on any warning too.
 
-With `--json`, a command prints one JSON document on one line of stdout and nothing else, except `serve` and the `--watch` runs, which print one object per line. Match a diagnostic on its `code`, not its `message`. `rogen doc output` explains every key.
+With `--json`, a command prints one JSON document on one line of stdout and nothing else, except `serve` and the `--watch` runs, which print one object per line. Match a diagnostic on its `code`, not its `message`. [Output and JSON](/docs/v2/output) explains every key, as `rogen doc output` does offline.
 
 ## Running in CI
 

@@ -45,7 +45,7 @@ registerCommand(
 					summary:
 						"Prints where each file lands in the game, and why",
 					description:
-						"Prints where each file lands in the game, and why, with its warnings.",
+						"Prints where each file lands and why, with its warnings, as write would but writing nothing.",
 					args: [
 						{
 							name: "path",
