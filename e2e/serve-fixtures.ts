@@ -29,9 +29,16 @@ const isFree = (port: number) =>
 		probe.listen(port, "127.0.0.1", () => probe.close(() => resolve(true)));
 	});
 
+/**
+ * Each test file serves from a block of its own, a thousand ports above the
+ * last, and a test reaches up to 21 ports past the one it gets.
+ */
+const BLOCK = 1_000;
+const REACH = 22;
+
 export async function freePort(firstPort: number): Promise<number> {
 	for (;;) {
-		const port = firstPort + Math.floor(Math.random() * 2000);
+		const port = firstPort + Math.floor(Math.random() * (BLOCK - REACH));
 		const free = await Promise.all([0, 1, 2].map((n) => isFree(port + n)));
 		if (free.every(Boolean)) return port;
 	}
