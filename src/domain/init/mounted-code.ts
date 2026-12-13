@@ -82,6 +82,8 @@ export class MountedCode {
 		);
 		if (folders.length > 0 && routable.length === 0)
 			return { sourcePaths: [], folders, keptOnly: true };
+		const features = MountedCode.featureSourcePaths(project, routable);
+		if (features) return { sourcePaths: features, folders };
 		const common = routable.length > 0 ? commonFolderPosix(routable) : ".";
 		const sourcePath = MountedCode.routingSourcePath(
 			common,
@@ -89,6 +91,36 @@ export class MountedCode {
 			routable
 		);
 		return { sourcePaths: sourcePath ? [sourcePath] : [], folders };
+	}
+
+	private static featureSourcePaths(
+		project: StarterProject,
+		folders: readonly string[]
+	): string[] | undefined {
+		const roots = [
+			...new Set(
+				folders.map((folder) =>
+					path.posix.dirname(path.posix.dirname(folder))
+				)
+			),
+		].sort();
+		if (
+			folders.length === 0 ||
+			roots.some(
+				(root) =>
+					!isBelowPosix(root) ||
+					roots.some(
+						(other) => other !== root && containsPosix(other, root)
+					)
+			)
+		)
+			return undefined;
+		const derived = DerivedRoutes.of(project, roots);
+		return derived?.unrouted.every(
+			({ target }) => !folders.includes(target)
+		)
+			? roots
+			: undefined;
 	}
 
 	private static routingSourcePath(

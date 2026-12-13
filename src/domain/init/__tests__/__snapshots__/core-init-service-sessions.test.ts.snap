@@ -2034,8 +2034,6 @@ summary:
 configs:
   default.rogen.json
 notes:
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 next steps:
   directory: (here)
@@ -2151,8 +2149,6 @@ summary:
 configs:
   default.rogen.json
 notes:
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 next steps:
   directory: (here)
@@ -2289,8 +2285,6 @@ summary:
 configs:
   default.rogen.json
 notes:
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 next steps:
   directory: (here)
@@ -2386,7 +2380,6 @@ summary:
 configs:
   default.rogen.json
 notes:
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
   Syncing from out, where roblox-ts compiles to.
   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
@@ -2495,8 +2488,6 @@ summary:
 configs:
   default.rogen.json
 notes:
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 next steps:
   directory: (here)
@@ -2592,8 +2583,6 @@ summary:
 configs:
   default.rogen.json
 notes:
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 next steps:
   directory: (here)

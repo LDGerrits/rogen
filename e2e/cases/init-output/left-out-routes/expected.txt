@@ -2,9 +2,6 @@ $ rogen init --non-interactive --skip-git
 exit 0
 stdout:
   rogen init
-  Left out the routes Server and Client, which would move folders and files of src named so. Rename them to route them.
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Left out ReplicatedStorage/Lib, since it points into src and Rogen generates that code now.
   Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps

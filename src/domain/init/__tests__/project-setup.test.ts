@@ -304,17 +304,14 @@ describe("ProjectSetup plan", () => {
 				"match.project.json": place,
 			};
 
-			it("should lift each into a config of its own", async () => {
+			it("should lift each into a config of its own, with no notes on how", async () => {
 				const { configs, notes } = await plan({ files: places });
 
 				expect(configs).toEqual([
 					"lobby.rogen.json",
 					"match.rogen.json",
 				]);
-				expect(notes).toEqual([
-					"Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.",
-					"Lifting match.project.json into match.rogen.json, since Rogen replaces match.project.json on every write.",
-				]);
+				expect(notes).toEqual([]);
 			});
 
 			it("should sum up the places, then the routes of each config", async () => {
@@ -365,7 +362,7 @@ describe("ProjectSetup plan", () => {
 				});
 			});
 
-			it("should warn once of code that no place holds", async () => {
+			it("should not warn of code that no place holds, since Rojo left it out too", async () => {
 				const { warnings } = await plan({
 					files: {
 						...places,
@@ -374,11 +371,7 @@ describe("ProjectSetup plan", () => {
 					},
 				});
 
-				expect(
-					warnings.map(({ code, resource }) => [code, resource])
-				).toEqual([
-					["init.codeOutsideSourcePaths", "lobby.rogen.json"],
-				]);
+				expect(warnings).toEqual([]);
 			});
 
 			it("should write .gitignore once", async () => {
@@ -1031,7 +1024,7 @@ describe("ProjectSetup ask", () => {
 			expect(configs).toEqual(["default.rogen.json"]);
 		});
 
-		it("should say a sibling place's folder is left out since the file doesn't mount it", async () => {
+		it("should leave a sibling place's folder out of a place that doesn't mount it", async () => {
 			const mounting = (folder: string) => ({
 				tree: {
 					$className: "DataModel",
@@ -1039,7 +1032,7 @@ describe("ProjectSetup ask", () => {
 					ServerScriptService: { Main: { $path: `src/${folder}` } },
 				},
 			});
-			const { notes } = await plan({
+			const planned = await plan({
 				files: {
 					"arena.project.json": mounting("arena"),
 					"lobby.project.json": mounting("lobby"),
@@ -1049,9 +1042,9 @@ describe("ProjectSetup ask", () => {
 				},
 			});
 
-			expect(notes).toContain(
-				'Left out src/lobby with "globIgnorePaths" in arena.rogen.json, since arena.project.json doesn\'t mount it.'
-			);
+			expect(
+				configOf(planned, "arena.rogen.json").globIgnorePaths
+			).toEqual(["src/lobby"]);
 		});
 
 		it("should name each place's release config after the place", async () => {

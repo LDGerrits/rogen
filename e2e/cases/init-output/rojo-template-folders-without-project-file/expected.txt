@@ -3,7 +3,6 @@ exit 0
 stdout:
   rogen init
   src is laid out as Rojo's place template, so default.rogen.json places its folders where the project file of 'rojo init' does.
-  Kept ServerScriptService/Server and StarterPlayer/StarterPlayerScripts/Client in the tree as $path mounts, since their folders hold an init file, which Rojo reads as the instance of the folder itself and a route can't.
   Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps

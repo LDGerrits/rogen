@@ -48,9 +48,7 @@ describe("TreePlan", () => {
 				sourcePaths: ["src"],
 				routes: LUAU_ROUTES,
 			});
-			expect(files.notes).toEqual([
-				"Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.",
-			]);
+			expect(files.notes).toEqual([]);
 			expect(files.nextSteps.edits).not.toContainEqual(
 				expect.stringContaining("Remove the nodes")
 			);
@@ -97,11 +95,7 @@ describe("TreePlan", () => {
 					},
 				},
 			});
-			expect(files.notes).toEqual([
-				"Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.",
-				"Left out ReplicatedStorage/Shared, ServerScriptService/Server, StarterPlayer/StarterPlayerScripts/Client and Workspace/Map, since they point into src and Rogen generates that code now.",
-				"Kept what Workspace/Map set in the tree, on the node the route lands on.",
-			]);
+			expect(files.notes).toEqual([]);
 			expect(files.nextSteps.edits).not.toContainEqual(
 				expect.stringContaining("Remove the nodes")
 			);
@@ -136,7 +130,7 @@ describe("TreePlan", () => {
 				});
 			});
 
-			it("should keep a mount below a folder in the tree, and say why no route makes it", async () => {
+			it("should keep a mount below a folder in the tree", async () => {
 				const files = await planDerived(tree);
 
 				expect(configOf(files).tree).toMatchObject({
@@ -144,9 +138,6 @@ describe("TreePlan", () => {
 						Admin: { $path: "src/server/Admin" },
 					},
 				});
-				expect(files.notes).toContain(
-					"Kept ServerScriptService/Admin in the tree as a $path mount, since no route can make it: only a folder directly in a source path becomes a route."
-				);
 			});
 
 			it("should keep the Folder of a routed folder that holds no instances, as Rojo made it", async () => {
@@ -190,9 +181,6 @@ describe("TreePlan", () => {
 				expect(configOf(files).tree).toMatchObject({
 					ReplicatedStorage: { MyLib: { $path: "src/my-lib" } },
 				});
-				expect(files.notes).toContain(
-					"Kept ReplicatedStorage/MyLib in the tree as a $path mount, since no route can make it: my-lib is not a valid route name."
-				);
 			});
 
 			it("should keep a folder mounted twice in the tree at both nodes", async () => {
@@ -228,7 +216,7 @@ describe("TreePlan", () => {
 				});
 			});
 
-			it("should keep a mount in the tree whose folder holds an init file, and say why", async () => {
+			it("should keep a mount in the tree whose folder holds an init file", async () => {
 				const files = await planDerived(
 					{
 						$className: "DataModel",
@@ -247,9 +235,6 @@ describe("TreePlan", () => {
 				});
 				expect(Object.keys(configOf(files).routes!)).not.toContain(
 					"mount:server"
-				);
-				expect(files.notes).toContain(
-					"Kept ServerScriptService/Server in the tree as a $path mount, since its folder holds an init file, which Rojo reads as the instance of the folder itself and a route can't."
 				);
 				expect(files.notes.join("\n")).not.toContain("Couldn't route");
 			});
@@ -274,9 +259,6 @@ describe("TreePlan", () => {
 					$className: "DataModel",
 					ReplicatedStorage: { Shared: settings },
 				});
-				expect(files.notes).toContain(
-					"Kept what ReplicatedStorage/Shared set in the tree, on the node the route lands on."
-				);
 				expect(files.warnings).toEqual([]);
 			});
 
@@ -322,9 +304,6 @@ describe("TreePlan", () => {
 						},
 					},
 				});
-				expect(files.notes).toContain(
-					"Kept ServerScriptService/Admin in the tree as a $path mount, since a route can't carry its settings."
-				);
 				expect(files.notes.join("\n")).not.toContain("Couldn't route");
 			});
 
@@ -390,9 +369,6 @@ describe("TreePlan", () => {
 					name: "my-game",
 					tree: { $path: "src" },
 				});
-				expect(files.notes).toContain(
-					"The root of default.project.json is not a DataModel, so default.rogen.json keeps its tree and adds no routes."
-				);
 				expect(files.nextSteps.edits).not.toContainEqual(
 					expect.stringContaining("Add your own routes")
 				);
@@ -422,31 +398,6 @@ describe("TreePlan", () => {
 			});
 		});
 
-		it("should name only the folders the nodes it leaves out point into", async () => {
-			const files = await lift(
-				{
-					name: "my-game",
-					tree: {
-						$className: "DataModel",
-						ServerScriptService: {
-							Server: { $path: "build/server" },
-						},
-					},
-				},
-				{
-					workspace: { ...luau, darkluaConfig: ".darklua.json" },
-					files: {
-						"src/server/Main.server.luau": "",
-						"build/server/Main.server.luau": "",
-					},
-				}
-			);
-
-			expect(files.notes[1]).toBe(
-				"Left out ServerScriptService/Server, since it points into build and Rogen generates that code now."
-			);
-		});
-
 		it("should leave out of a lifted tree the nodes that point into the compiled path", async () => {
 			const files = await lift(
 				{
@@ -463,9 +414,6 @@ describe("TreePlan", () => {
 				$className: "DataModel",
 				ServerScriptService: {},
 			});
-			expect(files.notes[1]).toBe(
-				"Left out ServerScriptService/TS, since it points into out and Rogen generates that code now."
-			);
 		});
 
 		it("should write routes for the nodes it leaves out that point into the compiled path", async () => {
@@ -551,7 +499,7 @@ describe("TreePlan", () => {
 					ServerPackages: { $path: "ServerPackages" },
 				},
 			});
-			expect(files.notes[1]).toBe(
+			expect(files.notes[0]).toBe(
 				"Added Packages at ReplicatedStorage/Packages and ServerPackages at ServerScriptService/ServerPackages to default.rogen.json."
 			);
 		});
@@ -562,7 +510,7 @@ describe("TreePlan", () => {
 				rbxts
 			);
 
-			expect(files.notes[1]).toBe(
+			expect(files.notes[0]).toBe(
 				"Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json."
 			);
 		});
@@ -581,7 +529,7 @@ describe("TreePlan", () => {
 			);
 
 			expect(configOf(files).tree).toEqual(tree);
-			expect(files.notes).toHaveLength(1);
+			expect(files.notes).toEqual([]);
 		});
 
 		it("should not mount a folder inside one the lifted tree already mounts", async () => {
@@ -602,7 +550,7 @@ describe("TreePlan", () => {
 			expect(configOf(files).tree).toEqual(tree);
 		});
 
-		it("should say which mounts it left out because the lifted tree has a node in their place", async () => {
+		it("should keep a node the lifted tree has in the place of a package mount", async () => {
 			const tree = {
 				$className: "DataModel",
 				ReplicatedStorage: { Packages: { $path: "vendor" } },
@@ -613,25 +561,20 @@ describe("TreePlan", () => {
 			);
 
 			expect(configOf(files).tree).toEqual(tree);
-			expect(files.notes[1]).toBe(
-				"Didn't add Packages at ReplicatedStorage/Packages to default.rogen.json, since it already has a node there."
-			);
 		});
 	});
 
-	it("should say which mounts it left out when the lifted tree has nodes in the place of several", async () => {
+	it("should keep the nodes the lifted tree has in the place of several package mounts", async () => {
+		const tree = {
+			$className: "DataModel",
+			ReplicatedStorage: { Packages: { $path: "vendor" } },
+			ServerScriptService: {
+				ServerPackages: { $path: "server-vendor" },
+			},
+		};
 		const files = await plan(
 			lifting(
-				{
-					name: "my-game",
-					tree: {
-						$className: "DataModel",
-						ReplicatedStorage: { Packages: { $path: "vendor" } },
-						ServerScriptService: {
-							ServerPackages: { $path: "server-vendor" },
-						},
-					},
-				},
+				{ name: "my-game", tree },
 				{
 					workspace: {
 						packageManager: "wally",
@@ -641,9 +584,7 @@ describe("TreePlan", () => {
 			)
 		);
 
-		expect(files.notes[1]).toBe(
-			"Didn't add Packages at ReplicatedStorage/Packages and ServerPackages at ServerScriptService/ServerPackages to default.rogen.json, since it already has nodes there."
-		);
+		expect(configOf(files).tree).toEqual(tree);
 	});
 
 	describe("ignored files", () => {

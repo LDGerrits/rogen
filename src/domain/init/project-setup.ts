@@ -51,7 +51,6 @@ import { FileSystemService } from "../../platform/file-system/file-system-servic
 
 interface ConfiguredProject {
 	readonly project: SetupProject;
-	readonly starting: StartingRoutes | undefined;
 	readonly tree: TreePlan;
 	readonly routes: Record<string, string> | undefined;
 }
@@ -249,14 +248,6 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 				? tree.project
 				: undefined;
 		const liftedMounts = lifted?.mountedFolders() ?? [];
-		const alsoMounted = lifted
-			? await this.reader.mountedBy(
-					directory.otherProjectFiles(
-						DEFAULT_PROJECT_FILE,
-						...(tree.kind === "lift" ? [tree.from] : [])
-					)
-				)
-			: [];
 		const processorConfig = among
 			? undefined
 			: directory.workspace.darkluaConfig;
@@ -302,23 +293,17 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 			...(lifted?.toConfig().globIgnorePaths ?? []),
 			...unmounted,
 		];
-		const keptCode =
-			code && !code.processed
-				? code.folders.filter(
-						(folder) =>
-							!sourcePaths.some((sourcePath) =>
-								containsPosix(sourcePath, folder)
-							)
-					)
-				: [];
 		const outside =
-			lifted && first
+			tree.kind === "rojoTemplate"
 				? await this.codeOutside(
 						[
 							...sourcePaths,
 							...liftedMounts,
-							...(await this.reader.mountedBy(liftedMounts)),
-							...alsoMounted,
+							...(await this.reader.mountedBy(
+								directory.otherProjectFiles(
+									DEFAULT_PROJECT_FILE
+								)
+							)),
 						],
 						language,
 						[compiledPath, processedFolder]
@@ -399,7 +384,6 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 							config: processorConfig!,
 						},
 					}),
-					keptCode,
 					unmounted,
 					bare: await this.bareFolders(finder, liftedMounts),
 					...(tree.kind === "lift" && {
@@ -839,11 +823,11 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 					`Wrote ${file}, which is ${project.configFile} that also leaves out **/*.spec.${language.extension}. Build it with 'rogen build ${name}'.`
 				);
 		}
-		return { project, starting, tree, routes };
+		return { project, tree, routes };
 	}
 
 	private planProject(
-		{ project, starting, tree, routes }: ConfiguredProject,
+		{ project, tree, routes }: ConfiguredProject,
 		builder: InitPlanBuilder,
 		{ configs, lifted, named }: PlannedTogether
 	): void {
@@ -866,7 +850,6 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 					code.outside
 				)
 			);
-		const leftOut = starting?.leftOut ?? [];
 		const uninstalled = this.uninstalledPackages(project);
 		const others = this.directory.otherProjectFiles(
 			DEFAULT_PROJECT_FILE,
@@ -881,11 +864,6 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		if (!project.writes.skipGit) builder.requestGitInit();
 		project.plan(builder, {
 			notes: [
-				...(leftOut.length > 0
-					? [
-							`Left out the ${leftOut.length === 1 ? "route" : "routes"} ${joinedWithAnd(leftOut)}, which would move folders and files of ${joinedWithAnd(sourcePaths)} named so. Rename them to route them.`,
-						]
-					: []),
 				...tree.notes,
 				...(writesIgnore && trackedFolders.length > 0
 					? [

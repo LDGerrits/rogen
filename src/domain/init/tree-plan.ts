@@ -1,15 +1,11 @@
 import path from "path";
-import { containsPosix, normalizeDir } from "../../base/path.js";
+import { normalizeDir } from "../../base/path.js";
 import { joinedWithAnd, joinedWithOr } from "../../base/strings.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import {
-	DEFAULT_SOURCE_PATH,
-	RogenConfig,
-} from "../config/config.js";
-import { instanceKey } from "../roblox/roblox.js";
+import { DEFAULT_SOURCE_PATH, RogenConfig } from "../config/config.js";
 import {
 	MountedPath,
 	RemovedMount,
@@ -55,9 +51,6 @@ interface TreeInputs {
 	readonly bare: readonly string[];
 	readonly configFile: string;
 }
-
-const describeMount = ({ instancePath }: MountedPath): string =>
-	instanceKey(instancePath);
 
 export interface NarrowedMountWarning extends Diagnostic {
 	readonly narrowedNode: string;
@@ -159,57 +152,22 @@ export class TreePlan {
 					.withEmptyFolders(emptyFolders)
 			: project;
 		const mounted = settled.withMounts(mounts);
-		const kept = project.keptMounts(dirs).map(describeMount);
 		const restoredPlaces = new Set(
 			restored.map(({ mount }) => placeOf(mount))
-		);
-		const leftOutMounts = removed.filter(
-			(mount) => !restoredPlaces.has(placeOf(mount))
-		);
-		const leftOut = leftOutMounts.map(({ instancePath }) =>
-			instanceKey(instancePath)
-		);
-		const leftOutDirs = dirs.filter((dir) =>
-			leftOutMounts.some((mount) =>
-				containsPosix(
-					normalizeDir(dir),
-					normalizeDir(rojoPathTarget(mount.path))
-				)
-			)
 		);
 		const unroutable = unrouted.filter(
 			({ mount }) => !restoredPlaces.has(placeOf(mount))
 		);
-		const { added, skipped } = mounted;
+		const { added } = mounted;
 		const resource = tree.kind === "lift" ? tree.from : configFile;
 		return new TreePlan(
 			mounted.project.toConfig(),
 			[
 				...(tree.kind === "lift"
-					? TreePlan.liftNotes(
-							tree.from,
-							configFile,
-							project,
-							leftOut,
-							leftOutDirs
-						)
+					? []
 					: [
 							`${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, so ${configFile} places its folders where the project file of 'rojo init' does.`,
 						]),
-				...(routedMounts.length > 0
-					? [
-							`Kept what ${joinedWithAnd(routedMounts.map(({ instancePath }) => instanceKey(instancePath)))} set in the tree, on the node the route lands on.`,
-						]
-					: []),
-				...restored.map(
-					({ node, mount, reason }) =>
-						`Kept ${node} in the tree as a $path mount, since ${carried(mount) ? "a route can't carry its settings" : `no route can make it: ${reason}`}.`
-				),
-				...(kept.length > 0
-					? [
-							`Kept ${joinedWithAnd(kept)} in the tree as ${kept.length === 1 ? "a $path mount" : "$path mounts"}, since ${kept.length === 1 ? "its folder holds an init file, which Rojo reads" : "their folders hold an init file, which Rojo reads"} as the instance of the folder itself and a route can't.`,
-						]
-					: []),
 				...(unroutable.length > 0
 					? [
 							`Couldn't route ${joinedWithOr(
@@ -219,11 +177,6 @@ export class TreePlan {
 					: []),
 				...(added.length > 0
 					? [`Added ${joinedWithAnd(added)} to ${configFile}.`]
-					: []),
-				...(skipped.length > 0
-					? [
-							`Didn't add ${joinedWithAnd(skipped)} to ${configFile}, since it already has ${skipped.length === 1 ? "a node" : "nodes"} there.`,
-						]
 					: []),
 			],
 			stripped
@@ -242,28 +195,6 @@ export class TreePlan {
 				...TreePlan.narrowedWarnings(resource, derived, landings),
 			]
 		);
-	}
-
-	private static liftNotes(
-		from: string,
-		configFile: string,
-		project: StarterProject,
-		leftOut: readonly string[],
-		leftOutDirs: readonly string[]
-	): string[] {
-		return [
-			`Lifting ${from} into ${configFile}, since Rogen replaces ${from} on every write.`,
-			...(project.takesRoutes
-				? []
-				: [
-						`The root of ${from} is not a DataModel, so ${configFile} keeps its tree and adds no routes.`,
-					]),
-			...(leftOut.length > 0
-				? [
-						`Left out ${joinedWithAnd(leftOut)}, since ${leftOut.length === 1 ? "it points" : "they point"} into ${joinedWithOr(leftOutDirs)} and Rogen generates that code now.`,
-					]
-				: []),
-		];
 	}
 
 	private static narrowedWarnings(

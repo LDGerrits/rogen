@@ -2,12 +2,6 @@ $ rogen init --non-interactive
 exit 0
 stdout:
   rogen init
-  Lifting arena.project.json into arena.rogen.json, since Rogen replaces arena.project.json on every write.
-  Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
-  Left out src/lobby with "globIgnorePaths" in arena.rogen.json, since arena.project.json doesn't mount it.
-  Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
-  Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
-  Left out src/arena with "globIgnorePaths" in lobby.rogen.json, since lobby.project.json doesn't mount it.
   Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote arena.project.json.

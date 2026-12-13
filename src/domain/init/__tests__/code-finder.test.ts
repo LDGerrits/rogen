@@ -303,3 +303,25 @@ describe("CodeFinder.holdsNoInstances", () => {
 		).toBe(false);
 	});
 });
+
+describe("CodeFinder.codeOutside", () => {
+	const cwd = path.resolve("/mock/workspace");
+	let fs: MemoryFileSystemService;
+
+	beforeEach(async () => {
+		fs = new MemoryFileSystemService();
+		await fs.createDirectory(cwd);
+		await fs.writeFile(path.join(cwd, "tools/Gen.luau"), "");
+		await fs.writeFile(path.join(cwd, "src/Main.server.luau"), "");
+	});
+
+	it("should name the folders with code that no held folder covers", async () => {
+		expect(await codeFinderOf(fs).codeOutside(cwd, ["src"], [])).toEqual([
+			"tools",
+		]);
+	});
+
+	it("should find nothing outside when the whole folder is held", async () => {
+		expect(await codeFinderOf(fs).codeOutside(cwd, ["."], [])).toEqual([]);
+	});
+});

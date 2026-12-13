@@ -6,6 +6,8 @@ import { RemovedMount, rojoPathTarget } from "../rojo/rojo-project.js";
 import { StarterProject } from "./starter-project.js";
 import { instanceKey } from "../roblox/roblox.js";
 
+const ONLY_DIRECT = "only a folder directly in a source path becomes a route";
+
 export interface UnroutedMount {
 	readonly target: string;
 	readonly node: string;
@@ -63,24 +65,36 @@ export class DerivedRoutes {
 			}
 			const key = path.posix.basename(target);
 			const direct = roots.includes(path.posix.dirname(target));
-			const identity = DeclaredKeys.identityOf(key);
-			const taken = [...this.routes.keys()].some(
-				(other) => DeclaredKeys.identityOf(other) === identity
+			const feature = DerivedRoutes.featureLanding(
+				roots,
+				target,
+				instancePath
 			);
-			const reason = !direct
-				? "only a folder directly in a source path becomes a route"
-				: !DeclaredKeys.isName(key)
-					? `${key} is not a valid route name`
-					: !reachable
-						? "no service holds the node it lands on"
-						: mountsOf.get(target)! > 1
-							? "its folder is mounted more than once"
-							: taken
-								? `another folder already took the route name ${key}`
-								: undefined;
+			const routeLanding = direct ? landing : feature;
+			const identity = DeclaredKeys.identityOf(key);
+			const taken = [...this.routes].some(
+				([other, otherLanding]) =>
+					DeclaredKeys.identityOf(other) === identity &&
+					(direct || otherLanding !== feature)
+			);
+			const reason =
+				routeLanding === undefined
+					? ONLY_DIRECT
+					: !DeclaredKeys.isName(key)
+						? `${key} is not a valid route name`
+						: !reachable
+							? "no service holds the node it lands on"
+							: mountsOf.get(target)! > 1
+								? "its folder is mounted more than once"
+								: taken
+									? `another folder already took the route name ${key}`
+									: !direct &&
+										  Object.keys(mount.settings).length > 0
+										? "a route can't carry the settings of a feature's node"
+										: undefined;
 			if (reason === undefined) {
-				this.routes.set(key, landing);
-				routed.push({ folder: target, landing });
+				this.routes.set(key, routeLanding!);
+				if (direct) routed.push({ folder: target, landing });
 			} else
 				this.unrouted.push({
 					target,
@@ -104,6 +118,19 @@ export class DerivedRoutes {
 			[...this.routes].find(
 				([key]) => DeclaredKeys.identityOf(key) === "shared"
 			)?.[1];
+	}
+
+	static featureLanding(
+		roots: readonly string[],
+		target: string,
+		instancePath: readonly string[]
+	): string | undefined {
+		const feature = path.posix.dirname(target);
+		return roots.includes(path.posix.dirname(feature)) &&
+			instancePath.length > 1 &&
+			instancePath.at(-1) === path.posix.basename(feature)
+			? instancePath.slice(0, -1).join("/")
+			: undefined;
 	}
 
 	static of(

@@ -49,11 +49,7 @@ stdout:
         "diagnostics": []
       }
     ],
-    "notes": [
-      "Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.",
-      "Left out Workspace/Map and Workspace/Level/Props, since they point into src and Rogen generates that code now.",
-      "Kept what Workspace/Map and Workspace/Level/Props set in the tree, on the node the route lands on."
-    ],
+    "notes": [],
     "warnings": [
       {
         "file": "<dir>/default.project.json",

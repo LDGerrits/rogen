@@ -1344,7 +1344,7 @@ describe("CoreInitService", () => {
 				);
 			});
 
-			it("should route the mounted folder and warn about the other, when no processor config says who writes it", async () => {
+			it("should route the mounted folder, when no processor config says who writes it", async () => {
 				const plan = await liftPlan();
 
 				expect(
@@ -1354,9 +1354,6 @@ describe("CoreInitService", () => {
 				expect(plan?.notes.join("\n")).not.toContain("repeat");
 				expect(plan?.processed).toBeUndefined();
 				expect(plan?.nextSteps.run).toEqual(["rogen serve"]);
-				expect(plan?.warnings.map(({ code }) => code)).toEqual([
-					"init.codeOutsideSourcePaths",
-				]);
 			});
 
 			it("should not take a mirrored folder for the processor's output when a mounted folder lies outside it", async () => {
@@ -1581,7 +1578,72 @@ describe("CoreInitService", () => {
 			});
 		});
 
-		it("should keep a lone folder named after a route at the top of the project in the tree, with a note", async () => {
+		describe("of feature folders", () => {
+			const features = {
+				ReplicatedStorage: {
+					Shared: {
+						$className: "Folder",
+						Combat: { $path: "src/common/Combat/Shared" },
+					},
+				},
+				ServerScriptService: {
+					Combat: { $path: "src/common/Combat/Server" },
+					Lobby: { $path: "src/lobby/Lobby/Server" },
+				},
+			};
+
+			it("should take the folders that hold the features as source paths, and route each side", async () => {
+				await lift(features);
+				await write("src/common/Combat/Shared/Damage.luau");
+				await write("src/common/Combat/Server/Hit.server.luau");
+				await write("src/lobby/Lobby/Server/Queue.server.luau");
+
+				const config = configOf(await planOf());
+
+				expect(config.sourcePaths).toEqual(["src/common", "src/lobby"]);
+				expect(config.routes).toMatchObject({
+					Shared: "ReplicatedStorage/Shared",
+					Server: "ServerScriptService",
+				});
+				expect(config.tree.ServerScriptService).toEqual({});
+			});
+
+			it("should keep the mounts in the tree, under one source path, when a side can't be routed", async () => {
+				await lift({
+					...features,
+					ServerStorage: {
+						Ui: { $path: "src/lobby/Lobby/Client" },
+					},
+				});
+				await write("src/common/Combat/Server/Hit.server.luau");
+				await write("src/lobby/Lobby/Server/Queue.server.luau");
+				await write("src/lobby/Lobby/Client/Ui.luau");
+
+				const config = configOf(await planOf());
+
+				expect(config.sourcePaths).toEqual(["src"]);
+				expect(config.tree.ServerScriptService).toEqual(
+					features.ServerScriptService
+				);
+			});
+
+			it("should not take source paths that hold one another", async () => {
+				await lift({
+					ServerScriptService: {
+						Combat: { $path: "src/Combat/Server" },
+						Lobby: { $path: "src/Combat/Lobby/Lobby/Server" },
+					},
+				});
+				await write("src/Combat/Server/Hit.server.luau");
+				await write("src/Combat/Lobby/Lobby/Server/Queue.server.luau");
+
+				const config = configOf(await planOf());
+
+				expect(config.sourcePaths).toEqual(["src/Combat"]);
+			});
+		});
+
+		it("should keep a lone folder named after a route at the top of the project in the tree", async () => {
 			const tree = {
 				ServerScriptService: { Server: { $path: "server" } },
 			};
@@ -1594,13 +1656,10 @@ describe("CoreInitService", () => {
 				sourcePaths: ["src"],
 				tree: { $className: "DataModel", ...tree },
 			});
-			expect(plan?.notes).toContainEqual(
-				expect.stringMatching(/^Kept the mounts of server in the tree/)
-			);
 			expect(plan?.warnings).toEqual([]);
 		});
 
-		it("should keep folders mounted at the top of the project in the tree, with a note", async () => {
+		it("should keep folders mounted at the top of the project in the tree", async () => {
 			const tree = {
 				ServerScriptService: { Server: { $path: "server" } },
 				StarterPlayer: {
@@ -1619,9 +1678,6 @@ describe("CoreInitService", () => {
 				sourcePaths: ["src"],
 				tree: { $className: "DataModel", ...tree },
 			});
-			expect(plan?.notes).toContain(
-				"Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src."
-			);
 			expect(plan?.warnings).toEqual([]);
 		});
 
@@ -1637,9 +1693,6 @@ describe("CoreInitService", () => {
 				sourcePaths: [],
 				tree: { $className: "DataModel", ...tree },
 			});
-			expect(plan?.notes).toContain(
-				"Kept the mounts of src in the tree, since a folder with an init file is one instance."
-			);
 			expect(plan?.warnings).toEqual([]);
 		});
 
@@ -1658,12 +1711,9 @@ describe("CoreInitService", () => {
 				sourcePaths: [],
 				tree: { $className: "DataModel", ...tree },
 			});
-			expect(plan?.notes).toContain(
-				"Kept the mounts of src and src/Sub in the tree, since a folder with an init file is one instance."
-			);
 		});
 
-		it("should leave out a standard route that folders in the lifted source path would move, with a note", async () => {
+		it("should leave out a standard route that folders in the lifted source path would move", async () => {
 			await lift({ ReplicatedStorage: { Lib: { $path: "src" } } });
 			await write("src/Signal.luau");
 			await write("src/comm/init.luau");
@@ -1676,9 +1726,6 @@ describe("CoreInitService", () => {
 				Shared: "ReplicatedStorage/Shared",
 				"*": "ReplicatedStorage/Lib",
 			});
-			expect(plan?.notes).toContain(
-				"Left out the routes Server and Client, which would move folders and files of src named so. Rename them to route them."
-			);
 		});
 
 		it("should leave out the server and client routes that a script suffix in a mounted source path would follow", async () => {
@@ -1693,9 +1740,6 @@ describe("CoreInitService", () => {
 				shared: "ReplicatedStorage/Shared",
 				"*": "ReplicatedStorage/Game",
 			});
-			expect(plan?.notes).toContain(
-				"Left out the routes server and client, which would move folders and files of src named so. Rename them to route them."
-			);
 		});
 
 		it("should keep the standard routes when a derived route folder holds the script suffixes", async () => {
@@ -1789,6 +1833,20 @@ describe("CoreInitService", () => {
 			]);
 		});
 
+		it("should name no source path to move code into when Rojo's template folders all hold init files", async () => {
+			await write("src/server/init.server.luau");
+			await write("src/client/init.client.luau");
+			await write("src/shared/init.luau");
+			await write("tools/Gen.luau");
+
+			const plan = await planOf();
+
+			expect(configOf(plan).sourcePaths).toEqual([]);
+			expect(plan?.warnings.map(({ message }) => message)).toEqual([
+				`tools holds code outside the source paths and mounts, so it is not placed. Add its folder to "sourcePaths".`,
+			]);
+		});
+
 		it("should not call a TypeScript file at the root code, since it is a tool's configuration", async () => {
 			await write("game/Main.server.luau");
 			await write("eslint.config.ts");
@@ -1799,28 +1857,7 @@ describe("CoreInitService", () => {
 			expect(plan?.warnings).toEqual([]);
 		});
 
-		it("should name no source path to move code into when a lifted project has none", async () => {
-			await lift({
-				ReplicatedStorage: {
-					Lib: { $className: "Folder", Inner: { $path: "lib" } },
-				},
-			});
-			await write("lib/init.luau");
-			await write("examples/demo.server.luau");
-
-			const plan = await planOf();
-
-			expect(configOf(plan).sourcePaths).toEqual([]);
-			expect(plan?.warnings).toEqual([
-				warningDiagnostic(
-					"init.codeOutsideSourcePaths",
-					{ resource: "default.rogen.json" },
-					`examples holds code outside the source paths and mounts, so it is not placed. Add its folder to "sourcePaths".`
-				),
-			]);
-		});
-
-		it("should warn of code that neither a source path holds nor the tree mounts in a lifted project", async () => {
+		it("should not warn of code outside the source paths and mounts of a lifted project, since Rojo left it out too", async () => {
 			await lift({
 				ServerScriptService: { Admin: { $path: "src/server/Admin" } },
 				ReplicatedStorage: { Packages: { $path: "Packages" } },
@@ -1833,33 +1870,23 @@ describe("CoreInitService", () => {
 			const plan = await planOf();
 
 			expect(configOf(plan).sourcePaths).toEqual(["src/server/Admin"]);
-			expect(plan?.warnings.map(({ message }) => message)).toEqual([
-				expect.stringMatching(
-					/^src\/server\/Main\.server\.luau holds code outside the source paths/
-				),
-			]);
+			expect(plan?.warnings).toEqual([]);
 		});
 
 		it("should not warn of code that another project file of the folder mounts, since a demo place or a test runner places it", async () => {
-			await lift({
-				ReplicatedStorage: { Lib: { $path: "src/lib" } },
-			});
-			await write("src/lib/Util.luau");
+			await write("src/server/Main.server.luau");
 			await write("ci/RunTests.luau");
+			await write("tools/Gen.luau");
 			await write(
 				"test.project.json",
-				JSON.stringify({
-					name: "test",
-					tree: {
-						$className: "DataModel",
-						ServerStorage: { CI: { $path: "ci" } },
-					},
-				})
+				JSON.stringify({ name: "test", tree: { $path: "ci" } })
 			);
 
 			const plan = await planOf();
 
-			expect(plan?.warnings.map(({ message }) => message)).toEqual([]);
+			expect(plan?.warnings.map(({ message }) => message)).toEqual([
+				expect.stringMatching(/^tools holds code outside/),
+			]);
 		});
 	});
 
@@ -1923,90 +1950,6 @@ describe("CoreInitService", () => {
 					tree: { $className: "DataModel" },
 				})
 			);
-
-			const plan = (await serviceFor().plan()).unwrap();
-
-			expect(plan?.warnings).toEqual([]);
-		});
-	});
-
-	describe("code mounted through a project file", () => {
-		const lift = (tree: object) =>
-			write(
-				"default.project.json",
-				JSON.stringify({
-					name: "mine",
-					tree: { $className: "DataModel", ...tree },
-				})
-			);
-
-		it("should not warn of code that a project file the tree mounts mounts", async () => {
-			await lift({
-				ReplicatedStorage: {
-					Lib: { $path: "vendor/lib/lib.project.json" },
-				},
-				ServerScriptService: { Server: { $path: "src/server" } },
-			});
-			await write(
-				"vendor/lib/lib.project.json",
-				JSON.stringify({ name: "Lib", tree: { $path: "src" } })
-			);
-			await write("vendor/lib/src/init.luau", "return 1");
-			await write("src/server/a.server.luau", "print(1)");
-
-			const plan = (await serviceFor().plan()).unwrap();
-
-			expect(plan?.warnings).toEqual([]);
-		});
-
-		it("should follow a project file that mounts another, and still warn of code neither mounts", async () => {
-			await lift({
-				ReplicatedStorage: {
-					Lib: { $path: "vendor/lib/lib.project.json" },
-				},
-				ServerScriptService: { Server: { $path: "src/server" } },
-			});
-			await write(
-				"vendor/lib/lib.project.json",
-				JSON.stringify({
-					name: "Lib",
-					tree: {
-						$className: "Folder",
-						Inner: { $path: "inner/inner.project.json" },
-					},
-				})
-			);
-			await write(
-				"vendor/lib/inner/inner.project.json",
-				JSON.stringify({
-					name: "Inner",
-					tree: {
-						$className: "Folder",
-						Src: { $path: "src" },
-						Back: { $path: "../lib.project.json" },
-					},
-				})
-			);
-			await write("vendor/lib/inner/src/init.luau", "return 1");
-			await write("vendor/lib/stray/Stray.luau", "return 2");
-			await write("src/server/a.server.luau", "print(1)");
-
-			const plan = (await serviceFor().plan()).unwrap();
-
-			expect(plan?.warnings.map(({ message }) => message)).toEqual([
-				expect.stringMatching(/^vendor\/lib\/stray holds code outside/),
-			]);
-		});
-
-		it("should not read a project file it can't parse", async () => {
-			await lift({
-				ReplicatedStorage: {
-					Lib: { $path: "vendor/lib.project.json" },
-				},
-				ServerScriptService: { Server: { $path: "src/server" } },
-			});
-			await write("vendor/lib.project.json", "{ not json");
-			await write("src/server/a.server.luau", "print(1)");
 
 			const plan = (await serviceFor().plan()).unwrap();
 
@@ -2672,9 +2615,7 @@ describe("CoreInitService", () => {
 				name: "mine",
 				tree: { $className: "DataModel", Workspace: {} },
 			});
-			expect(plan?.notes).toEqual([
-				"Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.",
-			]);
+			expect(plan?.notes).toEqual([]);
 		});
 
 		it("should fail when the hand-written project file is not a project file", async () => {
@@ -3693,6 +3634,84 @@ describe("CoreInitService", () => {
 					.filter(({ args }) => args[0] === "sourcemap")
 					.map(({ args }) => args.at(-1))
 			).toEqual(["arena.project.json", "lobby.project.json"]);
+		});
+
+		it("should excuse a node only in the place whose plan warned it narrows it", async () => {
+			await write(
+				"lobby.project.json",
+				JSON.stringify({
+					name: "lobby",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "src" } },
+						ServerScriptService: {
+							Server: { $path: "src/server" },
+						},
+					},
+				})
+			);
+			await write(
+				"arena.project.json",
+				JSON.stringify({
+					name: "arena",
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Game: { $path: "src" } },
+						ServerStorage: { Tools: { $path: "src/my-tools" } },
+					},
+				})
+			);
+			await write("src/my-tools/T.luau", "return 2");
+			const tool = {
+				name: "T",
+				className: "ModuleScript",
+				filePaths: ["src/my-tools/T.luau"],
+			};
+			const withTool = (file: string) => {
+				const sourcemap = JSON.parse(sourcemapOf(file, "Game"));
+				sourcemap.children[0].children[0].children.push({
+					name: "my-tools",
+					className: "Folder",
+					children: [tool],
+				});
+				return sourcemap;
+			};
+			const ghost = withTool("arena.project.json");
+			ghost.children.push({
+				name: "ServerStorage",
+				className: "ServerStorage",
+				children: [
+					{ name: "Tools", className: "Folder", children: [tool] },
+				],
+			});
+			jest.spyOn(processes, "exec").mockImplementation(
+				async (file, args, options) => {
+					processes.execs.push({ file, args, cwd: options.cwd });
+					const project = args.at(-1)!;
+					return ok(
+						args[0] === "sourcemap"
+							? {
+									code: 0,
+									stdout:
+										project === "arena.project.json"
+											? JSON.stringify(ghost)
+											: JSON.stringify(withTool(project)),
+									stderr: "",
+								}
+							: ROJO_VERSION
+					);
+				}
+			);
+
+			const result = await serviceFor().plan();
+
+			expect(
+				result.isErr() &&
+					result.error instanceof DiagnosticsError &&
+					result.error.diagnostics.map(({ resource }) =>
+						path.relative(directory, resource!)
+					)
+			).toEqual(["arena.project.json"]);
 		});
 
 		it("should refuse the lift, and name the project file that differs", async () => {

@@ -36,7 +36,6 @@ export interface LiftedPlace {
 export interface CarriedCode {
 	readonly capturedKeys: readonly string[];
 	readonly processed?: ProcessedOutput;
-	readonly keptCode: readonly string[];
 	readonly unmounted: readonly string[];
 	readonly bare: readonly string[];
 	readonly comments?: number;
@@ -137,7 +136,7 @@ export class CarriedProject implements SetupProject {
 
 	plan(builder: InitPlanBuilder, code: CodePlan): void {
 		const { tree } = this;
-		const { processed, keptCode, unmounted } = this.carried;
+		const { processed, unmounted } = this.carried;
 		const { sourcePaths } = this.code;
 		if (tree.kind === "lift") {
 			builder.addLiftedFrom(tree.from);
@@ -153,20 +152,11 @@ export class CarriedProject implements SetupProject {
 			builder.addNote(
 				CarriedProject.processedNote(sourcePaths, processed)
 			);
-		if (keptCode.length > 0)
-			builder.addNote(
-				sourcePaths.length === 0
-					? `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree, since a folder with an init file is one instance.`
-					: `Kept the mounts of ${joinedWithAnd(keptCode)} in the tree. To route their code, move the folders into ${sourcePaths[0]}.`
-			);
 		if (code.othersNote) builder.addNote(code.othersNote);
-		if (tree.kind === "lift" && unmounted.length > 0) {
+		if (tree.kind === "lift" && !this.among && unmounted.length > 0) {
 			const them = unmounted.length === 1 ? "it" : "them";
-			const left = `Left out ${joinedBriefly(unmounted, LISTED_SHOWN)} with "globIgnorePaths"`;
 			builder.addNote(
-				this.among
-					? `${left} in ${this.configFile}, since ${tree.from} doesn't mount ${them}.`
-					: `${left}, since Rojo ignored ${them}. To route ${them}, remove ${them} from "globIgnorePaths".`
+				`Left out ${joinedBriefly(unmounted, LISTED_SHOWN)} with "globIgnorePaths", since Rojo ignored ${them}. To route ${them}, remove ${them} from "globIgnorePaths".`
 			);
 		}
 		if (code.compilerNote) builder.addNote(code.compilerNote);

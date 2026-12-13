@@ -1113,7 +1113,7 @@ describe("init command", () => {
 				"hand-written"
 			);
 			expect(logService.lines).toContain(
-				"info: Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write."
+				"info: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing"
 			);
 		});
 

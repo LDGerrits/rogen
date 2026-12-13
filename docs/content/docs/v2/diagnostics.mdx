@@ -1090,7 +1090,7 @@ Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-r
 
 ### `init.codeOutsideSourcePaths` [#init-codeoutsidesourcepaths]
 
-Warning. `init` found code that no source path holds and that the tree doesn't mount, so Rogen places none of it. Package folders and a compiler's output don't count. With no `default.project.json`, the source path is `src`, or the only folder that holds code if no route is named after it. When `init` lifts a `default.project.json`, the source path is the closest folder that holds every folder of code that the file mounts. When a route is named after that folder, such as `src/server`, the source path is its parent, `src`, if the routes put the code where the file did. If they don't, the tree keeps the mounts.
+Warning. `init` found code that no source path holds and that the tree doesn't mount, so Rogen places none of it. Package folders, a compiler's output and the folders another project file mounts don't count. The source path is `src`, or the only folder that holds code if no route is named after it. A project file that `init` lifts gets no such warning, since Rojo didn't place that code either.
 
 ```
 warning: game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths". (init.codeOutsideSourcePaths)

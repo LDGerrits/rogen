@@ -75,12 +75,6 @@ export class StartingRoutes {
 		);
 	}
 
-	get leftOut(): string[] {
-		return this.free
-			.filter((id) => this.withheld.has(id))
-			.map((id) => this.standardKey(id));
-	}
-
 	get routes(): Record<string, string> {
 		const derived = [...(this.derived?.routes ?? [])];
 		const standard = ROUTES.filter(

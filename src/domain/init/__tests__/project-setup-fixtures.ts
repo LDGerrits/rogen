@@ -110,11 +110,12 @@ export const plan = async (spec: ProjectSpec = {}) =>
 export const errorsOf = (result: Awaited<ReturnType<typeof planResult>>) =>
 	(result as ResultError<Diagnostic[]>).error;
 
-export const configOf = (planned: InitPlan): RogenConfig => {
-	const file = planned.files.find(
-		({ fileName }) => fileName === "default.rogen.json"
-	);
-	if (!file) throw new Error("default.rogen.json was not planned");
+export const configOf = (
+	planned: InitPlan,
+	config = "default.rogen.json"
+): RogenConfig => {
+	const file = planned.files.find(({ fileName }) => fileName === config);
+	if (!file) throw new Error(`${config} was not planned`);
 	return JSON.parse(file.content);
 };
 
