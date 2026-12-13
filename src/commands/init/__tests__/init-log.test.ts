@@ -130,7 +130,7 @@ describe("InitLog", () => {
 		);
 
 		expect(logService.texts("info")).toEqual([
-			"Defaults: multi-place, a single place, the Greeter sample, no sample, no git, a git repository, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
+			"Defaults: multi-place, a single place, the Greeter sample, no sample, no git, git, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
 		]);
 	});
 
@@ -260,6 +260,16 @@ describe("InitLog", () => {
 
 		expect(logService.texts("outro")).toEqual([
 			"Would write 0 files and make 1 rename. Nothing was written.",
+		]);
+	});
+
+	it("should name the project files a dry run would write", () => {
+		const { logService, log } = textLog(true);
+
+		log.planned(planOf({ configs: ["default.rogen.json"] }));
+
+		expect(logService.texts("success")).toEqual([
+			"Would write default.project.json from default.rogen.json.",
 		]);
 	});
 

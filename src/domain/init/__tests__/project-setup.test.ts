@@ -574,6 +574,15 @@ describe("ProjectSetup plan", () => {
 				});
 			});
 
+			it("should refuse --no-places, since each place gets a config", async () => {
+				await expect(
+					askProject({ files: places, choices: { places: false } })
+				).rejects.toMatchObject({
+					message:
+						"--no-places keeps one place, and init lifts lobby.project.json and match.project.json here, each into a config of its own. Leave --no-places out.",
+				});
+			});
+
 			it("should leave them alone for a model or a plugin", async () => {
 				const { configs, notes } = await plan({
 					files: { ...places, "src/init.luau": "" },

@@ -3,6 +3,7 @@ import { formatJsonDocument } from "../../base/json.js";
 import { Result, err, ok } from "../../base/result.js";
 import { toPosix, toShellWord } from "../../base/path.js";
 import { joinedWithAnd, plural } from "../../base/strings.js";
+import { projectFileOf } from "../../domain/config/config.js";
 import { WriteRun, ConfigOutcome, isFailed } from "../../domain/write/write.js";
 import {
 	InitDecision,
@@ -94,7 +95,7 @@ const VALUE_NAMES: Record<
 	language: (language) => String(language),
 	places: (several) => (several ? "multi-place" : "a single place"),
 	sample: (sample) => (sample ? "the Greeter sample" : "no sample"),
-	skipGit: (skip) => (skip ? "no git" : "a git repository"),
+	skipGit: (skip) => (skip ? "no git" : "git"),
 	agentRules: (rules) => (rules ? "agent rules" : "no agent rules"),
 	agentHook: (hook) => (hook ? "the agent hook" : "no agent hook"),
 };
@@ -256,6 +257,10 @@ export class InitLog implements InitReporter {
 	}
 
 	planned(plan: InitPlan): Result<void, Error> {
+		for (const config of plan.configs)
+			this.logService.success(
+				`Would write ${projectFileOf(config)} from ${config}.`
+			);
 		const renames =
 			plan.moves.length > 0
 				? ` and make ${plural(plan.moves.length, "rename")}`

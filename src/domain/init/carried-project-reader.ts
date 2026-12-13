@@ -62,6 +62,16 @@ export class CarriedProjectReader {
 					}`
 				)
 			);
+		if (
+			questions.choices.places === false &&
+			among &&
+			among.lifted.length > 1
+		)
+			return err(
+				new UsageError(
+					`--no-places keeps one place, and init lifts ${joinedWithAnd(among.lifted)} here, each into a config of its own. Leave --no-places out.`
+				)
+			);
 		if (questions.choices.sample === true)
 			return err(
 				new UsageError(
