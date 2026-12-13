@@ -31,7 +31,8 @@ stdout:
   
   EXIT CODES:
       0        done (warnings included)
-      1        the project has errors, or Rojo failed
+      1        the project has errors, or Rojo failed; with --watch, also when Rojo stops watching on
+               its own, as after a failed first build, or crashes again right after a restart
       2        the command line is wrong
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   
@@ -130,7 +131,7 @@ $ rogen help where
 exit 0
 stdout:
   rogen-where
-  Prints where each file lands in the game, and why, with its warnings.
+  Prints where each file lands and why, with its warnings, as write would but writing nothing.
   
   USAGE:
       rogen where [OPTIONS] [PATH]...
@@ -206,7 +207,8 @@ stdout:
   
   EXIT CODES:
       0        done (warnings included)
-      1        the project has errors, or Rojo failed
+      1        the project has errors, or Rojo failed; with --watch, also when Rojo stops watching on
+               its own, as after a failed first build, or crashes again right after a restart
       2        the command line is wrong
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   

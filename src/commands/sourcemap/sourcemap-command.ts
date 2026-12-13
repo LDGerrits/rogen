@@ -101,7 +101,7 @@ registerCommand(
 					ownLinesToStderr: ({ options }) =>
 						options.output === undefined && !options.json,
 					exitCodes: {
-						"1": "the project has errors, or Rojo failed",
+						"1": "the project has errors, or Rojo failed; with --watch, also when Rojo stops watching on its own, as after a failed first build, or crashes again right after a restart",
 						"2": "the command line is wrong, or Rojo refused it",
 						"128+N":
 							"stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP",
