@@ -1,0 +1,112 @@
+import {
+	AGENTS,
+	FAQ,
+	HERO,
+	INSTALLS,
+	PLACES,
+	QUOTES,
+	ROUTES,
+	ROUTING,
+	WHY,
+	type Head,
+	type Item,
+} from "@/components/home/copy";
+import { siteDescription, siteUrl, socials } from "./shared";
+
+const url = (href: string) => (href.startsWith("/") ? siteUrl + href : href);
+const heading = (head: Head) => `## ${head.title} ${head.muted}`;
+const item = ({ title, text, href }: Item) =>
+	`### ${title}\n\n${text} [Learn more](${url(href)})`;
+
+const CONFIG = JSON.stringify(
+	{
+		name: "my-game",
+		routes: Object.fromEntries(ROUTES),
+		tree: { $className: "DataModel" },
+	},
+	null,
+	2
+);
+
+// One feature laid out by side, then where each file lands under the routes above.
+const LAYOUT = `src/
+  inventory/
+    client/
+      inventory-controller.luau
+    server/
+      inventory-service.luau
+    item-catalog.luau`;
+const TARGETS = `StarterPlayer/StarterPlayerScripts/inventory/inventory-controller
+ServerScriptService/inventory/inventory-service
+ReplicatedStorage/shared/inventory/item-catalog`;
+
+/** The home page as Markdown, for agents and crawlers that read text. */
+export function homeMarkdown() {
+	return `# Rogen: ${HERO.title}
+
+> ${siteDescription}
+
+${HERO.text} Rogen works with Luau and roblox-ts, on Windows, macOS and Linux, and is free and open source under the MIT license.
+
+${heading(WHY)}
+
+${WHY.items.map(item).join("\n\n")}
+
+${heading(ROUTING)}
+
+${ROUTING.steps.map((step, i) => `${i + 1}. **${step.title}:** ${step.text} [Learn more](${url(step.href)})`).join("\n")}
+
+The routes in \`default.rogen.json\`:
+
+\`\`\`json
+${CONFIG}
+\`\`\`
+
+A feature on disk:
+
+\`\`\`
+${LAYOUT}
+\`\`\`
+
+Where its scripts land in Studio:
+
+\`\`\`
+${TARGETS}
+\`\`\`
+
+${heading(PLACES)}
+
+${PLACES.points.map((point) => `- **${point.title}:** ${point.text}`).join("\n")}
+
+[Learn more](${url("/docs/v2/multi-place")})
+
+${heading(AGENTS)}
+
+${AGENTS.items.map(item).join("\n\n")}
+
+## What developers say
+
+${QUOTES.map((q) => `> ${q.quote}\n>\n> ${q.author}, ${q.role}`).join("\n\n")}
+
+## ${FAQ.title} ${FAQ.muted}
+
+${FAQ.items.map(([question, answer]) => `### ${question}\n\n${answer}`).join("\n\n")}
+
+## Get started
+
+\`\`\`bash
+${INSTALLS.rokit.command}
+rogen init
+\`\`\`
+
+With npm: \`${INSTALLS.npm.command}\`, then \`npx rogen init\`. [Installation guide](${url("/docs/v2/installation")})
+
+## Links
+
+- [Documentation](${url("/docs/v2")})
+- [Every docs page as one text file](${url("/llms-full.txt")})
+- [GitHub](${socials.github})
+- [Roblox DevForum thread](${socials.devforum})
+- [Discord](${socials.discord})
+`;
+}
