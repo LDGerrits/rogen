@@ -30,7 +30,7 @@ export interface CodePlan {
 	readonly edits: readonly string[];
 	readonly configEdit: string;
 	readonly folderName: string;
-	readonly tracksProjectFile: boolean;
+	readonly trackedProjectFiles: readonly string[];
 }
 
 export interface SetupProject {

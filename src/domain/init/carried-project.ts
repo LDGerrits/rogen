@@ -1,5 +1,10 @@
 import { commonFolderPosix } from "../../base/path.js";
-import { joinedWithAnd, joinedWithOr } from "../../base/strings.js";
+import {
+	commandWith,
+	joinedWithAnd,
+	joinedWithOr,
+	shellWord,
+} from "../../base/strings.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import {
@@ -175,13 +180,14 @@ export class CarriedProject implements SetupProject {
 		const first = !among || among.lifted[0] === this.projectFile;
 		if (first && others.length > 0)
 			builder.addEdit(
-				`Serve one place at a time, since they share Rojo's port: stop it, then run ${joinedWithOr(others.map((place) => `'rogen serve ${place}'`))}.`
+				`Serve another place from a second terminal, with its own --port: ${joinedWithOr(others.map((place) => `'${commandWith("rogen serve", place)} --port <port>'`))}.`
 			);
 		builder.addEdit(...code.edits);
 		if (writes.projectFilesHint) builder.addEdit(writes.projectFilesHint);
-		if (tree.kind === "lift" && code.tracksProjectFile)
+		const tracked = code.trackedProjectFiles;
+		if (first && tracked.length > 0)
 			builder.addEdit(
-				`Rogen writes ${tree.from} now, so git can stop tracking it: git rm --cached ${tree.from}`
+				`Rogen writes ${joinedWithAnd(tracked)} now, so git can stop tracking ${tracked.length === 1 ? "it" : "them"}: git rm --cached ${tracked.map(shellWord).join(" ")}`
 			);
 		if (tree.kind === "lift" && this.processedPath)
 			builder.addEdit(
@@ -207,7 +213,7 @@ export class CarriedProject implements SetupProject {
 			this.processedPath
 				? `rogen serve ${PROCESSED_OUTPUT}`
 				: among
-					? `rogen serve ${among.place}`
+					? commandWith("rogen serve", among.place)
 					: "rogen serve"
 		);
 	}

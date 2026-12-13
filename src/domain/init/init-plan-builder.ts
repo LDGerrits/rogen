@@ -94,7 +94,13 @@ export class InitPlanBuilder {
 	}
 
 	addFile(file: PlannedFile): void {
-		this.templateFiles.push(file);
+		if (
+			!this.templateFiles.some(
+				({ fileName, content }) =>
+					fileName === file.fileName && content === file.content
+			)
+		)
+			this.templateFiles.push(file);
 	}
 
 	addMove(move: PlannedMove): void {

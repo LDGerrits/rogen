@@ -41,6 +41,7 @@ export interface ProjectSpec {
 	readonly files?: Readonly<Record<string, string | Uint8Array | object>>;
 	readonly choices?: InitChoices;
 	readonly tracksProjectFile?: boolean;
+	readonly trackedProjectFiles?: readonly string[];
 	readonly ignoredProjectFiles?: readonly string[];
 	readonly interactive?: boolean;
 }
@@ -58,6 +59,7 @@ const setupIn = async ({
 	files = {},
 	choices = { sample: false },
 	tracksProjectFile = false,
+	trackedProjectFiles = tracksProjectFile ? [PROJECT_FILE] : [],
 	ignoredProjectFiles,
 	interactive = false,
 }: ProjectSpec): Promise<{ setup: ProjectSetup; target: InitDirectory }> => {
@@ -82,7 +84,7 @@ const setupIn = async ({
 		),
 		detected,
 		await codeFinderOf(fileSystem).layoutOf(directory, detected),
-		tracksProjectFile ? [PROJECT_FILE] : [],
+		trackedProjectFiles,
 		undefined,
 		[],
 		ignoredProjectFiles

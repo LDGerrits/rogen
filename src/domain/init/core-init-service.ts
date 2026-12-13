@@ -48,7 +48,7 @@ import {
 	booleanFlag,
 } from "./init-service.js";
 import { ReviewMode, ReviewPrompts } from "./review-prompts.js";
-import { InitSummary } from "./init-summary.js";
+import { InitSummary, SUMMARY_WIDTH } from "./init-summary.js";
 import { Setup } from "./setup.js";
 import { ProjectSetup } from "./project-setup.js";
 import { ToolchainSetup } from "./toolchain-setup.js";
@@ -223,7 +223,13 @@ export class CoreInitService implements InitService {
 		return this.promptService
 			.select<"yes" | "customize" | "cancel">({
 				message: QUESTIONS[plan.action],
-				description: InitSummary.lines(plan).join("\n"),
+				description: InitSummary.lines(
+					plan,
+					Math.min(
+						SUMMARY_WIDTH,
+						this.promptService.detailWidth ?? SUMMARY_WIDTH
+					)
+				).join("\n"),
 				choices: [
 					{ value: "yes", label: "Yes" },
 					...(customizable

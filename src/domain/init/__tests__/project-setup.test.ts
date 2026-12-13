@@ -443,7 +443,7 @@ describe("ProjectSetup plan", () => {
 
 				expect(nextSteps.run).toEqual(["rogen serve lobby"]);
 				expect(nextSteps.edits).toEqual([
-					"Serve one place at a time, since they share Rojo's port: stop it, then run 'rogen serve match'.",
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port <port>'.",
 					"Edit lobby.rogen.json and match.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
 				]);
 			});
@@ -490,6 +490,36 @@ describe("ProjectSetup plan", () => {
 							).routes
 						)
 					).toEqual(expect.arrayContaining(["server", "client"]));
+			});
+
+			it("should quote a place name with a space in the commands", async () => {
+				const { nextSteps } = await plan({
+					files: {
+						"Main Lobby.project.json": place,
+						"match.project.json": place,
+					},
+				});
+
+				expect(nextSteps.run).toEqual(["rogen serve 'Main Lobby'"]);
+				expect(nextSteps.edits[0]).toBe(
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port <port>'."
+				);
+			});
+
+			it("should tell once to stop tracking the project files git tracks", async () => {
+				const { nextSteps } = await plan({
+					files: places,
+					trackedProjectFiles: [
+						"lobby.project.json",
+						"match.project.json",
+					],
+				});
+
+				expect(
+					nextSteps.edits.filter((edit) => edit.includes("git rm"))
+				).toEqual([
+					"Rogen writes lobby.project.json and match.project.json now, so git can stop tracking them: git rm --cached lobby.project.json match.project.json",
+				]);
 			});
 
 			it("should name one lifted place a single place", async () => {

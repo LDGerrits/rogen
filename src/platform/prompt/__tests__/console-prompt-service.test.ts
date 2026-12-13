@@ -115,6 +115,23 @@ describe("ConsolePromptService", () => {
 			for (const line of lines) expect(line).toMatch(/^│/);
 		});
 
+		it("should wrap a description to the terminal and keep each line's indent", async () => {
+			Object.assign(terminal.output, { columns: 30 });
+			const answer = service.confirm({
+				message: "Source paths",
+				description: `  ${Array(8).fill("scan").join(" ")}`,
+			});
+			await terminal.press(KEY.ctrlC);
+			await answer;
+
+			expect(
+				terminal.screen
+					.split("\n")
+					.filter((line) => line.includes("scan"))
+			).toEqual(["│    scan scan scan scan scan", "│    scan scan scan"]);
+			expect(service.detailWidth).toBe(27);
+		});
+
 		it("should show every choice's hint, not only the focused one", async () => {
 			const answer = service.select({
 				message: "Routes",

@@ -1,5 +1,6 @@
 import type { Prompt } from "@clack/core";
 import { Readable, Writable } from "stream";
+import { wrappedWords } from "../../base/strings.js";
 import { Styler, style, unstyled } from "../../base/style.js";
 import {
 	ConfirmPromptOptions,
@@ -10,6 +11,8 @@ import {
 } from "./prompt-service.js";
 
 type State = Prompt<unknown>["state"];
+
+const GUTTER = "│  ".length;
 
 /**
  * Loaded when a prompt is shown: the library styles text as it loads, and Node
@@ -68,9 +71,19 @@ function drawFrame(
 		].join("\n");
 	}
 
+	const { columns } = output as { columns?: number };
+	const fit = (line: string) => {
+		if (!columns) return [line];
+		const own = /^ */.exec(line)![0];
+		return wrappedWords(
+			line.slice(own.length),
+			columns - GUTTER - own.length
+		).map((row) => `${own}${row}`);
+	};
 	const detailLines = [details.description, details.hint]
 		.filter((text): text is string => text !== undefined)
 		.flatMap((text) => text.split("\n"))
+		.flatMap(fit)
 		.map((line) => wrap(dim(line), bar));
 	return `${[
 		...head,
@@ -106,6 +119,11 @@ export class ConsolePromptService implements PromptService {
 		this.streams = { input, output };
 		this.isInteractive = interactive;
 		this.style = color ? style : unstyled;
+	}
+
+	get detailWidth(): number | undefined {
+		const { columns } = this.streams.output as { columns?: number };
+		return columns ? columns - GUTTER : undefined;
 	}
 
 	// The prompt library never settles when the input ends or Ctrl+D closes it.

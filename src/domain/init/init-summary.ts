@@ -3,6 +3,7 @@ import { wrappedWords } from "../../base/strings.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { InitPlan, PlannedCommand, SummaryRoutes } from "./init-service.js";
 
+export const SUMMARY_WIDTH = 76;
 const LABEL_WIDTH = 9;
 const OTHER_FILES = "other files";
 
@@ -117,7 +118,7 @@ function topLevel(fileName: string): string {
 const shortCommand = ({ command }: PlannedCommand) => command.split(" -- ")[0];
 
 export class InitSummary {
-	static lines(plan: InitPlan, width = 76): string[] {
+	static lines(plan: InitPlan, width = SUMMARY_WIDTH): string[] {
 		const sections: string[][] = [];
 		const title = headline(plan);
 		if (title) sections.push([title]);

@@ -1373,9 +1373,11 @@ describe("init command", () => {
 
 			expect(exitCode(result, lifecycle.signal)).toBe(130);
 			expect(await tree()).toEqual(before);
-			expect(processes.execs.map(({ file }) => file)).not.toContain(
-				"/bin/git"
-			);
+			expect(
+				processes.execs
+					.filter(({ file }) => file === "/bin/git")
+					.map(({ args }) => args[0])
+			).not.toContain("init");
 		});
 
 		it("should leave Ctrl+C to end a dry run as it would any process, since it has nothing to undo", async () => {
