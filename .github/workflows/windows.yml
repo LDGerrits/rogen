@@ -29,6 +29,10 @@ jobs:
                   node-version: 22
                   cache: "npm"
 
+            # The Windows image dropped the unzip that setup-rokit's installer needs.
+            - name: Install unzip
+              run: choco install unzip --no-progress -y
+
             - name: Install Rojo
               uses: CompeyDev/setup-rokit@v0.2.1
               with:
@@ -55,6 +59,10 @@ jobs:
               with:
                   node-version: 22
                   cache: "npm"
+
+            # The Windows image dropped the unzip that setup-rokit's installer needs.
+            - name: Install unzip
+              run: choco install unzip --no-progress -y
 
             - name: Install Rojo
               uses: CompeyDev/setup-rokit@v0.2.1
