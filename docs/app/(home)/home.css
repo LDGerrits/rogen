@@ -1345,29 +1345,32 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 		margin: 44px 0 0 calc(-1 * var(--pad));
 	}
 	.home .hs-frame {
-		aspect-ratio: 480 / 560;
+		aspect-ratio: 480 / 550;
 	}
 	.home .hs-stage {
 		width: 480px;
-		height: 560px;
+		height: 550px;
 		zoom: tan(atan2(100cqw, 480px));
 	}
+	/* both windows at about the same size, each Explorer clear of the
+	   other: Studio's on the right, VS Code's over Studio's viewport */
 	.home .hs-stage .hs-studio {
-		--k: 0.5;
+		--k: 0.62;
 		left: calc(-150px / var(--k));
 	}
 	.home .hs-code {
-		left: -60px;
-		top: 300px;
-		width: 520px;
-		height: 260px;
+		--k: 0.78;
+		zoom: var(--k);
+		left: calc(12px / var(--k));
+		top: calc(250px / var(--k));
+		width: 322px;
+		height: 380px;
 	}
-	.home .hs-code :is(.vs-nav, .vs-lay),
-	.home .vs-tab:not(.on) {
+	.home .hs-code :is(.vs-nav, .vs-lay, .vs-main, .vs-status .r) {
 		display: none;
 	}
-	.home .vs-cc {
-		width: 200px;
+	.home .hs-code .vs-cc {
+		width: 180px;
 	}
 }
 
