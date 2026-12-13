@@ -42,11 +42,7 @@ const cmdQuoted = (arg: string) => `"${arg.replace(/"/g, '""')}"`;
  */
 const expandedByShell = (arg: string) => /%[^%\s]+%/.test(arg);
 
-interface Launch extends KeptRun {
-	readonly args: string[];
-}
-
-const directLaunch = (file: string, args: readonly string[]): Launch => ({
+const directLaunch = (file: string, args: readonly string[]): KeptRun => ({
 	command: file,
 	args: [...args],
 	windowsVerbatimArguments: false,
@@ -61,7 +57,7 @@ const cmdLaunch = (
 	file: string,
 	args: readonly string[],
 	env: NodeJS.ProcessEnv
-): Launch => ({
+): KeptRun => ({
 	command: env.ComSpec ?? "cmd.exe",
 	args: ["/d", "/s", "/c", cmdCommandLine(file, args)],
 	windowsVerbatimArguments: true,
@@ -77,7 +73,7 @@ export function launch(
 	args: readonly string[],
 	env: NodeJS.ProcessEnv,
 	windows = isWindows
-): Result<Launch, Error> {
+): Result<KeptRun, Error> {
 	if (!needsShell(file, windows)) return ok(directLaunch(file, args));
 	const expanded = [file, ...args].find(expandedByShell);
 	if (expanded !== undefined)
@@ -202,7 +198,6 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	private exit: ProcessExit | undefined;
 	private readonly exited: Promise<ProcessExit>;
 	private terminating: Promise<ProcessExit> | undefined;
-	/** The program's, which the keeper tells once it has started it. */
 	private programPid: number | undefined;
 	private readonly started: Promise<void>;
 

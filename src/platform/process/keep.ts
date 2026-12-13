@@ -1,6 +1,5 @@
 import { spawn, spawnSync } from "child_process";
 
-/** The variable that carries the keeper's {@link KeptRun}. */
 export const KEEPER_VARIABLE = "ROGEN_KEEPER";
 
 export interface KeptRun {
@@ -39,10 +38,12 @@ export function keep(): void {
 	for (const name of PRIVATE_VARIABLES) delete env[name];
 	if (!process.connected) process.exit(1);
 	const windows = process.platform === "win32";
-	const tell = (message: KeeperMessage, then?: () => void) => {
+	const tell = (message: KeeperMessage, then: (sent: boolean) => void) => {
 		if (process.connected)
-			process.send?.(message, undefined, undefined, then);
-		else then?.();
+			process.send?.(message, undefined, undefined, (error) =>
+				then(error === null)
+			);
+		else then(false);
 	};
 	// The handlers run only after the program has started: a signal that
 	// came before waits for this to return.
@@ -63,7 +64,8 @@ export function keep(): void {
 	for (const signal of PASSED_ON) process.on(signal, passOn);
 
 	let orphaned = false;
-	process.once("disconnect", () => {
+	const orphan = () => {
+		if (orphaned) return;
 		orphaned = true;
 		const { pid } = child;
 		if (pid === undefined) return;
@@ -75,7 +77,8 @@ export function keep(): void {
 		}
 		signalTree("SIGTERM");
 		setTimeout(() => signalTree("SIGKILL"), GRACE_MS);
-	});
+	};
+	process.once("disconnect", orphan);
 
 	const child = spawn(run.command, [...run.args], {
 		env,
@@ -84,7 +87,12 @@ export function keep(): void {
 		detached: !windows,
 		windowsHide: true,
 	});
-	if (child.pid !== undefined) tell({ pid: child.pid });
+	// A Rogen that died while the keeper started fails the send before the
+	// channel reports that it closed.
+	if (child.pid !== undefined)
+		tell({ pid: child.pid }, (sent) => {
+			if (!sent) orphan();
+		});
 
 	child.once("error", (error: NodeJS.ErrnoException) => {
 		if (child.pid !== undefined) return;

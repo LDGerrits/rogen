@@ -15,7 +15,6 @@ class FakeChild extends EventEmitter {
 		super();
 	}
 
-	/** The keeper says it started the program, as `pid`. */
 	started(pid = 4242): void {
 		this.emit("message", { pid });
 	}

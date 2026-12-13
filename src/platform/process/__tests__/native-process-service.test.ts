@@ -492,6 +492,33 @@ describe("NativeProcessService", () => {
 			expect(await alive()).toBe(false);
 		}, 20_000);
 
+		it("should end a process it started when this process is killed as it starts it", async () => {
+			const started = path.join(dir, "started");
+			const rogen = childProcess.spawn(
+				node,
+				[
+					"--import",
+					"tsx",
+					"-e",
+					`import(${JSON.stringify(pathToFileURL(path.resolve("src/platform/process/native-process-service.ts")).href)}).then(({ NativeProcessService }) => { new NativeProcessService().spawn(process.execPath, ["-e", "require('fs').writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000)", ${JSON.stringify(started)}], { cwd: process.cwd() }); process.kill(process.pid, "SIGKILL"); })`,
+				],
+				{ cwd: process.cwd(), stdio: "ignore" }
+			);
+			await new Promise((resolve) => rogen.once("exit", resolve));
+
+			const alive = async () => {
+				for (let tries = 0; tries < 250; tries++) {
+					const pid = fs.existsSync(started)
+						? Number(fs.readFileSync(started, "utf8"))
+						: undefined;
+					if (pid && !service.isRunning(pid)) return false;
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+				return fs.existsSync(started);
+			};
+			expect(await alive()).toBe(false);
+		}, 20_000);
+
 		it("should hand the process neither a channel to this one nor the keeper's variable", async () => {
 			const child = service.spawn(
 				node,
