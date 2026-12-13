@@ -33,7 +33,6 @@ default.rogen.json:
   },
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {},
     "ServerScriptService": {
       "Server": {
         "$path": "src/server"

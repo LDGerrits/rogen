@@ -42,10 +42,6 @@ default.rogen.json:
       "Shared": {
         "$className": "Folder"
       }
-    },
-    "ServerScriptService": {},
-    "StarterPlayer": {
-      "StarterPlayerScripts": {}
     }
   }
 }

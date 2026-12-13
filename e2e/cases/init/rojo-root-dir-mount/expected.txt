@@ -32,8 +32,7 @@ default.rogen.json:
     "*": "ReplicatedStorage/Common"
   },
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {}
+    "$className": "DataModel"
   }
 }
 

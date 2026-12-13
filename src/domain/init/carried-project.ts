@@ -1,5 +1,5 @@
 import { commonFolderPosix } from "../../base/path.js";
-import { joinedBriefly, joinedWithAnd } from "../../base/strings.js";
+import { joinedWithAnd } from "../../base/strings.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import {
@@ -14,7 +14,6 @@ import { InitKind } from "./init-service.js";
 import { PROCESSED_OUTPUT } from "./output-configs.js";
 import {
 	CodePlan,
-	LISTED_SHOWN,
 	ProjectCode,
 	ProjectWrites,
 	SetupProject,
@@ -136,7 +135,7 @@ export class CarriedProject implements SetupProject {
 
 	plan(builder: InitPlanBuilder, code: CodePlan): void {
 		const { tree } = this;
-		const { processed, unmounted } = this.carried;
+		const { processed } = this.carried;
 		const { sourcePaths } = this.code;
 		if (tree.kind === "lift") {
 			builder.addLiftedFrom(tree.from);
@@ -153,12 +152,6 @@ export class CarriedProject implements SetupProject {
 				CarriedProject.processedNote(sourcePaths, processed)
 			);
 		if (code.othersNote) builder.addNote(code.othersNote);
-		if (tree.kind === "lift" && !this.among && unmounted.length > 0) {
-			const them = unmounted.length === 1 ? "it" : "them";
-			builder.addNote(
-				`Left out ${joinedBriefly(unmounted, LISTED_SHOWN)} with "globIgnorePaths", since Rojo ignored ${them}. To route ${them}, remove ${them} from "globIgnorePaths".`
-			);
-		}
 		if (code.compilerNote) builder.addNote(code.compilerNote);
 		this.planNextSteps(builder, code);
 	}

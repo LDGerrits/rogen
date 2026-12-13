@@ -301,7 +301,7 @@ exports[`CoreInitService plans init/git-init-fails should plan for every flag an
 `;
 
 exports[`CoreInitService plans init/hand-written-project should plan for every flag and tool profile 1`] = `
-"== no flags -> d601ca2f
+"== no flags -> 0c42dd52
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -309,10 +309,10 @@ exports[`CoreInitService plans init/hand-written-project should plan for every f
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> b5cb51c9
+== with --language roblox-ts -> 53436f01
 == with --language luau -> 783ce886
-== with only rokit on the machine -> b341fece
-== with only none on the machine -> b8282c89"
+== with only rokit on the machine -> bb20c796
+== with only none on the machine -> 2a8f4194"
 `;
 
 exports[`CoreInitService plans init/init-creates-root-dir should plan for every flag and tool profile 1`] = `
@@ -376,7 +376,7 @@ exports[`CoreInitService plans init/kind-plugin should plan for every flag and t
 `;
 
 exports[`CoreInitService plans init/lift-asset-folder-not-processed-output should plan for every flag and tool profile 1`] = `
-"== no flags -> 6481b39f
+"== no flags -> c82b0c33
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -391,7 +391,7 @@ exports[`CoreInitService plans init/lift-asset-folder-not-processed-output shoul
 `;
 
 exports[`CoreInitService plans init/lift-code-folder should plan for every flag and tool profile 1`] = `
-"== no flags -> c11b369b
+"== no flags -> e5f6f771
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -399,14 +399,14 @@ exports[`CoreInitService plans init/lift-code-folder should plan for every flag 
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> d5252cca
+== with --language roblox-ts -> 5445ef35
 == with --language luau -> 783ce886
 == with only rokit on the machine -> bb20c796
 == with only none on the machine -> 2a8f4194"
 `;
 
 exports[`CoreInitService plans init/lift-dot-mount should plan for every flag and tool profile 1`] = `
-"== no flags -> 37b6c268
+"== no flags -> dfb246e8
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -414,14 +414,14 @@ exports[`CoreInitService plans init/lift-dot-mount should plan for every flag an
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 1ed66970
+== with --language roblox-ts -> 364e169e
 == with --language luau -> 783ce886
 == with only rokit on the machine -> bb20c796
 == with only none on the machine -> 2a8f4194"
 `;
 
 exports[`CoreInitService plans init/lift-feature-folders should plan for every flag and tool profile 1`] = `
-"== no flags -> 6d7fd95d
+"== no flags -> dae5d477
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -436,7 +436,7 @@ exports[`CoreInitService plans init/lift-feature-folders should plan for every f
 `;
 
 exports[`CoreInitService plans init/lift-flags-places-kind-sample should plan for every flag and tool profile 1`] = `
-"== no flags -> a92a9abf
+"== no flags -> 4b3f0af4
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -466,7 +466,7 @@ exports[`CoreInitService plans init/lift-mount-settings should plan for every fl
 `;
 
 exports[`CoreInitService plans init/lift-nested-route-named-folder should plan for every flag and tool profile 1`] = `
-"== no flags -> 97ff79b4
+"== no flags -> 13249436
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -481,7 +481,7 @@ exports[`CoreInitService plans init/lift-nested-route-named-folder should plan f
 `;
 
 exports[`CoreInitService plans init/lift-one-side-folder should plan for every flag and tool profile 1`] = `
-"== no flags -> 4b956ecb
+"== no flags -> 013b99e1
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -489,14 +489,14 @@ exports[`CoreInitService plans init/lift-one-side-folder should plan for every f
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 1fd17b0c
+== with --language roblox-ts -> 8791f7f5
 == with --language luau -> 783ce886
 == with only rokit on the machine -> bb20c796
 == with only none on the machine -> 2a8f4194"
 `;
 
 exports[`CoreInitService plans init/lift-package-mount-already-in-tree should plan for every flag and tool profile 1`] = `
-"== no flags -> 3fbe379c
+"== no flags -> 19e3b1e3
 == with --kind model -> d8d67209
 == with --kind plugin -> 365a2502
 == with --places -> 576ed9c9
@@ -504,14 +504,14 @@ exports[`CoreInitService plans init/lift-package-mount-already-in-tree should pl
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> ca7fc1ad
-== with --language roblox-ts -> 9c5d420e
+== with --language roblox-ts -> c836a933
 == with --language luau -> 783ce886
-== with only rokit on the machine -> fdcd2e19
-== with only none on the machine -> 7e8d252d"
+== with only rokit on the machine -> bff358aa
+== with only none on the machine -> 0392d463"
 `;
 
 exports[`CoreInitService plans init/lift-refuses-nested-project-file-mount should plan for every flag and tool profile 1`] = `
-"== no flags -> abb9ce51
+"== no flags -> 812882c9
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -519,14 +519,14 @@ exports[`CoreInitService plans init/lift-refuses-nested-project-file-mount shoul
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> 5b3935df
-== with --language roblox-ts -> f8da53c8
+== with --language roblox-ts -> 99147c9c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> bb20c796
 == with only none on the machine -> 2a8f4194"
 `;
 
 exports[`CoreInitService plans init/lift-refuses-remounted-folder should plan for every flag and tool profile 1`] = `
-"== no flags -> 624353ad
+"== no flags -> e9b4cf44
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -534,14 +534,14 @@ exports[`CoreInitService plans init/lift-refuses-remounted-folder should plan fo
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> 4560ff77
-== with --language roblox-ts -> c3d736c5
+== with --language roblox-ts -> e0861af6
 == with --language luau -> 783ce886
-== with only rokit on the machine -> 5ca8172a
-== with only none on the machine -> 01e112e1"
+== with only rokit on the machine -> bb20c796
+== with only none on the machine -> 2a8f4194"
 `;
 
 exports[`CoreInitService plans init/lift-roblox-ts-root-dir should plan for every flag and tool profile 1`] = `
-"== no flags -> a73c638b
+"== no flags -> 6823ca91
 == with --kind model -> 1f72b54f
 == with --kind plugin -> 4adcaff2
 == with --places -> fbeee975
@@ -550,13 +550,13 @@ exports[`CoreInitService plans init/lift-roblox-ts-root-dir should plan for ever
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a000e2b9
 == with --language roblox-ts -> 783ce886
-== with --language luau -> d181834e
+== with --language luau -> be43684c
 == with only rokit on the machine -> 0c63c0fb
 == with only none on the machine -> 4ea9b36c"
 `;
 
 exports[`CoreInitService plans init/lift-settings-dropped should plan for every flag and tool profile 1`] = `
-"== no flags -> e017a9c4
+"== no flags -> 82b45d76
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -601,7 +601,7 @@ exports[`CoreInitService plans init/lift-top-folders should plan for every flag 
 `;
 
 exports[`CoreInitService plans init/lift-unmounted-and-unroutable-mounts should plan for every flag and tool profile 1`] = `
-"== no flags -> 94706356
+"== no flags -> f7279b32
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -609,14 +609,14 @@ exports[`CoreInitService plans init/lift-unmounted-and-unroutable-mounts should 
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> 4560ff77
-== with --language roblox-ts -> 9cbf99d9
+== with --language roblox-ts -> 2c064e5f
 == with --language luau -> 783ce886
-== with only rokit on the machine -> 5ca8172a
-== with only none on the machine -> 01e112e1"
+== with only rokit on the machine -> bb20c796
+== with only none on the machine -> 2a8f4194"
 `;
 
 exports[`CoreInitService plans init/lift-unmounted-skips-ignored-and-syncback should plan for every flag and tool profile 1`] = `
-"== no flags -> a00ddde8
+"== no flags -> 03a6aa2b
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -624,7 +624,7 @@ exports[`CoreInitService plans init/lift-unmounted-skips-ignored-and-syncback sh
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 4d0ac768
+== with --language roblox-ts -> e16b1e58
 == with --language luau -> 783ce886
 == with only rokit on the machine -> bb20c796
 == with only none on the machine -> 2a8f4194"
@@ -646,7 +646,7 @@ exports[`CoreInitService plans init/lift-unreadable-project should plan for ever
 `;
 
 exports[`CoreInitService plans init/lifted-project-packages should plan for every flag and tool profile 1`] = `
-"== no flags -> 1063d33a
+"== no flags -> 68e4460d
 == with --kind model -> df4f8bd1
 == with --kind plugin -> b65221b9
 == with --places -> 415ca306
@@ -654,10 +654,10 @@ exports[`CoreInitService plans init/lifted-project-packages should plan for ever
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> ca7fc1ad
-== with --language roblox-ts -> 5ba23760
+== with --language roblox-ts -> 0cc211e3
 == with --language luau -> 783ce886
-== with only rokit on the machine -> c265e7a5
-== with only none on the machine -> 5369e08d"
+== with only rokit on the machine -> 352b40a5
+== with only none on the machine -> 5f6f27d5"
 `;
 
 exports[`CoreInitService plans init/migrate-v1-affix-in-other-routing-folder should plan for every flag and tool profile 1`] = `
@@ -916,7 +916,7 @@ exports[`CoreInitService plans init/non-interactive should plan for every flag a
 `;
 
 exports[`CoreInitService plans init/other-project-files-left-alone should plan for every flag and tool profile 1`] = `
-"== no flags -> 8aa9aa44
+"== no flags -> e7da01c3
 == with --kind model -> a734f365
 == with --kind plugin -> ec535d6b
 == with --places -> 5c68bb3b
@@ -924,10 +924,10 @@ exports[`CoreInitService plans init/other-project-files-left-alone should plan f
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> b9548adb
-== with --language roblox-ts -> f63c8ef9
+== with --language roblox-ts -> a311d665
 == with --language luau -> 783ce886
-== with only rokit on the machine -> 4135c542
-== with only none on the machine -> 5369e08d"
+== with only rokit on the machine -> e325f493
+== with only none on the machine -> 8bdd1af9"
 `;
 
 exports[`CoreInitService plans init/places-existing-vscode-settings should plan for every flag and tool profile 1`] = `
@@ -976,7 +976,7 @@ exports[`CoreInitService plans init/places-flag-refused-for-model should plan fo
 `;
 
 exports[`CoreInitService plans init/places-flag-refused-with-rojo-template should plan for every flag and tool profile 1`] = `
-"== no flags -> f3272afc
+"== no flags -> 6d84a0ab
 == with --kind model -> 1efdd83a
 == with --kind plugin -> 634eef2f
 == with --places -> 75b61c8e
@@ -1156,7 +1156,7 @@ exports[`CoreInitService plans init/roblox-ts-starter-places should plan for eve
 `;
 
 exports[`CoreInitService plans init/rojo-deeper-mount should plan for every flag and tool profile 1`] = `
-"== no flags -> 42791a06
+"== no flags -> a8e9fa39
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1164,7 +1164,7 @@ exports[`CoreInitService plans init/rojo-deeper-mount should plan for every flag
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 60817d70
+== with --language roblox-ts -> 62c40169
 == with --language luau -> 783ce886
 == with only rokit on the machine -> bb20c796
 == with only none on the machine -> 2a8f4194"
@@ -1306,7 +1306,7 @@ exports[`CoreInitService plans init/rojo-pinned-in-foreman-table should plan for
 `;
 
 exports[`CoreInitService plans init/rojo-places-lifted should plan for every flag and tool profile 1`] = `
-"== no flags -> 444d13c0
+"== no flags -> 6b83e8c0
 == with --kind model -> bfd31fcb
 == with --kind plugin -> e8c8dcc5
 == with --places -> 0b65e1d1
@@ -1314,14 +1314,14 @@ exports[`CoreInitService plans init/rojo-places-lifted should plan for every fla
 == with --skip-git -> 84c7bbe9
 == with --agent-hook -> 387704a5
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 6b2e3bdf
+== with --language roblox-ts -> 3f3f4518
 == with --language luau -> 783ce886
 == with only rokit on the machine -> c285ceca
 == with only none on the machine -> e82642be"
 `;
 
 exports[`CoreInitService plans init/rojo-root-dir-mount should plan for every flag and tool profile 1`] = `
-"== no flags -> 058300c1
+"== no flags -> 45baef02
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1486,7 +1486,7 @@ exports[`CoreInitService plans init/skip-git-model should plan for every flag an
 `;
 
 exports[`CoreInitService plans init/tool-probes-lift should plan for every flag and tool profile 1`] = `
-"== no flags -> a92a9abf
+"== no flags -> 4b3f0af4
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1696,7 +1696,7 @@ exports[`CoreInitService plans init-output/json-roblox-ts-places-script-fails sh
 `;
 
 exports[`CoreInitService plans init-output/left-out-routes should plan for every flag and tool profile 1`] = `
-"== no flags -> 510aab51
+"== no flags -> 5b725f07
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1741,7 +1741,7 @@ exports[`CoreInitService plans init-output/lift-gitignore-without-project-files 
 `;
 
 exports[`CoreInitService plans init-output/lift-package-folders-not-installed should plan for every flag and tool profile 1`] = `
-"== no flags -> 95df2b85
+"== no flags -> 2cd268d0
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1749,10 +1749,10 @@ exports[`CoreInitService plans init-output/lift-package-folders-not-installed sh
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> ca7fc1ad
-== with --language roblox-ts -> 3dff3869
+== with --language roblox-ts -> aea1a2cb
 == with --language luau -> 783ce886
-== with only rokit on the machine -> b341fece
-== with only none on the machine -> b8282c89"
+== with only rokit on the machine -> f8ddbc12
+== with only none on the machine -> 69df4144"
 `;
 
 exports[`CoreInitService plans init-output/lift-tracked-project-file should plan for every flag and tool profile 1`] = `
@@ -1771,7 +1771,7 @@ exports[`CoreInitService plans init-output/lift-tracked-project-file should plan
 `;
 
 exports[`CoreInitService plans init-output/lifted-darklua should plan for every flag and tool profile 1`] = `
-"== no flags -> 2be4027b
+"== no flags -> 34ec4f35
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1779,14 +1779,14 @@ exports[`CoreInitService plans init-output/lifted-darklua should plan for every 
 == with --skip-git -> 745c2a8d
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 82fdef81
+== with --language roblox-ts -> aadd0e42
 == with --language luau -> 783ce886
 == with only rokit on the machine -> c16aa6b2
 == with only none on the machine -> 1108bedd"
 `;
 
 exports[`CoreInitService plans init-output/lifted-project should plan for every flag and tool profile 1`] = `
-"== no flags -> f588ee5a
+"== no flags -> a65b99de
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1794,7 +1794,7 @@ exports[`CoreInitService plans init-output/lifted-project should plan for every 
 == with --skip-git -> 164a01ee
 == with --agent-hook -> 802127d0
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 9dc8d282
+== with --language roblox-ts -> b5a6609c
 == with --language luau -> 783ce886
 == with only rokit on the machine -> bb20c796
 == with only none on the machine -> 2a8f4194"
@@ -1876,7 +1876,7 @@ exports[`CoreInitService plans init-output/rojo-model-template should plan for e
 `;
 
 exports[`CoreInitService plans init-output/rojo-place-template should plan for every flag and tool profile 1`] = `
-"== no flags -> bd6371eb
+"== no flags -> 86db2d3f
 == with --kind model -> f643da0c
 == with --kind plugin -> 2bafcf9b
 == with --places -> 5aebd630
@@ -1906,7 +1906,7 @@ exports[`CoreInitService plans init-output/rojo-plugin-template should plan for 
 `;
 
 exports[`CoreInitService plans init-output/rojo-template-folders-without-project-file should plan for every flag and tool profile 1`] = `
-"== no flags -> f3272afc
+"== no flags -> 6d84a0ab
 == with --kind model -> 1efdd83a
 == with --kind plugin -> 634eef2f
 == with --places -> 75b61c8e
@@ -1957,6 +1957,35 @@ exports[`CoreInitService plans should keep each distinct change once 1`] = `
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
+== 013b99e1: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 9a945366
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == 0166d9ae: changes from no flags
 @@ after decided:
 - 1 line
@@ -1976,23 +2005,6 @@ exports[`CoreInitService plans should keep each distinct change once 1`] = `
 @@ after file CLAUDE.md (added to the file there) -> 0a3ef419
 - 1 line
 + file default.rogen.json -> b46bf9e2
-
-== 01e112e1: changes from no flags
-@@ after asked: false
-- 1 line
-+ gitInit: false
-@@ after   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after file items: as planned
-- 1 line
-@@ after == ran
-- 4 lines
 
 == 02a93167: whole plan
 UsageError: --no-sample shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -2026,6 +2038,55 @@ git ls-files --error-unmatch -- node_modules
 @@ after   edit: Edit a.rogen.json, not a.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
 - 1 line
 
+== 0392d463: changes from no flags
+@@ after asked: false
+- 1 line
++ gitInit: false
+@@ after   Added ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after   directory: (here)
++   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after file items: as planned
+- 1 line
+@@ after == ran
+- 6 lines
+
+== 03a6aa2b: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src/lib"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
+@@ after directories:
+- 1 line
++   src/lib
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b9c96021
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == 0532b34d: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -2044,35 +2105,6 @@ git ls-files --error-unmatch -- node_modules
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 1ae9d8d1
-
-== 058300c1: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Common"}}
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 64dd3fdf
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == 065e1fd3: whole plan
 UsageError: --language roblox-ts shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -2142,6 +2174,34 @@ git ls-files --error-unmatch -- lobby.project.json
 @@ after file .gitignore -> e5988e21
 - 1 line
 
+== 0c42dd52: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 2 lines
++   Project: Luau, one place, from default.project.json
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 05ee48d7
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == 0c63c0fb: changes from no flags
 @@ after   Syncing from out, where roblox-ts compiles to.
 - 1 line
@@ -2153,6 +2213,26 @@ git ls-files --error-unmatch -- lobby.project.json
 + file rokit.toml -> f9e06389
 @@ after git ls-files --error-unmatch -- node_modules
 - 3 lines
+
+== 0cc211e3: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
+- 1 line
++   Added include at ReplicatedStorage/rbxts_include, node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts and Packages at ReplicatedStorage/Packages to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> b69ebba6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 0c5b2fd0
 
 == 0d357674: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
@@ -2285,36 +2365,6 @@ git ls-files --error-unmatch -- lobby.project.json
 + error init.fileExists at <dir>/.vscode/settings.json
 +   create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again.
 
-== 1063d33a: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place, from default.project.json
-@@ after notes:
-- 1 line
-+   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
-+   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 2df7a057
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-+ git ls-files --error-unmatch -- Packages
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == 1108bedd: changes from no flags
 @@ after asked: false
 - 1 line
@@ -2366,6 +2416,35 @@ git ls-files --error-unmatch -- lobby.project.json
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
+== 13249436: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 0b75b9c7
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == 1438fdde: changes from no flags
 @@ after     Workspace/Map mounted all of src, which holds src/props too. Rogen routes it only to Workspace/Level/Props, so a require through Workspace/Map breaks. Check with 'rogen where src/props'.
 +   warning init.noCodingAgent at <dir>
@@ -2412,6 +2491,36 @@ git ls-files --error-unmatch -- test.project.json
 +   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
 @@ after file AGENTS.md -> fe6eea75
 + file CLAUDE.md -> c9c9e28f
+
+== 19e3b1e3: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 2 lines
++   Project: Luau, one place, from default.project.json
+@@ after notes:
+- 1 line
++   Added ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 1e3ec5ee
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 98075ee0
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
++ git ls-files --error-unmatch -- Packages
++ git ls-files --error-unmatch -- ServerPackages
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == 1a03c909: changes from no flags
 @@ after   skipGit = false (--skip-git)
@@ -2490,24 +2599,6 @@ error legacy.migrationUnfinished at <dir>/.rogen.json.v1
   .rogen.json.v1 is here with no v2 config beside it, which a migration that stopped early leaves. Move it back to .rogen.json and run 'rogen init' again to finish it.
 == ran
 
-== 1ed66970: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, one place, from default.project.json
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 46312612
-
 == 1efdd83a: changes from no flags
 @@ after decided:
 - 1 line
@@ -2564,25 +2655,6 @@ git ls-files --error-unmatch -- node_modules
 - 1 line
 @@ after file items: as planned
 - 1 line
-
-== 1fd17b0c: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> af3c731f
 
 == 2045a175: changes from no flags
 @@ after   agentRules = true (--no-agent-rules)
@@ -2799,45 +2871,57 @@ UsageError: --kind plugin starts a new plugin, and default.project.json is here,
 == ran
 git ls-files --error-unmatch -- default.project.json
 
-== 2be4027b: changes from the plan of init/sample-luau
-@@ after (start)
+== 2c064e5f: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-+ processed: {"folder":"build","sourcePath":"src"}
-@@ after   language = "luau" (--language)
-- 2 lines
 @@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after notes:
 - 1 line
-+   Took build as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads build.
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
++   Project: roblox-ts, one place, from default.project.json
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
 @@ after   directory: (here)
-- 2 lines
-+   run: rogen serve dist
-+   edit: default.project.json built build before, and now builds src, which Darklua hasn't processed. Build releases with 'rogen build dist'.
-+   edit: Edit default.rogen.json and dist.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> 01098d99
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> dcf97826
-+ file dist.rogen.json -> a5ae66c5
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
++ file default.rogen.json -> 60bfba9f
 
 == 2c4e33f4: whole plan
 DiagnosticsError:
 error init.noCodingAgent at <dir>
   no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 == ran
+
+== 2cd268d0: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 2 lines
++   Project: Luau, one place, from default.project.json
+@@ after notes:
+- 1 line
++   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 1e3ec5ee
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> b2bdf66e
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == 2d072f7e: changes from no flags
 @@ after gitInit: true
@@ -3020,6 +3104,70 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 + file default.rogen.json -> a6611ecc
 
+== 34ec4f35: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
++ processed: {"folder":"build","sourcePath":"src"}
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   Took build as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads build.
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   directory: (here)
+- 2 lines
++   run: rogen serve dist
++   edit: default.project.json built build before, and now builds src, which Darklua hasn't processed. Build releases with 'rogen build dist'.
++   edit: Edit default.rogen.json and dist.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> dfe3dedd
++ file dist.rogen.json -> 6a425c6f
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
+== 352b40a5: changes from no flags
+@@ after   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after   directory: (here)
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- Packages
+- 3 lines
+
+== 364e169e: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 1 line
++   Project: roblox-ts, one place, from default.project.json
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> c405d929
+
 == 364e2ae8: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -3083,43 +3231,6 @@ move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
 rojo --version
-
-== 37b6c268: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["code"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after directories:
-- 1 line
-+   code
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> c1c0613c
-@@ after == check
-- 1 line
-+ DiagnosticsError:
-+ error tree.mountsSourcePath at <dir>/default.rogen.json
-+   "Workspace/Everything" mounts <dir>, which holds the source path <dir>/code, so nothing is placed there. Mount a folder inside it, or remove the source path.
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == 37e3a158: changes from no flags
 @@ after   directory: (here)
@@ -3268,26 +3379,6 @@ rojo --version
 @@ after == written (dry run)
 + scaffold {"command":{"command":"npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild","file":"npm","args":["create","roblox-ts@latest","--","game","--dir",".","--yes","--git=false","--skipBuild"],"timeout":300000},"replaces":["default.project.json","src/client","src/server","src/shared"],"refusesOver":["package.json","package-lock.json","tsconfig.json",".gitignore",".eslintrc",".prettierrc",".vscode/settings.json",".vscode/extensions.json","default.project.json","src","src/client","src/server","src/shared"]}
 
-== 3dff3869: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> b69ebba6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 0b02fd62
-
 == 3e072642: changes from no flags
 @@ after decided:
 - 1 line
@@ -3315,96 +3406,41 @@ error init.projectUnreadable at <dir>/default.project.json
 == ran
 git ls-files --error-unmatch -- default.project.json
 
+== 3f3f4518: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 1 line
++   Project: roblox-ts, 2 places, from arena.project.json and lobby.project.json
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to arena.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to lobby.rogen.json.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 2 lines
++ file arena.rogen.json -> fb154815
++ file lobby.rogen.json -> 508a8b80
+
 == 3f60f2c7: whole plan
 UsageError: --places starts a new project with places, and this folder already has code. Start with one place, then add more by hand, as the places guide shows.
 == ran
 git ls-files --error-unmatch -- Packages
-
-== 3fbe379c: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place, from default.project.json
-@@ after notes:
-- 1 line
-+   Added ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
-+   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 98075ee0
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-+ git ls-files --error-unmatch -- Packages
-+ git ls-files --error-unmatch -- ServerPackages
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == 4023cc87: whole plan
 UsageError: --places shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
-== 4135c542: changes from no flags
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Run 'rokit install' to install Rojo.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after git ls-files --error-unmatch -- test.project.json
-- 3 lines
-
 == 415ca306: whole plan
 UsageError: --places starts a new tree, and default.project.json is here, which init lifts. Move default.project.json away first, or leave --places out.
 == ran
 git ls-files --error-unmatch -- default.project.json
 git ls-files --error-unmatch -- Packages
-
-== 42791a06: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src/server/Admin"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ServerScriptService/Admin"}}
-@@ after directories:
-- 1 line
-+   src/server/Admin
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b39225cf
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == 4333b4a4: whole plan
 UsageError: --kind plugin shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -3424,47 +3460,6 @@ git ls-files --error-unmatch -- default.project.json
 @@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces.
 - 1 line
 + file .gitignore -> e5988e21
-
-== 444d13c0: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: arena.project.json,lobby.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, 2 places, from arena.project.json and lobby.project.json
-+   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-+   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 1 line
-+   arena.rogen.json
-+   lobby.rogen.json
-@@ after notes:
-- 1 line
-+   Rojo couldn't read arena.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-+   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve arena
-+   run: rogen serve lobby
-+   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file arena.rogen.json -> 070fdc7c
-+ file lobby.rogen.json -> 87256c6c
-@@ after == ran
-+ git ls-files --error-unmatch -- arena.project.json
-+ git ls-files --error-unmatch -- lobby.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts arena.project.json
-+ rojo --version
-+ rojo sourcemap --include-non-scripts lobby.project.json
 
 == 44f71e4a: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -3513,6 +3508,35 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 @@ after file .gitignore -> 3f7f4fd2
 - 1 line
+
+== 45baef02: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Common"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 1f773b0a
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == 49280fa2: whole plan
 DiagnosticsError:
@@ -3598,7 +3622,7 @@ UsageError: --kind plugin starts a new plugin, and default.project.json is here,
 git ls-files --error-unmatch -- default.project.json
 git ls-files --error-unmatch -- node_modules
 
-== 4b956ecb: changes from the plan of init/sample-luau
+== 4b3f0af4: changes from the plan of init/sample-luau
 @@ after (start)
 - 1 line
 + action: lift
@@ -3609,7 +3633,7 @@ git ls-files --error-unmatch -- node_modules
 @@ after summary:
 - 3 lines
 +   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
 @@ after notes:
 - 1 line
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
@@ -3620,7 +3644,7 @@ git ls-files --error-unmatch -- node_modules
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> b9401796
++ file default.rogen.json -> d9bffaf4
 @@ after == ran
 + git ls-files --error-unmatch -- default.project.json
 @@ after rojo --version
@@ -3706,29 +3730,6 @@ git ls-files --error-unmatch -- node_modules
 @@ after rojo --version
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
-
-== 4d0ac768: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"lib":"ReplicatedStorage/Lib","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after directories:
-- 1 line
-+   src
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Left out src/extra with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 776f213a
 
 == 4ea9b36c: changes from no flags
 @@ after asked: false
@@ -3821,35 +3822,6 @@ git ls-files --error-unmatch -- node_modules
 @@ after == ran
 - 1 line
 
-== 510aab51: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 4410bcd0
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == 512cf5fb: whole plan
 action: agents
 directory: <dir>
@@ -3870,22 +3842,24 @@ clean
 file items: as planned
 == ran
 
-== 5369e08d: changes from no flags
-@@ after asked: false
+== 53436f01: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
-+ gitInit: false
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
 @@ after   directory: (here)
-+   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after file items: as planned
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-@@ after == ran
-- 5 lines
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 0b9699b9
 
 == 53c8026b: changes from no flags
 @@ after decided:
@@ -3909,6 +3883,24 @@ file items: as planned
 @@ after == check
 - 3 lines
 + clean
+
+== 5445ef35: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 1 line
++   Project: roblox-ts, one place, from default.project.json
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 69356707
 
 == 55645822: whole plan
 UsageError: --places starts a new roblox-ts project with places, and this folder already has one. Start with one place, then add more by hand, as the places guide shows.
@@ -4098,26 +4090,34 @@ git ls-files --error-unmatch -- default.project.json
 @@ after file .gitignore -> cec16d48
 - 1 line
 
-== 5ba23760: changes from no flags
-@@ after   kind = "place" (--kind)
+== 5b725f07: changes from the plan of init/sample-luau
+@@ after (start)
 - 1 line
-@@ after summary:
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
 - 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
 @@ after notes:
 - 1 line
-+   Added include at ReplicatedStorage/rbxts_include, node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts and Packages at ReplicatedStorage/Packages to default.rogen.json.
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
 - 1 line
-+ file .gitignore -> b69ebba6
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 0c5b2fd0
++ file default.rogen.json -> 1ff1cab1
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == 5c68bb3b: whole plan
 UsageError: --places starts a new tree, and default.project.json is here, which init lifts. Move default.project.json away first, or leave --places out.
@@ -4135,18 +4135,6 @@ git ls-files --error-unmatch -- test.project.json
 - 1 line
 @@ after file items: as planned
 - 1 line
-
-== 5ca8172a: changes from no flags
-@@ after   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Run 'rokit install' to install Rojo.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after git ls-files --error-unmatch -- default.project.json
-- 3 lines
 
 == 5d5a3d4a: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
@@ -4188,28 +4176,22 @@ git ls-files --error-unmatch -- test.project.json
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
-== 60817d70: changes from no flags
-@@ after   kind = "place" (--kind)
+== 5f6f27d5: changes from no flags
+@@ after asked: false
 - 1 line
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after directories:
++ gitInit: false
+@@ after   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
 - 1 line
-+   src
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Left out src/server/Main.server.luau with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
 @@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
++   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
 @@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after file items: as planned
 - 1 line
-+ file default.rogen.json -> dd55234b
+@@ after == ran
+- 5 lines
 
 == 60885337: changes from no flags
 @@ after (start)
@@ -4278,34 +4260,27 @@ git ls-files --error-unmatch -- test.project.json
 - 1 line
 + file default.rogen.json -> 2dbb8ae1
 
-== 624353ad: changes from the plan of init/sample-luau
-@@ after (start)
+== 62c40169: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
 @@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after notes:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after directories:
 - 1 line
-+   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 3f7f4fd2
++   src
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 1324921e
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
++ file default.rogen.json -> dd55234b
 
 == 634eef2f: changes from no flags
 @@ after decided:
@@ -4348,38 +4323,6 @@ git ls-files --error-unmatch -- test.project.json
 - 1 line
 + file default.rogen.json -> 2a9f34a8
 
-== 6481b39f: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["assets"],"routes":{"server":"ServerStorage/Assets","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
-@@ after directories:
-- 1 line
-+   assets
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> c22d880c
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == 65dc725c: changes from no flags
 @@ after decided:
 - 1 line
@@ -4400,6 +4343,43 @@ git ls-files --error-unmatch -- test.project.json
 - 1 line
 + file default.rogen.json -> c67f0727
 
+== 6823ca91: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   kind = "place" (--kind)
+- 3 lines
++   language = "roblox-ts" (--language)
+@@ after summary:
+- 3 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["game"],"routes":{"shared":"ReplicatedStorage/shared","server":"ServerScriptService/server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/shared"}}
+@@ after directories:
+- 1 line
++   game
+@@ after notes:
+- 1 line
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 828a7616
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
++ git ls-files --error-unmatch -- node_modules
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == 68d51914: whole plan
 UsageError: --kind plugin shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -4407,6 +4387,52 @@ UsageError: --kind plugin shapes a new config, and init migrates a Rogen 1 confi
 git ls-files --error-unmatch -- roblox_packages
 git ls-files --error-unmatch -- roblox_server_packages
 git ls-files --error-unmatch -- node_modules
+
+== 68e4460d: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 2 lines
++   Project: Luau, one place, from default.project.json
+@@ after notes:
+- 1 line
++   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 1e3ec5ee
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 2df7a057
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
++ git ls-files --error-unmatch -- Packages
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
+== 69df4144: changes from no flags
+@@ after asked: false
+- 1 line
++ gitInit: false
+@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after   directory: (here)
++   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after file items: as planned
+- 1 line
+@@ after == ran
+- 4 lines
 
 == 6a26dfff: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -4452,25 +4478,46 @@ git ls-files --error-unmatch -- node_modules
 @@ after == ran
 - 1 line
 
-== 6b2e3bdf: changes from no flags
-@@ after   kind = "place" (--kind)
+== 6b83e8c0: changes from the plan of init/sample-luau
+@@ after (start)
 - 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, 2 places, from arena.project.json and lobby.project.json
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to arena.rogen.json.
-+   Syncing from out, where roblox-ts compiles to.
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to lobby.rogen.json.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
++ action: lift
+@@ after gitInit: true
++ liftedFrom: arena.project.json,lobby.project.json
+@@ after   language = "luau" (--language)
 - 2 lines
-+ file arena.rogen.json -> d1e0a469
-+ file lobby.rogen.json -> 99a3ed0d
+@@ after summary:
+- 3 lines
++   Project: Luau, 2 places, from arena.project.json and lobby.project.json
++   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
++   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after configs:
+- 1 line
++   arena.rogen.json
++   lobby.rogen.json
+@@ after notes:
+- 1 line
++   Rojo couldn't read arena.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
++   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   directory: (here)
+- 2 lines
++   run: rogen serve arena
++   run: rogen serve lobby
++   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file arena.rogen.json -> e9e0e85f
++ file lobby.rogen.json -> 422228f6
+@@ after == ran
++ git ls-files --error-unmatch -- arena.project.json
++ git ls-files --error-unmatch -- lobby.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts arena.project.json
++ rojo --version
++ rojo sourcemap --include-non-scripts lobby.project.json
 
 == 6bb1b990: whole plan
 action: agents
@@ -4535,25 +4582,15 @@ file items: as planned
 @@ after == ran
 - 2 lines
 
-== 6d7fd95d: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
+== 6d84a0ab: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
 - 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"Shared":"ReplicatedStorage/Shared","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after directories:
-- 1 line
-+   src/common
-+   src/lobby
+@@ after   Project: Luau, one place
+- 2 lines
++   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
 @@ after notes:
 - 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
++   src is laid out as Rojo's place template, so default.rogen.json places its folders where the project file of 'rojo init' does.
 @@ after   run: rogen serve
 - 1 line
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
@@ -4561,12 +4598,7 @@ file items: as planned
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 194b2603
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
++ file default.rogen.json -> 289cc513
 
 == 6e99c11a: changes from the plan of init/sample-luau
 @@ after (start)
@@ -4926,23 +4958,6 @@ git ls-files --error-unmatch -- default.project.json
 @@ after == ran
 - 1 line
 
-== 7e8d252d: changes from no flags
-@@ after asked: false
-- 1 line
-+ gitInit: false
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after file items: as planned
-- 1 line
-@@ after == ran
-- 6 lines
-
 == 802127d0: changes from no flags
 @@ after   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 + warnings:
@@ -4967,30 +4982,70 @@ git ls-files --error-unmatch -- default.project.json
 @@ after == ran
 - 4 lines
 
+== 812882c9: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["lib"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
+@@ after directories:
+- 1 line
++   lib
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> cec16d48
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 1a2aff32
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == 81f6ea81: whole plan
 UsageError: --language roblox-ts shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
-== 82fdef81: changes from no flags
-@@ after   kind = "place" (--kind)
+== 82b45d76: changes from the plan of init/sample-luau
+@@ after (start)
 - 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, one place, from default.project.json
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-@@ after   Took build as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads build.
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json and dist.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
 - 2 lines
-+ file default.rogen.json -> 7e43f9c8
-+ file dist.rogen.json -> cd146c1c
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 5de6b580
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == 831b2bf9: changes from no flags
 @@ after   agentRules = true (--no-agent-rules)
@@ -5092,6 +5147,35 @@ UsageError: --language roblox-ts shapes a new config, and init migrates a Rogen 
 @@ after git ls-files --error-unmatch -- lobby.project.json
 - 3 lines
 
+== 86db2d3f: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 05f93df8
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == 86e86d1f: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -5110,6 +5194,25 @@ UsageError: --language roblox-ts shapes a new config, and init migrates a Rogen 
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 2d1f3ac9
+
+== 8791f7f5: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 678b787d
 
 == 88df8b6f: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -5151,36 +5254,6 @@ error init.configExists at <dir>/game.rogen.json
 + file .gitignore -> d320679a
 + file default.rogen.json -> 2dbb8ae1
 
-== 8aa9aa44: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place, from default.project.json
-@@ after notes:
-- 1 line
-+   Left alone: test.project.json. Rojo runs a plain project file as it is.
-+   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 40f6d6b2
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 05ee48d7
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-+ git ls-files --error-unmatch -- test.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == 8bcaa094: changes from the plan of init/sample-luau
 @@ after   kind = "place" (--kind)
 - 3 lines
@@ -5203,6 +5276,23 @@ error init.configExists at <dir>/game.rogen.json
 + file default.rogen.json -> 2dbb8ae1
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules
+
+== 8bdd1af9: changes from no flags
+@@ after asked: false
+- 1 line
++ gitInit: false
+@@ after   Left alone: test.project.json. Rojo runs a plain project file as it is.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after   directory: (here)
++   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after file items: as planned
+- 1 line
+@@ after == ran
+- 5 lines
 
 == 8c0e818a: changes from no flags
 @@ after decided:
@@ -5327,35 +5417,6 @@ error legacy.projectUnreadable at <dir>/.rogen.json
   its "project" names base.project.json, which can't be read as a project file. Fix it, then run 'rogen init' again.
 == ran
 
-== 94706356: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after notes:
-- 1 line
-+   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 3f7f4fd2
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> a0dd51ae
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == 959f5966: whole plan
 UsageError: --places shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -5363,35 +5424,6 @@ UsageError: --places shapes a new config, and init migrates a Rogen 1 config her
 git ls-files --error-unmatch -- roblox_packages
 git ls-files --error-unmatch -- roblox_server_packages
 git ls-files --error-unmatch -- node_modules
-
-== 95df2b85: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place, from default.project.json
-@@ after notes:
-- 1 line
-+   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-+   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> b2bdf66e
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == 96882f0f: changes from no flags
 @@ after gitInit: false
@@ -5462,34 +5494,27 @@ rojo --version
 @@ after file items: as planned
 - 1 line
 
-== 97ff79b4: changes from the plan of init/sample-luau
-@@ after (start)
+== 99147c9c: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
 @@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after directories:
+- 1 line
++   src
 @@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
++ file .gitignore -> 4208f49e
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 543b7ec6
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
++ file default.rogen.json -> 435c44d3
 
 == 9bf33169: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -5516,46 +5541,6 @@ UsageError: --language roblox-ts shapes a new config, and init migrates a Rogen 
 git ls-files --error-unmatch -- roblox_packages
 git ls-files --error-unmatch -- roblox_server_packages
 git ls-files --error-unmatch -- node_modules
-
-== 9c5d420e: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-- 1 line
-+   Added include at ReplicatedStorage/rbxts_include, node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts and ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> b69ebba6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 96dfe94e
-
-== 9cbf99d9: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, one place, from default.project.json
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-@@ after   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> 01098d99
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 7c03d90b
 
 == 9ce98915: whole plan
 action: migrate
@@ -5620,61 +5605,11 @@ file items: as planned
 == ran
 rojo --version
 
-== 9dc8d282: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, one place, from default.project.json
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 426d5336
-
 == a000e2b9: changes from no flags
 @@ after   skipGit = false (--skip-git)
 - 1 line
 @@ after file .gitignore -> d320679a
 - 1 line
-
-== a00ddde8: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src/lib"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
-@@ after directories:
-- 1 line
-+   src/lib
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> f24f38d8
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == a17f570f: changes from no flags
 @@ after   directory: (here)
@@ -5694,6 +5629,55 @@ rojo --version
 @@ after git ls-files --error-unmatch -- node_modules
 - 1 line
 
+== a311d665: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
+@@ after   Left alone: test.project.json. Rojo runs a plain project file as it is.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> 309ec38e
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 0b9699b9
+
+== a65b99de: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts/Client","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> aabeda1d
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == a663e3a5: changes from no flags
 @@ after   skipGit = false (--skip-git)
 - 1 line
@@ -5705,43 +5689,6 @@ UsageError: --kind model starts a new model, and default.project.json is here, w
 == ran
 git ls-files --error-unmatch -- default.project.json
 git ls-files --error-unmatch -- test.project.json
-
-== a73c638b: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   kind = "place" (--kind)
-- 3 lines
-+   language = "roblox-ts" (--language)
-@@ after summary:
-- 3 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["game"],"routes":{"shared":"ReplicatedStorage/shared","server":"ServerScriptService/server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/shared"}}
-@@ after directories:
-- 1 line
-+   game
-@@ after notes:
-- 1 line
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Syncing from out, where roblox-ts compiles to.
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> c7bcd4e5
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-+ git ls-files --error-unmatch -- node_modules
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == a7c3b042: changes from no flags
 @@ after decided:
@@ -5763,7 +5710,7 @@ git ls-files --error-unmatch -- test.project.json
 - 1 line
 + file default.rogen.json -> b46bf9e2
 
-== a92a9abf: changes from the plan of init/sample-luau
+== a8e9fa39: changes from the plan of init/sample-luau
 @@ after (start)
 - 1 line
 + action: lift
@@ -5774,7 +5721,10 @@ git ls-files --error-unmatch -- test.project.json
 @@ after summary:
 - 3 lines
 +   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
++   Code: {"sourcePaths":["src/server/Admin"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ServerScriptService/Admin"}}
+@@ after directories:
+- 1 line
++   src/server/Admin
 @@ after notes:
 - 1 line
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
@@ -5785,43 +5735,32 @@ git ls-files --error-unmatch -- test.project.json
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> c0e50620
++ file default.rogen.json -> 6593b8e9
 @@ after == ran
 + git ls-files --error-unmatch -- default.project.json
 @@ after rojo --version
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== abb9ce51: changes from the plan of init/sample-luau
-@@ after (start)
+== aadd0e42: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
 @@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["lib"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
-@@ after directories:
 - 1 line
-+   lib
++   Project: roblox-ts, one place, from default.project.json
 @@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
+@@ after   Took build as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads build.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json and dist.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> cec16d48
++ file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> ddd38e75
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
+- 2 lines
++ file default.rogen.json -> 04607404
++ file dist.rogen.json -> 108fb016
 
 == ac21d559: changes from no flags
 @@ after   kind = "model" (--kind)
@@ -5882,6 +5821,26 @@ rojo --version
 - 1 line
 @@ after file src/.gitkeep -> e9823a76
 - 1 line
+
+== aea1a2cb: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
+@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> b69ebba6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 0b02fd62
 
 == aea815f2: whole plan
 UsageError: --language luau shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -5960,18 +5919,6 @@ UsageError: --no-sample shapes a new config, and init migrates a Rogen 1 config 
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
 
-== b341fece: changes from no flags
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Run 'rokit install' to install Rojo.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after git ls-files --error-unmatch -- default.project.json
-- 3 lines
-
 == b48edb49: whole plan
 UsageError: --kind plugin shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -5991,16 +5938,14 @@ UsageError: --kind plugin shapes a new config, and init migrates a Rogen 1 confi
 @@ after == ran
 - 1 line
 
-== b5cb51c9: changes from no flags
+== b5a6609c: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
 @@ after summary:
-- 2 lines
+- 1 line
 +   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 +   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
 +   Syncing from out, where roblox-ts compiles to.
 @@ after   directory: (here)
 +   run: npx rbxtsc -w
@@ -6009,7 +5954,7 @@ UsageError: --kind plugin shapes a new config, and init migrates a Rogen 1 confi
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 0b9699b9
++ file default.rogen.json -> e616f030
 
 == b607105d: changes from no flags
 @@ after   Syncing from out, where roblox-ts compiles to.
@@ -6036,23 +5981,6 @@ git ls-files --error-unmatch -- Packages
 - 1 line
 @@ after == ran
 - 1 line
-
-== b8282c89: changes from no flags
-@@ after asked: false
-- 1 line
-+ gitInit: false
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after file items: as planned
-- 1 line
-@@ after == ran
-- 4 lines
 
 == b8536e7a: changes from no flags
 @@ after     game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
@@ -6228,34 +6156,26 @@ rojo --version
 +   warning init.noCodingAgent at <dir>
 +     no coding agent is in use here (.claude, CLAUDE.md, .codex, .gemini, GEMINI.md, .cursor, .github/copilot-instructions.md or .github/hooks), so --agent-hook adds no hook. Once one is, run 'rogen init --agent-hook'.
 
-== bd6371eb: changes from the plan of init/sample-luau
-@@ after (start)
+== be43684c: changes from no flags
+@@ after   kind = "place" (--kind)
 - 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
++   Code: {"sourcePaths":["out"],"routes":{"shared":"ReplicatedStorage/shared","server":"ServerScriptService/server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/shared"}}
+@@ after directories:
+- 1 line
++   out
 @@ after notes:
+- 2 lines
+@@ after   directory: (here)
 - 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
++ file .gitignore -> f48696e6
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 7f1fa92d
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
++ file default.rogen.json -> 36d294ca
 
 == bf007c88: whole plan
 UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -6292,6 +6212,18 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 @@ after rojo --version
 - 4 lines
 
+== bff358aa: changes from no flags
+@@ after   Added ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after   directory: (here)
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- ServerPackages
+- 3 lines
+
 == c020b28f: changes from no flags
 @@ after   kind = "plugin" (--kind)
 - 1 line
@@ -6306,38 +6238,6 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> e9f0d427
-
-== c11b369b: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["code"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts/Client","*":"ReplicatedStorage/Shared"}}
-@@ after directories:
-- 1 line
-+   code
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 92a5eff2
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == c16aa6b2: changes from no flags
 @@ after   Took build as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads build.
@@ -6367,18 +6267,6 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 - 1 line
 + file default.rogen.json -> 8a71c581
 
-== c265e7a5: changes from no flags
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Run 'rokit install' to install Rojo.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after git ls-files --error-unmatch -- Packages
-- 3 lines
-
 == c285ceca: changes from no flags
 @@ after notes:
 - 2 lines
@@ -6397,25 +6285,6 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 - 1 line
 @@ after file README.md -> 3cebb5e5
 - 2 lines
-
-== c3d736c5: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, one place, from default.project.json
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-@@ after   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> 01098d99
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 0a0e9619
 
 == c55f9080: changes from no flags
 @@ after decided:
@@ -6452,6 +6321,58 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 == c7aa99b1: changes from no flags
 @@ after == ran
 - 1 line
+
+== c82b0c33: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["assets"],"routes":{"server":"ServerStorage/Assets","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after directories:
+- 1 line
++   assets
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 0cb0d14d
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
+== c836a933: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after notes:
+- 1 line
++   Added include at ReplicatedStorage/rbxts_include, node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts and ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> b69ebba6
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 96dfe94e
 
 == ca7fc1ad: changes from no flags
 @@ after   skipGit = false (--skip-git)
@@ -6507,27 +6428,6 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 - 6 lines
 + file AGENTS.md (added to the file there) -> 76220b37
 + file default.rogen.json -> 8a71c581
-
-== d181834e: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["out"],"routes":{"shared":"ReplicatedStorage/shared","server":"ServerScriptService/server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/shared"}}
-@@ after directories:
-- 1 line
-+   out
-@@ after notes:
-- 2 lines
-@@ after   directory: (here)
-- 1 line
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> f48696e6
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> c045d59a
 
 == d1a87e7b: whole plan
 UsageError: --places starts a new project with places, and this folder already has code. Start with one place, then add more by hand, as the places guide shows.
@@ -6622,53 +6522,6 @@ rojo --version
 + rojo --version
 + rojo sourcemap --include-non-scripts default.project.json
 
-== d5252cca: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, one place, from default.project.json
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 4fb760d7
-
-== d601ca2f: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 2 lines
-+   Project: Luau, one place, from default.project.json
-@@ after notes:
-- 1 line
-+   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 05ee48d7
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == d60b985a: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
 - 2 lines
@@ -6702,6 +6555,39 @@ UsageError: --kind model starts a new model, and default.project.json is here, w
 git ls-files --error-unmatch -- default.project.json
 git ls-files --error-unmatch -- Packages
 git ls-files --error-unmatch -- ServerPackages
+
+== dae5d477: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src/common","src/lobby"],"routes":{"Shared":"ReplicatedStorage/Shared","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after directories:
+- 1 line
++   src/common
++   src/lobby
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 33493c9d
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == db781041: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
@@ -6800,6 +6686,43 @@ UsageError: --kind model starts a new model, and default.project.json is here, w
 git ls-files --error-unmatch -- default.project.json
 git ls-files --error-unmatch -- Packages
 
+== dfb246e8: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["code"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after directories:
+- 1 line
++   code
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 5a52b108
+@@ after == check
+- 1 line
++ DiagnosticsError:
++ error tree.mountsSourcePath at <dir>/default.rogen.json
++   "Workspace/Everything" mounts <dir>, which holds the source path <dir>/code, so nothing is placed there. Mount a folder inside it, or remove the source path.
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == dfcf45e4: changes from no flags
 @@ after decided:
 - 1 line
@@ -6819,35 +6742,6 @@ git ls-files --error-unmatch -- Packages
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> b46bf9e2
-
-== e017a9c4: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Lib"}}
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 8fe99e53
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
 
 == e03cd1e6: changes from no flags
 @@ after   kind = "place" (--kind)
@@ -6877,6 +6771,24 @@ UsageError: --kind model shapes a new config, and init migrates a Rogen 1 config
 UsageError: --language luau shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
   hint: Leave the flag out; edit the configs init writes, then run 'rogen check'.
 == ran
+
+== e0861af6: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 1 line
++   Project: roblox-ts, one place, from default.project.json
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> 01098d99
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 0a0e9619
 
 == e0b655e4: changes from no flags
 @@ after asked: false
@@ -6909,6 +6821,28 @@ UsageError: --language luau shapes a new config, and init migrates a Rogen 1 con
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 8a71c581
+
+== e16b1e58: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 2 lines
++   Project: roblox-ts, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"lib":"ReplicatedStorage/Lib","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+@@ after directories:
+- 1 line
++   src
+@@ after notes:
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 776f213a
 
 == e1fddf0d: changes from no flags
 @@ after   directory: (here)
@@ -6960,6 +6894,18 @@ UsageError: --language luau shapes a new config, and init migrates a Rogen 1 con
 + file default.rogen.json -> b46bf9e2
 @@ after == written (dry run)
 - 1 line
+
+== e325f493: changes from no flags
+@@ after   Left alone: test.project.json. Rojo runs a plain project file as it is.
+- 1 line
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
+@@ after   directory: (here)
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- test.project.json
+- 3 lines
 
 == e3f5d6da: whole plan
 UsageError: --kind model shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -7048,6 +6994,67 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 + file lobby.rogen.json -> 650798e3
 
+== e5f6f771: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["code"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts/Client","*":"ReplicatedStorage/Shared"}}
+@@ after directories:
+- 1 line
++   code
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> db98e047
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
+== e7da01c3: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 2 lines
++   Project: Luau, one place, from default.project.json
+@@ after notes:
+- 1 line
++   Left alone: test.project.json. Rojo runs a plain project file as it is.
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 40f6d6b2
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 05ee48d7
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
++ git ls-files --error-unmatch -- test.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
+
 == e82642be: changes from no flags
 @@ after asked: false
 - 1 line
@@ -7095,6 +7102,34 @@ git ls-files --error-unmatch -- default.project.json
 + file default.rogen.json -> b46bf9e2
 @@ after rojo --version
 - 4 lines
+
+== e9b4cf44: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 3f7f4fd2
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 1324921e
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == ea24f192: changes from no flags
 @@ after decided:
@@ -7428,53 +7463,6 @@ rojo --version
 +   becomes "ReplicatedStorage/Shared/Dup", like <dir>/src/Dup/init.luau, which takes its place. Rename one of them to keep both.
 +   related <dir>/src/Dup/init.luau: takes its place as "ReplicatedStorage/Shared/Dup"
 
-== f3272afc: changes from the plan of init/sample-luau
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after   Project: Luau, one place
-- 2 lines
-+   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after notes:
-- 1 line
-+   src is laid out as Rojo's place template, so default.rogen.json places its folders where the project file of 'rojo init' does.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> a0d94f41
-
-== f588ee5a: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: default.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts/Client","*":"ReplicatedStorage/Shared"}}
-@@ after notes:
-- 1 line
-+   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   run: rogen serve
-- 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 40c6dc9b
-@@ after == ran
-+ git ls-files --error-unmatch -- default.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts default.project.json
-
 == f5e086b3: changes from no flags
 @@ after   language = "luau" (--language)
 - 1 line
@@ -7520,26 +7508,6 @@ UsageError: --places starts a new tree, and init lifts lobby.project.json here. 
 == ran
 git ls-files --error-unmatch -- lobby.project.json
 
-== f63c8ef9: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> 309ec38e
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 0b9699b9
-
 == f643da0c: whole plan
 UsageError: --kind model starts a new model, and default.project.json is here, which init lifts as a place. Move default.project.json away first, or leave --kind out.
 == ran
@@ -7562,6 +7530,34 @@ git ls-files --error-unmatch -- default.project.json
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> e169e480
+
+== f7279b32: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, one place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 3f7f4fd2
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> a06accd5
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json
 
 == f76d7c78: whole plan
 UsageError: --kind model shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -7625,28 +7621,17 @@ UsageError: --kind model shapes a new config, and init migrates 2 Rogen 1 config
 + error init.fileExists at <dir>/src
 +   create-roblox-ts refuses to start while this is in the folder. Move it away, then run 'rogen init' again.
 
-== f8da53c8: changes from no flags
-@@ after   kind = "place" (--kind)
+== f8ddbc12: changes from no flags
+@@ after   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
 - 1 line
-@@ after summary:
-- 2 lines
-+   Project: roblox-ts, one place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
-@@ after directories:
-- 1 line
-+   src
-@@ after notes:
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to default.rogen.json.
-+   Left out src/Main.server.luau with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
 @@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> 4208f49e
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
 @@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file default.rogen.json -> 435c44d3
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- default.project.json
+- 3 lines
 
 == f96e5d33: whole plan
 UsageError: --language luau shapes a new config, and init migrates 2 Rogen 1 configs here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -7698,18 +7683,6 @@ UsageError: --places starts a new roblox-ts project with places, and this folder
 == ran
 git ls-files --error-unmatch -- default.project.json
 git ls-files --error-unmatch -- node_modules
-
-== fdcd2e19: changes from no flags
-@@ after   Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 1 line
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from default.project.json.
-@@ after   directory: (here)
-+   setup: Run 'rokit install' to install Rojo.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after git ls-files --error-unmatch -- ServerPackages
-- 3 lines
 
 == ff6b1c22: changes from no flags
 @@ after     its luau-prod mode wrote prod.project.json, the same as default.rogen.json without v1's tags, so init writes no config for it, and it stays as v1 left it. Copy default.rogen.json to prod.rogen.json to write it again.
@@ -7771,6 +7744,35 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | /node_modules
   | 
 
+== 04607404
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
 == 05ee48d7
   | {
   |   "name": "my-game",
@@ -7796,34 +7798,85 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   ]
   | }
 
-== 061dc3a3
-  | import { greeting } from "../shared/greeting";
-  | 
-  | print(greeting("client"));
-  | 
-
-== 070fdc7c
+== 05f93df8
   | {
-  |   "name": "Arena",
+  |   "name": "project",
   |   "sourcePaths": [
   |     "src"
   |   ],
   |   "routes": {
   |     "shared": "ReplicatedStorage/Shared",
-  |     "arena": "ServerScriptService/Arena",
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
   |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "tree": {
   |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {}
-  |   },
-  |   "globIgnorePaths": [
-  |     "src/lobby"
-  |   ]
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "src/server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "src/client"
+  |         }
+  |       }
+  |     },
+  |     "Workspace": {
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       },
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": [
+  |             0.38823,
+  |             0.37254,
+  |             0.38823
+  |           ],
+  |           "Locked": true,
+  |           "Position": [
+  |             0,
+  |             -10,
+  |             0
+  |           ],
+  |           "Size": [
+  |             512,
+  |             20,
+  |             512
+  |           ]
+  |         }
+  |       }
+  |     },
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0,
+  |           0,
+  |           0
+  |         ],
+  |         "Brightness": 2,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
+  |       }
+  |     }
+  |   }
   | }
+
+== 061dc3a3
+  | import { greeting } from "../shared/greeting";
+  | 
+  | print(greeting("client"));
+  | 
 
 == 0a0e9619
   | {
@@ -7970,6 +8023,21 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   ]
   | }
 
+== 0b75b9c7
+  | {
+  |   "name": "lib",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "Shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Lib"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
 == 0b9699b9
   | {
   |   "name": "my-game",
@@ -8073,6 +8141,23 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   ]
   | }
 
+== 0cb0d14d
+  | {
+  |   "name": "game",
+  |   "sourcePaths": [
+  |     "assets"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerStorage/Assets",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
 == 0f2161db
   | {
   |   "name": "lib",
@@ -8092,6 +8177,35 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |       "MyLib": {
   |         "$path": "src"
   |       },
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+== 108fb016
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "build",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
   |       "rbxts_include": {
   |         "node_modules": {
   |           "$className": "Folder",
@@ -8178,30 +8292,20 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 194b2603
+== 1a2aff32
   | {
-  |   "name": "Lobby",
+  |   "name": "game",
   |   "sourcePaths": [
-  |     "src/common",
-  |     "src/lobby"
+  |     "lib"
   |   ],
   |   "routes": {
-  |     "Shared": "ReplicatedStorage/Shared",
-  |     "Server": "ServerScriptService",
-  |     "Client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Lib"
   |   },
   |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "Shared": {
-  |         "$className": "Folder"
-  |       }
-  |     },
-  |     "ServerScriptService": {},
-  |     "StarterPlayer": {
-  |       "StarterPlayerScripts": {}
-  |     }
+  |     "$className": "DataModel"
   |   }
   | }
 
@@ -8253,6 +8357,38 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | /DevPackages
   | 
 
+== 1f773b0a
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Common"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+== 1ff1cab1
+  | {
+  |   "name": "game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "Shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Lib"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
 == 214d5a6c
   | local ReplicatedStorage = game:GetService("ReplicatedStorage")
   | 
@@ -8285,6 +8421,35 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |           }
   |         },
   |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+== 289cc513
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ServerScriptService": {
+  |       "Server": {
+  |         "$path": "src/server"
+  |       }
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "Client": {
+  |           "$path": "src/client"
+  |         }
   |       }
   |     }
   |   }
@@ -8568,6 +8733,46 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
+== 33493c9d
+  | {
+  |   "name": "Lobby",
+  |   "sourcePaths": [
+  |     "src/common",
+  |     "src/lobby"
+  |   ],
+  |   "routes": {
+  |     "Shared": "ReplicatedStorage/Shared",
+  |     "Server": "ServerScriptService",
+  |     "Client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Shared": {
+  |         "$className": "Folder"
+  |       }
+  |     }
+  |   }
+  | }
+
+== 36d294ca
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "out"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/shared",
+  |     "server": "ServerScriptService/server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
 == 3a97d3ce
   | # Plugin model files
   | /my-game.rbxmx
@@ -8642,33 +8847,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | !/src/lib/pkg/default.project.json
   | 
 
-== 40c6dc9b
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {},
-  |     "StarterPlayer": {
-  |       "StarterPlayerScripts": {}
-  |     },
-  |     "Workspace": {
-  |       "$properties": {
-  |         "FilteringEnabled": true
-  |       }
-  |     }
-  |   }
-  | }
-
 == 40f6d6b2
   | # Place files
   | /*.rbxl
@@ -8711,42 +8889,25 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | /node_modules
   | 
 
-== 426d5336
+== 422228f6
   | {
-  |   "name": "my-game",
+  |   "name": "Lobby",
   |   "sourcePaths": [
   |     "src"
   |   ],
   |   "routes": {
   |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
+  |     "lobby": "ServerScriptService/Lobby",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
   |     "*": "ReplicatedStorage/Shared"
   |   },
-  |   "compiledPath": "out",
   |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {},
-  |     "StarterPlayer": {
-  |       "StarterPlayerScripts": {}
-  |     },
-  |     "Workspace": {
-  |       "$properties": {
-  |         "FilteringEnabled": true
-  |       }
-  |     }
-  |   }
+  |     "$className": "DataModel"
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/arena"
+  |   ]
   | }
 
 == 435c44d3
@@ -8782,22 +8943,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "globIgnorePaths": [
   |     "src/Main.server.luau"
   |   ]
-  | }
-
-== 4410bcd0
-  | {
-  |   "name": "game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "Shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Lib"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {}
-  |   }
   | }
 
 == 445dd5a7
@@ -8858,41 +9003,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 46312612
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "code"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "Workspace": {
-  |       "Everything": {
-  |         "$path": "."
-  |       }
-  |     },
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {}
-  |   }
-  | }
-
 == 4b99be85
   | export function greeting(who: string): string {
   | 	return \`Hello, \${who}!\`;
@@ -8913,16 +9023,17 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | !/test.project.json
   | 
 
-== 4fb760d7
+== 508a8b80
   | {
-  |   "name": "my-game",
+  |   "name": "Lobby",
   |   "sourcePaths": [
-  |     "code"
+  |     "src"
   |   ],
   |   "routes": {
   |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
+  |     "lobby": "ServerScriptService/Lobby",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
   |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
@@ -8938,12 +9049,11 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |         },
   |         "$path": "include"
   |       }
-  |     },
-  |     "ServerScriptService": {},
-  |     "StarterPlayer": {
-  |       "StarterPlayerScripts": {}
   |     }
-  |   }
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/arena"
+  |   ]
   | }
 
 == 51d4d962
@@ -8972,22 +9082,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |         "$path": "include"
   |       }
   |     }
-  |   }
-  | }
-
-== 543b7ec6
-  | {
-  |   "name": "lib",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "Shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Lib"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {}
   |   }
   | }
 
@@ -9025,6 +9119,54 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | # Installed packages
   | /node_modules
   | 
+
+== 5a52b108
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "code"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Workspace": {
+  |       "Everything": {
+  |         "$path": "."
+  |       }
+  |     }
+  |   }
+  | }
+
+== 5de6b580
+  | {
+  |   "name": "game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Lib"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Workspace": {
+  |       "Sub": {
+  |         "$path": "sub",
+  |         "$properties": {
+  |           "Name": "Renamed"
+  |         },
+  |         "$className": "Model"
+  |       }
+  |     }
+  |   }
+  | }
 
 == 5e3644ae
   | {
@@ -9134,6 +9276,41 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
+== 60bfba9f
+  | {
+  |   "name": "lift",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "MyLib": { "$path": "src/my-lib" },
+  |       "Pkg": { "$path": "src/lib/pkg" },
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/Loose.luau",
+  |     "src/scratch"
+  |   ]
+  | }
+
 == 632d359d
   | # Plugin model files
   | /my-game.rbxmx
@@ -9164,24 +9341,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | # Installed packages
   | /node_modules
   | 
-
-== 64dd3fdf
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Common"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {}
-  |   }
-  | }
 
 == 650798e3
   | {
@@ -9248,6 +9407,81 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
+== 6593b8e9
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src/server/Admin"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ServerScriptService/Admin"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+== 678b787d
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+== 69356707
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "code"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
 == 697d4697
   | {
   |   "name": "my-game",
@@ -9290,6 +9524,24 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     "**/package.json",
   |     "**/tsconfig.json"
   |   ]
+  | }
+
+== 6a425c6f
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "build",
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
   | }
 
 == 6af06ad2
@@ -9459,42 +9711,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 7c03d90b
-  | {
-  |   "name": "lift",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "MyLib": { "$path": "src/my-lib" },
-  |       "Pkg": { "$path": "src/lib/pkg" },
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {}
-  |   },
-  |   "globIgnorePaths": [
-  |     "src/Loose.luau",
-  |     "src/scratch"
-  |   ]
-  | }
-
 == 7c3cebf8
   | {
   |   "name": "project",
@@ -9517,111 +9733,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   },
   |   "tree": {
   |     "$className": "DataModel"
-  |   }
-  | }
-
-== 7e43f9c8
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {}
-  |   }
-  | }
-
-== 7f1fa92d
-  | {
-  |   "name": "project",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {
-  |       "Server": {
-  |         "$path": "src/server"
-  |       }
-  |     },
-  |     "StarterPlayer": {
-  |       "StarterPlayerScripts": {
-  |         "Client": {
-  |           "$path": "src/client"
-  |         }
-  |       }
-  |     },
-  |     "Workspace": {
-  |       "$properties": {
-  |         "FilteringEnabled": true
-  |       },
-  |       "Baseplate": {
-  |         "$className": "Part",
-  |         "$properties": {
-  |           "Anchored": true,
-  |           "Color": [
-  |             0.38823,
-  |             0.37254,
-  |             0.38823
-  |           ],
-  |           "Locked": true,
-  |           "Position": [
-  |             0,
-  |             -10,
-  |             0
-  |           ],
-  |           "Size": [
-  |             512,
-  |             20,
-  |             512
-  |           ]
-  |         }
-  |       }
-  |     },
-  |     "Lighting": {
-  |       "$properties": {
-  |         "Ambient": [
-  |           0,
-  |           0,
-  |           0
-  |         ],
-  |         "Brightness": 2,
-  |         "GlobalShadows": true,
-  |         "Outlines": false,
-  |         "Technology": "Voxel"
-  |       }
-  |     },
-  |     "SoundService": {
-  |       "$properties": {
-  |         "RespectFilteringEnabled": true
-  |       }
-  |     }
   |   }
   | }
 
@@ -9689,27 +9800,33 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 87256c6c
+== 828a7616
   | {
-  |   "name": "Lobby",
+  |   "name": "my-game",
   |   "sourcePaths": [
-  |     "src"
+  |     "game"
   |   ],
   |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "lobby": "ServerScriptService/Lobby",
-  |     "server": "ServerScriptService",
+  |     "shared": "ReplicatedStorage/shared",
+  |     "server": "ServerScriptService/server",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
+  |     "*": "ReplicatedStorage/shared"
   |   },
+  |   "compiledPath": "out",
   |   "tree": {
   |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {}
-  |   },
-  |   "globIgnorePaths": [
-  |     "src/arena"
-  |   ]
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
   | }
 
 == 883a7039
@@ -9773,55 +9890,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |         },
   |         "$path": "include"
   |       }
-  |     }
-  |   }
-  | }
-
-== 8fe99e53
-  | {
-  |   "name": "game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Lib"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "Workspace": {
-  |       "Sub": {
-  |         "$path": "sub",
-  |         "$properties": {
-  |           "Name": "Renamed"
-  |         },
-  |         "$className": "Model"
-  |       }
-  |     },
-  |     "ReplicatedStorage": {}
-  |   }
-  | }
-
-== 92a5eff2
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "code"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {},
-  |     "StarterPlayer": {
-  |       "StarterPlayerScripts": {}
   |     }
   |   }
   | }
@@ -9959,40 +10027,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 99a3ed0d
-  | {
-  |   "name": "Lobby",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "lobby": "ServerScriptService/Lobby",
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {}
-  |   },
-  |   "globIgnorePaths": [
-  |     "src/arena"
-  |   ]
-  | }
-
 == 99c875ea
   | {
   |   "name": "my-game",
@@ -10034,6 +10068,23 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |         }
   |       }
   |     }
+  |   }
+  | }
+
+== 9a945366
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
   |   }
   | }
 
@@ -10081,37 +10132,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== a0d94f41
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {
-  |       "Server": {
-  |         "$path": "src/server"
-  |       }
-  |     },
-  |     "StarterPlayer": {
-  |       "StarterPlayerScripts": {
-  |         "Client": {
-  |           "$path": "src/client"
-  |         }
-  |       }
-  |     }
-  |   }
-  | }
-
-== a0dd51ae
+== a06accd5
   | {
   |   "name": "lift",
   |   "sourcePaths": [
@@ -10128,8 +10149,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     "ReplicatedStorage": {
   |       "MyLib": { "$path": "src/my-lib" },
   |       "Pkg": { "$path": "src/lib/pkg" }
-  |     },
-  |     "ServerScriptService": {}
+  |     }
   |   },
   |   "globIgnorePaths": [
   |     "src/Loose.luau",
@@ -10176,26 +10196,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | 
   | For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).
   | 
-
-== a5ae66c5
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "compiledPath": "build",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {}
-  |   }
-  | }
 
 == a644a22f
   | {
@@ -10257,31 +10257,23 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== af3c731f
+== aabeda1d
   | {
   |   "name": "my-game",
   |   "sourcePaths": [
   |     "src"
   |   ],
   |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
   |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
-  |   "compiledPath": "out",
   |   "tree": {
   |     "$className": "DataModel",
-  |     "ServerScriptService": {},
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
+  |     "Workspace": {
+  |       "$properties": {
+  |         "FilteringEnabled": true
   |       }
   |     }
   |   }
@@ -10315,24 +10307,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "globIgnorePaths": [
   |     "src/Combat"
   |   ]
-  | }
-
-== b39225cf
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src/server/Admin"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ServerScriptService/Admin"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ServerScriptService": {}
-  |   }
   | }
 
 == b45204ef
@@ -10412,22 +10386,24 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | /DevPackages
   | 
 
-== b9401796
+== b9c96021
   | {
-  |   "name": "my-game",
+  |   "name": "game",
   |   "sourcePaths": [
-  |     "src"
+  |     "src/lib"
   |   ],
   |   "routes": {
-  |     "server": "ServerScriptService/Server",
+  |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
   |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
+  |     "*": "ReplicatedStorage/Lib"
   |   },
   |   "tree": {
-  |     "$className": "DataModel",
-  |     "ServerScriptService": {}
-  |   }
+  |     "$className": "DataModel"
+  |   },
+  |   "globIgnorePaths": [
+  |     "**/*.spec.luau"
+  |   ]
   | }
 
 == bbed4110
@@ -10444,44 +10420,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | !/lobby.project.json
   | 
 
-== c045d59a
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "out"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/shared",
-  |     "server": "ServerScriptService/server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {}
-  |   }
-  | }
-
-== c0e50620
-  | {
-  |   "name": "game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Lib"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {}
-  |   }
-  | }
-
-== c1c0613c
+== c405d929
   | {
   |   "name": "my-game",
   |   "sourcePaths": [
@@ -10493,6 +10432,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     "client": "StarterPlayer/StarterPlayerScripts",
   |     "*": "ReplicatedStorage/Shared"
   |   },
+  |   "compiledPath": "out",
   |   "tree": {
   |     "$className": "DataModel",
   |     "Workspace": {
@@ -10500,26 +10440,17 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |         "$path": "."
   |       }
   |     },
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {}
-  |   }
-  | }
-
-== c22d880c
-  | {
-  |   "name": "game",
-  |   "sourcePaths": [
-  |     "assets"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerStorage/Assets",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ServerStorage": {}
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
   |   }
   | }
 
@@ -10565,36 +10496,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== c7bcd4e5
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "game"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/shared",
-  |     "server": "ServerScriptService/server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {}
-  |   }
-  | }
-
 == c866812e
   | {
   |   "name": "game",
@@ -10615,36 +10516,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
 == c9c9e28f
   | @AGENTS.md
   | 
-
-== cd146c1c
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "compiledPath": "build",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {}
-  |   }
-  | }
 
 == ce2f2663
   | local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10670,40 +10541,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | # Project files Rogen doesn't write
   | !/lib/default.project.json
   | 
-
-== d1e0a469
-  | {
-  |   "name": "Arena",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "arena": "ServerScriptService/Arena",
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     },
-  |     "ServerScriptService": {}
-  |   },
-  |   "globIgnorePaths": [
-  |     "src/lobby"
-  |   ]
-  | }
 
 == d320679a
   | # Place files
@@ -10735,22 +10572,37 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | print(Greeting("server"))
   | 
 
-== dcf97826
+== d9bffaf4
   | {
-  |   "name": "my-game",
+  |   "name": "game",
   |   "sourcePaths": [
   |     "src"
   |   ],
   |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Lib"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
+== db98e047
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "code"
+  |   ],
+  |   "routes": {
   |     "shared": "ReplicatedStorage/Shared",
   |     "server": "ServerScriptService/Server",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
   |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {},
-  |     "ServerScriptService": {}
+  |     "$className": "DataModel"
   |   }
   | }
 
@@ -10913,21 +10765,20 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | );
   | 
 
-== ddd38e75
+== dfe3dedd
   | {
-  |   "name": "game",
+  |   "name": "my-game",
   |   "sourcePaths": [
-  |     "lib"
+  |     "src"
   |   ],
   |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
   |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Lib"
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {}
+  |     "$className": "DataModel"
   |   }
   | }
 
@@ -11026,8 +10877,63 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | /.rogen-syncback/
   | 
 
+== e616f030
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     },
+  |     "Workspace": {
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       }
+  |     }
+  |   }
+  | }
+
 == e9823a76
   | 
+
+== e9e0e85f
+  | {
+  |   "name": "Arena",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "arena": "ServerScriptService/Arena",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/lobby"
+  |   ]
+  | }
 
 == e9f0d427
   | {
@@ -11087,27 +10993,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |       }
   |     }
   |   }
-  | }
-
-== f24f38d8
-  | {
-  |   "name": "game",
-  |   "sourcePaths": [
-  |     "src/lib"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Lib"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {}
-  |   },
-  |   "globIgnorePaths": [
-  |     "**/*.spec.luau"
-  |   ]
   | }
 
 == f2cea3b1
@@ -11225,6 +11110,39 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "tree": {
   |     "$className": "DataModel"
   |   }
+  | }
+
+== fb154815
+  | {
+  |   "name": "Arena",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "arena": "ServerScriptService/Arena",
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "out",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   },
+  |   "globIgnorePaths": [
+  |     "src/lobby"
+  |   ]
   | }
 
 == fbccf885

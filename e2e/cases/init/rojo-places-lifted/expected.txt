@@ -41,9 +41,7 @@ arena.rogen.json:
     "*": "ReplicatedStorage/Shared"
   },
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {},
-    "ServerScriptService": {}
+    "$className": "DataModel"
   },
   "globIgnorePaths": [
     "src/lobby"
@@ -64,9 +62,7 @@ lobby.rogen.json:
     "*": "ReplicatedStorage/Shared"
   },
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {},
-    "ServerScriptService": {}
+    "$className": "DataModel"
   },
   "globIgnorePaths": [
     "src/arena"

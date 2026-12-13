@@ -33,8 +33,7 @@ default.rogen.json:
     "*": "ReplicatedStorage/Lib"
   },
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {}
+    "$className": "DataModel"
   },
   "globIgnorePaths": [
     "**/*.spec.luau"

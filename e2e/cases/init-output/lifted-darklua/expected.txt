@@ -40,9 +40,7 @@ default.rogen.json:
     "*": "ReplicatedStorage/Shared"
   },
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {},
-    "ServerScriptService": {}
+    "$className": "DataModel"
   }
 }
 
@@ -60,9 +58,7 @@ dist.rogen.json:
   },
   "compiledPath": "build",
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {},
-    "ServerScriptService": {}
+    "$className": "DataModel"
   }
 }
 

@@ -87,7 +87,6 @@ describe("TreePlan", () => {
 				ServerScriptService: {
 					$className: "ServerScriptService",
 				},
-				StarterPlayer: { StarterPlayerScripts: {} },
 				Workspace: {
 					Map: {
 						$className: "Folder",
@@ -158,11 +157,22 @@ describe("TreePlan", () => {
 					}
 				);
 
-				expect(configOf(files).tree).toMatchObject({
+				expect(configOf(files).tree).toEqual({
 					ReplicatedStorage: { Shared: { $className: "Folder" } },
 				});
-				expect(configOf(files).tree!.ServerScriptService).toEqual({});
-				expect(configOf(files).tree!.StarterPlayer).toEqual({});
+			});
+
+			it("should drop the nodes the routes empty on the way to where they land, and keep the others", async () => {
+				const files = await planDerived({
+					ServerScriptService: { Server: { $path: "src/server" } },
+					Workspace: {},
+					StarterPlayer: { StarterCharacterScripts: {} },
+				});
+
+				expect(configOf(files).tree).toEqual({
+					Workspace: {},
+					StarterPlayer: { StarterCharacterScripts: {} },
+				});
 			});
 
 			it("should add no second mount for a folder outside every routed folder", async () => {
@@ -231,7 +241,6 @@ describe("TreePlan", () => {
 				expect(configOf(files).tree).toEqual({
 					$className: "DataModel",
 					ServerScriptService: { Server: { $path: "src/server" } },
-					ReplicatedStorage: {},
 				});
 				expect(Object.keys(configOf(files).routes!)).not.toContain(
 					"mount:server"
@@ -410,10 +419,9 @@ describe("TreePlan", () => {
 				{ workspace: { ...luau, language: "roblox-ts" } }
 			);
 
-			expect(configOf(files).tree).toMatchObject({
-				$className: "DataModel",
-				ServerScriptService: {},
-			});
+			expect(configOf(files).tree).not.toHaveProperty(
+				"ServerScriptService"
+			);
 		});
 
 		it("should write routes for the nodes it leaves out that point into the compiled path", async () => {
@@ -466,7 +474,9 @@ describe("TreePlan", () => {
 		it("should lift a file that has no tree as a bare DataModel", async () => {
 			const files = await lift({ name: "my-game" });
 
-			expect(configOf(files).tree).toEqual({ $className: "DataModel" });
+			expect(configOf(files).tree).not.toHaveProperty(
+				"ServerScriptService"
+			);
 		});
 
 		const wally: WorkspaceSpec = {

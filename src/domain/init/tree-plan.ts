@@ -151,7 +151,9 @@ export class TreePlan {
 					.withMountsReturned(routedMounts, false)
 					.withEmptyFolders(emptyFolders)
 			: project;
-		const mounted = settled.withMounts(mounts);
+		const mounted = settled
+			.withoutEmptyNodesToward(landings)
+			.withMounts(mounts);
 		const restoredPlaces = new Set(
 			restored.map(({ mount }) => placeOf(mount))
 		);

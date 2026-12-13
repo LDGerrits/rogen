@@ -3,7 +3,6 @@ exit 0
 stdout:
   rogen init
   Added ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
-  Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
   Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps

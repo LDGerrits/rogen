@@ -37,11 +37,6 @@ default.rogen.json:
   },
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {},
-    "ServerScriptService": {},
-    "StarterPlayer": {
-      "StarterPlayerScripts": {}
-    },
     "Workspace": {
       "$properties": {
         "FilteringEnabled": true

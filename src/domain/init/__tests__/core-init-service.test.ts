@@ -1306,11 +1306,7 @@ describe("CoreInitService", () => {
 						client: "StarterPlayer/StarterPlayerScripts",
 						"*": "ReplicatedStorage/Shared",
 					},
-					tree: {
-						$className: "DataModel",
-						ReplicatedStorage: {},
-						ServerScriptService: {},
-					},
+					tree: { $className: "DataModel" },
 				});
 				expect(configIn(plan, "dist.rogen.json")).toEqual({
 					...configIn(plan, "default.rogen.json"),
@@ -1557,7 +1553,7 @@ describe("CoreInitService", () => {
 			expect(configOf(plan)).toMatchObject({
 				sourcePaths: ["src"],
 				routes: { server: "ServerScriptService/Server" },
-				tree: { $className: "DataModel", ServerScriptService: {} },
+				tree: { $className: "DataModel" },
 			});
 			expect(plan?.warnings).toEqual([]);
 		});
@@ -1605,7 +1601,10 @@ describe("CoreInitService", () => {
 					Shared: "ReplicatedStorage/Shared",
 					Server: "ServerScriptService",
 				});
-				expect(config.tree.ServerScriptService).toEqual({});
+				expect(config.tree).toEqual({
+					$className: "DataModel",
+					ReplicatedStorage: { Shared: { $className: "Folder" } },
+				});
 			});
 
 			it("should keep the mounts in the tree, under one source path, when a side can't be routed", async () => {

@@ -2,7 +2,6 @@ $ rogen init --non-interactive
 exit 0
 stdout:
   rogen init
-  Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
   Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote default.project.json.
@@ -48,8 +47,7 @@ default.rogen.json:
     "ReplicatedStorage": {
       "MyLib": { "$path": "src/my-lib" },
       "Pkg": { "$path": "src/lib/pkg" }
-    },
-    "ServerScriptService": {}
+    }
   },
   "globIgnorePaths": [
     "src/Loose.luau",

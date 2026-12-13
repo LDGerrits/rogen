@@ -3,7 +3,6 @@ exit 0
 stdout:
   rogen init
   Left alone: test.project.json. Rojo runs a plain project file as it is.
-  Left out src/Combat with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
   Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote default.project.json.

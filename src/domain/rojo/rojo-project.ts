@@ -339,6 +339,20 @@ export class RojoProject<T extends ProjectFile = RojoProjectFile> {
 		return removed;
 	}
 
+	removeEmptyNodes(
+		matches: (instancePath: readonly string[]) => boolean
+	): void {
+		const visit = (node: RojoNode, instancePath: readonly string[]) => {
+			for (const [name, child] of childNodes(node)) {
+				const childPath = [...instancePath, name];
+				visit(child, childPath);
+				if (Object.keys(child).length === 0 && matches(childPath))
+					delete node[name];
+			}
+		};
+		visit(this.project.tree, []);
+	}
+
 	mergeMissing(additions: RojoProject<ProjectFile>): {
 		added: MountedPath[];
 		skipped: MountedPath[];

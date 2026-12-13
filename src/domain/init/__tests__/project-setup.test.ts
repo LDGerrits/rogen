@@ -34,7 +34,7 @@ describe("ProjectSetup plan, unmounted files", () => {
 			)
 		);
 
-	it("should leave out what Rojo ignored with globIgnorePaths, and say so", async () => {
+	it("should leave out what Rojo ignored with globIgnorePaths, with no note", async () => {
 		const planned = await lift(["src/Loose.luau", "src/x/Thing.luau"]);
 
 		expect(configOf(planned).globIgnorePaths).toEqual([
@@ -42,21 +42,7 @@ describe("ProjectSetup plan, unmounted files", () => {
 			"src/x",
 		]);
 		expect(planned.warnings).toEqual([]);
-		expect(planned.notes).toContainEqual(
-			expect.stringContaining(
-				'Left out src/Loose.luau and src/x with "globIgnorePaths", since Rojo ignored them.'
-			)
-		);
-	});
-
-	it("should name five paths and count the rest", async () => {
-		const planned = await lift(
-			Array.from({ length: 8 }, (_, at) => `src/F${at}.luau`)
-		);
-
-		expect(planned.notes).toContainEqual(
-			expect.stringContaining("src/F4.luau and 3 more")
-		);
+		expect(planned.notes).toEqual([]);
 	});
 
 	it("should ignore a folder that only another project file mounts, since Rojo built none of it into this place", async () => {

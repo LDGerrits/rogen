@@ -183,6 +183,17 @@ export class StarterProject {
 		return this.derive(edited);
 	}
 
+	withoutEmptyNodesToward(landings: readonly string[]): StarterProject {
+		const edited = this.copy();
+		edited.removeEmptyNodes((instancePath) => {
+			const node = instancePath.join("/");
+			return landings.some(
+				(landing) => landing === node || landing.startsWith(`${node}/`)
+			);
+		});
+		return this.derive(edited);
+	}
+
 	withMounts(mounts: readonly Mount[]): {
 		project: StarterProject;
 		added: string[];
