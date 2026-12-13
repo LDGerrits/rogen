@@ -1,6 +1,5 @@
 import * as childProcess from "child_process";
 import fs from "fs/promises";
-import { isSea } from "node:sea";
 import path from "path";
 import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, ToolError, onUnexpectedError } from "../../base/errors.js";
@@ -87,6 +86,11 @@ export function launch(
  */
 export const keeperArgs = (singleFile: boolean): string[] =>
 	singleFile ? [] : ["-e", keeperScript];
+
+// Node before 20.16 has no getBuiltinModule, and runs no single-file build of
+// Rogen.
+export const isSingleFile = (): boolean =>
+	process.getBuiltinModule?.("node:sea").isSea() ?? false;
 
 const taskkillTree = (pid: number) => ["/pid", String(pid), "/T", "/F"];
 
@@ -429,7 +433,7 @@ export class NativeProcessService implements ProcessService {
 		const launched = launch(file, args, this.env);
 		if (launched.isErr()) return new FailedChildProcess(launched.error);
 		return new NativeChildProcess(
-			childProcess.spawn(process.execPath, keeperArgs(isSea()), {
+			childProcess.spawn(process.execPath, keeperArgs(isSingleFile()), {
 				cwd: options.cwd,
 				env: {
 					...this.env,

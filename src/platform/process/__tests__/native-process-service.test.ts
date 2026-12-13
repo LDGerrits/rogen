@@ -8,6 +8,7 @@ import { ProcessExit } from "../process-service.js";
 import { keeperScript } from "../keeper-script.js";
 import {
 	NativeProcessService,
+	isSingleFile,
 	keeperArgs,
 	launch,
 } from "../native-process-service.js";
@@ -780,6 +781,35 @@ describe("NativeProcessService", () => {
 
 			expect(await exitOf(child)).toEqual({ code: 0, signal: null });
 			child[Symbol.dispose]();
+		});
+	});
+
+	describe("isSingleFile", () => {
+		it("should tell that this Node is no single-file build", () => {
+			expect(isSingleFile()).toBe(false);
+		});
+
+		it("should ask Node's sea module", () => {
+			const spy = jest
+				.spyOn(process, "getBuiltinModule")
+				.mockReturnValue({ isSea: () => true });
+
+			expect(isSingleFile()).toBe(true);
+			spy.mockRestore();
+		});
+
+		it("should take a Node with no getBuiltinModule for no single-file build", () => {
+			const own = Object.getOwnPropertyDescriptor(
+				process,
+				"getBuiltinModule"
+			)!;
+			Object.defineProperty(process, "getBuiltinModule", {
+				value: undefined,
+				configurable: true,
+			});
+
+			expect(isSingleFile()).toBe(false);
+			Object.defineProperty(process, "getBuiltinModule", own);
 		});
 	});
 
