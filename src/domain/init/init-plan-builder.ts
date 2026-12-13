@@ -156,8 +156,7 @@ export class InitPlanBuilder {
 	}
 
 	addRun(...commands: readonly string[]): void {
-		for (const command of commands)
-			if (!this.run.includes(command)) this.run.push(command);
+		this.run.push(...commands);
 	}
 
 	setAction(action: InitAction): void {
