@@ -22,7 +22,12 @@ export default {
 	),
 	setupFilesAfterEnv: ["<rootDir>/jest.paths.js"],
 	testPathIgnorePatterns: ["/node_modules/", "/dist/"],
-	collectCoverageFrom: ["src/**/*.ts", "!src/**/__tests__/**"],
+	// The keeper runs in a process of its own, out of coverage's sight.
+	collectCoverageFrom: [
+		"src/**/*.ts",
+		"!src/**/__tests__/**",
+		"!src/platform/process/keep.ts",
+	],
 	coverageReporters: ["text-summary", "json-summary"],
 	testMatch: [
 		"<rootDir>/src/**/__tests__/**/*.test.ts",

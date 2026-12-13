@@ -107,17 +107,18 @@ describeWithRojo("end to end serve", () => {
 	}, 40_000);
 
 	describeOnPosix("where it can run", () => {
-		it("should end the Rojo a killed serve left, and serve again so a new file reaches it", async () => {
+		it("should end the Rojo with a killed serve, and serve again so a new file reaches it", async () => {
 			const first = serve.start();
 			await first.waitFor(() => {
 				expect(first.output).toContain("Serving ");
 			}, 20_000);
 			await first.kill("SIGKILL");
-			expect(await rojoProject(serve.port)).toBe("Game");
+			await eventually(async () => {
+				expect(await rojoProject(serve.port)).toBeUndefined();
+			}, 10_000);
 
 			const second = serve.start();
 			await second.waitFor(() => {
-				expect(second.output).toContain("that a rogen serve (process");
 				expect(second.output).toContain("Serving ");
 			}, 30_000);
 			writeProjectFile(serve.dir, "src/Fresh.luau");

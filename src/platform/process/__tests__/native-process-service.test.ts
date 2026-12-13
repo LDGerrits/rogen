@@ -1,9 +1,17 @@
 import { jest } from "@jest/globals";
+import * as childProcess from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { pathToFileURL } from "url";
 import { ProcessExit } from "../process-service.js";
-import { NativeProcessService, launch } from "../native-process-service.js";
+import { keeperScript } from "../keeper-script.js";
+import {
+	NativeProcessService,
+	isSingleFile,
+	keeperArgs,
+	launch,
+} from "../native-process-service.js";
 
 const node = process.execPath;
 
@@ -361,6 +369,13 @@ describe("NativeProcessService", () => {
 	describe("spawn", () => {
 		const exitOf = (child: ReturnType<NativeProcessService["spawn"]>) =>
 			new Promise<ProcessExit>((resolve) => child.onDidExit(resolve));
+		const pidOf = async (
+			child: ReturnType<NativeProcessService["spawn"]>
+		): Promise<number> => {
+			while (child.pid === undefined)
+				await new Promise((resolve) => setTimeout(resolve, 10));
+			return child.pid;
+		};
 
 		it("should report the exit code of a process that ends", async () => {
 			const child = service.spawn(node, ["-e", "process.exit(4)"], {
@@ -468,6 +483,109 @@ describe("NativeProcessService", () => {
 			child[Symbol.dispose]();
 		});
 
+		it("should end a process it started when this process is killed", async () => {
+			const rogen = childProcess.spawn(
+				node,
+				[
+					"--import",
+					"tsx",
+					"-e",
+					`import(${JSON.stringify(pathToFileURL(path.resolve("src/platform/process/native-process-service.ts")).href)}).then(({ NativeProcessService }) => new NativeProcessService().spawn(process.execPath, ["-e", "console.log(process.pid); setInterval(() => {}, 1000)"], { cwd: process.cwd() }).onDidOutput(({ line }) => console.log(line)))`,
+				],
+				{ cwd: process.cwd(), stdio: ["ignore", "pipe", "inherit"] }
+			);
+			const pid = await new Promise<number>((resolve) =>
+				rogen.stdout.once("data", (text: Buffer) =>
+					resolve(Number(text.toString().trim()))
+				)
+			);
+
+			rogen.kill("SIGKILL");
+
+			const alive = async () => {
+				for (let tries = 0; tries < 250; tries++) {
+					if (!service.isRunning(pid)) return false;
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+				return true;
+			};
+			expect(await alive()).toBe(false);
+		}, 20_000);
+
+		it("should end a process it started when this process is killed as it starts it", async () => {
+			const started = path.join(dir, "started");
+			const rogen = childProcess.spawn(
+				node,
+				[
+					"--import",
+					"tsx",
+					"-e",
+					`import(${JSON.stringify(pathToFileURL(path.resolve("src/platform/process/native-process-service.ts")).href)}).then(({ NativeProcessService }) => { new NativeProcessService().spawn(process.execPath, ["-e", "require('fs').writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000)", ${JSON.stringify(started)}], { cwd: process.cwd() }); process.kill(process.pid, "SIGKILL"); })`,
+				],
+				{ cwd: process.cwd(), stdio: "ignore" }
+			);
+			await new Promise((resolve) => rogen.once("exit", resolve));
+
+			const alive = async () => {
+				for (let tries = 0; tries < 250; tries++) {
+					const pid = fs.existsSync(started)
+						? Number(fs.readFileSync(started, "utf8"))
+						: undefined;
+					if (pid && !service.isRunning(pid)) return false;
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+				return fs.existsSync(started);
+			};
+			expect(await alive()).toBe(false);
+		}, 20_000);
+
+		it("should end the process before it reports an exit, when what watches it dies alone", async () => {
+			const child = service.spawn(
+				node,
+				[
+					"-e",
+					"console.log(process.ppid); setInterval(() => {}, 1000)",
+				],
+				{ cwd: dir }
+			);
+			const keeper = await new Promise<number>((resolve) =>
+				child.onDidOutput(({ line }) => resolve(Number(line.trim())))
+			);
+			const pid = await pidOf(child);
+			const exited = exitOf(child);
+
+			process.kill(keeper, "SIGKILL");
+
+			await exited;
+			const alive = async () => {
+				for (let tries = 0; tries < 50; tries++) {
+					if (!service.isRunning(pid)) return false;
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+				return true;
+			};
+			expect(await alive()).toBe(false);
+			child[Symbol.dispose]();
+		});
+
+		it("should hand the process neither a channel to this one nor the keeper's variable", async () => {
+			const child = service.spawn(
+				node,
+				[
+					"-e",
+					"console.log(typeof process.send, process.env.NODE_CHANNEL_FD, process.env.ROGEN_KEEPER)",
+				],
+				{ cwd: dir }
+			);
+			let output = "";
+			child.onDidOutput(({ line }) => (output += line));
+
+			await exitOf(child);
+
+			expect(output.trim()).toBe("undefined undefined undefined");
+			child[Symbol.dispose]();
+		});
+
 		it("should tell a running process from one that ended", async () => {
 			const child = service.spawn(
 				node,
@@ -475,14 +593,15 @@ describe("NativeProcessService", () => {
 				{ cwd: dir }
 			);
 			const exited = exitOf(child);
+			const pid = await pidOf(child);
 
 			expect(service.isRunning(process.pid)).toBe(true);
-			expect(service.isRunning(child.pid!)).toBe(true);
+			expect(service.isRunning(pid)).toBe(true);
 
 			await child.terminate();
 			await exited;
 
-			expect(service.isRunning(child.pid!)).toBe(false);
+			expect(service.isRunning(pid)).toBe(false);
 			child[Symbol.dispose]();
 		});
 
@@ -493,11 +612,12 @@ describe("NativeProcessService", () => {
 				{ cwd: dir }
 			);
 			const exited = exitOf(child);
+			const pid = await pidOf(child);
 
-			await service.terminateTree(child.pid!);
+			await service.terminateTree(pid);
 
 			await exited;
-			expect(service.isRunning(child.pid!)).toBe(false);
+			expect(service.isRunning(pid)).toBe(false);
 			child[Symbol.dispose]();
 		});
 
@@ -519,6 +639,7 @@ describe("NativeProcessService", () => {
 			const pid = await new Promise<number>((resolve) =>
 				child.onDidOutput(({ line }) => resolve(Number(line.trim())))
 			);
+			await pidOf(other);
 			const exits = Promise.all([exitOf(child), exitOf(other)]);
 
 			service.killAll();
@@ -599,13 +720,43 @@ describe("NativeProcessService", () => {
 			child[Symbol.dispose]();
 		});
 
-		it("should have nothing to kill in a file that can't start", async () => {
-			const child = service.spawn(path.join(dir, "missing"), [], {
-				cwd: dir,
+		it("should have nothing to kill in a process that can't start", async () => {
+			const child = service.spawn(node, [], {
+				cwd: path.join(dir, "missing"),
 			});
 
 			expect(() => service.killAll()).not.toThrow();
 			expect((await exitOf(child)).error?.message).toContain("ENOENT");
+			child[Symbol.dispose]();
+		});
+
+		it("should end a process it is told to kill before it has started", async () => {
+			const started = path.join(dir, "started");
+			const child = service.spawn(
+				node,
+				[
+					"-e",
+					"require('fs').writeFileSync(process.argv[1], String(process.pid)); setInterval(() => {}, 1000)",
+					started,
+				],
+				{ cwd: dir }
+			);
+
+			service.killAll();
+
+			await exitOf(child);
+			const alive = async () => {
+				for (let tries = 0; tries < 100; tries++) {
+					const pid = fs.existsSync(started)
+						? Number(fs.readFileSync(started, "utf8"))
+						: undefined;
+					if (pid !== undefined && !service.isRunning(pid))
+						return false;
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+				return fs.existsSync(started);
+			};
+			expect(await alive()).toBe(false);
 			child[Symbol.dispose]();
 		});
 
@@ -678,6 +829,45 @@ describe("NativeProcessService", () => {
 
 			expect(await exitOf(child)).toEqual({ code: 0, signal: null });
 			child[Symbol.dispose]();
+		});
+	});
+
+	describe("isSingleFile", () => {
+		it("should tell that this Node is no single-file build", () => {
+			expect(isSingleFile()).toBe(false);
+		});
+
+		it("should ask Node's sea module", () => {
+			const spy = jest
+				.spyOn(process, "getBuiltinModule")
+				.mockReturnValue({ isSea: () => true });
+
+			expect(isSingleFile()).toBe(true);
+			spy.mockRestore();
+		});
+
+		it("should take a Node with no getBuiltinModule for no single-file build", () => {
+			const own = Object.getOwnPropertyDescriptor(
+				process,
+				"getBuiltinModule"
+			)!;
+			Object.defineProperty(process, "getBuiltinModule", {
+				value: undefined,
+				configurable: true,
+			});
+
+			expect(isSingleFile()).toBe(false);
+			Object.defineProperty(process, "getBuiltinModule", own);
+		});
+	});
+
+	describe("keeperArgs", () => {
+		it("should run the keeper's script in a Node binary", () => {
+			expect(keeperArgs(false)).toEqual(["-e", keeperScript]);
+		});
+
+		it("should run a single-file build as it is, which starts the keeper itself", () => {
+			expect(keeperArgs(true)).toEqual([]);
 		});
 	});
 

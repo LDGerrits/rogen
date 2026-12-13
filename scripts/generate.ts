@@ -9,6 +9,7 @@ import {
 	currentAgentHookModule,
 } from "./generate-agent-hook.js";
 import { OUTPUT as HELP, currentHelpModule } from "./generate-help.js";
+import { OUTPUT as KEEPER, currentKeeperModule } from "./generate-keeper.js";
 import {
 	OUTPUT as TEMPLATES,
 	currentTemplatesModule,
@@ -19,6 +20,7 @@ const modules = [
 	[AGENT_BLOCK, currentAgentBlockModule],
 	[AGENT_HOOK, currentAgentHookModule],
 	[TEMPLATES, currentTemplatesModule],
+	[KEEPER, currentKeeperModule],
 ] as const;
 
 for (const [output, render] of modules) {
