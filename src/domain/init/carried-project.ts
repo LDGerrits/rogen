@@ -3,6 +3,7 @@ import { joinedWithAnd, joinedWithOr } from "../../base/strings.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import {
+	DEFAULT_SOURCE_PATH,
 	DEFAULT_CONFIG_FILE,
 	DEFAULT_PROJECT_FILE,
 	configFileName,
@@ -129,7 +130,13 @@ export class CarriedProject implements SetupProject {
 				? [`from ${joinedWithAnd(among.lifted)}`]
 				: tree.kind === "lift"
 					? [`from ${tree.from}`]
-					: []),
+					: tree.kind === "inferred"
+						? [
+								tree.layout === "rojoTemplate"
+									? `from Rojo's place template in ${DEFAULT_SOURCE_PATH}`
+									: "from folders named after services",
+							]
+						: []),
 		];
 		builder.addSummary({ area: "Project", text: project.join(", ") });
 	}

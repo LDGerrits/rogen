@@ -257,6 +257,41 @@ describe("TerminalLogService", () => {
 		]);
 	});
 
+	it("should wrap a line too wide for the terminal inside the frame, under its symbol", () => {
+		const columns = Object.getOwnPropertyDescriptor(
+			process.stdout,
+			"columns"
+		);
+		Object.defineProperty(process.stdout, "columns", {
+			value: 30,
+			configurable: true,
+		});
+		try {
+			const logService = new TerminalLogService();
+
+			logService.intro("rogen init");
+			logService.info(
+				"Edit default.rogen.json, not default.project.json."
+			);
+			logService.warn(
+				"src holds code outside the source paths.\n  src/Main.server.luau"
+			);
+
+			expect(drawn().split("\n").filter(Boolean)).toEqual([
+				"┌  rogen init",
+				"│  Edit default.rogen.json,",
+				"│  not default.project.json.",
+				"│  ▲ src holds code outside",
+				"│    the source paths.",
+				"│    src/Main.server.luau",
+			]);
+		} finally {
+			if (columns)
+				Object.defineProperty(process.stdout, "columns", columns);
+			else delete (process.stdout as { columns?: number }).columns;
+		}
+	});
+
 	it("should write a warning on stderr when no frame is open", () => {
 		const error = jest.spyOn(console, "error").mockImplementation(() => {});
 

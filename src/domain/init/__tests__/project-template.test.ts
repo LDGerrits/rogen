@@ -53,6 +53,29 @@ describe("ProjectTemplate", () => {
 		);
 	});
 
+	it.each([
+		["", "*.project.json\n"],
+		["node_modules", "node_modules\n*.project.json\n"],
+		["node_modules\n", "node_modules\n*.project.json\n"],
+	])(
+		"should add *.project.json to a .gitignore that holds %j on a line of its own",
+		(existing, content) => {
+			expect(
+				new ProjectTemplate("place", "game").ignoreAddition(existing)
+			).toEqual([
+				{ fileName: ".gitignore", content, addition: "*.project.json" },
+			]);
+		}
+	);
+
+	it("should add nothing to a .gitignore that already ignores the project files", () => {
+		expect(
+			new ProjectTemplate("place", "game").ignoreAddition(
+				"node_modules\r\n *.project.json \r\n"
+			)
+		).toEqual([]);
+	});
+
 	it("should leave out a section with nothing in it", () => {
 		const { content } = new ProjectTemplate("model", "lib", {
 			compiled: [],

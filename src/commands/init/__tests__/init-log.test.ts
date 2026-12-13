@@ -134,6 +134,31 @@ describe("InitLog", () => {
 		]);
 	});
 
+	it.each([
+		[false, 1],
+		[true, 0],
+	])(
+		"should write the plan's warnings unless its review showed them, reviewed %s",
+		(reviewed, shown) => {
+			const { logService, log } = textLog();
+
+			log.begin(
+				planOf({
+					...(reviewed && { reviewed }),
+					warnings: [
+						warningDiagnostic(
+							"W",
+							{ resource: "/repo/x" },
+							"Careful."
+						),
+					],
+				})
+			);
+
+			expect(logService.texts("diagnosticWarning")).toHaveLength(shown);
+		}
+	);
+
 	it("should report git, folders, renames and additions as done", () => {
 		expect(
 			writtenLines([

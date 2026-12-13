@@ -159,6 +159,35 @@ describe("InitSummary", () => {
 		]);
 	});
 
+	it("should list the routes of the project's own folders apart from those of feature folders", () => {
+		const lines = InitSummary.lines(
+			planOf({
+				summary: [
+					{
+						area: "Code",
+						routes: {
+							sourcePaths: ["src"],
+							routes: {
+								ServerScriptService: "ServerScriptService",
+								Server: "ServerScriptService",
+								"*": "ReplicatedStorage/Shared",
+							},
+							kept: ["ServerScriptService"],
+						},
+					},
+				],
+			})
+		).slice(0, -2);
+
+		expect(lines).toEqual([
+			"src",
+			"  ServerScriptService  → ServerScriptService",
+			"Feature folders",
+			"  Server               → ServerScriptService",
+			"  other files          → ReplicatedStorage/Shared",
+		]);
+	});
+
 	it("should list the configs first and each folder once, and name the files it edits apart", () => {
 		const lines = InitSummary.lines(
 			planOf({

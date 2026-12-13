@@ -1,4 +1,5 @@
 import path from "path";
+import { wrappedWords } from "../../base/strings.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { InitPlan, PlannedCommand, SummaryRoutes } from "./init-service.js";
 
@@ -6,17 +7,7 @@ const LABEL_WIDTH = 9;
 const OTHER_FILES = "other files";
 
 function wrapped(label: string, text: string, width: number): string[] {
-	const room = width - LABEL_WIDTH;
-	const lines: string[] = [];
-	let line = "";
-	for (const word of text.split(" ")) {
-		if (line !== "" && line.length + 1 + word.length > room) {
-			lines.push(line);
-			line = word;
-		} else line = line === "" ? word : `${line} ${word}`;
-	}
-	lines.push(line);
-	return lines.map(
+	return wrappedWords(text, width - LABEL_WIDTH).map(
 		(one, at) => `${(at === 0 ? label : "").padEnd(LABEL_WIDTH)}${one}`
 	);
 }
@@ -40,6 +31,7 @@ interface RouteBlock {
 }
 
 const EVERY_PLACE = "Every place";
+const FEATURE_FOLDERS = "Feature folders";
 
 function rowsOf(routes: SummaryRoutes["routes"]): RouteRow[] {
 	const { [DeclaredKeys.FALLBACK_ROUTE]: rest, ...keyed } = routes;
@@ -57,16 +49,23 @@ const headingOf = (label: string | undefined, where: string) =>
  * alike in a block of their own above them.
  */
 function routeBlocks(summaries: readonly SummaryRoutes[]): RouteBlock[] {
-	const configs = summaries.map(({ config, sourcePaths, routes }) => ({
+	const configs = summaries.map(({ config, sourcePaths, routes, kept }) => ({
 		config,
 		where: sourcePaths.join(", "),
 		rows: rowsOf(routes),
+		kept: kept ?? [],
 	}));
 	if (configs.length < 2)
-		return configs.map(({ config, where, rows }) => ({
-			heading: headingOf(config, where),
-			rows,
-		}));
+		return configs.flatMap(({ config, where, rows, kept }) => {
+			const own = rows.filter(([key]) => kept.includes(key));
+			const features = rows.filter(([key]) => !kept.includes(key));
+			return own.length > 0 && features.length > 0
+				? [
+						{ heading: headingOf(config, where), rows: own },
+						{ heading: FEATURE_FOLDERS, rows: features },
+					]
+				: [{ heading: headingOf(config, where), rows }];
+		});
 	const [first] = configs;
 	const shared = first.rows.filter(([key, target]) =>
 		configs.every(({ rows }) =>

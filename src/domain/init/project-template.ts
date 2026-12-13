@@ -21,6 +21,10 @@ export const keepLine = (file: string): string =>
 const section = (heading: string, lines: readonly string[]): string =>
 	lines.length > 0 ? `\n# ${heading}\n${lines.join("\n")}\n` : "";
 
+export const GITIGNORE = ".gitignore";
+
+const PROJECT_FILES = "*.project.json";
+
 export class ProjectTemplate {
 	constructor(
 		readonly kind: InitKind,
@@ -42,12 +46,29 @@ export class ProjectTemplate {
 					: ROBLOX_LOCKS;
 		const { compiled, installed, handWritten = [] } = this.ignored;
 		return {
-			fileName: ".gitignore",
-			content: `${project}\nsourcemap.json\n*.project.json\n/.rogen-syncback/\n${section(
+			fileName: GITIGNORE,
+			content: `${project}\nsourcemap.json\n${PROJECT_FILES}\n/.rogen-syncback/\n${section(
 				"Project files Rogen doesn't write",
 				handWritten.map(keepLine)
 			)}${section("Compiler output", compiled)}${section("Installed packages", installed)}`,
 		};
+	}
+
+	ignoreAddition(existing: string): PlannedFile[] {
+		const lines = existing.split(/\r?\n/).map((line) => line.trim());
+		if (lines.includes(PROJECT_FILES)) return [];
+		const { handWritten = [] } = this.ignored;
+		const end = existing === "" || existing.endsWith("\n") ? "" : "\n";
+		return [
+			{
+				fileName: GITIGNORE,
+				content: `${existing}${end}${PROJECT_FILES}\n${section(
+					"Project files Rogen doesn't write",
+					handWritten.map(keepLine)
+				)}`,
+				addition: PROJECT_FILES,
+			},
+		];
 	}
 
 	get script(): PlannedFile | undefined {

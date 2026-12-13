@@ -52,6 +52,7 @@ export interface SummaryRoutes {
 	readonly config?: string;
 	readonly sourcePaths: readonly string[];
 	readonly routes: Readonly<Record<string, string>>;
+	readonly kept?: readonly string[];
 }
 
 export type SummaryRow =
@@ -82,6 +83,7 @@ export interface InitPlan {
 	readonly processed?: ProcessedFolder;
 	readonly nextSteps: NextSteps;
 	readonly asked: boolean;
+	readonly reviewed?: true;
 	readonly decided: readonly InitDecision[];
 	readonly gitInit: boolean;
 }

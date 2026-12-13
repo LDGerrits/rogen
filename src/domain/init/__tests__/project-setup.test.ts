@@ -118,6 +118,41 @@ describe("ProjectSetup plan, summary", () => {
 			code?.area === "Code" && Object.keys(code.routes.routes)
 		).toEqual(["Tools", "Server", "Client", "Shared", "*"]);
 	});
+
+	it("should keep the routes a lift derives from the project's own folders, apart from the standard ones", async () => {
+		const planned = await plan(
+			lifting({
+				name: "g",
+				tree: {
+					$className: "DataModel",
+					ServerStorage: { Tools: { $path: "src/Tools" } },
+					ReplicatedStorage: { Shared: { $path: "src/Shared" } },
+				},
+			})
+		);
+
+		const code = planned.summary.find((row) => row.area === "Code");
+		expect(code?.area === "Code" && code.routes.kept).toEqual(["Tools"]);
+	});
+});
+
+describe("ProjectSetup plan, the project it found", () => {
+	it.each([
+		[
+			"Rojo's place template",
+			"src/server/Main.server.luau",
+			"Luau, single place, from Rojo's place template in src",
+		],
+		[
+			"folders named after services",
+			"ServerScriptService/Main.server.luau",
+			"Luau, single place, from folders named after services",
+		],
+	])("should say it starts from %s", async (_, file, text) => {
+		const planned = await plan({ files: { [file]: "print(1)" } });
+
+		expect(planned.summary).toContainEqual({ area: "Project", text });
+	});
 });
 
 describe("ProjectSetup plan, a lifted project", () => {
@@ -151,19 +186,38 @@ describe("ProjectSetup plan, a lifted project", () => {
 		);
 	});
 
-	it("should say to ignore the project files when .gitignore doesn't", async () => {
+	it("should add *.project.json to a .gitignore that doesn't ignore the project files", async () => {
 		const planned = await plan(
 			lifting(project, { files: { ".gitignore": "node_modules\n" } })
 		);
 
+		expect(planned.files).toContainEqual({
+			fileName: ".gitignore",
+			content: "node_modules\n*.project.json\n",
+			addition: "*.project.json",
+		});
+		expect(planned.nextSteps.edits.join("\n")).not.toContain(".gitignore");
+	});
+
+	it("should only say to ignore the project files with --skip-git, which leaves git alone", async () => {
+		const planned = await plan(
+			lifting(project, {
+				files: { ".gitignore": "node_modules\n" },
+				choices: { sample: false, skipGit: true },
+			})
+		);
+
+		expect(planned.files.map(({ fileName }) => fileName)).not.toContain(
+			".gitignore"
+		);
 		expect(planned.nextSteps.edits).toContain(
 			"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
 		);
 	});
 });
 
-describe("ProjectSetup, the next step about .gitignore", () => {
-	it("should name the lines that keep the project files left alone", async () => {
+describe("ProjectSetup, the .gitignore of a lift", () => {
+	it("should keep the project files left alone", async () => {
 		const planned = await plan(
 			lifting(
 				{ name: "game", tree: { $className: "DataModel" } },
@@ -176,9 +230,12 @@ describe("ProjectSetup, the next step about .gitignore", () => {
 			)
 		);
 
-		expect(planned.nextSteps.edits).toContain(
-			"Add *.project.json to .gitignore, then !/test.project.json for the project files you wrote by hand. Rogen writes the others, and they change with the tree. A clone runs 'rogen write' to make them."
-		);
+		expect(planned.files).toContainEqual({
+			fileName: ".gitignore",
+			content:
+				"node_modules\n*.project.json\n\n# Project files Rogen doesn't write\n!/test.project.json\n",
+			addition: "*.project.json",
+		});
 	});
 });
 
@@ -446,14 +503,16 @@ describe("ProjectSetup plan", () => {
 				expect(notes.join("\n")).not.toContain("none of them");
 			});
 
-			it("should count them as written by Rogen in .gitignore's next step", async () => {
-				const { nextSteps } = await plan({
+			it("should count them as written by Rogen in .gitignore", async () => {
+				const { files } = await plan({
 					files: { ...places, ".gitignore": "node_modules\n" },
 				});
 
-				expect(nextSteps.edits).toContain(
-					"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
-				);
+				expect(files).toContainEqual({
+					fileName: ".gitignore",
+					content: "node_modules\n*.project.json\n",
+					addition: "*.project.json",
+				});
 			});
 		});
 
@@ -1078,18 +1137,28 @@ describe("ProjectSetup ask", () => {
 	});
 
 	it.each([
-		["node_modules\n", true],
-		["node_modules\n *.project.json \n", false],
+		["node_modules", "node_modules\n*.project.json\n"],
+		["node_modules\n *.project.json \n", undefined],
 	])(
-		"should say to ignore the project files when .gitignore holds %j (told: %s)",
-		async (gitignore, told) => {
+		"should add *.project.json to a .gitignore that holds %j unless it is there",
+		async (gitignore, content) => {
 			const planned = await plan({ files: { ".gitignore": gitignore } });
 
 			expect(
-				planned.nextSteps.edits.includes(
-					"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
-				)
-			).toBe(told);
+				planned.files.find(({ fileName }) => fileName === ".gitignore")
+					?.content
+			).toBe(content);
 		}
 	);
+
+	it("should only say to ignore the project files of a new project with --skip-git", async () => {
+		const planned = await plan({
+			files: { ".gitignore": "node_modules\n" },
+			choices: { sample: false, skipGit: true },
+		});
+
+		expect(planned.nextSteps.edits).toContain(
+			"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
+		);
+	});
 });

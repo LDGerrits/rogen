@@ -535,7 +535,7 @@ exports[`CoreInitService plans init/lift-mount-settings should plan 1`] = `
 @@ after summary:
 - 3 lines
 +   Project: Luau, single place, from default.project.json
-+   Code: {"sourcePaths":["src"],"routes":{"props":"Workspace/Level/Props","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"Workspace/Map"}}
++   Code: {"sourcePaths":["src"],"routes":{"props":"Workspace/Level/Props","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"Workspace/Map"},"kept":["props"]}
 @@ after notes:
 - 1 line
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
@@ -1517,8 +1517,9 @@ exports[`CoreInitService plans init/places-flag-refused-with-rojo-template shoul
 "changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
 - 2 lines
-@@ after   Project: Luau, single place
-- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, single place, from Rojo's place template in src
 +   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
 @@ after notes:
 - 1 line
@@ -1745,8 +1746,8 @@ exports[`CoreInitService plans init/rojo-places-lifted should plan 1`] = `
 @@ after summary:
 - 3 lines
 +   Project: Luau, multi-place, from arena.project.json and lobby.project.json
-+   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-+   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
++   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"},"kept":["arena"]}
++   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"},"kept":["lobby"]}
 @@ after configs:
 - 1 line
 +   arena.rogen.json
@@ -1949,8 +1950,9 @@ exports[`CoreInitService plans init/service-folders-at-root should plan 1`] = `
 "changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
 - 2 lines
-@@ after   Project: Luau, single place
-- 1 line
+@@ after summary:
+- 2 lines
++   Project: Luau, single place, from folders named after services
 @@ after   default.rogen.json
 - 2 lines
 @@ after notes:
@@ -1973,9 +1975,10 @@ exports[`CoreInitService plans init/service-folders-in-src should plan 1`] = `
 "changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
 - 2 lines
-@@ after   Project: Luau, single place
-- 2 lines
-+   Code: {"sourcePaths":["src"],"routes":{"ReplicatedStorage":"ReplicatedStorage","ServerScriptService":"ServerScriptService","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after summary:
+- 3 lines
++   Project: Luau, single place, from folders named after services
++   Code: {"sourcePaths":["src"],"routes":{"ReplicatedStorage":"ReplicatedStorage","ServerScriptService":"ServerScriptService","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"},"kept":["ReplicatedStorage","ServerScriptService"]}
 @@ after notes:
 - 1 line
 +   src/ReplicatedStorage, src/ServerScriptService and src/StarterPlayer/StarterPlayerScripts are named after where their code goes, so default.rogen.json places each there.
@@ -2380,9 +2383,9 @@ exports[`CoreInitService plans init-output/lift-gitignore-without-project-files 
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them.
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
++ file .gitignore (added to the file there) -> c4b3000b
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 6af06ad2
@@ -2732,8 +2735,9 @@ exports[`CoreInitService plans init-output/rojo-template-folders-without-project
 "changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
 - 2 lines
-@@ after   Project: Luau, single place
-- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, single place, from Rojo's place template in src
 +   Code: {"sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
 @@ after notes:
 - 1 line
@@ -4077,6 +4081,9 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     "**/*.spec.luau"
   |   ]
   | }
+
+== c4b3000b
+  | *.project.json
 
 == c866812e
   | {

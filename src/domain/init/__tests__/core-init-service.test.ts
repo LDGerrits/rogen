@@ -236,6 +236,34 @@ describe("CoreInitService", () => {
 			);
 		});
 
+		it("should mark the plan reviewed once its summary is accepted, since the summary showed its warnings", async () => {
+			await write("src/Shop/Server/A.luau", "return 1");
+			await write("src/Bag/Server/B.luau", "return 1");
+			await write("src/Trading/server/C.luau", "return 1");
+			const choices = {
+				kind: "place",
+				language: "luau",
+				sample: false,
+				places: false,
+				skipGit: true,
+				agentRules: false,
+			} as const;
+
+			const accepted = (
+				await serviceFor(
+					new MockPromptService({ "Create this project?": "yes" })
+				).plan({ choices })
+			).unwrap();
+			const unattended = (
+				await serviceFor().plan({ ask: false, choices })
+			).unwrap();
+
+			expect([accepted?.reviewed, unattended?.reviewed]).toEqual([
+				true,
+				undefined,
+			]);
+		});
+
 		it("should fail when the directory can't be read", async () => {
 			const result = await serviceFor(
 				undefined,

@@ -30,6 +30,7 @@ import { NewStarterReader } from "./new-starter-reader.js";
 import { LISTED_SHOWN, SetupProject } from "./project-code.js";
 import { StarterProject } from "./starter-project.js";
 import { ProjectReader } from "./project-reader.js";
+import { GITIGNORE } from "./project-template.js";
 import { Setup } from "./setup.js";
 import { StartingRoutes } from "./starting-routes.js";
 import { ProjectTree, TreeChoice, TreePlan } from "./tree-plan.js";
@@ -40,6 +41,7 @@ interface ConfiguredProject {
 	readonly project: SetupProject;
 	readonly tree: TreePlan;
 	readonly routes: Record<string, string> | undefined;
+	readonly kept: readonly string[];
 }
 
 interface PlaceFile {
@@ -373,17 +375,20 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 					`Wrote ${file}, which is ${project.configFile} that also leaves out **/*.spec.${language.extension}. Build it with 'rogen build ${name}'.`
 				);
 		}
-		return { project, tree, routes };
+		const kept = [...(derived?.routes.keys() ?? [])].filter(
+			(key) => routes?.[key] !== undefined && !StartingRoutes.isKey(key)
+		);
+		return { project, tree, routes, kept };
 	}
 
 	private planProject(
-		{ project, tree, routes }: ConfiguredProject,
+		{ project, tree, routes, kept }: ConfiguredProject,
 		builder: InitPlanBuilder,
 		{ configs, lifted, named }: PlannedTogether
 	): void {
 		const { code } = project;
 		const { language, sourcePaths, compiledPath } = code;
-		this.summarise(builder, project, routes, named);
+		this.summarise(builder, project, routes, kept, named);
 		for (const sourcePath of sourcePaths)
 			if (project.writes.emptyFolders.includes(sourcePath))
 				builder.addFile({
@@ -408,7 +413,8 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		const { compiler } = language;
 		const { trackedFolders } = this.directory;
 		const writesIgnore = project.writes.files.some(
-			({ fileName }) => fileName === ".gitignore"
+			({ fileName, addition }) =>
+				fileName === GITIGNORE && addition === undefined
 		);
 		for (const file of project.writes.files) builder.addFile(file);
 		if (!project.writes.skipGit) builder.requestGitInit();
@@ -461,6 +467,7 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		builder: InitPlanBuilder,
 		project: SetupProject,
 		routes: Record<string, string> | undefined,
+		kept: readonly string[],
 		named: boolean
 	): void {
 		const { sourcePaths } = project.code;
@@ -472,6 +479,7 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 					...(named && { config: project.configFile }),
 					sourcePaths,
 					routes,
+					...(kept.length > 0 && { kept }),
 				},
 			});
 	}

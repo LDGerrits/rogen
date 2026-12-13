@@ -1,5 +1,6 @@
 import path from "path";
 import { containsPosix, normalizeDir } from "../../base/path.js";
+import { tryWithAsync } from "../../base/result.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { Language, Mount, PlannedFile } from "../toolchain/toolchain.js";
@@ -8,7 +9,11 @@ import { InitDirectory } from "./init-directory.js";
 import { InitKind } from "./init-service.js";
 import { ProjectCode, ProjectWrites } from "./project-code.js";
 import { ProjectFiles } from "./project-files.js";
-import { IgnoredFiles, ProjectTemplate } from "./project-template.js";
+import {
+	GITIGNORE,
+	IgnoredFiles,
+	ProjectTemplate,
+} from "./project-template.js";
 import { RobloxTsStarter } from "./roblox-ts-starter.js";
 import { STANDARD_ROUTE_IDS } from "./starting-routes.js";
 
@@ -127,14 +132,32 @@ export class ProjectCodeReader {
 		template: ProjectTemplate,
 		skipGit: boolean
 	): Promise<ProjectWrites> {
-		const files = await this.absent(planned);
+		const ignore = planned.some(
+			({ fileName, addition }) =>
+				fileName === GITIGNORE && addition === undefined
+		);
+		const existing = ignore
+			? await tryWithAsync(() =>
+					this.fileSystemService.readFile(
+						path.join(this.directory.path, GITIGNORE)
+					)
+				)
+			: undefined;
+		const files = [
+			...(await this.absent(planned)),
+			...(existing?.isOk()
+				? template.ignoreAddition(existing.value)
+				: []),
+		];
 		return {
 			files,
 			emptyFolders: await this.emptyFolders(sourcePaths, files),
 			skipGit,
-			projectFilesHint: await this.files.projectFilesHint(
-				template.ignored.handWritten
-			),
+			projectFilesHint: skipGit
+				? await this.files.projectFilesHint(
+						template.ignored.handWritten
+					)
+				: undefined,
 		};
 	}
 

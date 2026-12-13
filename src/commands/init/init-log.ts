@@ -186,7 +186,7 @@ export class InitLog implements InitReporter {
 		this.within = toPosix(path.relative(this.cwd, plan.directory));
 		if (plan.asked) this.logService.info("");
 		for (const note of plan.notes) this.logService.info(note);
-		this.logService.diagnostics(warningsIn(plan));
+		if (!plan.reviewed) this.logService.diagnostics(warningsIn(plan));
 		if (plan.decided.length > 0)
 			this.logService.info(
 				`Defaults: ${plan.decided

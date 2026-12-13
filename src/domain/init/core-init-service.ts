@@ -210,7 +210,7 @@ export class CoreInitService implements InitService {
 			} else if (shown) prompts.undo();
 			else return planned;
 			const verdict = await this.accepted(shown.plan, shown.customizable);
-			if (verdict === "yes") return ok(shown.plan);
+			if (verdict === "yes") return ok({ ...shown.plan, reviewed: true });
 			if (verdict === "cancel") return ok(undefined);
 			mode = "customize";
 		}
