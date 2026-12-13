@@ -6,6 +6,7 @@ import {
 	ChildProcess,
 	OutputLine,
 	ProcessExit,
+	ExecOptions,
 	ProcessOutput,
 	ProcessService,
 	SpawnOptions,
@@ -99,7 +100,7 @@ export class MockProcessService implements ProcessService {
 	async exec(
 		file: string,
 		args: readonly string[],
-		options: { readonly cwd: string; readonly signal?: AbortSignal }
+		options: Omit<ExecOptions, "timeout">
 	): Promise<Result<ProcessOutput, Error>> {
 		this.execs.push({
 			file,

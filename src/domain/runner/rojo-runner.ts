@@ -12,6 +12,7 @@ import {
 	exitCodeText,
 } from "../../platform/process/process-service.js";
 import { ServerMessage } from "./rojo-server.js";
+import { VersionCheck } from "./version-check.js";
 
 export interface ServerExecutable {
 	readonly file: string;
@@ -85,6 +86,9 @@ export function crashedAgain(
 
 export interface RojoRunner {
 	readonly _serviceBrand: undefined;
+
+	/** Fires when Rogen starts asking Rojo for its version, which a toolchain manager can hold up. */
+	readonly onDidStartCheck: Event<VersionCheck>;
 
 	find(
 		directory: string,

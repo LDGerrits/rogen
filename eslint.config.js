@@ -33,6 +33,7 @@ const modules = {
 			"rojo-version",
 			"serve-flags",
 			"server-finder",
+			"version-check",
 		],
 		rojo: [
 			"project-text",

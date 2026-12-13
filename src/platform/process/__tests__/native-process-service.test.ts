@@ -146,6 +146,25 @@ describe("NativeProcessService", () => {
 			});
 		});
 
+		it("should pass on each line the process prints on stderr as it prints it", async () => {
+			const lines: string[] = [];
+
+			await service.exec(
+				node,
+				[
+					"-e",
+					"process.stderr.write('one\\ntw'); setTimeout(() => process.stderr.write('o\\nthree'), 50)",
+				],
+				{
+					cwd: dir,
+					timeout: 10_000,
+					onStderrLine: (line) => lines.push(line),
+				}
+			);
+
+			expect(lines).toEqual(["one", "two", "three"]);
+		});
+
 		it("should run in the given directory", async () => {
 			const result = await service.exec(
 				node,
