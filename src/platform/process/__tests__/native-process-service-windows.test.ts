@@ -15,6 +15,10 @@ class FakeChild extends EventEmitter {
 		super();
 	}
 
+	started(pid = 4242): void {
+		this.emit("message", { pid });
+	}
+
 	end(code: number | null, signal: NodeJS.Signals | null = null): void {
 		this.emit("exit", code, signal);
 		this.emit("close", code, signal);
@@ -177,6 +181,7 @@ describe("NativeProcessService on Windows", () => {
 
 	it("should end the process tree with taskkill on terminate", async () => {
 		const running = service.spawn("rojo", [], { cwd: "C:\\repo" });
+		child.started();
 		execFile.mockImplementationOnce((_file, _args, _options, done) => {
 			done(null, "", "");
 			child.end(1);
@@ -196,26 +201,29 @@ describe("NativeProcessService on Windows", () => {
 
 	it("should kill a process that outlives taskkill once its grace period is over", async () => {
 		jest.useFakeTimers();
-		jest.spyOn(process, "kill").mockImplementation(() => {
-			throw Object.assign(new Error("ESRCH"), { code: "ESRCH" });
-		});
+		const kill = jest
+			.spyOn(process, "kill")
+			.mockImplementation((pid, signal) => {
+				if (pid < 0)
+					throw Object.assign(new Error("ESRCH"), { code: "ESRCH" });
+				child.end(null, signal as NodeJS.Signals);
+				return true;
+			});
 		const running = service.spawn("rojo", [], { cwd: "C:\\repo" });
+		child.started();
 		const ended = running.terminate();
 		await jest.advanceTimersByTimeAsync(0);
 
-		child.kill.mockImplementationOnce(() => {
-			child.end(null, "SIGKILL");
-			return true;
-		});
 		await jest.advanceTimersByTimeAsync(5_000);
 
-		expect(child.kill).toHaveBeenCalledWith("SIGKILL");
+		expect(kill).toHaveBeenCalledWith(4242, "SIGKILL");
 		expect(await ended).toEqual({ code: null, signal: "SIGKILL" });
 		running[Symbol.dispose]();
 	});
 
 	it("should kill the process tree with taskkill at once, and only while it runs", () => {
 		const running = service.spawn("rojo", [], { cwd: "C:\\repo" });
+		child.started();
 
 		service.killAll();
 		child.end(1);
@@ -227,6 +235,34 @@ describe("NativeProcessService on Windows", () => {
 			["/pid", "4242", "/T", "/F"],
 			{ windowsHide: true }
 		);
+		running[Symbol.dispose]();
+	});
+
+	it("should kill the keeper's tree before it has said which program it started", () => {
+		child = new FakeChild(99);
+		const running = service.spawn("rojo", [], { cwd: "C:\\repo" });
+
+		service.killAll();
+
+		expect(spawnSync).toHaveBeenCalledWith(
+			"taskkill",
+			["/pid", "99", "/T", "/F"],
+			{ windowsHide: true }
+		);
+		child.end(1);
+		running[Symbol.dispose]();
+	});
+
+	it("should have nothing to kill once the keeper says the program couldn't start", async () => {
+		const running = service.spawn("rojo", [], { cwd: "C:\\repo" });
+		const exited = exitOf(running);
+		child.emit("message", { error: { message: "spawn rojo ENOENT" } });
+
+		service.killAll();
+
+		expect(spawnSync).not.toHaveBeenCalled();
+		child.end(1);
+		expect((await exited).error?.message).toBe("spawn rojo ENOENT");
 		running[Symbol.dispose]();
 	});
 
