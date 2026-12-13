@@ -1,6 +1,8 @@
 import path from "path";
+import { AbstractDisposable } from "../../base/disposable.js";
+import { Emitter, Event } from "../../base/event.js";
 import { Result, err, ok } from "../../base/result.js";
-import { firstLine, joinedWithAnd } from "../../base/strings.js";
+import { firstLine, joinedWithAnd, nonEmptyLines } from "../../base/strings.js";
 import {
 	DiagnosticFix,
 	errorDiagnostic,
@@ -8,6 +10,7 @@ import {
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { ProcessService } from "../../platform/process/process-service.js";
 import { ServerExecutable } from "./rojo-runner.js";
+import { VersionCheck } from "./version-check.js";
 import { RojoServer } from "./rojo-server.js";
 import { ToolManifest } from "../toolchain/tool-manifest.js";
 import { ToolLocator } from "../toolchain/tool-locator.js";
@@ -32,12 +35,27 @@ const SET_UP = `To set Rojo up by hand, see ${DOCS_URL}/installation.`;
 
 const ARGON_REPOSITORY = "argon-rbx/argon";
 
-export class ServerFinder {
+/** A toolchain manager prints its progress before the error that stopped it. */
+function errorLine(stderr: string): string | undefined {
+	const lines = nonEmptyLines(stderr);
+	return (
+		[...lines].reverse().find((line) => /\berror\b/i.test(line)) ?? lines[0]
+	);
+}
+
+export class ServerFinder extends AbstractDisposable {
+	private readonly _onDidStartCheck = this._register(
+		new Emitter<VersionCheck>()
+	);
+	readonly onDidStartCheck: Event<VersionCheck> = this._onDidStartCheck.event;
+
 	constructor(
 		@ToolchainService private readonly toolchainService: ToolchainService,
 		@ProcessService private readonly processService: ProcessService,
 		@ToolLocator private readonly locator: ToolLocator
-	) {}
+	) {
+		super();
+	}
 
 	async find(
 		directory: string,
@@ -86,13 +104,18 @@ export class ServerFinder {
 		resource: string,
 		signal?: AbortSignal
 	): Promise<Result<string, DiagnosticsError>> {
-		const output = await this.processService.exec(file, ["--version"], {
-			cwd: directory,
-			timeout: VERSION_TIMEOUT_MS,
-			signal,
-		});
+		const check = new VersionCheck();
+		this._onDidStartCheck.fire(check);
+		const output = await this.processService
+			.exec(file, ["--version"], {
+				cwd: directory,
+				timeout: VERSION_TIMEOUT_MS,
+				signal,
+				onStderrLine: (line) => check.print(line),
+			})
+			.finally(() => check.end());
 		const printed = output.isOk()
-			? (firstLine(output.value.stderr) ?? firstLine(output.value.stdout))
+			? (errorLine(output.value.stderr) ?? firstLine(output.value.stdout))
 			: firstLine(output.error.message);
 		const exitedCleanly = output.isOk() && output.value.code === 0;
 		if (exitedCleanly) {

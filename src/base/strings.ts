@@ -120,11 +120,15 @@ function joinedWith(items: readonly string[], word: string): string {
 	return `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`;
 }
 
-export function firstLine(text: string): string | undefined {
+export function nonEmptyLines(text: string): string[] {
 	return stripVTControlCharacters(text)
-		.split(/\r?\n/)
+		.split(/\r\n|\r|\n/)
 		.map((line) => line.trim())
-		.find((line) => line !== "");
+		.filter((line) => line !== "");
+}
+
+export function firstLine(text: string): string | undefined {
+	return nonEmptyLines(text)[0];
 }
 
 export const shellWord = (arg: string): string =>

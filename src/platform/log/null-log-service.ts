@@ -1,5 +1,10 @@
 import { Diagnostic } from "../diagnostics/diagnostic.js";
-import { DiagnosticsPresentation, LogService } from "./log-service.js";
+import {
+	DiagnosticsPresentation,
+	LogService,
+	LogWait,
+	NullLogWait,
+} from "./log-service.js";
 
 export class NullLogService implements LogService {
 	declare readonly _serviceBrand: undefined;
@@ -17,6 +22,9 @@ export class NullLogService implements LogService {
 	success(_message: string): void {}
 	outro(_message: string): void {}
 	closeFrame(_message: string): void {}
+	wait(_text: string): LogWait {
+		return NullLogWait;
+	}
 	annotate(_found: readonly Diagnostic[]): void {}
 	diagnosticText(_diagnostic: Diagnostic, _withResource: boolean): string {
 		return "";
