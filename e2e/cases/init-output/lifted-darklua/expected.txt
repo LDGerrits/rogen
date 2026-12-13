@@ -6,7 +6,7 @@ stdout:
   Left out ReplicatedStorage/Shared and ServerScriptService/Server, since they point into build and Rogen generates that code now.
   Took build as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads build.
   Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
-  Initialised a git repository.
+  Initialized a git repository.
   Wrote default.project.json.
   Next steps
     Run:

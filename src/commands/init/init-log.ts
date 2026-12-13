@@ -204,7 +204,7 @@ export class InitLog implements InitReporter {
 		}
 		if (item.kind === "git") {
 			this.logService.success(
-				`${this.dryRun ? "Would initialise" : "Initialised"} a git repository.`
+				`${this.dryRun ? "Would initialize" : "Initialized"} a git repository.`
 			);
 			return;
 		}

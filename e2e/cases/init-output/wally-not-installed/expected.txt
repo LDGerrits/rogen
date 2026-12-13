@@ -4,7 +4,7 @@ stdout:
   rogen init
   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
   Defaults: a place, luau, one place, a git repository, agent rules. See 'rogen init --help' to change them.
-  Initialised a git repository.
+  Initialized a git repository.
   Wrote default.project.json.
   Next steps
     Run:

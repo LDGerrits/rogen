@@ -57,17 +57,13 @@ export class NewStarter implements SetupProject {
 		return this.places?.outputPrefix ?? "";
 	}
 
-	summarise(builder: InitPlanBuilder, shown: ReadonlySet<string>): void {
+	summarise(builder: InitPlanBuilder): void {
 		const project = [
-			...(shown.has("places")
-				? []
-				: [this.places ? "several places" : "one place"]),
-			...(shown.has("language") ? [] : [this.code.language.copy.label]),
+			this.code.language.copy.label,
+			this.places ? "several places" : "one place",
 		];
-		if (project.length > 0)
-			builder.addSummary("Project", project.join(", "));
-		if (this.game && !shown.has("sample"))
-			builder.addSummary("Sample", "Greeter");
+		builder.addSummary({ area: "Project", text: project.join(", ") });
+		if (this.game) builder.addSummary({ area: "Sample", text: "Greeter" });
 	}
 
 	plan(builder: InitPlanBuilder, code: CodePlan): void {
@@ -79,10 +75,6 @@ export class NewStarter implements SetupProject {
 		}
 		for (const note of code.notes) builder.addNote(note);
 		if (!places && code.othersNote) builder.addNote(code.othersNote);
-		if (scaffold)
-			builder.addNote(
-				`Starts from create-roblox-ts, which writes package.json${places ? "" : ", tsconfig.json"} and the compiler's settings.`
-			);
 		if (code.compilerNote) builder.addNote(code.compilerNote);
 		if (this.game) builder.addNote(this.sampleNote(builder));
 		this.planNextSteps(builder, code);

@@ -25,11 +25,11 @@ const FOLDERS: Readonly<Record<string, readonly [string, InitChoices]>> = {
 	"code outside the source path": ["init/code-outside-source-path", {}],
 };
 
-type Phase = "first pass" | "customise";
+type Phase = "first pass" | "customize";
 
 interface Scenario {
 	readonly name: string;
-	readonly customise?: boolean;
+	readonly customize?: boolean;
 	readonly finally?: "yes" | "cancel";
 	readonly change?: string;
 	readonly dismiss?: { readonly id: string; readonly phase: Phase };
@@ -62,11 +62,11 @@ async function session(
 			summaries++;
 			if (
 				summaries === 1 &&
-				scenario.customise &&
-				asked.choices.includes("customise")
+				scenario.customize &&
+				asked.choices.includes("customize")
 			) {
-				phase = "customise";
-				return "customise";
+				phase = "customize";
+				return "customize";
 			}
 			return scenario.finally ?? "yes";
 		}
@@ -100,10 +100,10 @@ describe("CoreInitService interactive sessions", () => {
 				const scenarios: Scenario[] = [
 					{ name: "accept the defaults" },
 					{ name: "cancel at the summary", finally: "cancel" },
-					{ name: "customise and change nothing", customise: true },
+					{ name: "customize and change nothing", customize: true },
 					{
-						name: "customise, then cancel",
-						customise: true,
+						name: "customize, then cancel",
+						customize: true,
 						finally: "cancel",
 					},
 				];
@@ -119,13 +119,13 @@ describe("CoreInitService interactive sessions", () => {
 					const [phase, id] = key.split("|") as [Phase, string];
 					scenarios.push({
 						name: `dismiss "${id}" in the ${phase}`,
-						customise: phase === "customise",
+						customize: phase === "customize",
 						dismiss: { id, phase },
 					});
-					if (phase === "customise")
+					if (phase === "customize")
 						scenarios.push({
-							name: `customise and change "${id}"`,
-							customise: true,
+							name: `customize and change "${id}"`,
+							customize: true,
 							change: id,
 						});
 				}

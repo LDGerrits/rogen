@@ -323,7 +323,7 @@ describe("help command", () => {
 			await help("build");
 
 			expect(printed().replace(/\n +/g, " ")).toMatch(
-				/--color <COLOR> +Whether to colour the output\. \[default: auto\] \[possible values: auto, always, never\]/
+				/--color <COLOR> +Whether to color the output\. \[default: auto\] \[possible values: auto, always, never\]/
 			);
 			expect(printed()).toMatch(/-o, --output <OUTPUT> /);
 		});

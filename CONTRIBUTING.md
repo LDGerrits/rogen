@@ -31,7 +31,7 @@ node <path to rogen>/dist/bundle.cjs serve
 
 - `src/domain` tests own the rules and their edge cases.
 - `src/commands` tests check that a command is wired up and prints what it should. Build them with `commandHarness`.
-- `e2e/cases` show that a real Rojo accepts the output, one case per behaviour a user sees. `e2e/README.md` explains the format.
+- `e2e/cases` show that a real Rojo accepts the output, one case per behavior a user sees. `e2e/README.md` explains the format.
 
 Unit tests must cover every line and branch of `src`. If no input can reach a branch, delete it rather than test it.
 

@@ -13,7 +13,7 @@ stdout:
                    dist.rogen.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -h, --help               Print help.
           --json               Print one JSON document instead of text.
@@ -56,7 +56,7 @@ stdout:
       <PATH>...    A file or a directory.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -91,7 +91,7 @@ stdout:
       <TOPIC>    One of routing, config, layout, output.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -128,7 +128,7 @@ stdout:
                       dist.rogen.json.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -164,7 +164,7 @@ stdout:
       <PREFIX>    With 'codes': only the codes that start with it, such as route or route.stray.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -215,7 +215,7 @@ stdout:
   OPTIONS:
           --agent-hook          Add the hook that reports Rogen warnings to the coding agents found.
           --[no-]agent-rules    Whether to add Rogen's rules for coding agents to the agent file.
-          --color <COLOR>       Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>       Whether to color the output. [default: auto] [possible values: auto,
                                 always, never]
       -n, --dry-run             Plan without writing: print the files and choices, then stop.
       -h, --help                Print help.
@@ -260,7 +260,7 @@ stdout:
       rogen plugin [OPTIONS] <SUBCOMMAND>
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -304,7 +304,7 @@ stdout:
           --address <ADDRESS>                The address to listen on.
           --allowed-hosts <ALLOWED_HOSTS>    A host, besides the address, that may reach the server.
                                              (repeatable)
-          --color <COLOR>                    Whether to colour the output. [default: auto] [possible
+          --color <COLOR>                    Whether to color the output. [default: auto] [possible
                                              values: auto, always, never]
       -h, --help                             Print help.
           --json                             Print one JSON object per line: each write, each server
@@ -345,7 +345,7 @@ stdout:
   OPTIONS:
           --absolute               Write absolute paths in the sourcemap instead of paths relative to
                                    the project.
-          --color <COLOR>          Whether to colour the output. [default: auto] [possible values:
+          --color <COLOR>          Whether to color the output. [default: auto] [possible values:
                                    auto, always, never]
       -h, --help                   Print help.
           --include-non-scripts    Include instances that are not scripts, such as folders, models and
@@ -390,7 +390,7 @@ stdout:
                    dist.rogen.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -n, --dry-run            Plan the run and list it; nothing is written.
       -h, --help               Print help.
@@ -434,7 +434,7 @@ stdout:
   OPTIONS:
           --api_key <API_KEY>            An API key from create.roblox.com/credentials.
           --asset_id <ASSET_ID>          The place or model to upload to.
-          --color <COLOR>                Whether to colour the output. [default: auto] [possible
+          --color <COLOR>                Whether to color the output. [default: auto] [possible
                                          values: auto, always, never]
           --cookie <COOKIE>              The authentication cookie to upload with.
       -h, --help                         Print help.
@@ -470,7 +470,7 @@ stdout:
       <PATH>...    A file, a directory, a Studio instance path, or '-' for text on stdin.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -508,7 +508,7 @@ stdout:
       <PROJECT>...    A folder, a .rogen.json file, or a name such as dist for dist.rogen.json.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.

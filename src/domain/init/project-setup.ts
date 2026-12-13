@@ -27,7 +27,6 @@ import { InitDirectory } from "./init-directory.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
 import { OutputConfigs, RELEASE_OUTPUT } from "./output-configs.js";
 import { InitQuestions, UnplacedCode } from "./init-questions.js";
-import { InitSummary } from "./init-summary.js";
 import { InitKind } from "./init-service.js";
 import { NewStarter } from "./new-starter.js";
 import { LISTED_SHOWN, ProjectCode, SetupProject } from "./project-code.js";
@@ -840,17 +839,13 @@ export class ProjectSetup implements Setup<SetupProject> {
 		project: SetupProject,
 		routes: Record<string, string> | undefined
 	): void {
-		const { sourcePaths, mounts } = project.code;
-		project.summarise(builder, this.questions.shown);
+		const { sourcePaths } = project.code;
+		project.summarise(builder);
 		if (routes)
-			builder.addSummary("Code", InitSummary.code(sourcePaths, routes));
-		if (mounts.length > 0)
-			builder.addSummary(
-				"Packages",
-				mounts
-					.map((mount) => `${mount.path} → ${mount.landing}`)
-					.join(", ")
-			);
+			builder.addSummary({
+				area: "Code",
+				routes: { sourcePaths, routes },
+			});
 	}
 
 	private static othersNote(

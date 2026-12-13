@@ -4,7 +4,7 @@ stdout:
   rogen init
   Greeter sample in newproj/src/Greeter, Rojo's Baseplate in newproj/default.rogen.json.
   Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.
-  Initialised a git repository.
+  Initialized a git repository.
   Wrote newproj/default.project.json.
   Next steps
     In each terminal, start in the project folder:

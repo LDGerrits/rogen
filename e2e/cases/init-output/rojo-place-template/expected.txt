@@ -6,7 +6,7 @@ stdout:
   Left out ReplicatedStorage/Shared, since it points into src and Rogen generates that code now.
   Kept ServerScriptService/Server and StarterPlayer/StarterPlayerScripts/Client in the tree as $path mounts, since their folders hold an init file, which Rojo reads as the instance of the folder itself and a route can't.
   Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
-  Initialised a git repository.
+  Initialized a git repository.
   Wrote default.project.json.
   Next steps
     Run:

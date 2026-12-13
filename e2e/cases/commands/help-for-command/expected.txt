@@ -13,7 +13,7 @@ stdout:
                    dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -h, --help               Print help.
           --json               Print one JSON document instead of text.
@@ -74,12 +74,12 @@ stdout:
   
   OPTIONS:
           --agent-hook          Add the hook that reports Rogen warnings to the coding agents found.
-                                Added only when given, or chosen under Customise. Also works where a
+                                Added only when given, or chosen under Customize. Also works where a
                                 config exists.
           --[no-]agent-rules    Whether to add Rogen's rules for coding agents to the agent file.
                                 Added when not given, and imported into CLAUDE.md and GEMINI.md. Also
                                 works where a config exists.
-          --color <COLOR>       Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>       Whether to color the output. [default: auto] [possible values: auto,
                                 always, never]
       -n, --dry-run             Plan without writing: print the files and choices, then stop.
       -h, --help                Print help.
@@ -154,7 +154,7 @@ stdout:
                    - No path: every file of every config of the working directory.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -189,7 +189,7 @@ stdout:
                    dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -h, --help               Print help.
           --json               Print one JSON document instead of text.

@@ -4,7 +4,7 @@ stdout:
   rogen init
   Syncing from dist-ts, where roblox-ts compiles to.
   Defaults: a place, roblox-ts, a git repository, agent rules. See 'rogen init --help' to change them.
-  Initialised a git repository.
+  Initialized a git repository.
   Wrote default.project.json.
   Next steps
     Run each in its own terminal:

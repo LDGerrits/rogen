@@ -6,7 +6,7 @@ stdout:
   Would create .gitignore.
   Would create AGENTS.md.
   Would create default.rogen.json.
-  Would initialise a git repository.
+  Would initialize a git repository.
   Would write 3 files. Nothing was written.
 
 ran:

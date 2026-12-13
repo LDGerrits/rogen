@@ -278,7 +278,15 @@ describe("init for several places", () => {
 
 			expect(result.summary).toContainEqual({
 				area: "Code",
-				text: "src/common, src/lobby → server, client, shared; other files to ReplicatedStorage/shared",
+				routes: {
+					sourcePaths: ["src/common", "src/lobby"],
+					routes: {
+						server: "ServerScriptService",
+						client: "StarterPlayer/StarterPlayerScripts",
+						shared: "ReplicatedStorage/shared",
+						"*": "ReplicatedStorage/shared",
+					},
+				},
 			});
 		});
 

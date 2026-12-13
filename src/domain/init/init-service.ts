@@ -47,10 +47,16 @@ export interface PlannedScaffold {
 	readonly refusesOver: readonly string[];
 }
 
-export interface SummaryRow {
-	readonly area: string;
-	readonly text: string;
+/** Where a config's routes send the code under its source paths. */
+export interface SummaryRoutes {
+	readonly config?: string;
+	readonly sourcePaths: readonly string[];
+	readonly routes: Readonly<Record<string, string>>;
 }
+
+export type SummaryRow =
+	| { readonly area: "Project" | "Sample"; readonly text: string }
+	| { readonly area: "Code"; readonly routes: SummaryRoutes };
 
 /** A folder a code processor fills from a source path, as `build` from `src`. */
 export interface ProcessedFolder {

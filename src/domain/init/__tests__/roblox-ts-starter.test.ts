@@ -185,9 +185,7 @@ describe("a new roblox-ts project", () => {
 			expect(planned.scaffold?.command.command).toBe(
 				"npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild"
 			);
-			expect(planned.notes).toContain(
-				"Starts from create-roblox-ts, which writes package.json, tsconfig.json and the compiler's settings."
-			);
+			expect(planned.notes.join("\n")).not.toContain("create-roblox-ts");
 		});
 
 		it("should write the sample in TypeScript, in the folders its routes are named after", async () => {

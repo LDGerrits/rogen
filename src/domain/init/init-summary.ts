@@ -1,7 +1,9 @@
+import path from "path";
 import { DeclaredKeys } from "../config/declared-keys.js";
-import { InitPlan } from "./init-service.js";
+import { InitPlan, PlannedCommand, SummaryRoutes } from "./init-service.js";
 
-const LABEL_WIDTH = 10;
+const LABEL_WIDTH = 9;
+const OTHER_FILES = "other files";
 
 function wrapped(label: string, text: string, width: number): string[] {
 	const room = width - LABEL_WIDTH;
@@ -19,64 +21,109 @@ function wrapped(label: string, text: string, width: number): string[] {
 	);
 }
 
+function headline(plan: InitPlan): string | undefined {
+	const parts = plan.summary.flatMap((row) =>
+		row.area === "Project"
+			? [row.text]
+			: row.area === "Sample"
+				? [`with the ${row.text} sample`]
+				: []
+	);
+	return parts.length > 0 ? parts.join(", ") : undefined;
+}
+
+function routeLines({ config, sourcePaths, routes }: SummaryRoutes): string[] {
+	const { [DeclaredKeys.FALLBACK_ROUTE]: rest, ...keyed } = routes;
+	const rows: [string, string][] = [
+		...Object.entries(keyed),
+		...(rest ? [[OTHER_FILES, rest] as [string, string]] : []),
+	];
+	const where = sourcePaths.join(", ");
+	const heading = config && where ? `${config}: ${where}` : (config ?? where);
+	const keyWidth = Math.max(...rows.map(([key]) => key.length));
+	return [
+		...(heading ? [heading] : []),
+		...rows.map(
+			([key, target]) => `  ${key.padEnd(keyWidth)}  → ${target}`
+		),
+	];
+}
+
+/** The folder a file lands in, or the file itself at the root. */
+function topLevel(fileName: string): string {
+	const [first, ...rest] = fileName.split("/");
+	return rest.length > 0 ? `${first}/` : fileName;
+}
+
+// A command's arguments after `--` only tune the tool it starts.
+const shortCommand = ({ command }: PlannedCommand) => command.split(" -- ")[0];
+
 export class InitSummary {
 	static lines(plan: InitPlan, width = 76): string[] {
-		const git = [
-			plan.files.some(({ fileName }) => fileName === ".gitignore")
-				? ".gitignore"
-				: undefined,
-			plan.gitInit ? "git init" : undefined,
-		].filter((one) => one !== undefined);
-		const commands = [
-			...(plan.scaffold ? [plan.scaffold.command.command] : []),
-			...plan.commands.map(({ command }) => command),
+		const sections: string[][] = [];
+		const title = headline(plan);
+		if (title) sections.push([title]);
+		const routes = plan.summary.flatMap((row) =>
+			row.area === "Code" ? routeLines(row.routes) : []
+		);
+		if (routes.length > 0) sections.push(routes);
+
+		const written = new Set(
+			plan.files
+				.filter(({ addition }) => addition === undefined)
+				.map(({ fileName }) => topLevel(fileName))
+		);
+		const configs = plan.configs.map((config) =>
+			path.posix.basename(config)
+		);
+		const writes = [
+			...configs.filter((config) => written.has(config)),
+			...[...written].filter(
+				(one) => !configs.includes(one) && !one.endsWith("/")
+			),
+			...[...written].filter((one) => one.endsWith("/")),
 		];
+		const edits = plan.files
+			.filter(({ addition }) => addition !== undefined)
+			.map(({ fileName }) => fileName);
+		const runs = [
+			...(plan.gitInit ? ["git init"] : []),
+			...(plan.scaffold ? [shortCommand(plan.scaffold.command)] : []),
+			...plan.commands.map(shortCommand),
+		];
+		const renames = plan.moves.map(({ from, to }) =>
+			path.posix.dirname(from) === path.posix.dirname(to)
+				? `${from} → ${path.posix.basename(to)}`
+				: `${from} → ${to}`
+		);
 		const rows: [string, string][] = [
-			...plan.summary.map(({ area, text }): [string, string] => [
-				area,
-				text,
-			]),
-			...(git.length > 0
-				? [["Git", git.join(", ")] as [string, string]]
-				: []),
-			...(plan.moves.length > 0
+			...(writes.length > 0 || edits.length === 0
 				? [
-						[
-							"Renames",
-							plan.moves
-								.map(({ from, to }) => `${from} → ${to}`)
-								.join(", "),
-						] as [string, string],
+						["Writes", writes.join(", ") || "nothing"] as [
+							string,
+							string,
+						],
 					]
 				: []),
-			[
-				"Files",
-				plan.files.length > 0
-					? plan.files
-							.map(({ fileName, addition }) =>
-								addition === undefined
-									? fileName
-									: `${fileName} (edited)`
-							)
-							.join(", ")
-					: "none",
-			],
-			...(commands.length > 0
-				? [["Runs", commands.join(", ")] as [string, string]]
+			...(edits.length > 0
+				? [["Edits", edits.join(", ")] as [string, string]]
+				: []),
+			...(renames.length > 0
+				? [["Renames", renames.join(", ")] as [string, string]]
+				: []),
+			...(runs.length > 0
+				? [["Runs", runs.join(", ")] as [string, string]]
 				: []),
 			...plan.warnings.map(({ message }): [string, string] => [
 				"Warning",
 				message,
 			]),
 		];
-		return rows.flatMap(([area, text]) => wrapped(area, text, width));
-	}
-
-	static code(
-		dirs: readonly string[],
-		routes: Readonly<Record<string, string>>
-	): string {
-		const { [DeclaredKeys.FALLBACK_ROUTE]: rest, ...keyed } = routes;
-		return `${dirs.join(", ")} → ${Object.keys(keyed).join(", ")}${rest ? `; other files to ${rest}` : ""}`;
+		sections.push(
+			rows.flatMap(([area, text]) => wrapped(area, text, width))
+		);
+		return sections.flatMap((section, at) =>
+			at === 0 ? section : ["", ...section]
+		);
 	}
 }

@@ -186,7 +186,7 @@ export class CoreInitService implements InitService {
 				)
 			);
 		const prompts = this.instantiationService.createInstance(ReviewPrompts);
-		let shown: { plan: InitPlan; customisable: boolean } | undefined;
+		let shown: { plan: InitPlan; customizable: boolean } | undefined;
 		let mode: ReviewMode = "quick";
 		for (;;) {
 			prompts.begin(mode);
@@ -205,33 +205,32 @@ export class CoreInitService implements InitService {
 					return planned;
 				shown = {
 					plan: planned.value,
-					customisable: prompts.customisable > 0,
+					customizable: prompts.customizable > 0,
 				};
 			} else if (shown) prompts.undo();
 			else return planned;
-			const verdict = await this.accepted(shown.plan, shown.customisable);
+			const verdict = await this.accepted(shown.plan, shown.customizable);
 			if (verdict === "yes") return ok(shown.plan);
 			if (verdict === "cancel") return ok(undefined);
-			mode = "customise";
+			mode = "customize";
 		}
 	}
 
 	private accepted(
 		plan: InitPlan,
-		customisable: boolean
-	): Promise<"yes" | "customise" | "cancel" | undefined> {
+		customizable: boolean
+	): Promise<"yes" | "customize" | "cancel" | undefined> {
 		return this.promptService
-			.select<"yes" | "customise" | "cancel">({
+			.select<"yes" | "customize" | "cancel">({
 				message: QUESTIONS[plan.action],
 				description: InitSummary.lines(plan).join("\n"),
 				choices: [
 					{ value: "yes", label: "Yes" },
-					...(customisable
+					...(customizable
 						? [
 								{
-									value: "customise" as const,
-									label: "Customise",
-									hint: "change the defaults",
+									value: "customize" as const,
+									label: "Customize",
 								},
 							]
 						: []),

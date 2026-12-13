@@ -4,7 +4,6 @@ import { joinedClosestFirst, joinedWithAnd } from "../../base/strings.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { DEFAULT_PROJECT_FILE } from "../config/config.js";
 import { Language } from "../toolchain/toolchain.js";
-import { HOOK_SCRIPT_FILE } from "./agent/coding-agent.js";
 import { InitDirectory } from "./init-directory.js";
 import {
 	InitChoices,
@@ -37,11 +36,8 @@ export interface UnplacedCode {
 	readonly several?: string;
 }
 
-export type ShownQuestion = "language" | "places" | "sample";
-
 export class InitQuestions {
 	readonly decided: InitDecision[] = [];
-	readonly shown = new Set<ShownQuestion>();
 
 	constructor(
 		readonly interactive: boolean,
@@ -50,8 +46,8 @@ export class InitQuestions {
 		@PromptService private readonly promptService: PromptService
 	) {}
 
-	get customising(): boolean {
-		return this.review?.mode === "customise";
+	get customizing(): boolean {
+		return this.review?.mode === "customize";
 	}
 
 	private view(essential: boolean): PromptService {
@@ -63,14 +59,11 @@ export class InitQuestions {
 		return essential || this.review?.mode !== "quick";
 	}
 
-	private async ask<T>(
-		question: ShownQuestion,
+	private ask<T>(
 		essential: boolean,
 		prompt: (view: PromptService) => Promise<T | undefined>
 	): Promise<T | undefined> {
-		const answer = await prompt(this.view(essential));
-		if (this.sees(essential)) this.shown.add(question);
-		return answer;
+		return prompt(this.view(essential));
 	}
 
 	private decide<T extends InitDecision["value"]>(
@@ -109,8 +102,7 @@ export class InitQuestions {
 		return this.view(false).confirm({
 			id: "agentRules",
 			message: `Add Rogen's rules for coding agents to ${fileName}?`,
-			description:
-				"About 10 lines, read by every agent that opens this repo.",
+			description: "About 10 lines that every agent reads in this repo.",
 			initialValue: true,
 		});
 	}
@@ -124,7 +116,8 @@ export class InitQuestions {
 		return this.view(false).confirm({
 			id: "agentHook",
 			message: `Add a hook that reports Rogen warnings to ${joinedWithAnd(agents)}?`,
-			description: `Writes ${HOOK_SCRIPT_FILE} and registers it with ${agents.length === 1 ? "the agent" : "each agent"}. It runs when the agent is about to stop, on the files it changed.`,
+			description:
+				"It checks the files an agent changed before the agent stops.",
 			initialValue: false,
 		});
 	}
@@ -134,12 +127,12 @@ export class InitQuestions {
 		if (given !== undefined) return given;
 		if (!this.interactive)
 			return this.decide("sample", true, "--no-sample");
-		return this.ask("sample", false, (view) =>
+		return this.ask(false, (view) =>
 			view.confirm({
 				id: "sample",
 				message: "Add the Greeter sample?",
 				description:
-					"Three hello-world scripts and a README, with Rojo's Baseplate and lighting in the place's tree.",
+					"Three hello-world scripts, a README and a Baseplate.",
 				initialValue: true,
 			})
 		);
@@ -166,27 +159,24 @@ export class InitQuestions {
 		if (given !== undefined) return given;
 		if (!this.interactive)
 			return this.decide("places", false, booleanFlag("--places", true));
-		const answer = await this.ask(
-			"places",
-			this.placesEssential(directory),
-			(view) =>
-				view.select<"one" | "several">({
-					id: "places",
-					message: "One place or several?",
-					choices: [
-						{
-							value: "one",
-							label: "One place",
-							hint: `the code is in ${directory.defaultSourcePath(language)}${unplaced.one ? `; leaves ${unplaced.one} unplaced` : ""}`,
-						},
-						{
-							value: "several",
-							label: "Several places",
-							hint: `src/${COMMON_FOLDER} holds the shared code, src/${FIRST_PLACE} the first place${unplaced.several ? `; leaves ${unplaced.several} unplaced` : ""}`,
-						},
-					],
-					initialValue: "one",
-				})
+		const answer = await this.ask(this.placesEssential(directory), (view) =>
+			view.select<"one" | "several">({
+				id: "places",
+				message: "One place or several?",
+				choices: [
+					{
+						value: "one",
+						label: "One place",
+						hint: `${directory.defaultSourcePath(language)}${unplaced.one ? `, leaves out ${unplaced.one}` : ""}`,
+					},
+					{
+						value: "several",
+						label: "Several places",
+						hint: `src/${COMMON_FOLDER} and src/${FIRST_PLACE}${unplaced.several ? `, leaves out ${unplaced.several}` : ""}`,
+					},
+				],
+				initialValue: "one",
+			})
 		);
 		return answer === undefined ? undefined : answer === "several";
 	}
@@ -211,10 +201,10 @@ export class InitQuestions {
 			workspace.languages.some(({ present }) => present) ||
 			directory.holdsCode ||
 			directory.has("package.json");
-		const id = await this.ask("language", !detected, (view) =>
+		const id = await this.ask(!detected, (view) =>
 			view.select({
 				id: "language",
-				message: "Language",
+				message: "Which language?",
 				choices: workspace.languages.map((language) => ({
 					value: language.id,
 					label: language.copy.label,

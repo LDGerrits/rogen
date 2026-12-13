@@ -8,7 +8,7 @@ stdout:
   Kept ReplicatedStorage/Pkg in the tree as a $path mount, since no route can make it: only a folder directly in a source path becomes a route.
   Left out src/Loose.luau and src/scratch with "globIgnorePaths", since Rojo ignored them. To route them, remove them from "globIgnorePaths".
   Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
-  Initialised a git repository.
+  Initialized a git repository.
   Wrote default.project.json.
   Next steps
     Run:

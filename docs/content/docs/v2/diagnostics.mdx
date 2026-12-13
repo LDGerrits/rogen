@@ -419,7 +419,7 @@ Rename or delete one of the files. In `--json`, `related` names the file that ta
 
 Across source paths, the last file wins without a warning. That is how a later source path replaces a file of an earlier one.
 
-Rojo reads one init file per folder, such as `init.luau` before `init.server.luau`, wherever their routes send them. As that is Rojo's own behaviour, the others only get this warning, and to give each side its own init script you name them with `@`, as in `init@server.luau`:
+Rojo reads one init file per folder, such as `init.luau` before `init.server.luau`, wherever their routes send them. As that is Rojo's own behavior, the others only get this warning, and to give each side its own init script you name them with `@`, as in `init@server.luau`:
 
 ```
 warning: is an init file of src/Net, like src/Net/init.luau, and Rojo reads only one. To give each side its own init script, name them with @, as init@server.server.luau. (tree.instanceClash)

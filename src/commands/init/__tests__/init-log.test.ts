@@ -157,7 +157,7 @@ describe("InitLog", () => {
 				},
 			])
 		).toEqual([
-			"success: Initialised a git repository.",
+			"success: Initialized a git repository.",
 			"success: Created src/.",
 			"success: Renamed a.json to b.json, since Rojo reads b.",
 			"success: Added x to .gitignore.",
@@ -182,7 +182,7 @@ describe("InitLog", () => {
 				true
 			)
 		).toEqual([
-			"success: Would initialise a git repository.",
+			"success: Would initialize a git repository.",
 			"success: Would rename a.json to b.json.",
 			"success: Would add x to .gitignore.",
 		]);

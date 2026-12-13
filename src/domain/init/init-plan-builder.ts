@@ -105,8 +105,8 @@ export class InitPlanBuilder {
 		this.setAsides.push(move);
 	}
 
-	addSummary(area: string, text: string): void {
-		this.summary.push({ area, text });
+	addSummary(row: SummaryRow): void {
+		this.summary.push(row);
 	}
 
 	setScaffold(scaffold: PlannedScaffold): void {

@@ -36,7 +36,6 @@ interface Frame {
 	readonly details: PromptDetails;
 	readonly body: readonly string[];
 	readonly answer: string;
-	readonly footer?: readonly string[];
 }
 
 function drawFrame(
@@ -77,7 +76,7 @@ function drawFrame(
 		...head,
 		...detailLines,
 		...frame.body.map((line) => `${bar}${line}`),
-		...(frame.footer ?? [style("cyan", S_BAR_END)]),
+		style("cyan", S_BAR_END),
 	].join("\n")}\n`;
 }
 
@@ -174,11 +173,9 @@ export class ConsolePromptService implements PromptService {
 	): Promise<T | undefined> {
 		const clack = await loadClack();
 		const {
-			SELECT_INSTRUCTIONS,
 			S_RADIO_ACTIVE,
 			S_RADIO_INACTIVE,
 			SelectPrompt,
-			formatInstructionFooter,
 			isCancel,
 			limitOptions,
 		} = clack;
@@ -210,10 +207,6 @@ export class ConsolePromptService implements PromptService {
 							details: options,
 							body: rows,
 							answer: this.options[this.cursor]?.label ?? "",
-							footer: formatInstructionFooter(
-								SELECT_INSTRUCTIONS,
-								true
-							),
 						},
 						style
 					);

@@ -13,7 +13,7 @@ stdout:
                    dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -h, --help               Print help.
           --json               Print one JSON document instead of text.
@@ -70,7 +70,7 @@ stdout:
                      project file there.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -104,7 +104,7 @@ stdout:
                  printed, and the documentation opened in a browser when there is a terminal.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -140,7 +140,7 @@ stdout:
                       default.project.json.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -174,7 +174,7 @@ stdout:
       <PREFIX>    With 'codes': only the codes that start with it, such as route or route.stray.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -222,12 +222,12 @@ stdout:
   
   OPTIONS:
           --agent-hook          Add the hook that reports Rogen warnings to the coding agents found.
-                                Added only when given, or chosen under Customise. Also works where a
+                                Added only when given, or chosen under Customize. Also works where a
                                 config exists.
           --[no-]agent-rules    Whether to add Rogen's rules for coding agents to the agent file.
                                 Added when not given, and imported into CLAUDE.md and GEMINI.md. Also
                                 works where a config exists.
-          --color <COLOR>       Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>       Whether to color the output. [default: auto] [possible values: auto,
                                 always, never]
       -n, --dry-run             Plan without writing: print the files and choices, then stop.
       -h, --help                Print help.
@@ -286,7 +286,7 @@ stdout:
       rogen plugin [OPTIONS] <SUBCOMMAND>
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -329,7 +329,7 @@ stdout:
                                              the project's serveAddress.
           --allowed-hosts <ALLOWED_HOSTS>    A host, besides the address, that may reach the server.
                                              Rojo's own flag, from Rojo 7.7.0. (repeatable)
-          --color <COLOR>                    Whether to colour the output. [default: auto] [possible
+          --color <COLOR>                    Whether to color the output. [default: auto] [possible
                                              values: auto, always, never]
       -h, --help                             Print help.
           --json                             Print one JSON object per line: each write, each server
@@ -369,7 +369,7 @@ stdout:
   OPTIONS:
           --absolute               Write absolute paths in the sourcemap instead of paths relative to
                                    the project.
-          --color <COLOR>          Whether to colour the output. [default: auto] [possible values:
+          --color <COLOR>          Whether to color the output. [default: auto] [possible values:
                                    auto, always, never]
       -h, --help                   Print help.
           --include-non-scripts    Include instances that are not scripts, such as folders, models and
@@ -416,7 +416,7 @@ stdout:
                    dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -n, --dry-run            Plan the run and list it; nothing is written.
       -h, --help               Print help.
@@ -462,7 +462,7 @@ stdout:
                                          with Open Cloud, to a place only, and needs --universe_id.
           --asset_id <ASSET_ID>          The place or model to upload to. Rojo needs it, and spells it
                                          with an underscore.
-          --color <COLOR>                Whether to colour the output. [default: auto] [possible
+          --color <COLOR>                Whether to color the output. [default: auto] [possible
                                          values: auto, always, never]
           --cookie <COOKIE>              The authentication cookie to upload with. Without it, on
                                          Windows, Rojo uses the cookie Roblox Studio stored; elsewhere
@@ -512,7 +512,7 @@ stdout:
                    - No path: every file of every config of the working directory.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -549,7 +549,7 @@ stdout:
                       Without one: every .rogen.json here.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.

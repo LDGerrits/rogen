@@ -44,7 +44,7 @@ const SUMMARY_QUESTIONS = [
 	"Set up Rogen in this project?",
 ];
 
-class CustomiseFirst implements PromptService {
+class CustomizeFirst implements PromptService {
 	declare readonly _serviceBrand: undefined;
 	readonly isInteractive = true;
 	private readonly answers = new Map<string, unknown>();
@@ -66,7 +66,7 @@ class CustomiseFirst implements PromptService {
 		options: SelectPromptOptions<T>
 	): Promise<T | undefined> {
 		if (SUMMARY_QUESTIONS.includes(options.message))
-			return (this.summaries++ === 0 ? "customise" : "yes") as T;
+			return (this.summaries++ === 0 ? "customize" : "yes") as T;
 		return this.once(options.message, () => this.inner.select(options));
 	}
 
@@ -76,7 +76,7 @@ class CustomiseFirst implements PromptService {
 }
 
 const askingEach = (prompts: PromptService): PromptService =>
-	new CustomiseFirst(prompts);
+	new CustomizeFirst(prompts);
 
 describe("CoreInitService", () => {
 	let fileSystem: MemoryFileSystemService;
@@ -232,7 +232,7 @@ describe("CoreInitService", () => {
 
 			expect(plan).toBeUndefined();
 			expect(prompts.prompts.at(-1)?.description).toContain(
-				"src/Trading/server → src/Trading/Server"
+				"src/Trading/server → Server"
 			);
 		});
 
@@ -890,7 +890,7 @@ describe("CoreInitService", () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"one",
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
 				false,
@@ -899,10 +899,7 @@ describe("CoreInitService", () => {
 
 			const plan = (await serviceFor(prompts).plan()).unwrap();
 
-			expect(plan?.summary).toContainEqual({
-				area: "Agents",
-				text: "rules in AGENTS.md, no hook for Claude Code",
-			});
+			expect(names(plan)).not.toContain(".agents/hooks/rogen-check.mjs");
 			expect(plan?.notes.join("\n")).not.toContain("--agent-hook");
 		});
 
@@ -1048,7 +1045,7 @@ describe("CoreInitService", () => {
 			);
 		});
 
-		it("should leave it out under Customise unless the question is answered yes", async () => {
+		it("should leave it out under Customize unless the question is answered yes", async () => {
 			await write(".claude/keep", "");
 			const accepted = new MockPromptService({
 				"Add a hook that reports Rogen warnings to Claude Code?": true,
@@ -1061,7 +1058,7 @@ describe("CoreInitService", () => {
 			expect(names(added)).toContain(SCRIPT);
 		});
 
-		it("should go back to the plan it showed when the question is dismissed under Customise", async () => {
+		it("should go back to the plan it showed when the question is dismissed under Customize", async () => {
 			await write(".claude/keep", "");
 			const dismissed = new MockPromptService({
 				"Add a hook that reports Rogen warnings to Claude Code?":
@@ -2040,10 +2037,6 @@ describe("CoreInitService", () => {
 
 			expect(plan?.nextSteps.setup).toEqual([]);
 			expect(names(plan)).not.toContain("rokit.toml");
-			expect(plan?.summary).toContainEqual({
-				area: "Rojo",
-				text: "ready",
-			});
 		});
 
 		it("should pin Rojo when it runs and a tool manager is installed", async () => {
@@ -2076,10 +2069,6 @@ describe("CoreInitService", () => {
 				"Run 'rokit install' to install Rojo.",
 				PLUGIN_LINE,
 			]);
-			expect(plan?.summary).toContainEqual({
-				area: "Rojo",
-				text: "pin Rojo 7.7.1 in rokit.toml",
-			});
 		});
 
 		it("should add to the Rokit file that is there, keeping what it has", async () => {
@@ -2707,7 +2696,7 @@ describe("CoreInitService", () => {
 
 		it("should ask the language and the layout of an empty folder, then show the summary only", async () => {
 			const prompts = new MockPromptService({
-				Language: "luau",
+				"Which language?": "luau",
 				"One place or several?": "one",
 				[CREATE]: "yes",
 			});
@@ -2715,7 +2704,7 @@ describe("CoreInitService", () => {
 			const plan = (await review(prompts)).unwrap();
 
 			expect(prompts.asked).toEqual([
-				"Language",
+				"Which language?",
 				"One place or several?",
 				CREATE,
 			]);
@@ -2740,23 +2729,26 @@ describe("CoreInitService", () => {
 
 		it("should show the choices and every file the plan writes", async () => {
 			const prompts = new MockPromptService({
-				Language: "luau",
+				"Which language?": "luau",
 				[CREATE]: "yes",
 			});
 
 			await review(prompts);
 			const shown = prompts.prompts.at(-1)?.description ?? "";
 
-			expect(shown).not.toContain("Project");
-			expect(shown).toMatch(/^Sample {4}Greeter$/m);
+			expect(shown).toMatch(
+				/^Luau, one place, with the Greeter sample$/m
+			);
+			expect(shown).toMatch(/^ {2}server {7}→ ServerScriptService$/m);
 			expect(shown).not.toContain("Darklua");
-			expect(shown).toContain("Agents    rules in AGENTS.md");
-			expect(shown).toContain("default.rogen.json");
+			expect(shown).toMatch(
+				/^Writes {3}default\.rogen\.json, \.gitignore, README\.md, AGENTS\.md, src\/$/m
+			);
 		});
 
 		it("should plan nothing on Cancel", async () => {
 			const prompts = new MockPromptService({
-				Language: "luau",
+				"Which language?": "luau",
 				"One place or several?": "one",
 				[CREATE]: "cancel",
 			});
@@ -2764,11 +2756,11 @@ describe("CoreInitService", () => {
 			expect((await review(prompts)).unwrap()).toBeUndefined();
 		});
 
-		it("should ask on Customise only the questions the summary answered by default, then show it again", async () => {
+		it("should ask on Customize only the questions the summary answered by default, then show it again", async () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"one",
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				false,
 				"yes",
@@ -2777,27 +2769,26 @@ describe("CoreInitService", () => {
 			const plan = (await review(prompts)).unwrap();
 
 			expect(prompts.asked).toEqual([
-				"Language",
+				"Which language?",
 				"One place or several?",
 				CREATE,
 				"Add the Greeter sample?",
 				"Add Rogen's rules for coding agents to AGENTS.md?",
 				CREATE,
 			]);
-			expect(prompts.prompts.at(-1)?.description).toContain(
-				"Agents    none"
+			expect(prompts.prompts.at(-1)?.description).not.toContain(
+				"AGENTS.md"
 			);
-			expect(plan?.summary).toContainEqual({
-				area: "Agents",
-				text: "none",
-			});
+			expect(
+				plan?.files.some(({ fileName }) => fileName === "AGENTS.md")
+			).toBe(false);
 		});
 
-		it("should go back to the summary it showed when Customise is cancelled", async () => {
+		it("should go back to the summary it showed when Customize is cancelled", async () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"one",
-				"customise",
+				"customize",
 				false,
 				CANCEL,
 				"yes",
@@ -2806,7 +2797,7 @@ describe("CoreInitService", () => {
 			const plan = (await review(prompts)).unwrap();
 
 			expect(prompts.asked).toEqual([
-				"Language",
+				"Which language?",
 				"One place or several?",
 				CREATE,
 				"Add the Greeter sample?",
@@ -2823,14 +2814,14 @@ describe("CoreInitService", () => {
 			).toBe(true);
 		});
 
-		it("should keep the answers it had when Customise is cancelled", async () => {
+		it("should keep the answers it had when Customize is cancelled", async () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"one",
-				"customise",
+				"customize",
 				false,
 				CANCEL,
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
 				"yes",
@@ -2850,10 +2841,10 @@ describe("CoreInitService", () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"one",
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
 				"yes",
@@ -2870,11 +2861,11 @@ describe("CoreInitService", () => {
 			).toHaveLength(1);
 		});
 
-		it("should leave the sample out when Customise is answered so", async () => {
+		it("should leave the sample out when Customize is answered so", async () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"one",
-				"customise",
+				"customize",
 				false,
 				true,
 				"yes",
@@ -2887,7 +2878,7 @@ describe("CoreInitService", () => {
 				"Add Rogen's rules for coding agents to AGENTS.md?",
 			]);
 			expect(plan?.summary.map(({ area }) => area)).not.toContain(
-				"Project"
+				"Sample"
 			);
 			expect(
 				plan?.files.some(({ fileName }) =>
@@ -2904,7 +2895,7 @@ describe("CoreInitService", () => {
 
 			expect(plan?.summary).toContainEqual({
 				area: "Project",
-				text: "one place, Luau",
+				text: "Luau, one place",
 			});
 		});
 
@@ -2916,7 +2907,7 @@ describe("CoreInitService", () => {
 			const shown = prompts.prompts.at(-1)?.description ?? "";
 
 			expect(shown).toMatch(
-				/^Warning {3}src\/Combat holds code outside the source/m
+				/^Warning {2}src\/Combat holds code outside the source/m
 			);
 		});
 
@@ -3053,7 +3044,7 @@ describe("CoreInitService", () => {
 			await write("src/Combat/Hit.server.luau");
 			await write("src/Util.luau");
 			const prompts = new MockPromptService([
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
@@ -3066,7 +3057,7 @@ describe("CoreInitService", () => {
 			);
 
 			expect(places?.choiceHints?.several).toBe(
-				"src/common holds the shared code, src/lobby the first place; leaves src/Combat and src/Util.luau unplaced"
+				"src/common and src/lobby, leaves out src/Combat and src/Util.luau"
 			);
 		});
 
@@ -3082,7 +3073,7 @@ describe("CoreInitService", () => {
 		it("should name loose scripts at the root that neither layout places", async () => {
 			await write("Main.server.luau");
 			const prompts = new MockPromptService([
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				"one",
 				ACCEPT_DEFAULT,
@@ -3095,16 +3086,16 @@ describe("CoreInitService", () => {
 			);
 
 			expect(places?.choiceHints).toEqual({
-				one: "the code is in src; leaves Main.server.luau unplaced",
+				one: "src, leaves out Main.server.luau",
 				several:
-					"src/common holds the shared code, src/lobby the first place; leaves Main.server.luau unplaced",
+					"src/common and src/lobby, leaves out Main.server.luau",
 			});
 		});
 
-		it("should not ask the layout of a folder that holds code, and offer it under Customise with the folder one place uses", async () => {
+		it("should not ask the layout of a folder that holds code, and offer it under Customize with the folder one place uses", async () => {
 			await write("lib/Combat/Hit.luau");
 			const prompts = new MockPromptService([
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
 				ACCEPT_DEFAULT,
@@ -3118,15 +3109,15 @@ describe("CoreInitService", () => {
 
 			expect(prompts.asked).toEqual([
 				CREATE,
-				"Language",
+				"Which language?",
 				"One place or several?",
 				"Add Rogen's rules for coding agents to AGENTS.md?",
 				CREATE,
 			]);
-			expect(places?.choiceHints?.one).toBe("the code is in lib");
+			expect(places?.choiceHints?.one).toBe("lib");
 		});
 
-		it("should offer no Customise when every question the summary shows was asked", async () => {
+		it("should offer no Customize when every question the summary shows was asked", async () => {
 			const prompts = new MockPromptService({
 				"One place or several?": "one",
 				[CREATE]: "yes",
@@ -3143,7 +3134,7 @@ describe("CoreInitService", () => {
 			processes.installed.set("rokit", "/bin/rokit");
 			processes.installed.delete("rojo");
 			const prompts = new MockPromptService({
-				Language: "luau",
+				"Which language?": "luau",
 				[CREATE]: "yes",
 			});
 			const service = serviceFor(prompts);
@@ -3161,11 +3152,12 @@ describe("CoreInitService", () => {
 			);
 			const shown = prompts.prompts
 				.at(-1)
-				?.description?.replace(/\n\s{10}/g, " ");
+				?.description?.replace(/\n\s{9}/g, " ");
 
 			expect(written).toContain("rokit.toml");
 			expect(written.length).toBeGreaterThan(5);
-			for (const item of written) expect(shown).toContain(item);
+			for (const item of written)
+				expect(shown).toContain(item.replace(/\/.*/, "/"));
 		});
 	});
 
@@ -3662,7 +3654,7 @@ describe("CoreInitService", () => {
 			answer(sourcemap("Game"));
 
 			await serviceFor(
-				askingEach(new MockPromptService({ Language: "luau" }))
+				askingEach(new MockPromptService({ "Which language?": "luau" }))
 			).plan();
 
 			expect(sourcemaps()).toHaveLength(1);
@@ -3758,7 +3750,14 @@ describe("CoreInitService", () => {
 			const plan = (await service.plan({ ask: false })).unwrap()!;
 
 			expect(plan.summary.filter(({ area }) => area === "Code")).toEqual([
-				{ area: "Code", text: "old.rogen.json:  → " },
+				{
+					area: "Code",
+					routes: {
+						config: "old.rogen.json",
+						sourcePaths: [],
+						routes: {},
+					},
+				},
 			]);
 		});
 
@@ -3822,11 +3821,22 @@ describe("CoreInitService", () => {
 			expect(plan.summary.filter(({ area }) => area === "Code")).toEqual([
 				{
 					area: "Code",
-					text: "old.rogen.json: src → Server",
+					routes: {
+						config: "old.rogen.json",
+						sourcePaths: ["src"],
+						routes: { Server: "ServerScriptService/server" },
+					},
 				},
 				{
 					area: "Code",
-					text: "lobby.rogen.json: src, lobby → Client; other files to ReplicatedStorage",
+					routes: {
+						config: "lobby.rogen.json",
+						sourcePaths: ["src", "lobby"],
+						routes: {
+							Client: "StarterPlayer/StarterPlayerScripts",
+							"*": "ReplicatedStorage",
+						},
+					},
 				},
 			]);
 		});
@@ -3879,7 +3889,7 @@ describe("CoreInitService", () => {
 
 			expect(
 				prompts.prompts.at(-1)?.description?.replace(/\s+/g, " ")
-			).toContain("src/A_Server.luau → src/A@Server.luau");
+			).toContain("src/A_Server.luau → A@Server.luau");
 		});
 
 		it("should ask whether to migrate the project", async () => {
@@ -4006,7 +4016,7 @@ describe("CoreInitService", () => {
 
 		it("should plan nothing when the summary's question is dismissed", async () => {
 			const prompts = new MockPromptService({
-				Language: "luau",
+				"Which language?": "luau",
 				"One place or several?": "one",
 				"Create this project?": CANCEL,
 			});

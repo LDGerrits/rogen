@@ -104,7 +104,15 @@ describe("ProjectSetup plan, summary", () => {
 
 		expect(planned.summary).toContainEqual({
 			area: "Code",
-			text: "src → server, client, shared; other files to ReplicatedStorage/Shared",
+			routes: {
+				sourcePaths: ["src"],
+				routes: {
+					server: "ServerScriptService",
+					client: "StarterPlayer/StarterPlayerScripts",
+					shared: "ReplicatedStorage/Shared",
+					"*": "ReplicatedStorage/Shared",
+				},
+			},
 		});
 	});
 
@@ -119,22 +127,22 @@ describe("ProjectSetup plan, summary", () => {
 			})
 		);
 
-		expect(planned.summary).toContainEqual({
-			area: "Code",
-			text: "src → Tools, Server, Client, Shared; other files to ReplicatedStorage/Shared",
-		});
+		const code = planned.summary.find((row) => row.area === "Code");
+		expect(
+			code?.area === "Code" && Object.keys(code.routes.routes)
+		).toEqual(["Tools", "Server", "Client", "Shared", "*"]);
 	});
 });
 
 describe("ProjectSetup plan, a lifted project", () => {
 	const project = { name: "g", tree: { $className: "DataModel" } };
 
-	it("should sum it up as one place, leaving out the language it asked", async () => {
+	it("should sum it up with its language, even one it asked", async () => {
 		const planned = await plan(lifting(project, { interactive: true }));
 
 		expect(planned.summary).toContainEqual({
 			area: "Project",
-			text: "one place, lifting default.project.json",
+			text: "Luau, one place, from default.project.json",
 		});
 	});
 
@@ -143,7 +151,7 @@ describe("ProjectSetup plan, a lifted project", () => {
 
 		expect(planned.summary).toContainEqual({
 			area: "Project",
-			text: "a model, Luau, lifting default.project.json",
+			text: "Luau, a model, from default.project.json",
 		});
 	});
 

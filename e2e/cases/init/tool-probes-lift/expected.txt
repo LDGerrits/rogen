@@ -9,7 +9,7 @@ stdout:
   Would create AGENTS.md.
   Would create rokit.toml.
   Would create default.rogen.json.
-  Would initialise a git repository.
+  Would initialize a git repository.
   Would write 4 files. Nothing was written.
 
 ran:

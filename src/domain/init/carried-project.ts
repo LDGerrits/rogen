@@ -96,14 +96,14 @@ export class CarriedProject implements SetupProject {
 			: DerivedRoutes.of(this.tree.project, dirs);
 	}
 
-	summarise(builder: InitPlanBuilder, shown: ReadonlySet<string>): void {
+	summarise(builder: InitPlanBuilder): void {
 		const { kind, tree } = this;
 		const project = [
+			this.code.language.copy.label,
 			kind === "place" ? "one place" : `a ${kind}`,
-			...(shown.has("language") ? [] : [this.code.language.copy.label]),
-			...(tree.kind === "lift" ? [`lifting ${tree.from}`] : []),
+			...(tree.kind === "lift" ? [`from ${tree.from}`] : []),
 		];
-		builder.addSummary("Project", project.join(", "));
+		builder.addSummary({ area: "Project", text: project.join(", ") });
 	}
 
 	plan(builder: InitPlanBuilder, code: CodePlan): void {

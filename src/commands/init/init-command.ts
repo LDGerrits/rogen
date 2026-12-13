@@ -87,7 +87,7 @@ const InitOptions = [
 		name: "agent-hook",
 		type: "boolean",
 		description:
-			"Add the hook that reports Rogen warnings to the coding agents found. Added only when given, or chosen under Customise. Also works where a config exists.",
+			"Add the hook that reports Rogen warnings to the coding agents found. Added only when given, or chosen under Customize. Also works where a config exists.",
 	},
 ] as const;
 

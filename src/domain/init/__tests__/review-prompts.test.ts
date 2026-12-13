@@ -47,7 +47,7 @@ describe("ReviewPrompts", () => {
 		expect(real.asked).toEqual(["Language"]);
 	});
 
-	it("should ask only the quick questions when customising, with the answer given before preselected", async () => {
+	it("should ask only the quick questions when customizing, with the answer given before preselected", async () => {
 		const real = new MockPromptService([
 			"roblox-ts",
 			false,
@@ -66,11 +66,11 @@ describe("ReviewPrompts", () => {
 			review.quick.confirm({ message: "Hook", initialValue: true });
 		await language();
 		await hook();
-		review.begin("customise");
+		review.begin("customize");
 
 		await language();
 		await hook();
-		review.begin("customise");
+		review.begin("customize");
 		await language();
 		const again = await hook();
 
@@ -88,7 +88,7 @@ describe("ReviewPrompts", () => {
 				message: `Add a hook to ${agents}?`,
 				initialValue: true,
 			});
-		review.begin("customise");
+		review.begin("customize");
 		await hook("Claude Code");
 		review.begin("quick");
 
@@ -100,7 +100,7 @@ describe("ReviewPrompts", () => {
 		const review = reviewOf(real);
 		const hook = () =>
 			review.quick.confirm({ message: "Hook", initialValue: true });
-		review.begin("customise");
+		review.begin("customize");
 		await hook();
 		review.undo();
 		review.begin("quick");

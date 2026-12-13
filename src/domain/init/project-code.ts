@@ -52,6 +52,6 @@ export interface SetupProject {
 	readonly bare?: readonly string[];
 	readonly liftedComments?: number;
 	derivedRoutes?(dirs: readonly string[]): DerivedRoutes | undefined;
-	summarise(builder: InitPlanBuilder, shown: ReadonlySet<string>): void;
+	summarise(builder: InitPlanBuilder): void;
 	plan(builder: InitPlanBuilder, code: CodePlan): void;
 }

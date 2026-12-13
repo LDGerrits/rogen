@@ -1046,7 +1046,7 @@ describe("init command", () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"several",
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				false,
 				"yes",
