@@ -129,7 +129,9 @@ html > body[data-scroll-locked] {
 	--t-c: #8c5f00;
 	--t-r: #0a7b67;
 }
-.dark .ide {
+.dark .ide,
+.ide.ide-dark,
+.ide-dark .ide {
 	--vs-bg: #181818;
 	--vs-bd: #2b2b2b;
 	--vs-fg: #cccccc;
@@ -244,55 +246,20 @@ html > body[data-scroll-locked] {
 .ide-vs .ide-bar {
 	border-bottom: 1px solid var(--vs-bd);
 }
-.ide-vs .ide-bar b {
-	color: var(--vs-muted);
-}
-.ide-main {
-	display: flex;
-	flex: 1;
-	min-height: 0;
-}
-.ide-act {
-	position: relative;
+/* the sidebar's heading, where a crop of the window starts */
+.ide-pane {
 	flex: none;
 	display: flex;
-	flex-direction: column;
 	align-items: center;
-	gap: 24px;
-	width: 48px;
-	padding-top: 16px;
-	border-right: 1px solid var(--vs-bd);
-}
-.ide-act::before {
-	content: "";
-	position: absolute;
-	top: 4px;
-	left: 0;
-	width: 2px;
-	height: 48px;
-	background: var(--vs-acc);
-}
-.ide-act svg {
-	width: 24px;
-	height: 24px;
-	fill: none;
-	stroke: var(--vs-muted);
-	stroke-width: 1.4;
-}
-.ide-act svg.on {
-	stroke: var(--vs-fg);
-}
-.ide-side {
-	flex: 1;
-	min-width: 0;
-}
-.ide-hd {
-	display: flex;
-	align-items: center;
-	height: 35px;
-	padding-left: 20px;
+	height: 32px;
+	padding: 0 14px;
 	font-size: 11px;
 	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--vs-muted);
+}
+.ide-vs .ide-bar b {
+	color: var(--vs-muted);
 }
 .ide-panel {
 	flex: none;

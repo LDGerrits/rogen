@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { socials } from "@/lib/shared";
+import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
 
 const external = [
@@ -34,6 +35,7 @@ export function Nav() {
 							</li>
 						))}
 					</ul>
+					<LangSwitch className="langs-nav" />
 					<ThemeToggle />
 				</div>
 			</div>

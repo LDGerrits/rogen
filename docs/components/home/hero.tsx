@@ -1,31 +1,25 @@
-import { HeroDemo } from "./hero-demo";
-import { InstallCommand } from "./install-command";
-import { LangSwitch } from "./lang-switch";
+import Link from "next/link";
+import { preload } from "react-dom";
+import { HERO } from "./copy";
+import { HeroStage, StudioExplorer } from "./hero-stage";
+import { HeroStudio } from "./hero-studio";
 
 export function Hero() {
+	preload("/hero/baseplate.webp", { as: "image" });
 	return (
 		<section className="hero">
-			<div className="wrap">
-				<div className="cols hero-row">
-					<div className="hero-h">
-						<span className="eyebrow in-1">A Rojo superset</span>
-						<h1 className="in-2">
-							Each feature in <span>one folder</span>
-						</h1>
-						<p className="lede in-3">
-							Rogen generates the Rojo project file from your file
-							system. Keep a feature&apos;s server and client code
-							together, and Rogen sends each file to the right
-							place in Studio.
-						</p>
-					</div>
-					<div className="hero-copy">
-						<InstallCommand className="in-4" />
-					</div>
+			<HeroStage studio={<HeroStudio explorer={<StudioExplorer />} />}>
+				<h1 className="in-1">{HERO.title}</h1>
+				<p className="in-2">{HERO.text}</p>
+				<div className="hero-btns in-3">
+					<Link className="hero-btn" href="/docs/v2/installation">
+						Install Rogen
+					</Link>
+					<a className="hero-btn ghost" href="#how">
+						See how it works
+					</a>
 				</div>
-				<LangSwitch className="in-5" />
-				<HeroDemo />
-			</div>
+			</HeroStage>
 		</section>
 	);
 }

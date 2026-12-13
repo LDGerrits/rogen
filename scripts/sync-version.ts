@@ -21,7 +21,7 @@ export const VERSIONED_FILES: readonly VersionedFile[] = [
 		stableOnly: [NPM_NEXT],
 	},
 	{
-		path: "docs/components/home/install-command.tsx",
+		path: "docs/components/home/copy.ts",
 		pattern: /(ldgerrits\/rogen@)(\d[^"]*)(")/g,
 		keepsStableOverPrereleases: true,
 		stableOnly: [NPM_NEXT],
