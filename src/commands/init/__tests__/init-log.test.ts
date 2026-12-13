@@ -130,7 +130,7 @@ describe("InitLog", () => {
 		);
 
 		expect(logService.texts("info")).toEqual([
-			"Defaults: several places, one place, the Greeter sample, no sample, no git, a git repository, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
+			"Defaults: multi-place, a single place, the Greeter sample, no sample, no git, a git repository, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
 		]);
 	});
 

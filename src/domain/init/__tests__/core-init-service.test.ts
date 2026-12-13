@@ -2512,7 +2512,7 @@ describe("CoreInitService", () => {
 			});
 		});
 
-		it("should keep each source folder of several places", async () => {
+		it("should keep each source folder of a multi-place game", async () => {
 			expect(
 				(await keptIn({ sample: false, places: true })).gitkeeps
 			).toEqual([
@@ -2637,7 +2637,7 @@ describe("CoreInitService", () => {
 		it("should ask the language and the layout of an empty folder, then show the summary only", async () => {
 			const prompts = new MockPromptService({
 				"Which language?": "luau",
-				"One place or several?": "one",
+				"Single place or multi-place?": "one",
 				[CREATE]: "yes",
 			});
 
@@ -2645,7 +2645,7 @@ describe("CoreInitService", () => {
 
 			expect(prompts.asked).toEqual([
 				"Which language?",
-				"One place or several?",
+				"Single place or multi-place?",
 				CREATE,
 			]);
 			expect(plan?.files.map(({ fileName }) => fileName)).toContain(
@@ -2677,7 +2677,7 @@ describe("CoreInitService", () => {
 			const shown = prompts.prompts.at(-1)?.description ?? "";
 
 			expect(shown).toMatch(
-				/^Luau, one place, with the Greeter sample$/m
+				/^Luau, single place, with the Greeter sample$/m
 			);
 			expect(shown).toMatch(/^ {2}server {7}→ ServerScriptService$/m);
 			expect(shown).not.toContain("Darklua");
@@ -2689,7 +2689,7 @@ describe("CoreInitService", () => {
 		it("should plan nothing on Cancel", async () => {
 			const prompts = new MockPromptService({
 				"Which language?": "luau",
-				"One place or several?": "one",
+				"Single place or multi-place?": "one",
 				[CREATE]: "cancel",
 			});
 
@@ -2710,7 +2710,7 @@ describe("CoreInitService", () => {
 
 			expect(prompts.asked).toEqual([
 				"Which language?",
-				"One place or several?",
+				"Single place or multi-place?",
 				CREATE,
 				"Add the Greeter sample?",
 				"Add Rogen's rules for coding agents to AGENTS.md?",
@@ -2738,7 +2738,7 @@ describe("CoreInitService", () => {
 
 			expect(prompts.asked).toEqual([
 				"Which language?",
-				"One place or several?",
+				"Single place or multi-place?",
 				CREATE,
 				"Add the Greeter sample?",
 				"Add Rogen's rules for coding agents to AGENTS.md?",
@@ -2835,7 +2835,7 @@ describe("CoreInitService", () => {
 
 			expect(plan?.summary).toContainEqual({
 				area: "Project",
-				text: "Luau, one place",
+				text: "Luau, single place",
 			});
 		});
 
@@ -3012,7 +3012,7 @@ describe("CoreInitService", () => {
 
 		it("should offer no Customize when every question the summary shows was asked", async () => {
 			const prompts = new MockPromptService({
-				"One place or several?": "one",
+				"Single place or multi-place?": "one",
 				[CREATE]: "yes",
 			});
 
@@ -4101,7 +4101,7 @@ describe("CoreInitService", () => {
 		it("should plan nothing when the summary's question is dismissed", async () => {
 			const prompts = new MockPromptService({
 				"Which language?": "luau",
-				"One place or several?": "one",
+				"Single place or multi-place?": "one",
 				"Create this project?": CANCEL,
 			});
 

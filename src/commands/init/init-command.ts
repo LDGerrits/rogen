@@ -74,7 +74,7 @@ const InitOptions = [
 		type: "boolean",
 		negation: "also",
 		description:
-			"Whether a new project is several places. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. More places by copying those files. One place when not given.",
+			"Whether a new project is a multi-place game. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. More places by copying those files. A single place when not given.",
 	},
 	{
 		name: "agent-rules",

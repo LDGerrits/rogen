@@ -83,7 +83,7 @@ describe("RobloxTsStarter", () => {
 		);
 	});
 
-	it("should also replace the root tsconfig and src with several places", () => {
+	it("should also replace the root tsconfig and src for a multi-place game", () => {
 		expect(new RobloxTsStarter().scaffold(true).replaces).toEqual([
 			"default.project.json",
 			"src",

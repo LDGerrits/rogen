@@ -59,7 +59,7 @@ export class NewStarter implements SetupProject {
 	summarise(builder: InitPlanBuilder): void {
 		const project = [
 			this.code.language.copy.label,
-			this.places ? "several places" : "one place",
+			this.places ? "multi-place" : "single place",
 		];
 		builder.addSummary({ area: "Project", text: project.join(", ") });
 		if (this.game) builder.addSummary({ area: "Sample", text: "Greeter" });

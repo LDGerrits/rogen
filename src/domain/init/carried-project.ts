@@ -120,9 +120,9 @@ export class CarriedProject implements SetupProject {
 		const project = [
 			this.code.language.copy.label,
 			among && among.lifted.length > 1
-				? `${among.lifted.length} places`
+				? "multi-place"
 				: kind === "place"
-					? "one place"
+					? "single place"
 					: `a ${kind}`,
 			...(among
 				? [`from ${joinedWithAnd(among.lifted)}`]

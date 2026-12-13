@@ -140,16 +140,16 @@ export class InitQuestions {
 		const answer = await this.ask(true, (view) =>
 			view.select<"one" | "several">({
 				id: "places",
-				message: "One place or several?",
+				message: "Single place or multi-place?",
 				choices: [
 					{
 						value: "one",
-						label: "One place",
+						label: "Single place",
 						hint: directory.defaultSourcePath(language),
 					},
 					{
 						value: "several",
-						label: "Several places",
+						label: "Multi-place",
 						hint: `src/${COMMON_FOLDER} and src/${FIRST_PLACE}`,
 					},
 				],

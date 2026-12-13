@@ -10,7 +10,7 @@ import { ConfigChecks } from "../../config/config-checks.js";
 
 const directory = path.resolve("/mock/my-game");
 
-describe("init for several places", () => {
+describe("init for a multi-place game", () => {
 	let fileSystem: MemoryFileSystemService;
 	let processes: MockProcessService;
 
@@ -202,7 +202,7 @@ describe("init for several places", () => {
 			expect(result.isErr()).toBe(true);
 		});
 
-		it("should say only a new roblox-ts project starts with places when the folder already is one", async () => {
+		it("should say only a new roblox-ts project starts multi-place when the folder already is one", async () => {
 			await put("tsconfig.json", "{}");
 			await put("package.json", '{"devDependencies":{"roblox-ts":"1"}}');
 
@@ -212,7 +212,7 @@ describe("init for several places", () => {
 			});
 
 			expect(result.isErr() && result.error.message).toContain(
-				"--places starts a new roblox-ts project with places, and this folder already has one."
+				"--places starts a new multi-place roblox-ts project, and this folder already has one."
 			);
 		});
 

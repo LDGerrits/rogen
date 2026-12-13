@@ -588,15 +588,15 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 	): string | undefined {
 		if (kind !== "place") return `is for a place, not for a ${kind}.`;
 		const later =
-			"Start with one place, then add more by hand, as the places guide shows.";
+			"Start with a single place, then add places by hand, as the multi-place guide shows.";
 		if (language.compiler && !scaffolded)
-			return `starts a new ${language.copy.label} project with places, and this folder already has one. ${later}`;
+			return `starts a new multi-place ${language.copy.label} project, and this folder already has one. ${later}`;
 		if (this.directory.hasHandWrittenProject)
 			return `starts a new tree, and ${LIFTED_HERE} Move ${DEFAULT_PROJECT_FILE} away first, or leave --places out.`;
 		if (this.directory.layout.templateFolders.length > 0)
 			return `starts a new tree, and ${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, which init keeps. Leave --places out.`;
 		if (this.directory.holdsCode)
-			return `starts a new project with places, and this folder already has code. ${later}`;
+			return `starts a new multi-place project, and this folder already has code. ${later}`;
 		return undefined;
 	}
 

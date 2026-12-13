@@ -246,11 +246,11 @@ stdout:
       -y, --non-interactive     Write the defaults without asking. A run without a terminal, or under
                                 a coding agent or CI, does so anyway. --json implies it. Any flag
                                 still answers its own question.
-          --[no-]places         Whether a new project is several places. The code they share goes in
-                                src/common, a first place in src/lobby and a lobby.rogen.json at the
-                                root for it. Luau adds editor settings for luau-lsp, and roblox-ts a
-                                tsconfig.lobby.json that compiles the place into out/lobby. More
-                                places by copying those files. One place when not given.
+          --[no-]places         Whether a new project is a multi-place game. The code they share goes
+                                in src/common, a first place in src/lobby and a lobby.rogen.json at
+                                the root for it. Luau adds editor settings for luau-lsp, and roblox-ts
+                                a tsconfig.lobby.json that compiles the place into out/lobby. More
+                                places by copying those files. A single place when not given.
       -q, --quiet               Only print errors.
           --[no-]sample         Whether to add the Greeter sample, which a new place in a folder with
                                 no code gets by default. --no-sample leaves it out: empty source

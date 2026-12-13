@@ -300,7 +300,7 @@ describe("init command", () => {
 			expect(
 				logService.lines.find((line) => line.includes("Defaults:"))
 			).toBe(
-				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them."
+				"info: Defaults: luau, a single place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them."
 			);
 		});
 	});
@@ -314,7 +314,7 @@ describe("init command", () => {
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
 				`info: Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`,
-				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
+				"info: Defaults: luau, a single place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
 				"success: Wrote default.project.json.",
 				"step: Next steps",
 				"info: Run:",
@@ -569,7 +569,7 @@ describe("init command", () => {
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
 				`info: Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`,
-				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
+				"info: Defaults: luau, a single place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
 				"success: Would create .gitignore.",
 				"success: Would create src/Greeter/shared/Greeting.luau.",
 				"success: Would create src/Greeter/server/Greeter.server.luau.",

@@ -128,7 +128,7 @@ describe("ProjectSetup plan, a lifted project", () => {
 
 		expect(planned.summary).toContainEqual({
 			area: "Project",
-			text: "Luau, one place, from default.project.json",
+			text: "Luau, single place, from default.project.json",
 		});
 	});
 
@@ -306,7 +306,7 @@ describe("ProjectSetup plan", () => {
 				expect(summary).toEqual([
 					{
 						area: "Project",
-						text: "Luau, 2 places, from lobby.project.json and match.project.json",
+						text: "Luau, multi-place, from lobby.project.json and match.project.json",
 					},
 					{
 						area: "Code",
@@ -336,7 +336,7 @@ describe("ProjectSetup plan", () => {
 				);
 			});
 
-			it("should name one lifted place as one place", async () => {
+			it("should name one lifted place a single place", async () => {
 				const { summary, configs } = await plan({
 					files: { "lobby.project.json": place },
 				});
@@ -344,7 +344,7 @@ describe("ProjectSetup plan", () => {
 				expect(configs).toEqual(["lobby.rogen.json"]);
 				expect(summary[0]).toEqual({
 					area: "Project",
-					text: "Luau, one place, from lobby.project.json",
+					text: "Luau, single place, from lobby.project.json",
 				});
 			});
 

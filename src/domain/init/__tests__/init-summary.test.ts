@@ -61,7 +61,7 @@ describe("InitSummary", () => {
 		const lines = InitSummary.lines(
 			planOf({
 				summary: [
-					{ area: "Project", text: "Luau, one place" },
+					{ area: "Project", text: "Luau, single place" },
 					{ area: "Sample", text: "Greeter" },
 					{
 						area: "Code",
@@ -78,7 +78,7 @@ describe("InitSummary", () => {
 		);
 
 		expect(lines).toEqual([
-			"Luau, one place, with the Greeter sample",
+			"Luau, single place, with the Greeter sample",
 			"",
 			"src",
 			"  server       → ServerScriptService",

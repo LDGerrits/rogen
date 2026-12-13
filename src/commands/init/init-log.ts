@@ -92,7 +92,7 @@ const VALUE_NAMES: Record<
 > = {
 	kind: (kind) => `a ${kind}`,
 	language: (language) => String(language),
-	places: (several) => (several ? "several places" : "one place"),
+	places: (several) => (several ? "multi-place" : "a single place"),
 	sample: (sample) => (sample ? "the Greeter sample" : "no sample"),
 	skipGit: (skip) => (skip ? "no git" : "a git repository"),
 	agentRules: (rules) => (rules ? "agent rules" : "no agent rules"),
@@ -189,7 +189,16 @@ export class InitLog implements InitReporter {
 		this.logService.diagnostics(warningsIn(plan));
 		if (plan.decided.length > 0)
 			this.logService.info(
-				`Defaults: ${plan.decided.map(describedChoice).join(", ")}. See 'rogen init --help' to change them.`
+				`Defaults: ${plan.decided
+					.filter(
+						({ question }) =>
+							question !== "kind" ||
+							!plan.decided.some(
+								(other) => other.question === "places"
+							)
+					)
+					.map(describedChoice)
+					.join(", ")}. See 'rogen init --help' to change them.`
 			);
 	}
 
