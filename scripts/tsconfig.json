@@ -3,6 +3,7 @@
 	"compilerOptions": {
 		"rootDir": "..",
 		"noEmit": true,
+		"tsBuildInfoFile": "../node_modules/.cache/tsc/scripts.tsbuildinfo",
 		"allowImportingTsExtensions": true
 	},
 	"include": ["./*.ts", "./__tests__/*.ts"]
