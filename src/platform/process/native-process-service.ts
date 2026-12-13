@@ -1,11 +1,19 @@
 import * as childProcess from "child_process";
 import fs from "fs/promises";
 import path from "path";
+import { DeferredPromise } from "../../base/async.js";
 import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, ToolError, onUnexpectedError } from "../../base/errors.js";
 import { Emitter, Event, NullEvent } from "../../base/event.js";
 import { isWindows } from "../../base/platform.js";
 import { Result, err, ok } from "../../base/result.js";
+import {
+	END_NOW_SIGNAL,
+	KEEPER_VARIABLE,
+	KeeperMessage,
+	KeptRun,
+} from "./keep.js";
+import { keeperScript } from "./keeper-script.js";
 import { LineBuffer } from "./line-buffer.js";
 import {
 	ChildProcess,
@@ -39,13 +47,7 @@ const cmdQuoted = (arg: string) => `"${arg.replace(/"/g, '""')}"`;
  */
 const expandedByShell = (arg: string) => /%[^%\s]+%/.test(arg);
 
-interface Launch {
-	readonly command: string;
-	readonly args: string[];
-	readonly windowsVerbatimArguments: boolean;
-}
-
-const directLaunch = (file: string, args: readonly string[]): Launch => ({
+const directLaunch = (file: string, args: readonly string[]): KeptRun => ({
 	command: file,
 	args: [...args],
 	windowsVerbatimArguments: false,
@@ -60,7 +62,7 @@ const cmdLaunch = (
 	file: string,
 	args: readonly string[],
 	env: NodeJS.ProcessEnv
-): Launch => ({
+): KeptRun => ({
 	command: env.ComSpec ?? "cmd.exe",
 	args: ["/d", "/s", "/c", cmdCommandLine(file, args)],
 	windowsVerbatimArguments: true,
@@ -76,13 +78,25 @@ export function launch(
 	args: readonly string[],
 	env: NodeJS.ProcessEnv,
 	windows = isWindows
-): Result<Launch, Error> {
+): Result<KeptRun, Error> {
 	if (!needsShell(file, windows)) return ok(directLaunch(file, args));
 	const expanded = [file, ...args].find(expandedByShell);
 	if (expanded !== undefined)
 		return err(percentExpansionRefusal(file, expanded));
 	return ok(cmdLaunch(file, args, env));
 }
+
+/**
+ * How this binary runs the keeper: a single-file build runs only its own
+ * script, which starts the keeper when it finds the keeper's variable.
+ */
+export const keeperArgs = (singleFile: boolean): string[] =>
+	singleFile ? [] : ["-e", keeperScript];
+
+// Node before 20.16 has no getBuiltinModule, and runs no single-file build of
+// Rogen.
+export const isSingleFile = (): boolean =>
+	process.getBuiltinModule?.("node:sea").isSea() ?? false;
 
 const taskkillTree = (pid: number) => ["/pid", String(pid), "/T", "/F"];
 
@@ -103,26 +117,41 @@ function killWindowsTree(pid: number): Promise<void> {
  * The child leads a process group of its own, so the signal reaches what a
  * wrapper started without handing over to it.
  */
-function signalTree(
-	pid: number,
-	signal: NodeJS.Signals,
-	child?: childProcess.ChildProcess
-): void {
+function signalTree(pid: number, signal: NodeJS.Signals): void {
 	try {
 		process.kill(-pid, signal);
 	} catch {
-		child?.kill(signal);
+		try {
+			process.kill(pid, signal);
+		} catch {
+			// It has ended already.
+		}
 	}
 }
 
 // Ends the child and what it started, then kills what outlives the grace.
-function endTree(
-	pid: number,
-	child: childProcess.ChildProcess
-): NodeJS.Timeout | undefined {
+function endTree(pid: number): NodeJS.Timeout | undefined {
 	if (isWindows) void killWindowsTree(pid);
-	else signalTree(pid, "SIGTERM", child);
-	return setTimeout(() => signalTree(pid, "SIGKILL", child), KILL_GRACE_MS);
+	else signalTree(pid, "SIGTERM");
+	return setTimeout(() => signalTree(pid, "SIGKILL"), KILL_GRACE_MS);
+}
+
+/** Kills the process and what it started, at once. */
+function killTree(pid: number): void {
+	if (isWindows)
+		childProcess.spawnSync("taskkill", taskkillTree(pid), {
+			windowsHide: true,
+		});
+	else signalTree(pid, "SIGKILL");
+}
+
+function isAlive(pid: number): boolean {
+	try {
+		process.kill(pid, 0);
+		return true;
+	} catch (error) {
+		return (error as NodeJS.ErrnoException).code === "EPERM";
+	}
 }
 
 function groupExists(pid: number): boolean {
@@ -183,6 +212,17 @@ class RunningChildren {
 	}
 }
 
+/**
+ * The program a keeper runs, as Rogen knows it: starting until the keeper
+ * names it or says why it couldn't start, then running, until the keeper
+ * exits.
+ */
+type KeptProgram =
+	| { readonly stage: "starting" }
+	| { readonly stage: "running"; readonly pid: number }
+	| { readonly stage: "refused"; readonly error: Error }
+	| { readonly stage: "ended"; readonly pid: number | undefined };
+
 class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	private readonly _onDidOutput = this._register(new Emitter<OutputLine>());
 	readonly onDidOutput: Event<OutputLine> = this._onDidOutput.event;
@@ -194,20 +234,21 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 		readonly lines: LineBuffer;
 		readonly stream: OutputLine["stream"];
 	}[] = [];
-	private exit: ProcessExit | undefined;
+	private program: KeptProgram = { stage: "starting" };
+	private readonly settled = new DeferredPromise<void>();
 	private readonly exited: Promise<ProcessExit>;
 	private terminating: Promise<ProcessExit> | undefined;
 
 	constructor(
-		private readonly child: childProcess.ChildProcess,
+		private readonly keeper: childProcess.ChildProcess,
 		running: RunningChildren
 	) {
 		super();
 		running.add(this);
-		onChildEndEvenIfDisposed(child, () => running.delete(this));
+		onChildEndEvenIfDisposed(keeper, () => running.delete(this));
 		for (const [stream, name] of [
-			[child.stdout, "stdout"],
-			[child.stderr, "stderr"],
+			[keeper.stdout, "stdout"],
+			[keeper.stderr, "stderr"],
 		] as const) {
 			const lines = new LineBuffer();
 			this.lineBuffers.push({ lines, stream: name });
@@ -216,10 +257,34 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 				for (const line of lines.push(text)) this.output(line, name);
 			});
 		}
+		keeper.on("message", (message: KeeperMessage) => {
+			this.program =
+				"pid" in message
+					? { stage: "running", pid: message.pid }
+					: {
+							stage: "refused",
+							error: Object.assign(
+								new Error(message.error.message),
+								{
+									code: message.error.code,
+								}
+							),
+						};
+			this.settled.complete();
+		});
 		this.exited = new Promise((resolve) => {
-			const finish = (exit: ProcessExit) => {
-				if (this.exit) return;
-				this.exit = exit;
+			const finish = (ended: ProcessExit) => {
+				const { program } = this;
+				if (program.stage === "ended") return;
+				const exit: ProcessExit =
+					program.stage === "refused"
+						? { code: null, signal: null, error: program.error }
+						: ended;
+				this.program = {
+					stage: "ended",
+					pid: program.stage === "running" ? program.pid : undefined,
+				};
+				this.settled.complete();
 				resolve(exit);
 				for (const { lines, stream } of this.lineBuffers) {
 					const last = lines.flush();
@@ -227,7 +292,8 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 				}
 				this._onDidExit.fire(exit);
 			};
-			child.once("exit", (code, signal) => {
+			keeper.once("exit", (code, signal) => {
+				this.killProgramLeftUnwatched();
 				const exit: ProcessExit = {
 					code,
 					signal,
@@ -237,24 +303,27 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 						}),
 				};
 				const timer = setTimeout(() => {
-					child.stdout?.destroy();
-					child.stderr?.destroy();
+					keeper.stdout?.destroy();
+					keeper.stderr?.destroy();
 					finish(exit);
 				}, DRAIN_MS);
-				child.once("close", () => {
+				keeper.once("close", () => {
 					clearTimeout(timer);
 					finish(exit);
 				});
 			});
-			child.once("error", (error) => {
-				if (child.pid === undefined)
+			keeper.once("error", (error) => {
+				if (keeper.pid === undefined)
 					finish({ code: null, signal: null, error });
 			});
 		});
 	}
 
 	get pid(): number | undefined {
-		return this.child.pid;
+		const { program } = this;
+		return program.stage === "running" || program.stage === "ended"
+			? program.pid
+			: undefined;
 	}
 
 	private output(line: string, stream: OutputLine["stream"]): void {
@@ -267,9 +336,10 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	}
 
 	private async end(): Promise<ProcessExit> {
-		const { pid } = this.child;
-		if (this.exit || pid === undefined) return this.exited;
-		const timer = endTree(pid, this.child);
+		await this.settled.p;
+		const { program } = this;
+		if (program.stage !== "running") return this.exited;
+		const timer = endTree(program.pid);
 		try {
 			return await this.exited;
 		} finally {
@@ -278,12 +348,22 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	}
 
 	kill(): void {
-		if (this.child.pid === undefined) return;
-		if (isWindows)
-			childProcess.spawnSync("taskkill", taskkillTree(this.child.pid), {
-				windowsHide: true,
-			});
-		else signalTree(this.child.pid, "SIGKILL", this.child);
+		const { program } = this;
+		if (program.stage === "running") killTree(program.pid);
+		else if (program.stage === "starting") this.killThroughKeeper();
+	}
+
+	private killProgramLeftUnwatched(): void {
+		const { program } = this;
+		if (program.stage === "running" && isAlive(program.pid))
+			killTree(program.pid);
+	}
+
+	private killThroughKeeper(): void {
+		const { pid } = this.keeper;
+		if (pid === undefined) return;
+		if (isWindows) killTree(pid);
+		else this.keeper.kill(END_NOW_SIGNAL);
 	}
 
 	override [Symbol.dispose](): void {
@@ -351,7 +431,7 @@ export class NativeProcessService implements ProcessService {
 			const stop = (reason: string) => {
 				if (child.pid === undefined || stopped !== undefined) return;
 				stopped = reason;
-				killer = endTree(child.pid, child);
+				killer = endTree(child.pid);
 			};
 			const onAbort = () => stop("was cancelled");
 			let done = false;
@@ -413,9 +493,8 @@ export class NativeProcessService implements ProcessService {
 	): ChildProcess {
 		const launched = launch(file, args, this.env);
 		if (launched.isErr()) return new FailedChildProcess(launched.error);
-		const run = launched.value;
 		return new NativeChildProcess(
-			childProcess.spawn(run.command, run.args, {
+			childProcess.spawn(process.execPath, keeperArgs(isSingleFile()), {
 				cwd: options.cwd,
 				env: {
 					...this.env,
@@ -424,9 +503,9 @@ export class NativeProcessService implements ProcessService {
 							([name, from]) => [name, from(this.env[name])]
 						)
 					),
+					[KEEPER_VARIABLE]: JSON.stringify(launched.value),
 				},
-				windowsVerbatimArguments: run.windowsVerbatimArguments,
-				stdio: ["ignore", "pipe", "pipe"],
+				stdio: ["ignore", "pipe", "pipe", "ipc"],
 				detached: !isWindows,
 				windowsHide: true,
 			}),
@@ -435,12 +514,7 @@ export class NativeProcessService implements ProcessService {
 	}
 
 	isRunning(pid: number): boolean {
-		try {
-			process.kill(pid, 0);
-			return true;
-		} catch (error) {
-			return (error as NodeJS.ErrnoException).code === "EPERM";
-		}
+		return isAlive(pid);
 	}
 
 	killAll(): void {

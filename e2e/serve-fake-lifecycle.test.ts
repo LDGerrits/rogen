@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { RunningProcess, WINDOWS, invocation } from "./harness.js";
+import { RunningProcess, WINDOWS, eventually, invocation } from "./harness.js";
 import { useFakeServe } from "./serve-fake-fixtures.js";
 import { config } from "./serve-fixtures.js";
 
@@ -74,6 +74,45 @@ describeOnPosix("end to end serve and the ways Rojo and Rogen end", () => {
 		expect(serve.fake.launches()).toBe(2);
 		expect(serving.output).toContain("Stopped serving.");
 	}, 40_000);
+
+	describe("when Rogen is killed, as Rokit kills it on Ctrl+C", () => {
+		it("should end the Rojo that serves", async () => {
+			const serving = await started();
+
+			await serving.kill("SIGKILL");
+
+			await eventually(() => {
+				expect(serve.fake.running()).toEqual([]);
+			}, 10_000);
+		}, 40_000);
+
+		it("should kill the Rojo that won't stop once its grace is over", async () => {
+			serve.fake.configure({ stubborn: true });
+			const serving = await started();
+
+			await serving.kill("SIGKILL");
+
+			await new Promise((resolve) => setTimeout(resolve, 1_000));
+			expect(serve.fake.running()).not.toEqual([]);
+			await eventually(() => {
+				expect(serve.fake.running()).toEqual([]);
+			}, 10_000);
+		}, 40_000);
+
+		it("should end the Rojo of a build", async () => {
+			serve.fake.configure({ hang: true });
+			const building = serve.start(["-o", "game.rbxlx"], "build");
+			await building.waitFor(() => {
+				expect(serve.fake.launches()).toBe(1);
+			}, 20_000);
+
+			await building.kill("SIGKILL");
+
+			await eventually(() => {
+				expect(serve.fake.running()).toEqual([]);
+			}, 10_000);
+		}, 40_000);
+	});
 
 	it("should end at once when it is told twice, though Rojo keeps running", async () => {
 		serve.fake.configure({ stubborn: true });
