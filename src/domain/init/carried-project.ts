@@ -28,7 +28,6 @@ export interface ProcessedOutput {
 	readonly config: string;
 }
 
-/** One of the place project files init lifts where no default.project.json is. */
 export interface LiftedPlace {
 	readonly place: string;
 	readonly lifted: readonly string[];
@@ -163,8 +162,11 @@ export class CarriedProject implements SetupProject {
 		if (code.othersNote) builder.addNote(code.othersNote);
 		if (tree.kind === "lift" && unmounted.length > 0) {
 			const them = unmounted.length === 1 ? "it" : "them";
+			const left = `Left out ${joinedBriefly(unmounted, LISTED_SHOWN)} with "globIgnorePaths"`;
 			builder.addNote(
-				`Left out ${joinedBriefly(unmounted, LISTED_SHOWN)} with "globIgnorePaths", since Rojo ignored ${them}. To route ${them}, remove ${them} from "globIgnorePaths".`
+				this.among
+					? `${left} in ${this.configFile}, since ${tree.from} doesn't mount ${them}.`
+					: `${left}, since Rojo ignored ${them}. To route ${them}, remove ${them} from "globIgnorePaths".`
 			);
 		}
 		if (code.compilerNote) builder.addNote(code.compilerNote);

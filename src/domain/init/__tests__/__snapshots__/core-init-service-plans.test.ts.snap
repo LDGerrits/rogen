@@ -1291,7 +1291,7 @@ exports[`CoreInitService plans init/rojo-pinned-in-foreman-table should plan for
 `;
 
 exports[`CoreInitService plans init/rojo-places-lifted should plan for every flag and tool profile 1`] = `
-"== no flags -> c4fa8eaa
+"== no flags -> adb22ca9
 == with --kind model -> e6d6de04
 == with --kind plugin -> 90fea9d1
 == with --places -> 0b65e1d1
@@ -1299,10 +1299,10 @@ exports[`CoreInitService plans init/rojo-places-lifted should plan for every fla
 == with --skip-git -> 84c7bbe9
 == with --agent-hook -> 387704a5
 == with --no-agent-rules -> a663e3a5
-== with --language roblox-ts -> 629ba41d
+== with --language roblox-ts -> a661f416
 == with --language luau -> 783ce886
-== with only rokit on the machine -> 2e563417
-== with only none on the machine -> bb6a54d6"
+== with only rokit on the machine -> b28fd083
+== with only none on the machine -> 0f8fb83a"
 `;
 
 exports[`CoreInitService plans init/rojo-root-dir-mount should plan for every flag and tool profile 1`] = `
@@ -2346,6 +2346,24 @@ git ls-files --error-unmatch -- lobby.project.json
 - 1 line
 + file default.rogen.json -> b46bf9e2
 
+== 0f8fb83a: changes from no flags
+@@ after asked: false
+- 1 line
++ gitInit: false
+@@ after   Left out src/arena with "globIgnorePaths" in lobby.rogen.json, since lobby.project.json doesn't mount it.
+- 2 lines
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from arena.project.json.
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
+@@ after   directory: (here)
++   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after file items: as planned
+- 1 line
+@@ after == ran
+- 7 lines
+
 == 0fed0859: changes from no flags
 @@ after gitInit: true
 + scaffold: {"command":{"command":"npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild","file":"npm","args":["create","roblox-ts@latest","--","game","--dir",".","--yes","--git=false","--skipBuild"],"timeout":300000},"replaces":["default.project.json","src/client","src/server","src/shared"],"refusesOver":["package.json","package-lock.json","tsconfig.json",".gitignore",".eslintrc",".prettierrc",".vscode/settings.json",".vscode/extensions.json","default.project.json","src","src/client","src/server","src/shared"]}
@@ -3321,19 +3339,6 @@ git ls-files --error-unmatch -- default.project.json
 - 1 line
 @@ after == ran
 - 4 lines
-
-== 2e563417: changes from no flags
-@@ after   Left out src/arena with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 2 lines
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from arena.project.json.
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
-@@ after   directory: (here)
-+   setup: Run 'rokit install' to install Rojo.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after git ls-files --error-unmatch -- lobby.project.json
-- 5 lines
 
 == 2f302395: whole plan
 UsageError: --no-sample shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -4609,28 +4614,6 @@ git ls-files --error-unmatch -- test.project.json
 - 1 line
 @@ after == ran
 - 4 lines
-
-== 629ba41d: changes from no flags
-@@ after   kind = "place" (--kind)
-- 1 line
-@@ after summary:
-- 1 line
-+   Project: roblox-ts, 2 places, from arena.project.json and lobby.project.json
-@@ after   Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to arena.rogen.json.
-@@ after   Left out src/lobby with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Syncing from out, where roblox-ts compiles to.
-@@ after   Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
-+   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to lobby.rogen.json.
-@@ after   directory: (here)
-+   run: npx rbxtsc -w
-@@ after   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-- 1 line
-+ file .gitignore -> d320679a
-@@ after file AGENTS.md -> fe6eea75
-- 2 lines
-+ file arena.rogen.json -> d1e0a469
-+ file lobby.rogen.json -> 99a3ed0d
 
 == 638b974f: changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)
@@ -6075,6 +6058,28 @@ rojo --version
 - 1 line
 + file default.rogen.json -> a6611ecc
 
+== a661f416: changes from no flags
+@@ after   kind = "place" (--kind)
+- 1 line
+@@ after summary:
+- 1 line
++   Project: roblox-ts, 2 places, from arena.project.json and lobby.project.json
+@@ after   Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to arena.rogen.json.
+@@ after   Left out src/lobby with "globIgnorePaths" in arena.rogen.json, since arena.project.json doesn't mount it.
++   Syncing from out, where roblox-ts compiles to.
+@@ after   Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
++   Added include at ReplicatedStorage/rbxts_include and node_modules/@rbxts at ReplicatedStorage/rbxts_include/node_modules/@rbxts to lobby.rogen.json.
+@@ after   directory: (here)
++   run: npx rbxtsc -w
+@@ after   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+- 1 line
++ file .gitignore -> d320679a
+@@ after file AGENTS.md -> fe6eea75
+- 2 lines
++ file arena.rogen.json -> d1e0a469
++ file lobby.rogen.json -> 99a3ed0d
+
 == a6635523: changes from no flags
 @@ after   kind = "place" (--kind)
 - 1 line
@@ -6262,6 +6267,53 @@ rojo --version
 @@ after file src/.gitkeep -> e9823a76
 - 1 line
 
+== adb22ca9: changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: arena.project.json,lobby.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, 2 places, from arena.project.json and lobby.project.json
++   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
++   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
+@@ after configs:
+- 1 line
++   arena.rogen.json
++   lobby.rogen.json
+@@ after notes:
+- 1 line
++   Lifting arena.project.json into arena.rogen.json, since Rogen replaces arena.project.json on every write.
++   Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
++   Left out src/lobby with "globIgnorePaths" in arena.rogen.json, since arena.project.json doesn't mount it.
++   Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
++   Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
++   Left out src/arena with "globIgnorePaths" in lobby.rogen.json, since lobby.project.json doesn't mount it.
++   Rojo couldn't read arena.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
++   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   directory: (here)
+- 2 lines
++   run: rogen serve arena
++   run: rogen serve lobby
++   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file arena.rogen.json -> 070fdc7c
++ file lobby.rogen.json -> 87256c6c
+@@ after == ran
++ git ls-files --error-unmatch -- arena.project.json
++ git ls-files --error-unmatch -- lobby.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts arena.project.json
++ rojo --version
++ rojo sourcemap --include-non-scripts lobby.project.json
+
 == addc3abd: changes from no flags
 @@ after   Left out ReplicatedStorage, since it points into src and Rogen generates that code now.
 - 1 line
@@ -6340,6 +6392,19 @@ git ls-files --error-unmatch -- default.project.json
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 2dbb8ae1
+
+== b28fd083: changes from no flags
+@@ after   Left out src/arena with "globIgnorePaths" in lobby.rogen.json, since lobby.project.json doesn't mount it.
+- 2 lines
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from arena.project.json.
++   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
+@@ after   directory: (here)
++   setup: Run 'rokit install' to install Rojo.
++   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
+@@ after file AGENTS.md -> fe6eea75
++ file rokit.toml -> f9e06389
+@@ after git ls-files --error-unmatch -- lobby.project.json
+- 5 lines
 
 == b2933c1e: whole plan
 UsageError: --no-sample shapes a new config, and init migrates a Rogen 1 config here. Leave the flag out; edit the configs init writes, then run 'rogen check'.
@@ -6498,24 +6563,6 @@ git ls-files --error-unmatch -- Packages
 + file rokit.toml -> f9e06389
 @@ after git ls-files --error-unmatch -- default.project.json
 - 3 lines
-
-== bb6a54d6: changes from no flags
-@@ after asked: false
-- 1 line
-+ gitInit: false
-@@ after   Left out src/arena with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-- 2 lines
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from arena.project.json.
-+   Rojo isn't available here, so init couldn't check that the lifted config builds what Rojo builds from lobby.project.json.
-@@ after   directory: (here)
-+   setup: Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
-+   setup: Run 'rogen plugin install' to install Rojo's Studio plugin.
-@@ after file AGENTS.md -> fe6eea75
-+ file rokit.toml -> f9e06389
-@@ after file items: as planned
-- 1 line
-@@ after == ran
-- 7 lines
 
 == bbcb50a4: whole plan
 action: migrate
@@ -6743,53 +6790,6 @@ UsageError: --places shapes a new config, and init migrates 2 Rogen 1 configs he
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 0b02fd62
-
-== c4fa8eaa: changes from the plan of init/sample-luau
-@@ after (start)
-- 1 line
-+ action: lift
-@@ after gitInit: true
-+ liftedFrom: arena.project.json,lobby.project.json
-@@ after   language = "luau" (--language)
-- 2 lines
-@@ after summary:
-- 3 lines
-+   Project: Luau, 2 places, from arena.project.json and lobby.project.json
-+   Code: {"config":"arena.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","arena":"ServerScriptService/Arena","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-+   Code: {"config":"lobby.rogen.json","sourcePaths":["src"],"routes":{"shared":"ReplicatedStorage/Shared","lobby":"ServerScriptService/Lobby","server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","*":"ReplicatedStorage/Shared"}}
-@@ after configs:
-- 1 line
-+   arena.rogen.json
-+   lobby.rogen.json
-@@ after notes:
-- 1 line
-+   Lifting arena.project.json into arena.rogen.json, since Rogen replaces arena.project.json on every write.
-+   Left out ReplicatedStorage/Shared and ServerScriptService/Arena, since they point into src and Rogen generates that code now.
-+   Left out src/lobby with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Lifting lobby.project.json into lobby.rogen.json, since Rogen replaces lobby.project.json on every write.
-+   Left out ReplicatedStorage/Shared and ServerScriptService/Lobby, since they point into src and Rogen generates that code now.
-+   Left out src/arena with "globIgnorePaths", since Rojo ignored it. To route it, remove it from "globIgnorePaths".
-+   Rojo couldn't read arena.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-+   Rojo couldn't read lobby.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
-@@ after   directory: (here)
-- 2 lines
-+   run: rogen serve arena
-+   run: rogen serve lobby
-+   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-@@ after file .gitignore -> 76805639
-- 4 lines
-@@ after file AGENTS.md -> fe6eea75
-- 1 line
-+ file arena.rogen.json -> 070fdc7c
-+ file lobby.rogen.json -> 87256c6c
-@@ after == ran
-+ git ls-files --error-unmatch -- arena.project.json
-+ git ls-files --error-unmatch -- lobby.project.json
-@@ after rojo --version
-+ rojo --version
-+ rojo sourcemap --include-non-scripts arena.project.json
-+ rojo --version
-+ rojo sourcemap --include-non-scripts lobby.project.json
 
 == c55f9080: changes from no flags
 @@ after decided:

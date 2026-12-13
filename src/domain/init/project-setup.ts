@@ -19,6 +19,7 @@ import {
 	configFileName,
 } from "../config/config.js";
 import { RojoFile } from "../rojo/rojo.js";
+import { projectFileName } from "../rojo/rojo-project.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { Language, Mount, PlannedFile } from "../toolchain/toolchain.js";
 import { CarriedProject, CarriedTree, LiftedPlace } from "./carried-project.js";
@@ -53,6 +54,11 @@ interface ConfiguredProject {
 	readonly starting: StartingRoutes | undefined;
 	readonly tree: TreePlan;
 	readonly routes: Record<string, string> | undefined;
+}
+
+interface PlaceFile {
+	readonly from: string;
+	readonly project: StarterProject;
 }
 
 interface PlannedTogether {
@@ -141,16 +147,24 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 			: one.map(() => undefined);
 	}
 
-	private async placeFiles(): Promise<string[]> {
+	private async placeFiles(): Promise<PlaceFile[]> {
 		const { directory, questions } = this;
 		const { kind } = questions.choices;
-		if (directory.hasHandWrittenProject || (kind && kind !== "place"))
+		if (
+			directory.hasHandWrittenProject ||
+			directory.workspace.darkluaConfig !== undefined ||
+			(kind && kind !== "place")
+		)
 			return [];
-		return this.placesAmong(directory.otherProjectFiles());
+		return this.placesAmong(
+			directory
+				.otherProjectFiles()
+				.filter((file) => file === projectFileName(projectStem(file)))
+		);
 	}
 
 	private async liftPlaces(
-		files: readonly string[]
+		places: readonly PlaceFile[]
 	): Promise<
 		Result<CarriedProject[] | undefined, Diagnostic[] | UsageError>
 	> {
@@ -159,15 +173,14 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		const language = await questions.language(directory);
 		if (language.isErr()) return language;
 		if (language.value === undefined) return ok(undefined);
+		const files = places.map(({ from }) => from);
 		const projects: CarriedProject[] = [];
-		for (const from of files) {
-			const read = await this.reader.read(from);
-			if (read.isErr()) return err(read.error);
+		for (const { from, project } of places) {
 			const carried = await this.carried(
 				{
 					kind: "lift",
 					from,
-					project: await this.reader.withInitFolders(read.value),
+					project: await this.reader.withInitFolders(project),
 				},
 				kind,
 				language.value,
@@ -478,22 +491,28 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 		);
 	}
 
-	private async placesAmong(files: readonly string[]): Promise<string[]> {
-		const read = await Promise.all(
-			files.map((file) =>
-				tryWithAsync(() =>
-					this.fileSystemService.readFile(
-						path.join(this.directory.path, file)
-					)
+	private async placesAmong(files: readonly string[]): Promise<PlaceFile[]> {
+		const found: PlaceFile[] = [];
+		for (const from of files) {
+			const text = await tryWithAsync(() =>
+				this.fileSystemService.readFile(
+					path.join(this.directory.path, from)
 				)
+			);
+			const parsed = parse(text.unwrapOr(""));
+			const tree =
+				parsed.isOk() && isObject(parsed.value)
+					? getOwn(parsed.value, "tree")
+					: undefined;
+			const project = StarterProject.parse(text.unwrapOr(""));
+			if (
+				isObject(tree) &&
+				getOwn(tree, "$className") === "DataModel" &&
+				project.isOk()
 			)
-		);
-		return files.filter((_, at) => {
-			const parsed = parse(read[at].unwrapOr(""));
-			if (!parsed.isOk() || !isObject(parsed.value)) return false;
-			const tree = getOwn(parsed.value, "tree");
-			return isObject(tree) && getOwn(tree, "$className") === "DataModel";
-		});
+				found.push({ from, project: project.value });
+		}
+		return found;
 	}
 
 	private async codeOf(

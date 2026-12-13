@@ -998,16 +998,60 @@ describe("ProjectSetup ask", () => {
 			});
 		});
 
-		it("should refuse a place whose tree it can't read", async () => {
-			await expect(
-				askProject({
-					files: {
-						"lobby.project.json": {
-							tree: { $className: "DataModel", Lobby: 1 },
-						},
+		it("should leave alone a place file it can't read", async () => {
+			const { configs, notes } = await plan({
+				files: {
+					"arena.project.json": place,
+					"lobby.project.json": {
+						tree: { $className: "DataModel", Lobby: 1 },
 					},
-				})
-			).rejects.toThrow("init.projectUnreadable");
+				},
+			});
+
+			expect(configs).toEqual(["arena.rogen.json"]);
+			expect(notes).toContain(
+				"Left alone: lobby.project.json. Rojo runs a plain project file as it is."
+			);
+		});
+
+		it("should leave alone a place file written as JSONC", async () => {
+			const { configs } = await plan({
+				files: { "lobby.project.jsonc": place },
+			});
+
+			expect(configs).toEqual(["default.rogen.json"]);
+		});
+
+		it("should leave the places alone where Darklua processes the code", async () => {
+			const { configs } = await plan({
+				workspace: { ...luau, darkluaConfig: ".darklua.json" },
+				files: { "lobby.project.json": place },
+			});
+
+			expect(configs).toEqual(["default.rogen.json"]);
+		});
+
+		it("should say a sibling place's folder is left out since the file doesn't mount it", async () => {
+			const mounting = (folder: string) => ({
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerScriptService: { Main: { $path: `src/${folder}` } },
+				},
+			});
+			const { notes } = await plan({
+				files: {
+					"arena.project.json": mounting("arena"),
+					"lobby.project.json": mounting("lobby"),
+					"src/arena/Arena.server.luau": "",
+					"src/lobby/Lobby.server.luau": "",
+					"src/shared/Util.luau": "",
+				},
+			});
+
+			expect(notes).toContain(
+				'Left out src/lobby with "globIgnorePaths" in arena.rogen.json, since arena.project.json doesn\'t mount it.'
+			);
 		});
 
 		it("should name each place's release config after the place", async () => {

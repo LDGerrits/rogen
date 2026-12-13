@@ -63,6 +63,7 @@ export class LiftCheck {
 					: []),
 			],
 			plan.warnings.flatMap((warning) => {
+				if (warning.resource !== file) return [];
 				const node = narrowedNodeOf(warning);
 				return node === undefined ? [] : [node];
 			})
