@@ -213,6 +213,7 @@ export function createFakeRojo(): {
 	calls(): string[];
 	logFilters(): string[];
 	versionChecks(): number;
+	running(): number[];
 	dispose(): void;
 } {
 	if (WINDOWS)
@@ -235,6 +236,17 @@ export function createFakeRojo(): {
 		calls: () => lines("fake-rojo.calls"),
 		logFilters: () => lines("fake-rojo.env"),
 		versionChecks: () => lines("fake-rojo.versions").length,
+		running: () =>
+			lines("fake-rojo.pids")
+				.map(Number)
+				.filter((pid) => {
+					try {
+						process.kill(pid, 0);
+						return true;
+					} catch {
+						return false;
+					}
+				}),
 		dispose: () => {
 			for (const pid of lines("fake-rojo.pids")) {
 				try {
