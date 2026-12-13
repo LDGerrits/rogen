@@ -520,6 +520,35 @@ describe("NativeProcessService", () => {
 			expect(await alive()).toBe(false);
 		}, 20_000);
 
+		it("should end the process before it reports an exit, when what watches it dies alone", async () => {
+			const child = service.spawn(
+				node,
+				[
+					"-e",
+					"console.log(process.ppid); setInterval(() => {}, 1000)",
+				],
+				{ cwd: dir }
+			);
+			const keeper = await new Promise<number>((resolve) =>
+				child.onDidOutput(({ line }) => resolve(Number(line.trim())))
+			);
+			const pid = await pidOf(child);
+			const exited = exitOf(child);
+
+			process.kill(keeper, "SIGKILL");
+
+			await exited;
+			const alive = async () => {
+				for (let tries = 0; tries < 50; tries++) {
+					if (!service.isRunning(pid)) return false;
+					await new Promise((resolve) => setTimeout(resolve, 20));
+				}
+				return true;
+			};
+			expect(await alive()).toBe(false);
+			child[Symbol.dispose]();
+		});
+
 		it("should hand the process neither a channel to this one nor the keeper's variable", async () => {
 			const child = service.spawn(
 				node,

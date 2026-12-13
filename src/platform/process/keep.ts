@@ -2,6 +2,9 @@ import { spawn, spawnSync } from "child_process";
 
 export const KEEPER_VARIABLE = "ROGEN_KEEPER";
 
+/** Rogen's last word as it exits: kill the program at once. */
+export const END_NOW_SIGNAL = "SIGUSR2";
+
 export interface KeptRun {
 	readonly command: string;
 	readonly args: readonly string[];
@@ -36,6 +39,7 @@ export function keep(): void {
 	for (const name of PRIVATE_VARIABLES) delete env[name];
 	if (!process.connected) process.exit(1);
 	const windows = process.platform === "win32";
+	const program: { pid?: number } = {};
 	const tell = (message: KeeperMessage, then: (sent: boolean) => void) => {
 		if (process.connected)
 			process.send?.(message, undefined, undefined, (error) =>
@@ -43,37 +47,32 @@ export function keep(): void {
 			);
 		else then(false);
 	};
-	const child = spawn(run.command, [...run.args], {
-		env,
-		stdio: "inherit",
-		windowsVerbatimArguments: run.windowsVerbatimArguments,
-		detached: !windows,
-		windowsHide: true,
-	});
 	const signalTree = (signal: NodeJS.Signals) => {
-		const { pid } = child;
-		if (pid === undefined) return;
+		if (program.pid === undefined) return;
 		try {
-			process.kill(-pid, signal);
+			process.kill(-program.pid, signal);
 		} catch {
 			// The group is gone already.
 		}
 	};
-	// Windows gives the program the console's Ctrl+C itself, and Node would
-	// end it there with no chance to stop.
+
 	const passOn = (signal: NodeJS.Signals) => {
+		// Windows gives the program the console's Ctrl+C itself, and Node
+		// would end it there with no chance to stop.
 		if (!windows) signalTree(signal);
 	};
+	// Node ends a process on a signal it has no listener for, so the
+	// listeners come before the program does.
 	for (const signal of PASSED_ON) process.on(signal, passOn);
+	if (!windows) process.on(END_NOW_SIGNAL, () => signalTree("SIGKILL"));
 
 	let orphaned = false;
 	const orphan = () => {
 		if (orphaned) return;
 		orphaned = true;
-		const { pid } = child;
-		if (pid === undefined) return;
+		if (program.pid === undefined) return;
 		if (windows) {
-			spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], {
+			spawnSync("taskkill", ["/pid", String(program.pid), "/T", "/F"], {
 				windowsHide: true,
 			});
 			process.exit(1);
@@ -83,15 +82,23 @@ export function keep(): void {
 	};
 	process.once("disconnect", orphan);
 
+	const child = spawn(run.command, [...run.args], {
+		env,
+		stdio: "inherit",
+		windowsVerbatimArguments: run.windowsVerbatimArguments,
+		detached: !windows,
+		windowsHide: true,
+	});
+	program.pid = child.pid;
 	// A Rogen that died while the keeper started fails the send before the
 	// channel reports that it closed.
-	if (child.pid !== undefined)
-		tell({ pid: child.pid }, (sent) => {
+	if (program.pid !== undefined)
+		tell({ pid: program.pid }, (sent) => {
 			if (!sent) orphan();
 		});
 
 	child.once("error", (error: NodeJS.ErrnoException) => {
-		if (child.pid !== undefined) return;
+		if (program.pid !== undefined) return;
 		const { message, code } = error;
 		tell({ error: { message, ...(code !== undefined && { code }) } }, () =>
 			process.exit(1)

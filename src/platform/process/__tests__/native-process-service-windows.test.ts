@@ -253,6 +253,19 @@ describe("NativeProcessService on Windows", () => {
 		running[Symbol.dispose]();
 	});
 
+	it("should have nothing to kill once the keeper says the program couldn't start", async () => {
+		const running = service.spawn("rojo", [], { cwd: "C:\\repo" });
+		const exited = exitOf(running);
+		child.emit("message", { error: { message: "spawn rojo ENOENT" } });
+
+		service.killAll();
+
+		expect(spawnSync).not.toHaveBeenCalled();
+		child.end(1);
+		expect((await exited).error?.message).toBe("spawn rojo ENOENT");
+		running[Symbol.dispose]();
+	});
+
 	it("should end the process tree of an id with taskkill", async () => {
 		await service.terminateTree(77);
 

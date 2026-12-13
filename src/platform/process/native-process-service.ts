@@ -1,12 +1,18 @@
 import * as childProcess from "child_process";
 import fs from "fs/promises";
 import path from "path";
+import { DeferredPromise } from "../../base/async.js";
 import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, ToolError, onUnexpectedError } from "../../base/errors.js";
 import { Emitter, Event, NullEvent } from "../../base/event.js";
 import { isWindows } from "../../base/platform.js";
 import { Result, err, ok } from "../../base/result.js";
-import { KEEPER_VARIABLE, KeeperMessage, KeptRun } from "./keep.js";
+import {
+	END_NOW_SIGNAL,
+	KEEPER_VARIABLE,
+	KeeperMessage,
+	KeptRun,
+} from "./keep.js";
 import { keeperScript } from "./keeper-script.js";
 import { LineBuffer } from "./line-buffer.js";
 import {
@@ -130,6 +136,24 @@ function endTree(pid: number): NodeJS.Timeout | undefined {
 	return setTimeout(() => signalTree(pid, "SIGKILL"), KILL_GRACE_MS);
 }
 
+/** Kills the process and what it started, at once. */
+function killTree(pid: number): void {
+	if (isWindows)
+		childProcess.spawnSync("taskkill", taskkillTree(pid), {
+			windowsHide: true,
+		});
+	else signalTree(pid, "SIGKILL");
+}
+
+function isAlive(pid: number): boolean {
+	try {
+		process.kill(pid, 0);
+		return true;
+	} catch (error) {
+		return (error as NodeJS.ErrnoException).code === "EPERM";
+	}
+}
+
 function groupExists(pid: number): boolean {
 	try {
 		process.kill(-pid, 0);
@@ -188,6 +212,17 @@ class RunningChildren {
 	}
 }
 
+/**
+ * The program a keeper runs, as Rogen knows it: starting until the keeper
+ * names it or says why it couldn't start, then running, until the keeper
+ * exits.
+ */
+type KeptProgram =
+	| { readonly stage: "starting" }
+	| { readonly stage: "running"; readonly pid: number }
+	| { readonly stage: "refused"; readonly error: Error }
+	| { readonly stage: "ended"; readonly pid: number | undefined };
+
 class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	private readonly _onDidOutput = this._register(new Emitter<OutputLine>());
 	readonly onDidOutput: Event<OutputLine> = this._onDidOutput.event;
@@ -199,22 +234,21 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 		readonly lines: LineBuffer;
 		readonly stream: OutputLine["stream"];
 	}[] = [];
-	private exit: ProcessExit | undefined;
+	private program: KeptProgram = { stage: "starting" };
+	private readonly settled = new DeferredPromise<void>();
 	private readonly exited: Promise<ProcessExit>;
 	private terminating: Promise<ProcessExit> | undefined;
-	private programPid: number | undefined;
-	private readonly started: Promise<void>;
 
 	constructor(
-		private readonly child: childProcess.ChildProcess,
+		private readonly keeper: childProcess.ChildProcess,
 		running: RunningChildren
 	) {
 		super();
 		running.add(this);
-		onChildEndEvenIfDisposed(child, () => running.delete(this));
+		onChildEndEvenIfDisposed(keeper, () => running.delete(this));
 		for (const [stream, name] of [
-			[child.stdout, "stdout"],
-			[child.stderr, "stderr"],
+			[keeper.stdout, "stdout"],
+			[keeper.stderr, "stderr"],
 		] as const) {
 			const lines = new LineBuffer();
 			this.lineBuffers.push({ lines, stream: name });
@@ -223,25 +257,34 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 				for (const line of lines.push(text)) this.output(line, name);
 			});
 		}
-		let relayed: Error | undefined;
-		let markStarted!: () => void;
-		this.started = new Promise((resolve) => (markStarted = resolve));
-		child.on("message", (message: KeeperMessage) => {
-			if ("pid" in message) {
-				this.programPid = message.pid;
-				markStarted();
-			} else
-				relayed = Object.assign(new Error(message.error.message), {
-					code: message.error.code,
-				});
+		keeper.on("message", (message: KeeperMessage) => {
+			this.program =
+				"pid" in message
+					? { stage: "running", pid: message.pid }
+					: {
+							stage: "refused",
+							error: Object.assign(
+								new Error(message.error.message),
+								{
+									code: message.error.code,
+								}
+							),
+						};
+			this.settled.complete();
 		});
 		this.exited = new Promise((resolve) => {
 			const finish = (ended: ProcessExit) => {
-				if (this.exit) return;
-				const exit: ProcessExit = relayed
-					? { code: null, signal: null, error: relayed }
-					: ended;
-				this.exit = exit;
+				const { program } = this;
+				if (program.stage === "ended") return;
+				const exit: ProcessExit =
+					program.stage === "refused"
+						? { code: null, signal: null, error: program.error }
+						: ended;
+				this.program = {
+					stage: "ended",
+					pid: program.stage === "running" ? program.pid : undefined,
+				};
+				this.settled.complete();
 				resolve(exit);
 				for (const { lines, stream } of this.lineBuffers) {
 					const last = lines.flush();
@@ -249,7 +292,8 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 				}
 				this._onDidExit.fire(exit);
 			};
-			child.once("exit", (code, signal) => {
+			keeper.once("exit", (code, signal) => {
+				this.killProgramLeftUnwatched();
 				const exit: ProcessExit = {
 					code,
 					signal,
@@ -259,24 +303,27 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 						}),
 				};
 				const timer = setTimeout(() => {
-					child.stdout?.destroy();
-					child.stderr?.destroy();
+					keeper.stdout?.destroy();
+					keeper.stderr?.destroy();
 					finish(exit);
 				}, DRAIN_MS);
-				child.once("close", () => {
+				keeper.once("close", () => {
 					clearTimeout(timer);
 					finish(exit);
 				});
 			});
-			child.once("error", (error) => {
-				if (child.pid === undefined)
+			keeper.once("error", (error) => {
+				if (keeper.pid === undefined)
 					finish({ code: null, signal: null, error });
 			});
 		});
 	}
 
 	get pid(): number | undefined {
-		return this.programPid;
+		const { program } = this;
+		return program.stage === "running" || program.stage === "ended"
+			? program.pid
+			: undefined;
 	}
 
 	private output(line: string, stream: OutputLine["stream"]): void {
@@ -289,10 +336,10 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	}
 
 	private async end(): Promise<ProcessExit> {
-		await Promise.race([this.started, this.exited]);
-		const pid = this.programPid;
-		if (this.exit || pid === undefined) return this.exited;
-		const timer = endTree(pid);
+		await this.settled.p;
+		const { program } = this;
+		if (program.stage !== "running") return this.exited;
+		const timer = endTree(program.pid);
 		try {
 			return await this.exited;
 		} finally {
@@ -301,14 +348,22 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	}
 
 	kill(): void {
-		const pid = this.programPid ?? this.child.pid;
-		if (pid === undefined || this.exit) return;
-		if (isWindows)
-			childProcess.spawnSync("taskkill", taskkillTree(pid), {
-				windowsHide: true,
-			});
-		else if (this.programPid === undefined) this.child.kill("SIGTERM");
-		else signalTree(pid, "SIGKILL");
+		const { program } = this;
+		if (program.stage === "running") killTree(program.pid);
+		else if (program.stage === "starting") this.killThroughKeeper();
+	}
+
+	private killProgramLeftUnwatched(): void {
+		const { program } = this;
+		if (program.stage === "running" && isAlive(program.pid))
+			killTree(program.pid);
+	}
+
+	private killThroughKeeper(): void {
+		const { pid } = this.keeper;
+		if (pid === undefined) return;
+		if (isWindows) killTree(pid);
+		else this.keeper.kill(END_NOW_SIGNAL);
 	}
 
 	override [Symbol.dispose](): void {
@@ -452,12 +507,7 @@ export class NativeProcessService implements ProcessService {
 	}
 
 	isRunning(pid: number): boolean {
-		try {
-			process.kill(pid, 0);
-			return true;
-		} catch (error) {
-			return (error as NodeJS.ErrnoException).code === "EPERM";
-		}
+		return isAlive(pid);
 	}
 
 	killAll(): void {
