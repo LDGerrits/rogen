@@ -34,6 +34,7 @@ export const layoutOf = (
 	moduleFolders: [],
 	rootScripts: [],
 	templateFolders: [],
+	serviceFolders: [],
 });
 
 export function directoryOf(spec: DirectorySpec = {}): InitDirectory {

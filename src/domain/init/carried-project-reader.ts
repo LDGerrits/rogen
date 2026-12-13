@@ -3,7 +3,7 @@ import { UsageError } from "../../base/errors.js";
 import { Result, err, ok } from "../../base/result.js";
 import { joinedWithAnd } from "../../base/strings.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-import { DEFAULT_PROJECT_FILE } from "../config/config.js";
+import { DEFAULT_PROJECT_FILE, DEFAULT_SOURCE_PATH } from "../config/config.js";
 import { Language } from "../toolchain/toolchain.js";
 import { CarriedProject, CarriedTree, LiftedPlace } from "./carried-project.js";
 import { CodeFinder } from "./code-finder.js";
@@ -80,16 +80,18 @@ export class CarriedProjectReader {
 			? undefined
 			: directory.workspace.darkluaConfig;
 		const code =
-			lifted && !language.compiler
-				? await this.instantiationService
-						.createInstance(MountedCode, directory.path)
-						.find(
-							lifted,
-							[...directory.workspace.packageDirs],
-							directory.layout.codeFolders,
-							processorConfig !== undefined
-						)
-				: undefined;
+			tree.kind === "inferred" && tree.layout === "services"
+				? { sourcePaths: [DEFAULT_SOURCE_PATH], folders: [] }
+				: lifted && !language.compiler
+					? await this.instantiationService
+							.createInstance(MountedCode, directory.path)
+							.find(
+								lifted,
+								[...directory.workspace.packageDirs],
+								directory.layout.codeFolders,
+								processorConfig !== undefined
+							)
+					: undefined;
 		const sourcePaths = !lifted
 			? []
 			: code && (code.sourcePaths.length > 0 || code.keptOnly)
@@ -122,7 +124,7 @@ export class CarriedProjectReader {
 			...unmounted,
 		];
 		const outside =
-			tree.kind === "rojoTemplate"
+			tree.kind === "inferred"
 				? await codeReader.outside(
 						[
 							...sourcePaths,

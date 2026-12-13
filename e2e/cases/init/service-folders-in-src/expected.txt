@@ -1,0 +1,62 @@
+$ rogen init --non-interactive --no-sample
+exit 0
+stdout:
+  rogen init
+  src/ReplicatedStorage, src/ServerScriptService and src/StarterPlayer/StarterPlayerScripts are named after where their code goes, so default.rogen.json places each there.
+  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Initialized a git repository.
+  Wrote default.project.json.
+  Next steps
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 3 files.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  .git/
+  .gitignore
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "ReplicatedStorage": "ReplicatedStorage",
+    "ServerScriptService": "ServerScriptService",
+    "Server": "ServerScriptService",
+    "Client": "StarterPlayer/StarterPlayerScripts",
+    "Shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "src/StarterPlayer/StarterPlayerScripts"
+      }
+    }
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Modules: Folder
+      Config: ModuleScript  <- src/ReplicatedStorage/Modules/Config.luau
+  ServerScriptService: ServerScriptService
+    Main: Script  <- src/ServerScriptService/Main.server.luau
+    Services: Folder
+      DataService: ModuleScript  <- src/ServerScriptService/Services/DataService.luau
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      Main: LocalScript  <- src/StarterPlayer/StarterPlayerScripts/Main.client.luau

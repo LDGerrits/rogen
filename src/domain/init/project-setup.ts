@@ -228,18 +228,37 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 			: ok({ ...chosen, project: project.value });
 	}
 
+	private inferredTree():
+		| {
+				readonly layout: "rojoTemplate" | "services";
+				readonly project: StarterProject;
+		  }
+		| undefined {
+		const { templateFolders, serviceFolders } = this.directory.layout;
+		if (templateFolders.length > 0)
+			return {
+				layout: "rojoTemplate",
+				project: StarterProject.ofRojoTemplate(templateFolders),
+			};
+		if (serviceFolders.length > 0)
+			return {
+				layout: "services",
+				project: StarterProject.ofServiceFolders(serviceFolders),
+			};
+		return undefined;
+	}
+
 	private async resolveTree(
 		chosen: ReadChoice,
 		kind: InitKind
 	): Promise<Result<ProjectTree, UsageError>> {
 		const { reader } = this;
-		const { templateFolders } = this.directory.layout;
-		if (chosen.kind === "new" && kind === "place" && templateFolders.length)
+		const inferred = this.inferredTree();
+		if (chosen.kind === "new" && kind === "place" && inferred)
 			return ok({
-				kind: "rojoTemplate",
-				project: await reader.withInitFolders(
-					StarterProject.ofRojoTemplate(templateFolders)
-				),
+				kind: "inferred",
+				layout: inferred.layout,
+				project: await reader.withInitFolders(inferred.project),
 			});
 		if (chosen.kind === "new")
 			return ok(

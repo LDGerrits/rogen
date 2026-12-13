@@ -36,11 +36,12 @@ export type ProjectTree =
 			readonly project: StarterProject;
 	  }
 	| {
-			readonly kind: "rojoTemplate";
+			readonly kind: "inferred";
+			readonly layout: "rojoTemplate" | "services";
 			readonly project: StarterProject;
 	  };
 
-type LiftedTree = Extract<ProjectTree, { kind: "lift" | "rojoTemplate" }>;
+type LiftedTree = Extract<ProjectTree, { kind: "lift" | "inferred" }>;
 
 interface TreeInputs {
 	readonly tree: ProjectTree;
@@ -51,6 +52,11 @@ interface TreeInputs {
 	readonly bare: readonly string[];
 	readonly configFile: string;
 }
+
+export const namedAfterServices = (folders: readonly string[]): string =>
+	folders.length === 1
+		? `${folders[0]} is named after where its code goes`
+		: `${joinedWithAnd(folders)} are named after where their code goes`;
 
 export interface NarrowedMountWarning extends Diagnostic {
 	readonly narrowedNode: string;
@@ -78,7 +84,7 @@ export class TreePlan {
 	}: TreeInputs): TreePlan {
 		switch (tree.kind) {
 			case "lift":
-			case "rojoTemplate":
+			case "inferred":
 				return TreePlan.lifted(
 					tree,
 					mounts,
@@ -167,9 +173,7 @@ export class TreePlan {
 			[
 				...(tree.kind === "lift"
 					? []
-					: [
-							`${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, so ${configFile} places its folders where the project file of 'rojo init' does.`,
-						]),
+					: [TreePlan.layoutNote(tree, configFile)]),
 				...(unroutable.length > 0
 					? [
 							`Couldn't route ${joinedWithOr(
@@ -197,6 +201,16 @@ export class TreePlan {
 				...TreePlan.narrowedWarnings(resource, derived, landings),
 			]
 		);
+	}
+
+	private static layoutNote(
+		{ layout, project }: Extract<ProjectTree, { kind: "inferred" }>,
+		configFile: string
+	): string {
+		if (layout === "rojoTemplate")
+			return `${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, so ${configFile} places its folders where the project file of 'rojo init' does.`;
+		const folders = project.mountedFolders();
+		return `${namedAfterServices(folders)}, so ${configFile} places ${folders.length === 1 ? "it" : "each"} there.`;
 	}
 
 	private static narrowedWarnings(

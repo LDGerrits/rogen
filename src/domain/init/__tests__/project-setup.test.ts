@@ -205,6 +205,18 @@ describe("ProjectSetup ask, --places", () => {
 				"--places starts a new tree, and src is laid out as Rojo's place template, which init keeps. Leave --places out.",
 		});
 	});
+
+	it("should refuse it where the folders are named after services", async () => {
+		await expect(
+			askProject({
+				files: { "ServerScriptService/Main.server.luau": "" },
+				choices: { places: true },
+			})
+		).rejects.toMatchObject({
+			message:
+				"--places starts a new tree, and ServerScriptService is named after where its code goes, which init keeps. Leave --places out.",
+		});
+	});
 });
 
 describe("ProjectSetup ask, --sample", () => {

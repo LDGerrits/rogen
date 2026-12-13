@@ -1516,6 +1516,95 @@ describe("CoreInitService", () => {
 			});
 		});
 
+		describe("folders named after services without a project file", () => {
+			it("should say it places a folder named after a service there", async () => {
+				await write("ServerScriptService/Main.server.luau", "print(1)");
+
+				expect((await planOf())?.notes).toContain(
+					"ServerScriptService is named after where its code goes, so default.rogen.json places it there."
+				);
+			});
+
+			it.each([["src/"], [""]])(
+				"should get the config a lift of the project file that mounts them gets, in '%s'",
+				async (folder) => {
+					await write(
+						`${folder}ServerScriptService/Main.server.luau`,
+						"print(1)"
+					);
+					await write(
+						`${folder}ReplicatedStorage/Modules/Util.luau`,
+						"return 1"
+					);
+					await write(
+						`${folder}StarterPlayer/StarterPlayerScripts/Main.client.luau`,
+						"print(1)"
+					);
+
+					const planned = await planOf();
+					await lift({
+						ReplicatedStorage: {
+							$path: `${folder}ReplicatedStorage`,
+						},
+						ServerScriptService: {
+							$path: `${folder}ServerScriptService`,
+						},
+						StarterPlayer: {
+							StarterPlayerScripts: {
+								$path: `${folder}StarterPlayer/StarterPlayerScripts`,
+							},
+						},
+					});
+					const lifted = configOf(await planOf());
+
+					expect(configOf(planned)).toEqual({
+						...lifted,
+						name: "my-game",
+					});
+					expect(planned?.warnings).toEqual([]);
+				}
+			);
+		});
+
+		describe("folders named after services beside others", () => {
+			it("should route the folders beside them from src, as features", async () => {
+				await write(
+					"src/ServerScriptService/Main.server.luau",
+					"print(1)"
+				);
+				await write("src/Combat/server/Sword.server.luau", "print(1)");
+
+				const config = configOf(await planOf());
+
+				expect(config).toMatchObject({
+					sourcePaths: ["src"],
+					routes: {
+						ServerScriptService: "ServerScriptService",
+						server: "ServerScriptService",
+					},
+					tree: { $className: "DataModel" },
+				});
+			});
+
+			it("should keep src the source path where one folder is named after a service", async () => {
+				await write(
+					"src/ServerScriptService/Main.server.luau",
+					"print(1)"
+				);
+				await write("src/server/Main.server.luau", "print(1)");
+
+				const config = configOf(await planOf());
+
+				expect(config).toMatchObject({
+					sourcePaths: ["src"],
+					routes: {
+						ServerScriptService: "ServerScriptService",
+						server: "ServerScriptService",
+					},
+				});
+			});
+		});
+
 		it("should take the closest folder that holds every folder of code the project file mounts", async () => {
 			await lift({
 				ServerScriptService: { Server: { $path: "code/server" } },

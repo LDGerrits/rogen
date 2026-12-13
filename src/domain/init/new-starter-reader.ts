@@ -13,6 +13,7 @@ import { ProjectCodeReader } from "./project-code-reader.js";
 import { RobloxTsStarter } from "./roblox-ts-starter.js";
 import { SampleGame } from "./sample-game.js";
 import { StarterPlaces, StartingPlaces } from "./starter-places.js";
+import { namedAfterServices } from "./tree-plan.js";
 
 const LIFTED_HERE = `${DEFAULT_PROJECT_FILE} is here, which init lifts.`;
 
@@ -31,6 +32,8 @@ export function noPlacesBecause(
 		return `starts a new tree, and ${LIFTED_HERE} Move ${DEFAULT_PROJECT_FILE} away first, or leave --places out.`;
 	if (directory.layout.templateFolders.length > 0)
 		return `starts a new tree, and ${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, which init keeps. Leave --places out.`;
+	if (directory.layout.serviceFolders.length > 0)
+		return `starts a new tree, and ${namedAfterServices(directory.layout.serviceFolders)}, which init keeps. Leave --places out.`;
 	if (directory.holdsCode)
 		return `starts a new multi-place project, and this folder already has code. ${later}`;
 	return undefined;

@@ -1945,6 +1945,50 @@ exports[`CoreInitService plans init/scaffold-refuses-over should plan 1`] = `
 "
 `;
 
+exports[`CoreInitService plans init/service-folders-at-root should plan 1`] = `
+"changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, single place
+- 1 line
+@@ after   default.rogen.json
+- 2 lines
+@@ after notes:
+- 1 line
++   ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after where their code goes, so default.rogen.json places each there.
++   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file src/.gitkeep -> e9823a76
++ file .gitignore -> 1e3ec5ee
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 29948702
+@@ after == ran
++ git ls-files --error-unmatch -- Packages"
+`;
+
+exports[`CoreInitService plans init/service-folders-in-src should plan 1`] = `
+"changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, single place
+- 2 lines
++   Code: {"sourcePaths":["src"],"routes":{"ReplicatedStorage":"ReplicatedStorage","ServerScriptService":"ServerScriptService","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   src/ReplicatedStorage, src/ServerScriptService and src/StarterPlayer/StarterPlayerScripts are named after where their code goes, so default.rogen.json places each there.
+@@ after   run: rogen serve
+- 1 line
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 8ef62413"
+`;
+
 exports[`CoreInitService plans init/shaping-flag-beside-v1 should plan 1`] = `
 "whole plan
 action: migrate
@@ -3065,6 +3109,37 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
+== 29948702
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Packages": {
+  |         "$path": "Packages"
+  |       },
+  |       "$path": "ReplicatedStorage"
+  |     },
+  |     "ServerScriptService": {
+  |       "$path": "ServerScriptService"
+  |     },
+  |     "StarterPlayer": {
+  |       "StarterCharacterScripts": {
+  |         "$path": "StarterPlayer/StarterCharacterScripts"
+  |       }
+  |     }
+  |   }
+  | }
+
 == 2dbb8ae1
   | {
   |   "name": "my-game",
@@ -3686,6 +3761,30 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   },
   |   "tree": {
   |     "$className": "DataModel"
+  |   }
+  | }
+
+== 8ef62413
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "ReplicatedStorage": "ReplicatedStorage",
+  |     "ServerScriptService": "ServerScriptService",
+  |     "Server": "ServerScriptService",
+  |     "Client": "StarterPlayer/StarterPlayerScripts",
+  |     "Shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "StarterPlayer": {
+  |       "StarterPlayerScripts": {
+  |         "$path": "src/StarterPlayer/StarterPlayerScripts"
+  |       }
+  |     }
   |   }
   | }
 
