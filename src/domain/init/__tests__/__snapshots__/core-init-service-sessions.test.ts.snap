@@ -101,7 +101,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -183,7 +182,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -301,7 +299,6 @@ select language: Which language?
   initial: "luau"
   answered: roblox-ts
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -476,7 +473,6 @@ select places: One place or several?
   initial: "one"
   answered: several
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -566,7 +562,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (dismissed)
 select (no id): Create this project?
@@ -648,7 +643,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: no
 select (no id): Create this project?
@@ -814,7 +808,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -904,7 +897,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -1036,7 +1028,6 @@ select language: Which language?
   initial: "luau"
   answered: roblox-ts
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -1227,7 +1218,6 @@ select places: One place or several?
   initial: "one"
   answered: several
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -1320,7 +1310,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (dismissed)
 select (no id): Create this project?
@@ -1410,7 +1399,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: no
 select (no id): Create this project?
@@ -1720,7 +1708,6 @@ confirm sample: Add the Greeter sample?
   initial: true
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -1860,7 +1847,6 @@ confirm sample: Add the Greeter sample?
   initial: true
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -2073,7 +2059,6 @@ confirm sample: Add the Greeter sample?
   initial: true
   answered: no
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -2158,7 +2143,6 @@ confirm sample: Add the Greeter sample?
   initial: true
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (dismissed)
 select (no id): Create this project?
@@ -2298,7 +2282,6 @@ confirm sample: Add the Greeter sample?
   initial: true
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: no
 select (no id): Create this project?
@@ -2523,7 +2506,6 @@ select language: Which language?
   initial: "luau"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Set up Rogen in this project?
@@ -2621,7 +2603,6 @@ select language: Which language?
   initial: "luau"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Set up Rogen in this project?
@@ -2760,7 +2741,6 @@ select language: Which language?
   initial: "luau"
   answered: roblox-ts
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Set up Rogen in this project?
@@ -2870,7 +2850,6 @@ select language: Which language?
   initial: "luau"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (dismissed)
 select (no id): Set up Rogen in this project?
@@ -2968,7 +2947,6 @@ select language: Which language?
   initial: "luau"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: no
 select (no id): Set up Rogen in this project?
@@ -3159,7 +3137,6 @@ select language: Which language?
   initial: "roblox-ts"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -3255,7 +3232,6 @@ select language: Which language?
   initial: "roblox-ts"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -3399,7 +3375,6 @@ select places: One place or several?
   initial: "one"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Create this project?
@@ -3483,7 +3458,6 @@ select language: Which language?
   initial: "roblox-ts"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (dismissed)
 select (no id): Create this project?
@@ -3579,7 +3553,6 @@ select language: Which language?
   initial: "roblox-ts"
   answered: (default)
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: no
 select (no id): Create this project?
@@ -3769,7 +3742,6 @@ select (no id): Migrate this project?
   initial: "yes"
   answered: customize
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Migrate this project?
@@ -3864,7 +3836,6 @@ select (no id): Migrate this project?
   initial: "yes"
   answered: customize
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (default)
 select (no id): Migrate this project?
@@ -3912,7 +3883,6 @@ select (no id): Migrate this project?
   initial: "yes"
   answered: customize
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: (dismissed)
 select (no id): Migrate this project?
@@ -4007,7 +3977,6 @@ select (no id): Migrate this project?
   initial: "yes"
   answered: customize
 confirm agentRules: Add Rogen's rules for coding agents to AGENTS.md?
-  description| About 10 lines that every agent reads in this repo.
   initial: true
   answered: no
 select (no id): Migrate this project?

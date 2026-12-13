@@ -102,7 +102,6 @@ export class InitQuestions {
 		return this.view(false).confirm({
 			id: "agentRules",
 			message: `Add Rogen's rules for coding agents to ${fileName}?`,
-			description: "About 10 lines that every agent reads in this repo.",
 			initialValue: true,
 		});
 	}
