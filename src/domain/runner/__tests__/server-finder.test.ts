@@ -3,7 +3,9 @@ import { MemoryFileSystemService } from "../../../platform/file-system/memory-fi
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { CoreToolLocator } from "../../toolchain/core-tool-locator.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
+import { ok } from "../../../base/result.js";
 import { ServerFinder } from "../server-finder.js";
+import { VersionCheck } from "../version-check.js";
 import { toolchainOf } from "../../toolchain/__tests__/toolchain-of.js";
 
 const ROJO_VERSION = { code: 0, stdout: "Rojo 7.7.1\n", stderr: "" };
@@ -84,6 +86,74 @@ describe("ServerFinder", () => {
 		await finder.find("/repo/game", "/repo/game", controller.signal);
 
 		expect(processes.execs[0].signal).toBe(controller.signal);
+	});
+
+	describe("the version check", () => {
+		let checks: VersionCheck[];
+
+		beforeEach(() => {
+			processes.installed.set("rojo", "/usr/bin/rojo");
+			checks = [];
+			finder.onDidStartCheck((check) => checks.push(check));
+		});
+
+		it("should report the check from its start, with what the program prints on stderr, to its end", async () => {
+			const printed: string[] = [];
+			let ended = false;
+			finder.onDidStartCheck((check) => {
+				check.onDidPrint((line) => printed.push(line));
+				check.onDidEnd(() => (ended = true));
+			});
+			processes.exec = async (_file, _args, options) => {
+				expect(checks).toHaveLength(1);
+				expect(ended).toBe(false);
+				options.onStderrLine?.("Installing rojo v7.7.1...");
+				return ok(ROJO_VERSION);
+			};
+
+			expect((await find()).unwrap().version).toBe("7.7.1");
+			expect(printed).toEqual(["Installing rojo v7.7.1..."]);
+			expect(ended).toBe(true);
+		});
+
+		it("should end the check when the program fails to start", async () => {
+			let ended = false;
+			finder.onDidStartCheck((check) =>
+				check.onDidEnd(() => (ended = true))
+			);
+
+			await find();
+
+			expect(ended).toBe(true);
+		});
+
+		it("should quote the error a toolchain manager printed after its progress", async () => {
+			processes.outputs.set("/usr/bin/rojo", {
+				code: 1,
+				stdout: "",
+				stderr: "Downloading rojo v7.7.1...\nERROR download failed: timed out\n",
+			});
+
+			const diagnostic = await diagnosticOf();
+
+			expect(diagnostic.message).toMatch(
+				/^'rojo --version' failed: ERROR download failed: timed out\. /
+			);
+		});
+
+		it("should quote the first line when no line names an error", async () => {
+			processes.outputs.set("/usr/bin/rojo", {
+				code: 1,
+				stdout: "",
+				stderr: "No such tool\nRun rokit install\n",
+			});
+
+			const diagnostic = await diagnosticOf();
+
+			expect(diagnostic.message).toMatch(
+				/^'rojo --version' failed: No such tool\. /
+			);
+		});
 	});
 
 	it("should say to install a server that is pinned but not installed", async () => {
