@@ -57,6 +57,7 @@ export interface OutputLine {
 }
 
 export interface ChildProcess extends Disposable {
+	/** Undefined until the program has started, and for one that couldn't. */
 	readonly pid: number | undefined;
 	readonly onDidOutput: Event<OutputLine>;
 	readonly onDidExit: Event<ProcessExit>;
