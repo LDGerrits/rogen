@@ -119,6 +119,46 @@ describe("InitSummary", () => {
 		]);
 	});
 
+	it("should list the routes every config has alike once, above each config's own", () => {
+		const place = (name: string, sourcePaths: string[]) => ({
+			area: "Code" as const,
+			routes: {
+				config: `${name}.rogen.json`,
+				sourcePaths,
+				routes: {
+					shared: "ReplicatedStorage/Shared",
+					[name]: `ServerScriptService/${name}`,
+					"*": "ReplicatedStorage/Shared",
+				},
+			},
+		});
+		const routesOf = (summary: InitPlan["summary"]) =>
+			InitSummary.lines(planOf({ summary })).slice(0, -2);
+
+		expect(
+			routesOf([place("arena", ["src"]), place("lobby", ["src"])])
+		).toEqual([
+			"Every place: src",
+			"  shared       → ReplicatedStorage/Shared",
+			"  other files  → ReplicatedStorage/Shared",
+			"arena.rogen.json",
+			"  arena        → ServerScriptService/arena",
+			"lobby.rogen.json",
+			"  lobby        → ServerScriptService/lobby",
+		]);
+		expect(
+			routesOf([place("arena", ["src/arena"]), place("lobby", ["src"])])
+		).toEqual([
+			"Every place",
+			"  shared       → ReplicatedStorage/Shared",
+			"  other files  → ReplicatedStorage/Shared",
+			"arena.rogen.json: src/arena",
+			"  arena        → ServerScriptService/arena",
+			"lobby.rogen.json: src",
+			"  lobby        → ServerScriptService/lobby",
+		]);
+	});
+
 	it("should list the configs first and each folder once, and name the files it edits apart", () => {
 		const lines = InitSummary.lines(
 			planOf({

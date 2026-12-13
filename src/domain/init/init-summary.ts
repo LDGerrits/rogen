@@ -32,21 +32,80 @@ function headline(plan: InitPlan): string | undefined {
 	return parts.length > 0 ? parts.join(", ") : undefined;
 }
 
-function routeLines({ config, sourcePaths, routes }: SummaryRoutes): string[] {
+type RouteRow = readonly [string, string];
+
+interface RouteBlock {
+	readonly heading: string | undefined;
+	readonly rows: readonly RouteRow[];
+}
+
+const EVERY_PLACE = "Every place";
+
+function rowsOf(routes: SummaryRoutes["routes"]): RouteRow[] {
 	const { [DeclaredKeys.FALLBACK_ROUTE]: rest, ...keyed } = routes;
-	const rows: [string, string][] = [
-		...Object.entries(keyed),
-		...(rest ? [[OTHER_FILES, rest] as [string, string]] : []),
-	];
-	const where = sourcePaths.join(", ");
-	const heading = config && where ? `${config}: ${where}` : (config ?? where);
-	const keyWidth = Math.max(...rows.map(([key]) => key.length));
 	return [
+		...Object.entries(keyed),
+		...(rest ? [[OTHER_FILES, rest] as const] : []),
+	];
+}
+
+const headingOf = (label: string | undefined, where: string) =>
+	(label && where ? `${label}: ${where}` : (label ?? where)) || undefined;
+
+/**
+ * One block for each config, and with several, the routes every config has
+ * alike in a block of their own above them.
+ */
+function routeBlocks(summaries: readonly SummaryRoutes[]): RouteBlock[] {
+	const configs = summaries.map(({ config, sourcePaths, routes }) => ({
+		config,
+		where: sourcePaths.join(", "),
+		rows: rowsOf(routes),
+	}));
+	if (configs.length < 2)
+		return configs.map(({ config, where, rows }) => ({
+			heading: headingOf(config, where),
+			rows,
+		}));
+	const [first] = configs;
+	const shared = first.rows.filter(([key, target]) =>
+		configs.every(({ rows }) =>
+			rows.some(([other, at]) => other === key && at === target)
+		)
+	);
+	const sameWhere = configs.every(({ where }) => where === first.where);
+	return [
+		...(shared.length > 0 || sameWhere
+			? [
+					{
+						heading: headingOf(
+							EVERY_PLACE,
+							sameWhere ? first.where : ""
+						),
+						rows: shared,
+					},
+				]
+			: []),
+		...configs.map(({ config, where, rows }) => ({
+			heading: headingOf(config, sameWhere ? "" : where),
+			rows: rows.filter(
+				([key]) => !shared.some(([other]) => other === key)
+			),
+		})),
+	];
+}
+
+function routeLines(summaries: readonly SummaryRoutes[]): string[] {
+	const blocks = routeBlocks(summaries);
+	const keyWidth = Math.max(
+		...blocks.flatMap(({ rows }) => rows.map(([key]) => key.length))
+	);
+	return blocks.flatMap(({ heading, rows }) => [
 		...(heading ? [heading] : []),
 		...rows.map(
 			([key, target]) => `  ${key.padEnd(keyWidth)}  → ${target}`
 		),
-	];
+	]);
 }
 
 /** The folder a file lands in, or the file itself at the root. */
@@ -63,8 +122,10 @@ export class InitSummary {
 		const sections: string[][] = [];
 		const title = headline(plan);
 		if (title) sections.push([title]);
-		const routes = plan.summary.flatMap((row) =>
-			row.area === "Code" ? routeLines(row.routes) : []
+		const routes = routeLines(
+			plan.summary.flatMap((row) =>
+				row.area === "Code" ? [row.routes] : []
+			)
 		);
 		if (routes.length > 0) sections.push(routes);
 
