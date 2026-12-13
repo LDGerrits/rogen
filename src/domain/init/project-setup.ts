@@ -1,10 +1,15 @@
 import path from "path";
 import { JsoncComments } from "../../base/jsonc-comments.js";
+import { DOCS_URL } from "../../platform/product/product-service.js";
 import { UsageError } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { parse } from "../../base/jsonc.js";
 import { getOwn, isObject } from "../../base/objects.js";
-import { joinedBriefly, joinedWithAnd } from "../../base/strings.js";
+import {
+	commandWith,
+	joinedBriefly,
+	joinedWithAnd,
+} from "../../base/strings.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
@@ -76,6 +81,7 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 	private readonly reader: ProjectReader;
 	private readonly carried: CarriedProjectReader;
 	private readonly starter: NewStarterReader;
+	private unliftedPlaces: readonly string[] = [];
 
 	constructor(
 		private readonly directory: InitDirectory,
@@ -115,17 +121,16 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 	private async placeFiles(): Promise<PlaceFile[]> {
 		const { directory, questions } = this;
 		const { kind } = questions.choices;
-		if (
-			directory.hasHandWrittenProject ||
-			directory.workspace.darkluaConfig !== undefined ||
-			(kind && kind !== "place")
-		)
+		if (directory.hasHandWrittenProject || (kind && kind !== "place"))
 			return [];
-		return this.placesAmong(
+		const places = await this.placesAmong(
 			directory
 				.otherProjectFiles()
 				.filter((file) => file === projectFileName(projectStem(file)))
 		);
+		if (directory.workspace.darkluaConfig === undefined) return places;
+		this.unliftedPlaces = places.map(({ from }) => from);
+		return [];
 	}
 
 	private async liftPlaces(
@@ -433,7 +438,11 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 					: []),
 			],
 			...(others.length > 0 && {
-				othersNote: `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is.`,
+				othersNote: this.othersNote(
+					others,
+					project.configFile,
+					sourcePaths
+				),
 			}),
 			...(compiler &&
 				compiledPath && {
@@ -452,6 +461,17 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 						)
 					: [],
 		});
+	}
+
+	private othersNote(
+		others: readonly string[],
+		configFile: string,
+		sourcePaths: readonly string[]
+	): string {
+		const left = `Left alone: ${others.join(", ")}. Rojo runs a plain project file as it is`;
+		const places = this.unliftedPlaces;
+		if (places.length === 0) return `${left}.`;
+		return `${left}, and init lifts no place beside ${this.directory.workspace.darkluaConfig}. ${configFile} is a new place that routes all of ${joinedWithAnd(sourcePaths)}, so it holds the code of ${joinedWithAnd(places)} together and is none of them. Serve one place with '${commandWith("rogen serve", projectStem(places[0]))}', and move a place to Rogen as ${DOCS_URL}/multi-place#move-rojo-places says.`;
 	}
 
 	private uninstalledPackages(project: SetupProject) {

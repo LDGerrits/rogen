@@ -586,6 +586,18 @@ describe("ProjectSetup plan", () => {
 				);
 			});
 
+			it("should say a new config holds the code of the places it leaves alone beside a .darklua.json", async () => {
+				const { configs, notes } = await plan({
+					files: places,
+					workspace: { ...luau, darkluaConfig: ".darklua.json" },
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
+				expect(notes).toContainEqual(
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is, and init lifts no place beside .darklua.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json and match.project.json together and is none of them. Serve one place with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says."
+				);
+			});
+
 			it("should leave them alone beside default.project.json, which init lifts", async () => {
 				const { configs, notes } = await plan({
 					files: { ...places, "default.project.json": place },

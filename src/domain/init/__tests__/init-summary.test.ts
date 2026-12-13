@@ -113,9 +113,9 @@ describe("InitSummary", () => {
 		);
 
 		expect(lines.slice(0, 3)).toEqual([
+			"b.rogen.json",
 			"a.rogen.json: src",
 			"  Server  → ServerScriptService",
-			"b.rogen.json",
 		]);
 	});
 
@@ -157,6 +157,67 @@ describe("InitSummary", () => {
 			"lobby.rogen.json: src",
 			"  lobby        → ServerScriptService/lobby",
 		]);
+	});
+
+	describe("with places that have routes alike", () => {
+		const place = (
+			name: string,
+			sourcePaths: string[],
+			routes: Record<string, string> = {}
+		) => ({
+			area: "Code" as const,
+			routes: {
+				config: `${name}.rogen.json`,
+				sourcePaths,
+				routes: { shared: "ReplicatedStorage/Shared", ...routes },
+			},
+		});
+		const routesOf = (summary: InitPlan["summary"]) =>
+			InitSummary.lines(planOf({ summary })).slice(0, -2);
+
+		it("should name no place that has no routes of its own", () => {
+			expect(
+				routesOf([
+					place("arena", ["src"], { client: "StarterPlayerScripts" }),
+					place("lobby", ["src"]),
+				])
+			).toEqual([
+				"Every place: src",
+				"  shared  → ReplicatedStorage/Shared",
+				"arena.rogen.json",
+				"  client  → StarterPlayerScripts",
+			]);
+		});
+
+		it("should say where each place's code is before the routes they share", () => {
+			expect(
+				routesOf([
+					place("arena", ["places/arena"]),
+					place("lobby", ["places/lobby"]),
+				])
+			).toEqual([
+				"arena.rogen.json: places/arena",
+				"lobby.rogen.json: places/lobby",
+				"Every place",
+				"  shared  → ReplicatedStorage/Shared",
+			]);
+		});
+
+		it("should list a key apart for each place that routes it somewhere else", () => {
+			expect(
+				routesOf([
+					place("arena", ["src"], { client: "StarterPlayerScripts" }),
+					place("lobby", ["src"], { client: "StarterGui" }),
+				])
+			).toEqual([
+				"Every place: src",
+				"  shared  → ReplicatedStorage/Shared",
+				"arena.rogen.json",
+				"  client  → StarterPlayerScripts",
+				"lobby.rogen.json",
+				"  client  → StarterGui",
+			]);
+		});
 	});
 
 	it("should list the routes of the project's own folders apart from those of feature folders", () => {

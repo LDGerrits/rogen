@@ -45,10 +45,6 @@ function rowsOf(routes: SummaryRoutes["routes"]): RouteRow[] {
 const headingOf = (label: string | undefined, where: string) =>
 	(label && where ? `${label}: ${where}` : (label ?? where)) || undefined;
 
-/**
- * One block for each config, and with several, the routes every config has
- * alike in a block of their own above them.
- */
 function routeBlocks(summaries: readonly SummaryRoutes[]): RouteBlock[] {
 	const configs = summaries.map(({ config, sourcePaths, routes, kept }) => ({
 		config,
@@ -74,7 +70,12 @@ function routeBlocks(summaries: readonly SummaryRoutes[]): RouteBlock[] {
 		)
 	);
 	const sameWhere = configs.every(({ where }) => where === first.where);
+	const own = configs.map(({ config, where, rows }) => ({
+		heading: headingOf(config, sameWhere ? "" : where),
+		rows: rows.filter(([key]) => !shared.some(([other]) => other === key)),
+	}));
 	return [
+		...(sameWhere ? [] : own.filter(({ rows }) => rows.length === 0)),
 		...(shared.length > 0 || sameWhere
 			? [
 					{
@@ -86,12 +87,7 @@ function routeBlocks(summaries: readonly SummaryRoutes[]): RouteBlock[] {
 					},
 				]
 			: []),
-		...configs.map(({ config, where, rows }) => ({
-			heading: headingOf(config, sameWhere ? "" : where),
-			rows: rows.filter(
-				([key]) => !shared.some(([other]) => other === key)
-			),
-		})),
+		...own.filter(({ rows }) => rows.length > 0),
 	];
 }
 
@@ -108,7 +104,6 @@ function routeLines(summaries: readonly SummaryRoutes[]): string[] {
 	]);
 }
 
-/** The folder a file lands in, or the file itself at the root. */
 function topLevel(fileName: string): string {
 	const [first, ...rest] = fileName.split("/");
 	return rest.length > 0 ? `${first}/` : fileName;

@@ -47,7 +47,6 @@ export interface PlannedScaffold {
 	readonly refusesOver: readonly string[];
 }
 
-/** Where a config's routes send the code under its source paths. */
 export interface SummaryRoutes {
 	readonly config?: string;
 	readonly sourcePaths: readonly string[];
