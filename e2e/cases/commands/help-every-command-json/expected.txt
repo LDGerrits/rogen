@@ -308,7 +308,7 @@ stdout:
       {
         "name": "skip-git",
         "type": "boolean",
-        "description": "Leave git out of a new project: write no .gitignore and run no git init. Otherwise a .gitignore is written where none is, and git init runs where no work tree holds the folder."
+        "description": "Leave git out of a new project: touch no .gitignore and run no git init. Otherwise init writes a .gitignore where none is or adds *.project.json to one that lacks it, and runs git init where no work tree holds the folder."
       },
       {
         "name": "language",

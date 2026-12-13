@@ -4,7 +4,7 @@ stdout:
   rogen init
   Syncing from out, where roblox-ts compiles to.
   Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json.
-  Defaults: a single place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a single place, the Greeter sample, git, agent rules. See 'rogen init --help' to change them.
   Ran npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild.
   Initialized a git repository.
   Wrote default.project.json.

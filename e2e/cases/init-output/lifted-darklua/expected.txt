@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Took build as Darklua's output, since .darklua.json is here. default.rogen.json reads src, and dist.rogen.json reads build.
-  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote default.project.json.
   Next steps

@@ -2,7 +2,7 @@ $ rogen init --non-interactive
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.
@@ -16,6 +16,7 @@ stderr:
   warning: git init failed (fatal: no), so the project has no repository. Run it yourself, or pass --skip-git.
 
 ran:
+  git ls-files -z --others --ignored --exclude-standard -- *.project.json
   git init
 
 written:

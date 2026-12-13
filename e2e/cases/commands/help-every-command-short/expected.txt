@@ -230,7 +230,7 @@ stdout:
       -q, --quiet               Only print errors.
           --[no-]sample         Whether to add the Greeter sample, which a new place in a folder with
                                 no code gets by default.
-          --skip-git            Leave git out of a new project: write no .gitignore and run no git
+          --skip-git            Leave git out of a new project: touch no .gitignore and run no git
                                 init.
       -v, --verbose             Print debug output; -vv, trace output. (repeatable)
       -V, --version             Print the version.

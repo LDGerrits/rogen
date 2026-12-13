@@ -2,7 +2,7 @@ $ rogen init --non-interactive
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote arena.project.json.
   Wrote lobby.project.json.
@@ -10,7 +10,7 @@ stdout:
     Run:
       rogen serve arena
     In Studio, press Connect in the Rojo plugin.
-    Serve one place at a time, since they share Rojo's port: stop it, then run 'rogen serve lobby'.
+    Serve another place from a second terminal, with its own --port: 'rogen serve lobby --port <port>'.
     Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
   Wrote 4 files.
 

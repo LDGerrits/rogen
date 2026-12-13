@@ -9,7 +9,7 @@ exit 0
 stdout:
   rogen init
   Left /Packages out of .gitignore, since git tracks it.
-  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:

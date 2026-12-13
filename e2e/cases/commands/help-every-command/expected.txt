@@ -257,9 +257,10 @@ stdout:
                                 folders, and no Baseplate in the tree. The sample is a Greeter feature
                                 folder of three hello-world scripts, a README at the project root, and
                                 Rojo's Baseplate and lighting in the tree.
-          --skip-git            Leave git out of a new project: write no .gitignore and run no git
-                                init. Otherwise a .gitignore is written where none is, and git init
-                                runs where no work tree holds the folder.
+          --skip-git            Leave git out of a new project: touch no .gitignore and run no git
+                                init. Otherwise init writes a .gitignore where none is or adds
+                                *.project.json to one that lacks it, and runs git init where no work
+                                tree holds the folder.
       -v, --verbose             Print debug output; -vv, trace output. (repeatable)
       -V, --version             Print the version.
   

@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Claude Code and Codex are in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when they end their turn.
-  Defaults: a place, luau, a git repository, agent rules, no agent hook. See 'rogen init --help' to change them.
+  Defaults: a place, luau, git, agent rules, no agent hook. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote default.project.json.
   Next steps

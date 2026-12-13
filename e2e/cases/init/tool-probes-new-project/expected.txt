@@ -2,11 +2,12 @@ $ rogen init --non-interactive --dry-run
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
   Would create .gitignore.
   Would create AGENTS.md.
   Would create default.rogen.json.
   Would initialize a git repository.
+  Would write default.project.json from default.rogen.json.
   Would write 3 files. Nothing was written.
 
 ran:
