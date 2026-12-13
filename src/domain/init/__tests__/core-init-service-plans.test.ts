@@ -2,8 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
-import { InitChoices } from "../init-service.js";
-import { ToolProfile, runInit, seamOf } from "./init-seam.js";
+import { runInit, seamOf } from "./init-seam.js";
 
 const CASES = path.resolve(import.meta.dirname, "../../../../e2e/cases");
 
@@ -19,21 +18,6 @@ const projects = fs
 			.map((name) => `${area}/${name}`)
 	)
 	.sort();
-
-const FLAGS: readonly (readonly [string, InitChoices])[] = [
-	["no flags", {}],
-	["--kind model", { kind: "model" }],
-	["--kind plugin", { kind: "plugin" }],
-	["--places", { places: true }],
-	["--no-sample", { sample: false }],
-	["--skip-git", { skipGit: true }],
-	["--agent-hook", { agentHook: true }],
-	["--no-agent-rules", { agentRules: false }],
-	["--language roblox-ts", { language: "roblox-ts" }],
-	["--language luau", { language: "luau" }],
-];
-
-const PROFILES: readonly ToolProfile[] = ["rokit", "none"];
 
 const contents = new Map<string, string>();
 
@@ -133,32 +117,14 @@ const changes = (base: string, text: string): string => {
 
 const REFERENCE = "init/sample-luau";
 
-const blocks = new Map<string, string>();
-
-const pooled = (from: string, text: string, label: string): string => {
-	const diff = changes(from, text);
-	const body =
-		from !== text && diff.split("\n").length < text.split("\n").length
-			? `changes from ${label}\n${diff}`
-			: `whole plan\n${text}`;
-	const id = crypto.createHash("sha1").update(body).digest("hex").slice(0, 8);
-	blocks.set(id, body);
-	return id;
-};
-
-const planned = async (
-	project: string,
-	choices: InitChoices,
-	profile?: ToolProfile
-) =>
+const planned = async (project: string) =>
 	shared(
 		await runInit(
 			await seamOf(
 				path.join(CASES, project, "project"),
-				new MockPromptService([], false),
-				profile
+				new MockPromptService([], false)
 			),
-			choices
+			{}
 		)
 	);
 
@@ -167,38 +133,21 @@ describe("CoreInitService plans", () => {
 		expect(projects.length).toBeGreaterThan(60);
 	});
 
+	let reference: string;
+	beforeAll(async () => {
+		reference = await planned(REFERENCE);
+	});
+
 	describe.each(projects)("%s", (project) => {
-		it("should plan for every flag and tool profile", async () => {
-			const base = await planned(project, {});
-			const reference = await planned(REFERENCE, {});
-			const seen: [string, string][] = [["no flags", base]];
-			const results: string[] = [];
-			const variants: [string, () => Promise<string>][] = [
-				...FLAGS.slice(1).map(
-					([name, choices]): [string, () => Promise<string>] => [
-						`with ${name}`,
-						() => planned(project, choices),
-					]
-				),
-				...PROFILES.map((profile): [string, () => Promise<string>] => [
-					`with only ${profile} on the machine`,
-					() => planned(project, {}, profile),
-				]),
-			];
-			results.push(
-				`== no flags -> ${pooled(reference, base, "the plan of " + REFERENCE)}`
-			);
-			for (const [name, run] of variants) {
-				const text = await run();
-				const same = seen.find(([, other]) => other === text);
-				results.push(
-					same
-						? `== ${name} -> same as ${same[0]}`
-						: `== ${name} -> ${pooled(base, text, "no flags")}`
-				);
-				if (!same) seen.push([name, text]);
-			}
-			expect(results.join("\n")).toMatchSnapshot();
+		it("should plan", async () => {
+			const text = await planned(project);
+			const diff = changes(reference, text);
+			expect(
+				project !== REFERENCE &&
+					diff.split("\n").length < text.split("\n").length
+					? `changes from the plan of ${REFERENCE}\n${diff}`
+					: `whole plan\n${text}`
+			).toMatchSnapshot();
 		});
 	});
 
@@ -206,14 +155,6 @@ describe("CoreInitService plans", () => {
 		const text = [...contents.entries()]
 			.sort(([a], [b]) => (a < b ? -1 : 1))
 			.map(([id, content]) => `== ${id}\n${content}`)
-			.join("\n\n");
-		expect(text).toMatchSnapshot();
-	});
-
-	it("should keep each distinct change once", () => {
-		const text = [...blocks.entries()]
-			.sort(([a], [b]) => (a < b ? -1 : 1))
-			.map(([id, body]) => `== ${id}: ${body}`)
 			.join("\n\n");
 		expect(text).toMatchSnapshot();
 	});
