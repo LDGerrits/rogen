@@ -6,9 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed
+## [2.0.0] - 2026-12-13
 
-- Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.
+The core changes since 1.x. The beta and rc entries below list each step.
+
+### Added
+
+- `default.rogen.json`, a Rojo project file with three keys of Rogen's own: `routes`, `sourcePaths` and `compiledPath`. Rogen writes `default.project.json` from it.
+- Routes by folder (`server/`), by name (`save@server.luau`), by file-name pattern (`*Controller`) or by marker file, and `*` for the files no other route covers.
+- Rojo's commands through Rogen, such as `serve`, `build` and `syncback`. They write the project file first, and `serve` keeps it current as you work.
+- `rogen syncback` puts what you change in Studio back in the files that route it.
+- `rogen check` reports each problem with a code and its fix, and `rogen where` says where a file lands in the game and how to require it.
+- `rogen init` starts a Luau or roblox-ts project, adopts a Rojo project, or migrates a Rogen 1 project.
+- Rules for coding agents in `AGENTS.md`, a hook that checks what an agent changed, and `--json` on every command.
+
+### Changed
+
+- **Breaking:** A new config. Every command stops while a v1 `.rogen.json` is in the folder; `rogen init` migrates it, and [Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1) says what replaces each key.
+- **Breaking:** Only the routes you declare exist, the outermost one wins, and each matches only its exact spelling. Prefixes and suffixes such as `server_Combat.luau` no longer route, and a file no route covers is left out with a warning.
+- **Breaking:** Rogen needs Rojo 7.5.0 or newer.
+
+### Removed
+
+- **Breaking:** `rogen watch`. Use `rogen serve`, or `rogen write --watch`.
 
 ## [2.0.0-rc.3] - 2026-12-07
 
@@ -307,7 +327,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Routing files to Roblox services by folder name (`server`, `client`, `shared` or a service name) or by file-name suffix, and generating the Rojo project file from them.
 - Support for Luau, roblox-ts and Darklua.
 
-[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...HEAD
+[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...v2.0.0
 [2.0.0-rc.3]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.2...v2.0.0-rc.3
 [2.0.0-rc.2]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.1...v2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/LDGerrits/rogen/compare/v2.0.0-beta.4...v2.0.0-rc.1
