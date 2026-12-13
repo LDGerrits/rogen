@@ -1,3 +1,5 @@
+import { AbstractDisposable } from "../../base/disposable.js";
+import { Event } from "../../base/event.js";
 import { Result } from "../../base/result.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
@@ -13,22 +15,28 @@ import {
 	SupervisedRojoProcess,
 } from "./rojo-runner.js";
 import { ServerFinder } from "./server-finder.js";
+import { VersionCheck } from "./version-check.js";
 import { SupervisedRojo } from "./supervised-rojo.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 
-export class CoreRojoRunner implements RojoRunner {
+export class CoreRojoRunner extends AbstractDisposable implements RojoRunner {
 	declare readonly _serviceBrand: undefined;
 
 	private readonly finder: ServerFinder;
 	private readonly logLevel: LogLevel;
+	readonly onDidStartCheck: Event<VersionCheck>;
 
 	constructor(
 		@ProcessService private readonly processService: ProcessService,
 		@EnvironmentService environmentService: EnvironmentService,
 		@InstantiationService instantiationService: InstantiationService
 	) {
+		super();
 		this.logLevel = environmentService.logLevel;
-		this.finder = instantiationService.createInstance(ServerFinder);
+		this.finder = this._register(
+			instantiationService.createInstance(ServerFinder)
+		);
+		this.onDidStartCheck = this.finder.onDidStartCheck;
 	}
 
 	find(

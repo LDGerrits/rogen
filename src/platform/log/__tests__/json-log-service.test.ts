@@ -40,6 +40,7 @@ describe("JsonLogService", () => {
 		logService.success("Wrote default.project.json.");
 		logService.outro("Built.");
 		logService.closeFrame("Stopped.");
+		logService.wait("Waiting").detail("Installing rojo");
 		logService.note("beside it");
 		logService.notice("note: nope.luau: in no source path");
 		logService.warn("careful");
