@@ -17,8 +17,39 @@ import {
 	DiagnosticsPresentation,
 	LogLevel,
 	LogService,
+	LogWait,
+	NullLogWait,
 	OutputStream,
 } from "./log-service.js";
+
+/** How long a wait lasts before a plain log says so, which keeps CI logs quiet. */
+export const PLAIN_WAIT_MS = 3_000;
+
+class LineWait implements LogWait {
+	private shown = false;
+	private readonly held: string[] = [];
+	private readonly timer: NodeJS.Timeout;
+
+	constructor(
+		text: string,
+		private readonly print: (line: string) => void
+	) {
+		this.timer = setTimeout(() => {
+			this.shown = true;
+			print(text);
+			for (const line of this.held.splice(0)) this.detail(line);
+		}, PLAIN_WAIT_MS);
+	}
+
+	detail(text: string): void {
+		if (this.shown) this.print(`  ${text}`);
+		else this.held.push(text);
+	}
+
+	[Symbol.dispose](): void {
+		clearTimeout(this.timer);
+	}
+}
 
 export type LogKind =
 	| "result"
@@ -214,6 +245,14 @@ export abstract class AbstractLogService implements LogService {
 
 	closeFrame(message: string): void {
 		if (this.frameOpen) this.outro(message);
+	}
+
+	wait(text: string): LogWait {
+		return this.canLog(LogLevel.Info) ? this.waitFor(text) : NullLogWait;
+	}
+
+	protected waitFor(text: string): LogWait {
+		return new LineWait(text, (line) => this.emit("notice", line));
 	}
 
 	diagnostics(
