@@ -2,6 +2,8 @@
 
 Rogen reads the folder and file names under each config's `sourcePaths` and writes the Rojo project file. Folders decide where code runs, so the disk path is not the instance path.
 
+## Routes
+
 `routes` maps a route key to a target, `Service` or `Service/Folder/...`. Only declared keys route, and nothing is built in.
 
 Route with folders. Give each feature one folder per side, named after the config's route keys, and put every file inside one of them:
@@ -19,20 +21,28 @@ A key routes a file in four ways:
 
 `-`, `_`, `+` and a capital letter (`combat-server`, `CombatServer`) don't route by a name key. Such a file goes to a pattern route its name matches, then to `*`, or is unrouted in a config without `*`; `rogen where` says `route * (fallback)`.
 
-A key with a wildcard is a pattern on a file's name or the name of the instance it makes, in Rojo's glob syntax for one name (`*`, `?`, `[Ss]`, `{a,b}`; no `**` or `/`), such as `*.tsx`, `*Controller` or `*[Ss]ervice`. It routes only a file that no folder, `@` suffix, marker or `.server`/`.client` routes, and it keeps the name: `ShopController.luau` stays `ShopController`. It never matches a folder or an init script, which is its folder, so `InputController/init.luau` routes with the rest of its folder; name the folder `InputController@client/` to route it. A key without a `*`, such as `[Ss]erver`, is still a pattern, so it never routes a `server/` folder, and Rogen warns about one. The pattern with more characters that aren't `*` wins (`*.story.tsx` over `*.tsx`; `?` and a class count one, each `{a,b}` word on its own); a tie between different targets is an error. Patterns match letter case exactly and never a path.
+## Patterns
+
+A key with a wildcard, such as `*.tsx`, `*Controller` or `*[Ss]ervice`, is a pattern on a file's name or the name of the instance it makes. It uses Rojo's glob syntax for one name: `*`, `?`, `[Ss]` and `{a,b}`, but no `**` or `/`. It routes only a file that no folder, `@` suffix, marker or `.server`/`.client` routes, and it keeps the name: `ShopController.luau` stays `ShopController`. It never matches a folder or an init script, which is its folder, so `InputController/init.luau` routes with the rest of its folder; name the folder `InputController@client/` to route it. A key without a `*`, such as `[Ss]erver`, is still a pattern, so it never routes a `server/` folder, and Rogen warns about one. The pattern with more characters that aren't `*` wins (`*.story.tsx` over `*.tsx`; `?` and a class count one, each `{a,b}` word on its own); a tie between different targets is an error. Patterns match letter case exactly and never a path.
+
+## Letter case
 
 Matching is exact: key `server` matches `server/`, not `Server/` or `SERVER/`. Such a folder is an error unless a route above it, or a marker in it, already routes its files, where its name places nothing. Only Rojo's lower-case `.server` and `.client` route a key of that name in any case. An `@` that nearly spells a route (`Save@sever.luau`, `save@Server.luau` under `server`, or a marker `@Server`) is an error naming the closest key, since an `@` only means a route; other `@` names, such as packages, stay silent. A server-named folder in any case under a route that reaches clients warns that its code ships to them.
+
+## The governing route
 
 The governing route is the first one found walking down from the source path. Every route after it is ignored whole: a nested `server/` folder is an ordinary folder that keeps its name. A nested `@key` naming another route is an error (`server/Util@client.luau`), and one restating the governing route is fine. So `shared/server/Datastore.luau` stays in ReplicatedStorage; never put server code under `shared/`. Rogen warns when that ships server modules to clients (a `shared/server/@shared` marker says the folder is meant to), and when a Script or LocalScript lands where it never runs.
 
 A file no route matches goes to the `*` route, which `init` writes. In a config without `*`, such a file is left out, with a warning that names the routing folders of its feature to move it into.
 
+## Instance paths
+
 A file's instance path is its route's target, then its folders without the routing folder, then its name as Rojo reads it (`Save.server.luau` is `Save`). A name that starts with `^` (`^Animate.client.luau`, or a folder `^hud/`) lands directly at the target instead, dropping every folder in between; quote it in a shell. `^init.luau` is an error: hoist the folder.
 
-Requires and imports:
+## Requires and imports
 
 - `shared/` code runs on both sides, so it can't require anything in `server/`: the client can't see ServerScriptService.
-- Luau: require by instance path (`ReplicatedStorage.Shared.Inventory.InventoryTypes`). `rogen where <file>` prints the exact expression under the file's line (`--json` has it in `require`), with names that aren't identifiers written as indexes; under the Starter containers, whose contents are cloned at runtime, and for scripts, it says why there is none, and it prints nothing for roblox-ts sources. String requires resolve against the instance tree, so `./` only reaches files routed into the same folder.
+- Luau: require by instance path (`ReplicatedStorage.Shared.Inventory.InventoryTypes`). `rogen where <file>` prints the exact expression under the file's line, with names that aren't identifiers written as indexes, and `--json` has it in `require`. For scripts, and under the Starter containers, whose contents are cloned at runtime, it says why there is none; for roblox-ts sources it prints nothing. String requires resolve against the instance tree, so `./` only reaches files routed into the same folder.
 - roblox-ts: import by relative file path; `rbxtsc` resolves it through the project file, so run `rogen write` before compiling.
 - Keep the import boundaries the repo states. A crossed boundary means the code is in the wrong place: move it, don't add an exception.
 
