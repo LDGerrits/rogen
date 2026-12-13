@@ -1023,6 +1023,35 @@ describe("init command", () => {
 	});
 
 	describe("interactive", () => {
+		it("should open with the Rogen logo above the header", async () => {
+			const logService = new MockLogService();
+
+			await runInit(new MockPromptService({}), logService);
+
+			expect(logService.splashes).toHaveLength(1);
+			expect(logService.splashes[0]).toContain("%%%%");
+			expect(logService.lines[0]).toBe("intro: rogen init");
+		});
+
+		it.each([
+			["without a terminal", new MockPromptService([], false), {}],
+			["under --non-interactive", undefined, { "non-interactive": true }],
+			["under --json", undefined, { json: true }],
+		])(
+			"should show no logo %s",
+			async (_case, prompts, options: CommandLine["options"]) => {
+				const logService = new MockLogService();
+
+				await runInit(
+					prompts ?? new MockPromptService({}),
+					logService,
+					options
+				);
+
+				expect(logService.splashes).toEqual([]);
+			}
+		);
+
 		it("should write what plain init writes when every default is accepted", async () => {
 			await write("tsconfig.json", "{}");
 			await write(
