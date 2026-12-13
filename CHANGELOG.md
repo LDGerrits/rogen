@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.
+
 ## [2.0.0-rc.3] - 2026-12-07
 
 ### Changed

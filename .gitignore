@@ -13,3 +13,4 @@ coverage/
 /src/domain/init/agent/agent-block.ts
 /src/domain/init/agent/hook-script.ts
 /src/domain/init/starter-templates.ts
+/src/platform/process/keeper-script.ts
