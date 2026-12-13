@@ -2,13 +2,13 @@ type Rgb = readonly [number, number, number];
 
 /** The brand teal, darkest to lightest: each reads on dark and light. */
 const SHADES: ReadonlyMap<string, Rgb> = new Map([
-	["-", [4, 85, 69]],
-	["=", [8, 101, 83]],
-	["+", [13, 118, 97]],
-	["*", [22, 136, 114]],
-	["#", [33, 153, 129]],
-	["%", [43, 171, 146]],
-	["@", [50, 189, 162]],
+	["-", [8, 96, 79]],
+	["=", [10, 105, 86]],
+	["+", [13, 114, 94]],
+	["*", [15, 122, 101]],
+	["#", [18, 129, 107]],
+	["%", [23, 139, 116]],
+	["@", [26, 148, 124]],
 ]);
 
 const HIGHLIGHT: Rgb = [255, 255, 255];

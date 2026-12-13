@@ -29,13 +29,13 @@ describe("TerminalSplash", () => {
 
 		expect(stripVTControlCharacters(drawn)).toBe(art);
 		expect(cells(drawn)).toEqual([
-			{ weight: "22", color: "38;2;4;85;69", character: "-" },
-			{ weight: "22", color: "38;2;8;101;83", character: "=" },
-			{ weight: "22", color: "38;2;13;118;97", character: "+" },
-			{ weight: "22", color: "38;2;22;136;114", character: "*" },
-			{ weight: "22", color: "38;2;33;153;129", character: "#" },
-			{ weight: "22", color: "38;2;43;171;146", character: "%" },
-			{ weight: "22", color: "38;2;50;189;162", character: "@" },
+			{ weight: "22", color: "38;2;8;96;79", character: "-" },
+			{ weight: "22", color: "38;2;10;105;86", character: "=" },
+			{ weight: "22", color: "38;2;13;114;94", character: "+" },
+			{ weight: "22", color: "38;2;15;122;101", character: "*" },
+			{ weight: "22", color: "38;2;18;129;107", character: "#" },
+			{ weight: "22", color: "38;2;23;139;116", character: "%" },
+			{ weight: "22", color: "38;2;26;148;124", character: "@" },
 		]);
 		expect(
 			drawn.split("\n").every((row) => row.endsWith("\u001b[0m"))
@@ -48,16 +48,16 @@ describe("TerminalSplash", () => {
 		const drawn = cells(splash.frame(24, 0.5));
 
 		expect(drawn[0].weight).toBe("22");
-		expect(drawn[0].color).toBe("38;2;50;189;162");
+		expect(drawn[0].color).toBe("38;2;26;148;124");
 		const front = drawn.findIndex((cell) => cell.weight === "1");
-		expect(drawn[front + 3].color).not.toBe("38;2;50;189;162");
+		expect(drawn[front + 3].color).not.toBe("38;2;26;148;124");
 		expect(drawn.at(-1)!.weight).toBe("2");
-		expect(drawn.at(-1)!.color).toBe("38;2;50;189;162");
+		expect(drawn.at(-1)!.color).toBe("38;2;26;148;124");
 	});
 
 	it("should draw in xterm's 256 colours below true colour", () => {
 		const drawn = cells(new TerminalSplash("-@").frame(8));
 
-		expect(drawn.map((cell) => cell.color)).toEqual(["38;5;29", "38;5;79"]);
+		expect(drawn.map((cell) => cell.color)).toEqual(["38;5;30", "38;5;72"]);
 	});
 });
