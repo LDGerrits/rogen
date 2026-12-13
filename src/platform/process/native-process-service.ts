@@ -301,7 +301,6 @@ class NativeChildProcess extends AbstractDisposable implements ChildProcess {
 	}
 
 	kill(): void {
-		// The keeper passes a SIGTERM on to a program it hasn't named yet.
 		const pid = this.programPid ?? this.child.pid;
 		if (pid === undefined || this.exit) return;
 		if (isWindows)

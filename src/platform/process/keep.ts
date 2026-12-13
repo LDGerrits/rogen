@@ -8,15 +8,13 @@ export interface KeptRun {
 	readonly windowsVerbatimArguments: boolean;
 }
 
-/** What the keeper tells Rogen: the program's id, or why it can't start. */
 export type KeeperMessage =
 	| { readonly pid: number }
 	| { readonly error: { readonly message: string; readonly code?: string } };
 
 const GRACE_MS = 5_000;
 
-/** How long a signal the keeper raises on itself may take to end it. */
-const RAISE_MS = 1_000;
+const SELF_SIGNAL_MS = 1_000;
 
 const PASSED_ON = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
@@ -45,8 +43,13 @@ export function keep(): void {
 			);
 		else then(false);
 	};
-	// The handlers run only after the program has started: a signal that
-	// came before waits for this to return.
+	const child = spawn(run.command, [...run.args], {
+		env,
+		stdio: "inherit",
+		windowsVerbatimArguments: run.windowsVerbatimArguments,
+		detached: !windows,
+		windowsHide: true,
+	});
 	const signalTree = (signal: NodeJS.Signals) => {
 		const { pid } = child;
 		if (pid === undefined) return;
@@ -80,13 +83,6 @@ export function keep(): void {
 	};
 	process.once("disconnect", orphan);
 
-	const child = spawn(run.command, [...run.args], {
-		env,
-		stdio: "inherit",
-		windowsVerbatimArguments: run.windowsVerbatimArguments,
-		detached: !windows,
-		windowsHide: true,
-	});
 	// A Rogen that died while the keeper started fails the send before the
 	// channel reports that it closed.
 	if (child.pid !== undefined)
@@ -111,6 +107,6 @@ export function keep(): void {
 		for (const passed of PASSED_ON) process.removeListener(passed, passOn);
 		process.kill(process.pid, signal);
 		// Node ignores some signals, such as SIGPIPE.
-		setTimeout(() => process.exit(1), RAISE_MS);
+		setTimeout(() => process.exit(1), SELF_SIGNAL_MS);
 	});
 }
