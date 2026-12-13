@@ -11,7 +11,7 @@ const SHADES: ReadonlyMap<string, Rgb> = new Map([
 	["@", [50, 189, 162]],
 ]);
 
-const HIGHLIGHT: Rgb = [255, 204, 77];
+const HIGHLIGHT: Rgb = [255, 255, 255];
 const BAND_HALF_WIDTH = 6;
 const RESET = "\u001b[0m";
 
