@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2.0.0] - 2026-12-13
 
-The core changes since 1.x. The beta and rc entries below list each step.
+Notable changes since v1.x.
 
 ### Added
 
