@@ -1,6 +1,7 @@
 import path from "path";
 import { containsPosix, normalizeDir } from "../../base/path.js";
 import { tryWithAsync } from "../../base/result.js";
+import { utf8TextOf } from "../../base/strings.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { Language, Mount, PlannedFile } from "../toolchain/toolchain.js";
@@ -114,11 +115,13 @@ export class ProjectCodeReader {
 		compiledPath: string | undefined
 	): Promise<ProjectTemplate> {
 		const { directory } = this;
-		const handWritten = await this.files.handWritten(generated, [
-			...directory.workspace.packageDirs,
-			...(directory.workspace.packageManager?.installedDirs ?? []),
-			...[compiledPath].filter(defined),
-		]);
+		const handWritten = (
+			await this.files.handWritten(generated, [
+				...directory.workspace.packageDirs,
+				...(directory.workspace.packageManager?.installedDirs ?? []),
+				...[compiledPath].filter(defined),
+			])
+		).filter((file) => !directory.ignoredProjectFiles.includes(file));
 		return new ProjectTemplate(
 			kind,
 			path.basename(directory.path),
@@ -138,26 +141,26 @@ export class ProjectCodeReader {
 		);
 		const existing = ignore
 			? await tryWithAsync(() =>
-					this.fileSystemService.readFile(
+					this.fileSystemService.readFileBytes(
 						path.join(this.directory.path, GITIGNORE)
 					)
 				)
 			: undefined;
+		const text = existing?.isOk() ? utf8TextOf(existing.value) : undefined;
 		const files = [
 			...(await this.absent(planned)),
-			...(existing?.isOk()
-				? template.ignoreAddition(existing.value)
-				: []),
+			...(text === undefined ? [] : template.ignoreAddition(text)),
 		];
 		return {
 			files,
 			emptyFolders: await this.emptyFolders(sourcePaths, files),
 			skipGit,
-			projectFilesHint: skipGit
-				? await this.files.projectFilesHint(
-						template.ignored.handWritten
-					)
-				: undefined,
+			projectFilesHint:
+				skipGit || (existing?.isOk() && text === undefined)
+					? await this.files.projectFilesHint(
+							template.ignored.handWritten
+						)
+					: undefined,
 		};
 	}
 

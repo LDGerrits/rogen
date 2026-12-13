@@ -47,6 +47,27 @@ export class GitRepository {
 		return listed.isOk() && listed.value.code === 0;
 	}
 
+	async ignoredProjectFiles(directory: string): Promise<string[]> {
+		const git = await this.processService.which("git");
+		if (!git) return [];
+		const listed = await this.processService.exec(
+			git,
+			[
+				"ls-files",
+				"-z",
+				"--others",
+				"--ignored",
+				"--exclude-standard",
+				"--",
+				"*.project.json",
+			],
+			{ cwd: directory, timeout: TIMEOUT_MS }
+		);
+		return listed.isOk() && listed.value.code === 0
+			? listed.value.stdout.split("\0").filter((file) => file !== "")
+			: [];
+	}
+
 	// Git on a case-blind disk takes a folder renamed only in case for the
 	// same folder and keeps the old name, so the index entries move by hand.
 	async moveTracked(

@@ -38,9 +38,10 @@ export const PROJECT_FILE = "default.project.json";
 
 export interface ProjectSpec {
 	readonly workspace?: WorkspaceSpec;
-	readonly files?: Readonly<Record<string, string | object>>;
+	readonly files?: Readonly<Record<string, string | Uint8Array | object>>;
 	readonly choices?: InitChoices;
 	readonly tracksProjectFile?: boolean;
+	readonly ignoredProjectFiles?: readonly string[];
 	readonly interactive?: boolean;
 }
 
@@ -57,15 +58,22 @@ const setupIn = async ({
 	files = {},
 	choices = { sample: false },
 	tracksProjectFile = false,
+	ignoredProjectFiles,
 	interactive = false,
 }: ProjectSpec): Promise<{ setup: ProjectSetup; target: InitDirectory }> => {
 	const fileSystem = new MemoryFileSystemService();
 	await fileSystem.createDirectory(directory);
 	for (const [file, content] of Object.entries(files))
-		await fileSystem.writeFile(
-			path.join(directory, file),
-			typeof content === "string" ? content : JSON.stringify(content)
-		);
+		if (content instanceof Uint8Array)
+			await fileSystem.writeFileBytes(
+				path.join(directory, file),
+				content
+			);
+		else
+			await fileSystem.writeFile(
+				path.join(directory, file),
+				typeof content === "string" ? content : JSON.stringify(content)
+			);
 	const detected = workspaceOf(workspace);
 	const target = new InitDirectory(
 		directory,
@@ -74,7 +82,10 @@ const setupIn = async ({
 		),
 		detected,
 		await codeFinderOf(fileSystem).layoutOf(directory, detected),
-		tracksProjectFile ? [PROJECT_FILE] : []
+		tracksProjectFile ? [PROJECT_FILE] : [],
+		undefined,
+		[],
+		ignoredProjectFiles
 	);
 	const setup = setupOf(
 		target,

@@ -161,7 +161,8 @@ export class CarriedProjectReader {
 								directory.path,
 								sourcePaths,
 								routeKeys,
-								liftedMounts
+								liftedMounts,
+								ignoredPaths
 							)
 						).keys(),
 						...(await finder.scriptSuffixKeys(

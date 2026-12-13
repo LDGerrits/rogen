@@ -68,6 +68,18 @@ describe("ProjectTemplate", () => {
 		}
 	);
 
+	it("should end the lines it adds as the .gitignore ends its own", () => {
+		expect(
+			new ProjectTemplate("place", "game", {
+				compiled: [],
+				installed: [],
+				handWritten: ["test.project.json"],
+			}).ignoreAddition("node_modules\r\n*.rbxl")[0].content
+		).toBe(
+			"node_modules\r\n*.rbxl\r\n*.project.json\r\n\r\n# Project files Rogen doesn't write\r\n!/test.project.json\r\n"
+		);
+	});
+
 	it("should add nothing to a .gitignore that already ignores the project files", () => {
 		expect(
 			new ProjectTemplate("place", "game").ignoreAddition(

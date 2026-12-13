@@ -239,6 +239,51 @@ describe("ProjectSetup, the .gitignore of a lift", () => {
 	});
 });
 
+describe("ProjectSetup, a .gitignore it can't edit", () => {
+	it("should leave a .gitignore that isn't UTF-8 alone and say what to add", async () => {
+		const planned = await plan(
+			lifting(
+				{ name: "g", tree: { $className: "DataModel" } },
+				{
+					files: {
+						".gitignore": new Uint8Array([0xff, 0xfe, 0x6e, 0x00]),
+					},
+				}
+			)
+		);
+
+		expect(planned.files.map(({ fileName }) => fileName)).not.toContain(
+			".gitignore"
+		);
+		expect(planned.nextSteps.edits).toContain(
+			"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
+		);
+	});
+
+	it("should keep no project file that git already ignores", async () => {
+		const planned = await plan(
+			lifting(
+				{ name: "game", tree: { $className: "DataModel" } },
+				{
+					files: {
+						".gitignore": "local.project.json\n",
+						"local.project.json": "{}",
+						"test.project.json": "{}",
+					},
+					ignoredProjectFiles: ["local.project.json"],
+				}
+			)
+		);
+
+		expect(
+			planned.files.find(({ fileName }) => fileName === ".gitignore")
+				?.content
+		).toBe(
+			"local.project.json\n*.project.json\n\n# Project files Rogen doesn't write\n!/test.project.json\n"
+		);
+	});
+});
+
 describe("ProjectSetup ask, --places", () => {
 	it("should refuse it for a model", async () => {
 		await expect(
@@ -401,6 +446,50 @@ describe("ProjectSetup plan", () => {
 					"Serve one place at a time, since they share Rojo's port: stop it, then run 'rogen serve match'.",
 					"Edit lobby.rogen.json and match.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
 				]);
+			});
+
+			it("should route a folder name another place's code holds", async () => {
+				const placeOf = (name: string) => ({
+					name,
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Server: { $path: `src/${name}/server` },
+						},
+						StarterPlayer: {
+							StarterPlayerScripts: {
+								Client: { $path: `src/${name}/client` },
+							},
+						},
+					},
+				});
+				const { configs, files } = await plan({
+					files: {
+						"lobby.project.json": placeOf("lobby"),
+						"arena.project.json": placeOf("arena"),
+						"src/shared/Util.luau": "",
+						"src/lobby/server/Main.server.luau": "",
+						"src/lobby/client/Main.client.luau": "",
+						"src/arena/server/Main.server.luau": "",
+						"src/arena/client/Main.client.luau": "",
+					},
+				});
+
+				expect(configs).toEqual([
+					"arena.rogen.json",
+					"lobby.rogen.json",
+				]);
+				for (const config of configs)
+					expect(
+						Object.keys(
+							JSON.parse(
+								files.find(
+									({ fileName }) => fileName === config
+								)!.content
+							).routes
+						)
+					).toEqual(expect.arrayContaining(["server", "client"]));
 			});
 
 			it("should name one lifted place a single place", async () => {

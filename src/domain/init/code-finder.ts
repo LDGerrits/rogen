@@ -197,7 +197,8 @@ export class CodeFinder {
 		cwd: string,
 		dirs: readonly string[],
 		keys: readonly string[],
-		skipped: readonly string[] = []
+		skipped: readonly string[] = [],
+		ignored: readonly string[] = []
 	): Promise<Map<string, string>> {
 		const given = new Map(keys.map((key) => [key.toLowerCase(), key]));
 		const counts = new Map<string, Map<string, number>>();
@@ -210,11 +211,13 @@ export class CodeFinder {
 		};
 		const visit = async (dir: string): Promise<void> => {
 			for (const [name, type] of await this.entriesOf(dir)) {
-				if (isHiddenOrVendored(name)) continue;
+				const relative = toPosix(
+					path.relative(cwd, path.join(dir, name))
+				);
 				if (
-					skipped.includes(
-						toPosix(path.relative(cwd, path.join(dir, name)))
-					)
+					isHiddenOrVendored(name) ||
+					skipped.includes(relative) ||
+					ignoringGlob(relative, ignored) !== undefined
 				)
 					continue;
 				const folder = isDirectoryType(type);

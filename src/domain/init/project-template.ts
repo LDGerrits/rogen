@@ -58,14 +58,16 @@ export class ProjectTemplate {
 		const lines = existing.split(/\r?\n/).map((line) => line.trim());
 		if (lines.includes(PROJECT_FILES)) return [];
 		const { handWritten = [] } = this.ignored;
-		const end = existing === "" || existing.endsWith("\n") ? "" : "\n";
+		const eol = existing.includes("\r\n") ? "\r\n" : "\n";
+		const end = existing === "" || existing.endsWith("\n") ? "" : eol;
+		const added = `${PROJECT_FILES}\n${section(
+			"Project files Rogen doesn't write",
+			handWritten.map(keepLine)
+		)}`;
 		return [
 			{
 				fileName: GITIGNORE,
-				content: `${existing}${end}${PROJECT_FILES}\n${section(
-					"Project files Rogen doesn't write",
-					handWritten.map(keepLine)
-				)}`,
+				content: `${existing}${end}${added.replace(/\n/g, eol)}`,
 				addition: PROJECT_FILES,
 			},
 		];
