@@ -55,9 +55,9 @@ const noop = () => () => {};
 const depth = (d: number) => ({ "--d": d }) as CSSProperties;
 
 type Fold = "open" | "shut" | "";
-type StudioRow = [name: string, depth: number, icon: string, fold: Fold];
+export type StudioRow = [name: string, depth: number, icon: string, fold: Fold];
 
-const STUDIO: StudioRow[] = [
+export const STUDIO: StudioRow[] = [
 	["Workspace", 0, "Workspace", "shut"],
 	["Players", 0, "Players", ""],
 	["Lighting", 0, "Lighting", "shut"],
@@ -88,12 +88,12 @@ const STUDIO: StudioRow[] = [
 	["TextChatService", 0, "TextChatService", "shut"],
 	["TestService", 0, "TestService", "shut"],
 ];
-const STORE: StudioRow = ["inventory-store", 3, "ModuleScript", ""];
+export const STORE: StudioRow = ["inventory-store", 3, "ModuleScript", ""];
 const SHARED_AT = STUDIO.findIndex(([name]) => name === "item-catalog");
-const SERVER_AT =
+export const SERVER_AT =
 	STUDIO.findIndex(([name]) => name === "inventory-service") + 1;
 
-function Arrow({ fold }: { fold: Fold }) {
+export function Arrow({ fold }: { fold: Fold }) {
 	return (
 		<span className="st-tri">
 			{fold && (
@@ -635,7 +635,7 @@ export function HeroStage({
 				<div className="hero-copy">
 					{children}
 					<div className="hs-ctl in-3">
-						<LangSwitch />
+						<LangSwitch className="langs-hero" />
 						{hydrated && !reduced && (
 							<button
 								type="button"

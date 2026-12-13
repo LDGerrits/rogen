@@ -1,8 +1,14 @@
-import { StudioExplorer } from "./hero-stage";
+import type { ReactNode } from "react";
 
-export function HeroStudio() {
+export function HeroStudio({
+	explorer,
+	className = "",
+}: {
+	explorer: ReactNode;
+	className?: string;
+}) {
 	return (
-		<div className="hs-win hs-studio">
+		<div className={`hs-win hs-studio ${className}`}>
 			<div className="st-title">
 				<span className="hs-dots idle">
 					<i></i>
@@ -95,7 +101,6 @@ export function HeroStudio() {
 					<span>UI</span>
 					<span>Script</span>
 					<span>Model</span>
-					<span>Plugins</span>
 				</div>
 				<span className="st-right">
 					<span className="st-collab">
@@ -595,186 +600,7 @@ export function HeroStudio() {
 					<span className="st-tl-lb">Import</span>
 				</div>
 				<i className="st-rsep" style={{ left: 785 }}></i>
-				<div className="st-tl" style={{ left: 792 }}>
-					<span className="st-tl-ic">
-						<svg viewBox="0 0 24 24" width="24" height="24">
-							<circle
-								cx="12"
-								cy="12"
-								r="9"
-								fill="#2a2c33"
-								stroke="#f7f7f8"
-								strokeWidth="1.6"
-							/>
-							<path
-								d="M8 5.2c4.8.6 9 4.2 10.6 9.4"
-								fill="none"
-								stroke="#7986a5"
-								strokeWidth="2.4"
-								strokeLinecap="round"
-							/>
-							<path
-								d="M5 13.5c2.2 1.4 6 2.4 9 2.2"
-								fill="none"
-								stroke="#f7f7f8"
-								strokeWidth="1.4"
-								strokeDasharray="1.4 2"
-							/>
-							<circle
-								cx="12"
-								cy="12"
-								r="9"
-								fill="none"
-								stroke="#f7f7f8"
-								strokeWidth="1.6"
-							/>
-						</svg>
-						<svg
-							className="st-dd"
-							viewBox="0 0 8 8"
-							width="8"
-							height="8"
-						>
-							<path d="M1 2.5h6L4 6z" fill="#8f9094" />
-						</svg>
-					</span>
-					<span className="st-tl-lb">Material</span>
-				</div>
-				<div className="st-tl" style={{ left: 844 }}>
-					<span className="st-tl-ic">
-						<svg viewBox="0 0 24 24" width="24" height="24">
-							<path
-								d="M12 3c5.2 0 9.5 3.6 9.5 8 0 2.6-1.8 3.7-3.7 3.2-1.8-.5-3.3.6-2.6 2.5.7 1.8-.4 4.3-3.6 4.3C6.3 21 2.5 17 2.5 12S6.7 3 12 3z"
-								fill="none"
-								stroke="#f7f7f8"
-								strokeWidth="1.6"
-							/>
-							<g fill="#f7f7f8">
-								<circle cx="7.6" cy="11" r="1.5" />
-								<circle cx="10.4" cy="7.2" r="1.5" />
-								<circle cx="15" cy="7.4" r="1.5" />
-								<circle cx="7.8" cy="15.4" r="1.5" />
-							</g>
-						</svg>
-						<svg
-							className="st-dd"
-							viewBox="0 0 8 8"
-							width="8"
-							height="8"
-						>
-							<path d="M1 2.5h6L4 6z" fill="#8f9094" />
-						</svg>
-					</span>
-					<span className="st-tl-lb">Color</span>
-				</div>
-				<div className="st-tl off" style={{ left: 896 }}>
-					<span className="st-tl-ic">
-						<svg viewBox="0 0 24 24" width="24" height="24">
-							<g opacity=".55">
-								<path
-									d="M3 7.5V3h4.5M16.5 3H21v4.5M21 16.5V21h-4.5M7.5 21H3v-4.5"
-									fill="none"
-									stroke="#8a8b90"
-									strokeWidth="2"
-								/>
-								<path d="M8 7h6v3H8z" fill="#4a5068" />
-								<rect
-									x="7"
-									y="7"
-									width="8"
-									height="8"
-									rx="1"
-									fill="#5d6680"
-								/>
-								<rect
-									x="9.5"
-									y="9.5"
-									width="7.5"
-									height="7.5"
-									rx="1"
-									fill="#8a8b90"
-								/>
-							</g>
-						</svg>
-						<svg
-							className="st-dd"
-							viewBox="0 0 8 8"
-							width="8"
-							height="8"
-						>
-							<path d="M1 2.5h6L4 6z" fill="#8f9094" />
-						</svg>
-					</span>
-					<span className="st-tl-lb">Group</span>
-				</div>
-				<div className="st-tl" style={{ left: 948 }}>
-					<span className="st-tl-ic">
-						<svg viewBox="0 0 24 24" width="24" height="24">
-							<path
-								d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10"
-								fill="none"
-								stroke="#f7f7f8"
-								strokeWidth="1.8"
-							/>
-							<rect
-								x="4"
-								y="10"
-								width="16"
-								height="11"
-								rx="2.2"
-								fill="#f7f7f8"
-							/>
-							<path
-								d="M4 15.5h16v3.3a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 18.8z"
-								fill="#7986a5"
-							/>
-							<rect
-								x="11.2"
-								y="13.6"
-								width="1.6"
-								height="3.4"
-								rx=".8"
-								fill="#3a3b41"
-							/>
-						</svg>
-						<svg
-							className="st-dd"
-							viewBox="0 0 8 8"
-							width="8"
-							height="8"
-						>
-							<path d="M1 2.5h6L4 6z" fill="#8f9094" />
-						</svg>
-					</span>
-					<span className="st-tl-lb">Lock</span>
-				</div>
-				<div className="st-tl" style={{ left: 1000 }}>
-					<span className="st-tl-ic">
-						<svg viewBox="0 0 24 24" width="24" height="24">
-							<g
-								fill="none"
-								stroke="#f7f7f8"
-								strokeWidth="1.7"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							>
-								<circle cx="12" cy="4.3" r="1.8" />
-								<path d="M12 6.1v15M8.5 9.5h7M3.5 13.5c0 4.2 3.8 7.5 8.5 7.5s8.5-3.3 8.5-7.5M2 15.2l1.5-1.7 1.8 1.4M22 15.2l-1.5-1.7-1.8 1.4" />
-							</g>
-						</svg>
-						<svg
-							className="st-dd"
-							viewBox="0 0 8 8"
-							width="8"
-							height="8"
-						>
-							<path d="M1 2.5h6L4 6z" fill="#8f9094" />
-						</svg>
-					</span>
-					<span className="st-tl-lb">Anchor</span>
-				</div>
-				<i className="st-rsep" style={{ left: 1058 }}></i>
-				<div className="st-tl on" style={{ left: 1065 }}>
+				<div className="st-tl on" style={{ left: 792 }}>
 					<span className="st-tl-ic">
 						<svg viewBox="0 0 24 24" width="24" height="24">
 							<rect
@@ -810,7 +636,7 @@ export function HeroStudio() {
 					</span>
 					<span className="st-tl-lb">Explorer</span>
 				</div>
-				<div className="st-tl on" style={{ left: 1119 }}>
+				<div className="st-tl on" style={{ left: 846 }}>
 					<span className="st-tl-ic">
 						<svg viewBox="0 0 24 24" width="24" height="24">
 							<rect
@@ -847,7 +673,7 @@ export function HeroStudio() {
 					</span>
 					<span className="st-tl-lb">Properties</span>
 				</div>
-				<div className="st-tl" style={{ left: 1173 }}>
+				<div className="st-tl" style={{ left: 900 }}>
 					<span className="st-tl-ic">
 						<svg viewBox="0 0 24 24" width="24" height="24">
 							<path
@@ -878,38 +704,6 @@ export function HeroStudio() {
 						</svg>
 					</span>
 					<span className="st-tl-lb">Toolbox</span>
-				</div>
-				<div className="st-tl" style={{ left: 1225 }}>
-					<span className="st-tl-ic">
-						<svg viewBox="0 0 24 24" width="24" height="24">
-							<path
-								d="M2.5 4h6l1.5 2h7.5v3"
-								fill="#7986a5"
-								stroke="#7986a5"
-								strokeWidth="1.4"
-								strokeLinejoin="round"
-							/>
-							<path
-								d="M2.5 4v14h3"
-								fill="none"
-								stroke="#f7f7f8"
-								strokeWidth="1.4"
-							/>
-							<path
-								d="M6 9h6l1.6 2h7.9v10H6z"
-								fill="#191a1f"
-								stroke="#f7f7f8"
-								strokeWidth="1.6"
-								strokeLinejoin="round"
-							/>
-							<path
-								d="M6 13h15.5"
-								stroke="#f7f7f8"
-								strokeWidth="1.4"
-							/>
-						</svg>
-					</span>
-					<span className="st-tl-lb">Assets</span>
 				</div>
 			</div>
 			<div className="st-main">
@@ -1119,7 +913,7 @@ export function HeroStudio() {
 								</svg>
 							</span>
 						</div>
-						<StudioExplorer />
+						{explorer}
 					</div>
 					<div className="st-pn st-props">
 						<div className="st-pn-head">

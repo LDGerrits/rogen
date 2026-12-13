@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-
-const installs = {
-	rokit: {
-		label: "Rokit",
-		command: "rokit add ldgerrits/rogen@2.0.0-rc.3",
-	},
-	npm: { label: "npm", command: "npm i @ldgerrits/rogen@next" },
-};
+import { INSTALLS as installs } from "./copy";
 
 type Manager = keyof typeof installs;
 const managers = Object.keys(installs) as Manager[];
@@ -124,42 +117,6 @@ export function InstallCommand({ className = "" }: { className?: string }) {
 					{copied ? "Copied" : ""}
 				</span>
 			</div>
-		</div>
-	);
-}
-
-export function InstallChip() {
-	const [copied, setCopied] = useState(false);
-	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const { command } = installs.rokit;
-
-	useEffect(() => () => clearTimeout(timer.current), []);
-
-	const copy = () => {
-		const done = () => {
-			setCopied(true);
-			clearTimeout(timer.current);
-			timer.current = setTimeout(() => setCopied(false), 1600);
-		};
-		copyText(command).then(done, done);
-	};
-
-	return (
-		<div className="hero-chip">
-			<code>
-				<i>$</i> {command}
-			</code>
-			<button
-				type="button"
-				className={`copy${copied ? " done" : ""}`}
-				onClick={copy}
-				aria-label="Copy the install command"
-			>
-				<CopyIcon />
-			</button>
-			<span className="sr" aria-live="polite">
-				{copied ? "Copied" : ""}
-			</span>
 		</div>
 	);
 }

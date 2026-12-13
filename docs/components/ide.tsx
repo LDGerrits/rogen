@@ -154,21 +154,31 @@ export function IndentGuides({ depth }: { depth: number }) {
 	);
 }
 
+// A whole window has macOS's title bar; a crop of one starts at the sidebar's
+// heading or at the editor's tabs.
 export function VsCodeWindow({
 	title,
 	children,
 	className,
+	crop,
 }: {
 	title: string;
 	children: ReactNode;
 	className?: string;
+	crop?: "explorer" | "editor";
 }) {
 	return (
 		<div className={`ide-win ide-vs${className ? ` ${className}` : ""}`}>
-			<div className="ide-bar">
-				<TrafficLights />
-				<b>{title}</b>
-			</div>
+			{crop === "explorer" ? (
+				<div className="ide-pane">Explorer</div>
+			) : (
+				!crop && (
+					<div className="ide-bar">
+						<TrafficLights />
+						<b>{title}</b>
+					</div>
+				)
+			)}
 			{children}
 		</div>
 	);
@@ -184,7 +194,6 @@ export function StudioWindow({
 	return (
 		<div className={`ide-win ide-st${className ? ` ${className}` : ""}`}>
 			<div className="ide-bar">
-				<TrafficLights />
 				<b>Explorer</b>
 			</div>
 			<div className="ide-search" aria-hidden="true">

@@ -14,14 +14,12 @@ export function Reveals() {
 			{ threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
 		);
 		const pending: HTMLElement[] = [];
-		document
-			.querySelectorAll<HTMLElement>(".home .rv, .home [data-line]")
-			.forEach((el) => {
-				if (el.getBoundingClientRect().top <= innerHeight) return;
-				el.classList.add("pending");
-				pending.push(el);
-				io.observe(el);
-			});
+		document.querySelectorAll<HTMLElement>(".home .rv").forEach((el) => {
+			if (el.getBoundingClientRect().top <= innerHeight) return;
+			el.classList.add("pending");
+			pending.push(el);
+			io.observe(el);
+		});
 		return () => {
 			io.disconnect();
 			pending.forEach((el) => el.classList.remove("pending"));

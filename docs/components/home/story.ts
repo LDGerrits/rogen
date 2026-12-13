@@ -1,5 +1,5 @@
-import { classIconStyle, LUAU_ICON, setiOf } from "../ide";
-import type { Icon } from "./explorer";
+import { LUAU_ICON, setiOf } from "../ide";
+import { ROUTES } from "./copy";
 import type { Lang } from "./lang-script";
 
 type Ease = "io" | "out";
@@ -7,303 +7,96 @@ type Track = [state: string, from: number, to: number, ease: Ease];
 type State = Record<string, number>;
 
 interface Words {
-	feature: string;
-	file: string;
-	suffix: string;
 	ext: string;
-	disk: string[];
-	routes: [key: string, target: string][];
+	client: string[];
 	path: string;
-	shared: string;
 }
+type Side = [folder: string, files: string[]];
+const FEATURE = "inventory";
+const FILE = "inventory-service";
+const SERVER = [FILE, "inventory-store"];
+const SHARED = ["item-catalog", "item-rarity"];
+const CLIENT = ["inventory-controller", "inventory-input", "item-tooltip"];
+const ADDRESS = "localhost:34872";
 const WORDS: Record<Lang, Words> = {
 	luau: {
-		feature: "Inventory",
-		file: "InventoryService",
-		suffix: "@server",
 		ext: ".luau",
-		disk: [
-			"client/",
-			"InventoryService@server.luau",
-			"InventoryStore@server.luau",
-			"InventoryTypes.luau",
-			"ItemCatalog.luau",
-			"ItemRarity.luau",
-		],
-		routes: [
-			["server", "ServerScriptService"],
-			["client", "StarterPlayer/StarterPlayerScripts"],
-			["shared", "ReplicatedStorage/Shared"],
-			["*", "ReplicatedStorage/Shared"],
-		],
-		path: "src/Inventory/InventoryService@server.luau",
-		shared: "Shared",
+		client: CLIENT.map((n) => n + ".luau"),
+		path: "src/inventory/server/inventory-service.luau",
 	},
 	ts: {
-		feature: "inventory",
-		file: "inventory-service",
-		suffix: "@server",
 		ext: ".ts",
-		disk: [
-			"client/",
-			"inventory-service@server.ts",
-			"inventory-store@server.ts",
-			"inventory-types.ts",
-			"item-catalog.ts",
-			"item-rarity.ts",
+		client: [
+			"inventory-controller.ts",
+			"inventory-input.ts",
+			"item-tooltip.tsx",
 		],
-		routes: [
-			["server", "ServerScriptService"],
-			["client", "StarterPlayer/StarterPlayerScripts"],
-			["shared", "ReplicatedStorage/shared"],
-			["*", "ReplicatedStorage/shared"],
-		],
-		path: "out/inventory/inventory-service@server.luau",
-		shared: "shared",
+		path: "out/inventory/server/inventory-service.luau",
 	},
 };
 let W = WORDS.luau;
-const FILE = 1;
 
-const STEPS: { kicker: string; line: () => string; tracks: Track[] }[] = [
-	{
-		kicker: "VS Code",
-		line: () =>
-			`<span class="cpath">src/<wbr>${W.feature}/<wbr>${W.file}<span class="fi">${W.suffix}</span>${W.ext}</span>`,
-		tracks: [
-			["walk", 0, 0.5, "io"],
-			["found", 0.5, 0.7, "out"],
-		],
-	},
-	{
-		kicker: "Your routes",
-		line: () =>
-			`<code class="pill">"${W.routes[0][0]}": "ServerScriptService"</code>`,
-		tracks: [
-			["tagIn", 0, 0.12, "out"],
-			["trail", 0.12, 0.8, "io"],
-			["route", 0.8, 0.9, "out"],
-		],
-	},
-	{
-		kicker: "What Rogen writes",
-		line: () =>
-			"<span><code>rogen serve</code> writes this for you, in the file Rojo reads.</span>",
-		tracks: [
-			["tab", 0, 0.12, "out"],
-			["gap", 0.12, 0.3, "io"],
-			["drop", 0.3, 0.5, "io"],
-			["strip", 0.5, 0.7, "out"],
-		],
-	},
-	{
-		kicker: "Roblox Studio",
-		line: () =>
-			`<span class="cpath">ServerScriptService/<wbr>${W.feature}/<wbr>${W.file}</span>`,
-		tracks: [
-			["source", 0, 0.1, "out"],
-			["lift", 0.1, 0.2, "out"],
-			["ride", 0.2, 0.7, "io"],
-			["expand", 0.55, 0.75, "io"],
-			["settle", 0.7, 0.85, "out"],
-		],
-	},
+// The disk tree under src/inventory: one routing folder per side.
+const diskSides = (): Side[] => [
+	["client", W.client],
+	["server", SERVER.map((n) => n + W.ext)],
+	["shared", SHARED.map((n) => n + W.ext)],
+];
+// The walk goes from the client folder down to the server folder.
+const WALK = 1 + CLIENT.length;
+
+const STEPS: Track[][] = [
+	[
+		["r0", 0.1, 0.3, "out"],
+		["r1", 0.3, 0.5, "out"],
+		["r2", 0.5, 0.7, "out"],
+		["r3", 0.7, 0.9, "out"],
+	],
+	[
+		["walk", 0, 0.45, "io"],
+		["found", 0.4, 0.55, "out"],
+		["route", 0.55, 0.75, "out"],
+	],
+	[
+		["cmd", 0, 0.25, "io"],
+		["o0", 0.3, 0.36, "out"],
+		["proj", 0.34, 0.7, "out"],
+		["o1", 0.72, 0.78, "out"],
+		["o2", 0.78, 0.84, "out"],
+	],
 ];
 
-const projectExcerpt = (indent: string, wrapOptional = false) => ({
-	head: [
-		`"<span class="feat">${W.feature}</span>": {`,
-		`${indent}<span class="k">"$className"</span>: <span class="s">"Folder"</span>,`,
-	],
-	key: `${indent}<span class="q">"</span><span class="key">${W.file}</span><span class="q">": {</span>`,
-	entry: [
-		`${indent}${indent}<span class="k">"$path"</span>: {`,
-		...(wrapOptional
-			? [
-					`${indent}${indent}${indent}<span class="k">"optional"</span>:`,
-					`${indent}${indent}${indent}${indent}<span class="val">"${W.path}"</span>`,
-				]
-			: [
-					`${indent}${indent}${indent}<span class="k">"optional"</span>: <span class="val">"${W.path}"</span>`,
-				]),
-		`${indent}${indent}}`,
-		`${indent}},`,
-	],
-	tail: [`${indent}…`, "}"],
-});
-
-type ExplorerRole =
-	| "service"
-	| "default"
-	| "arrive"
-	| "feature"
-	| "file"
-	| "dim"
-	| "open"
-	| "shut";
-interface ExplorerRow {
-	name: string;
-	depth: number;
-	icon: Icon;
-	roles: ExplorerRole[];
-}
-const explorer = (): ExplorerRow[] => [
-	{
-		name: "ReplicatedStorage",
-		depth: 0,
-		icon: "service",
-		roles: ["service"],
-	},
-	{ name: W.shared, depth: 1, icon: "folder", roles: ["arrive", "open"] },
-	{
-		name: W.feature,
-		depth: 2,
-		icon: "folder",
-		roles: ["arrive", "feature", "shut"],
-	},
-	{
-		name: "ServerScriptService",
-		depth: 0,
-		icon: "service",
-		roles: ["service"],
-	},
-	{
-		name: W.feature,
-		depth: 1,
-		icon: "folder",
-		roles: ["arrive", "feature", "open"],
-	},
-	{ name: W.file, depth: 2, icon: "script", roles: ["file"] },
-	{
-		name: W.disk[FILE + 1].replace(/@.*/, ""),
-		depth: 2,
-		icon: "script",
-		roles: ["arrive", "dim"],
-	},
-	{ name: "StarterPlayer", depth: 0, icon: "service", roles: ["service"] },
-	{
-		name: "StarterPlayerScripts",
-		depth: 1,
-		icon: "service",
-		roles: ["default", "open"],
-	},
-	{
-		name: W.feature,
-		depth: 2,
-		icon: "folder",
-		roles: ["arrive", "feature", "shut"],
-	},
-];
-
-interface Metrics {
-	tree: number;
-	code: number;
-	row: number;
-	line: number;
-	head: number;
-	pad: number;
-	cpad: number;
-	pady: number;
-	xpad: number;
-	tab: number;
-	ind: string;
-}
-const METRICS: Record<"normal" | "compact" | "mini", Metrics> = {
-	normal: {
-		tree: 13,
-		code: 12.5,
-		row: 22,
-		line: 22,
-		head: 35,
-		pad: 14,
-		cpad: 14,
-		pady: 12,
-		xpad: 8,
-		tab: 12,
-		ind: "  ",
-	},
-	compact: {
-		tree: 12.5,
-		code: 12,
-		row: 20,
-		line: 18,
-		head: 30,
-		pad: 10,
-		cpad: 10,
-		pady: 10,
-		xpad: 6,
-		tab: 10,
-		ind: "  ",
-	},
-	mini: {
-		tree: 12.5,
-		code: 11,
-		row: 20,
-		line: 18,
-		head: 30,
-		pad: 10,
-		cpad: 5,
-		pady: 8,
-		xpad: 6,
-		tab: 10,
-		ind: " ",
-	},
+const M = {
+	tree: 13,
+	code: 12.5,
+	row: 22,
+	line: 22,
+	head: 35,
+	pad: 14,
+	cpad: 14,
+	pady: 12,
+	tab: 12,
+	ind: "  ",
 };
 
 type Rect = [x: number, y: number, w: number, h: number];
 interface SceneSpec {
-	metrics: keyof typeof METRICS;
 	w: number;
 	h: number;
-	disk?: Rect;
-	explorer?: Rect;
-	editor?: Rect;
-	strip?: Rect;
-	routes?: Rect;
-	project?: Rect;
-	key?: Rect;
-	lane1?: number;
-	lane2?: number;
+	config?: Rect;
+	vsc?: Rect;
+	serve?: Rect;
+	/** Ends at the card's bottom edge, so the terminal at its foot stays in view. */
+	keep?: boolean;
 }
-const SCENES: Record<string, SceneSpec> = {
-	wide: {
-		metrics: "normal",
-		w: 760,
-		h: 596,
-		disk: [0, 0, 300, 296],
-		explorer: [466, 0, 294, 296],
-		editor: [0, 316, 760, 280],
-		lane1: 300,
-		lane2: 446,
-	},
-	compact: {
-		metrics: "compact",
-		w: 610,
-		h: 494,
-		disk: [0, 0, 276, 272],
-		explorer: [390, 0, 220, 272],
-		editor: [0, 282, 610, 212],
-		lane1: 276,
-		lane2: 370,
-	},
-	mini1: { metrics: "mini", w: 326, h: 264, disk: [28, 0, 270, 264] },
-	mini2: {
-		metrics: "mini",
-		w: 326,
-		h: 260,
-		strip: [0, 0, 326, 32],
-		routes: [0, 64, 326, 196],
-	},
-	mini3: { metrics: "mini", w: 326, h: 246, project: [0, 0, 326, 246] },
-	mini4: {
-		metrics: "mini",
-		w: 326,
-		h: 356,
-		key: [0, 0, 326, 32],
-		explorer: [16, 80, 310, 276],
-	},
-};
-const MIN_PINNED_SCALE = 0.92;
+// How far a window runs past the card's right and bottom edges.
+const OVERHANG = 40;
+// One scene per step, each showing only the windows that step needs.
+const SCENES: SceneSpec[] = [
+	{ w: 500, h: 284, config: [0, 0, 500, 284] },
+	{ w: 700, h: 372, vsc: [0, 0, 700, 372] },
+	{ w: 580, h: 420, serve: [0, 0, 580, 420], keep: true },
+];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const bez = (x1: number, y1: number, x2: number, y2: number) => (t: number) => {
@@ -328,71 +121,27 @@ const EASE: Record<Ease, (t: number) => number> = {
 
 const stateAfter = (stepsPlayed: number) => {
 	const S: State = {};
-	STEPS.forEach((st, i) => {
+	STEPS.forEach((tracks, i) => {
 		const t = clamp(stepsPlayed - i);
-		const fit = 1 / Math.max(...st.tracks.map((tr) => tr[2]));
-		st.tracks.forEach(([k, a, b, e]) => {
-			S[k] = EASE[e](clamp((t - a * fit) / ((b - a) * fit)));
+		tracks.forEach(([k, a, b, e]) => {
+			S[k] = EASE[e](clamp((t - a) / (b - a)));
 		});
 	});
 	return S;
 };
 
-type Pt = [number, number];
-const off = (el: HTMLElement | null, top: HTMLElement) => {
-	let x = 0;
-	let y = 0;
-	while (el && el !== top) {
-		x += el.offsetLeft;
-		y += el.offsetTop;
-		el = el.offsetParent as HTMLElement | null;
-	}
-	return { x, y };
-};
-const lens = (pts: Pt[]) =>
-	pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
-const total = (pts: Pt[]) => lens(pts).reduce((a, b) => a + b, 0);
-const along = (pts: Pt[], f: number): Pt => {
-	const seg = lens(pts);
-	let s = f * seg.reduce((a, b) => a + b, 0);
-	for (let i = 0; i < seg.length; i++) {
-		if (s <= seg[i] || i === seg.length - 1) {
-			const t = seg[i] ? clamp(s / seg[i]) : 1;
-			return [
-				pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t,
-				pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t,
-			];
-		}
-		s -= seg[i];
-	}
-	return pts[pts.length - 1];
-};
-const corner = (pts: Pt[]) => {
-	const f = (n: number) => n.toFixed(1);
-	let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-	for (let i = 1; i < pts.length - 1; i++) {
-		const [x0, y0] = pts[i - 1];
-		const [x1, y1] = pts[i];
-		const [x2, y2] = pts[i + 1];
-		const l1 = Math.hypot(x1 - x0, y1 - y0);
-		const l2 = Math.hypot(x2 - x1, y2 - y1);
-		if (!l1 || !l2) continue;
-		const rr = Math.min(12, l1 / 2, l2 / 2);
-		d += ` L${f(x1 - ((x1 - x0) / l1) * rr)} ${f(y1 - ((y1 - y0) / l1) * rr)} Q${f(x1)} ${f(y1)} ${f(x1 + ((x2 - x1) / l2) * rr)} ${f(y1 + ((y2 - y1) / l2) * rr)}`;
-	}
-	const [xl, yl] = pts[pts.length - 1];
-	return d + ` L${f(xl)} ${f(yl)}`;
-};
 const px = (r: Rect) =>
 	`left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
-const line = (html: string, row: number, attrs = "") =>
-	`<span class="l"${attrs} style="top:calc(var(--line) * ${row})"><span class="tx">${html}</span></span>`;
-const sfx = (n: string) =>
-	n.replace(W.suffix, `<span class="sfx">${W.suffix}</span>`);
+const line = (html: string, attrs = "") =>
+	`<span class="l"${attrs}><span class="tx">${html}</span></span>`;
+const k = (s: string) => `<span class="k">"${s}"</span>`;
+const s = (v: string) => `<span class="s">"${v}"</span>`;
 
 const trafficLights = '<span class="ide-tl"><i></i><i></i><i></i></span>';
 const bar = (title: string) =>
 	`<div class="ide-bar">${trafficLights}<b>${title}</b></div>`;
+const tabs = (name: string, lights = true) =>
+	`<div class="ed-tabs">${lights ? trafficLights : ""}<span class="tab front">${name}</span></div>`;
 const chev = (open: boolean) =>
 	`<svg class="ide-chev" viewBox="0 0 16 16"><path d="${open ? "M4 6l4 4 4-4" : "M6 4l4 4-4 4"}"/></svg>`;
 const fileIcon = (name: string) => {
@@ -401,604 +150,209 @@ const fileIcon = (name: string) => {
 		? `<span class="ide-fi seti ${seti[1]}">${seti[0]}</span>`
 		: `<span class="ide-fi luau"><svg viewBox="0 0 60 60"><path fill-rule="evenodd" d="${LUAU_ICON}"/></svg></span>`;
 };
-const classIcon = (name: string) => {
-	const style = classIconStyle(name) as Record<string, string>;
-	return `<span class="ide-ci" style="--il:${style["--il"]};--id:${style["--id"]}"></span>`;
-};
-const studioClass = (icon: Icon, name: string) =>
-	icon === "service" ? name : icon === "folder" ? "Folder" : "ModuleScript";
-const diskRow = (n: string, depth: number, cls = "") => {
-	const folder = n.endsWith("/");
-	const name = n.replace(/\/$/, "");
-	return `<li${cls ? ` class="${cls}"` : ""} style="--d:${depth}">${folder ? chev(false) : fileIcon(name)}<span class="nm">${cls === "file" ? sfx(name) : name}</span></li>`;
-};
-
+const folderRow = (name: string, depth: number) =>
+	`<li style="--d:${depth}">${chev(true)}<span class="nm">${name}</span></li>`;
 const diskHTML = () =>
-	`${bar("my-game")}<div class="ide-section">${chev(true)}MY-GAME</div><ul class="tree dt"><span class="band"></span><li style="--d:0">${chev(true)}<span class="nm">src</span></li><li style="--d:1">${chev(true)}<span class="nm"><span class="feat">${W.feature}</span></span></li>${W.disk
-		.map((n, i) => diskRow(n, 2, i === FILE ? "file" : ""))
+	`<div class="ide-section">${chev(true)}MY-GAME</div><ul class="tree dt"><span class="band"></span>${folderRow("src", 0)}${folderRow(`<span class="feat">${FEATURE}</span>`, 1)}${diskSides()
+		.map(
+			([side, files]) =>
+				folderRow(
+					side === "server"
+						? `<span class="feat">${side}</span>`
+						: side,
+					2
+				) +
+				files
+					.map(
+						(f) =>
+							`<li style="--d:3">${fileIcon(f)}<span class="nm">${f}</span></li>`
+					)
+					.join("")
+		)
 		.join("")}</ul>`;
-const stripHTML = () =>
-	`<ul class="tree dt strip"><span class="band"></span>${diskRow(W.disk[FILE], 0, "file")}</ul>`;
-const routesHTML = (M: Metrics) => {
+const routeLines = (i: string) =>
+	ROUTES.map(([key, v], n) =>
+		line(
+			`${i}${k(key)}: ${s(v)}${n < ROUTES.length - 1 ? "," : ""}`,
+			` data-r="${n}"${n ? "" : " data-hit"}`
+		)
+	).join("");
+const configHTML = () => {
 	const i = M.ind;
-	const wrap = M === METRICS.mini;
-	let r = 0;
-	let out = line('"routes": {', r++);
-	W.routes.forEach(([k, v], n) => {
-		const hit = k === W.routes[0][0] ? " data-hit" : "";
-		const end = n < W.routes.length - 1 ? "," : "";
-		const first = hit + (hit ? " data-r1" : "");
-		if (wrap) {
-			out += line(`${i}<span class="k">"${k}"</span>:`, r++, first);
-			out += line(
-				`${i}${i}<span class="s">"${v}"</span>${end}`,
-				r++,
-				hit
-			);
-		} else
-			out += line(
-				`${i}<span class="k">"${k}"</span>: <span class="s">"${v}"</span>${end}`,
-				r++,
-				first
-			);
-	});
-	return `<div class="routes">${out + line("}", r)}</div>`;
+	return `<div class="routes">${line("{")}${line(`${i}${k("name")}: ${s("my-game")},`)}${line(`${i}${k("routes")}: {`)}${routeLines(i + i)}${line(`${i}},`)}${line(`${i}${k("tree")}: { ${k("$className")}: ${s("DataModel")} }`)}${line("}")}</div>`;
 };
-const projHTML = (M: Metrics, top = 0) => {
-	const P = projectExcerpt(M.ind, M === METRICS.mini);
-	const E = 1 + P.entry.length;
-	let out =
-		P.head.map((h, r) => line(h, r)).join("") +
-		line(P.key, 2, ' data-role="key"');
-	out += P.entry.map((h, n) => line(h, 3 + n, ' data-role="entry"')).join("");
-	out += P.tail
-		.map((h, n) => line(h, 2 + n, ` data-role="tail" data-row="${2 + n}"`))
-		.join("");
-	return `<div class="proj" data-e="${E}" style="top:${top}px">${out}</div>`;
+const routesHTML = () =>
+	`<div class="routes">${line(`${k("routes")}: {`)}${routeLines(M.ind)}${line("}")}</div>`;
+const projHTML = () => {
+	const i = M.ind;
+	const rows = [
+		'<span class="crumb">tree › ServerScriptService</span>',
+		`<span class="q">"</span><span class="feat">${FEATURE}</span><span class="q">"</span>: {`,
+		`${i}${k("$className")}: ${s("Folder")},`,
+		`${i}<span class="key">"${FILE}"</span>: {`,
+		`${i}${i}${k("$path")}: {`,
+		`${i}${i}${i}${k("optional")}: <span class="val">"${W.path}"</span>`,
+		`${i}${i}}`,
+		`${i}},`,
+		`${i}…`,
+		"}",
+	];
+	return `<div class="proj">${rows.map((r, n) => line(r, ` data-p="${n}"`)).join("")}</div>`;
 };
-const exHTML = () =>
-	`${bar("Explorer")}<div class="ide-search"><span>Search</span><span>•••</span></div><ul class="xt">${explorer()
-		.map(({ name, depth, icon, roles }) => {
-			const has = (role: ExplorerRole) => roles.includes(role);
-			const arrow =
-				has("service") || has("open") || has("shut")
-					? `<span class="ar c${has("open") ? "" : " shut"}"></span>`
-					: '<span class="ar"></span>';
-			const roleClasses = roles.join(" ");
-			return `<li class="x ${roleClasses}" data-r="${roleClasses}" style="--d:${depth}">${has("file") ? '<span class="band2"></span><span class="slot"></span>' : ""}${arrow}${classIcon(studioClass(icon, name))}<span class="nm">${name}</span></li>`;
-		})
-		.join("")}</ul>`;
-const crumb =
-	'<span class="crumb">tree › <span class="f">ServerScriptService</span></span>';
-
-interface Wire {
-	pts: Pt[];
-	off: number;
-	len?: number;
-	poly?: number;
-}
-interface Geometry {
-	xy?: number;
-	tag1?: Pt[];
-	tag2?: Pt[];
-	trail?: Wire;
-	chip?: Pt[];
-	wire?: Wire;
-}
+const OUTPUT = [
+	"rogen serve · default.rogen.json",
+	`Serving my-game at ${ADDRESS} · http://${ADDRESS}/`,
+	"  In Studio, press Connect in the Rojo plugin.",
+];
+const serveHTML = () =>
+	`${tabs("default.project.json")}<div class="code">${projHTML()}</div><div class="ide-panel"><div class="ide-tabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="on">TERMINAL</span></div><div class="ide-term"><span class="ln"><span class="ps">my-game %</span> <span class="typed"></span></span>${OUTPUT.map((o, n) => `<span class="ln" data-o="${n}">${o}</span>`).join("")}</div></div>`;
 interface Scene {
-	name: string;
+	spec: SceneSpec;
 	el: HTMLDivElement;
-	measure: () => void;
 	paint: (S: State) => void;
 }
 
-function makeScene(name: string): Scene {
-	const C = SCENES[name];
-	const M = METRICS[C.metrics];
+function makeScene(C: SceneSpec): Scene {
 	const el = document.createElement("div");
 	el.className = "stage ide";
 	el.style.cssText = `width:${C.w}px;height:${C.h}px;--tree:${M.tree}px;--code:${M.code}px;--row:${M.row}px;--line:${M.line}px;--head:${M.head}px;--pad:${M.pad}px;--cpad:${M.cpad}px;--pady:${M.pady}px;--tab:${M.tab}px`;
-	if (C.strip) el.style.setProperty("--tagf", M.tree + "px");
 	let h = "";
-	if (C.disk)
-		h += `<div class="pane p-disk ide-win ide-vs" style="${px(C.disk)}">${diskHTML()}</div>`;
-	if (C.strip)
-		h += `<div class="pane p-strip ide-win ide-vs" style="${px(C.strip)}">${stripHTML()}</div>`;
-	if (C.routes)
-		h += `<div class="pane p-routes ide-win ide-ed" style="${px(C.routes)}"><div class="code">${routesHTML(M)}</div></div>`;
-	if (C.project)
-		h += `<div class="pane p-proj ide-win ide-ed" style="${px(C.project)}"><div class="ed-tabs">${trafficLights}<span class="tab front">default.project.json</span></div><div class="code">${line(crumb, 0)}${projHTML(M, M.line)}</div></div>`;
-	if (C.key)
-		h += `<div class="pane p-key ide-win ide-ed" style="${px(C.key)}"><div class="code" style="margin:6px 0">${line(projectExcerpt(M.ind).key, 0)}</div></div>`;
-	if (C.explorer)
-		h += `<div class="pane p-ex ide-win ide-st" style="${px(C.explorer)}">${exHTML()}</div>`;
-	if (C.editor) {
-		const [x, y, w] = C.editor;
-		h += `<div class="pane p-ed ide-win ide-ed" style="${px(C.editor)}"><div class="pane-h"></div><div class="code">${routesHTML(M)}${projHTML(M)}</div></div>`;
-		h += `<div class="ed-bar" style="left:${x}px;top:${y}px;width:${w}px">${trafficLights}<span class="tab t1 front">default.rogen.json</span><span class="tab t2">default.project.json</span>${crumb}</div>`;
-	}
-	h +=
-		'<svg class="ln trail" aria-hidden="true"><path d=""/></svg><svg class="ln wire" aria-hidden="true"><path d=""/></svg>';
-	h += `<div class="tag" hidden><span class="tn">${W.file}</span><span class="ts">${W.suffix}${W.ext}</span></div>`;
-	h += `<div class="chip" hidden>${classIcon("ModuleScript")}<span>${W.file}</span></div>`;
+	if (C.config)
+		h += `<div class="pane p-config ide-win ide-ed" style="${px(C.config)}">${tabs("default.rogen.json")}<div class="code">${configHTML()}</div></div>`;
+	if (C.vsc)
+		h += `<div class="pane p-vsc ide-win ide-vs" style="${px(C.vsc)}">${bar("my-game")}<div class="vsc-body"><div class="p-disk">${diskHTML()}</div><div class="p-routes ide-ed">${tabs("default.rogen.json", false)}<div class="code">${routesHTML()}</div></div></div></div>`;
+	if (C.serve)
+		h += `<div class="pane p-serve ide-win ide-ed" style="${px(C.serve)}">${serveHTML()}</div>`;
 	el.innerHTML = h;
 
-	const q = <T extends Element = HTMLElement>(s: string) =>
-		el.querySelector<T>(s);
-	const qa = <T extends Element = HTMLElement>(s: string) => [
-		...el.querySelectorAll<T>(s),
+	const q = <T extends Element = HTMLElement>(sel: string) =>
+		el.querySelector<T>(sel);
+	const qa = <T extends Element = HTMLElement>(sel: string) => [
+		...el.querySelectorAll<T>(sel),
 	];
-	let g: Geometry = {};
 	const lights: [HTMLElement[], string][] = (
 		[
 			[".p-disk .feat", "found"],
-			[".dt .file .sfx", "found"],
-			[".dt .file", "source"],
-			[".routes [data-hit]", "route"],
-			[".proj .feat", "strip"],
-			[".crumb .f", "strip"],
-			[".proj .val", "source"],
+			[".p-routes [data-hit]", "route"],
 		] as const
-	).map(([s, k]) => [qa(s), k]);
-	const lines = qa(".proj .l").map((l) => ({
-		l,
-		role: l.dataset.role,
-		row: +(l.dataset.row || 0),
-	}));
-	const E = +(q(".proj")?.dataset.e ?? 0);
-	const rows = qa(".p-ex .x").map((li) => ({
-		li,
-		r: ` ${li.dataset.r} `,
-		ar: li.querySelector<HTMLElement>(".ar")!,
-		slot: li.querySelector<HTMLElement>(".slot"),
-	}));
-	const tag = q(".tag")!;
-	const chip = q(".chip")!;
-	const trail = q<SVGPathElement>(".trail path")!;
-	const wire = q<SVGPathElement>(".wire path")!;
-	const draw = (path: SVGPathElement, d: Wire) => {
-		path.setAttribute("d", corner(d.pts));
-		d.len = path.getTotalLength();
-		d.poly = total(d.pts);
-		path.style.strokeDasharray = `${d.len} ${d.len}`;
-		path.style.strokeDashoffset = String(d.len);
-	};
-	const stroke = (path: SVGPathElement, d: Wire, drawn: number) => {
-		path.style.strokeDashoffset = (
-			d.len! *
-			(1 - clamp(drawn / d.poly!))
-		).toFixed(1);
-	};
-
-	const measure = () => {
-		const next: Geometry = {};
-		const o = (e: HTMLElement | null) => off(e, el);
-		const codeY = (sel: string, r: number) =>
-			o(q(sel)).y + r * M.line + M.line / 2;
-		const file = q(".dt .file");
-		let fx = 0;
-		let fy = 0;
-		let fe = 0;
-		if (file) {
-			const nm = file.querySelector<HTMLElement>(".nm")!;
-			fx = o(nm).x;
-			fe = fx + nm.offsetWidth;
-			fy = o(file).y + M.row / 2;
-		}
-		let ty = 0;
-		let sx = 0;
-		if (C.explorer) {
-			const svc = rows.find((r) => r.r.includes(" file "))!;
-			next.xy = o(q(".p-ex .xt")).y;
-			ty = next.xy + M.xpad + rows.indexOf(svc) * M.row + M.row / 2;
-			sx = o(svc.li.querySelector<HTMLElement>(".nm")).x;
-		}
-		if (C.editor && C.disk) {
-			const tab = q(".ed-bar .t2")!;
-			const lane1 = Math.max(C.lane1!, o(tab).x + tab.offsetWidth + 16);
-			const lane2 = Math.max(C.lane2!, lane1 + 24);
-			const r1 = codeY(".p-ed .routes", 1);
-			const r2 = codeY(".p-ed .proj", 2);
-			const kx = o(q(".p-ed .key")).x;
-			const ktx = q(".p-ed [data-role='key'] .tx")!;
-			const ke = o(ktx).x + ktx.offsetWidth;
-			next.tag1 = [
-				[fx - 6, fy],
-				[lane1, fy],
-				[lane1, r1],
-			];
-			next.trail = {
-				pts: [
-					[fe + 6, fy],
-					[lane1, fy],
-					[lane1, r1],
-				],
-				off: fe + 6 - (fx - 6),
-			};
-			next.tag2 = [
-				[lane1, r1],
-				[lane1, r2],
-				[kx - 6, r2],
-			];
-			next.chip = [
-				[kx - 21, r2],
-				[lane2, r2],
-				[lane2, ty],
-				[sx - 21, ty],
-			];
-			next.wire = {
-				pts: [
-					[ke + 6, r2],
-					[lane2, r2],
-					[lane2, ty],
-					[sx - 21, ty],
-				],
-				off: ke + 6 - (kx - 21),
-			};
-		}
-		if (C.strip && C.routes) {
-			const r1 = q(".p-routes [data-r1]")!;
-			const tx = r1.querySelector<HTMLElement>(".tx")!;
-			const lane = o(tx).x + tx.offsetWidth + 8;
-			const r1y = o(r1).y + M.line / 2;
-			const gy = (C.strip[1] + C.strip[3] + C.routes[1]) / 2;
-			next.tag1 = [
-				[fx - 6, fy],
-				[fx - 6, gy],
-				[lane, gy],
-				[lane, r1y],
-			];
-			next.trail = {
-				pts: [
-					[fx - 6, fy + M.row / 2 + 2],
-					[fx - 6, gy],
-					[lane, gy],
-					[lane, r1y],
-				],
-				off: M.row / 2 + 2,
-			};
-		}
-		if (C.project) {
-			const kx = o(q(".p-proj .key")).x;
-			const r2 = codeY(".p-proj .proj", 2);
-			next.tag2 = [
-				[kx - 6, -M.line],
-				[kx - 6, r2],
-			];
-		}
-		if (C.key && C.explorer) {
-			const kx = o(q(".p-key .key")).x;
-			const ky = o(q(".p-key .l")).y + M.line / 2;
-			const lane = kx - 21;
-			next.chip = [
-				[lane, ky],
-				[lane, ty],
-				[sx - 21, ty],
-			];
-			next.wire = {
-				pts: [
-					[lane, ky + 10],
-					[lane, ty],
-					[sx - 21, ty],
-				],
-				off: 10,
-			};
-		}
-		if (next.trail) draw(trail, next.trail);
-		if (next.wire) draw(wire, next.wire);
-		g = next;
-	};
-
+	).map(([sel, key]) => [qa(sel), key]);
+	const codeLines = qa(".routes .l");
+	const projLines = qa(".proj .l");
+	const outLines = qa("[data-o]");
+	const typed = q(".typed");
 	const paint = (S: State) => {
 		const v = (n: number) => n.toFixed(3);
-		lights.forEach(([els, k]) =>
-			els.forEach((e) => e.style.setProperty("--v", v(S[k])))
+		lights.forEach(([els, key]) =>
+			els.forEach((e) => e.style.setProperty("--v", v(S[key])))
 		);
 		const band = q(".p-disk .band");
 		if (band)
-			band.style.transform = `translateY(${(S.walk * FILE * M.row).toFixed(1)}px)`;
-		if (C.editor) {
-			const t2 = q(".ed-bar .t2")!;
-			t2.style.opacity = v(S.tab);
-			t2.style.transform = `translateX(${(-14 * (1 - S.tab)).toFixed(1)}px)`;
-			t2.classList.toggle("front", S.tab >= 0.5);
-			q(".ed-bar .t1")!.classList.toggle("front", S.tab < 0.5);
-			q(".ed-bar .crumb")!.style.opacity = v(S.tab);
-			q(".p-ed .routes")!.style.opacity = v(1 - S.tab);
-			q(".p-ed .proj")!.style.opacity = v(S.tab);
-		}
-		lines.forEach(({ l, role, row }) => {
-			if (role === "tail")
-				l.style.top = `calc(var(--line) * ${(row + E * S.gap).toFixed(3)})`;
-			if (role === "entry") l.style.opacity = v(S.strip);
+			band.style.transform = `translateY(${(S.walk * WALK * M.row).toFixed(1)}px)`;
+		// Routes type in one by one, pushing the lines below them down.
+		let y = 0;
+		codeLines.forEach((l) => {
+			const r = l.dataset.r;
+			const grow = r === undefined || !C.config ? 1 : S[`r${r}`];
+			l.style.top = `calc(var(--line) * ${y.toFixed(3)})`;
+			l.style.opacity = v(grow);
+			y += grow;
 		});
-		qa(".proj .q").forEach((e) => (e.style.opacity = v(S.strip)));
-		const key = q(".proj .key");
-		if (key) key.style.opacity = S.strip >= 1 ? "1" : "0";
-		if (g.tag1 || g.tag2) {
-			const p =
-				g.tag2 && (S.drop > 0 || !g.tag1)
-					? along(g.tag2, S.drop)
-					: along(g.tag1!, S.trail);
-			const on = S.tagIn > 0 && S.strip < 1;
-			tag.hidden = !on;
-			if (on) {
-				const lift = g.tag1
-					? -4 * S.tagIn * (1 - clamp((S.trail - 0.85) / 0.15))
-					: 0;
-				tag.style.opacity = g.tag1 ? v(S.tagIn) : "1";
-				tag.style.setProperty("--s", v(S.strip));
-				tag.style.transform = `translate(${p[0].toFixed(1)}px, ${(p[1] - (M.line - 2) / 2 + lift).toFixed(1)}px)`;
-			}
-		}
-		if (g.trail && g.tag1)
-			stroke(trail, g.trail, S.trail * total(g.tag1) - g.trail.off);
-		let fileTop = 0;
-		if (rows.length) {
-			let y = M.xpad;
-			const land = clamp((S.settle - 0.4) / 0.6);
-			rows.forEach(({ li, r, ar, slot }) => {
-				const service = r.includes(" service ");
-				let op = 1;
-				let dy = 0;
-				if (r.includes(" default ")) op = S.expand;
-				if (r.includes(" arrive ")) {
-					op = S.settle * (r.includes(" dim ") ? 0.45 : 1);
-					dy = -4 * (1 - S.settle);
-				}
-				if (r.includes(" file ")) {
-					fileTop = y;
-					li.style.setProperty("--land", v(land));
-					if (slot) slot.style.opacity = v(S.expand * (1 - land));
-				}
-				li.style.transform = `translateY(${(y + dy).toFixed(1)}px)`;
-				li.style.opacity = v(op);
-				if (service) ar.classList.toggle("shut", S.expand < 0.5);
-				y += M.row * (service ? 1 : S.expand);
-			});
-		}
-		if (g.chip && g.wire && g.xy !== undefined) {
-			const ty = g.xy + fileTop + M.row / 2;
-			const pts = g.chip.map((p) => p.slice() as Pt);
-			const wpts = g.wire.pts;
-			pts[pts.length - 1][1] = pts[pts.length - 2][1] = ty;
-			wpts[wpts.length - 1][1] = wpts[wpts.length - 2][1] = ty;
-			draw(wire, g.wire);
-			const head = pts.slice(0, -1);
-			const lh = total(head);
-			const ll = total(pts.slice(-2));
-			const k = 0.75;
-			const [x, y] =
-				S.ride < k
-					? along(head, S.ride / k)
-					: along(pts.slice(-2), (S.ride - k) / (1 - k));
-			const ridden =
-				S.ride < k
-					? (lh * S.ride) / k
-					: lh + (ll * (S.ride - k)) / (1 - k);
-			const fade = clamp((S.settle - 0.4) / 0.6);
-			chip.hidden = !(S.lift > 0 && fade < 1);
-			chip.style.opacity = v(1 - fade);
-			const lift = -4 * S.lift * (1 - clamp((S.ride - 0.9) / 0.1));
-			chip.style.transform = `translate(${x.toFixed(1)}px, ${(y - (M.row - 2) / 2 + lift).toFixed(1)}px)`;
-			stroke(wire, g.wire, ridden - g.wire.off);
-		}
+		projLines.forEach((l, n) => {
+			const p = clamp(S.proj * projLines.length - n);
+			l.style.top = `calc(var(--line) * ${n})`;
+			l.style.opacity = v(p);
+		});
+		if (typed)
+			typed.textContent = "rogen serve".slice(0, Math.round(S.cmd * 11));
+		outLines.forEach((l, n) => (l.style.opacity = v(S[`o${n}`])));
 	};
 
-	return { name, el, measure, paint };
+	return { spec: C, el, paint };
 }
 
-const num = (i: number) => String(i + 1).padStart(2, "0");
-const kick = (i: number) =>
-	`<p class="skick"><span class="n">${num(i)}</span> · ${STEPS[i].kicker}</p>`;
+// A scene waits at its first frame until its card first opens, then plays
+// once; with reduced motion it shows its last frame and never plays.
+export const restingFrame = () =>
+	matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0;
 
-export function mountStory(root: HTMLElement, lang: Lang) {
-	W = WORDS[lang];
-	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	const field = root.querySelector<HTMLElement>("[data-field]")!;
-	root.querySelector("[data-steps]")!.innerHTML = STEPS.map(
-		(s, i) =>
-			`<li class="st"><button type="button" aria-label="${num(i)} ${s.kicker}"><span class="n">${num(i)}</span><span class="lb">${s.kicker}</span></button><span class="bar"></span></li>`
-	).join("");
-	root.querySelector("[data-bodies]")!.innerHTML = STEPS.map(
-		(s, i) =>
-			`<div class="bd">${kick(i)}<span class="prog"><i></i></span><p class="cline">${s.line()}</p></div>`
-	).join("");
-	root.querySelector("[data-slides]")!.innerHTML = STEPS.map(
-		(s, i) =>
-			`<li class="slide">${kick(i)}<p class="cline">${s.line()}</p><div class="mini" aria-hidden="true"></div></li>`
-	).join("");
-	const stepEls = [...root.querySelectorAll<HTMLElement>(".st")];
-	const bodyEls = [...root.querySelectorAll<HTMLElement>(".bd")];
-	const pin = root.querySelector<HTMLElement>(".pin")!;
-	const odo = root.querySelector<HTMLElement>("[data-odo]")!;
-	odo.innerHTML = `<span>${STEPS.map((_, i) => num(i)).join("</span><span>")}</span>`;
-	let main: Player | null = null;
-	let minis: (Player & { view: HTMLElement; i: number })[] | null = null;
-	let mode = "";
-	let per = 300;
-	const STEP_ACTIVATION_LEAD = 0.4;
-	const short = () => innerHeight < 760;
-	const start = () =>
-		root.getBoundingClientRect().top +
-		scrollY -
-		parseFloat(getComputedStyle(pin).top);
-	const raw = () => (scrollY - start()) / per;
+export interface SceneControl {
+	/** Plays the step from its start. */
+	play(): void;
+	dispose(): void;
+}
 
-	interface Player {
-		sc: Scene;
-		shown: number;
-		target: number;
-	}
-	const players = () => [...(main ? [main] : []), ...(minis ?? [])];
-
-	let last = 0;
+// Plays t from 0 to 1 over two seconds, calling show on each frame.
+export function player(show: (t: number) => void) {
 	let loop = 0;
-	const tick = (now: number) => {
-		const dt = Math.min(0.05, (now - last) / 1000);
-		last = now;
-		let moving = false;
-		players().forEach((p) => {
-			const d = p.target - p.shown;
-			if (!d) return;
-			const rate = Math.max(1 / 0.8, Math.abs(d) / 1.2);
-			p.shown =
-				Math.abs(d) <= rate * dt
-					? p.target
-					: p.shown + Math.sign(d) * rate * dt;
-			p.sc.paint(stateAfter(p.shown));
-			moving ||= p.shown !== p.target;
-		});
-		loop = moving ? requestAnimationFrame(tick) : 0;
+	return {
+		play() {
+			cancelAnimationFrame(loop);
+			const start = performance.now();
+			const tick = (now: number) => {
+				const t = clamp((now - start) / 2000);
+				show(t);
+				loop = t < 1 ? requestAnimationFrame(tick) : 0;
+			};
+			loop = requestAnimationFrame(tick);
+		},
+		stop: () => cancelAnimationFrame(loop),
 	};
-	const play = () => {
-		if (loop) return;
-		last = performance.now();
-		loop = requestAnimationFrame(tick);
-	};
+}
 
-	const captions = (r: number) => {
-		const n = clamp(
-			Math.floor(r + STEP_ACTIVATION_LEAD),
-			0,
-			STEPS.length - 1
-		);
-		const fill = (i: number) =>
-			String(
-				i < n
-					? 1
-					: i === n
-						? clamp(r + STEP_ACTIVATION_LEAD - n).toFixed(3)
-						: 0
-			);
-		stepEls.forEach((el, i) => {
-			el.classList.toggle("on", i === n);
-			el.classList.toggle("done", i < n);
-			el.style.setProperty("--f", fill(i));
-		});
-		bodyEls.forEach((el, i) => {
-			el.classList.toggle("on", i === n);
-			el.querySelector<HTMLElement>(".prog")!.style.setProperty(
-				"--f",
-				fill(i)
-			);
-		});
-		odo.style.setProperty("--g", String(n));
-		field.style.setProperty("--drift", (r * 60).toFixed(1));
+export function mountCard(
+	field: HTMLElement,
+	lang: Lang,
+	step: number
+): SceneControl {
+	W = WORDS[lang];
+	const sc = makeScene(SCENES[step]);
+	field.appendChild(sc.el);
+	let shown = restingFrame();
+	const show = (t: number) => {
+		shown = t;
+		sc.paint(stateAfter(step + t));
 	};
-
+	const clock = player(show);
+	const narrow = matchMedia("(max-width: 999px)");
+	const box = field.parentElement!;
+	const panes = [...sc.el.querySelectorAll<HTMLElement>(".pane")];
+	const grow = (h: number) => {
+		sc.el.style.height = `${h}px`;
+		panes.forEach((pane) => (pane.style.height = `${h}px`));
+	};
+	// On a phone the window fits the card. On a desktop it runs off the
+	// card's right and bottom edges, as Studio does in the last card.
 	const fit = () => {
-		const tight = short();
-		const ix = tight ? 24 : 40;
-		const iy = tight ? 24 : 40;
-		const fw = field.clientWidth - ix;
-		const fh = field.clientHeight - iy;
-		const scale = (n: string) =>
-			Math.min(1, fw / SCENES[n].w, fh / SCENES[n].h);
-		const name = tight
-			? "compact"
-			: scale("wide") >= MIN_PINNED_SCALE
-				? "wide"
-				: "compact";
-		if (scale(name) < MIN_PINNED_SCALE) return false;
-		if (!main || main.sc.name !== name) {
-			main?.sc.el.remove();
-			main = { sc: makeScene(name), shown: 0, target: 0 };
-			field.appendChild(main.sc.el);
+		if (!field.clientWidth) return;
+		const bleed = !narrow.matches;
+		field.classList.toggle("bleed", bleed);
+		if (!bleed) {
+			const scale = Math.min(1.25, (field.clientWidth - 16) / sc.spec.w);
+			box.style.minHeight = `${Math.ceil(sc.spec.h * scale + 24)}px`;
+			grow(sc.spec.h);
+			sc.el.style.transform = `scale(${scale.toFixed(4)})`;
+		} else {
+			box.style.minHeight = "";
+			const card = box.parentElement!;
+			const right = card.clientWidth - box.offsetLeft;
+			const bottom = card.clientHeight - box.offsetTop;
+			const scale = Math.min(1.4, (right + OVERHANG) / sc.spec.w);
+			const end = sc.spec.keep ? bottom : bottom + OVERHANG;
+			grow(Math.max(sc.spec.h, end / scale));
+			sc.el.style.transform = `scale(${scale.toFixed(4)})`;
 		}
-		main.sc.measure();
-		const s = scale(name);
-		main.sc.el.style.transform = s < 1 ? `scale(${s.toFixed(4)})` : "";
-		return true;
+		show(shown);
 	};
+	const ro = new ResizeObserver(fit);
+	ro.observe(field);
+	document.fonts?.ready.then(fit);
 
-	const update = () => {
-		if (mode === "pinned" && main) {
-			const r = raw();
-			captions(r);
-			main.target = clamp(
-				Math.floor(r + STEP_ACTIVATION_LEAD) + 1,
-				0,
-				STEPS.length
-			);
-		} else if (mode === "minis" && minis)
-			minis.forEach((m) => {
-				const b = m.view.getBoundingClientRect();
-				m.target = b.top < innerHeight * 0.75 ? m.i + 1 : m.i;
-			});
-		play();
-	};
-	const setMode = (next: string) => {
-		mode = next;
-		root.dataset.mode = mode;
-		root.classList.toggle("short", mode === "pinned" && short());
-		root.style.height =
-			mode === "pinned"
-				? `calc(var(--ph) + ${(STEPS.length - STEP_ACTIVATION_LEAD - 0.2) * per}px)`
-				: "";
-	};
-	const setup = () => {
-		per = clamp(innerHeight * 0.32, 220, 320);
-		setMode(innerWidth < 600 || innerHeight < 600 ? "minis" : "pinned");
-		if (mode === "pinned" && !fit()) setMode("minis");
-		if (mode === "minis")
-			minis ??= [...root.querySelectorAll<HTMLElement>(".slide")].map(
-				(li, i) => {
-					const sc = makeScene("mini" + (i + 1));
-					const view = li.querySelector<HTMLElement>(".mini")!;
-					view.appendChild(sc.el);
-					return { sc, view, i, shown: i, target: i };
-				}
-			);
-		minis?.forEach((m) => m.sc.measure());
-		update();
-		players().forEach((p) => {
-			p.shown = p.target;
-			p.sc.paint(stateAfter(p.shown));
-		});
-	};
-
-	const jumps = stepEls.map((el, i) => {
-		const go = () => {
-			if (mode !== "pinned") return;
-			scrollTo({
-				top: start() + (i + 0.1) * per,
-				behavior: reduce ? "auto" : "smooth",
-			});
-		};
-		el.querySelector("button")!.addEventListener("click", go);
-		return go;
-	});
-
-	let frame = 0;
-	const onScroll = () => {
-		if (frame) return;
-		frame = requestAnimationFrame(() => {
-			frame = 0;
-			update();
-		});
-	};
-	let resize = 0;
-	const onResize = () => {
-		cancelAnimationFrame(resize);
-		resize = requestAnimationFrame(setup);
-	};
-	setup();
-	document.fonts?.ready.then(setup);
-	addEventListener("scroll", onScroll, { passive: true });
-	addEventListener("resize", onResize);
-
-	return () => {
-		removeEventListener("scroll", onScroll);
-		removeEventListener("resize", onResize);
-		cancelAnimationFrame(frame);
-		cancelAnimationFrame(resize);
-		cancelAnimationFrame(loop);
-		stepEls.forEach((el, i) =>
-			el.querySelector("button")!.removeEventListener("click", jumps[i])
-		);
-		field.textContent = "";
-		root.style.height = "";
-		delete root.dataset.mode;
+	return {
+		play: clock.play,
+		dispose() {
+			ro.disconnect();
+			clock.stop();
+			sc.el.remove();
+		},
 	};
 }

@@ -13,7 +13,11 @@ export function LangSwitch({ className }: { className?: string }) {
 	useEffect(syncLang, []);
 	return (
 		<div className={`pick langs ${className ?? ""}`}>
-			<div className="seg" role="radiogroup" aria-label="Works with">
+			<div
+				className="seg"
+				role="radiogroup"
+				aria-label="Code examples in"
+			>
 				{LABELS.map(([id, label]) => (
 					<button
 						key={id}
