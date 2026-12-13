@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-
-const installs = {
-	rokit: {
-		label: "Rokit",
-		command: "rokit add ldgerrits/rogen@2.0.0-rc.3",
-	},
-	npm: { label: "npm", command: "npm i @ldgerrits/rogen@next" },
-};
+import { INSTALLS as installs } from "./copy";
 
 type Manager = keyof typeof installs;
 const managers = Object.keys(installs) as Manager[];
+
+function CopyIcon() {
+	return (
+		<svg viewBox="0 0 16 16" aria-hidden="true">
+			<g className="ic-copy">
+				<rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
+				<path d="M10.5 3.25A1.75 1.75 0 008.75 1.5h-5A1.75 1.75 0 002 3.25v5A1.75 1.75 0 003.75 10" />
+			</g>
+			<path className="ic-done" d="M3.5 8.5l3 3 6-7" />
+		</svg>
+	);
+}
 
 function copyText(text: string) {
 	if (navigator.clipboard && window.isSecureContext)
@@ -106,19 +111,7 @@ export function InstallCommand({ className = "" }: { className?: string }) {
 					onClick={copy}
 					aria-label="Copy the command"
 				>
-					<svg viewBox="0 0 16 16" aria-hidden="true">
-						<g className="ic-copy">
-							<rect
-								x="5.5"
-								y="5.5"
-								width="8"
-								height="8"
-								rx="1.75"
-							/>
-							<path d="M10.5 3.25A1.75 1.75 0 008.75 1.5h-5A1.75 1.75 0 002 3.25v5A1.75 1.75 0 003.75 10" />
-						</g>
-						<path className="ic-done" d="M3.5 8.5l3 3 6-7" />
-					</svg>
+					<CopyIcon />
 				</button>
 				<span className="copied" aria-live="polite">
 					{copied ? "Copied" : ""}

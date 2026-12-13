@@ -4,7 +4,7 @@ import path from "path";
 import { VERSIONED_FILES, syncVersion } from "../sync-version.js";
 
 const INSTALL_FILE = "docs/content/docs/v2/installation.mdx";
-const HOME_FILE = "docs/components/home/install-command.tsx";
+const HOME_FILE = "docs/components/home/copy.ts";
 const README = "README.md";
 const ALL_FILES = [INSTALL_FILE, HOME_FILE, README];
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");

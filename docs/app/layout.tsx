@@ -3,6 +3,7 @@ import { RootProvider } from "fumadocs-ui/provider/next";
 import "./global.css";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
+import { DarkReaderSync } from "@/components/dark-reader";
 import { appName, siteDescription, siteUrl } from "@/lib/shared";
 
 const geistSans = localFont({
@@ -52,7 +53,10 @@ export default function Layout({ children }: LayoutProps<"/">) {
 			suppressHydrationWarning
 		>
 			<body className="flex flex-col min-h-screen">
-				<RootProvider>{children}</RootProvider>
+				<RootProvider>
+					{children}
+					<DarkReaderSync />
+				</RootProvider>
 				<Analytics />
 			</body>
 		</html>

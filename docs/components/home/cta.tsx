@@ -5,8 +5,7 @@ export function Cta() {
 	return (
 		<section className="sec start" aria-labelledby="st-h">
 			<div className="wrap">
-				<div className="cols">
-					<InstallCommand className="rv" />
+				<div className="st-box">
 					<div className="st">
 						<h2 id="st-h" className="rv">
 							Get started
@@ -15,6 +14,7 @@ export function Cta() {
 							Read the setup guide
 						</MoreLink>
 					</div>
+					<InstallCommand className="rv" />
 				</div>
 			</div>
 		</section>
