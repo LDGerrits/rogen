@@ -418,8 +418,7 @@ export class CoreInitService implements InitService {
 				await this.trackedAmong(directory, entries, [
 					...(workspace.packageManager?.installedDirs ?? []),
 					"node_modules",
-				]),
-				await this.git.ignoredProjectFiles(directory)
+				])
 			)
 		);
 	}

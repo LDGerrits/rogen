@@ -8,45 +8,6 @@ describe("GitRepository", () => {
 	const withGit = () =>
 		new MockProcessService(new Map([["git", "/bin/git"]]));
 
-	it("should list the project files git ignores and leaves untracked", async () => {
-		const processes = withGit();
-		processes.outputs.set("/bin/git", {
-			code: 0,
-			stdout: "local.project.json\0scratch/old.project.json\0",
-			stderr: "",
-		});
-
-		expect(
-			await gitOf(
-				processes,
-				new MemoryFileSystemService()
-			).ignoredProjectFiles(root)
-		).toEqual(["local.project.json", "scratch/old.project.json"]);
-	});
-
-	const outsideRepository = () => {
-		const processes = withGit();
-		processes.outputs.set("/bin/git", {
-			code: 128,
-			stdout: "",
-			stderr: "fatal: not a git repository\n",
-		});
-		return processes;
-	};
-
-	it.each([
-		["git is not installed", new MockProcessService()],
-		["git can't run", withGit()],
-		["the folder is in no repository", outsideRepository()],
-	])("should list no ignored project files when %s", async (_, processes) => {
-		expect(
-			await gitOf(
-				processes,
-				new MemoryFileSystemService()
-			).ignoredProjectFiles(root)
-		).toEqual([]);
-	});
-
 	it("should fail to init when git is not installed", async () => {
 		const processes = new MockProcessService();
 

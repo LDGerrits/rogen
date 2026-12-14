@@ -115,13 +115,11 @@ export class ProjectCodeReader {
 		compiledPath: string | undefined
 	): Promise<ProjectTemplate> {
 		const { directory } = this;
-		const handWritten = (
-			await this.files.handWritten(generated, [
-				...directory.workspace.packageDirs,
-				...(directory.workspace.packageManager?.installedDirs ?? []),
-				...[compiledPath].filter(defined),
-			])
-		).filter((file) => !directory.ignoredProjectFiles.includes(file));
+		const handWritten = await this.files.handWritten(generated, [
+			...directory.workspace.packageDirs,
+			...(directory.workspace.packageManager?.installedDirs ?? []),
+			...[compiledPath].filter(defined),
+		]);
 		return new ProjectTemplate(
 			kind,
 			path.basename(directory.path),

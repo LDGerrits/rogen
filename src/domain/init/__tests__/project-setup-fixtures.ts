@@ -42,7 +42,6 @@ export interface ProjectSpec {
 	readonly choices?: InitChoices;
 	readonly tracksProjectFile?: boolean;
 	readonly trackedProjectFiles?: readonly string[];
-	readonly ignoredProjectFiles?: readonly string[];
 	readonly interactive?: boolean;
 }
 
@@ -60,7 +59,6 @@ const setupIn = async ({
 	choices = { sample: false },
 	tracksProjectFile = false,
 	trackedProjectFiles = tracksProjectFile ? [PROJECT_FILE] : [],
-	ignoredProjectFiles,
 	interactive = false,
 }: ProjectSpec): Promise<{ setup: ProjectSetup; target: InitDirectory }> => {
 	const fileSystem = new MemoryFileSystemService();
@@ -84,10 +82,7 @@ const setupIn = async ({
 		),
 		detected,
 		await codeFinderOf(fileSystem).layoutOf(directory, detected),
-		trackedProjectFiles,
-		undefined,
-		[],
-		ignoredProjectFiles
+		trackedProjectFiles
 	);
 	const setup = setupOf(
 		target,

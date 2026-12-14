@@ -259,29 +259,6 @@ describe("ProjectSetup, a .gitignore it can't edit", () => {
 			"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
 		);
 	});
-
-	it("should keep no project file that git already ignores", async () => {
-		const planned = await plan(
-			lifting(
-				{ name: "game", tree: { $className: "DataModel" } },
-				{
-					files: {
-						".gitignore": "local.project.json\n",
-						"local.project.json": "{}",
-						"test.project.json": "{}",
-					},
-					ignoredProjectFiles: ["local.project.json"],
-				}
-			)
-		);
-
-		expect(
-			planned.files.find(({ fileName }) => fileName === ".gitignore")
-				?.content
-		).toBe(
-			"local.project.json\n*.project.json\n\n# Project files Rogen doesn't write\n!/test.project.json\n"
-		);
-	});
 });
 
 describe("ProjectSetup ask, --places", () => {

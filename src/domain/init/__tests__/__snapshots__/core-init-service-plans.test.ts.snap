@@ -82,8 +82,7 @@ exports[`CoreInitService plans init/agent-flags-beside-config should plan 1`] = 
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/agent-hook-already-registered should plan 1`] = `
@@ -91,8 +90,7 @@ exports[`CoreInitService plans init/agent-hook-already-registered should plan 1`
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/agent-hook-no-coding-agent should plan 1`] = `
@@ -118,8 +116,7 @@ exports[`CoreInitService plans init/agent-hook-no-coding-agent-beside-config sho
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/agent-hook-opt-in should plan 1`] = `
@@ -237,8 +234,7 @@ exports[`CoreInitService plans init/config-exists should plan 1`] = `
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/dry-run-json should plan 1`] = `
@@ -924,8 +920,7 @@ DiagnosticsError:
 error init.projectUnreadable at <dir>/default.project.json
   this is not a valid project file, so it can't be lifted: invalid JSONC at 1:27: expected '}'. Fix the file, or move it away to start a new project.
 == ran
-git ls-files --error-unmatch -- default.project.json
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+git ls-files --error-unmatch -- default.project.json"
 `;
 
 exports[`CoreInitService plans init/lifted-project-packages should plan 1`] = `
@@ -994,7 +989,6 @@ clean
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1033,7 +1027,6 @@ move src/Shop/server/ShopService.luau -> src/Shop/server/Shop.luau
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1075,7 +1068,6 @@ file items: as planned
 git ls-files --error-unmatch -- roblox_packages
 git ls-files --error-unmatch -- roblox_server_packages
 git ls-files --error-unmatch -- node_modules
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1141,7 +1133,6 @@ move src/Prefixes/SharedUtil.luau -> src/Prefixes/Util@Shared.luau
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1177,7 +1168,6 @@ clean
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1224,7 +1214,6 @@ move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
 git ls-files --error-unmatch -- default.project.json
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1233,8 +1222,7 @@ exports[`CoreInitService plans init/migrate-v1-project-file-unreadable should pl
 DiagnosticsError:
 error legacy.projectUnreadable at <dir>/.rogen.json
   its "project" names base.project.json, which can't be read as a project file. Fix it, then run 'rogen init' again.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/migrate-v1-project-ignores should plan 1`] = `
@@ -1269,7 +1257,6 @@ clean
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1308,7 +1295,6 @@ clean
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1317,8 +1303,7 @@ exports[`CoreInitService plans init/migrate-v1-set-aside-taken should plan 1`] =
 DiagnosticsError:
 error legacy.setAsideTaken at <dir>/.rogen.json
   .rogen.json.v1 is already here, and init never overwrites it. Move or remove .rogen.json.v1, then run 'rogen init' again.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/migrate-v1-tag-modes should plan 1`] = `
@@ -1363,7 +1348,6 @@ move src/Combat/Combat_Server.luau -> src/Combat/Combat@Server.luau
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1405,7 +1389,6 @@ move .rogen.json -> .rogen.json.v1
 move other.rogen.json -> other.rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -1414,8 +1397,7 @@ exports[`CoreInitService plans init/migration-unfinished should plan 1`] = `
 DiagnosticsError:
 error legacy.migrationUnfinished at <dir>/.rogen.json.v1
   .rogen.json.v1 is here with no v2 config beside it, which a migration that stopped early leaves. Move it back to .rogen.json and run 'rogen init' again to finish it.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/named-config-exists should plan 1`] = `
@@ -1423,8 +1405,7 @@ exports[`CoreInitService plans init/named-config-exists should plan 1`] = `
 DiagnosticsError:
 error init.configExists at <dir>/game.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/new-project-folder should plan 1`] = `
@@ -1563,8 +1544,7 @@ exports[`CoreInitService plans init/project-below-project should plan 1`] = `
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/roblox-ts-compiler-in-dev-dependencies should plan 1`] = `
@@ -1705,8 +1685,7 @@ exports[`CoreInitService plans init/rojo-in-foreman-source-table should plan 1`]
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/rojo-no-manager should plan 1`] = `
@@ -1744,8 +1723,7 @@ exports[`CoreInitService plans init/rojo-pinned-but-not-installed should plan 1`
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/rojo-pinned-in-foreman-table should plan 1`] = `
@@ -1753,8 +1731,7 @@ exports[`CoreInitService plans init/rojo-pinned-in-foreman-table should plan 1`]
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/rojo-places-lifted should plan 1`] = `
@@ -1836,8 +1813,7 @@ exports[`CoreInitService plans init/rojo-unpinned-beside-manager-manifest should
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init/routing-luau should plan 1`] = `
@@ -1952,7 +1928,6 @@ clean
 file items: as planned
 git
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -2049,7 +2024,6 @@ clean
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -2179,8 +2153,7 @@ exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-regi
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init-output/case-rename-note should plan 1`] = `
@@ -2232,8 +2205,7 @@ exports[`CoreInitService plans init-output/hook-script-restored should plan 1`] 
 DiagnosticsError:
 error init.configExists at <dir>/default.rogen.json
   this config already exists, and init never changes one. Edit it, or add agent files with 'rogen init --agent-rules' or 'rogen init --agent-hook'.
-== ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json"
+== ran"
 `;
 
 exports[`CoreInitService plans init-output/json-dry-run-migrate-v1 should plan 1`] = `
@@ -2271,7 +2243,6 @@ move src/Combat/Damage_Server.luau -> src/Combat/Damage@Server.luau
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -2315,7 +2286,6 @@ move src/Combat/Damage_Server.luau -> src/Combat/Damage@Server.luau
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 
@@ -2612,7 +2582,6 @@ move src/Combat/Combat_Server.luau -> src/Combat/Combat@Server.luau
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
-git ls-files -z --others --ignored --exclude-standard -- *.project.json
 rojo --version"
 `;
 

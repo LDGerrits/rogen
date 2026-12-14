@@ -16,7 +16,6 @@ stderr:
   warning: git init failed (fatal: no), so the project has no repository. Run it yourself, or pass --skip-git.
 
 ran:
-  git ls-files -z --others --ignored --exclude-standard -- *.project.json
   git init
 
 written:
