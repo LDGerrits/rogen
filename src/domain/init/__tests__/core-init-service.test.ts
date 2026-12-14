@@ -944,6 +944,18 @@ describe("CoreInitService", () => {
 			]);
 		});
 
+		it("should import the rules for the agent it adds the hook for beside a config", async () => {
+			await write("default.rogen.json", "{}");
+			await write("AGENTS.md", agentBlock);
+			await write(".claude/keep", "");
+
+			const plan = (
+				await serviceFor().plan({ choices: { agentHook: true } })
+			).unwrap();
+
+			expect(names(plan)).toEqual(["CLAUDE.md", SCRIPT, CLAUDE]);
+		});
+
 		it("should show in the summary that there is no hook, and not point to the flag, in a run that asks", async () => {
 			await write(".claude/keep", "");
 			const prompts = new MockPromptService([

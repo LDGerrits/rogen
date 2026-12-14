@@ -5,6 +5,7 @@ import { UsageError } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { parse } from "../../base/jsonc.js";
 import { getOwn, isObject } from "../../base/objects.js";
+import { toNative } from "../../base/path.js";
 import {
 	commandWith,
 	joinedBriefly,
@@ -446,7 +447,7 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 			}),
 			...(compiler &&
 				compiledPath && {
-					compilerNote: `Syncing from ${compiledPath}, where ${compiler.name} compiles to.`,
+					compilerNote: `Syncing from ${toNative(compiledPath)}, where ${compiler.name} compiles to.`,
 				}),
 			edits: tree.edits,
 			configEdit:

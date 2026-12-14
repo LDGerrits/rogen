@@ -304,7 +304,11 @@ export function requireExpression(
 	instancePath: readonly string[]
 ): string | undefined {
 	const [service, ...names] = instancePath;
-	if (service === undefined || whyNotRequirable(instancePath) !== undefined)
+	if (
+		service === undefined ||
+		!isSupportedService(service) ||
+		whyNotRequirable(instancePath) !== undefined
+	)
 		return undefined;
 	return `game:GetService("${service}")${indexedNames(names)}`;
 }

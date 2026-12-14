@@ -292,7 +292,7 @@ export class WhereLog {
 		);
 		const added =
 			folders.length > 0
-				? ` · a new file goes in ${folders.map((folder) => `${relativeTo(this.cwd, folder)}/`).join(" or ")}`
+				? ` · a new file goes in ${folders.map((folder) => `${relativeTo(this.cwd, folder)}${path.sep}`).join(" or ")}`
 				: "";
 		return renames.join("") + added;
 	}

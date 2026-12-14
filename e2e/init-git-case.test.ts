@@ -59,7 +59,7 @@ const available = spawnSync("git", ["--version"]).status === 0;
 
 		expect(result.stderr).toBe("");
 		expect(result.stdout).toContain(
-			"Renamed src/Inventory/server to src/Inventory/Server"
+			`Renamed ${path.join("src/Inventory/server")} to ${path.join("src/Inventory/Server")}`
 		);
 		expect(git("ls-files", "src").trim().split("\n")).toEqual([
 			"src/Inventory/Server/C.luau",
