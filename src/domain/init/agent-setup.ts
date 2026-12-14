@@ -110,9 +110,7 @@ export class AgentSetup implements Setup<AgentChoices> {
 			);
 		if (rulesPresent)
 			builder.addNote(
-				importing.length > 0
-					? `Rogen's rules are in ${this.agentFile.blockFileName} already. Added an import of ${this.agentFile.fileName} to ${joinedWithAnd(importing.map(({ fileName }) => fileName))}.`
-					: `Rogen's rules are in ${this.agentFile.blockFileName} already. A 'rogen write' keeps them current.`
+				`Rogen's rules are in ${this.agentFile.blockFileName} already. A 'rogen write' keeps them current.`
 			);
 		const { registered, restoring } = this.hooks;
 		if (this.questions.choices.agentHook && registered.length > 0)

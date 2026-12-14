@@ -238,7 +238,7 @@ describe("init command", () => {
 				"Use tabs.\n\n@AGENTS.md\n"
 			);
 			expect(logService.lines).toContain(
-				"info: Rogen's rules are in AGENTS.md already. Added an import of AGENTS.md to CLAUDE.md."
+				"info: Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current."
 			);
 		});
 
