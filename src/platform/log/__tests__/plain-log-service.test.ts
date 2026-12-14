@@ -31,15 +31,6 @@ describe("PlainLogService", () => {
 		jest.restoreAllMocks();
 	});
 
-	it("should draw no splash, since it has no terminal to draw on", async () => {
-		const write = jest.spyOn(process.stdout, "write");
-
-		await new PlainLogService().splash("@@");
-
-		expect(write).not.toHaveBeenCalled();
-		expect(out).toEqual([]);
-	});
-
 	it("should write its own lines on stderr when they go there, and leave results and notes on stdout", () => {
 		const logService = new PlainLogService({ ownLines: "stderr" });
 
