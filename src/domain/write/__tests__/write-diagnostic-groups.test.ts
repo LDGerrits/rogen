@@ -128,7 +128,9 @@ describe("diagnosticGroups", () => {
 			),
 		]);
 
-		expect(text.split("\n")[1]).toBe("  /repo/src/A.ts (clashes.)");
+		expect(text.split("\n")[1]).toBe(
+			`  ${path.normalize("/repo/src/A.ts")} (clashes.)`
+		);
 	});
 
 	it("should list ten files of a block, then count the rest", () => {

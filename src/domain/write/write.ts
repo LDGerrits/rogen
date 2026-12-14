@@ -1,4 +1,4 @@
-import { toPosix } from "../../base/path.js";
+import { toNative, toPosix } from "../../base/path.js";
 import {
 	Diagnostic,
 	DiagnosticSeverity,
@@ -542,7 +542,7 @@ function block(
 				.slice(0, LISTED_PER_CODE)
 				.map(
 					({ resource, message }) =>
-						`  ${resource} (${group.item ? group.item(message) : message})`
+						`  ${toNative(resource)} (${group.item ? group.item(message) : message})`
 				),
 			...(unlisted > 0 ? [`  ${unlistedNote(unlisted)}`] : []),
 			...(group.tail ? [group.tail(run.length)] : []),

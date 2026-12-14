@@ -525,6 +525,10 @@ describe("requireExpression", () => {
 		);
 	});
 
+	it("should give none in a model, whose root is no service", () => {
+		expect(requireExpression(["lib", "a", "X"])).toBeUndefined();
+	});
+
 	it("should reach a service itself", () => {
 		expect(requireExpression(["ReplicatedStorage"])).toBe(
 			'game:GetService("ReplicatedStorage")'
