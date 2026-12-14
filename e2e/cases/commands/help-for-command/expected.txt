@@ -13,7 +13,7 @@ stdout:
                    dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -h, --help               Print help.
           --json               Print one JSON document instead of text.
@@ -60,6 +60,8 @@ stdout:
   - Beside a hand-written default.project.json: lifts its tree into default.rogen.json, with the
     closest folder that holds the code it mounts as the source path. 'rogen write' then writes
     default.project.json from the config.
+  - Beside place project files and no default.project.json, such as lobby.project.json and
+    arena.project.json: lifts each into its own config, lobby.rogen.json and arena.rogen.json.
   - Beside a Rogen 1 .rogen.json: migrates it to a config for each v1 mode, with routes that put every
     file where v1 did and the tree from v1's project. It renames the files v1 routed by their names to
     the @ form, and keeps the v1 config as .rogen.json.v1.
@@ -74,12 +76,12 @@ stdout:
   
   OPTIONS:
           --agent-hook          Add the hook that reports Rogen warnings to the coding agents found.
-                                Added only when given, or chosen under Customise. Also works where a
+                                Added only when given, or chosen under Customize. Also works where a
                                 config exists.
           --[no-]agent-rules    Whether to add Rogen's rules for coding agents to the agent file.
                                 Added when not given, and imported into CLAUDE.md and GEMINI.md. Also
                                 works where a config exists.
-          --color <COLOR>       Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>       Whether to color the output. [default: auto] [possible values: auto,
                                 always, never]
       -n, --dry-run             Plan without writing: print the files and choices, then stop.
       -h, --help                Print help.
@@ -96,20 +98,21 @@ stdout:
       -y, --non-interactive     Write the defaults without asking. A run without a terminal, or under
                                 a coding agent or CI, does so anyway. --json implies it. Any flag
                                 still answers its own question.
-          --[no-]places         Whether a new project is several places. The code they share goes in
-                                src/common, a first place in src/lobby and a lobby.rogen.json at the
-                                root for it. Luau adds editor settings for luau-lsp, and roblox-ts a
-                                tsconfig.lobby.json that compiles the place into out/lobby. More
-                                places by copying those files. One place when not given.
+          --[no-]places         Whether a new project is a multi-place game. The code they share goes
+                                in src/common, a first place in src/lobby and a lobby.rogen.json at
+                                the root for it. Luau adds editor settings for luau-lsp, and roblox-ts
+                                a tsconfig.lobby.json that compiles the place into out/lobby. More
+                                places by copying those files. A single place when not given.
       -q, --quiet               Only print errors.
           --[no-]sample         Whether to add the Greeter sample, which a new place in a folder with
                                 no code gets by default. --no-sample leaves it out: empty source
                                 folders, and no Baseplate in the tree. The sample is a Greeter feature
                                 folder of three hello-world scripts, a README at the project root, and
                                 Rojo's Baseplate and lighting in the tree.
-          --skip-git            Leave git out of a new project: write no .gitignore and run no git
-                                init. Otherwise a .gitignore is written where none is, and git init
-                                runs where no work tree holds the folder.
+          --skip-git            Leave git out of a new project: touch no .gitignore and run no git
+                                init. Otherwise init writes a .gitignore where none is or adds
+                                *.project.json to one that lacks it, and runs git init where no work
+                                tree holds the folder.
       -v, --verbose             Print debug output; -vv, trace output. (repeatable)
       -V, --version             Print the version.
   
@@ -154,7 +157,7 @@ stdout:
                    - No path: every file of every config of the working directory.
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
           --json             Print one JSON document instead of text.
@@ -189,7 +192,7 @@ stdout:
                    dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
   
   OPTIONS:
-          --color <COLOR>      Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>      Whether to color the output. [default: auto] [possible values: auto,
                                always, never]
       -h, --help               Print help.
           --json               Print one JSON document instead of text.

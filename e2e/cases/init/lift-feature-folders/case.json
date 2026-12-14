@@ -1,0 +1,4 @@
+{
+	"steps": [["init", "--non-interactive"], ["write"]],
+	"output": ["init"]
+}

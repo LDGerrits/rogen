@@ -32,6 +32,10 @@ const ROUTED_SERVICES: readonly string[] = [
 	"Workspace",
 ];
 
+export function isRoutedService(name: string): boolean {
+	return ROUTED_SERVICES.includes(name);
+}
+
 const SERVER_ONLY_SERVICES: readonly string[] = [
 	"ServerScriptService",
 	"ServerStorage",

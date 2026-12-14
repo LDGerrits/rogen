@@ -23,15 +23,15 @@ node <path to rogen>/dist/bundle.cjs serve
 ## Making a change
 
 1. Fork the repository and branch from `main`.
-2. Make the change with its tests. While you work, `npm run test:changed` runs the tests your change can affect in seconds.
-3. Run `npm run check` before you open a pull request. It runs the linter, the type checks, the unit tests with coverage and the end-to-end tests against Rojo.
+2. Make the change with its tests. While you work, `npm run check:changed` lints and type-checks, and runs the unit and end-to-end tests that your branch's changes reach, with full coverage of the source files you changed.
+3. Open the pull request. CI runs every check: the linter, the type checks, the unit tests with coverage and all end-to-end tests against Rojo. `npm run check` runs the same locally.
 4. If users will notice the change, add a line under "Unreleased" in `CHANGELOG.md`. Leave the version alone.
 
 ## Where tests go
 
 - `src/domain` tests own the rules and their edge cases.
 - `src/commands` tests check that a command is wired up and prints what it should. Build them with `commandHarness`.
-- `e2e/cases` show that a real Rojo accepts the output, one case per behaviour a user sees. `e2e/README.md` explains the format.
+- `e2e/cases` show that a real Rojo accepts the output, one case per behavior a user sees. `e2e/README.md` explains the format.
 
 Unit tests must cover every line and branch of `src`. If no input can reach a branch, delete it rather than test it.
 

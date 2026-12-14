@@ -34,7 +34,7 @@ async function run(
 		questions,
 		fileSystem
 	);
-	const asked = await setup.ask();
+	const asked = (await setup.ask()).map((projects) => projects?.[0]);
 	return { questions, prompts, asked };
 }
 

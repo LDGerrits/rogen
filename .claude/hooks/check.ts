@@ -1,8 +1,8 @@
-// Claude Code's Stop hook: when files changed, run the linter, the type checks and the unit tests the
-// changes touch, and hand a failure back to the agent before it ends its turn. If the agent already
-// had its chance in this stop, it may stop, so the hook can't loop, and the user is told the check
-// fails. The end-to-end cases and the coverage gate are too slow for every stop: `npm run check` runs
-// them before a pull request.
+// Claude Code's Stop hook: when files changed, run `npm run check:changed` without the end-to-end
+// tests on the changes since the last commit, and hand a failure back to the agent before it ends its
+// turn. If the agent already had its chance in this stop, it may stop, so the hook can't loop, and
+// the user is told the check fails. The agent runs the end-to-end tests the changes reach before it
+// pushes, and CI runs every check.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 
@@ -48,30 +48,25 @@ const npm = (args: string[]) =>
 		);
 	});
 
-// Generate once, then skip each script's own `pre` step, so the steps don't write the generated files
-// at the same time.
-const steps = [
-	["run", "--silent", "--ignore-scripts", "lint"],
-	["exec", "--no", "--", "tsc", "--noEmit"],
-	["run", "--silent", "--ignore-scripts", "typecheck"],
-	["run", "--silent", "--ignore-scripts", "test:changed"],
-];
-const generate = await npm(["run", "--silent", "generate"]);
-const results = generate.ok ? await Promise.all(steps.map(npm)) : [generate];
-const failed = results.filter((result) => !result.ok);
-if (failed.length === 0) process.exit(0);
+const check = await npm([
+	"run",
+	"--silent",
+	"check:changed",
+	"--",
+	"HEAD",
+	"--no-e2e",
+]);
+if (check.ok) process.exit(0);
 
-const output = failed
-	.map((result) => `$ ${result.command}\n${result.output.slice(-3000)}`)
-	.join("\n\n");
-const commands = failed.map((result) => `\`${result.command}\``).join(", ");
+const output = check.output.slice(-3000);
+const command = `\`${check.command}\``;
 if (payload.stop_hook_active === true) {
 	console.log(
 		JSON.stringify({
-			systemMessage: `The agent stopped, but ${commands} still fails:\n${output}`,
+			systemMessage: `The agent stopped, but ${command} still fails:\n${output}`,
 		})
 	);
 } else {
-	const reason = `${commands} fails after your changes. Fix it, or tell the user why it stays failing:\n${output}`;
+	const reason = `${command} fails after your changes. Fix it, or tell the user why it stays failing:\n${output}`;
 	console.log(JSON.stringify({ decision: "block", reason }));
 }

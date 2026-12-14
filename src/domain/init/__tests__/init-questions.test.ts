@@ -27,7 +27,7 @@ const askInitChoices = async (prompts: MockPromptService, context: Context) => {
 		questionsOf(prompts, prompts.isInteractive, { sample: false }),
 		fileSystem
 	);
-	return setup.ask();
+	return (await setup.ask()).map((projects) => projects?.[0]);
 };
 
 const defaultInitChoices = async (
@@ -93,7 +93,7 @@ describe("InitQuestions askProject", () => {
 			await askInitChoices(prompts, contextOf(rbxts))
 		).unwrap();
 
-		expect(prompts.asked).toEqual(["Language"]);
+		expect(prompts.asked).toEqual(["Which language?"]);
 		expect(choices?.code.mounts.map(({ path }) => path)).toEqual([
 			"include",
 			"node_modules/@rbxts",
@@ -108,7 +108,9 @@ describe("InitQuestions askProject", () => {
 		});
 
 		it("should take the language that was chosen", async () => {
-			const choices = await asked(luau, { Language: "roblox-ts" });
+			const choices = await asked(luau, {
+				"Which language?": "roblox-ts",
+			});
 
 			expect(choices.code.language.id).toBe("roblox-ts");
 			expect(choices.code.compiledPath).toBe("out");

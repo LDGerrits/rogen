@@ -11,6 +11,9 @@ import {
 	CommandRegistry,
 	Extensions,
 } from "../src/platform/commands/commands.js";
+import { CASES_DIR } from "./cases.js";
+
+export { CASES_DIR, discoverCases } from "./cases.js";
 import { compareByCodePoint } from "../src/base/collections.js";
 import { toPosix } from "../src/base/path.js";
 import { isWindows } from "../src/base/platform.js";
@@ -35,8 +38,6 @@ import "../src/commands/write/write-command.js";
 const execFileAsync = promisify(execFile);
 
 const EXTERNAL_STEP = "$";
-
-export const CASES_DIR = path.resolve("e2e/cases");
 
 const RUN_TIMEOUT_MS = 20_000;
 
@@ -127,21 +128,6 @@ interface SourcemapNode {
 	readonly className: string;
 	readonly filePaths?: readonly string[];
 	readonly children?: readonly SourcemapNode[];
-}
-
-export function discoverCases(root = CASES_DIR): string[] {
-	const found: string[] = [];
-	const visit = (dir: string) => {
-		if (fs.existsSync(path.join(dir, "project"))) {
-			found.push(path.relative(root, dir).split(path.sep).join("/"));
-			return;
-		}
-		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-			if (entry.isDirectory()) visit(path.join(dir, entry.name));
-		}
-	};
-	visit(root);
-	return found.sort();
 }
 
 const BINARY = process.env.ROGEN_E2E_BINARY;

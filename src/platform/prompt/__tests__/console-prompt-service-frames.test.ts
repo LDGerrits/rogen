@@ -2,11 +2,13 @@ import { ConsolePromptService } from "../console-prompt-service.js";
 import { KEY, ScriptedTerminal } from "./scripted-terminal.js";
 
 const SUMMARY = [
-	"Project   one place, Luau, lifting default.project.json",
-	"Code      src → server, client, shared; other files to ReplicatedStorage/Shared",
-	"Agents    rules in AGENTS.md",
-	"Rojo      ready",
-	"Files     AGENTS.md, default.rogen.json, a very long file name that goes past the width of the terminal.txt",
+	"Luau, one place, from default.project.json",
+	"",
+	"src",
+	"  server       → ServerScriptService",
+	"  other files  → ReplicatedStorage/Shared",
+	"",
+	"Writes   default.rogen.json, AGENTS.md, a very long file name that goes past the width of the terminal.txt",
 ].join("\n");
 
 describe("ConsolePromptService frames", () => {
@@ -34,11 +36,7 @@ describe("ConsolePromptService frames", () => {
 			description: SUMMARY,
 			choices: [
 				{ value: "yes", label: "Yes" },
-				{
-					value: "customise",
-					label: "Customise",
-					hint: "change the defaults",
-				},
+				{ value: "customize", label: "Customize" },
 				{ value: "cancel", label: "Cancel" },
 			],
 			initialValue: "yes",
@@ -52,11 +50,11 @@ describe("ConsolePromptService frames", () => {
 		expect(drawn()).toMatchSnapshot();
 	});
 
-	it("should draw the summary prompt after a move down and pick Customise", async () => {
+	it("should draw the summary prompt after a move down and pick Customize", async () => {
 		const answer = summary();
 		await terminal.press(KEY.down, KEY.enter);
 
-		expect(await answer).toBe("customise");
+		expect(await answer).toBe("customize");
 		expect(drawn()).toMatchSnapshot();
 	});
 
@@ -71,7 +69,7 @@ describe("ConsolePromptService frames", () => {
 	it("should draw a language question with a hint on the detected choice", async () => {
 		const answer = service.select({
 			id: "language",
-			message: "Language",
+			message: "Which language?",
 			choices: [
 				{ value: "luau", label: "Luau" },
 				{
@@ -93,7 +91,7 @@ describe("ConsolePromptService frames", () => {
 			id: "agentHook",
 			message: "Add a hook that reports Rogen warnings to Claude Code?",
 			description:
-				"Writes .agents/hooks/rogen-check.mjs and registers it with the agent. It runs when the agent is about to stop, on the files it changed.",
+				"It checks the files an agent changed before the agent stops.",
 			initialValue: false,
 		});
 		await terminal.press("y");

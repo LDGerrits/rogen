@@ -3,6 +3,7 @@ import path from "path";
 
 const PAGE = path.resolve("docs/content/docs/v2/agents.mdx");
 export const OUTPUT = path.resolve("src/domain/init/agent/hook-script.ts");
+export const INPUTS = [PAGE];
 
 export function renderAgentHookModule(page: string): string {
 	const script =

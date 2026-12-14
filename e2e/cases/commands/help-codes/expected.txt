@@ -41,9 +41,9 @@ stdout:
                                          `.rogen.jsonc`, either `default` or named.
   init.fileExists                        error   A file that `init` would write already exists, such
                                          as a roblox-ts `tsconfig.json`.
-  init.liftDiffers                       error   `init` found a hand-written `default.project.json`,
-                                         and the `default.rogen.json` it would write puts at least one
-                                         file in another place than Rojo does.
+  init.liftDiffers                       error   `init` found a hand-written project file, such as
+                                         `default.project.json`, and the config it would write from it
+                                         puts at least one file in another place than Rojo does.
   init.mountNarrowed                     warning `init` lifted a `default.project.json` with a node
                                          that mounts a whole source path, beside nodes that mount
                                          folders inside it.
@@ -674,7 +674,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "`init` found a hand-written `default.project.json`, and the `default.rogen.json` it would write puts at least one file in another place than Rojo does.",
+        "summary": "`init` found a hand-written project file, such as `default.project.json`, and the config it would write from it puts at least one file in another place than Rojo does.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-liftdiffers"
       },
       {

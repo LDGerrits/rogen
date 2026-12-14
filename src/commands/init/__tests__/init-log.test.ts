@@ -130,9 +130,34 @@ describe("InitLog", () => {
 		);
 
 		expect(logService.texts("info")).toEqual([
-			"Defaults: several places, one place, the Greeter sample, no sample, no git, a git repository, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
+			"Defaults: multi-place, a single place, the Greeter sample, no sample, no git, git, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
 		]);
 	});
+
+	it.each([
+		[false, 1],
+		[true, 0],
+	])(
+		"should write the plan's warnings unless its review showed them, reviewed %s",
+		(reviewed, shown) => {
+			const { logService, log } = textLog();
+
+			log.begin(
+				planOf({
+					...(reviewed && { reviewed }),
+					warnings: [
+						warningDiagnostic(
+							"W",
+							{ resource: "/repo/x" },
+							"Careful."
+						),
+					],
+				})
+			);
+
+			expect(logService.texts("diagnosticWarning")).toHaveLength(shown);
+		}
+	);
 
 	it("should report git, folders, renames and additions as done", () => {
 		expect(
@@ -157,7 +182,7 @@ describe("InitLog", () => {
 				},
 			])
 		).toEqual([
-			"success: Initialised a git repository.",
+			"success: Initialized a git repository.",
 			"success: Created src/.",
 			"success: Renamed a.json to b.json, since Rojo reads b.",
 			"success: Added x to .gitignore.",
@@ -182,7 +207,7 @@ describe("InitLog", () => {
 				true
 			)
 		).toEqual([
-			"success: Would initialise a git repository.",
+			"success: Would initialize a git repository.",
 			"success: Would rename a.json to b.json.",
 			"success: Would add x to .gitignore.",
 		]);
@@ -238,6 +263,16 @@ describe("InitLog", () => {
 		]);
 	});
 
+	it("should name the project files a dry run would write", () => {
+		const { logService, log } = textLog(true);
+
+		log.planned(planOf({ configs: ["default.rogen.json"] }));
+
+		expect(logService.texts("success")).toEqual([
+			"Would write default.project.json from default.rogen.json.",
+		]);
+	});
+
 	it("should say the lifted project is untouched when the project file fails", () => {
 		const { logService, log } = textLog();
 		const run = new WriteRun([
@@ -247,7 +282,7 @@ describe("InitLog", () => {
 		]);
 
 		const result = log.done(
-			planOf({ liftedFrom: "default.project.json" }),
+			planOf({ liftedFrom: ["default.project.json"] }),
 			run,
 			false
 		);
@@ -255,6 +290,27 @@ describe("InitLog", () => {
 		expect(result.isErr()).toBe(true);
 		expect(logService.texts("outro")).toEqual([
 			"Wrote 0 files, but writing the project file failed. default.project.json is as it was, so Rojo still reads it. Fix default.rogen.json and run 'rogen write'.",
+		]);
+	});
+	it("should say the lifted places are untouched when a project file fails", () => {
+		const { logService, log } = textLog();
+		const run = new WriteRun([
+			new FailedConfig(mockConfig(), [
+				errorDiagnostic("E", { resource: "/repo/x" }, "Broken."),
+			]),
+		]);
+
+		const result = log.done(
+			planOf({
+				liftedFrom: ["arena.project.json", "lobby.project.json"],
+			}),
+			run,
+			false
+		);
+
+		expect(result.isErr()).toBe(true);
+		expect(logService.texts("outro")).toEqual([
+			"Wrote 0 files, but writing the project file failed. arena.project.json and lobby.project.json are as they were, so Rojo still reads them. Fix default.rogen.json and run 'rogen write'.",
 		]);
 	});
 

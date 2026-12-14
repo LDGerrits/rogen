@@ -1,6 +1,6 @@
 import { compareByCodePoint } from "../../base/collections.js";
 import { DefaultCommandExitCodes, UsageError } from "../../base/errors.js";
-import { closestMatch } from "../../base/strings.js";
+import { closestMatch, wrappedWords } from "../../base/strings.js";
 import { Command } from "../../platform/commands/commands.js";
 import {
 	GlobalOptions,
@@ -51,15 +51,7 @@ function wrapped(text: string, width: number): string[] {
 		return wrapped(text.slice(2), width - 2).map((line, index) =>
 			index === 0 ? `- ${line}` : `  ${line}`
 		);
-	const lines: string[] = [];
-	let line = "";
-	for (const word of text.split(" ")) {
-		if (line && line.length + 1 + word.length > width) {
-			lines.push(line);
-			line = word;
-		} else line = line ? `${line} ${word}` : word;
-	}
-	return [...lines, line];
+	return wrappedWords(text, width);
 }
 
 const capitalised = (name: string) =>

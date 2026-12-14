@@ -224,7 +224,11 @@ export function planLines(
 		),
 		...list(
 			"summary",
-			plan.summary.map(({ area, text }) => `${area}: ${text}`)
+			plan.summary.map((row) =>
+				row.area === "Code"
+					? `Code: ${JSON.stringify(row.routes)}`
+					: `${row.area}: ${row.text}`
+			)
 		),
 		...list("configs", plan.configs),
 		...list(

@@ -1,0 +1,88 @@
+$ rogen init --non-interactive
+exit 0
+stdout:
+  rogen init
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
+  Initialized a git repository.
+  Wrote arena.project.json.
+  Wrote lobby.project.json.
+  Next steps
+    Run:
+      rogen serve arena
+    In Studio, press Connect in the Rojo plugin.
+    Serve another place from a second terminal, with its own --port: 'rogen serve lobby --port <port>'.
+    Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 4 files.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  .git/
+  .gitignore
+  AGENTS.md
+  arena.project.json
+  arena.rogen.json
+  lobby.project.json
+  lobby.rogen.json
+
+arena.rogen.json:
+{
+  "name": "Arena",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "shared": "ReplicatedStorage/Shared",
+    "arena": "ServerScriptService/Arena",
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  },
+  "globIgnorePaths": [
+    "src/lobby"
+  ]
+}
+
+lobby.rogen.json:
+{
+  "name": "Lobby",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "shared": "ReplicatedStorage/Shared",
+    "lobby": "ServerScriptService/Lobby",
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  },
+  "globIgnorePaths": [
+    "src/arena"
+  ]
+}
+
+$ rojo sourcemap arena.project.json
+Arena: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Util: ModuleScript  <- src/shared/Util.luau
+  ServerScriptService: ServerScriptService
+    Arena: Folder
+      Arena: Script  <- src/arena/Arena.server.luau
+
+$ rojo sourcemap lobby.project.json
+Lobby: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Util: ModuleScript  <- src/shared/Util.luau
+  ServerScriptService: ServerScriptService
+    Lobby: Folder
+      Lobby: Script  <- src/lobby/Lobby.server.luau
