@@ -81,7 +81,8 @@ export class AgentSetup implements Setup<AgentChoices> {
 		const rulesPresent =
 			this.agentFile.hasBlock &&
 			this.questions.choices.agentRules === true;
-		const importing = rulesPresent ? imports : [];
+		const importing =
+			rulesPresent || (hook && this.agentFile.hasBlock) ? imports : [];
 		if (rules) builder.addAgentFile(this.agentFile, imports);
 		else builder.addAgentImports(importing);
 		builder.addAgentHook(this.hooks, hook);
