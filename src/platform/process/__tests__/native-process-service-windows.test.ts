@@ -61,6 +61,9 @@ describe("NativeProcessService on Windows", () => {
 		execFile.mockClear();
 		spawn.mockClear();
 		spawnSync.mockClear();
+		jest.spyOn(process, "kill").mockImplementation(() => {
+			throw Object.assign(new Error("ESRCH"), { code: "ESRCH" });
+		});
 	});
 
 	afterEach(() => {
