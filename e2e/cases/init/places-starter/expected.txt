@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json.
-  Defaults: a place, luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
   Wrote lobby.project.json.
   Next steps
     Run:
@@ -77,7 +77,7 @@ rogen build lobby -o "project.rbxlx"
 Edit `lobby.rogen.json`, not `lobby.project.json`, which `rogen write` replaces. After you add a feature folder, run `rogen write lobby` so the editor's `lobby.project.json` follows. The `routes` in each config say where each folder's code goes, and a folder to place as it is, such as `Packages`, is mounted in the `tree` of each.
 
 ## Adding a place
-Copy `lobby.rogen.json` to `match.rogen.json`, change its `name` to `match` and its source path `src/lobby` to `src/match`, and make the `src/match` folder. A second place is served from a second terminal, with its own `--port`:
+Copy `lobby.rogen.json` to `match.rogen.json`, change its `name` to `match` and its source path `src/lobby` to `src/match`, and make the `src/match` folder with a `.gitkeep` in it, so git keeps it. A second place is served from a second terminal, with its own `--port`:
 
 ```bash
 rogen serve match --port <port>

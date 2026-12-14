@@ -192,17 +192,17 @@ class FailedChildProcess extends AbstractDisposable implements ChildProcess {
 }
 
 class RunningChildren {
-	private readonly children = new Set<NativeChildProcess>();
+	private readonly children = new Set<{ kill(): void }>();
 	private readonly _onDidChangeRunning = new Emitter<boolean>();
 	readonly onDidChangeRunning: Event<boolean> =
 		this._onDidChangeRunning.event;
 
-	add(child: NativeChildProcess): void {
+	add(child: { kill(): void }): void {
 		this.children.add(child);
 		if (this.children.size === 1) this._onDidChangeRunning.fire(true);
 	}
 
-	delete(child: NativeChildProcess): void {
+	delete(child: { kill(): void }): void {
 		if (this.children.delete(child) && this.children.size === 0)
 			this._onDidChangeRunning.fire(false);
 	}
@@ -428,6 +428,13 @@ export class NativeProcessService implements ProcessService {
 				detached: !isWindows,
 				windowsHide: true,
 			});
+			const running = {
+				kill: () => {
+					if (child.pid !== undefined) killTree(child.pid);
+				},
+			};
+			this.running.add(running);
+			onChildEndEvenIfDisposed(child, () => this.running.delete(running));
 			const stop = (reason: string) => {
 				if (child.pid === undefined || stopped !== undefined) return;
 				stopped = reason;

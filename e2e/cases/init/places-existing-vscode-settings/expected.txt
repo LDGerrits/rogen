@@ -4,7 +4,7 @@ stdout:
   rogen init
   .vscode/settings.json is there already: set "luau-lsp.sourcemap.generatorCommand" in it to "rogen sourcemap lobby --watch -o sourcemap.json", so luau-lsp reads the sourcemap of the lobby place.
   Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json.
-  Defaults: a place, luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
   Wrote lobby.project.json.
   Next steps
     Run:

@@ -64,7 +64,7 @@ export class WorkspaceDetector {
 			Promise.all(managers.map(({ manifest }) => has(manifest))),
 			Promise.all(
 				managers
-					.flatMap(({ shared, server }) => [shared, server])
+					.flatMap(({ installedDirs }) => installedDirs)
 					.map(async (dir) => ((await has(dir)) ? dir : undefined))
 			),
 		]);

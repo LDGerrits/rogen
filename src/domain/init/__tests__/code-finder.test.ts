@@ -112,6 +112,24 @@ describe("CodeFinder.layoutOf", () => {
 			]);
 		});
 
+		it("should list the ones that hold only assets beside the ones that hold code", async () => {
+			await write("src/ServerScriptService/Main.server.luau");
+			await write("src/ServerStorage/Maps/Arena.model.json");
+			await write("src/Workspace/.gitkeep");
+
+			expect((await layout()).serviceFolders).toEqual([
+				"src/ServerScriptService",
+				"src/ServerStorage",
+			]);
+		});
+
+		it("should list no asset folders when no service folder holds code", async () => {
+			await write("src/ServerStorage/Maps/Arena.model.json");
+			await write("src/Combat/Fight.luau");
+
+			expect((await layout()).serviceFolders).toEqual([]);
+		});
+
 		it("should list them beside feature folders, which stay code to route", async () => {
 			await write("src/ServerScriptService/Main.server.luau");
 			await write("src/Combat/Fight.luau");

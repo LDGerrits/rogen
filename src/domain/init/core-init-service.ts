@@ -1,4 +1,6 @@
 import path from "path";
+import { joinedWithAnd } from "../../base/strings.js";
+import { ProjectFiles } from "./project-files.js";
 import { Disposable, toDisposable } from "../../base/disposable.js";
 import { ErrorUtils, UsageError } from "../../base/errors.js";
 import {
@@ -52,7 +54,7 @@ import { InitSummary, SUMMARY_WIDTH } from "./init-summary.js";
 import { Setup } from "./setup.js";
 import { ProjectSetup } from "./project-setup.js";
 import { ToolchainSetup } from "./toolchain-setup.js";
-import { ServerFinder } from "../runner/server-finder.js";
+import { RojoRunner } from "../runner/rojo-runner.js";
 import { LiftCheck } from "./lift-check.js";
 import { ToolLocator } from "../toolchain/tool-locator.js";
 import {
@@ -147,7 +149,6 @@ export class CoreInitService implements InitService {
 	private readonly agentReader: AgentReader;
 	private readonly writer: InitWriter;
 	private readonly git: GitRepository;
-	private readonly finder: ServerFinder;
 	private readonly migrations = new Set<ProjectMigration>();
 
 	constructor(
@@ -160,12 +161,12 @@ export class CoreInitService implements InitService {
 		@ToolLocator private readonly locator: ToolLocator,
 		@ConfigService private readonly configService: ConfigService,
 		@WriteService private readonly writeService: WriteService,
+		@RojoRunner private readonly finder: RojoRunner,
 		@InstantiationService
 		private readonly instantiationService: InstantiationService
 	) {
 		this.agentReader = instantiationService.createInstance(AgentReader);
 		this.git = instantiationService.createInstance(GitRepository);
-		this.finder = instantiationService.createInstance(ServerFinder);
 		this.writer = instantiationService.createInstance(InitWriter, this.git);
 	}
 
@@ -271,10 +272,7 @@ export class CoreInitService implements InitService {
 			agents: once(() => this.agentsIn(directory.value)),
 			toolchain: once(() => this.toolchainSetupIn(directory.value)),
 			needsGitInit: once(() => this.git.needsInit(directory.value.path)),
-			lift: this.instantiationService.createInstance(
-				LiftCheck,
-				this.finder
-			),
+			lift: this.instantiationService.createInstance(LiftCheck),
 		});
 	}
 
@@ -439,6 +437,14 @@ export class CoreInitService implements InitService {
 		read: FolderRead,
 		questions: InitQuestions
 	): Promise<Result<InitPlan | undefined, Error>> {
+		const places = await this.nestedPlacesIn(read.directory);
+		if (places.length > 0)
+			return err(
+				new UsageError(
+					`${joinedWithAnd(places)} ${places.length === 1 ? "is a place" : "are places"} of ${places.length === 1 ? "its" : "their"} own, and a config here would mount ${places.length === 1 ? "it" : "them"} inside this one.`,
+					`Run 'rogen init <folder>' in ${places.length === 1 ? "it" : "each"}, such as 'rogen init ${places[0]}'. To mount ${places.length === 1 ? "it" : "them"} here anyway, write default.rogen.json yourself.`
+				)
+			);
 		const agents = await this.agentSetupIn(read, questions);
 		if (agents.isErr()) return agents;
 		return this.planWith(read, questions, [
@@ -450,6 +456,16 @@ export class CoreInitService implements InitService {
 			agents.value,
 			await read.toolchain(),
 		]);
+	}
+
+	private async nestedPlacesIn(directory: InitDirectory): Promise<string[]> {
+		if (directory.otherProjectFiles().length > 0) return [];
+		return this.instantiationService
+			.createInstance(ProjectFiles, directory.path)
+			.nestedPlaces([
+				...directory.workspace.packageDirs,
+				...(directory.workspace.packageManager?.installedDirs ?? []),
+			]);
 	}
 
 	private async toolchainSetupIn(

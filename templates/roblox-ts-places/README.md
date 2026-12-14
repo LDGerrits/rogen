@@ -8,7 +8,7 @@ A place is a `<place>.rogen.json` at the root: `{{place}}.rogen.json` lists the 
 
 The tree in `{{place}}.rogen.json` holds Rojo's sample Baseplate and the Lighting and SoundService settings, as `$properties` and a `Baseplate` node, and Rogen routes nothing in it.
 
-The folders inside a feature decide where its code runs: `server` goes to ServerScriptService, `client` to StarterPlayerScripts and `shared` to ReplicatedStorage/shared. To see where a file lands, and how to require it, use:
+The folders inside a feature decide where its code runs: `server` goes to ServerScriptService, `client` to StarterPlayerScripts and `shared` to ReplicatedStorage/shared. To see where a file lands, use:
 
 ```bash
 rogen where {{source}}/greeter/shared/greeting.ts
@@ -37,7 +37,7 @@ rogen build {{place}} -o "{{name}}.rbxlx"
 Edit `{{place}}.rogen.json`, not `{{place}}.project.json`, which `rogen write` replaces. After you add a feature folder, run `rogen write {{place}}` so the editor's `{{place}}.project.json` follows. The `routes` in each config say where each folder's code goes, and a folder to place as it is, such as `Packages`, is mounted in the `tree` of each.
 
 ## Adding a place
-Copy `{{place}}.rogen.json` to `match.rogen.json` and `tsconfig.{{place}}.json` to `tsconfig.match.json`, change each `{{place}}` in both copies to `match`, and make the `src/match` folder. Add `{ "path": "./tsconfig.match.json" }` to the `references` in `tsconfig.json`, and ` && rbxtsc -p tsconfig.match.json` to the end of the `build` script in `package.json`. `rbxtsc -w` runs until you stop it, so watch the new place from a terminal of its own:
+Copy `{{place}}.rogen.json` to `match.rogen.json` and `tsconfig.{{place}}.json` to `tsconfig.match.json`, change each `{{place}}` in both copies to `match`, and make the `src/match` folder with a `.gitkeep` in it, so git keeps it. Add `{ "path": "./tsconfig.match.json" }` to the `references` in `tsconfig.json`, and ` && rbxtsc -p tsconfig.match.json` to the end of the `build` script in `package.json`. `rbxtsc -w` runs until you stop it, so watch the new place from a terminal of its own:
 
 ```bash
 npx rbxtsc -w -p tsconfig.match.json

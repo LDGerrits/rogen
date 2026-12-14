@@ -2,7 +2,7 @@ $ rogen init --non-interactive --dry-run
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, git, agent rules. See 'rogen init --help' to change them.
   Would create .gitignore.
   Would create AGENTS.md.
   Would create default.rogen.json.

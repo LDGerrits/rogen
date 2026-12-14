@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Greeter sample in game/src/common, Welcome in game/src/lobby, Rojo's Baseplate in game/lobby.rogen.json.
-  Defaults: a place, luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
   Wrote game/lobby.project.json.
   Next steps
     In each terminal, start in the project folder:

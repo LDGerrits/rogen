@@ -84,15 +84,13 @@ const start = process.cwd();
 const top = git("rev-parse", "--show-toplevel").trim();
 if (top) process.chdir(top);
 
+const diff = (...args) =>
+	git("diff", "-z", "--name-only", "--relative", "--diff-filter=d", ...args)
+		.split("\0");
 const changed = [
-	...git(
-		"diff",
-		"-z",
-		"--name-only",
-		"--relative",
-		"--diff-filter=d",
-		"HEAD",
-	).split("\0"),
+	...diff("HEAD"),
+	// A repo with no commit yet has no HEAD, so its staged files show only here.
+	...diff("--cached"),
 	...git("ls-files", "-z", "--others", "--exclude-standard").split("\0"),
 ].filter(Boolean);
 if (!changed.length) process.exit(0);

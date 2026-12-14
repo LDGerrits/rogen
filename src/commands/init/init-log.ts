@@ -1,7 +1,7 @@
 import path from "path";
 import { formatJsonDocument } from "../../base/json.js";
 import { Result, err, ok } from "../../base/result.js";
-import { toPosix, toShellWord } from "../../base/path.js";
+import { toNative, toPosix, toShellWord } from "../../base/path.js";
 import { joinedWithAnd, plural } from "../../base/strings.js";
 import { projectFileOf } from "../../domain/config/config.js";
 import { WriteRun, ConfigOutcome, isFailed } from "../../domain/write/write.js";
@@ -33,29 +33,6 @@ import {
 } from "../write/write-document.js";
 
 const S = OutputShape;
-
-const LOGO = [
-	"                      -=++*@@*+-",
-	"               -=+*@@@@@@@@@@%%%*",
-	"       -==+*@@@@@@@@@@@@@@@%%%%%%*",
-	"  -+*@@@@@@@@@@@@@@@@@@@@%%%%%%%%%=",
-	" *@@@@@@@@@@@@@@@@@@@@@%%%%%%%%%%%%",
-	"+@@@@@@@@@@@@@@@@@@@@%%%%%%%%%%%%%%=",
-	"+@@@@+@@@@@@@@@@@@@%%%%%%%%*+=-+%%%#",
-	" @@@@-  -+*@@@@@@%%%%%%=        %###=",
-	" +@@@*      -=*%%%%%%%%+        =####",
-	"  @@@@=          =+%%%%%         ####+",
-	"  +@@@@@@*=-       +%%%%*      -=*####",
-	"   @@@@@@%%*     -%%%%%%%++*##########+",
-	"   =@@@%%%=     +%%%%%%################",
-	"    @%%%%      *%%%%%##################+",
-	"    =%%%%    =%%%%%####################+",
-	"     %%%%+  *%%%%#####################*",
-	"     =%%%%=%%%%####################*+-",
-	"      *%%%%%%###############*+==-",
-	"       *%%%##########*+=-",
-	"        -+*##*++=-",
-].join("\n");
 
 export const initDocumentShape = S.object({
 	changed: S.boolean,
@@ -199,12 +176,9 @@ export class InitLog implements InitReporter {
 	}
 
 	private shown(name: string): string {
-		return this.within ? path.posix.join(this.within, name) : name;
-	}
-
-	async welcome(): Promise<void> {
-		await this.logService.splash(LOGO);
-		this.intro();
+		return toNative(
+			this.within ? path.posix.join(this.within, name) : name
+		);
 	}
 
 	intro(): void {
@@ -220,11 +194,8 @@ export class InitLog implements InitReporter {
 			this.logService.info(
 				`Defaults: ${plan.decided
 					.filter(
-						({ question }) =>
-							question !== "kind" ||
-							!plan.decided.some(
-								(other) => other.question === "places"
-							)
+						({ question, value }) =>
+							question !== "kind" || value !== "place"
 					)
 					.map(describedChoice)
 					.join(", ")}. See 'rogen init --help' to change them.`

@@ -638,7 +638,7 @@ exports[`CoreInitService plans init/lift-package-mount-already-in-tree should pl
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 98075ee0
@@ -942,7 +942,7 @@ exports[`CoreInitService plans init/lifted-project-packages should plan 1`] = `
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 2df7a057
@@ -1957,13 +1957,13 @@ exports[`CoreInitService plans init/service-folders-at-root should plan 1`] = `
 - 2 lines
 @@ after notes:
 - 1 line
-+   ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after where their code goes, so default.rogen.json places each there.
++   ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after the services they go in, so default.rogen.json places each there.
 +   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 29948702
@@ -1978,10 +1978,10 @@ exports[`CoreInitService plans init/service-folders-in-src should plan 1`] = `
 @@ after summary:
 - 3 lines
 +   Project: Luau, single place, from folders named after services
-+   Code: {"sourcePaths":["src"],"routes":{"ReplicatedStorage":"ReplicatedStorage","ServerScriptService":"ServerScriptService","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"},"kept":["ReplicatedStorage","ServerScriptService"]}
++   Code: {"sourcePaths":["src"],"routes":{"ReplicatedStorage":"ReplicatedStorage","ServerScriptService":"ServerScriptService","ServerStorage":"ServerStorage","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"},"kept":["ReplicatedStorage","ServerScriptService","ServerStorage"]}
 @@ after notes:
 - 1 line
-+   src/ReplicatedStorage, src/ServerScriptService and src/StarterPlayer/StarterPlayerScripts are named after where their code goes, so default.rogen.json places each there.
++   src/ReplicatedStorage, src/ServerScriptService, src/ServerStorage and src/StarterPlayer/StarterPlayerScripts are named after the services they go in, so default.rogen.json places each there.
 @@ after   run: rogen serve
 - 1 line
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
@@ -1989,7 +1989,7 @@ exports[`CoreInitService plans init/service-folders-in-src should plan 1`] = `
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 8ef62413"
++ file default.rogen.json -> 92797648"
 `;
 
 exports[`CoreInitService plans init/shaping-flag-beside-v1 should plan 1`] = `
@@ -2140,12 +2140,34 @@ exports[`CoreInitService plans init/wally should plan 1`] = `
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> eec61318
 @@ after == ran
 + git ls-files --error-unmatch -- Packages"
+`;
+
+exports[`CoreInitService plans init/wally-dev-packages should plan 1`] = `
+"changes from the plan of init/sample-luau
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after   Project: Luau, single place
+- 2 lines
++   Code: {"sourcePaths":["game"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after directories:
+- 3 lines
++   game
+@@ after   run: rogen serve
+- 6 lines
++   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++ file .gitignore -> 059ae02f
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 2c5b5ace
+@@ after == ran
++ git ls-files --error-unmatch -- Packages
++ git ls-files --error-unmatch -- DevPackages"
 `;
 
 exports[`CoreInitService plans init/write-refreshes-the-hook-script-and-its-registration should plan 1`] = `
@@ -2415,7 +2437,7 @@ exports[`CoreInitService plans init-output/lift-package-folders-not-installed sh
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> b2bdf66e
@@ -2598,7 +2620,7 @@ exports[`CoreInitService plans init-output/release-config-with-test-runner shoul
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 8a71c581
@@ -2763,7 +2785,7 @@ exports[`CoreInitService plans init-output/tracked-folders-not-ignored should pl
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> eec61318
@@ -2783,7 +2805,7 @@ exports[`CoreInitService plans init-output/wally-not-installed should plan 1`] =
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 8a71c581"
@@ -2810,6 +2832,24 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | 
   | # Installed packages
   | /node_modules
+  | 
+
+== 059ae02f
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | /.rogen-syncback/
+  | 
+  | # Installed packages
+  | /Packages
+  | /ServerPackages
+  | /DevPackages
   | 
 
 == 05ee48d7
@@ -3025,25 +3065,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 1e3ec5ee
-  | # Place files
-  | /*.rbxl
-  | /*.rbxlx
-  | 
-  | # Roblox Studio lock files
-  | /*.rbxlx.lock
-  | /*.rbxl.lock
-  | 
-  | sourcemap.json
-  | *.project.json
-  | /.rogen-syncback/
-  | 
-  | # Installed packages
-  | /Packages
-  | /ServerPackages
-  | /DevPackages
-  | 
-
 == 1f773b0a
   | {
   |   "name": "my-game",
@@ -3139,6 +3160,28 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     "StarterPlayer": {
   |       "StarterCharacterScripts": {
   |         "$path": "StarterPlayer/StarterCharacterScripts"
+  |       }
+  |     }
+  |   }
+  | }
+
+== 2c5b5ace
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "game"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "Packages": {
+  |         "$path": "Packages"
   |       }
   |     }
   |   }
@@ -3768,7 +3811,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 8ef62413
+== 92797648
   | {
   |   "name": "my-game",
   |   "sourcePaths": [
@@ -3777,6 +3820,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "routes": {
   |     "ReplicatedStorage": "ReplicatedStorage",
   |     "ServerScriptService": "ServerScriptService",
+  |     "ServerStorage": "ServerStorage",
   |     "Server": "ServerScriptService",
   |     "Client": "StarterPlayer/StarterPlayerScripts",
   |     "Shared": "ReplicatedStorage/Shared",

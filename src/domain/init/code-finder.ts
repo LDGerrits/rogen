@@ -121,7 +121,14 @@ export class CodeFinder {
 		folder: string,
 		code: readonly string[] | undefined
 	): Promise<string[]> {
-		const services = (code ?? []).filter(isRoutedService);
+		const withCode = (code ?? []).filter(isRoutedService);
+		const services =
+			withCode.length > 0
+				? [
+						...withCode,
+						...(await this.assetServicesIn(cwd, folder, withCode)),
+					].sort()
+				: [];
 		const compiled = await Promise.all(
 			services.map((service) =>
 				this.holdsCode(
@@ -153,6 +160,30 @@ export class CodeFinder {
 			);
 		}
 		return found;
+	}
+
+	private async assetServicesIn(
+		cwd: string,
+		folder: string,
+		withCode: readonly string[]
+	): Promise<string[]> {
+		const folders = (await this.entriesOf(path.join(cwd, folder)))
+			.filter(
+				([name, type]) =>
+					isDirectoryType(type) &&
+					name !== "StarterPlayer" &&
+					isRoutedService(name) &&
+					!withCode.includes(name)
+			)
+			.map(([name]) => name);
+		const filled = await Promise.all(
+			folders.map(async (name) =>
+				(await this.entriesOf(path.join(cwd, folder, name))).some(
+					([entry]) => !isHiddenOrVendored(entry)
+				)
+			)
+		);
+		return folders.filter((_, at) => filled[at]).sort();
 	}
 
 	private static templateFoldersOf(

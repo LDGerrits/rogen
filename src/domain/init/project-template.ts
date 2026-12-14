@@ -12,6 +12,9 @@ export interface IgnoredFiles {
 	readonly compiled: readonly string[];
 	readonly installed: readonly string[];
 	readonly handWritten?: readonly string[];
+	// Wally leaves out what .gitignore lists, so a package it publishes
+	// keeps its project files tracked.
+	readonly published?: boolean;
 }
 
 /** The line that keeps a file out of an earlier ignore, as gitignore reads it. */
@@ -44,19 +47,25 @@ export class ProjectTemplate {
 				: this.kind === "plugin"
 					? `# Plugin model files\n/${name}.rbxmx\n/${name}.rbxm\n`
 					: ROBLOX_LOCKS;
-		const { compiled, installed, handWritten = [] } = this.ignored;
+		const {
+			compiled,
+			installed,
+			handWritten = [],
+			published,
+		} = this.ignored;
+		const generated = published ? "" : `${PROJECT_FILES}\n`;
 		return {
 			fileName: GITIGNORE,
-			content: `${project}\nsourcemap.json\n${PROJECT_FILES}\n/.rogen-syncback/\n${section(
+			content: `${project}\nsourcemap.json\n${generated}/.rogen-syncback/\n${section(
 				"Project files Rogen doesn't write",
-				handWritten.map(keepLine)
+				published ? [] : handWritten.map(keepLine)
 			)}${section("Compiler output", compiled)}${section("Installed packages", installed)}`,
 		};
 	}
 
 	ignoreAddition(existing: string): PlannedFile[] {
 		const lines = existing.split(/\r?\n/).map((line) => line.trim());
-		if (lines.includes(PROJECT_FILES)) return [];
+		if (this.ignored.published || lines.includes(PROJECT_FILES)) return [];
 		const { handWritten = [] } = this.ignored;
 		const eol = existing.includes("\r\n") ? "\r\n" : "\n";
 		const end = existing === "" || existing.endsWith("\n") ? "" : eol;

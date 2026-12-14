@@ -39,6 +39,8 @@ import { ToolLocator } from "../../toolchain/tool-locator.js";
 import { ToolchainService } from "../../toolchain/toolchain-service.js";
 import { CoreWriteService } from "../../write/core-write-service.js";
 import { WriteService } from "../../write/write-service.js";
+import { CoreRojoRunner } from "../../runner/core-rojo-runner.js";
+import { RojoRunner } from "../../runner/rojo-runner.js";
 import { CoreInitService } from "../core-init-service.js";
 import {
 	InitChoices,
@@ -136,6 +138,7 @@ export function initSeamOf(
 	services.set(LifecycleService, lifecycle);
 	services.set(ProcessService, processes);
 	services.set(ToolLocator, new SyncDescriptor(CoreToolLocator));
+	services.set(RojoRunner, new SyncDescriptor(CoreRojoRunner));
 	const instantiation = new CoreInstantiationService(services, true);
 	const service = instantiation.invokeFunction((accessor) => {
 		const config = accessor.get(ConfigService);

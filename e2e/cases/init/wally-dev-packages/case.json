@@ -1,0 +1,1 @@
+{ "steps": [["init", "--non-interactive", "--skip-git", "--no-agent-rules"], ["write"]], "output": ["init"] }

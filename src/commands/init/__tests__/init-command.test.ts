@@ -238,7 +238,7 @@ describe("init command", () => {
 				"Use tabs.\n\n@AGENTS.md\n"
 			);
 			expect(logService.lines).toContain(
-				"info: Rogen's rules are in AGENTS.md already. Added an import of AGENTS.md to CLAUDE.md."
+				"info: Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current."
 			);
 		});
 
@@ -374,7 +374,7 @@ describe("init command", () => {
 				await memFs.exists(path.join(cwd, "default.rogen.json"))
 			).toBe(true);
 			expect(logService.lines.join("\n")).toContain(
-				'src/Save.Server.luau (write "Save@server.luau", or "Save.server.luau" for a Script)'
+				`${path.normalize("src/Save.Server.luau")} (write "Save@server.luau", or "Save.server.luau" for a Script)`
 			);
 			expect(logService.lines.at(-1)).toContain(
 				"Fix the errors above and run 'rogen write'."
@@ -483,7 +483,7 @@ describe("init command", () => {
 			await withHook(logService);
 
 			expect(logService.lines).toContain(
-				"success: Added the Rogen hook to .codex/hooks.json."
+				`success: Added the Rogen hook to ${path.normalize(".codex/hooks.json")}.`
 			);
 			expect(
 				(await readJson(".codex/hooks.json")).hooks.Stop
@@ -1024,35 +1024,6 @@ describe("init command", () => {
 	});
 
 	describe("interactive", () => {
-		it("should open with the Rogen logo above the header", async () => {
-			const logService = new MockLogService();
-
-			await runInit(new MockPromptService({}), logService);
-
-			expect(logService.splashes).toHaveLength(1);
-			expect(logService.splashes[0]).toContain("%%%%");
-			expect(logService.lines[0]).toBe("intro: rogen init");
-		});
-
-		it.each([
-			["without a terminal", new MockPromptService([], false), {}],
-			["under --non-interactive", undefined, { "non-interactive": true }],
-			["under --json", undefined, { json: true }],
-		])(
-			"should show no logo %s",
-			async (_case, prompts, options: CommandLine["options"]) => {
-				const logService = new MockLogService();
-
-				await runInit(
-					prompts ?? new MockPromptService({}),
-					logService,
-					options
-				);
-
-				expect(logService.splashes).toEqual([]);
-			}
-		);
-
 		it("should write what plain init writes when every default is accepted", async () => {
 			await write("tsconfig.json", "{}");
 			await write(

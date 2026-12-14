@@ -71,6 +71,34 @@ describe("NativeLifecycleService", () => {
 		expect(service.signal).toBeUndefined();
 	});
 
+	it("should stop a command that listens after the reader of the output quit", async () => {
+		const service = store.add(
+			new NativeLifecycleService(new MockProcessService())
+		);
+		process.stdout.emit(
+			"error",
+			Object.assign(new Error("write EPIPE"), { code: "EPIPE" })
+		);
+		const listener = jest.fn();
+
+		store.add(service.onWillShutdown(listener));
+		await Promise.resolve();
+
+		expect(listener).toHaveBeenCalledTimes(1);
+	});
+
+	it("should leave a quit reader alone once disposed, as later writes fail too", () => {
+		const service = new NativeLifecycleService(new MockProcessService());
+		service[Symbol.dispose]();
+
+		expect(() =>
+			process.stdout.emit(
+				"error",
+				Object.assign(new Error("write EPIPE"), { code: "EPIPE" })
+			)
+		).not.toThrow();
+	});
+
 	it("should fire onWillShutdown when the terminal closes", () => {
 		const service = store.add(
 			new NativeLifecycleService(new MockProcessService())
@@ -176,7 +204,6 @@ describe("NativeLifecycleService", () => {
 
 	it("should leave the signals to the process once the last listener leaves", () => {
 		const signals = process.listenerCount("SIGINT");
-		const errors = process.stdout.listenerCount("error");
 		const service = store.add(
 			new NativeLifecycleService(new MockProcessService())
 		);
@@ -189,7 +216,6 @@ describe("NativeLifecycleService", () => {
 
 		expect(whileOneListens).toBe(signals + 1);
 		expect(process.listenerCount("SIGINT")).toBe(signals);
-		expect(process.stdout.listenerCount("error")).toBe(errors);
 	});
 
 	it("should take the signals again when something listens after the last left", () => {
@@ -341,17 +367,14 @@ describe("NativeLifecycleService", () => {
 
 	it("should leave the signals to the process once the children it didn't stop have ended", () => {
 		const signals = process.listenerCount("SIGINT");
-		const errors = process.stdout.listenerCount("error");
 		const processes = new MockProcessService();
 		store.add(new NativeLifecycleService(processes));
 
 		processes.setRunning(true);
 		const whileRunning = process.listenerCount("SIGINT");
-		const errorsWhileRunning = process.stdout.listenerCount("error");
 		processes.setRunning(false);
 
 		expect(whileRunning).toBe(signals + 1);
-		expect(errorsWhileRunning).toBe(errors);
 		expect(process.listenerCount("SIGINT")).toBe(signals);
 	});
 

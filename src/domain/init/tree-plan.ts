@@ -55,8 +55,8 @@ interface TreeInputs {
 
 export const namedAfterServices = (folders: readonly string[]): string =>
 	folders.length === 1
-		? `${folders[0]} is named after where its code goes`
-		: `${joinedWithAnd(folders)} are named after where their code goes`;
+		? `${folders[0]} is named after the service it goes in`
+		: `${joinedWithAnd(folders)} are named after the services they go in`;
 
 export interface NarrowedMountWarning extends Diagnostic {
 	readonly narrowedNode: string;
