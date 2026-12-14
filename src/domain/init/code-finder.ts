@@ -11,6 +11,7 @@ import { routeWordsOf } from "../write/write.js";
 import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { DetectedWorkspace } from "../toolchain/toolchain.js";
+import { isPlayerScriptContainer, isRoutedService } from "../roblox/roblox.js";
 import { ROJO_TEMPLATE_NODES } from "./starter-project.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
@@ -19,6 +20,7 @@ export interface DirectoryLayout {
 	readonly moduleFolders: readonly string[];
 	readonly rootScripts: readonly string[];
 	readonly templateFolders: readonly string[];
+	readonly serviceFolders: readonly string[];
 }
 
 const TEMPLATE_FOLDERS = Object.keys(ROJO_TEMPLATE_NODES);
@@ -62,21 +64,29 @@ export class CodeFinder {
 				this.holdsModule(path.join(cwd, folder))
 			)
 		);
+		const rootScripts = (await this.entriesOf(cwd))
+			.filter(
+				([name, type]) =>
+					isFileType(type) &&
+					!isHiddenOrVendored(name) &&
+					isRojoScript(name)
+			)
+			.map(([name]) => name)
+			.sort();
+		const sourceFolders = codeFolders.includes(DEFAULT_SOURCE_PATH)
+			? await this.luauFoldersIn(cwd, DEFAULT_SOURCE_PATH)
+			: undefined;
 		return {
 			codeFolders,
-			rootScripts: (await this.entriesOf(cwd))
-				.filter(
-					([name, type]) =>
-						isFileType(type) &&
-						!isHiddenOrVendored(name) &&
-						isRojoScript(name)
-				)
-				.map(([name]) => name)
-				.sort(),
+			rootScripts,
 			moduleFolders: codeFolders.filter((_, at) => holdsModule[at]),
-			templateFolders: codeFolders.includes(DEFAULT_SOURCE_PATH)
-				? await this.templateFoldersIn(cwd)
-				: [],
+			templateFolders: CodeFinder.templateFoldersOf(sourceFolders),
+			serviceFolders: await this.serviceFoldersIn(
+				cwd,
+				sourceFolders ? DEFAULT_SOURCE_PATH : ".",
+				sourceFolders ??
+					(rootScripts.length > 0 ? undefined : codeFolders)
+			),
 		};
 	}
 
@@ -87,23 +97,69 @@ export class CodeFinder {
 		);
 	}
 
-	private async templateFoldersIn(cwd: string): Promise<string[]> {
-		const source = path.join(cwd, DEFAULT_SOURCE_PATH);
-		if (await this.holdsCode(source, isCompiledScript)) return [];
+	private async luauFoldersIn(
+		cwd: string,
+		folder: string
+	): Promise<string[] | undefined> {
+		const source = path.join(cwd, folder);
+		if (await this.holdsCode(source, isCompiledScript)) return undefined;
 		const entries = await this.entriesOf(source);
 		const visible = entries.filter(([name]) => !isHiddenOrVendored(name));
 		if (visible.some(([name, type]) => isFileType(type) && isScript(name)))
-			return [];
+			return undefined;
 		const folders = visible
 			.filter(([, type]) => isDirectoryType(type))
 			.map(([name]) => name);
 		const holding = await Promise.all(
-			folders.map((name) =>
-				this.holdsCode(path.join(cwd, DEFAULT_SOURCE_PATH, name))
+			folders.map((name) => this.holdsCode(path.join(source, name)))
+		);
+		return folders.filter((_, at) => holding[at]).sort();
+	}
+
+	private async serviceFoldersIn(
+		cwd: string,
+		folder: string,
+		code: readonly string[] | undefined
+	): Promise<string[]> {
+		const services = (code ?? []).filter(isRoutedService);
+		const compiled = await Promise.all(
+			services.map((service) =>
+				this.holdsCode(
+					path.join(cwd, folder, service),
+					isCompiledScript
+				)
 			)
 		);
-		const code = folders.filter((_, at) => holding[at]);
+		if (compiled.some(Boolean)) return [];
+		const found: string[] = [];
+		for (const service of services) {
+			const containers =
+				service === "StarterPlayer"
+					? await this.luauFoldersIn(cwd, joinPosix(folder, service))
+					: undefined;
+			if (service !== "StarterPlayer") {
+				found.push(joinPosix(folder, service));
+				continue;
+			}
+			if (
+				!containers?.length ||
+				!containers.every((name) =>
+					isPlayerScriptContainer([service, name])
+				)
+			)
+				return [];
+			found.push(
+				...containers.map((name) => joinPosix(folder, service, name))
+			);
+		}
+		return found;
+	}
+
+	private static templateFoldersOf(
+		code: readonly string[] | undefined
+	): string[] {
 		if (
+			code === undefined ||
 			code.length === 0 ||
 			!code.every((name) => TEMPLATE_FOLDERS.includes(name.toLowerCase()))
 		)
@@ -141,7 +197,8 @@ export class CodeFinder {
 		cwd: string,
 		dirs: readonly string[],
 		keys: readonly string[],
-		skipped: readonly string[] = []
+		skipped: readonly string[] = [],
+		ignored: readonly string[] = []
 	): Promise<Map<string, string>> {
 		const given = new Map(keys.map((key) => [key.toLowerCase(), key]));
 		const counts = new Map<string, Map<string, number>>();
@@ -154,11 +211,13 @@ export class CodeFinder {
 		};
 		const visit = async (dir: string): Promise<void> => {
 			for (const [name, type] of await this.entriesOf(dir)) {
-				if (isHiddenOrVendored(name)) continue;
+				const relative = toPosix(
+					path.relative(cwd, path.join(dir, name))
+				);
 				if (
-					skipped.includes(
-						toPosix(path.relative(cwd, path.join(dir, name)))
-					)
+					isHiddenOrVendored(name) ||
+					skipped.includes(relative) ||
+					ignoringGlob(relative, ignored) !== undefined
 				)
 					continue;
 				const folder = isDirectoryType(type);

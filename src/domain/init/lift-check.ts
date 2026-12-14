@@ -5,6 +5,7 @@ import {
 } from "../../platform/diagnostics/diagnostic.js";
 import { ProcessService } from "../../platform/process/process-service.js";
 import { WriteDraft } from "../write/write-service.js";
+import { configFileName, projectStem } from "../config/config.js";
 import { ServerFinder } from "../runner/server-finder.js";
 import { InitPlan } from "./init-service.js";
 import { LiftComparison } from "./lift-comparison.js";
@@ -25,7 +26,10 @@ export type LiftVerdict =
  * refused, whatever its cause.
  */
 export class LiftCheck {
-	private sourcemap: Promise<string | LiftVerdict> | undefined;
+	private readonly sourcemaps = new Map<
+		string,
+		Promise<string | LiftVerdict>
+	>();
 
 	constructor(
 		private readonly finder: ServerFinder,
@@ -37,7 +41,12 @@ export class LiftCheck {
 		file: string,
 		draft: WriteDraft
 	): Promise<LiftVerdict> {
-		const read = await (this.sourcemap ??= this.read(plan.directory, file));
+		let sourcemap = this.sourcemaps.get(file);
+		if (!sourcemap) {
+			sourcemap = this.read(plan.directory, file);
+			this.sourcemaps.set(file, sourcemap);
+		}
+		const read = await sourcemap;
 		if (typeof read !== "string") return read;
 		const comparison = LiftComparison.of(
 			read,
@@ -54,12 +63,18 @@ export class LiftCheck {
 					: []),
 			],
 			plan.warnings.flatMap((warning) => {
+				if (warning.resource !== file) return [];
 				const node = narrowedNodeOf(warning);
 				return node === undefined ? [] : [node];
 			})
 		);
 		if (!comparison) return { kind: "same" };
-		const selection = await draft.configService.select(plan.configs);
+		const config = configFileName(projectStem(path.basename(file)));
+		const selection = await draft.configService.select(
+			plan.configs.filter(
+				(configured) => path.posix.basename(configured) === config
+			)
+		);
 		if (selection.isErr()) return { kind: "same" };
 		const landings = await draft.writeService.landings(
 			selection.value,

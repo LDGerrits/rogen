@@ -1,7 +1,7 @@
 import * as clack from "@clack/prompts";
 import { Writable } from "stream";
 import { stripVTControlCharacters } from "util";
-import { defanged } from "../../base/strings.js";
+import { defanged, wrappedWords } from "../../base/strings.js";
 import {
 	AbstractLogService,
 	LogKind,
@@ -19,6 +19,8 @@ const SHOW_CURSOR = "\x1b[?25h";
 
 export const SPLASH_FRAMES = 16;
 export const SPLASH_FRAME_MS = 40;
+
+const FRAME_WIDTH = "│  ".length;
 
 interface Status {
 	readonly text: string;
@@ -156,7 +158,7 @@ export class TerminalLogService extends AbstractLogService {
 		if (!this.framed) return this.writeUnframed(kind, line, text);
 		const { symbols } = this;
 		const nested = (message: string, symbol?: string) =>
-			clack.log.message(symbol ? `${symbol} ${message}` : message, {
+			clack.log.message(this.fitted(stream, message, symbol), {
 				spacing: 0,
 				output,
 			});
@@ -182,6 +184,32 @@ export class TerminalLogService extends AbstractLogService {
 			default:
 				nested(text);
 		}
+	}
+
+	private fitted(
+		stream: OutputStream,
+		message: string,
+		symbol?: string
+	): string {
+		const { columns } =
+			stream === "stderr" ? process.stderr : process.stdout;
+		const under = symbol ? "  " : "";
+		return message
+			.split("\n")
+			.flatMap((line, at) => {
+				const own = /^ */.exec(line)![0];
+				const lead = at === 0 ? `${under}${own}` : own;
+				const first = at === 0 && symbol ? `${symbol} ${own}` : lead;
+				return (
+					columns
+						? wrappedWords(
+								line.slice(own.length),
+								columns - FRAME_WIDTH - lead.length
+							)
+						: [line.slice(own.length)]
+				).map((row, index) => `${index === 0 ? first : lead}${row}`);
+			})
+			.join("\n");
 	}
 
 	private writeUnframed(

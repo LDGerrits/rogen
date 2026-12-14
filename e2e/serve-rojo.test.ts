@@ -304,7 +304,7 @@ describeWithRojo("end to end serve", () => {
 		expect(await serving.stop()).toBe(INTERRUPTED_EXIT);
 	}, 60_000);
 
-	it("should find no config for a bare serve at the root of several places", async () => {
+	it("should find no config for a bare serve at the root of a multi-place game", async () => {
 		fs.rmSync(path.join(serve.dir, "default.rogen.json"));
 		writeProjectFile(
 			serve.dir,

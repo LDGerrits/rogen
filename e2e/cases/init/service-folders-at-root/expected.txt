@@ -1,0 +1,70 @@
+$ rogen init --non-interactive --no-sample
+exit 0
+stdout:
+  rogen init
+  ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after where their code goes, so default.rogen.json places each there.
+  Added Packages at ReplicatedStorage/Packages to default.rogen.json.
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
+  Initialized a git repository.
+  Wrote default.project.json.
+  Next steps
+    Run:
+      rogen serve
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+  Wrote 4 files.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  .git/
+  .gitignore
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  src/.gitkeep
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Packages": {
+        "$path": "Packages"
+      },
+      "$path": "ReplicatedStorage"
+    },
+    "ServerScriptService": {
+      "$path": "ServerScriptService"
+    },
+    "StarterPlayer": {
+      "StarterCharacterScripts": {
+        "$path": "StarterPlayer/StarterCharacterScripts"
+      }
+    }
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Config: ModuleScript  <- ReplicatedStorage/Config.luau
+    Packages: Folder
+      Roact: ModuleScript  <- Packages/Roact.luau
+  ServerScriptService: ServerScriptService
+    Main: Script  <- ServerScriptService/Main.server.luau
+  StarterPlayer: StarterPlayer
+    StarterCharacterScripts: StarterCharacterScripts
+      Run: LocalScript  <- StarterPlayer/StarterCharacterScripts/Run.client.luau

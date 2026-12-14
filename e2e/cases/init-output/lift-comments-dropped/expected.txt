@@ -2,8 +2,6 @@ $ rogen init --non-interactive --skip-git
 exit 0
 stdout:
   rogen init
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Left out ReplicatedStorage, since it points into src and Rogen generates that code now.
   Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps

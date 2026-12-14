@@ -419,7 +419,7 @@ Rename or delete one of the files. In `--json`, `related` names the file that ta
 
 Across source paths, the last file wins without a warning. That is how a later source path replaces a file of an earlier one.
 
-Rojo reads one init file per folder, such as `init.luau` before `init.server.luau`, wherever their routes send them. As that is Rojo's own behaviour, the others only get this warning, and to give each side its own init script you name them with `@`, as in `init@server.luau`:
+Rojo reads one init file per folder, such as `init.luau` before `init.server.luau`, wherever their routes send them. As that is Rojo's own behavior, the others only get this warning, and to give each side its own init script you name them with `@`, as in `init@server.luau`:
 
 ```
 warning: is an init file of src/Net, like src/Net/init.luau, and Rojo reads only one. To give each side its own init script, name them with @, as init@server.server.luau. (tree.instanceClash)
@@ -1006,7 +1006,7 @@ Check that the file is writable, and that no other program locks it.
 
 ## Init
 
-These diagnostics come from `rogen init`, which starts projects and lifts a hand-written `default.project.json` into a config.
+These diagnostics come from `rogen init`, which starts projects and lifts a hand-written `default.project.json`, or each place project file where there is none, into a config.
 
 ### `init.configExists` [#init-configexists]
 
@@ -1042,7 +1042,7 @@ Fix the file's permissions or its contents. To start a new project instead, move
 
 ### `init.liftDiffers` [#init-liftdiffers]
 
-Error. `init` found a hand-written `default.project.json`, and the `default.rogen.json` it would write puts at least one file in another place than Rojo does. `init` compares what Rojo reads from the project file (`rojo sourcemap --include-non-scripts`) with where the new config would place the same files, and writes nothing when they differ, since the lifted project would build another place. `--dry-run` shows the same error.
+Error. `init` found a hand-written project file, such as `default.project.json`, and the config it would write from it puts at least one file in another place than Rojo does. `init` compares what Rojo reads from the project file (`rojo sourcemap --include-non-scripts`) with where the new config would place the same files, and writes nothing when they differ, since the lifted project would build another place. `--dry-run` shows the same error.
 
 ```
 error: the config init would write builds a different place than default.project.json (2 instances differ), so init writes nothing. Keep using default.project.json, which Rogen runs as Rojo does, or report this project. (init.liftDiffers)
@@ -1090,7 +1090,7 @@ Copy the comments you want into `default.rogen.json`, or run `rogen init --dry-r
 
 ### `init.codeOutsideSourcePaths` [#init-codeoutsidesourcepaths]
 
-Warning. `init` found code that no source path holds and that the tree doesn't mount, so Rogen places none of it. Package folders and a compiler's output don't count. With no `default.project.json`, the source path is `src`, or the only folder that holds code if no route is named after it. When `init` lifts a `default.project.json`, the source path is the closest folder that holds every folder of code that the file mounts. When a route is named after that folder, such as `src/server`, the source path is its parent, `src`, if the routes put the code where the file did. If they don't, the tree keeps the mounts.
+Warning. `init` found code that no source path holds and that the tree doesn't mount, so Rogen places none of it. Package folders, a compiler's output and the folders another project file mounts don't count. The source path is `src`, or the only folder that holds code if no route is named after it. A project file that `init` lifts gets no such warning, since Rojo didn't place that code either.
 
 ```
 warning: game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths". (init.codeOutsideSourcePaths)

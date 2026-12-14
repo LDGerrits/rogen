@@ -63,7 +63,7 @@ describe("GreeterSample", () => {
 		expect(content).toContain("rogen serve");
 	});
 
-	it("should describe several places in the README, with the editor and how to add one", () => {
+	it("should describe a multi-place game in the README, with the editor and how to add one", () => {
 		const { content } = sample.readme(
 			"src/common",
 			"rogen serve lobby",

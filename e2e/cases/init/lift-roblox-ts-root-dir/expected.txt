@@ -38,8 +38,7 @@ default.rogen.json:
         },
         "$path": "include"
       }
-    },
-    "ServerScriptService": {}
+    }
   }
 }
 

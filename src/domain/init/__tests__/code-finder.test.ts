@@ -83,6 +83,68 @@ describe("CodeFinder.layoutOf", () => {
 		});
 	});
 
+	describe("folders named after services", () => {
+		it("should list the folders of src that are named after services, and the script containers of StarterPlayer", async () => {
+			await write("src/ServerScriptService/Main.server.luau");
+			await write("src/ReplicatedStorage/Modules/Util.luau");
+			await write(
+				"src/StarterPlayer/StarterPlayerScripts/Main.client.luau"
+			);
+
+			expect((await layout()).serviceFolders).toEqual([
+				"src/ReplicatedStorage",
+				"src/ServerScriptService",
+				"src/StarterPlayer/StarterPlayerScripts",
+			]);
+		});
+
+		it("should list the folders at the root that are named after services, beside the packages", async () => {
+			await write("ServerScriptService/Main.server.luau");
+			await write(
+				"StarterPlayer/StarterCharacterScripts/Run.client.luau"
+			);
+			await write("wally.toml", '[package]\nname = "a/b"\n');
+			await write("Packages/Promise.lua");
+
+			expect((await layout()).serviceFolders).toEqual([
+				"ServerScriptService",
+				"StarterPlayer/StarterCharacterScripts",
+			]);
+		});
+
+		it("should list them beside feature folders, which stay code to route", async () => {
+			await write("src/ServerScriptService/Main.server.luau");
+			await write("src/Combat/Fight.luau");
+			await write("src/Players/Join.luau");
+
+			expect((await layout()).serviceFolders).toEqual([
+				"src/ServerScriptService",
+			]);
+		});
+
+		it.each([
+			["a script beside them in src", "src/Main.server.luau"],
+			["a script at the root beside them", "Main.server.luau"],
+			["roblox-ts code in them", "ServerScriptService/main.server.ts"],
+			[
+				"code in StarterPlayer outside its script containers",
+				"StarterPlayer/Loose.luau",
+			],
+		])("should list none with %s", async (_, file) => {
+			const folder = file.startsWith("src/") ? "src/" : "";
+			await write(`${folder}ServerScriptService/Main.server.luau`);
+			await write(file);
+
+			expect((await layout()).serviceFolders).toEqual([]);
+		});
+
+		it("should list none where a service's name is spelled in another case", async () => {
+			await write("src/serverscriptservice/Main.server.luau");
+
+			expect((await layout()).serviceFolders).toEqual([]);
+		});
+	});
+
 	describe("scripts at the root", () => {
 		it("should list the scripts Rojo reads at the top of the folder", async () => {
 			await write("Main.server.luau");
@@ -301,5 +363,27 @@ describe("CodeFinder.holdsNoInstances", () => {
 		expect(
 			await codeFinderOf(fs).holdsNoInstances(path.join(cwd, "gone"))
 		).toBe(false);
+	});
+});
+
+describe("CodeFinder.codeOutside", () => {
+	const cwd = path.resolve("/mock/workspace");
+	let fs: MemoryFileSystemService;
+
+	beforeEach(async () => {
+		fs = new MemoryFileSystemService();
+		await fs.createDirectory(cwd);
+		await fs.writeFile(path.join(cwd, "tools/Gen.luau"), "");
+		await fs.writeFile(path.join(cwd, "src/Main.server.luau"), "");
+	});
+
+	it("should name the folders with code that no held folder covers", async () => {
+		expect(await codeFinderOf(fs).codeOutside(cwd, ["src"], [])).toEqual([
+			"tools",
+		]);
+	});
+
+	it("should find nothing outside when the whole folder is held", async () => {
+		expect(await codeFinderOf(fs).codeOutside(cwd, ["."], [])).toEqual([]);
 	});
 });

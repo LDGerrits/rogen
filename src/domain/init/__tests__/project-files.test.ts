@@ -62,16 +62,23 @@ describe("ProjectFiles", () => {
 	});
 
 	describe("projectFilesHint", () => {
-		const hint = async (handWritten?: readonly string[]) => {
+		const hint = async (
+			handWritten?: readonly string[],
+			gitignore = "node_modules\n"
+		) => {
 			const fileSystem = new MemoryFileSystemService();
 			await fileSystem.writeFile(
 				path.join(directory, ".gitignore"),
-				"node_modules\n"
+				gitignore
 			);
 			return instantiationOf([FileSystemService, fileSystem])
 				.createInstance(ProjectFiles, directory)
 				.projectFilesHint(handWritten);
 		};
+
+		it("should say nothing where .gitignore already ignores them", async () => {
+			expect(await hint([], "*.project.json\n")).toBeUndefined();
+		});
 
 		it("should say to ignore the project files Rogen writes", async () => {
 			expect(await hint()).toBe(

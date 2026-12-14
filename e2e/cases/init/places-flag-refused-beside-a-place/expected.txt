@@ -1,0 +1,4 @@
+$ rogen init --non-interactive --skip-git --places
+exit 2
+stderr:
+  error: --places starts a new tree, and init lifts lobby.project.json here. Move it away first, or leave --places out.

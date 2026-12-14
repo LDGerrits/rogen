@@ -4,7 +4,7 @@
 
 Diagnostics print as `file:line:col - severity: message (code)` on stderr, and `rogen help <code>` explains each code; `check` prints them on stdout, since they are its result. An error stops the config from being written, while a warning doesn't, though it still names something to fix. A write that an error about a name stops still reports every warning, and `where` still places each file as routing reads it.
 
-Plain lines, in pipes, CI and under an agent, put results on stdout, and warnings, errors, diagnostics and `--verbose` debug lines on stderr. `--color`, `NO_COLOR` and `FORCE_COLOR` decide only whether the output is coloured, never its layout or its streams.
+Plain lines, in pipes, CI and under an agent, put results on stdout, and warnings, errors, diagnostics and `--verbose` debug lines on stderr. `--color`, `NO_COLOR` and `FORCE_COLOR` decide only whether the output is colored, never its layout or its streams.
 
 Rojo's commands print one line for each thing done instead of Rojo's progress lines: `Wrote default.project.json.` when the project file changed, then what Rojo did, such as `Built game.rbxl.` or `Wrote sourcemap.json.`. A line Rogen doesn't know shows as `Rojo: <line>` on the stream Rojo used, and `--verbose` shows the rest, Rojo's progress lines included. As in Rojo, `syncback` and a `sourcemap` printed without `-o` put these lines on stderr, and `fmt-project` prints nothing when it succeeds. `serve` prints `Serving Game at localhost:34872 · http://localhost:34872/` on stdout once Studio can connect, with the address as Rojo's banner shows it; a write that leaves the project file as it was shows only under `--verbose`.
 

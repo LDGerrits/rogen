@@ -2,7 +2,7 @@ $ rogen init --non-interactive --skip-git --no-sample
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, a single place, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.

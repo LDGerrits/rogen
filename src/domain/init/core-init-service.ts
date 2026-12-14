@@ -23,7 +23,7 @@ import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { ConfigService } from "../config/config-service.js";
-import { DEFAULT_PROJECT_FILE } from "../config/config.js";
+import { isProjectFileName } from "../rojo/rojo-project.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import { WriteService } from "../write/write-service.js";
 import { isRouteRespelling } from "../write/write.js";
@@ -48,7 +48,7 @@ import {
 	booleanFlag,
 } from "./init-service.js";
 import { ReviewMode, ReviewPrompts } from "./review-prompts.js";
-import { InitSummary } from "./init-summary.js";
+import { InitSummary, SUMMARY_WIDTH } from "./init-summary.js";
 import { Setup } from "./setup.js";
 import { ProjectSetup } from "./project-setup.js";
 import { ToolchainSetup } from "./toolchain-setup.js";
@@ -186,7 +186,7 @@ export class CoreInitService implements InitService {
 				)
 			);
 		const prompts = this.instantiationService.createInstance(ReviewPrompts);
-		let shown: { plan: InitPlan; customisable: boolean } | undefined;
+		let shown: { plan: InitPlan; customizable: boolean } | undefined;
 		let mode: ReviewMode = "quick";
 		for (;;) {
 			prompts.begin(mode);
@@ -205,33 +205,38 @@ export class CoreInitService implements InitService {
 					return planned;
 				shown = {
 					plan: planned.value,
-					customisable: prompts.customisable > 0,
+					customizable: prompts.customizable > 0,
 				};
 			} else if (shown) prompts.undo();
 			else return planned;
-			const verdict = await this.accepted(shown.plan, shown.customisable);
-			if (verdict === "yes") return ok(shown.plan);
+			const verdict = await this.accepted(shown.plan, shown.customizable);
+			if (verdict === "yes") return ok({ ...shown.plan, reviewed: true });
 			if (verdict === "cancel") return ok(undefined);
-			mode = "customise";
+			mode = "customize";
 		}
 	}
 
 	private accepted(
 		plan: InitPlan,
-		customisable: boolean
-	): Promise<"yes" | "customise" | "cancel" | undefined> {
+		customizable: boolean
+	): Promise<"yes" | "customize" | "cancel" | undefined> {
 		return this.promptService
-			.select<"yes" | "customise" | "cancel">({
+			.select<"yes" | "customize" | "cancel">({
 				message: QUESTIONS[plan.action],
-				description: InitSummary.lines(plan).join("\n"),
+				description: InitSummary.lines(
+					plan,
+					Math.min(
+						SUMMARY_WIDTH,
+						this.promptService.detailWidth ?? SUMMARY_WIDTH
+					)
+				).join("\n"),
 				choices: [
 					{ value: "yes", label: "Yes" },
-					...(customisable
+					...(customizable
 						? [
 								{
-									value: "customise" as const,
-									label: "Customise",
-									hint: "change the defaults",
+									value: "customize" as const,
+									label: "Customize",
 								},
 							]
 						: []),
@@ -404,8 +409,11 @@ export class CoreInitService implements InitService {
 				await this.instantiationService
 					.createInstance(CodeFinder)
 					.layoutOf(directory, workspace),
-				entries.has(DEFAULT_PROJECT_FILE) &&
-					(await this.git.tracks(directory, DEFAULT_PROJECT_FILE)),
+				await this.trackedAmong(
+					directory,
+					entries,
+					[...entries].filter(isProjectFileName)
+				),
 				undefined,
 				await this.trackedAmong(directory, entries, [
 					...(workspace.packageManager?.installedDirs ?? []),
@@ -515,16 +523,20 @@ export class CoreInitService implements InitService {
 		plan: InitPlan,
 		check: LiftCheck
 	): Promise<Result<InitPlan, Error>> {
-		const file = plan.liftedFrom;
-		if (file === undefined) return ok(plan);
+		const files = plan.liftedFrom ?? [];
+		if (files.length === 0) return ok(plan);
 		const draft = this.writeService.openDraft(draftOf(plan));
 		try {
-			const verdict = await check.verdict(plan, file, draft);
-			if (verdict.kind === "differs")
-				return err(new DiagnosticsError([verdict.error]));
+			const notes: string[] = [];
+			for (const file of files) {
+				const verdict = await check.verdict(plan, file, draft);
+				if (verdict.kind === "differs")
+					return err(new DiagnosticsError([verdict.error]));
+				if (verdict.kind === "unchecked") notes.push(verdict.note);
+			}
 			return ok(
-				verdict.kind === "unchecked"
-					? { ...plan, notes: [...plan.notes, verdict.note] }
+				notes.length > 0
+					? { ...plan, notes: [...plan.notes, ...notes] }
 					: plan
 			);
 		} finally {

@@ -300,7 +300,7 @@ describe("init command", () => {
 			expect(
 				logService.lines.find((line) => line.includes("Defaults:"))
 			).toBe(
-				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them."
+				"info: Defaults: luau, a single place, the Greeter sample, git, agent rules. See 'rogen init --help' to change them."
 			);
 		});
 	});
@@ -314,7 +314,7 @@ describe("init command", () => {
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
 				`info: Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`,
-				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
+				"info: Defaults: luau, a single place, the Greeter sample, git, agent rules. See 'rogen init --help' to change them.",
 				"success: Wrote default.project.json.",
 				"step: Next steps",
 				"info: Run:",
@@ -569,7 +569,7 @@ describe("init command", () => {
 			expect(logService.lines).toEqual([
 				"intro: rogen init",
 				`info: Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`,
-				"info: Defaults: a place, luau, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.",
+				"info: Defaults: luau, a single place, the Greeter sample, git, agent rules. See 'rogen init --help' to change them.",
 				"success: Would create .gitignore.",
 				"success: Would create src/Greeter/shared/Greeting.luau.",
 				"success: Would create src/Greeter/server/Greeter.server.luau.",
@@ -577,6 +577,7 @@ describe("init command", () => {
 				"success: Would create README.md.",
 				"success: Would create AGENTS.md.",
 				"success: Would create default.rogen.json.",
+				"success: Would write default.project.json from default.rogen.json.",
 				"outro: Would write 7 files. Nothing was written.",
 			]);
 		});
@@ -1075,7 +1076,7 @@ describe("init command", () => {
 			const prompts = new MockPromptService([
 				"luau",
 				"several",
-				"customise",
+				"customize",
 				ACCEPT_DEFAULT,
 				false,
 				"yes",
@@ -1142,7 +1143,7 @@ describe("init command", () => {
 				"hand-written"
 			);
 			expect(logService.lines).toContain(
-				"info: Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write."
+				"info: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing"
 			);
 		});
 
@@ -1402,9 +1403,11 @@ describe("init command", () => {
 
 			expect(exitCode(result, lifecycle.signal)).toBe(130);
 			expect(await tree()).toEqual(before);
-			expect(processes.execs.map(({ file }) => file)).not.toContain(
-				"/bin/git"
-			);
+			expect(
+				processes.execs
+					.filter(({ file }) => file === "/bin/git")
+					.map(({ args }) => args[0])
+			).not.toContain("init");
 		});
 
 		it("should leave Ctrl+C to end a dry run as it would any process, since it has nothing to undo", async () => {

@@ -5,7 +5,7 @@ import { Variant, follow } from "./first-success.js";
 const VARIANTS: readonly Variant[] = [
 	{ name: "Luau, one place", flags: [], steps: [], served: "project" },
 	{
-		name: "Luau, several places",
+		name: "Luau, multi-place",
 		flags: ["--places"],
 		steps: [],
 		project: ["lobby"],
@@ -20,7 +20,7 @@ const VARIANTS: readonly Variant[] = [
 		served: "project",
 	},
 	{
-		name: "roblox-ts, several places",
+		name: "roblox-ts, multi-place",
 		flags: ["--language", "roblox-ts", "--places"],
 		steps: [["npx", "rbxtsc", "-p", "tsconfig.lobby.json"]],
 		network: true,

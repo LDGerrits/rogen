@@ -82,7 +82,6 @@ stdout:
       }
     ],
     "notes": [
-      "Starts from create-roblox-ts, which writes package.json and the compiler's settings.",
       "Syncing from out/lobby, where roblox-ts compiles to.",
       "Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json."
     ],

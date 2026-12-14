@@ -2,7 +2,7 @@ $ rogen init -y --skip-git --no-sample tools
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, a single place, agent rules. See 'rogen init --help' to change them.
   Wrote tools/default.project.json.
   Next steps
     In each terminal, start in the project folder:

@@ -1,6 +1,6 @@
 # Rogen
 
-Rogen is a superset of Rojo: it writes `*.project.json` from `*.rogen.json`, then runs Rojo's commands. Wherever Rojo has a behaviour, match it, and check what Rojo does before you change one.
+Rogen is a superset of Rojo: it writes `*.project.json` from `*.rogen.json`, then runs Rojo's commands. Wherever Rojo has a behavior, match it, and check what Rojo does before you change one.
 
 While you work and before you push, run `npm run check:changed`. It lints, type-checks and runs the unit and end-to-end tests that your branch's changes reach, and CI runs every check on the pull request. A failing lint rule or test says what to do. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup and where each kind of test belongs.
 

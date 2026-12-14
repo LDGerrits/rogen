@@ -53,7 +53,7 @@ const InitOptions = [
 		name: "skip-git",
 		type: "boolean",
 		description:
-			"Leave git out of a new project: write no .gitignore and run no git init. Otherwise a .gitignore is written where none is, and git init runs where no work tree holds the folder.",
+			"Leave git out of a new project: touch no .gitignore and run no git init. Otherwise init writes a .gitignore where none is or adds *.project.json to one that lacks it, and runs git init where no work tree holds the folder.",
 	},
 	{
 		name: "language",
@@ -74,7 +74,7 @@ const InitOptions = [
 		type: "boolean",
 		negation: "also",
 		description:
-			"Whether a new project is several places. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. More places by copying those files. One place when not given.",
+			"Whether a new project is a multi-place game. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. More places by copying those files. A single place when not given.",
 	},
 	{
 		name: "agent-rules",
@@ -87,7 +87,7 @@ const InitOptions = [
 		name: "agent-hook",
 		type: "boolean",
 		description:
-			"Add the hook that reports Rogen warnings to the coding agents found. Added only when given, or chosen under Customise. Also works where a config exists.",
+			"Add the hook that reports Rogen warnings to the coding agents found. Added only when given, or chosen under Customize. Also works where a config exists.",
 	},
 ] as const;
 
@@ -116,6 +116,7 @@ registerCommand(
 						"Starts a project with a default.rogen.json, as 'rojo init' does. It reads what the folder holds and, in a terminal, shows the plan and asks before it writes.",
 						"- Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as the code's folders do, and renames a folder spelled in another case to match. It mounts the package folders that are installed.",
 						"- Beside a hand-written default.project.json: lifts its tree into default.rogen.json, with the closest folder that holds the code it mounts as the source path. 'rogen write' then writes default.project.json from the config.",
+						"- Beside place project files and no default.project.json, such as lobby.project.json and arena.project.json: lifts each into its own config, lobby.rogen.json and arena.rogen.json.",
 						"- Beside a Rogen 1 .rogen.json: migrates it to a config for each v1 mode, with routes that put every file where v1 did and the tree from v1's project. It renames the files v1 routed by their names to the @ form, and keeps the v1 config as .rogen.json.v1.",
 						"- Beside a config: writes nothing, but --agent-rules and --agent-hook still add the agent files. To change a config, edit the .rogen.json and run 'rogen check'.",
 					].join("\n"),

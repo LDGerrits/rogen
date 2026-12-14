@@ -34,6 +34,7 @@ export const layoutOf = (
 	moduleFolders: [],
 	rootScripts: [],
 	templateFolders: [],
+	serviceFolders: [],
 });
 
 export function directoryOf(spec: DirectorySpec = {}): InitDirectory {
@@ -43,7 +44,7 @@ export function directoryOf(spec: DirectorySpec = {}): InitDirectory {
 		new Set([...(spec.existing ?? []), ...(hasSrc ? ["src"] : [])]),
 		workspaceOf(spec.workspace),
 		layoutOf(codeFolders),
-		spec.tracksProjectFile ?? false
+		spec.tracksProjectFile ? ["default.project.json"] : []
 	);
 }
 

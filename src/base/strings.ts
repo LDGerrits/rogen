@@ -120,6 +120,20 @@ function joinedWith(items: readonly string[], word: string): string {
 	return `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`;
 }
 
+export function wrappedWords(text: string, width: number): string[] {
+	const lines: string[] = [];
+	let line = "";
+	for (const word of text.split(" ")) {
+		const length = stripVTControlCharacters(`${line} ${word}`).length;
+		if (line !== "" && length > width) {
+			lines.push(line);
+			line = word;
+		} else line = line === "" ? word : `${line} ${word}`;
+	}
+	lines.push(line);
+	return lines;
+}
+
 export function nonEmptyLines(text: string): string[] {
 	return stripVTControlCharacters(text)
 		.split(/\r\n|\r|\n/)

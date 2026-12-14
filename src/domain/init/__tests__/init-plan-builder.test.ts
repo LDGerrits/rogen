@@ -39,6 +39,29 @@ describe("domain/init/init-plan-builder", () => {
 			]);
 		});
 
+		it("should give a note once, however many projects add it", () => {
+			const builder = builderFor();
+			builder.addNote("Left alone: test.project.json.");
+			builder.addNote("Left alone: test.project.json.");
+
+			expect(builder.build().unwrap().notes).toEqual([
+				"Left alone: test.project.json.",
+			]);
+		});
+
+		it("should plan a file once, however many projects add it", () => {
+			const builder = builderFor();
+			builder.addFile({ fileName: "src/.gitkeep", content: "" });
+			builder.addFile({ fileName: "src/.gitkeep", content: "" });
+
+			expect(
+				builder
+					.build()
+					.unwrap()
+					.files.map(({ fileName }) => fileName)
+			).toEqual(["src/.gitkeep"]);
+		});
+
 		it("should keep the notes, commands and edits in the order they were added", () => {
 			const builder = builderFor();
 			builder.addNote("first");

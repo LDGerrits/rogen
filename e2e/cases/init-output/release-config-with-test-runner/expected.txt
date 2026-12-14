@@ -4,7 +4,7 @@ stdout:
   rogen init
   Wrote release.rogen.json, which is default.rogen.json that also leaves out **/*.spec.luau. Build it with 'rogen build release'.
   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
-  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:

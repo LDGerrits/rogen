@@ -26,12 +26,7 @@ default.rogen.json:
     "*": "ReplicatedStorage/Shared"
   },
   "tree": {
-    "$className": "DataModel",
-    "ReplicatedStorage": {},
-    "ServerScriptService": {},
-    "StarterPlayer": {
-      "StarterPlayerScripts": {}
-    }
+    "$className": "DataModel"
   }
 }
 

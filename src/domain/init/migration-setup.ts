@@ -7,7 +7,6 @@ import { ConfigService } from "../config/config-service.js";
 import { projectFileName } from "../rojo/rojo-project.js";
 import { InitDirectory } from "./init-directory.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
-import { InitSummary } from "./init-summary.js";
 import { MigratedProject } from "./project-migration.js";
 import { ProjectFiles } from "./project-files.js";
 import { Setup } from "./setup.js";
@@ -49,12 +48,16 @@ export class MigrationSetup implements Setup<MigrationChoices> {
 	plan(choices: MigrationChoices, builder: InitPlanBuilder): void {
 		const { migrated } = this;
 		builder.setAction("migrate");
-		builder.addSummary("Project", `migrating ${migrated.label}`);
+		builder.addSummary({ area: "Project", text: `From ${migrated.label}` });
 		for (const { fileName, config } of migrated.configs) {
-			builder.addSummary(
-				"Code",
-				`${fileName}: ${InitSummary.code(config.sourcePaths ?? [], config.routes ?? {})}`
-			);
+			builder.addSummary({
+				area: "Code",
+				routes: {
+					config: fileName,
+					sourcePaths: config.sourcePaths ?? [],
+					routes: config.routes ?? {},
+				},
+			});
 			builder.setConfig(config, undefined, fileName);
 		}
 		const replaced = new Set(migrated.from);

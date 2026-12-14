@@ -26,6 +26,7 @@ export interface SelectPromptOptions<T extends string> extends PromptDetails {
 export interface PromptService {
 	readonly _serviceBrand: undefined;
 	readonly isInteractive: boolean;
+	readonly detailWidth?: number;
 
 	confirm(options: ConfirmPromptOptions): Promise<boolean | undefined>;
 	select<T extends string>(
