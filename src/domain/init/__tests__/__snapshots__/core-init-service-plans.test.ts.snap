@@ -1957,7 +1957,7 @@ exports[`CoreInitService plans init/service-folders-at-root should plan 1`] = `
 - 2 lines
 @@ after notes:
 - 1 line
-+   ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after where their code goes, so default.rogen.json places each there.
++   ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after the services they go in, so default.rogen.json places each there.
 +   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
 @@ after   run: rogen serve
 - 6 lines
@@ -1981,7 +1981,7 @@ exports[`CoreInitService plans init/service-folders-in-src should plan 1`] = `
 +   Code: {"sourcePaths":["src"],"routes":{"ReplicatedStorage":"ReplicatedStorage","ServerScriptService":"ServerScriptService","Server":"ServerScriptService","Client":"StarterPlayer/StarterPlayerScripts","Shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"},"kept":["ReplicatedStorage","ServerScriptService"]}
 @@ after notes:
 - 1 line
-+   src/ReplicatedStorage, src/ServerScriptService and src/StarterPlayer/StarterPlayerScripts are named after where their code goes, so default.rogen.json places each there.
++   src/ReplicatedStorage, src/ServerScriptService and src/StarterPlayer/StarterPlayerScripts are named after the services they go in, so default.rogen.json places each there.
 @@ after   run: rogen serve
 - 1 line
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing

@@ -1,8 +1,7 @@
 import path from "path";
 import { formatJsonDocument } from "../../base/json.js";
 import { Result, err, ok } from "../../base/result.js";
-import { toNative, toPosix, toShellWord } from "../../base/path.js";
-import { configPath } from "../../platform/config/config-path.js";
+import { toPosix, toShellWord } from "../../base/path.js";
 import { joinedWithAnd, plural } from "../../base/strings.js";
 import { projectFileOf } from "../../domain/config/config.js";
 import { WriteRun, ConfigOutcome, isFailed } from "../../domain/write/write.js";
@@ -409,15 +408,6 @@ export class InitJsonLog implements InitReporter {
 	planned(plan: InitPlan): Result<void, Error> {
 		return this.print({
 			...this.writtenSoFar(),
-			projects: plan.configs.map((config) => {
-				const file = path.resolve(this.cwd, config);
-				return {
-					config: configPath(this.cwd, file),
-					projectFile: toNative(projectFileOf(file)),
-					outcome: "wouldWrite",
-					diagnostics: [],
-				};
-			}),
 			notes: plan.notes,
 			...warningsOf(plan, this.cwd),
 			nextSteps: plan.nextSteps,

@@ -1580,7 +1580,7 @@ describe("CoreInitService", () => {
 				await write("ServerScriptService/Main.server.luau", "print(1)");
 
 				expect((await planOf())?.notes).toContain(
-					"ServerScriptService is named after where its code goes, so default.rogen.json places it there."
+					"ServerScriptService is named after the service it goes in, so default.rogen.json places it there."
 				);
 			});
 

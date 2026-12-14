@@ -2,7 +2,7 @@ $ rogen init --non-interactive --no-sample
 exit 0
 stdout:
   rogen init
-  src/ReplicatedStorage, src/ServerScriptService and src/StarterPlayer/StarterPlayerScripts are named after where their code goes, so default.rogen.json places each there.
+  src/ReplicatedStorage, src/ServerScriptService, src/ServerStorage and src/StarterPlayer/StarterPlayerScripts are named after the services they go in, so default.rogen.json places each there.
   Defaults: luau, git, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote default.project.json.
@@ -33,6 +33,7 @@ default.rogen.json:
   "routes": {
     "ReplicatedStorage": "ReplicatedStorage",
     "ServerScriptService": "ServerScriptService",
+    "ServerStorage": "ServerStorage",
     "Server": "ServerScriptService",
     "Client": "StarterPlayer/StarterPlayerScripts",
     "Shared": "ReplicatedStorage/Shared",
@@ -57,6 +58,9 @@ project: DataModel
     Main: Script  <- src/ServerScriptService/Main.server.luau
     Services: Folder
       DataService: ModuleScript  <- src/ServerScriptService/Services/DataService.luau
+  ServerStorage: ServerStorage
+    Maps: Folder
+      Arena: Model  <- src/ServerStorage/Maps/Arena.model.json
   StarterPlayer: StarterPlayer
     StarterPlayerScripts: StarterPlayerScripts
       Main: LocalScript  <- src/StarterPlayer/StarterPlayerScripts/Main.client.luau

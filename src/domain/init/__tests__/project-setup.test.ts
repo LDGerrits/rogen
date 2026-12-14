@@ -293,7 +293,7 @@ describe("ProjectSetup ask, --places", () => {
 			})
 		).rejects.toMatchObject({
 			message:
-				"--places starts a new tree, and ServerScriptService is named after where its code goes, which init keeps. Leave --places out.",
+				"--places starts a new tree, and ServerScriptService is named after the service it goes in, which init keeps. Leave --places out.",
 		});
 	});
 });

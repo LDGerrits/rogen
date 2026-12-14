@@ -2,7 +2,7 @@ $ rogen init --non-interactive --no-sample
 exit 0
 stdout:
   rogen init
-  ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after where their code goes, so default.rogen.json places each there.
+  ReplicatedStorage, ServerScriptService and StarterPlayer/StarterCharacterScripts are named after the services they go in, so default.rogen.json places each there.
   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
   Defaults: luau, git, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.

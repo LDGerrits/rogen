@@ -1,0 +1,10 @@
+[package]
+name = "me/game"
+version = "0.1.0"
+realm = "shared"
+
+[dependencies]
+B = "a/b@1.0.0"
+
+[dev-dependencies]
+Y = "x/y@1.0.0"

@@ -34,14 +34,6 @@ stdout:
         "flag": "--no-agent-rules"
       }
     ],
-    "projects": [
-      {
-        "config": "default.rogen.json",
-        "projectFile": "<dir>/default.project.json",
-        "outcome": "wouldWrite",
-        "diagnostics": []
-      }
-    ],
     "notes": [
       "Took the tree v1 made for .rogen.json, which has no \"project\".",
       "The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.",

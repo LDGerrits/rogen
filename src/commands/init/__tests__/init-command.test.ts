@@ -238,7 +238,7 @@ describe("init command", () => {
 				"Use tabs.\n\n@AGENTS.md\n"
 			);
 			expect(logService.lines).toContain(
-				"info: Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current."
+				"info: Rogen's rules are in AGENTS.md already. Added an import of AGENTS.md to CLAUDE.md."
 			);
 		});
 
@@ -642,14 +642,7 @@ describe("init command", () => {
 				value: "luau",
 				flag: "--language",
 			});
-			expect(document.projects).toEqual([
-				{
-					config: "default.rogen.json",
-					projectFile: path.join(cwd, "default.project.json"),
-					outcome: "wouldWrite",
-					diagnostics: [],
-				},
-			]);
+			expect(document.projects).toBeUndefined();
 			expect(await exists("default.rogen.json")).toBe(false);
 		});
 
