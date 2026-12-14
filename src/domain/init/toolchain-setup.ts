@@ -3,7 +3,7 @@ import { isWindows } from "../../base/platform.js";
 import { samePath } from "../../base/path.js";
 import { Result, ok } from "../../base/result.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
-import { ServerFinder } from "../runner/server-finder.js";
+import { RojoRunner } from "../runner/rojo-runner.js";
 import { RojoServer } from "../runner/rojo-server.js";
 import { ToolLocator } from "../toolchain/tool-locator.js";
 import { ToolManifest } from "../toolchain/tool-manifest.js";
@@ -54,7 +54,7 @@ export class ToolchainSetup implements Setup<ToolState> {
 		manifests: readonly ToolManifest[],
 		existing: string,
 		tools: {
-			readonly finder: ServerFinder;
+			readonly finder: RojoRunner;
 			readonly locator: ToolLocator;
 		}
 	): Promise<ToolState> {

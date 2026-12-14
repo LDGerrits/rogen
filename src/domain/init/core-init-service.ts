@@ -52,7 +52,7 @@ import { InitSummary, SUMMARY_WIDTH } from "./init-summary.js";
 import { Setup } from "./setup.js";
 import { ProjectSetup } from "./project-setup.js";
 import { ToolchainSetup } from "./toolchain-setup.js";
-import { ServerFinder } from "../runner/server-finder.js";
+import { RojoRunner } from "../runner/rojo-runner.js";
 import { LiftCheck } from "./lift-check.js";
 import { ToolLocator } from "../toolchain/tool-locator.js";
 import {
@@ -147,7 +147,6 @@ export class CoreInitService implements InitService {
 	private readonly agentReader: AgentReader;
 	private readonly writer: InitWriter;
 	private readonly git: GitRepository;
-	private readonly finder: ServerFinder;
 	private readonly migrations = new Set<ProjectMigration>();
 
 	constructor(
@@ -160,12 +159,12 @@ export class CoreInitService implements InitService {
 		@ToolLocator private readonly locator: ToolLocator,
 		@ConfigService private readonly configService: ConfigService,
 		@WriteService private readonly writeService: WriteService,
+		@RojoRunner private readonly finder: RojoRunner,
 		@InstantiationService
 		private readonly instantiationService: InstantiationService
 	) {
 		this.agentReader = instantiationService.createInstance(AgentReader);
 		this.git = instantiationService.createInstance(GitRepository);
-		this.finder = instantiationService.createInstance(ServerFinder);
 		this.writer = instantiationService.createInstance(InitWriter, this.git);
 	}
 
@@ -271,10 +270,7 @@ export class CoreInitService implements InitService {
 			agents: once(() => this.agentsIn(directory.value)),
 			toolchain: once(() => this.toolchainSetupIn(directory.value)),
 			needsGitInit: once(() => this.git.needsInit(directory.value.path)),
-			lift: this.instantiationService.createInstance(
-				LiftCheck,
-				this.finder
-			),
+			lift: this.instantiationService.createInstance(LiftCheck),
 		});
 	}
 
