@@ -1,7 +1,8 @@
 import path from "path";
 import { formatJsonDocument } from "../../base/json.js";
 import { Result, err, ok } from "../../base/result.js";
-import { toPosix, toShellWord } from "../../base/path.js";
+import { toNative, toPosix, toShellWord } from "../../base/path.js";
+import { configPath } from "../../platform/config/config-path.js";
 import { joinedWithAnd, plural } from "../../base/strings.js";
 import { projectFileOf } from "../../domain/config/config.js";
 import { WriteRun, ConfigOutcome, isFailed } from "../../domain/write/write.js";
@@ -192,11 +193,8 @@ export class InitLog implements InitReporter {
 			this.logService.info(
 				`Defaults: ${plan.decided
 					.filter(
-						({ question }) =>
-							question !== "kind" ||
-							!plan.decided.some(
-								(other) => other.question === "places"
-							)
+						({ question, value }) =>
+							question !== "kind" || value !== "place"
 					)
 					.map(describedChoice)
 					.join(", ")}. See 'rogen init --help' to change them.`
@@ -411,6 +409,15 @@ export class InitJsonLog implements InitReporter {
 	planned(plan: InitPlan): Result<void, Error> {
 		return this.print({
 			...this.writtenSoFar(),
+			projects: plan.configs.map((config) => {
+				const file = path.resolve(this.cwd, config);
+				return {
+					config: configPath(this.cwd, file),
+					projectFile: toNative(projectFileOf(file)),
+					outcome: "wouldWrite",
+					diagnostics: [],
+				};
+			}),
 			notes: plan.notes,
 			...warningsOf(plan, this.cwd),
 			nextSteps: plan.nextSteps,

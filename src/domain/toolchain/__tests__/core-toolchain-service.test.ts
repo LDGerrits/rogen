@@ -623,12 +623,13 @@ describe("CoreToolchainService.detect", () => {
 		it("should report the package directories that exist", async () => {
 			await mkdir("Packages");
 			await mkdir("roblox_server_packages");
+			await mkdir("DevPackages");
 
 			const workspace = await toolchain().detect(cwd);
 
 			expect(workspace.packageManager).toBeUndefined();
 			expect(workspace.packageDirs).toEqual(
-				new Set(["Packages", "roblox_server_packages"])
+				new Set(["Packages", "DevPackages", "roblox_server_packages"])
 			);
 		});
 

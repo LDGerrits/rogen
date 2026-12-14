@@ -429,6 +429,7 @@ describe("InitJsonLog", () => {
 			directories: [path.join(cwd, "src")],
 			git: "initialised",
 			commands: [{ command: "npm i", outcome: "ran" }],
+			projects: [],
 			notes: [],
 			nextSteps: { setup: [], run: [], edits: [] },
 		});

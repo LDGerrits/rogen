@@ -642,7 +642,14 @@ describe("init command", () => {
 				value: "luau",
 				flag: "--language",
 			});
-			expect(document.projects).toBeUndefined();
+			expect(document.projects).toEqual([
+				{
+					config: "default.rogen.json",
+					projectFile: path.join(cwd, "default.project.json"),
+					outcome: "wouldWrite",
+					diagnostics: [],
+				},
+			]);
 			expect(await exists("default.rogen.json")).toBe(false);
 		});
 

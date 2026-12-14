@@ -48,6 +48,7 @@ stdout:
       }
     ],
     "directories": [],
+    "projects": [],
     "notes": [],
     "nextSteps": {
       "setup": [

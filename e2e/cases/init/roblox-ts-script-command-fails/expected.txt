@@ -4,7 +4,7 @@ stdout:
   rogen init
   Syncing from out/lobby, where roblox-ts compiles to.
   Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json.
-  Defaults: a place, the Greeter sample, agent rules. See 'rogen init --help' to change them.
+  Defaults: the Greeter sample, agent rules. See 'rogen init --help' to change them.
   Ran npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild.
   Wrote lobby.project.json.
   Next steps
