@@ -17,7 +17,8 @@ const LOCAL_TIMEOUT_MS = 60_000;
 
 const UPDATE = process.env.UPDATE_E2E === "1";
 const online = process.env.ROGEN_E2E_NETWORK === "1";
-const cases = discoverCases();
+const only = process.env.ROGEN_E2E_CASES?.split("\n");
+const cases = discoverCases().filter((name) => !only || only.includes(name));
 const downloading = cases.filter(needsNetwork);
 const local = cases.filter(
 	(name) =>

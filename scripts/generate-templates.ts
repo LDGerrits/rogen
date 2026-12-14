@@ -7,6 +7,7 @@ import {
 
 const TEMPLATES = path.resolve("templates");
 export const OUTPUT = path.resolve("src/domain/init/starter-templates.ts");
+export const INPUTS = [TEMPLATES];
 
 const PLACES_SUFFIX = "-places";
 
