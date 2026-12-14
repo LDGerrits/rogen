@@ -374,7 +374,7 @@ describe("init command", () => {
 				await memFs.exists(path.join(cwd, "default.rogen.json"))
 			).toBe(true);
 			expect(logService.lines.join("\n")).toContain(
-				'src/Save.Server.luau (write "Save@server.luau", or "Save.server.luau" for a Script)'
+				`${path.normalize("src/Save.Server.luau")} (write "Save@server.luau", or "Save.server.luau" for a Script)`
 			);
 			expect(logService.lines.at(-1)).toContain(
 				"Fix the errors above and run 'rogen write'."
@@ -483,7 +483,7 @@ describe("init command", () => {
 			await withHook(logService);
 
 			expect(logService.lines).toContain(
-				"success: Added the Rogen hook to .codex/hooks.json."
+				`success: Added the Rogen hook to ${path.normalize(".codex/hooks.json")}.`
 			);
 			expect(
 				(await readJson(".codex/hooks.json")).hooks.Stop
