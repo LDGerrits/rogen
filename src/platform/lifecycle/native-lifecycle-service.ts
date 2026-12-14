@@ -13,6 +13,18 @@ const SHUTDOWN_SIGNALS: readonly NodeJS.Signals[] = [
 	"SIGHUP",
 ];
 
+let whenOutputCloses: (() => void) | undefined;
+
+/**
+ * A reader that quits, as `head -1` does, is a request to stop; its leftover
+ * write would crash the process. It can quit before a command listens, and
+ * Node reports every later write too, so the handler outlasts the service.
+ */
+const onOutputError = (error: NodeJS.ErrnoException): void => {
+	if (error.code !== "EPIPE") throw error;
+	whenOutputCloses?.();
+};
+
 export class NativeLifecycleService
 	extends AbstractDisposable
 	implements LifecycleService
@@ -21,13 +33,12 @@ export class NativeLifecycleService
 
 	private readonly _onWillShutdown = this._register(new Emitter<void>());
 	private readonly signalHandlers = this._register(new DisposableStore());
-	private readonly outputHandlers = this._register(new DisposableStore());
 	private listeners = 0;
 	private shuttingDown = false;
 	private draining = false;
 	private childrenRunning = false;
 	private handlingSignals = false;
-	private handlingOutput = false;
+	private outputClosed = false;
 	signal: NodeJS.Signals | undefined;
 
 	/**
@@ -39,6 +50,7 @@ export class NativeLifecycleService
 		@ProcessService private readonly processService: ProcessService
 	) {
 		super();
+		this.listenForClosedOutput();
 		this._register(
 			processService.onDidChangeRunning((running) => {
 				this.childrenRunning = running;
@@ -51,6 +63,7 @@ export class NativeLifecycleService
 	readonly onWillShutdown: Event<void> = (listener, disposables) => {
 		this.listeners++;
 		this.update();
+		if (this.outputClosed) queueMicrotask(() => this.shutdown());
 		const subscription = this._onWillShutdown.event(listener);
 		const disposable = toDisposable(() => {
 			subscription[Symbol.dispose]();
@@ -71,22 +84,12 @@ export class NativeLifecycleService
 		return this.listeners > 0;
 	}
 
-	private get holdsClosedOutput(): boolean {
-		return this.hasListeners || this.draining;
-	}
-
 	private get holdsSignals(): boolean {
-		return this.holdsClosedOutput || this.childrenRunning;
+		return this.hasListeners || this.draining || this.childrenRunning;
 	}
 
 	private update(): void {
-		const output = this.holdsClosedOutput;
 		const signals = this.holdsSignals;
-		if (output !== this.handlingOutput) {
-			this.handlingOutput = output;
-			if (output) this.listenForClosedOutput();
-			else this.outputHandlers.clear();
-		}
 		if (signals !== this.handlingSignals) {
 			this.handlingSignals = signals;
 			if (signals) this.listenForSignals();
@@ -129,18 +132,14 @@ export class NativeLifecycleService
 		process.exit(exitCodeOfSignal(signal));
 	}
 
-	/**
-	 * A reader that quits, as `head -1` does, is a request to stop; its
-	 * leftover write would crash the process.
-	 */
 	private listenForClosedOutput(): void {
-		const listener = (error: NodeJS.ErrnoException) => {
-			if (error.code !== "EPIPE") throw error;
+		const close = () => {
+			this.outputClosed = true;
 			this.shutdown();
 		};
-		process.stdout.on("error", listener);
-		this.outputHandlers.add(
-			toDisposable(() => process.stdout.off("error", listener))
-		);
+		whenOutputCloses = close;
+		this._register(toDisposable(() => (whenOutputCloses = undefined)));
+		if (!process.stdout.listeners("error").includes(onOutputError))
+			process.stdout.on("error", onOutputError);
 	}
 }

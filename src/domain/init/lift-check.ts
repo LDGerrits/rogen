@@ -6,7 +6,7 @@ import {
 import { ProcessService } from "../../platform/process/process-service.js";
 import { WriteDraft } from "../write/write-service.js";
 import { configFileName, projectStem } from "../config/config.js";
-import { ServerFinder } from "../runner/server-finder.js";
+import { RojoRunner } from "../runner/rojo-runner.js";
 import { InitPlan } from "./init-service.js";
 import { LiftComparison } from "./lift-comparison.js";
 import { narrowedNodeOf } from "./tree-plan.js";
@@ -32,7 +32,7 @@ export class LiftCheck {
 	>();
 
 	constructor(
-		private readonly finder: ServerFinder,
+		@RojoRunner private readonly finder: RojoRunner,
 		@ProcessService private readonly processService: ProcessService
 	) {}
 

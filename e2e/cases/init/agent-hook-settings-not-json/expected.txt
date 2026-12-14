@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   .claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents
-  Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:

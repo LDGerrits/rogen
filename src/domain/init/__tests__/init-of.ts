@@ -26,6 +26,8 @@ import { ToolLocator } from "../../toolchain/tool-locator.js";
 import { ToolchainService } from "../../toolchain/toolchain-service.js";
 import { CoreWriteService } from "../../write/core-write-service.js";
 import { WriteService } from "../../write/write-service.js";
+import { CoreRojoRunner } from "../../runner/core-rojo-runner.js";
+import { RojoRunner } from "../../runner/rojo-runner.js";
 import { CoreInitService } from "../core-init-service.js";
 
 export const questionsOf = (
@@ -100,5 +102,6 @@ export const initServiceOf = (
 		[IndexService, new SyncDescriptor(CoreIndexService)],
 		[ToolchainService, new SyncDescriptor(CoreToolchainService)],
 		[ToolLocator, new SyncDescriptor(CoreToolLocator)],
-		[WriteService, new SyncDescriptor(CoreWriteService)]
+		[WriteService, new SyncDescriptor(CoreWriteService)],
+		[RojoRunner, new SyncDescriptor(CoreRojoRunner)]
 	).createInstance(CoreInitService);

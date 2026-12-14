@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Left alone: test.project.json. Rojo runs a plain project file as it is.
-  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, git, agent rules. See 'rogen init --help' to change them.
   Initialized a git repository.
   Wrote default.project.json.
   Next steps

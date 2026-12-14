@@ -192,11 +192,8 @@ export class InitLog implements InitReporter {
 			this.logService.info(
 				`Defaults: ${plan.decided
 					.filter(
-						({ question }) =>
-							question !== "kind" ||
-							!plan.decided.some(
-								(other) => other.question === "places"
-							)
+						({ question, value }) =>
+							question !== "kind" || value !== "place"
 					)
 					.map(describedChoice)
 					.join(", ")}. See 'rogen init --help' to change them.`

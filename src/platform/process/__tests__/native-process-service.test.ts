@@ -256,6 +256,36 @@ describe("NativeProcessService", () => {
 				expect(await gone(pid)).toBe(true);
 			});
 
+			it("should end what it started when everything running is killed", async () => {
+				if (process.platform === "win32") return;
+				const file = path.join(dir, "pid");
+				const changes: boolean[] = [];
+				service.onDidChangeRunning((running) => changes.push(running));
+				const done = service.exec(node, ["-e", parent, file], {
+					cwd: dir,
+					timeout: 60_000,
+				});
+				const pid = await grandchildOf(file);
+
+				service.killAll();
+				const result = await done;
+
+				expect(result.isErr()).toBe(true);
+				expect(await gone(pid)).toBe(true);
+				expect(changes).toEqual([true, false]);
+			});
+
+			it("should not fail to kill a process that could not start", async () => {
+				const done = service.exec(path.join(dir, "missing"), [], {
+					cwd: dir,
+					timeout: 10_000,
+				});
+
+				service.killAll();
+
+				expect((await done).isErr()).toBe(true);
+			});
+
 			it("should end what it started when the timeout passes", async () => {
 				if (process.platform === "win32") return;
 				const file = path.join(dir, "pid");

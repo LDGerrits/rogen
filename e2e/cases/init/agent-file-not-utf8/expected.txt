@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Left AGENTS.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'.
-  Defaults: a place, luau. See 'rogen init --help' to change them.
+  Defaults: luau. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:

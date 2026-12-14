@@ -2,7 +2,7 @@ $ rogen init --non-interactive --skip-git
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:

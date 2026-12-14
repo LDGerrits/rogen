@@ -106,10 +106,10 @@ export function keep(): void {
 	});
 
 	child.once("exit", (code, signal) => {
-		if (orphaned) {
-			signalTree("SIGKILL");
-			process.exit(1);
-		}
+		// A Rokit shim killed by a signal leaves the real program running
+		// in its group.
+		if (!windows) signalTree("SIGKILL");
+		if (orphaned) process.exit(1);
 		if (signal === null || windows) process.exit(code ?? 1);
 		for (const passed of PASSED_ON) process.removeListener(passed, passOn);
 		process.kill(process.pid, signal);

@@ -77,4 +77,18 @@ describeOnPosix("the keeper", () => {
 		expect(isRunning(pid)).toBe(false);
 		expect(Date.now() - asked).toBeLessThan(2_000);
 	});
+
+	it("should end what the program left running in its group when it dies", async () => {
+		const { named, printed, exited } = keeping(
+			"const left = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' }); console.log(left.pid); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 200)"
+		);
+		await named;
+		const left = Number(await printed);
+		started.push(left);
+
+		expect(await exited).toBe("SIGKILL");
+		for (let tries = 0; isRunning(left) && tries < 50; tries++)
+			await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(isRunning(left)).toBe(false);
+	});
 });

@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Added ServerPackages at ServerScriptService/ServerPackages to default.rogen.json.
-  Defaults: a place, luau, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:

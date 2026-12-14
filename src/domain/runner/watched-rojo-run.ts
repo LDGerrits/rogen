@@ -52,6 +52,7 @@ export class WatchedRojoRun extends AbstractDisposable implements RojoRunWatch {
 	private readonly listeners = this._register(new DisposableStore());
 	private readonly failed = new DeferredPromise<Error>();
 	private executable: ServerExecutable | undefined;
+	private shutdown: AbortSignal | undefined;
 
 	constructor(
 		private readonly selection: ReloadableSelection,
@@ -94,8 +95,13 @@ export class WatchedRojoRun extends AbstractDisposable implements RojoRunWatch {
 	}
 
 	async run(shutdown: AbortSignal): Promise<Result<RojoRunEnding, Error>> {
+		this.shutdown = shutdown;
 		try {
-			const started = await this.watch.start();
+			const started = await Promise.race([
+				this.watch.start(),
+				aborted(shutdown).then(() => undefined),
+			]);
+			if (started === undefined) return ok({ kind: "stopped" });
 			if (started.isErr()) return started;
 			const failure = await Promise.race([
 				aborted(shutdown).then(() => undefined),
@@ -125,7 +131,10 @@ export class WatchedRojoRun extends AbstractDisposable implements RojoRunWatch {
 		projectFiles: readonly string[]
 	): Promise<readonly Diagnostic[]> {
 		if (projectFiles.length === 0) return [];
-		const executable = await this.find(this.selection.configs[0]);
+		const executable = await this.find(
+			this.selection.configs[0],
+			this.shutdown
+		);
 		return executable.isOk()
 			? this.starter.problemsIn(executable.value, projectFiles)
 			: [];
