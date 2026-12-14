@@ -3,6 +3,7 @@ import { formatJsonDocument } from "../../base/json.js";
 import { Result, err, ok } from "../../base/result.js";
 import { toPosix, toShellWord } from "../../base/path.js";
 import { joinedWithAnd, plural } from "../../base/strings.js";
+import { projectFileOf } from "../../domain/config/config.js";
 import { WriteRun, ConfigOutcome, isFailed } from "../../domain/write/write.js";
 import {
 	InitDecision,
@@ -32,6 +33,29 @@ import {
 } from "../write/write-document.js";
 
 const S = OutputShape;
+
+const LOGO = [
+	"                      -=++*@@*+-",
+	"               -=+*@@@@@@@@@@%%%*",
+	"       -==+*@@@@@@@@@@@@@@@%%%%%%*",
+	"  -+*@@@@@@@@@@@@@@@@@@@@%%%%%%%%%=",
+	" *@@@@@@@@@@@@@@@@@@@@@%%%%%%%%%%%%",
+	"+@@@@@@@@@@@@@@@@@@@@%%%%%%%%%%%%%%=",
+	"+@@@@+@@@@@@@@@@@@@%%%%%%%%*+=-+%%%#",
+	" @@@@-  -+*@@@@@@%%%%%%=        %###=",
+	" +@@@*      -=*%%%%%%%%+        =####",
+	"  @@@@=          =+%%%%%         ####+",
+	"  +@@@@@@*=-       +%%%%*      -=*####",
+	"   @@@@@@%%*     -%%%%%%%++*##########+",
+	"   =@@@%%%=     +%%%%%%################",
+	"    @%%%%      *%%%%%##################+",
+	"    =%%%%    =%%%%%####################+",
+	"     %%%%+  *%%%%#####################*",
+	"     =%%%%=%%%%####################*+-",
+	"      *%%%%%%###############*+==-",
+	"       *%%%##########*+=-",
+	"        -+*##*++=-",
+].join("\n");
 
 export const initDocumentShape = S.object({
 	changed: S.boolean,
@@ -92,9 +116,9 @@ const VALUE_NAMES: Record<
 > = {
 	kind: (kind) => `a ${kind}`,
 	language: (language) => String(language),
-	places: (several) => (several ? "several places" : "one place"),
+	places: (several) => (several ? "multi-place" : "a single place"),
 	sample: (sample) => (sample ? "the Greeter sample" : "no sample"),
-	skipGit: (skip) => (skip ? "no git" : "a git repository"),
+	skipGit: (skip) => (skip ? "no git" : "git"),
 	agentRules: (rules) => (rules ? "agent rules" : "no agent rules"),
 	agentHook: (hook) => (hook ? "the agent hook" : "no agent hook"),
 };
@@ -178,6 +202,11 @@ export class InitLog implements InitReporter {
 		return this.within ? path.posix.join(this.within, name) : name;
 	}
 
+	async welcome(): Promise<void> {
+		await this.logService.splash(LOGO);
+		this.intro();
+	}
+
 	intro(): void {
 		this.logService.intro("rogen init");
 	}
@@ -186,10 +215,19 @@ export class InitLog implements InitReporter {
 		this.within = toPosix(path.relative(this.cwd, plan.directory));
 		if (plan.asked) this.logService.info("");
 		for (const note of plan.notes) this.logService.info(note);
-		this.logService.diagnostics(warningsIn(plan));
+		if (!plan.reviewed) this.logService.diagnostics(warningsIn(plan));
 		if (plan.decided.length > 0)
 			this.logService.info(
-				`Defaults: ${plan.decided.map(describedChoice).join(", ")}. See 'rogen init --help' to change them.`
+				`Defaults: ${plan.decided
+					.filter(
+						({ question }) =>
+							question !== "kind" ||
+							!plan.decided.some(
+								(other) => other.question === "places"
+							)
+					)
+					.map(describedChoice)
+					.join(", ")}. See 'rogen init --help' to change them.`
 			);
 	}
 
@@ -204,7 +242,7 @@ export class InitLog implements InitReporter {
 		}
 		if (item.kind === "git") {
 			this.logService.success(
-				`${this.dryRun ? "Would initialise" : "Initialised"} a git repository.`
+				`${this.dryRun ? "Would initialize" : "Initialized"} a git repository.`
 			);
 			return;
 		}
@@ -247,6 +285,10 @@ export class InitLog implements InitReporter {
 	}
 
 	planned(plan: InitPlan): Result<void, Error> {
+		for (const config of plan.configs)
+			this.logService.success(
+				`Would write ${projectFileOf(config)} from ${config}.`
+			);
 		const renames =
 			plan.moves.length > 0
 				? ` and make ${plural(plan.moves.length, "rename")}`
@@ -268,7 +310,7 @@ export class InitLog implements InitReporter {
 			this.logService.outro(
 				`Wrote ${files}, but ${inCode ? "errors in the code stop the project file" : "writing the project file failed"}.${
 					plan.liftedFrom
-						? ` ${plan.liftedFrom} is as it was, so Rojo still reads it.`
+						? ` ${joinedWithAnd(plan.liftedFrom)} ${plan.liftedFrom.length === 1 ? "is as it was, so Rojo still reads it" : "are as they were, so Rojo still reads them"}.`
 						: ""
 				} ${inCode || unwritable ? "Fix the errors above" : `Fix ${joinedWithAnd(run.outcomes.filter(isFailed).map(({ file }) => path.basename(file)))}`} and run 'rogen write'.`
 			);

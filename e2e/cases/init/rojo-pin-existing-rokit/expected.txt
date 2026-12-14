@@ -2,7 +2,7 @@ $ rogen init --non-interactive --skip-git --no-sample
 exit 0
 stdout:
   rogen init
-  Defaults: a place, luau, one place, agent rules. See 'rogen init --help' to change them.
+  Defaults: luau, a single place, agent rules. See 'rogen init --help' to change them.
   Added Rojo's pin to rokit.toml.
   Wrote default.project.json.
   Next steps

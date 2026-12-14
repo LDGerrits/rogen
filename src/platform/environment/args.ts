@@ -52,7 +52,7 @@ export const ColorOption = {
 	values: COLOR_CHOICES,
 	placeholder: "color",
 	default: "auto",
-	description: "Whether to colour the output.",
+	description: "Whether to color the output.",
 } as const satisfies OptionDescriptor;
 
 export const GlobalOptions = [

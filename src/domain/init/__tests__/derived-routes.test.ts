@@ -168,6 +168,97 @@ describe("domain/init/derived-routes", () => {
 			});
 		});
 
+		describe("a side folder of a feature", () => {
+			it("should route the side to where the project file mounted the feature's folders", () => {
+				const derived = derive({
+					ReplicatedStorage: {
+						Shared: {
+							$className: "Folder",
+							Combat: { $path: "src/Combat/Shared" },
+						},
+					},
+					ServerScriptService: {
+						Combat: { $path: "src/Combat/Server" },
+						Inventory: { $path: "src/Inventory/Server" },
+					},
+				});
+
+				expect([...derived!.routes]).toEqual([
+					["Shared", "ReplicatedStorage/Shared"],
+					["Server", "ServerScriptService"],
+				]);
+				expect(derived?.unrouted).toEqual([]);
+				expect(derived?.narrowed).toBeUndefined();
+			});
+
+			it("should route only the first feature when another puts the same side elsewhere", () => {
+				const derived = derive({
+					ServerScriptService: {
+						Combat: { $path: "src/Combat/Server" },
+					},
+					ServerStorage: {
+						Inventory: { $path: "src/Inventory/Server" },
+					},
+				});
+
+				expect([...derived!.routes]).toEqual([
+					["Server", "ServerScriptService"],
+				]);
+				expect(derived?.unrouted).toMatchObject([
+					{
+						target: "src/Inventory/Server",
+						reason: "another folder already took the route name Server",
+					},
+				]);
+			});
+
+			it("should not route a side whose node isn't named after its feature, or sits right in a service", () => {
+				const derived = derive({
+					ServerScriptService: {
+						Fight: { $path: "src/Combat/Server" },
+					},
+					StarterPlayer: {
+						StarterPlayerScripts: { $path: "src/Combat/Client" },
+					},
+				});
+
+				expect(derived?.routes.size).toBe(0);
+				expect(
+					derived?.unrouted.map(({ target, reason }) => [
+						target,
+						reason,
+					])
+				).toEqual([
+					[
+						"src/Combat/Server",
+						"only a folder directly in a source path becomes a route",
+					],
+					[
+						"src/Combat/Client",
+						"only a folder directly in a source path becomes a route",
+					],
+				]);
+			});
+
+			it("should not route a side whose node carries settings", () => {
+				const derived = derive({
+					ServerScriptService: {
+						Combat: {
+							$path: "src/Combat/Server",
+							$ignoreUnknownInstances: true,
+						},
+					},
+				});
+
+				expect(derived?.routes.size).toBe(0);
+				expect(derived?.unrouted).toMatchObject([
+					{
+						reason: "a route can't carry the settings of a feature's node",
+					},
+				]);
+			});
+		});
+
 		it("should send files that match no route where the source path was first mounted, when it is mounted twice", () => {
 			const derived = derive({
 				ReplicatedStorage: { Common: { $path: "src" } },

@@ -1,16 +1,11 @@
 import path from "path";
-import { containsPosix, normalizeDir } from "../../base/path.js";
+import { normalizeDir } from "../../base/path.js";
 import { joinedWithAnd, joinedWithOr } from "../../base/strings.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
-import {
-	DEFAULT_CONFIG_FILE,
-	DEFAULT_SOURCE_PATH,
-	RogenConfig,
-} from "../config/config.js";
-import { instanceKey } from "../roblox/roblox.js";
+import { DEFAULT_SOURCE_PATH, RogenConfig } from "../config/config.js";
 import {
 	MountedPath,
 	RemovedMount,
@@ -41,11 +36,12 @@ export type ProjectTree =
 			readonly project: StarterProject;
 	  }
 	| {
-			readonly kind: "rojoTemplate";
+			readonly kind: "inferred";
+			readonly layout: "rojoTemplate" | "services";
 			readonly project: StarterProject;
 	  };
 
-type LiftedTree = Extract<ProjectTree, { kind: "lift" | "rojoTemplate" }>;
+type LiftedTree = Extract<ProjectTree, { kind: "lift" | "inferred" }>;
 
 interface TreeInputs {
 	readonly tree: ProjectTree;
@@ -54,10 +50,13 @@ interface TreeInputs {
 	readonly derived: DerivedRoutes | undefined;
 	readonly landings: readonly string[];
 	readonly bare: readonly string[];
+	readonly configFile: string;
 }
 
-const describeMount = ({ instancePath }: MountedPath): string =>
-	instanceKey(instancePath);
+export const namedAfterServices = (folders: readonly string[]): string =>
+	folders.length === 1
+		? `${folders[0]} is named after where its code goes`
+		: `${joinedWithAnd(folders)} are named after where their code goes`;
 
 export interface NarrowedMountWarning extends Diagnostic {
 	readonly narrowedNode: string;
@@ -81,17 +80,19 @@ export class TreePlan {
 		derived,
 		landings,
 		bare,
+		configFile,
 	}: TreeInputs): TreePlan {
 		switch (tree.kind) {
 			case "lift":
-			case "rojoTemplate":
+			case "inferred":
 				return TreePlan.lifted(
 					tree,
 					mounts,
 					dirs,
 					derived,
 					landings,
-					bare
+					bare,
+					configFile
 				);
 			case "template":
 				return new TreePlan(
@@ -116,7 +117,8 @@ export class TreePlan {
 		dirs: readonly string[],
 		derived: DerivedRoutes | undefined,
 		landings: readonly string[],
-		bare: readonly string[]
+		bare: readonly string[],
+		configFile: string
 	): TreePlan {
 		const { project } = tree;
 		const stripped = project.withoutNodesIn(dirs);
@@ -155,57 +157,23 @@ export class TreePlan {
 					.withMountsReturned(routedMounts, false)
 					.withEmptyFolders(emptyFolders)
 			: project;
-		const mounted = settled.withMounts(mounts);
-		const kept = project.keptMounts(dirs).map(describeMount);
+		const mounted = settled
+			.withoutEmptyNodesToward(landings)
+			.withMounts(mounts);
 		const restoredPlaces = new Set(
 			restored.map(({ mount }) => placeOf(mount))
-		);
-		const leftOutMounts = removed.filter(
-			(mount) => !restoredPlaces.has(placeOf(mount))
-		);
-		const leftOut = leftOutMounts.map(({ instancePath }) =>
-			instanceKey(instancePath)
-		);
-		const leftOutDirs = dirs.filter((dir) =>
-			leftOutMounts.some((mount) =>
-				containsPosix(
-					normalizeDir(dir),
-					normalizeDir(rojoPathTarget(mount.path))
-				)
-			)
 		);
 		const unroutable = unrouted.filter(
 			({ mount }) => !restoredPlaces.has(placeOf(mount))
 		);
-		const { added, skipped } = mounted;
-		const resource = tree.kind === "lift" ? tree.from : DEFAULT_CONFIG_FILE;
+		const { added } = mounted;
+		const resource = tree.kind === "lift" ? tree.from : configFile;
 		return new TreePlan(
 			mounted.project.toConfig(),
 			[
 				...(tree.kind === "lift"
-					? TreePlan.liftNotes(
-							tree.from,
-							project,
-							leftOut,
-							leftOutDirs
-						)
-					: [
-							`${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, so ${DEFAULT_CONFIG_FILE} places its folders where the project file of 'rojo init' does.`,
-						]),
-				...(routedMounts.length > 0
-					? [
-							`Kept what ${joinedWithAnd(routedMounts.map(({ instancePath }) => instanceKey(instancePath)))} set in the tree, on the node the route lands on.`,
-						]
-					: []),
-				...restored.map(
-					({ node, mount, reason }) =>
-						`Kept ${node} in the tree as a $path mount, since ${carried(mount) ? "a route can't carry its settings" : `no route can make it: ${reason}`}.`
-				),
-				...(kept.length > 0
-					? [
-							`Kept ${joinedWithAnd(kept)} in the tree as ${kept.length === 1 ? "a $path mount" : "$path mounts"}, since ${kept.length === 1 ? "its folder holds an init file, which Rojo reads" : "their folders hold an init file, which Rojo reads"} as the instance of the folder itself and a route can't.`,
-						]
-					: []),
+					? []
+					: [TreePlan.layoutNote(tree, configFile)]),
 				...(unroutable.length > 0
 					? [
 							`Couldn't route ${joinedWithOr(
@@ -214,27 +182,20 @@ export class TreePlan {
 						]
 					: []),
 				...(added.length > 0
-					? [
-							`Added ${joinedWithAnd(added)} to ${DEFAULT_CONFIG_FILE}.`,
-						]
-					: []),
-				...(skipped.length > 0
-					? [
-							`Didn't add ${joinedWithAnd(skipped)} to ${DEFAULT_CONFIG_FILE}, since it already has ${skipped.length === 1 ? "a node" : "nodes"} there.`,
-						]
+					? [`Added ${joinedWithAnd(added)} to ${configFile}.`]
 					: []),
 			],
 			stripped
 				? []
 				: [
-						`Remove the nodes in the tree of ${DEFAULT_CONFIG_FILE} that point into ${joinedWithOr(dirs)}; Rogen generates those now.`,
+						`Remove the nodes in the tree of ${configFile} that point into ${joinedWithOr(dirs)}; Rogen generates those now.`,
 					],
 			[
 				...dropped.map(({ node, mount }) =>
 					warningDiagnostic(
 						"init.settingsDropped",
 						{ resource },
-						`${node} set ${joinedWithAnd(Object.keys(mount.settings))}, which ${DEFAULT_CONFIG_FILE} drops, since no route lands on it. Add them to its tree by hand.`
+						`${node} set ${joinedWithAnd(Object.keys(mount.settings))}, which ${configFile} drops, since no route lands on it. Add them to its tree by hand.`
 					)
 				),
 				...TreePlan.narrowedWarnings(resource, derived, landings),
@@ -242,25 +203,14 @@ export class TreePlan {
 		);
 	}
 
-	private static liftNotes(
-		from: string,
-		project: StarterProject,
-		leftOut: readonly string[],
-		leftOutDirs: readonly string[]
-	): string[] {
-		return [
-			`Lifting ${from} into ${DEFAULT_CONFIG_FILE}, since Rogen replaces ${from} on every write.`,
-			...(project.takesRoutes
-				? []
-				: [
-						`The root of ${from} is not a DataModel, so ${DEFAULT_CONFIG_FILE} keeps its tree and adds no routes.`,
-					]),
-			...(leftOut.length > 0
-				? [
-						`Left out ${joinedWithAnd(leftOut)}, since ${leftOut.length === 1 ? "it points" : "they point"} into ${joinedWithOr(leftOutDirs)} and Rogen generates that code now.`,
-					]
-				: []),
-		];
+	private static layoutNote(
+		{ layout, project }: Extract<ProjectTree, { kind: "inferred" }>,
+		configFile: string
+	): string {
+		if (layout === "rojoTemplate")
+			return `${DEFAULT_SOURCE_PATH} is laid out as Rojo's place template, so ${configFile} places its folders where the project file of 'rojo init' does.`;
+		const folders = project.mountedFolders();
+		return `${namedAfterServices(folders)}, so ${configFile} places ${folders.length === 1 ? "it" : "each"} there.`;
 	}
 
 	private static narrowedWarnings(

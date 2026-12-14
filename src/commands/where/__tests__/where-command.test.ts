@@ -522,7 +522,7 @@ describe("where command", () => {
 		}
 	);
 
-	describe("with several places", () => {
+	describe("in a multi-place game", () => {
 		beforeEach(async () => {
 			for (const place of ["lobby", "arena"])
 				await writeConfig(`places/${place}/default.rogen.json`, {
@@ -1555,7 +1555,7 @@ describe("where command", () => {
 			expect(text()).toBe("hello\nworld");
 		});
 
-		describe("of several places", () => {
+		describe("of a multi-place game", () => {
 			beforeEach(async () => {
 				for (const place of ["lobby", "arena"])
 					await writeJson(`places/${place}/default.rogen.json`, {

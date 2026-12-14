@@ -13,6 +13,7 @@ import {
 } from "../rojo/rojo-project.js";
 import { Mount } from "../toolchain/toolchain.js";
 import { instanceKey, isPlayerScriptContainer } from "../roblox/roblox.js";
+import { isSupportedService } from "../roblox/supported-services.js";
 import { WrittenTree } from "../rojo/project-text.js";
 import { SampleGame } from "./sample-game.js";
 
@@ -66,6 +67,20 @@ export class StarterProject {
 			node.$path = folder;
 		}
 		return new StarterProject(new RojoProject<ParsedProjectFile>({ tree }));
+	}
+
+	static ofServiceFolders(folders: readonly string[]): StarterProject {
+		const project = new RojoProject<ParsedProjectFile>({
+			tree: { $className: "DataModel" },
+		});
+		for (const folder of folders) {
+			const names = folder.split("/");
+			project.insertNodeReplacingFolder(
+				names.slice(names.findIndex(isSupportedService)),
+				{ $path: folder }
+			);
+		}
+		return new StarterProject(project);
 	}
 
 	static ofScript(folder = "src"): StarterProject {
@@ -180,6 +195,17 @@ export class StarterProject {
 			)
 				edited.insertNodeReplacingFolder(instancePath, node);
 		}
+		return this.derive(edited);
+	}
+
+	withoutEmptyNodesToward(landings: readonly string[]): StarterProject {
+		const edited = this.copy();
+		edited.removeEmptyNodes((instancePath) => {
+			const node = instancePath.join("/");
+			return landings.some(
+				(landing) => landing === node || landing.startsWith(`${node}/`)
+			);
+		});
 		return this.derive(edited);
 	}
 

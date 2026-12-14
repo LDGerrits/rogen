@@ -13,7 +13,7 @@ describe("domain/init/init-directory", () => {
 					new Set(["agents.md"]),
 					workspaceOf(),
 					layoutOf(),
-					false,
+					[],
 					caseInsensitive
 				);
 

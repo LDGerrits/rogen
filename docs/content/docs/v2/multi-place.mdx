@@ -41,9 +41,9 @@ mkdir src/match && touch src/match/.gitkeep
 
 ## Move Rojo Places
 
-A Rojo game with places has a project file for each, such as `lobby.project.json`. `rogen init` lifts only `default.project.json` and leaves these alone, so `rogen serve lobby` still runs `lobby.project.json`.
+A Rojo game with places has a project file for each, such as `lobby.project.json`. With no `default.project.json` beside them, `rogen init` lifts each place into its own config, `lobby.rogen.json` from `lobby.project.json`, and checks that each builds what Rojo builds.
 
-To move a place, copy its project file to `lobby.rogen.json`, add `sourcePaths` and `routes` as above, and remove the tree nodes that mount those source paths. `rogen write lobby` then writes `lobby.project.json`.
+Beside a `default.project.json`, `init` lifts only that one and leaves the others alone. To move one of them, copy its project file to `lobby.rogen.json`, add `sourcePaths` and `routes` as above, and remove the tree nodes that mount those source paths. `rogen write lobby` then writes `lobby.project.json`.
 
 ## Editor
 

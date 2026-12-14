@@ -8,7 +8,7 @@ stdout:
       rogen [OPTIONS] <SUBCOMMAND>
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
       -q, --quiet            Only print errors.
@@ -49,7 +49,7 @@ stdout:
       rogen [OPTIONS] <SUBCOMMAND>
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
       -q, --quiet            Only print errors.
@@ -90,7 +90,7 @@ stderr:
       rogen [OPTIONS] <SUBCOMMAND>
   
   OPTIONS:
-          --color <COLOR>    Whether to colour the output. [default: auto] [possible values: auto,
+          --color <COLOR>    Whether to color the output. [default: auto] [possible values: auto,
                              always, never]
       -h, --help             Print help.
       -q, --quiet            Only print errors.

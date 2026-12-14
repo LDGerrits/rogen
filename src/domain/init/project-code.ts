@@ -30,7 +30,7 @@ export interface CodePlan {
 	readonly edits: readonly string[];
 	readonly configEdit: string;
 	readonly folderName: string;
-	readonly tracksProjectFile: boolean;
+	readonly trackedProjectFiles: readonly string[];
 }
 
 export interface SetupProject {
@@ -43,8 +43,7 @@ export interface SetupProject {
 	readonly configFile: string;
 	readonly projectFile: string;
 	readonly name?: string;
-	readonly outputPrefix?: string;
-	readonly leftPlaces?: readonly string[];
+	readonly outputPrefix: string;
 	readonly written?: WrittenTree;
 	readonly processedPath?: string;
 	readonly capturedKeys?: readonly string[];
@@ -52,6 +51,6 @@ export interface SetupProject {
 	readonly bare?: readonly string[];
 	readonly liftedComments?: number;
 	derivedRoutes?(dirs: readonly string[]): DerivedRoutes | undefined;
-	summarise(builder: InitPlanBuilder, shown: ReadonlySet<string>): void;
+	summarise(builder: InitPlanBuilder): void;
 	plan(builder: InitPlanBuilder, code: CodePlan): void;
 }

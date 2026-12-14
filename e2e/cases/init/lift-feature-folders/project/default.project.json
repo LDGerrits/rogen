@@ -1,0 +1,21 @@
+{
+	"name": "Lobby",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Shared": {
+				"$className": "Folder",
+				"Combat": { "$path": "src/common/Combat/Shared" }
+			}
+		},
+		"ServerScriptService": {
+			"Combat": { "$path": "src/common/Combat/Server" },
+			"Lobby": { "$path": "src/lobby/Lobby/Server" }
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"Inventory": { "$path": "src/common/Inventory/Client" }
+			}
+		}
+	}
+}

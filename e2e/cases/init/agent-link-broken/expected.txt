@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen init
   Left AGENTS.md alone: it links to a file that doesn't exist, so the agent that reads AGENTS.md gets no rules. Create that file, or remove the link, then run 'rogen init --agent-rules'.
-  Defaults: a place, luau, one place. See 'rogen init --help' to change them.
+  Defaults: a place, luau. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:

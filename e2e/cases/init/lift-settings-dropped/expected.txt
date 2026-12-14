@@ -29,8 +29,7 @@ default.rogen.json:
         },
         "$className": "Model"
       }
-    },
-    "ReplicatedStorage": {}
+    }
   }
 }
 

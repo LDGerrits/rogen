@@ -34,7 +34,7 @@ describe("ProjectSetup plan, unmounted files", () => {
 			)
 		);
 
-	it("should leave out what Rojo ignored with globIgnorePaths, and say so", async () => {
+	it("should leave out what Rojo ignored with globIgnorePaths, with no note", async () => {
 		const planned = await lift(["src/Loose.luau", "src/x/Thing.luau"]);
 
 		expect(configOf(planned).globIgnorePaths).toEqual([
@@ -42,21 +42,7 @@ describe("ProjectSetup plan, unmounted files", () => {
 			"src/x",
 		]);
 		expect(planned.warnings).toEqual([]);
-		expect(planned.notes).toContainEqual(
-			expect.stringContaining(
-				'Left out src/Loose.luau and src/x with "globIgnorePaths", since Rojo ignored them.'
-			)
-		);
-	});
-
-	it("should name five paths and count the rest", async () => {
-		const planned = await lift(
-			Array.from({ length: 8 }, (_, at) => `src/F${at}.luau`)
-		);
-
-		expect(planned.notes).toContainEqual(
-			expect.stringContaining("src/F4.luau and 3 more")
-		);
+		expect(planned.notes).toEqual([]);
 	});
 
 	it("should ignore a folder that only another project file mounts, since Rojo built none of it into this place", async () => {
@@ -104,7 +90,15 @@ describe("ProjectSetup plan, summary", () => {
 
 		expect(planned.summary).toContainEqual({
 			area: "Code",
-			text: "src → server, client, shared; other files to ReplicatedStorage/Shared",
+			routes: {
+				sourcePaths: ["src"],
+				routes: {
+					server: "ServerScriptService",
+					client: "StarterPlayer/StarterPlayerScripts",
+					shared: "ReplicatedStorage/Shared",
+					"*": "ReplicatedStorage/Shared",
+				},
+			},
 		});
 	});
 
@@ -119,22 +113,57 @@ describe("ProjectSetup plan, summary", () => {
 			})
 		);
 
-		expect(planned.summary).toContainEqual({
-			area: "Code",
-			text: "src → Tools, Server, Client, Shared; other files to ReplicatedStorage/Shared",
-		});
+		const code = planned.summary.find((row) => row.area === "Code");
+		expect(
+			code?.area === "Code" && Object.keys(code.routes.routes)
+		).toEqual(["Tools", "Server", "Client", "Shared", "*"]);
+	});
+
+	it("should keep the routes a lift derives from the project's own folders, apart from the standard ones", async () => {
+		const planned = await plan(
+			lifting({
+				name: "g",
+				tree: {
+					$className: "DataModel",
+					ServerStorage: { Tools: { $path: "src/Tools" } },
+					ReplicatedStorage: { Shared: { $path: "src/Shared" } },
+				},
+			})
+		);
+
+		const code = planned.summary.find((row) => row.area === "Code");
+		expect(code?.area === "Code" && code.routes.kept).toEqual(["Tools"]);
+	});
+});
+
+describe("ProjectSetup plan, the project it found", () => {
+	it.each([
+		[
+			"Rojo's place template",
+			"src/server/Main.server.luau",
+			"Luau, single place, from Rojo's place template in src",
+		],
+		[
+			"folders named after services",
+			"ServerScriptService/Main.server.luau",
+			"Luau, single place, from folders named after services",
+		],
+	])("should say it starts from %s", async (_, file, text) => {
+		const planned = await plan({ files: { [file]: "print(1)" } });
+
+		expect(planned.summary).toContainEqual({ area: "Project", text });
 	});
 });
 
 describe("ProjectSetup plan, a lifted project", () => {
 	const project = { name: "g", tree: { $className: "DataModel" } };
 
-	it("should sum it up as one place, leaving out the language it asked", async () => {
+	it("should sum it up with its language, even one it asked", async () => {
 		const planned = await plan(lifting(project, { interactive: true }));
 
 		expect(planned.summary).toContainEqual({
 			area: "Project",
-			text: "one place, lifting default.project.json",
+			text: "Luau, single place, from default.project.json",
 		});
 	});
 
@@ -143,7 +172,7 @@ describe("ProjectSetup plan, a lifted project", () => {
 
 		expect(planned.summary).toContainEqual({
 			area: "Project",
-			text: "a model, Luau, lifting default.project.json",
+			text: "Luau, a model, from default.project.json",
 		});
 	});
 
@@ -157,19 +186,38 @@ describe("ProjectSetup plan, a lifted project", () => {
 		);
 	});
 
-	it("should say to ignore the project files when .gitignore doesn't", async () => {
+	it("should add *.project.json to a .gitignore that doesn't ignore the project files", async () => {
 		const planned = await plan(
 			lifting(project, { files: { ".gitignore": "node_modules\n" } })
 		);
 
+		expect(planned.files).toContainEqual({
+			fileName: ".gitignore",
+			content: "node_modules\n*.project.json\n",
+			addition: "*.project.json",
+		});
+		expect(planned.nextSteps.edits.join("\n")).not.toContain(".gitignore");
+	});
+
+	it("should only say to ignore the project files with --skip-git, which leaves git alone", async () => {
+		const planned = await plan(
+			lifting(project, {
+				files: { ".gitignore": "node_modules\n" },
+				choices: { sample: false, skipGit: true },
+			})
+		);
+
+		expect(planned.files.map(({ fileName }) => fileName)).not.toContain(
+			".gitignore"
+		);
 		expect(planned.nextSteps.edits).toContain(
 			"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
 		);
 	});
 });
 
-describe("ProjectSetup, the next step about .gitignore", () => {
-	it("should name the lines that keep the project files left alone", async () => {
+describe("ProjectSetup, the .gitignore of a lift", () => {
+	it("should keep the project files left alone", async () => {
 		const planned = await plan(
 			lifting(
 				{ name: "game", tree: { $className: "DataModel" } },
@@ -182,8 +230,33 @@ describe("ProjectSetup, the next step about .gitignore", () => {
 			)
 		);
 
+		expect(planned.files).toContainEqual({
+			fileName: ".gitignore",
+			content:
+				"node_modules\n*.project.json\n\n# Project files Rogen doesn't write\n!/test.project.json\n",
+			addition: "*.project.json",
+		});
+	});
+});
+
+describe("ProjectSetup, a .gitignore it can't edit", () => {
+	it("should leave a .gitignore that isn't UTF-8 alone and say what to add", async () => {
+		const planned = await plan(
+			lifting(
+				{ name: "g", tree: { $className: "DataModel" } },
+				{
+					files: {
+						".gitignore": new Uint8Array([0xff, 0xfe, 0x6e, 0x00]),
+					},
+				}
+			)
+		);
+
+		expect(planned.files.map(({ fileName }) => fileName)).not.toContain(
+			".gitignore"
+		);
 		expect(planned.nextSteps.edits).toContain(
-			"Add *.project.json to .gitignore, then !/test.project.json for the project files you wrote by hand. Rogen writes the others, and they change with the tree. A clone runs 'rogen write' to make them."
+			"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
 		);
 	});
 });
@@ -209,6 +282,18 @@ describe("ProjectSetup ask, --places", () => {
 		).rejects.toMatchObject({
 			message:
 				"--places starts a new tree, and src is laid out as Rojo's place template, which init keeps. Leave --places out.",
+		});
+	});
+
+	it("should refuse it where the folders are named after services", async () => {
+		await expect(
+			askProject({
+				files: { "ServerScriptService/Main.server.luau": "" },
+				choices: { places: true },
+			})
+		).rejects.toMatchObject({
+			message:
+				"--places starts a new tree, and ServerScriptService is named after where its code goes, which init keeps. Leave --places out.",
 		});
 	});
 });
@@ -262,13 +347,7 @@ describe("ProjectSetup ask, --sample", () => {
 
 describe("ProjectSetup plan", () => {
 	it("should plan every source path it writes", async () => {
-		const planned = await plan({
-			files: {
-				"src/common/Util.luau": "",
-				"src/lobby/Main.server.luau": "",
-			},
-			choices: { places: true },
-		});
+		const planned = await plan({ choices: { places: true } });
 
 		expect(planned.directories).toEqual(["src/common", "src/lobby"]);
 	});
@@ -302,26 +381,229 @@ describe("ProjectSetup plan", () => {
 				"match.project.json": place,
 			};
 
-			it("should say the new default place is none of them, and how to serve one", async () => {
-				const { notes } = await plan({ files: places });
+			it("should lift each into a config of its own, with no notes on how", async () => {
+				const { configs, notes } = await plan({ files: places });
 
-				expect(notes).toEqual([
-					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is, and init lifts only default.project.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json and match.project.json together and is none of them. Serve one with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says.",
+				expect(configs).toEqual([
+					"lobby.rogen.json",
+					"match.rogen.json",
+				]);
+				expect(notes).toEqual([]);
+			});
+
+			it("should sum up the places, then the routes of each config", async () => {
+				const { summary } = await plan({ files: places });
+
+				expect(summary).toEqual([
+					{
+						area: "Project",
+						text: "Luau, multi-place, from lobby.project.json and match.project.json",
+					},
+					{
+						area: "Code",
+						routes: expect.objectContaining({
+							config: "lobby.rogen.json",
+							sourcePaths: ["src"],
+						}),
+					},
+					{
+						area: "Code",
+						routes: expect.objectContaining({
+							config: "match.rogen.json",
+						}),
+					},
 				]);
 			});
 
-			it("should not tell to serve the new default place", async () => {
+			it("should tell to serve one place at a time, and to edit the configs", async () => {
 				const { nextSteps } = await plan({ files: places });
 
-				expect(nextSteps.run).toEqual([]);
+				expect(nextSteps.run).toEqual(["rogen serve lobby"]);
+				expect(nextSteps.edits).toEqual([
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port <port>'.",
+					"Edit lobby.rogen.json and match.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
+				]);
 			});
 
-			it("should name the one place in the singular", async () => {
-				const { notes } = await plan({
+			it("should route a folder name another place's code holds", async () => {
+				const placeOf = (name: string) => ({
+					name,
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: { Shared: { $path: "src/shared" } },
+						ServerScriptService: {
+							Server: { $path: `src/${name}/server` },
+						},
+						StarterPlayer: {
+							StarterPlayerScripts: {
+								Client: { $path: `src/${name}/client` },
+							},
+						},
+					},
+				});
+				const { configs, files } = await plan({
+					files: {
+						"lobby.project.json": placeOf("lobby"),
+						"arena.project.json": placeOf("arena"),
+						"src/shared/Util.luau": "",
+						"src/lobby/server/Main.server.luau": "",
+						"src/lobby/client/Main.client.luau": "",
+						"src/arena/server/Main.server.luau": "",
+						"src/arena/client/Main.client.luau": "",
+					},
+				});
+
+				expect(configs).toEqual([
+					"arena.rogen.json",
+					"lobby.rogen.json",
+				]);
+				for (const config of configs)
+					expect(
+						Object.keys(
+							JSON.parse(
+								files.find(
+									({ fileName }) => fileName === config
+								)!.content
+							).routes
+						)
+					).toEqual(expect.arrayContaining(["server", "client"]));
+			});
+
+			it("should quote a place name with a space in the commands", async () => {
+				const { nextSteps } = await plan({
+					files: {
+						"Main Lobby.project.json": place,
+						"match.project.json": place,
+					},
+				});
+
+				expect(nextSteps.run).toEqual(["rogen serve 'Main Lobby'"]);
+				expect(nextSteps.edits[0]).toBe(
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port <port>'."
+				);
+			});
+
+			it("should tell once to stop tracking the project files git tracks", async () => {
+				const { nextSteps } = await plan({
+					files: places,
+					trackedProjectFiles: [
+						"lobby.project.json",
+						"match.project.json",
+					],
+				});
+
+				expect(
+					nextSteps.edits.filter((edit) => edit.includes("git rm"))
+				).toEqual([
+					"Rogen writes lobby.project.json and match.project.json now, so git can stop tracking them: git rm --cached lobby.project.json match.project.json",
+				]);
+			});
+
+			it("should name one lifted place a single place", async () => {
+				const { summary, configs } = await plan({
 					files: { "lobby.project.json": place },
 				});
 
-				expect(notes[0]).toContain("Serve it with 'rogen serve lobby'");
+				expect(configs).toEqual(["lobby.rogen.json"]);
+				expect(summary[0]).toEqual({
+					area: "Project",
+					text: "Luau, single place, from lobby.project.json",
+				});
+			});
+
+			it("should not warn of code that no place holds, since Rojo left it out too", async () => {
+				const { warnings } = await plan({
+					files: {
+						...places,
+						"src/Main.server.luau": "",
+						"tools/Gen.luau": "",
+					},
+				});
+
+				expect(warnings).toEqual([]);
+			});
+
+			it("should write .gitignore once", async () => {
+				const { files } = await plan({ files: places });
+
+				expect(
+					files.filter(({ fileName }) => fileName === ".gitignore")
+				).toHaveLength(1);
+			});
+
+			it("should refuse --places, since it would start a new tree", async () => {
+				await expect(
+					askProject({ files: places, choices: { places: true } })
+				).rejects.toMatchObject({
+					message:
+						"--places starts a new tree, and init lifts lobby.project.json and match.project.json here. Move them away first, or leave --places out.",
+				});
+			});
+
+			it("should name one lifted file in --places's refusal", async () => {
+				await expect(
+					askProject({
+						files: { "lobby.project.json": place },
+						choices: { places: true },
+					})
+				).rejects.toMatchObject({
+					message: expect.stringContaining("Move it away first"),
+				});
+			});
+
+			it("should refuse --no-places, since each place gets a config", async () => {
+				await expect(
+					askProject({ files: places, choices: { places: false } })
+				).rejects.toMatchObject({
+					message:
+						"--no-places keeps one place, and init lifts lobby.project.json and match.project.json here, each into a config of its own. Leave --no-places out.",
+				});
+			});
+
+			it("should leave them alone for a model or a plugin", async () => {
+				const { configs, notes } = await plan({
+					files: { ...places, "src/init.luau": "" },
+					choices: { kind: "model" },
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
+				expect(notes).toContainEqual(
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is."
+				);
+			});
+
+			it("should say a new config holds the code of the places it leaves alone beside a .darklua.json", async () => {
+				const { configs, notes } = await plan({
+					files: places,
+					workspace: { ...luau, darkluaConfig: ".darklua.json" },
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
+				expect(notes).toContainEqual(
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is, and init lifts no place beside .darklua.json. default.rogen.json is a new place that routes all of src, so it holds the code of lobby.project.json and match.project.json together and is none of them. Serve one place with 'rogen serve lobby', and move a place to Rogen as https://rogen-roblox.vercel.app/docs/v2/multi-place#move-rojo-places says."
+				);
+			});
+
+			it("should leave them alone beside default.project.json, which init lifts", async () => {
+				const { configs, notes } = await plan({
+					files: { ...places, "default.project.json": place },
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
+				expect(notes).toContainEqual(
+					"Left alone: lobby.project.json, match.project.json. Rojo runs a plain project file as it is."
+				);
+			});
+
+			it("should lift only a project file whose root is a DataModel", async () => {
+				const { configs } = await plan({
+					files: {
+						"lobby.project.json": "{ not json",
+						"match.project.json": { name: "match", tree: {} },
+					},
+				});
+
+				expect(configs).toEqual(["default.rogen.json"]);
 			});
 
 			it("should leave the run step alone for a project file that is no place", async () => {
@@ -338,16 +620,16 @@ describe("ProjectSetup plan", () => {
 				expect(notes.join("\n")).not.toContain("none of them");
 			});
 
-			it("should name the lines that keep them in .gitignore's next step", async () => {
-				const { nextSteps } = await plan({
+			it("should count them as written by Rogen in .gitignore", async () => {
+				const { files } = await plan({
 					files: { ...places, ".gitignore": "node_modules\n" },
 				});
 
-				expect(nextSteps.edits).toContainEqual(
-					expect.stringContaining(
-						"then !/lobby.project.json and !/match.project.json"
-					)
-				);
+				expect(files).toContainEqual({
+					fileName: ".gitignore",
+					content: "node_modules\n*.project.json\n",
+					addition: "*.project.json",
+				});
 			});
 		});
 
@@ -858,6 +1140,100 @@ describe("ProjectSetup ask", () => {
 		).toBeUndefined();
 	});
 
+	describe("place project files", () => {
+		const place = JSON.stringify({ tree: { $className: "DataModel" } });
+
+		it("should answer nothing when the language question is cancelled", async () => {
+			expect(
+				await askIn(
+					{ "lobby.project.json": place },
+					new MockPromptService({ language: CANCEL })
+				)
+			).toBeUndefined();
+		});
+
+		it("should refuse a language it doesn't know", async () => {
+			await expect(
+				askProject({
+					files: { "lobby.project.json": place },
+					choices: { language: "lua" as never },
+				})
+			).rejects.toMatchObject({
+				message: expect.stringContaining("'lua' is not"),
+			});
+		});
+
+		it("should leave alone a place file it can't read", async () => {
+			const { configs, notes } = await plan({
+				files: {
+					"arena.project.json": place,
+					"lobby.project.json": {
+						tree: { $className: "DataModel", Lobby: 1 },
+					},
+				},
+			});
+
+			expect(configs).toEqual(["arena.rogen.json"]);
+			expect(notes).toContain(
+				"Left alone: lobby.project.json. Rojo runs a plain project file as it is."
+			);
+		});
+
+		it("should leave alone a place file written as JSONC", async () => {
+			const { configs } = await plan({
+				files: { "lobby.project.jsonc": place },
+			});
+
+			expect(configs).toEqual(["default.rogen.json"]);
+		});
+
+		it("should leave the places alone where Darklua processes the code", async () => {
+			const { configs } = await plan({
+				workspace: { ...luau, darkluaConfig: ".darklua.json" },
+				files: { "lobby.project.json": place },
+			});
+
+			expect(configs).toEqual(["default.rogen.json"]);
+		});
+
+		it("should leave a sibling place's folder out of a place that doesn't mount it", async () => {
+			const mounting = (folder: string) => ({
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Shared: { $path: "src/shared" } },
+					ServerScriptService: { Main: { $path: `src/${folder}` } },
+				},
+			});
+			const planned = await plan({
+				files: {
+					"arena.project.json": mounting("arena"),
+					"lobby.project.json": mounting("lobby"),
+					"src/arena/Arena.server.luau": "",
+					"src/lobby/Lobby.server.luau": "",
+					"src/shared/Util.luau": "",
+				},
+			});
+
+			expect(
+				configOf(planned, "arena.rogen.json").globIgnorePaths
+			).toEqual(["src/lobby"]);
+		});
+
+		it("should name each place's release config after the place", async () => {
+			const { files } = await plan({
+				workspace: { ...luau, testRunner: "Jest" },
+				files: {
+					"lobby.project.json": place,
+					"src/Main.server.luau": "",
+				},
+			});
+
+			expect(files.map(({ fileName }) => fileName)).toContain(
+				"lobby.release.rogen.json"
+			);
+		});
+	});
+
 	it.each([
 		["a root that mounts nothing", { $className: "Folder" }, "model"],
 		[
@@ -878,18 +1254,28 @@ describe("ProjectSetup ask", () => {
 	});
 
 	it.each([
-		["node_modules\n", true],
-		["node_modules\n *.project.json \n", false],
+		["node_modules", "node_modules\n*.project.json\n"],
+		["node_modules\n *.project.json \n", undefined],
 	])(
-		"should say to ignore the project files when .gitignore holds %j (told: %s)",
-		async (gitignore, told) => {
+		"should add *.project.json to a .gitignore that holds %j unless it is there",
+		async (gitignore, content) => {
 			const planned = await plan({ files: { ".gitignore": gitignore } });
 
 			expect(
-				planned.nextSteps.edits.includes(
-					"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
-				)
-			).toBe(told);
+				planned.files.find(({ fileName }) => fileName === ".gitignore")
+					?.content
+			).toBe(content);
 		}
 	);
+
+	it("should only say to ignore the project files of a new project with --skip-git", async () => {
+		const planned = await plan({
+			files: { ".gitignore": "node_modules\n" },
+			choices: { sample: false, skipGit: true },
+		});
+
+		expect(planned.nextSteps.edits).toContain(
+			"Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them."
+		);
+	});
 });

@@ -38,9 +38,10 @@ export const PROJECT_FILE = "default.project.json";
 
 export interface ProjectSpec {
 	readonly workspace?: WorkspaceSpec;
-	readonly files?: Readonly<Record<string, string | object>>;
+	readonly files?: Readonly<Record<string, string | Uint8Array | object>>;
 	readonly choices?: InitChoices;
 	readonly tracksProjectFile?: boolean;
+	readonly trackedProjectFiles?: readonly string[];
 	readonly interactive?: boolean;
 }
 
@@ -57,15 +58,22 @@ const setupIn = async ({
 	files = {},
 	choices = { sample: false },
 	tracksProjectFile = false,
+	trackedProjectFiles = tracksProjectFile ? [PROJECT_FILE] : [],
 	interactive = false,
 }: ProjectSpec): Promise<{ setup: ProjectSetup; target: InitDirectory }> => {
 	const fileSystem = new MemoryFileSystemService();
 	await fileSystem.createDirectory(directory);
 	for (const [file, content] of Object.entries(files))
-		await fileSystem.writeFile(
-			path.join(directory, file),
-			typeof content === "string" ? content : JSON.stringify(content)
-		);
+		if (content instanceof Uint8Array)
+			await fileSystem.writeFileBytes(
+				path.join(directory, file),
+				content
+			);
+		else
+			await fileSystem.writeFile(
+				path.join(directory, file),
+				typeof content === "string" ? content : JSON.stringify(content)
+			);
 	const detected = workspaceOf(workspace);
 	const target = new InitDirectory(
 		directory,
@@ -74,7 +82,7 @@ const setupIn = async ({
 		),
 		detected,
 		await codeFinderOf(fileSystem).layoutOf(directory, detected),
-		tracksProjectFile
+		trackedProjectFiles
 	);
 	const setup = setupOf(
 		target,
@@ -88,12 +96,16 @@ const setupIn = async ({
 	return { setup, target };
 };
 
-export const askProject = async (
+export const askProjects = async (
 	spec: ProjectSpec = {}
-): Promise<SetupProject> => {
+): Promise<readonly SetupProject[]> => {
 	const { setup } = await setupIn(spec);
 	return (await setup.ask()).unwrap()!;
 };
+
+export const askProject = async (
+	spec: ProjectSpec = {}
+): Promise<SetupProject> => (await askProjects(spec))[0];
 
 export const planResult = async (spec: ProjectSpec = {}) => {
 	const { setup, target } = await setupIn(spec);
@@ -106,11 +118,12 @@ export const plan = async (spec: ProjectSpec = {}) =>
 export const errorsOf = (result: Awaited<ReturnType<typeof planResult>>) =>
 	(result as ResultError<Diagnostic[]>).error;
 
-export const configOf = (planned: InitPlan): RogenConfig => {
-	const file = planned.files.find(
-		({ fileName }) => fileName === "default.rogen.json"
-	);
-	if (!file) throw new Error("default.rogen.json was not planned");
+export const configOf = (
+	planned: InitPlan,
+	config = "default.rogen.json"
+): RogenConfig => {
+	const file = planned.files.find(({ fileName }) => fileName === config);
+	if (!file) throw new Error(`${config} was not planned`);
 	return JSON.parse(file.content);
 };
 

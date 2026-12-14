@@ -2,12 +2,11 @@ $ rogen init --non-interactive --language roblox-ts
 exit 0
 stdout:
   rogen init
-  Starts from create-roblox-ts, which writes package.json, tsconfig.json and the compiler's settings.
   Syncing from out, where roblox-ts compiles to.
   Greeter sample in src/greeter, Rojo's Baseplate in default.rogen.json.
-  Defaults: a place, one place, the Greeter sample, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a single place, the Greeter sample, git, agent rules. See 'rogen init --help' to change them.
   Ran npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild.
-  Initialised a git repository.
+  Initialized a git repository.
   Wrote default.project.json.
   Next steps
     Install Rokit with 'curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash' (https://github.com/rojo-rbx/rokit), then run 'rokit install' here.

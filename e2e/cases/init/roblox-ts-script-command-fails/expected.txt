@@ -2,7 +2,6 @@ $ rogen init --non-interactive --skip-git --language roblox-ts --places
 exit 0
 stdout:
   rogen init
-  Starts from create-roblox-ts, which writes package.json and the compiler's settings.
   Syncing from out/lobby, where roblox-ts compiles to.
   Greeter sample in src/common, Welcome in src/lobby, Rojo's Baseplate in lobby.rogen.json.
   Defaults: a place, the Greeter sample, agent rules. See 'rogen init --help' to change them.

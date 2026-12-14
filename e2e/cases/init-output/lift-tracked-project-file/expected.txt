@@ -8,9 +8,7 @@ $ rogen init --non-interactive
 exit 0
 stdout:
   rogen init
-  Lifting default.project.json into default.rogen.json, since Rogen replaces default.project.json on every write.
-  Kept the mounts of client, server and shared in the tree. To route their code, move the folders into src.
-  Defaults: a place, luau, a git repository, agent rules. See 'rogen init --help' to change them.
+  Defaults: a place, luau, git, agent rules. See 'rogen init --help' to change them.
   Wrote default.project.json.
   Next steps
     Run:
