@@ -23,7 +23,8 @@ const defined = <T>(value: T | undefined): value is T => value !== undefined;
 function ignoredFilesOf(
 	directory: InitDirectory,
 	language: Language,
-	handWritten: readonly string[]
+	handWritten: readonly string[],
+	published: boolean
 ): IgnoredFiles {
 	const { workspace } = directory;
 	const robloxTs = RobloxTsStarter.of(language) !== undefined;
@@ -38,6 +39,7 @@ function ignoredFilesOf(
 			.filter((dir) => !directory.trackedFolders.includes(dir))
 			.map((dir) => `/${dir}`),
 		handWritten,
+		published,
 	};
 }
 
@@ -123,7 +125,12 @@ export class ProjectCodeReader {
 		return new ProjectTemplate(
 			kind,
 			path.basename(directory.path),
-			ignoredFilesOf(directory, language, handWritten)
+			ignoredFilesOf(
+				directory,
+				language,
+				handWritten,
+				await this.files.published()
+			)
 		);
 	}
 
@@ -156,7 +163,8 @@ export class ProjectCodeReader {
 			projectFilesHint:
 				skipGit || (existing?.isOk() && text === undefined)
 					? await this.files.projectFilesHint(
-							template.ignored.handWritten
+							template.ignored.handWritten,
+							template.ignored.published
 						)
 					: undefined,
 		};
