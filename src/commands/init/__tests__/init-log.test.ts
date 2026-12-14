@@ -99,6 +99,8 @@ describe("InitLog", () => {
 		log.begin(
 			planOf({
 				decided: [
+					{ question: "kind", value: "place", flag: "--kind" },
+					{ question: "kind", value: "model", flag: "--kind" },
 					{ question: "places", value: true, flag: "--places" },
 					{ question: "places", value: false, flag: "--no-places" },
 					{ question: "sample", value: true, flag: "--sample" },
@@ -130,7 +132,7 @@ describe("InitLog", () => {
 		);
 
 		expect(logService.texts("info")).toEqual([
-			"Defaults: multi-place, a single place, the Greeter sample, no sample, no git, git, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
+			"Defaults: a model, multi-place, a single place, the Greeter sample, no sample, no git, git, agent rules, no agent rules, the agent hook, no agent hook. See 'rogen init --help' to change them.",
 		]);
 	});
 
