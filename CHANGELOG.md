@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.
 - `rogen init` no longer takes an installed `DevPackages` folder for code, which could leave a Wally project with an empty place.
+- `rogen init` mounts a folder named after a service that holds only assets, such as `src/ServerStorage` with maps, instead of sending it to `ReplicatedStorage`.
+- `rogen init` shows the wait for Rojo's version check.
 - `rogen init --dry-run --json` lists the project files it would write in `projects`.
 
 ## [2.0.0-rc.3] - 2026-12-07
