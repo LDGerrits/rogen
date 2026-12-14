@@ -260,15 +260,26 @@ describe("SupervisedRojo", () => {
 		expect(exits).toEqual([{ exit: { code: 1, signal: null } }]);
 	});
 
-	it("should not restart Rojo that exits cleanly or by a signal it was sent from elsewhere", async () => {
+	it("should not restart Rojo that exits cleanly", async () => {
+		start();
+		rojo.markReady();
+
+		processes.spawned[0].exit({ code: 0, signal: null });
+		await jest.advanceTimersByTimeAsync(0);
+
+		expect(processes.spawned).toHaveLength(1);
+		expect(exits).toHaveLength(1);
+	});
+
+	it("should restart Rojo that a signal it was not sent ended", async () => {
 		start();
 		rojo.markReady();
 
 		processes.spawned[0].exit({ code: null, signal: "SIGKILL" });
 		await jest.advanceTimersByTimeAsync(0);
 
-		expect(processes.spawned).toHaveLength(1);
-		expect(exits).toHaveLength(1);
+		expect(processes.spawned).toHaveLength(2);
+		expect(exits).toEqual([]);
 	});
 
 	it("should start nothing when it is stopped while it rewrites", async () => {

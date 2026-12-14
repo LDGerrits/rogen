@@ -122,8 +122,7 @@ export class SupervisedRojo
 			!this.stopping &&
 			exit.error === undefined &&
 			exit.interrupted !== true &&
-			exit.code !== null &&
-			exit.code !== 0;
+			(exit.code === null ? exit.signal !== null : exit.code !== 0);
 		if (!crashed) {
 			this._onDidExit.fire({ exit });
 			return;
