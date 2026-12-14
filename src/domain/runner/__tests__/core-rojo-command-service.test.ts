@@ -737,6 +737,27 @@ describe("CoreRojoCommandService", () => {
 				});
 			});
 
+			it("should stop at once when shut down while it waits for Rojo's version", async () => {
+				jest.spyOn(processes, "exec").mockImplementation(
+					(_file, _args, { signal }) =>
+						new Promise((resolve) =>
+							signal?.addEventListener("abort", () =>
+								resolve(err(new Error("was cancelled")))
+							)
+						)
+				);
+				const watch = (await service.watch(request())).unwrap();
+				const shutdown = new AbortController();
+				const ending = watch.run(shutdown.signal);
+				await settle();
+
+				shutdown.abort();
+				await settle();
+
+				expect(await ended(ending)).toEqual({ kind: "stopped" });
+				expect(processes.spawned).toEqual([]);
+			});
+
 			it("should end the watch when Rojo stops on its own", async () => {
 				const { ending } = await watching();
 
