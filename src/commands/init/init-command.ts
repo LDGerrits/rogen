@@ -171,7 +171,7 @@ registerCommand(
 			const ask = !line.options["non-interactive"] && !line.options.json;
 
 			const asking = ask && accessor.get(PromptService).isInteractive;
-			if (asking) await log.welcome();
+			if (asking) log.intro();
 			const planned = await initService.plan({
 				ask,
 				place: line.positionals[0],

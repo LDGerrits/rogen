@@ -34,21 +34,6 @@ import {
 
 const S = OutputShape;
 
-const LOGO = [
-	"          -==+**@@@*=",
-	"   -=++*@@@@@@@@@%%%%=",
-	"=*@@@@@@@@@@@@@%%%%%%*",
-	"@@@@@@@@@@@@@%%%%%**%%=",
-	"+@@--=+@@@@%%%*-    *##",
-	" @@*     =+*%%%     -##+",
-	" +@@@@+-   =%%%+ -=++###",
-	"  @@%%=   +%%%##########+",
-	"  =%%=  -%%%#############",
-	"   *%% +%%#############*=",
-	"   =%%%%#########*++=-",
-	"    =*###**+==-",
-].join("\n");
-
 export const initDocumentShape = S.object({
 	changed: S.boolean,
 	dryRun: S.optional(S.boolean),
@@ -192,11 +177,6 @@ export class InitLog implements InitReporter {
 
 	private shown(name: string): string {
 		return this.within ? path.posix.join(this.within, name) : name;
-	}
-
-	async welcome(): Promise<void> {
-		await this.logService.splash(LOGO);
-		this.intro();
 	}
 
 	intro(): void {

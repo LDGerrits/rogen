@@ -31,10 +31,9 @@ describe("JsonLogService", () => {
 
 	const printed = () => out.map((text) => JSON.parse(text));
 
-	it("should print the document on stdout and nothing else, debug lines included", async () => {
+	it("should print the document on stdout and nothing else, debug lines included", () => {
 		const logService = new JsonLogService();
 
-		await logService.splash("@@");
 		logService.intro("rogen build");
 		logService.step("12:04:31");
 		logService.info("Serving.");
