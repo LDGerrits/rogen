@@ -2429,6 +2429,104 @@ describe("CoreInitService", () => {
 			expect(Object.keys(files(plan))).not.toContain("src/init.luau");
 		});
 
+		describe("in a Wally package", () => {
+			const gitignore = (plan: Awaited<ReturnType<typeof planOf>>) =>
+				files(plan)[".gitignore"];
+			const planOf = async () => (await serviceFor().plan()).unwrap();
+
+			it("should leave the project files out of a new .gitignore, which Wally would leave out of the package", async () => {
+				await write("wally.toml", '[package]\nname = "a/b"\n');
+
+				expect(gitignore(await planOf())).not.toContain(
+					"*.project.json"
+				);
+			});
+
+			it("should leave an existing .gitignore as it is", async () => {
+				await write("wally.toml", '[package]\nname = "a/b"\n');
+				await write(".gitignore", "node_modules\n");
+
+				const plan = await planOf();
+
+				expect(Object.keys(files(plan))).not.toContain(".gitignore");
+				expect(plan?.nextSteps.edits.join("\n")).not.toContain(
+					"*.project.json"
+				);
+			});
+
+			it("should hint at no ignore line under skipGit", async () => {
+				await write("wally.toml", '[package]\nname = "a/b"\n');
+
+				const plan = (
+					await serviceFor().plan({ choices: { skipGit: true } })
+				).unwrap();
+
+				expect(plan?.nextSteps.edits.join("\n")).not.toContain(
+					"*.project.json"
+				);
+			});
+
+			it("should ignore the project files of a private package", async () => {
+				await write(
+					"wally.toml",
+					'[package]\nname = "a/b"\nprivate = true\n'
+				);
+
+				expect(gitignore(await planOf())).toContain("*.project.json");
+			});
+		});
+
+		describe("over places in subfolders", () => {
+			const place = (name: string, className = "DataModel") =>
+				write(
+					`places/${name}/default.project.json`,
+					JSON.stringify({ name, tree: { $className: className } })
+				);
+
+			it("should refuse, and name the places", async () => {
+				await place("game");
+				await place("lobby");
+
+				const planned = await serviceFor().plan();
+
+				expect(planned.isErr() && planned.error).toBeInstanceOf(
+					UsageError
+				);
+				const message = planned.isErr() ? planned.error.message : "";
+				expect(message).toContain("places/game");
+				expect(message).toContain("places/lobby");
+			});
+
+			it("should say it for one place", async () => {
+				await place("game");
+
+				const planned = await serviceFor().plan();
+
+				expect(planned.isErr() && planned.error.message).toContain(
+					"places/game is a place of its own"
+				);
+			});
+
+			it("should plan a project whose subfolders hold models", async () => {
+				await place("lib", "Folder");
+
+				expect((await serviceFor().plan()).isOk()).toBe(true);
+			});
+
+			it("should plan a lift of a project file at the root", async () => {
+				await place("game");
+				await write(
+					"default.project.json",
+					JSON.stringify({
+						name: "x",
+						tree: { $className: "DataModel" },
+					})
+				);
+
+				expect((await serviceFor().plan()).isOk()).toBe(true);
+			});
+		});
+
 		it("should write no .gitignore, and ask for no git, with skipGit", async () => {
 			const plan = (
 				await serviceFor().plan({ choices: { skipGit: true } })

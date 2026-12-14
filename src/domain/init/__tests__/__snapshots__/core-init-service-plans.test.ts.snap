@@ -638,7 +638,7 @@ exports[`CoreInitService plans init/lift-package-mount-already-in-tree should pl
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 98075ee0
@@ -942,7 +942,7 @@ exports[`CoreInitService plans init/lifted-project-packages should plan 1`] = `
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 2df7a057
@@ -1963,7 +1963,7 @@ exports[`CoreInitService plans init/service-folders-at-root should plan 1`] = `
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 29948702
@@ -2140,7 +2140,7 @@ exports[`CoreInitService plans init/wally should plan 1`] = `
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> eec61318
@@ -2161,7 +2161,7 @@ exports[`CoreInitService plans init/wally-dev-packages should plan 1`] = `
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 2c5b5ace
@@ -2437,7 +2437,7 @@ exports[`CoreInitService plans init-output/lift-package-folders-not-installed sh
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> b2bdf66e
@@ -2620,7 +2620,7 @@ exports[`CoreInitService plans init-output/release-config-with-test-runner shoul
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 8a71c581
@@ -2785,7 +2785,7 @@ exports[`CoreInitService plans init-output/tracked-folders-not-ignored should pl
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> eec61318
@@ -2805,7 +2805,7 @@ exports[`CoreInitService plans init-output/wally-not-installed should plan 1`] =
 @@ after   run: rogen serve
 - 6 lines
 +   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
-+ file .gitignore -> 1e3ec5ee
++ file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
 + file default.rogen.json -> 8a71c581"
@@ -2832,6 +2832,24 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | 
   | # Installed packages
   | /node_modules
+  | 
+
+== 059ae02f
+  | # Place files
+  | /*.rbxl
+  | /*.rbxlx
+  | 
+  | # Roblox Studio lock files
+  | /*.rbxlx.lock
+  | /*.rbxl.lock
+  | 
+  | sourcemap.json
+  | /.rogen-syncback/
+  | 
+  | # Installed packages
+  | /Packages
+  | /ServerPackages
+  | /DevPackages
   | 
 
 == 05ee48d7
@@ -3046,25 +3064,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     "$className": "DataModel"
   |   }
   | }
-
-== 1e3ec5ee
-  | # Place files
-  | /*.rbxl
-  | /*.rbxlx
-  | 
-  | # Roblox Studio lock files
-  | /*.rbxlx.lock
-  | /*.rbxl.lock
-  | 
-  | sourcemap.json
-  | *.project.json
-  | /.rogen-syncback/
-  | 
-  | # Installed packages
-  | /Packages
-  | /ServerPackages
-  | /DevPackages
-  | 
 
 == 1f773b0a
   | {

@@ -1,4 +1,6 @@
 import path from "path";
+import { joinedWithAnd } from "../../base/strings.js";
+import { ProjectFiles } from "./project-files.js";
 import { Disposable, toDisposable } from "../../base/disposable.js";
 import { ErrorUtils, UsageError } from "../../base/errors.js";
 import {
@@ -435,6 +437,14 @@ export class CoreInitService implements InitService {
 		read: FolderRead,
 		questions: InitQuestions
 	): Promise<Result<InitPlan | undefined, Error>> {
+		const places = await this.nestedPlacesIn(read.directory);
+		if (places.length > 0)
+			return err(
+				new UsageError(
+					`${joinedWithAnd(places)} ${places.length === 1 ? "is a place" : "are places"} of ${places.length === 1 ? "its" : "their"} own, and a config here would mount ${places.length === 1 ? "it" : "them"} inside this one.`,
+					`Run 'rogen init <folder>' in ${places.length === 1 ? "it" : "each"}, such as 'rogen init ${places[0]}'. To mount ${places.length === 1 ? "it" : "them"} here anyway, write default.rogen.json yourself.`
+				)
+			);
 		const agents = await this.agentSetupIn(read, questions);
 		if (agents.isErr()) return agents;
 		return this.planWith(read, questions, [
@@ -446,6 +456,16 @@ export class CoreInitService implements InitService {
 			agents.value,
 			await read.toolchain(),
 		]);
+	}
+
+	private async nestedPlacesIn(directory: InitDirectory): Promise<string[]> {
+		if (directory.otherProjectFiles().length > 0) return [];
+		return this.instantiationService
+			.createInstance(ProjectFiles, directory.path)
+			.nestedPlaces([
+				...directory.workspace.packageDirs,
+				...(directory.workspace.packageManager?.installedDirs ?? []),
+			]);
 	}
 
 	private async toolchainSetupIn(

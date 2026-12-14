@@ -35,7 +35,6 @@ written:
 /*.rbxl.lock
 
 sourcemap.json
-*.project.json
 /.rogen-syncback/
 
 # Installed packages
