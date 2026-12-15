@@ -108,6 +108,6 @@ With npm: \`${INSTALLS.npm.command}\`, then \`npx rogen init\`. [Installation gu
 - [Every docs page as one text file](${url("/llms-full.txt")})
 - [GitHub](${socials.github})
 - [Roblox DevForum thread](${socials.devforum})
-- [Discord](${socials.discord})
+- [Discord](${socials.discord}), where Rogen has a [thread](${socials.discordThread})
 `;
 }

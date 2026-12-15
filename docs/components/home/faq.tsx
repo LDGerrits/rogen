@@ -19,13 +19,21 @@ export function Faq() {
 						title={FAQ.title}
 					/>
 					<p className="faq-ask">
-						Something else?{" "}
+						Something else? Ask in the{" "}
+						<a
+							href={socials.discordThread}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Rogen thread
+						</a>{" "}
+						on the{" "}
 						<a
 							href={socials.discord}
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							Ask in the Discord
+							Roblox OSS Discord
 						</a>
 						.
 					</p>
