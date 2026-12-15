@@ -5,7 +5,6 @@
 export interface Head {
 	label: string;
 	title: string;
-	muted?: string;
 }
 export interface Item {
 	title: string;
@@ -20,8 +19,7 @@ export const HERO = {
 
 export const WHY: Head & { items: Item[] } = {
 	label: "Why Rogen",
-	title: "A better codebase.",
-	muted: "The same tools.",
+	title: "What Rogen adds to Rojo.",
 	items: [
 		{
 			title: "Organize by feature",
@@ -50,8 +48,7 @@ export const ROUTES: [key: string, target: string][] = [
 
 export const ROUTING: Head & { steps: Item[] } = {
 	label: "Routing",
-	title: "From folder to Studio.",
-	muted: "In four steps.",
+	title: "From a folder on disk to a service in Studio.",
 	steps: [
 		{
 			title: "Configure your routes",
@@ -80,7 +77,6 @@ const AGENTS_DOCS = "/docs/v2/agents";
 export const AGENTS: Head & { items: Item[] } = {
 	label: "Agents",
 	title: "Made for coding agents.",
-	muted: "Each feature fits in context.",
 	items: [
 		{
 			title: "One feature, one folder",
@@ -102,8 +98,7 @@ export const AGENTS: Head & { items: Item[] } = {
 
 export const PLACES: Head & { points: Omit<Item, "href">[] } = {
 	label: "Multi-place",
-	title: "One codebase for every place.",
-	muted: "Merged into each one.",
+	title: "One codebase for every place in your game.",
 	points: [
 		{
 			title: "One line per place",
@@ -120,18 +115,25 @@ export const PLACES: Head & { points: Omit<Item, "href">[] } = {
 	],
 };
 
+export const QUOTES_HEAD: Head = {
+	label: "In use",
+	title: "Studios already build with Rogen.",
+};
+
 export const QUOTES = [
 	{
 		quote: "It has been a game changer for my team and I",
-		author: "Acecateer",
-		role: "Technical Director, Wonder Works Studio",
+		studio: "Wonder Works Studio",
 		url: "https://wonderworks.gg",
+		logo: "/studios/wonder-works.png",
+		author: "Acecateer, Technical Director",
 	},
 	{
 		quote: "Spent the last couple days refactoring Lua Learning to use Rogen. I love it",
-		author: "Zack (boatbomber) Williams",
-		role: "CEO, Torpedo Software",
+		studio: "Torpedo Software",
 		url: "https://www.torpedosoftware.llc",
+		logo: "/studios/torpedo-software.svg",
+		author: "Zack (boatbomber) Williams, CEO",
 	},
 ];
 
@@ -157,7 +159,7 @@ export const FAQ: Head & { items: [question: string, answer: string][] } = {
 		],
 		[
 			"Can I go back to Rojo?",
-			"Yes. `rogen write` writes `default.project.json`, a Rojo project file. Keep it and run Rojo as before.",
+			"Yes. `rogen serve` writes `default.project.json`, a plain Rojo project file, and so do `rogen write` and every other command that runs Rojo. Keep it and run Rojo as before.",
 		],
 	],
 };

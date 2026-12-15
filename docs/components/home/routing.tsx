@@ -127,7 +127,6 @@ export function Routing() {
 						id="route-h"
 						label={ROUTING.label}
 						title={ROUTING.title}
-						muted={ROUTING.muted}
 					/>
 					<ol className="story-items">
 						{steps.map((step, i) => {

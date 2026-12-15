@@ -5,13 +5,11 @@ export function SectionHead({
 	id,
 	label,
 	title,
-	muted,
 	aside,
 }: {
 	id: string;
 	label: string;
 	title: string;
-	muted?: string;
 	aside?: ReactNode;
 }) {
 	return (
@@ -19,12 +17,6 @@ export function SectionHead({
 			<span className="label rv">{label}</span>
 			<h2 id={id} className="rv" style={delay(60)}>
 				{title}
-				{muted && (
-					<>
-						{" "}
-						<span className="mute">{muted}</span>
-					</>
-				)}
 			</h2>
 			{aside && (
 				<p className="rv" style={delay(120)}>

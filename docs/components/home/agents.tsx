@@ -145,7 +145,6 @@ export function Agents() {
 					id="ag-h"
 					label={AGENTS.label}
 					title={AGENTS.title}
-					muted={AGENTS.muted}
 				/>
 				<Cards cards={cards} className="ag-cards" />
 			</div>

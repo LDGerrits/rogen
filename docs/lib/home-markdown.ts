@@ -5,6 +5,7 @@ import {
 	INSTALLS,
 	PLACES,
 	QUOTES,
+	QUOTES_HEAD,
 	ROUTES,
 	ROUTING,
 	WHY,
@@ -14,8 +15,7 @@ import {
 import { siteDescription, siteUrl, socials } from "./shared";
 
 const url = (href: string) => (href.startsWith("/") ? siteUrl + href : href);
-const heading = (head: Head) =>
-	`## ${head.title}${head.muted ? ` ${head.muted}` : ""}`;
+const heading = (head: Head) => `## ${head.title}`;
 const item = ({ title, text, href }: Item) =>
 	`### ${title}\n\n${text} [Learn more](${url(href)})`;
 
@@ -85,9 +85,9 @@ ${heading(AGENTS)}
 
 ${AGENTS.items.map(item).join("\n\n")}
 
-## Trusted by studios. In their own words.
+${heading(QUOTES_HEAD)}
 
-${QUOTES.map((q) => `> ${q.quote}\n>\n> ${q.author}, ${q.role}`).join("\n\n")}
+${QUOTES.map((q) => `> ${q.quote}\n>\n> ${q.author}, [${q.studio}](${q.url})`).join("\n\n")}
 
 ${heading(FAQ)}
 

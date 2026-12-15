@@ -159,12 +159,7 @@ export function Features() {
 	return (
 		<section className="sec why" aria-labelledby="why-h">
 			<div className="wrap">
-				<SectionHead
-					id="why-h"
-					label={WHY.label}
-					title={WHY.title}
-					muted={WHY.muted}
-				/>
+				<SectionHead id="why-h" label={WHY.label} title={WHY.title} />
 				<Cards cards={cards} className="why-cards" />
 			</div>
 		</section>
