@@ -31,7 +31,23 @@ A Luau `require` names where the module is in the game, not where the file is on
 }
 ```
 
-The sourcemap comes from `default.rogen.json`, which reads `src`. Rojo serves from `dist.rogen.json`, a copy that adds `"compiledPath": "dist"` and a `name`, so keep the two in step. On a Rojo project that already uses Darklua, `rogen init` writes both.
+The sourcemap comes from `default.rogen.json`, which routes `src`. Rojo serves from a second config, `dist.rogen.json`, with the same routes and tree and one more key, so Rojo syncs Darklua's output instead of `src`:
+
+```json title="dist.rogen.json"
+{
+	"name": "my-game",
+	"routes": {
+		"server": "ServerScriptService",
+		"client": "StarterPlayer/StarterPlayerScripts",
+		"shared": "ReplicatedStorage/Shared",
+		"*": "ReplicatedStorage/Shared"
+	},
+	"compiledPath": "dist",
+	"tree": { "$className": "DataModel" }
+}
+```
+
+Keep the two configs in step when you change routes or the tree. On a Rojo project that already uses Darklua, `rogen init` writes both.
 
 Run each command in its own terminal, the sourcemap first so Darklua can find it. For a release, run each once without `--watch`, and end with `rogen build dist -o game.rbxl`:
 

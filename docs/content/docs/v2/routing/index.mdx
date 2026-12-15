@@ -16,17 +16,17 @@ Your config's `routes` name the places your code can go in the game:
 }
 ```
 
-A route's name in a file's path sends the file there. A `server/` folder sends everything in it, and `@client` at the end of a name sends one file:
+A route's name in a file's path sends the file there. A `client/` folder sends everything in it, `@server` at the end of a name sends one file, and `*` takes the rest:
 
 <RouteFigure
 	disk={`
   src/
     Shop/
-      server/
-        ShopService.luau
-      shared/
-        Prices.luau
-      ShopUI@client.luau
+      client/
+        ShopController.luau
+        ShopWindow.luau
+      Prices.luau
+      ShopService@server.luau
 `}
 	studio={`
   ReplicatedStorage
@@ -39,15 +39,20 @@ A route's name in a file's path sends the file there. A `server/` folder sends e
   StarterPlayer
     StarterPlayerScripts
       Shop/
-        ShopUI
+        ShopController
+        ShopWindow
 `}
 />
 
-The rest of the path stays, so `Shop` shows up under each service. A route's name must match its key exactly: `Server/` or `Save@sever.luau` is an error, so a typo never sends server code somewhere else.
+The rest of the path stays, so `Shop` shows up under each service, and code requires a file by that path, as in `require(ReplicatedStorage.Shared.Shop.Prices)`. A route's name must match its key exactly: `Server/` or `Save@sever.luau` is an error, so a typo never sends server code somewhere else.
+
+## Routing Folders
+
+A folder named after a route, such as `client/`, sends everything inside it and leaves no folder of its own. Give each feature one for each side it runs on, or route a lone file by [its name](/docs/v2/routing/names). To set a routing folder apart from a feature with the same name, spell it `@server/`.
 
 ## Files Without a Route
 
-The `*` route takes every file no other route matches, so `src/Shop/Prices.luau` lands in `ReplicatedStorage/Shared/Shop`. Without `*`, Rogen leaves such a file out and warns, so a server file that forgets its route never reaches clients.
+The `*` route takes every file no other route matches, as it takes `Prices.luau` above. Without `*`, Rogen leaves such a file out and warns, so a server file that forgets its route never reaches clients.
 
 ## The Outermost Route Wins
 
@@ -75,7 +80,7 @@ Likewise, a `client/` folder under `server/` stays on the server, and an `@clien
 `rogen where` prints where a file lands in the game, and the require that reaches it:
 
 ```
-$ rogen where src/Shop/server/ShopService.luau
-src/Shop/server/ShopService.luau -> ServerScriptService/Shop/ShopService · route server (folder)
+$ rogen where src/Shop/ShopService@server.luau
+src/Shop/ShopService@server.luau -> ServerScriptService/Shop/ShopService · route server (suffix)
   require(game:GetService("ServerScriptService").Shop.ShopService)
 ```

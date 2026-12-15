@@ -3,7 +3,42 @@ title: Multi-Place Games
 description: Set up Rogen for a game with more than one place
 ---
 
-Each place has a config of its own, and shared code is a plain folder that every place lists in its `sourcePaths`. Where a place and the shared folder have a file at the same path, the place's file wins.
+Each place has a config of its own, and shared code is a plain folder that every place lists in its `sourcePaths`. Rogen merges that folder into each place, so shared features land beside the place's own, and a require never has to know which folder a file came from:
+
+<RouteFigure
+	disk={`
+  src/
+    common/
+      Greeter/
+        client/
+          Greeter.client.luau
+        server/
+          Greeter.server.luau
+        shared/
+          Greeting.luau
+    lobby/
+      Welcome/
+        server/
+          Welcome.server.luau
+`}
+	studio={`
+  ReplicatedStorage
+    Shared/
+      Greeter/
+        Greeting
+  ServerScriptService
+    Greeter/
+      Greeter
+    Welcome/
+      Welcome
+  StarterPlayer
+    StarterPlayerScripts
+      Greeter/
+        Greeter
+`}
+/>
+
+Where a place and the shared folder have a file at the same path, the place's file wins.
 
 ## Start a Multi-Place Game
 
@@ -23,12 +58,14 @@ In an empty folder, `rogen init --places` writes a first place, `lobby`, with it
 }
 ```
 
-There is no `default.rogen.json`, so name the place in each command. To serve two places at once, give the second its own `--port`:
+There is no `default.rogen.json`, so name the place in each command:
 
 ```bash
 rogen serve lobby
 rogen build lobby -o lobby.rbxl
 ```
+
+To serve two places at once, give the second its own port, as in `rogen serve match --port 34873`.
 
 ## Add a Place
 
@@ -67,7 +104,7 @@ With `--language roblox-ts`, each place also gets a tsconfig that compiles the s
 }
 ```
 
-Keep `rootDir` at `src`, which holds both source paths, so the compiled files keep their folders. The root `tsconfig.json` holds the shared options and lists each place under `references`, so the editor checks a file against its own place. Rogen reads the `include` and `exclude` of the tsconfig whose `outDir` is a place's `compiledPath`, so a shared file that one place excludes, such as a test that runs in one place only, is left out of that place's project too.
+Keep `rootDir` at `src`, which holds both source paths, so the compiled files keep their folders. The root `tsconfig.json` holds the shared options and lists each place under `references`, so the editor checks a file against its own place. Rogen also reads each place's tsconfig, the one whose `outDir` is the place's `compiledPath`. A shared file that its `include` and `exclude` leave out, such as a test for another place, is left out of that place's project too.
 
 To add a place, after copying the config as above:
 

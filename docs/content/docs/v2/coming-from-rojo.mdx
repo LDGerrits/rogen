@@ -39,7 +39,7 @@ If the project file already mounts feature folders, such as `src/Combat/Server` 
 
 ## Sort by Feature
 
-Then move code into [feature folders](/docs/v2/routing/folders) one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it. `rogen where <file>` prints the new one:
+Then move code into [feature folders](/docs/v2/routing#routing-folders) one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it, and `rogen where <file>` prints the new path. To move the inventory:
 
 ```bash
 mkdir -p src/Inventory/server src/Inventory/client src/Inventory/shared

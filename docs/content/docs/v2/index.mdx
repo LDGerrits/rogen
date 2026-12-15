@@ -4,7 +4,7 @@ description: What Rogen is for, shown on a typical Roblox project
 ---
 
 import { Cards, Card } from "fumadocs-ui/components/card";
-import { BookOpen, History, Rocket, Terminal } from "lucide-react";
+import { ArrowRightLeft, BookOpen, History, Rocket } from "lucide-react";
 
 Rogen is a command-line tool that writes your Rojo project file for you, while Rojo still syncs and builds your game. Here is why that helps.
 
@@ -143,7 +143,7 @@ You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/con
 }
 ```
 
-`rogen serve` and `rogen build` write `default.project.json` from it, then run `rojo serve` and `rojo build` with Rojo's flags. To try it on an existing project, [install Rogen](/docs/v2/installation) and run `rogen init`.
+`rogen serve` and `rogen build` write `default.project.json` from it, then run `rojo serve` and `rojo build` with Rojo's flags. To try it, [install Rogen](/docs/v2/installation), then start a new game or [move a Rojo project](/docs/v2/coming-from-rojo).
 
 ## Next Steps
 
@@ -163,17 +163,17 @@ You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/con
 		Name a folder or file after a route, and Rogen puts it where the route points.
 	</Card>
 	<Card
+		icon={<ArrowRightLeft />}
+		title="Coming from Rojo"
+		href="/docs/v2/coming-from-rojo"
+	>
+		Move a Rojo project to Rogen, then sort it by feature.
+	</Card>
+	<Card
 		icon={<History />}
 		title="Migrating from v1"
 		href="/docs/v1/migrating-to-v2"
 	>
 		Why v2 changed, and how to move a v1 project to it.
-	</Card>
-	<Card
-		icon={<Terminal />}
-		title="Commands"
-		href="/docs/v2/commands"
-	>
-		Rojo's commands through Rogen, and Rogen's own.
 	</Card>
 </Cards>

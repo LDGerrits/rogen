@@ -84,4 +84,6 @@ A route in an init script's name moves only the script, not its folder, so each 
 `}
 />
 
-To move the whole folder, route the folder. A plain `init.luau` makes its folder a script only where its own route puts it, `*` unless something routes it. Elsewhere the folder is a plain Folder, so the script reaches a server-only child by its full path, such as `ServerScriptService.Shop.ShopService`.
+To move the whole folder, route the folder instead.
+
+A plain `init.luau` is routed like any other file: to `*`, unless a folder around it carries a route. Its folder becomes a script only there. Where the folder's other files land, such as ServerScriptService, it stays a plain Folder, so the script reaches them by their full path, such as `ServerScriptService.Shop.ShopService`, not through `script`.
