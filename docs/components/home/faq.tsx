@@ -33,7 +33,7 @@ export function Faq() {
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							ROSS Discord
+							Roblox OSS Discord
 						</a>
 						.
 					</p>
