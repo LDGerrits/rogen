@@ -2447,6 +2447,10 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	font-size: clamp(28px, 2.8vw, 40px);
 	line-height: 1.1;
 }
+.home .qband .mute {
+	display: block;
+	opacity: 0.55;
+}
 .home .quotes {
 	display: grid;
 	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);

@@ -7,7 +7,8 @@ export function Testimonials() {
 			<div className="wrap">
 				<span className="label rv">In use</span>
 				<h2 id="q-h" className="rv" style={delay(60)}>
-					What developers say
+					Trusted by studios.{" "}
+					<span className="mute">In their own words.</span>
 				</h2>
 				<div className="quotes">
 					{QUOTES.map((q, i) => (

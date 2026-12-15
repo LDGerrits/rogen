@@ -14,7 +14,8 @@ import {
 import { siteDescription, siteUrl, socials } from "./shared";
 
 const url = (href: string) => (href.startsWith("/") ? siteUrl + href : href);
-const heading = (head: Head) => `## ${head.title} ${head.muted}`;
+const heading = (head: Head) =>
+	`## ${head.title}${head.muted ? ` ${head.muted}` : ""}`;
 const item = ({ title, text, href }: Item) =>
 	`### ${title}\n\n${text} [Learn more](${url(href)})`;
 
@@ -84,11 +85,11 @@ ${heading(AGENTS)}
 
 ${AGENTS.items.map(item).join("\n\n")}
 
-## What developers say
+## Trusted by studios. In their own words.
 
 ${QUOTES.map((q) => `> ${q.quote}\n>\n> ${q.author}, ${q.role}`).join("\n\n")}
 
-## ${FAQ.title} ${FAQ.muted}
+${heading(FAQ)}
 
 ${FAQ.items.map(([question, answer]) => `### ${question}\n\n${answer}`).join("\n\n")}
 
