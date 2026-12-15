@@ -61,8 +61,8 @@ import tsParser from "@typescript-eslint/parser";
 
 const features = ["inventory", "shop"];
 const sharedFeatures = ["util"];
-const server = ["src/**/server/**", "src/**/*@server.*"];
-const client = ["src/**/client/**", "src/**/*@client.*"];
+const server = ["src/**/server/**", "src/**/*@server.*", "src/**/*.server.*"];
+const client = ["src/**/client/**", "src/**/*@client.*", "src/**/*.client.*"];
 
 const at = (globs) => globs.map((glob) => `./${glob}`);
 const featureZones = features.map((feature) => ({
