@@ -1,7 +1,7 @@
 import { withRobloxTs } from "../../toolchain/__tests__/workspaces.js";
 import { WorkspaceSpec } from "./init-fixtures.js";
 import {
-	LUAU_ROUTES,
+	STANDARD_ROUTES,
 	ProjectSpec,
 	luau,
 	withPackages,
@@ -46,7 +46,7 @@ describe("TreePlan", () => {
 				servePort: 34872,
 				globIgnorePaths: ["**/*.spec.luau"],
 				sourcePaths: ["src"],
-				routes: LUAU_ROUTES,
+				routes: STANDARD_ROUTES,
 			});
 			expect(files.notes).toEqual([]);
 			expect(files.nextSteps.edits).not.toContainEqual(

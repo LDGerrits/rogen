@@ -26,22 +26,21 @@ rogen serve
 
 ## Add a Feature
 
-Code imports by relative path, as in any TypeScript project:
+A feature is a folder, routed as in Luau, and its files import each other by relative path:
 
 <RouteFigure
 	disk={`
   src/
     inventory/
       client/
-        inventory-hud.client.ts
-      server/
-        inventory-service.ts
-      shared/
-        inventory-types.ts
+        inventory-controller.client.ts
+        inventory-hud.tsx
+      inventory-service@server.ts
+      inventory-types.ts
 `}
 	studio={`
   ReplicatedStorage
-    shared/
+    Shared/
       inventory/
         inventory-types
   ServerScriptService
@@ -50,18 +49,31 @@ Code imports by relative path, as in any TypeScript project:
   StarterPlayer
     StarterPlayerScripts
       inventory/
+        inventory-controller
         inventory-hud
 `}
 />
 
 ## Packages
 
-`init` mounts `@rbxts`. Another scope, such as `@rbxts-js` for React, needs a mount of its own, and with pnpm, hoist the scopes side by side with `publicHoistPattern: ["@rbxts*"]` in `pnpm-workspace.yaml`:
+`init` mounts `@rbxts` inside `ReplicatedStorage/rbxts_include`, where the compiled code looks for it. Another scope, such as `@rbxts-js` for React, needs a mount of its own beside it:
 
 ```json title="default.rogen.json"
-"node_modules": {
-	"$className": "Folder",
-	"@rbxts": { "$path": "node_modules/@rbxts" },
-	"@rbxts-js": { "$path": "node_modules/@rbxts-js" }
+{
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"rbxts_include": {
+				"$path": "include",
+				"node_modules": {
+					"$className": "Folder",
+					"@rbxts": { "$path": "node_modules/@rbxts" },
+					"@rbxts-js": { "$path": "node_modules/@rbxts-js" }
+				}
+			}
+		}
+	}
 }
 ```
+
+With pnpm, also hoist the scopes side by side with `publicHoistPattern: ["@rbxts*"]` in `pnpm-workspace.yaml`.

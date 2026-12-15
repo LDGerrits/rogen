@@ -960,7 +960,9 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	left: 0;
 	top: 320px;
 	z-index: 3;
-	width: 568px;
+	/* its right edge falls in Studio's dark gutter between the viewport (570px)
+	   and the Explorer (575px), so rounding never shows a sliver of the viewport */
+	width: 573px;
 	height: 380px;
 	background: #1f1f1f;
 	box-shadow:
@@ -1578,7 +1580,7 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	pointer-events: none;
 }
 
-/* sections: a boxed label, then a two-line heading whose second line is muted */
+/* sections: a boxed label, then a one-sentence heading */
 .home .sec {
 	padding: var(--sec) 0;
 }
@@ -1599,10 +1601,6 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	font-size: clamp(32px, 3.4vw, 48px);
 	line-height: 1.08;
 }
-.home .shead .mute {
-	display: block;
-	color: var(--ink-3);
-}
 .home .shead.wide {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 26em);
@@ -1618,18 +1616,17 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	line-height: 1.55;
 }
 
-/* surfaces: stone paper, a warm panel for the first grid, one deep teal block for the story and the agents,
-   then one calm brand band for the quotes. Yellow stays a small accent. */
+/* surfaces, after Docker's: the page's own ground, one deep block for the story and the agents,
+   and one loud yellow band for the quotes */
 .home {
 	--dz: #0b1e22;
 	--dz-card: #11292e;
-	--band: #0e3b3c;
-	--band-ink: #f2ebd9;
+	--band: #ffcc4d;
+	--band-ink: #10262b;
 }
 .dark .home {
-	--dz: #0f282d;
-	--dz-card: #143439;
-	--band: #0f3f3a;
+	--dz: #071518;
+	--dz-card: #0d2125;
 }
 .home .why {
 	padding: calc(var(--sec) * 0.7) 0 calc(var(--sec) * 0.8);
@@ -1653,8 +1650,6 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	padding: 28px 32px 0;
 	overflow: hidden;
 	border-bottom: 1px solid var(--line-2);
-	-webkit-mask: linear-gradient(#000 84%, transparent);
-	mask: linear-gradient(#000 84%, transparent);
 }
 .home .card-art > div > .ide-win,
 .home .card-art > .ide-win {
@@ -1784,6 +1779,16 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 .home .faq-list {
 	list-style: none;
 }
+.home .faq-ask {
+	margin-top: var(--s3);
+	color: var(--ink-2);
+}
+.home .faq-ask a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-color: var(--line-2);
+}
 .home .faq-item.sa-item button {
 	display: flex;
 	align-items: center;
@@ -1815,9 +1820,46 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 .home .faq-item[data-open] .faq-mark::after {
 	transform: rotate(0deg);
 }
-/* agents: separate tiles on the dark block */
+/* agents: separate tiles on the dark block, the several-agents one large beside the other two */
 .home .ag-cards {
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 	gap: var(--s3);
+}
+.home .ag-cards .card:nth-child(2) {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+}
+.home .ag-cards .card:nth-child(2) .card-art {
+	flex: 1;
+	height: auto;
+	min-height: 300px;
+	padding: 40px 48px 0;
+}
+.home .ag-cards .card:nth-child(2) .agw {
+	max-width: 620px;
+}
+.home .ag-cards .card:nth-child(2) .aw {
+	left: calc((2 - var(--k)) * 30px);
+	right: calc((2 - var(--k)) * 30px);
+	top: calc(var(--k) * 60px);
+	bottom: 0;
+}
+.home .ag-cards .card:nth-child(2) .aw .ide-win {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+.home .ag-cards .card:nth-child(2) .aw .ide-code {
+	flex: 1;
+	height: auto;
+	font-size: 12.5px;
+	line-height: 20px;
+}
+.home .ag-cards .card:nth-child(2) h3 {
+	font-size: clamp(22px, 2vw, 28px);
+}
+.home .ag-cards .card:not(:nth-child(2)) .card-art {
+	height: 230px;
 }
 .home .ag-cards .card {
 	border-radius: 16px;
@@ -2440,7 +2482,7 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 }
 .home .qband .label {
 	color: var(--band-ink);
-	box-shadow: inset 0 0 0 1px rgb(242 235 217 / 0.3);
+	box-shadow: inset 0 0 0 1px rgb(16 38 43 / 0.35);
 }
 .home .qband h2 {
 	margin-top: var(--s2);
@@ -2460,8 +2502,7 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	gap: var(--s5);
 	padding: clamp(24px, 3vw, 40px);
 	border-radius: 16px;
-	background: rgb(242 235 217 / 0.06);
-	box-shadow: inset 0 0 0 1px rgb(242 235 217 / 0.12);
+	background: rgb(255 255 255 / 0.32);
 }
 .home .quotes p {
 	color: var(--band-ink);
@@ -2476,24 +2517,36 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	line-height: 1.22;
 	letter-spacing: -0.02em;
 }
+/* who said it: the studio's own mark beside its name, which links to the studio */
 .home cite {
 	display: grid;
-	gap: 2px;
-	font: 400 13px/1.6 var(--mono);
+	grid-template-columns: 44px minmax(0, 1fr);
+	column-gap: 14px;
+	align-items: center;
+	font: 400 13px/1.5 var(--mono);
 	font-style: normal;
-	color: rgb(242 235 217 / 0.65);
+	color: rgb(16 38 43 / 0.7);
+}
+/* each studio's mark in one colour, cut out of the band's ink */
+.home .q-logo {
+	grid-row: 1 / span 2;
+	width: 44px;
+	height: 44px;
+	background: var(--band-ink);
+	mask: var(--logo) center / contain no-repeat;
 }
 .home cite a {
 	justify-self: start;
 	color: var(--band-ink);
-	font-weight: 600;
-	background: linear-gradient(var(--acc), var(--acc)) 0 100% / 0 1px no-repeat;
-	padding-bottom: 1px;
-	transition: background-size 0.35s var(--snap);
+	font: 600 16px/1.4 var(--sans);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
+	transition: text-decoration-thickness 0.2s var(--snap);
 }
 @media (hover: hover) and (pointer: fine) {
 	.home cite a:hover {
-		background-size: 100% 1px;
+		text-decoration-thickness: 2px;
 	}
 }
 
@@ -2630,6 +2683,24 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	.home .cards,
 	.home .quotes {
 		grid-template-columns: minmax(0, 1fr);
+	}
+	.home .ag-cards .card:nth-child(2) {
+		grid-row: auto;
+	}
+	.home .ag-cards .card:nth-child(2) .card-art {
+		flex: none;
+		min-height: 0;
+		height: 300px;
+		padding: 28px 32px 0;
+	}
+	.home .ag-cards .card:nth-child(2) .aw {
+		left: calc((2 - var(--k)) * 18px);
+		right: calc((2 - var(--k)) * 18px);
+		top: calc(var(--k) * 34px);
+	}
+	.home .ag-cards .card:nth-child(2) .aw .ide-code {
+		font-size: 10.5px;
+		line-height: 16px;
 	}
 	.home .why-cards .card + .card {
 		box-shadow: inset 0 1px var(--line-2);

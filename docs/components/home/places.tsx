@@ -69,7 +69,6 @@ export function Places() {
 					id="places-h"
 					label={PLACES.label}
 					title={PLACES.title}
-					muted={PLACES.muted}
 				/>
 				<div className="pl-in">
 					<ol className="pl-points">

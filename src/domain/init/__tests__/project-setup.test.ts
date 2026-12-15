@@ -8,8 +8,7 @@ import {
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { WorkspaceSpec, directory, directoryOf } from "./init-fixtures.js";
 import {
-	LUAU_ROUTES,
-	ROBLOX_TS_ROUTES,
+	STANDARD_ROUTES,
 	luau,
 	withPackages,
 	askProject,
@@ -649,7 +648,7 @@ describe("ProjectSetup plan", () => {
 	it("should write the starting routes explicitly", async () => {
 		const config = configOf(await plan());
 
-		expect(config.routes).toEqual(LUAU_ROUTES);
+		expect(config.routes).toEqual(STANDARD_ROUTES);
 	});
 
 	it("should write fields in pipeline order", async () => {
@@ -759,13 +758,12 @@ describe("ProjectSetup plan", () => {
 		const routesOf = async (language: WorkspaceSpec["language"]) =>
 			configOf(await plan({ workspace: { ...luau, language } })).routes;
 
-		it("should write the standard routes with lowercase keys for luau", async () => {
-			expect(await routesOf("luau")).toEqual(LUAU_ROUTES);
-		});
-
-		it("should write the standard routes with lowercase keys for roblox-ts", async () => {
-			expect(await routesOf("roblox-ts")).toEqual(ROBLOX_TS_ROUTES);
-		});
+		it.each(["luau", "roblox-ts"] as const)(
+			"should write the standard routes with lowercase keys for %s",
+			async (language) => {
+				expect(await routesOf(language)).toEqual(STANDARD_ROUTES);
+			}
+		);
 	});
 
 	it("should take the one folder that holds code as the source path", async () => {
@@ -1012,7 +1010,7 @@ describe("ProjectSetup plan, second config files", () => {
 			name: "my-game",
 			globIgnorePaths: ["**/*.spec.luau"],
 			sourcePaths: ["src"],
-			routes: LUAU_ROUTES,
+			routes: STANDARD_ROUTES,
 		});
 		expect(contentOf(planned, "release.rogen.json")).not.toHaveProperty(
 			"compiledPath"

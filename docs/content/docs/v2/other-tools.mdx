@@ -1,0 +1,22 @@
+---
+title: Other Tools
+description: Use Rogen with Argon, luau-lsp and the other tools around Rojo
+---
+
+Rogen writes a plain Rojo project file, so a tool that reads one works as before. The project file is git-ignored, so on a fresh clone run `rogen write` before such a tool needs it.
+
+## Other Sync Tools
+
+To sync with Argon or another tool instead of Rojo, keep the project file current while that tool serves it:
+
+```bash
+rogen write --watch
+```
+
+## Tools That Read the Project File
+
+luau-lsp builds its sourcemap from the project file, as [Using Luau](/docs/v2/luau) shows. A tool that reads a `sourcemap.json` instead, such as Darklua or the [lint rule](/docs/v2/linting), gets one from `rogen sourcemap`, which takes `rojo sourcemap`'s flags.
+
+## Tools That Run Rojo
+
+A tool that runs `rojo` itself skips Rogen, so its project file goes stale. Point it at `rogen` instead, which takes the same commands and flags. rbx-forge, for example, takes `rojoAlias: "rogen"`.

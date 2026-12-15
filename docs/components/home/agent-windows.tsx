@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { FileIcon, VsCodeWindow } from "../ide";
+import { named } from "./inventory";
 import { useLang, type Lang } from "./lang";
 
 const AGENTS: {
@@ -14,13 +15,13 @@ const AGENTS: {
 		feature: "combat",
 		colour: "--agent-1",
 		file: {
-			luau: "combat-service@server.luau",
+			luau: "CombatService@server.luau",
 			ts: "combat-service@server.ts",
 		},
 		code: {
 			luau: `local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local CombatTypes = require(ReplicatedStorage.shared.combat["combat-types"])
+local CombatTypes = require(ReplicatedStorage.Shared.Combat.CombatTypes)
 
 local CombatService = {}
 
@@ -46,13 +47,13 @@ export function dealDamage(target: Model, hit: Hit) {
 		feature: "inventory",
 		colour: "--agent-2",
 		file: {
-			luau: "inventory-service@server.luau",
+			luau: "InventoryService@server.luau",
 			ts: "inventory-service@server.ts",
 		},
 		code: {
 			luau: `local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ItemCatalog = require(ReplicatedStorage.shared.inventory["item-catalog"])
+local ItemCatalog = require(ReplicatedStorage.Shared.Inventory.ItemCatalog)
 
 local InventoryService = {}
 local bags: { [Player]: { string } } = {}
@@ -81,14 +82,14 @@ export function give(player: Player, itemId: string) {
 		feature: "shop › client",
 		colour: "--agent-3",
 		file: {
-			luau: "shop-controller.luau",
+			luau: "ShopController.luau",
 			ts: "shop-controller.ts",
 		},
 		code: {
 			luau: `local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ShopTypes = require(ReplicatedStorage.shared.shop["shop-types"])
+local ShopTypes = require(ReplicatedStorage.Shared.Shop.ShopTypes)
 
 local ShopController = {}
 
@@ -262,7 +263,8 @@ export function AgentStack() {
 							</span>
 						</div>
 						<div className="ide-crumbs">
-							src › {agent.feature} › {agent.file[lang]}
+							src › {named(agent.feature, lang)} ›{" "}
+							{agent.file[lang]}
 						</div>
 						<ol
 							className="ide-code"

@@ -59,6 +59,12 @@ describe("affectedChecks", () => {
 		expect(checks.lint).toEqual([]);
 	});
 
+	it("should leave the docs site's code to its own lint", () => {
+		expect(
+			checksOf("docs/components/home/copy.ts", "scripts/check.ts").lint
+		).toEqual(["scripts/check.ts"]);
+	});
+
 	it("should run the cases and end-to-end tests named after a changed module", () => {
 		const checks = checksOf("src/domain/syncback/mirror-planner.ts");
 

@@ -32,12 +32,12 @@
 
 ## Why Rogen?
 
-- **Organize by feature** — Group all code, UI, and assets for a specific feature in one place. This gives you high cohesion, better scalability, fewer merge conflicts, and features that are simple to maintain or delete.
+- **Organize by feature** — Everything a feature needs sits in one folder, from server to client, so you change or delete a feature in one place.
 - **Enforce boundaries** — Keep coupling low with a linter. Every path names its feature, so a [lint rule](https://rogen-roblox.vercel.app/docs/v2/linting) can stop one feature from requiring another.
-- **Multi-place games** — Write shared code once and use it in every place. When one place needs something different, add a file with the same name to that place's folder, and it replaces the shared one there.
+- **Multi-place games** — Write shared code once and use it in every place. When one place needs something different, add a file at the same path in that place's folder, and it replaces the shared one there.
 - **Still Rojo** — Rogen runs the Rojo commands you use, with the same flags. One tool, and nothing to relearn.
 
-## Built for agents
+## Made for coding agents
 
 When an agent works on a feature, everything it needs is in one folder, from server to client. It spends its context on your task instead of searching the codebase.
 
@@ -96,7 +96,7 @@ Yes and no. You run `rogen` instead of `rojo`, but Rojo still does the syncing a
 
 #### Does Rogen work with Argon?
 
-Yes, for syncing your files into Studio. Run `rogen write --watch` and serve with Argon. To bring Studio changes back, save the place and run `rogen syncback --input game.rbxl`. With Rojo, it's one command: `rogen serve` keeps the project file current and serves it.
+Yes, for syncing your files into Studio. Run `rogen write --watch` and serve with Argon. To bring Studio changes back, save the place and run `rogen syncback --input game.rbxl`. With Rojo, it's one command: `rogen serve` keeps the project file current and serves it. [Other Tools](https://rogen-roblox.vercel.app/docs/v2/other-tools) covers Argon and the other tools around Rojo.
 
 #### Can I use Rogen in an existing Rojo project?
 

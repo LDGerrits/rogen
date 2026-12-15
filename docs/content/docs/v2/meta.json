@@ -9,7 +9,6 @@
 		"coming-from-rojo",
 		"---Routing---",
 		"routing/index",
-		"routing/folders",
 		"routing/names",
 		"routing/patterns",
 		"routing/skipping-folders",
@@ -18,15 +17,16 @@
 		"luau",
 		"roblox-ts",
 		"multi-place",
+		"syncback",
+		"other-tools",
 		"architectures",
 		"linting",
-		"syncback",
 		"agents",
 		"---Reference---",
 		"commands",
-		"output",
 		"config",
 		"diagnostics",
+		"output",
 		"changelog"
 	]
 }

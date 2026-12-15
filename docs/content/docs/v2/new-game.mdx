@@ -16,14 +16,14 @@ In an empty folder, run:
 rogen init
 ```
 
-It asks for the language, Luau or roblox-ts, and whether the game is a single place or multi-place. It writes the config, a small sample game, and a pin for Rojo in your tool manager's file, such as `rokit.toml`. If Rojo is on your `PATH` and no tool manager is installed, it leaves Rojo alone. To change where code goes, edit the config's [`routes`](/docs/v2/routing). To add packages, see [The Tree](/docs/v2/routing/tree).
+It asks for the language, Luau or roblox-ts, and whether the game is a single place or multi-place. It writes the config, a small sample game, and a pin for Rojo in your tool manager's file, such as `rokit.toml`. If Rojo is on your `PATH` and no tool manager is installed, it leaves Rojo alone. To change where code goes, edit the config's [`routes`](/docs/v2/routing). To add packages, see [Packages and the Tree](/docs/v2/routing/tree).
 
 </Step>
 
 <Step>
 ### Install Rojo
 
-Install the Rojo your config pins and its Studio plugin. If your tool manager is Aftman or Foreman, run `aftman install` or `foreman install` instead of `rokit install`.
+Install the Rojo that `rogen init` pinned, and its Studio plugin. If your tool manager is Aftman or Foreman, run `aftman install` or `foreman install` instead of `rokit install`.
 
 ```bash
 rokit install
@@ -35,12 +35,14 @@ rogen plugin install
 <Step>
 ### Open the Editor
 
-In a Luau game, open the folder in VS Code with the luau-lsp extension. After you clone the game, run `rogen write` first, so luau-lsp finds the project file. See [Using Luau](/docs/v2/luau#the-editor).
+In a Luau game, open the folder in VS Code with the luau-lsp extension, as [Using Luau](/docs/v2/luau#the-editor) shows.
 
 </Step>
 
 <Step>
 ### Sync Into Studio
+
+In a roblox-ts game, first run `npm run watch` in a terminal of its own, so the TypeScript compiles as you edit. See [Using roblox-ts](/docs/v2/roblox-ts).
 
 ```bash
 rogen serve

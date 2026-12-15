@@ -1,17 +1,9 @@
 ---
-title: Architectures
-description: Folder layouts that work well with Rogen
+title: Layering Features
+description: Put feature folders in layers when a codebase grows
 ---
 
-Your folder layout is yours to choose. Two work well with Rogen.
-
-## Feature Folders
-
-Give each feature one folder, with a routing folder for each side it runs on, as [Routing Folders](/docs/v2/routing/folders) shows.
-
-## Layers
-
-A larger codebase can put the feature folders inside layers, where each layer requires only the layers below it:
+[Feature folders](/docs/v2/routing#routing-folders) are enough for most games. A larger codebase can put them inside layers, where each layer requires only the layers below it:
 
 <RouteFigure
 	disk={`
@@ -71,4 +63,6 @@ A larger codebase can put the feature folders inside layers, where each layer re
 `}
 />
 
-`Base` knows nothing about Roblox or your game, such as a signal class, and `Platform` knows Roblox but not your game, such as a MarketplaceService wrapper, so both would work in another game. `Core` holds the features others depend on, such as the player. `Features` holds the rest, and a feature requires `Core`, `Platform` and `Base`, never another feature. `App` starts the game and wires the features together, and nothing requires it. [Linting](/docs/v2/linting) shows a rule that enforces this.
+`Base` knows nothing about Roblox or your game, such as a signal class, and `Platform` knows Roblox but not your game, such as a MarketplaceService wrapper, so both would work in another game. `Core` holds the features others depend on, such as the player. `Features` holds the rest, and a feature requires `Core`, `Platform` and `Base`, never another feature. `App` starts the game and wires the features together, and nothing requires it.
+
+The [lint rule](/docs/v2/linting) keeps the features apart when its `featureRoots` name the `Features` folders, such as `ServerScriptService.Features`. It doesn't check the order of the layers, so keep to it in review.
