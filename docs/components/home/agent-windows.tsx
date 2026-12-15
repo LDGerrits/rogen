@@ -20,7 +20,7 @@ const AGENTS: {
 		code: {
 			luau: `local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local CombatTypes = require(ReplicatedStorage.shared.combat["combat-types"])
+local CombatTypes = require(ReplicatedStorage.Shared.combat["combat-types"])
 
 local CombatService = {}
 
@@ -52,7 +52,7 @@ export function dealDamage(target: Model, hit: Hit) {
 		code: {
 			luau: `local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ItemCatalog = require(ReplicatedStorage.shared.inventory["item-catalog"])
+local ItemCatalog = require(ReplicatedStorage.Shared.inventory["item-catalog"])
 
 local InventoryService = {}
 local bags: { [Player]: { string } } = {}
@@ -88,7 +88,7 @@ export function give(player: Player, itemId: string) {
 			luau: `local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ShopTypes = require(ReplicatedStorage.shared.shop["shop-types"])
+local ShopTypes = require(ReplicatedStorage.Shared.shop["shop-types"])
 
 local ShopController = {}
 

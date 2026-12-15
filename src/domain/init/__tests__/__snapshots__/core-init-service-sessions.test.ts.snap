@@ -297,8 +297,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Runs     git init
@@ -314,7 +314,7 @@ asked: true
 gitInit: true
 summary:
   Project: roblox-ts, single place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 directories:
@@ -337,8 +337,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {
@@ -839,8 +839,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md, src/
   description| Runs     git init
@@ -859,7 +859,7 @@ asked: true
 gitInit: true
 summary:
   Project: roblox-ts, single place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 notes:
@@ -884,8 +884,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {
@@ -2358,8 +2358,8 @@ select (no id): Set up Rogen in this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md, src/
   description| Runs     git init
@@ -2376,7 +2376,7 @@ gitInit: true
 liftedFrom: default.project.json
 summary:
   Project: roblox-ts, single place, from default.project.json
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 notes:
@@ -2400,8 +2400,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {
@@ -2633,8 +2633,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2651,7 +2651,7 @@ asked: true
 gitInit: true
 summary:
   Project: roblox-ts, single place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 moves:
@@ -2676,8 +2676,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {
@@ -2703,8 +2703,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2724,8 +2724,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2749,8 +2749,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2767,7 +2767,7 @@ asked: true
 gitInit: true
 summary:
   Project: roblox-ts, single place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 moves:
@@ -2792,8 +2792,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {
@@ -2819,8 +2819,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2844,8 +2844,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2865,8 +2865,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2887,8 +2887,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -2905,7 +2905,7 @@ asked: true
 gitInit: true
 summary:
   Project: roblox-ts, single place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 moves:
@@ -2930,8 +2930,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {
@@ -2957,8 +2957,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -3040,8 +3040,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -3065,8 +3065,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -3083,7 +3083,7 @@ asked: true
 gitInit: true
 summary:
   Project: roblox-ts, single place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 moves:
@@ -3108,8 +3108,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {
@@ -3135,8 +3135,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore, AGENTS.md
   description| Renames  src/Inventory/Server → server
@@ -3160,8 +3160,8 @@ select (no id): Create this project?
   description| src
   description|   server       → ServerScriptService
   description|   client       → StarterPlayer/StarterPlayerScripts
-  description|   shared       → ReplicatedStorage/shared
-  description|   other files  → ReplicatedStorage/shared
+  description|   shared       → ReplicatedStorage/Shared
+  description|   other files  → ReplicatedStorage/Shared
   description| 
   description| Writes   default.rogen.json, .gitignore
   description| Renames  src/Inventory/Server → server
@@ -3178,7 +3178,7 @@ asked: true
 gitInit: true
 summary:
   Project: roblox-ts, single place
-  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
 configs:
   default.rogen.json
 moves:
@@ -3202,8 +3202,8 @@ file default.rogen.json
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
   |   "compiledPath": "out",
   |   "tree": {

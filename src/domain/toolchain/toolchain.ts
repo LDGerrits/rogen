@@ -130,7 +130,6 @@ export interface Language {
 	readonly compiler?: Compiler;
 	readonly present: boolean;
 	readonly reservedFolders: readonly string[];
-	readonly sharedName: string;
 	/** A starter's folder that becomes an instance, such as a feature. */
 	featureName(word: string): string;
 

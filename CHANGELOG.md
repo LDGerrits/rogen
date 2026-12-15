@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `rogen init` for roblox-ts sends shared code to `ReplicatedStorage/Shared`, as it does for Luau and as Rojo's own starter does. Projects that already have a config keep their routes.
+
 ### Fixed
 
 - Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.

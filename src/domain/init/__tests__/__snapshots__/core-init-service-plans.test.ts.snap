@@ -1571,9 +1571,8 @@ exports[`CoreInitService plans init/roblox-ts-default-out-dir should plan 1`] = 
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from out, where roblox-ts compiles to.
@@ -1585,7 +1584,7 @@ exports[`CoreInitService plans init/roblox-ts-default-out-dir should plan 1`] = 
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1
++ file default.rogen.json -> 4e4227b6
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules"
 `;
@@ -1616,9 +1615,8 @@ exports[`CoreInitService plans init/roblox-ts-starter-existing-project should pl
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after   default.rogen.json
 - 2 lines
 @@ after notes:
@@ -1633,7 +1631,7 @@ exports[`CoreInitService plans init/roblox-ts-starter-existing-project should pl
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1"
++ file default.rogen.json -> 4e4227b6"
 `;
 
 exports[`CoreInitService plans init/roblox-ts-starter-fails should plan 1`] = `
@@ -1846,9 +1844,8 @@ exports[`CoreInitService plans init/routing-roblox-ts should plan 1`] = `
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after   default.rogen.json
 + moves:
 +   src/Inventory/Server -> src/Inventory/server (to match the route "server")
@@ -1863,7 +1860,7 @@ exports[`CoreInitService plans init/routing-roblox-ts should plan 1`] = `
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1
++ file default.rogen.json -> 4e4227b6
 @@ after == written (dry run)
 + move src/Inventory/Server -> src/Inventory/server
 @@ after == ran
@@ -2087,9 +2084,8 @@ exports[`CoreInitService plans init/tsconfig-extends-and-files should plan 1`] =
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from out, where roblox-ts compiles to.
@@ -2101,7 +2097,7 @@ exports[`CoreInitService plans init/tsconfig-extends-and-files should plan 1`] =
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1
++ file default.rogen.json -> 4e4227b6
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules"
 `;
@@ -2112,9 +2108,8 @@ exports[`CoreInitService plans init/tsconfig-not-json should plan 1`] = `
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from out, where roblox-ts compiles to.
@@ -2126,7 +2121,7 @@ exports[`CoreInitService plans init/tsconfig-not-json should plan 1`] = `
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1"
++ file default.rogen.json -> 4e4227b6"
 `;
 
 exports[`CoreInitService plans init/wally should plan 1`] = `
@@ -2633,9 +2628,8 @@ exports[`CoreInitService plans init-output/roblox-ts should plan 1`] = `
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from dist-ts, where roblox-ts compiles to.
@@ -2647,7 +2641,7 @@ exports[`CoreInitService plans init-output/roblox-ts should plan 1`] = `
 + file .gitignore -> 01dbfca3
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 51d4d962
++ file default.rogen.json -> 97d2f667
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules"
 `;
@@ -3187,35 +3181,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 2dbb8ae1
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     }
-  |   }
-  | }
-
 == 2df7a057
   | {
   |   "name": "my-game",
@@ -3395,7 +3360,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 51d4d962
+== 4e4227b6
   | {
   |   "name": "my-game",
   |   "sourcePaths": [
@@ -3404,10 +3369,10 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
-  |   "compiledPath": "dist-ts",
+  |   "compiledPath": "out",
   |   "tree": {
   |     "$className": "DataModel",
   |     "ReplicatedStorage": {
@@ -3841,6 +3806,35 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | 	return \`Hello, {who}!\`
   | end
   | 
+
+== 97d2f667
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "dist-ts",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
 
 == 98075ee0
   | {

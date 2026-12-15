@@ -10,6 +10,8 @@ const ROUTES: readonly { id: StandardRouteId; target?: string }[] = [
 	{ id: "shared" },
 ];
 
+const SHARED_TARGET = "ReplicatedStorage/Shared";
+
 export const STANDARD_ROUTE_IDS: readonly string[] = ROUTES.map(({ id }) => id);
 
 type KeyCase = "lower" | "upper";
@@ -37,7 +39,7 @@ export class StartingRoutes {
 	}
 
 	get sharedTarget(): string {
-		return `ReplicatedStorage/${this.language.sharedName}`;
+		return SHARED_TARGET;
 	}
 
 	get fallbackTarget(): string {

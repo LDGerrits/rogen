@@ -39,7 +39,7 @@ const LAYOUT = `src/
     item-catalog.luau`;
 const TARGETS = `StarterPlayer/StarterPlayerScripts/inventory/inventory-controller
 ServerScriptService/inventory/inventory-service
-ReplicatedStorage/shared/inventory/item-catalog`;
+ReplicatedStorage/Shared/inventory/item-catalog`;
 
 /** The home page as Markdown, for agents and crawlers that read text. */
 export function homeMarkdown() {

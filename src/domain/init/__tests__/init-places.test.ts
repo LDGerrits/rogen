@@ -283,8 +283,8 @@ describe("init for a multi-place game", () => {
 					routes: {
 						server: "ServerScriptService",
 						client: "StarterPlayer/StarterPlayerScripts",
-						shared: "ReplicatedStorage/shared",
-						"*": "ReplicatedStorage/shared",
+						shared: "ReplicatedStorage/Shared",
+						"*": "ReplicatedStorage/Shared",
 					},
 				},
 			});

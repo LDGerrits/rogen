@@ -65,7 +65,7 @@ export const STUDIO: StudioRow[] = [
 	["PluginGuiService", 0, "PluginGuiService", "shut"],
 	["ReplicatedFirst", 0, "ReplicatedFirst", ""],
 	["ReplicatedStorage", 0, "ReplicatedStorage", "open"],
-	["shared", 1, "Folder", "open"],
+	["Shared", 1, "Folder", "open"],
 	["inventory", 2, "Folder", "open"],
 	["item-catalog", 3, "ModuleScript", ""],
 	["item-rarity", 3, "ModuleScript", ""],

@@ -44,8 +44,8 @@ export const WHY: Head & { items: Item[] } = {
 export const ROUTES: [key: string, target: string][] = [
 	["server", "ServerScriptService"],
 	["client", "StarterPlayer/StarterPlayerScripts"],
-	["shared", "ReplicatedStorage/shared"],
-	["*", "ReplicatedStorage/shared"],
+	["shared", "ReplicatedStorage/Shared"],
+	["*", "ReplicatedStorage/Shared"],
 ];
 
 export const ROUTING: Head & { steps: Item[] } = {

@@ -26,7 +26,7 @@ const stepsFor = (lang: Lang): Step[] => {
 	const extra: [caption: string, label: string][] = [
 		[
 			"Config",
-			"default.rogen.json with four routes: server to ServerScriptService, client to StarterPlayer/StarterPlayerScripts, and shared and * to ReplicatedStorage/shared.",
+			"default.rogen.json with four routes: server to ServerScriptService, client to StarterPlayer/StarterPlayerScripts, and shared and * to ReplicatedStorage/Shared.",
 		],
 		[
 			"Feature",
@@ -38,7 +38,7 @@ const stepsFor = (lang: Lang): Step[] => {
 		],
 		[
 			"Sync",
-			"In Roblox Studio, the Rojo plugin connects to my-game, and the Explorer fills with an inventory folder under ReplicatedStorage/shared, ServerScriptService and StarterPlayerScripts, each holding that side's scripts.",
+			"In Roblox Studio, the Rojo plugin connects to my-game, and the Explorer fills with an inventory folder under ReplicatedStorage/Shared, ServerScriptService and StarterPlayerScripts, each holding that side's scripts.",
 		],
 	];
 	return ROUTING.steps.map((step, i) => ({

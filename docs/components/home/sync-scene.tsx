@@ -13,7 +13,7 @@ const SYNCED: StudioRow[] = [
 ];
 // Rows Rojo adds on connect, in the order they arrive.
 const ARRIVE = new Set([
-	"shared",
+	"Shared",
 	"inventory",
 	"item-catalog",
 	"item-rarity",
