@@ -14,7 +14,8 @@ export const gitConfig = {
 
 export const socials = {
 	github: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
-	discord:
+	discord: "https://discord.gg/Qm3JNyEc32",
+	discordThread:
 		"https://discord.com/channels/385151591524597761/1503801029232295996",
 	twitter: "https://x.com/playfullygames",
 	devforum:
