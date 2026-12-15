@@ -13,7 +13,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { FileIcon } from "../ide";
-import { L } from "./inventory";
+import { L, N, pascal } from "./inventory";
 import { LangSwitch } from "./lang-switch";
 import { STUDIO_ICONS } from "./studio-icons";
 
@@ -127,7 +127,9 @@ function StudioItem({
 		>
 			<Arrow fold={fold} />
 			<span className="st-ic">{STUDIO_ICONS[icon]}</span>
-			<span className="st-nm">{name}</span>
+			<span className="st-nm">
+				<N name={name} />
+			</span>
 		</li>
 	);
 }
@@ -224,7 +226,14 @@ function FileItem({ row: [name, d, kind] }: { row: FileRow }) {
 				</>
 			)}
 			<span className="nm">
-				<Script name={name} />
+				{pascal(name) === name ? (
+					<Script name={name} />
+				) : (
+					<L
+						luau={<Script name={pascal(name)} />}
+						ts={<Script name={name} />}
+					/>
+				)}
 				{kind !== "dir" && <Ext tsx={kind === "tsx"} />}
 			</span>
 		</li>
@@ -410,7 +419,7 @@ function CodeWindow({ scene }: { scene: Scene }) {
 											: "base"
 									}
 								>
-									inventory-store
+									<N name="inventory-store" />
 								</span>
 								<span className="sfx">{scene.typed}</span>
 								<span className="caret" />
@@ -434,7 +443,7 @@ function CodeWindow({ scene }: { scene: Scene }) {
 						<span className="vs-tab on" data-fade="">
 							<Icon />
 							<span>
-								inventory-store
+								<N name="inventory-store" />
 								<span className="sfx">{scene.shown}</span>
 								<Ext />
 							</span>
@@ -443,16 +452,19 @@ function CodeWindow({ scene }: { scene: Scene }) {
 						<span className="vs-tab">
 							<Icon />
 							<span>
-								inventory-service
+								<N name="inventory-service" />
 								<span className="sfx">@server</span>
 								<Ext />
 							</span>
 						</span>
 					</div>
 					<div className="vs-crumbs" data-fade="">
-						src<i>›</i>inventory<i>›</i>
+						src<i>›</i>
+						<N name="inventory" />
+						<i>›</i>
 						<span>
-							inventory-store{scene.shown}
+							<N name="inventory-store" />
+							{scene.shown}
 							<Ext />
 						</span>
 					</div>

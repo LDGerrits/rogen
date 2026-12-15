@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ROUTING, type Item } from "./copy";
 import { Inline } from "./inline";
+import { named } from "./inventory";
 import { useLang, type Lang } from "./lang";
 import { SectionHead } from "./section-head";
 import { mountCard, type SceneControl } from "./story";
@@ -23,6 +24,8 @@ interface Step extends Item {
 
 const stepsFor = (lang: Lang): Step[] => {
 	const out = lang === "ts" ? "out" : "src";
+	const feature = named("inventory", lang);
+	const service = named("inventory-service", lang);
 	const extra: [caption: string, label: string][] = [
 		[
 			"Config",
@@ -30,15 +33,15 @@ const stepsFor = (lang: Lang): Step[] => {
 		],
 		[
 			"Feature",
-			"VS Code shows src/inventory split into client, server and shared folders, beside default.rogen.json. Selecting the server folder lights up the server route.",
+			`VS Code shows src/${feature} split into client, server and shared folders, beside default.rogen.json. Selecting the server folder lights up the server route.`,
 		],
 		[
 			"Serve",
-			`The terminal runs rogen serve, which writes default.project.json and serves my-game at localhost:34872. The project file holds an inventory-service entry pointing at ${out}/inventory/server/inventory-service.luau.`,
+			`The terminal runs rogen serve, which writes default.project.json and serves my-game at localhost:34872. The project file holds an ${service} entry pointing at ${out}/${feature}/server/${service}.luau.`,
 		],
 		[
 			"Sync",
-			"In Roblox Studio, the Rojo plugin connects to my-game, and the Explorer fills with an inventory folder under ReplicatedStorage/Shared, ServerScriptService and StarterPlayerScripts, each holding that side's scripts.",
+			`In Roblox Studio, the Rojo plugin connects to my-game, and the Explorer fills with an ${feature} folder under ReplicatedStorage/Shared, ServerScriptService and StarterPlayerScripts, each holding that side's scripts.`,
 		],
 	];
 	return ROUTING.steps.map((step, i) => ({

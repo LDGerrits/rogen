@@ -7,7 +7,7 @@ import {
 	VsCodeWindow,
 } from "../ide";
 import { AgentStack } from "./agent-windows";
-import { L, Name } from "./inventory";
+import { L, N, Name, pascal } from "./inventory";
 import { Cards, type Card } from "./cards";
 import { AGENTS } from "./copy";
 import { SectionHead } from "./section-head";
@@ -31,6 +31,7 @@ function FolderVisual() {
 				{FOLDER.map(([name, depth, open], i) => {
 					const file = name.includes(".");
 					const both = (ext: string) => name.replace("$", ext);
+					const luau = pascal(both("luau"));
 					const side = name.includes("@client") ? "client" : "server";
 					return (
 						<li
@@ -45,11 +46,8 @@ function FolderVisual() {
 								<L
 									luau={
 										<>
-											<FileIcon name={both("luau")} />
-											<Name
-												name={both("luau")}
-												colour={side}
-											/>
+											<FileIcon name={luau} />
+											<Name name={luau} colour={side} />
 										</>
 									}
 									ts={
@@ -67,7 +65,9 @@ function FolderVisual() {
 									<Chevron
 										open={!!open && hasChildren(depths, i)}
 									/>
-									<span className="nm">{name}</span>
+									<span className="nm">
+										<N name={name} />
+									</span>
 								</>
 							)}
 							{name === "inventory" && (

@@ -31,15 +31,15 @@ const CONFIG = JSON.stringify(
 
 // One feature laid out by side, then where each file lands under the routes above.
 const LAYOUT = `src/
-  inventory/
+  Inventory/
     client/
-      inventory-controller.luau
+      InventoryController.luau
     server/
-      inventory-service.luau
-    item-catalog.luau`;
-const TARGETS = `StarterPlayer/StarterPlayerScripts/inventory/inventory-controller
-ServerScriptService/inventory/inventory-service
-ReplicatedStorage/Shared/inventory/item-catalog`;
+      InventoryService.luau
+    ItemCatalog.luau`;
+const TARGETS = `StarterPlayer/StarterPlayerScripts/Inventory/InventoryController
+ServerScriptService/Inventory/InventoryService
+ReplicatedStorage/Shared/Inventory/ItemCatalog`;
 
 /** The home page as Markdown, for agents and crawlers that read text. */
 export function homeMarkdown() {

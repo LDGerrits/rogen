@@ -8,6 +8,38 @@ export const ext = (name: string, lang: Lang) =>
 		.replaceAll("$x", lang === "ts" ? "tsx" : "luau")
 		.replaceAll("$", lang === "ts" ? "ts" : "luau");
 
+const KEEP = new Set([
+	"src",
+	"client",
+	"server",
+	"shared",
+	"common",
+	"lobby",
+	"match",
+	"my-game",
+]);
+
+/** Luau spells a feature or file in PascalCase, where roblox-ts uses kebab-case. */
+export const pascal = (name: string) => {
+	const [, base, rest] = /^([^@./]*)(.*)$/.exec(name)!;
+	if (!base || KEEP.has(base) || /\.(json|toml)$/.test(name)) return name;
+	return (
+		base
+			.split("-")
+			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+			.join("") + rest
+	);
+};
+
+export const named = (name: string, lang: Lang) =>
+	lang === "ts" ? name : pascal(name);
+
+/** A kebab-case name, shown in PascalCase while Luau is picked. */
+export function N({ name }: { name: string }) {
+	const luau = pascal(name);
+	return luau === name ? name : <L luau={luau} ts={name} />;
+}
+
 export function L({ luau, ts }: { luau: ReactNode; ts: ReactNode }) {
 	return (
 		<>

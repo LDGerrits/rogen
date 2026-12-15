@@ -8,7 +8,7 @@ import {
 } from "../ide";
 import { Cards, type Card } from "./cards";
 import { WHY } from "./copy";
-import { ext, Name } from "./inventory";
+import { ext, Name, named } from "./inventory";
 import type { Lang } from "./lang-script";
 import { SectionHead } from "./section-head";
 
@@ -93,7 +93,7 @@ export function Explorer({ rows, lang }: { rows: Row[]; lang: Lang }) {
 	return (
 		<ul className="ide-tree">
 			{rows.map(([raw, depth, mark], i) => {
-				const name = ext(raw, lang).replace(/\/$/, "");
+				const name = named(ext(raw, lang), lang).replace(/\/$/, "");
 				const folder = raw.endsWith("/");
 				return (
 					<li
