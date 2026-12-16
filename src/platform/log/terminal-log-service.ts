@@ -9,6 +9,7 @@ import {
 } from "./abstract-log-service.js";
 import { LogWait, OutputStream } from "./log-service.js";
 import { TerminalSplash } from "./terminal-splash.js";
+import { exitCodeOfSignal } from "../lifecycle/lifecycle-service.js";
 
 /** Long enough that a wait which ends at once never flickers. */
 export const TERMINAL_WAIT_MS = 300;
@@ -16,6 +17,7 @@ export const TERMINAL_WAIT_MS = 300;
 const ERASE_LINE = "\r\x1b[2K";
 const HIDE_CURSOR = "\x1b[?25l";
 const SHOW_CURSOR = "\x1b[?25h";
+const ERASE_DOWN = "\x1b[J";
 
 export const SPLASH_FRAMES = 16;
 export const SPLASH_FRAME_MS = 40;
@@ -114,36 +116,40 @@ export class TerminalLogService extends AbstractLogService {
 			return;
 		}
 		const rewind = `${"\x1b[A".repeat(splash.height - 1)}\r`;
+		const fits = () => splash.fits(stream.columns, stream.rows);
 		const keys = new HeldKeys();
-		const showCursor = () => {
+		const restore = () => {
 			keys.release();
 			stream.write(SHOW_CURSOR);
 		};
 		const onSignal = (signal: NodeJS.Signals) => {
-			showCursor();
-			process.kill(process.pid, signal);
+			restore();
+			process.exit(exitCodeOfSignal(signal));
 		};
-		process.once("exit", showCursor);
+		process.once("exit", restore);
 		for (const signal of SPLASH_SIGNALS) process.once(signal, onSignal);
-		stream.write(`\n${HIDE_CURSOR}`);
-		for (
-			let frame = 1;
-			frame <= SPLASH_FRAMES &&
-			!keys.interrupted &&
-			splash.fits(stream.columns, stream.rows);
-			frame++
-		) {
-			const progress = frame / (SPLASH_FRAMES + 1);
-			stream.write(`${splash.frame(colorDepth, progress)}${rewind}`);
-			await new Promise((resolve) =>
-				setTimeout(resolve, SPLASH_FRAME_MS)
+		try {
+			stream.write(`\n${HIDE_CURSOR}`);
+			for (
+				let frame = 1;
+				frame <= SPLASH_FRAMES && !keys.interrupted && fits();
+				frame++
+			) {
+				const progress = frame / (SPLASH_FRAMES + 1);
+				stream.write(`${splash.frame(colorDepth, progress)}${rewind}`);
+				await new Promise((resolve) =>
+					setTimeout(resolve, SPLASH_FRAME_MS)
+				);
+			}
+			stream.write(
+				fits() ? `${splash.frame(colorDepth)}\n\n` : ERASE_DOWN
 			);
+		} finally {
+			restore();
+			process.off("exit", restore);
+			for (const signal of SPLASH_SIGNALS) process.off(signal, onSignal);
 		}
-		stream.write(`${splash.frame(colorDepth)}\n\n`);
-		showCursor();
-		process.off("exit", showCursor);
-		for (const signal of SPLASH_SIGNALS) process.off(signal, onSignal);
-		if (keys.interrupted) process.kill(process.pid, "SIGINT");
+		if (keys.interrupted) process.exit(exitCodeOfSignal("SIGINT"));
 	}
 
 	protected override waitFor(text: string): LogWait {
