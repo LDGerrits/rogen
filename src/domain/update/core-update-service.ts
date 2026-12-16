@@ -5,7 +5,6 @@ import {
 	ProductService,
 	REPOSITORY,
 } from "../../platform/product/product-service.js";
-import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import { PackageInstall } from "./package-install.js";
@@ -31,8 +30,7 @@ export class CoreUpdateService implements UpdateService {
 		@ProductService private readonly productService: ProductService,
 		@EnvironmentService
 		private readonly environmentService: EnvironmentService,
-		@ToolchainService private readonly toolchainService: ToolchainService,
-		@FileSystemService private readonly fileReader: FileSystemService
+		@ToolchainService private readonly toolchainService: ToolchainService
 	) {
 		this.cache = instantiationService.createInstance(
 			UpdateCache,
@@ -47,7 +45,8 @@ export class CoreUpdateService implements UpdateService {
 		this.updateSwitch = instantiationService.createInstance(UpdateSwitch);
 		this.packageInstall = instantiationService.createInstance(
 			PackageInstall,
-			installDir
+			installDir,
+			environmentService.cwd
 		);
 	}
 
