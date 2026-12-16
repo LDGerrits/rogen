@@ -485,7 +485,7 @@ describeWithRojo("end to end serve", () => {
 		expect(lines[1].serving).toEqual(
 			expect.objectContaining({
 				config: "default.rogen.json",
-				version: "7.7.1",
+				version: "7.8.0",
 				project: "Game",
 				port: serve.port,
 			})
