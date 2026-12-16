@@ -51,11 +51,12 @@ const CookieOption = {
 	type: "string",
 	placeholder: "cookie",
 	description:
-		"The authentication cookie to upload with. Without it, on Windows, Rojo uses the cookie Roblox Studio stored; elsewhere it needs this option.",
+		"The authentication cookie to upload with, instead of an API key. Without either, Rojo 7.8.0 uses the ROBLOSECURITY environment variable, or the cookie Roblox Studio stored on Windows and macOS; Rojo before 7.8.0 uses Studio's on Windows only.",
 } as const satisfies OptionDescriptor;
 
 const SkipPublishOption = {
 	name: "skip-publish",
+	aliases: ["skip_publish"],
 	type: "boolean",
 	description:
 		"Upload a place without publishing it. Rojo's flag, from Rojo 7.8.0.",
@@ -71,14 +72,14 @@ const UploadOptions = [
 ] as const;
 
 // Rojo before 7.8.0 reads these only with an underscore.
-const ROJO_SPELLINGS: Readonly<Record<string, string>> = {
+const UNDERSCORED: Readonly<Record<string, string>> = {
 	"--asset-id": "--asset_id",
 	"--api-key": "--api_key",
 	"--universe-id": "--universe_id",
 };
 
-const rojoSpelling = (flag: string): string =>
-	flag.replace(/^--[^=]+/, (name) => ROJO_SPELLINGS[name] ?? name);
+const underscored = (flag: string): string =>
+	flag.replace(/^--[^=]+/, (name) => UNDERSCORED[name] ?? name);
 
 registerCommand(
 	class UploadCommand extends AbstractCommand<typeof UploadOptions> {
@@ -153,7 +154,7 @@ registerCommand(
 					UniverseIdOption,
 					CookieOption,
 					SkipPublishOption,
-				]).map(rojoSpelling)
+				]).map(underscored)
 			);
 		}
 	}

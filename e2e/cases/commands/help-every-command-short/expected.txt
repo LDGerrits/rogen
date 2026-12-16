@@ -439,7 +439,8 @@ stdout:
           --asset-id <ASSET_ID>          The place or model to upload to.
           --color <COLOR>                Whether to color the output. [default: auto] [possible
                                          values: auto, always, never]
-          --cookie <COOKIE>              The authentication cookie to upload with.
+          --cookie <COOKIE>              The authentication cookie to upload with, instead of an API
+                                         key.
       -h, --help                         Print help.
           --json                         Print one JSON document instead of text.
       -q, --quiet                        Only print errors.

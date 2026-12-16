@@ -469,9 +469,11 @@ stdout:
           --asset-id <ASSET_ID>          The place or model to upload to. Rojo needs it.
           --color <COLOR>                Whether to color the output. [default: auto] [possible
                                          values: auto, always, never]
-          --cookie <COOKIE>              The authentication cookie to upload with. Without it, on
-                                         Windows, Rojo uses the cookie Roblox Studio stored; elsewhere
-                                         it needs this option.
+          --cookie <COOKIE>              The authentication cookie to upload with, instead of an API
+                                         key. Without either, Rojo 7.8.0 uses the ROBLOSECURITY
+                                         environment variable, or the cookie Roblox Studio stored on
+                                         Windows and macOS; Rojo before 7.8.0 uses Studio's on Windows
+                                         only.
       -h, --help                         Print help.
           --json                         Print one JSON document instead of text.
       -q, --quiet                        Only print errors.
