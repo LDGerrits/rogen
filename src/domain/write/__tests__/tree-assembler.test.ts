@@ -213,7 +213,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					server: {
 						...FOLDER,
 						Combat: { $path: optional("src/Combat.luau") },
@@ -221,7 +220,7 @@ describe("TreeAssembler", () => {
 				});
 			});
 
-			it("should create StarterPlayer's script containers with their own class", async () => {
+			it("should leave StarterPlayer's script containers to the class Rojo infers", async () => {
 				await write("src/Hud.client.luau");
 
 				const { projectFile: value } = await assemble({
@@ -229,9 +228,7 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.StarterPlayer).toEqual({
-					$className: "StarterPlayer",
 					StarterPlayerScripts: {
-						$className: "StarterPlayerScripts",
 						Hud: { $path: optional("src/Hud.client.luau") },
 					},
 				});
@@ -567,7 +564,6 @@ describe("TreeAssembler", () => {
 				const { projectFile: value, warnings } = await assemble();
 
 				expect(value.tree.ReplicatedStorage).toEqual({
-					$className: "ReplicatedStorage",
 					Foo: { $path: optional("src/Foo.luau") },
 					Items: { $path: optional("src/Items.json") },
 				});
@@ -689,7 +685,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Net: {
 						$className: "Folder",
 						$ignoreUnknownInstances: false,
@@ -714,14 +709,12 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ReplicatedStorage).toEqual({
-					$className: "ReplicatedStorage",
 					Net: {
 						$path: optional("src/Net"),
 						Types: { $path: optional("src/Net/Types.luau") },
 					},
 				});
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Net: {
 						$path: optional("src/Net/server"),
 						$attributes: { Remote: true },

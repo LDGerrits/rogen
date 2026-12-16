@@ -13,7 +13,6 @@ default.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "Net": {

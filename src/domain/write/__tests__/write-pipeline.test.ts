@@ -86,7 +86,6 @@ describe("WritePipeline", () => {
 			expect(result.unwrap().projectFile.tree).toEqual({
 				$className: "DataModel",
 				ReplicatedStorage: {
-					$className: "ReplicatedStorage",
 					A: { $path: { optional: "src/A.luau" } },
 				},
 			});
@@ -192,7 +191,6 @@ describe("WritePipeline", () => {
 			expect(result.unwrap().projectFile.tree).toEqual({
 				$className: "DataModel",
 				ReplicatedStorage: {
-					$className: "ReplicatedStorage",
 					Shared: { $path: { optional: "src/Shared" } },
 				},
 			});
@@ -209,7 +207,6 @@ describe("WritePipeline", () => {
 			expect(result.unwrap().projectFile.tree).toEqual({
 				$className: "DataModel",
 				ReplicatedStorage: {
-					$className: "ReplicatedStorage",
 					One: { $path: { optional: "src/One" } },
 					Two: { $path: { optional: "src/Two" } },
 				},
