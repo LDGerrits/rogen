@@ -499,6 +499,53 @@ describe("TerminalLogService", () => {
 			expect(frames[1]).not.toBe(frames[2]);
 		});
 
+		const addedListeners = (
+			event: string,
+			before: readonly unknown[]
+		): ((...args: unknown[]) => void)[] =>
+			process
+				.listeners(event as NodeJS.Signals)
+				.filter((listener) => !before.includes(listener)) as ((
+				...args: unknown[]
+			) => void)[];
+
+		const keyboard = () => {
+			const raw: boolean[] = [];
+			const saved = ["isTTY", "isRaw", "setRawMode"].map(
+				(name) =>
+					[
+						name,
+						Object.getOwnPropertyDescriptor(process.stdin, name),
+					] as const
+			);
+			const values: Record<string, unknown> = {
+				isTTY: true,
+				isRaw: false,
+				setRawMode: (mode: boolean) => (raw.push(mode), process.stdin),
+			};
+			for (const [name] of saved)
+				Object.defineProperty(process.stdin, name, {
+					value: values[name],
+					configurable: true,
+					writable: true,
+				});
+			const pause = jest
+				.spyOn(process.stdin, "pause")
+				.mockReturnValue(process.stdin);
+			const restoreTerminal = restore;
+			restore = () => {
+				for (const [name, descriptor] of saved)
+					if (descriptor)
+						Object.defineProperty(process.stdin, name, descriptor);
+					else
+						delete (
+							process.stdin as unknown as Record<string, unknown>
+						)[name];
+				restoreTerminal();
+			};
+			return { raw, pause };
+		};
+
 		it("should show the cursor again when the process exits mid-sweep", async () => {
 			jest.useFakeTimers();
 			restore = terminal(process.stdout);
@@ -506,11 +553,9 @@ describe("TerminalLogService", () => {
 			const logService = new TerminalLogService({ color: true });
 
 			const splashed = logService.splash(art);
-			const added = process
-				.listeners("exit")
-				.filter((listener) => !before.includes(listener));
+			const added = addedListeners("exit", before);
 			expect(added).toHaveLength(1);
-			(added[0] as () => void)();
+			added[0]();
 			expect(written.endsWith("\u001b[?25h")).toBe(true);
 			await jest.advanceTimersByTimeAsync(
 				SPLASH_FRAMES * SPLASH_FRAME_MS
@@ -518,6 +563,96 @@ describe("TerminalLogService", () => {
 			await splashed;
 
 			expect(process.listeners("exit")).toEqual(before);
+		});
+
+		it.each(["SIGINT", "SIGTERM", "SIGHUP"])(
+			"should show the cursor again and die by %s when it comes mid-sweep",
+			async (signal) => {
+				jest.useFakeTimers();
+				restore = terminal(process.stdout);
+				const kill = jest
+					.spyOn(process, "kill")
+					.mockImplementation(() => true);
+				const before = process.listeners(signal as NodeJS.Signals);
+
+				const splashed = new TerminalLogService({ color: true }).splash(
+					art
+				);
+				const added = addedListeners(signal, before);
+				expect(added).toHaveLength(1);
+				process.off(signal, added[0]);
+				added[0](signal);
+
+				expect(written.endsWith("\u001b[?25h")).toBe(true);
+				expect(kill).toHaveBeenCalledWith(process.pid, signal);
+				await jest.advanceTimersByTimeAsync(
+					SPLASH_FRAMES * SPLASH_FRAME_MS
+				);
+				await splashed;
+				expect(process.listeners(signal as NodeJS.Signals)).toEqual(
+					before
+				);
+			}
+		);
+
+		it("should swallow keys pressed mid-sweep and give the keyboard back after", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+			const { raw, pause } = keyboard();
+			const kill = jest
+				.spyOn(process, "kill")
+				.mockImplementation(() => true);
+
+			const splashed = new TerminalLogService({ color: true }).splash(
+				art
+			);
+			process.stdin.emit("data", Buffer.from("\r"));
+			await jest.advanceTimersByTimeAsync(
+				SPLASH_FRAMES * SPLASH_FRAME_MS
+			);
+			await splashed;
+
+			expect(raw).toEqual([true, false]);
+			expect(pause).toHaveBeenCalled();
+			expect(process.stdin.listenerCount("data")).toBe(0);
+			expect(written.split("\u001b[A\r")).toHaveLength(SPLASH_FRAMES + 1);
+			expect(kill).not.toHaveBeenCalled();
+		});
+
+		it("should stop the sweep and die by SIGINT on Ctrl-C", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+			const { raw } = keyboard();
+			const kill = jest
+				.spyOn(process, "kill")
+				.mockImplementation(() => true);
+
+			const splashed = new TerminalLogService({ color: true }).splash(
+				art
+			);
+			process.stdin.emit("data", Buffer.from([3]));
+			await jest.advanceTimersByTimeAsync(SPLASH_FRAME_MS);
+			await splashed;
+
+			expect(written.split("\u001b[A\r")).toHaveLength(2);
+			expect(written.endsWith("\n\n\u001b[?25h")).toBe(true);
+			expect(raw).toEqual([true, false]);
+			expect(kill).toHaveBeenCalledWith(process.pid, "SIGINT");
+		});
+
+		it("should stop the sweep when the terminal gets too narrow for the art", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+
+			const splashed = new TerminalLogService({ color: true }).splash(
+				art
+			);
+			process.stdout.columns = 3;
+			await jest.advanceTimersByTimeAsync(SPLASH_FRAME_MS);
+			await splashed;
+
+			expect(written.split("\u001b[A\r")).toHaveLength(2);
+			expect(written.endsWith("\n\n\u001b[?25h")).toBe(true);
 		});
 
 		it("should write the art at once in cyan with 16 colours, and plain without colours", async () => {

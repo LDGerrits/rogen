@@ -20,7 +20,39 @@ const SHOW_CURSOR = "\x1b[?25h";
 export const SPLASH_FRAMES = 16;
 export const SPLASH_FRAME_MS = 40;
 
+const SPLASH_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+const CTRL_C = 3;
+
 const FRAME_WIDTH = "│  ".length;
+
+/**
+ * Keeps keys pressed during the sweep from echoing into the art or answering
+ * the first question: a raw terminal neither echoes nor turns Ctrl-C into
+ * SIGINT, so Ctrl-C is noted here instead.
+ */
+class HeldKeys {
+	interrupted = false;
+	private onData?: (data: Buffer) => void;
+
+	constructor() {
+		const { stdin } = process;
+		if (!stdin.isTTY || stdin.isRaw) return;
+		this.onData = (data) => {
+			if (data.includes(CTRL_C)) this.interrupted = true;
+		};
+		stdin.setRawMode(true);
+		stdin.on("data", this.onData);
+	}
+
+	release(): void {
+		if (!this.onData) return;
+		const { stdin } = process;
+		stdin.off("data", this.onData);
+		this.onData = undefined;
+		stdin.setRawMode(false);
+		stdin.pause();
+	}
+}
 
 interface Status {
 	readonly text: string;
@@ -82,18 +114,36 @@ export class TerminalLogService extends AbstractLogService {
 			return;
 		}
 		const rewind = `${"\x1b[A".repeat(splash.height - 1)}\r`;
-		const showCursor = () => stream.write(SHOW_CURSOR);
+		const keys = new HeldKeys();
+		const showCursor = () => {
+			keys.release();
+			stream.write(SHOW_CURSOR);
+		};
+		const onSignal = (signal: NodeJS.Signals) => {
+			showCursor();
+			process.kill(process.pid, signal);
+		};
 		process.once("exit", showCursor);
+		for (const signal of SPLASH_SIGNALS) process.once(signal, onSignal);
 		stream.write(`\n${HIDE_CURSOR}`);
-		for (let frame = 1; frame <= SPLASH_FRAMES; frame++) {
+		for (
+			let frame = 1;
+			frame <= SPLASH_FRAMES &&
+			!keys.interrupted &&
+			splash.fits(stream.columns, stream.rows);
+			frame++
+		) {
 			const progress = frame / (SPLASH_FRAMES + 1);
 			stream.write(`${splash.frame(colorDepth, progress)}${rewind}`);
 			await new Promise((resolve) =>
 				setTimeout(resolve, SPLASH_FRAME_MS)
 			);
 		}
-		stream.write(`${splash.frame(colorDepth)}\n\n${SHOW_CURSOR}`);
+		stream.write(`${splash.frame(colorDepth)}\n\n`);
+		showCursor();
 		process.off("exit", showCursor);
+		for (const signal of SPLASH_SIGNALS) process.off(signal, onSignal);
+		if (keys.interrupted) process.kill(process.pid, "SIGINT");
 	}
 
 	protected override waitFor(text: string): LogWait {
