@@ -12,7 +12,7 @@ export const KEY = {
 export class ScriptedTerminal {
 	readonly input = Object.assign(new PassThrough(), {
 		isTTY: true,
-		setRawMode: () => undefined,
+		setRawMode: (_mode: boolean): void => undefined,
 	});
 	readonly output = Object.assign(new PassThrough(), { isTTY: true });
 	private written = "";
