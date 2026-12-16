@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The update notice shows once per version, not once a day, and the first run after an update says once which version it came from, with a link to what's new and a note when the new major version has breaking changes.
 - The project file Rogen writes leaves out `$className` where Rojo knows the class from the name, such as `ReplicatedStorage` or `StarterPlayer/StarterPlayerScripts`, as `rojo init`'s project does.
 - `rogen init` writes its sample world (the baseplate, lighting and sound settings) as `rojo init` does, in the same order and with whole numbers.
 - `rogen init` pins Rojo 7.8.0, which no longer crashes when a folder with files in it is deleted during `rogen serve`.

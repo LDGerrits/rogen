@@ -65,7 +65,7 @@ import { LegacyMigration } from "./domain/legacy/legacy-migration.js";
 import { CoreToolchainService } from "./domain/toolchain/core-toolchain-service.js";
 import { ToolchainService } from "./domain/toolchain/toolchain-service.js";
 import { CoreUpdateService } from "./domain/update/core-update-service.js";
-import { UpdateService } from "./domain/update/update-service.js";
+import { UpdateNews, UpdateService } from "./domain/update/update-service.js";
 import { CoreWatchService } from "./domain/watch/core-watch-service.js";
 import { WatchService } from "./domain/watch/watch-service.js";
 import { CoreConfigService } from "./domain/config/core-config-service.js";
@@ -115,10 +115,10 @@ export function isLongRunning(
 }
 
 export class UpdateNotice {
-	private readonly found: Promise<string | undefined>;
+	private readonly found: Promise<UpdateNews | undefined>;
 
 	constructor(
-		check: Promise<string | undefined> | undefined,
+		check: Promise<UpdateNews | undefined> | undefined,
 		readonly printedFirst: boolean,
 		@LogService private readonly logService: LogService
 	) {
@@ -127,8 +127,10 @@ export class UpdateNotice {
 	}
 
 	async print(): Promise<void> {
-		const notice = await this.found;
-		if (notice) this.logService.notice(notice);
+		const news = await this.found;
+		if (!news) return;
+		this.logService.notice(news.text);
+		await news.markShown().catch(() => undefined);
 	}
 }
 
