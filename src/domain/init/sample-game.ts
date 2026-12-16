@@ -1,10 +1,8 @@
 import { RojoNode } from "../rojo/rojo-project.js";
 import { WrittenTree } from "../rojo/project-text.js";
 
-/**
- * The part of `rojo init`'s project tree that is not a script folder, with the
- * colour in the bytes a place file keeps, so syncback finds it unchanged.
- */
+// A place keeps a part's colour as bytes, so syncback would rewrite Rojo's
+// fractions as Color3uint8.
 const ROJO_TEMPLATE = `{
   "tree": {
     "Workspace": {
