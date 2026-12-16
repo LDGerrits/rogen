@@ -19,7 +19,6 @@ default.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "Net": {
@@ -35,7 +34,6 @@ default.project.json:
       }
     },
     "ServerScriptService": {
-      "$className": "ServerScriptService",
       "Net": {
         "$path": {
           "optional": "src/Net"
@@ -43,9 +41,7 @@ default.project.json:
       }
     },
     "StarterPlayer": {
-      "$className": "StarterPlayer",
       "StarterPlayerScripts": {
-        "$className": "StarterPlayerScripts",
         "Ui": {
           "$path": {
             "optional": "src/Ui"

@@ -5,7 +5,7 @@ import {
 	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
-import { containerClassName, instanceKey } from "../roblox/roblox.js";
+import { instanceKey, rojoInfersClassName } from "../roblox/roblox.js";
 import {
 	RojoNode,
 	RojoProject,
@@ -66,10 +66,9 @@ export class TreeMounts {
 }
 
 function generatedContainer(instancePath: readonly string[]): RojoNode {
-	const $className = containerClassName(instancePath);
-	return $className === "Folder"
-		? { $className, $ignoreUnknownInstances: false }
-		: { $className };
+	return rojoInfersClassName(instancePath)
+		? {}
+		: { $className: "Folder", $ignoreUnknownInstances: false };
 }
 
 export class WriteTree {

@@ -11,7 +11,6 @@ test.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "Inventory": {
@@ -23,7 +22,6 @@ test.project.json:
       }
     },
     "ServerScriptService": {
-      "$className": "ServerScriptService",
       "Specs": {
         "$className": "Folder",
         "Inventory": {
