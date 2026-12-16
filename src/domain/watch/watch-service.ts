@@ -48,7 +48,6 @@ export interface WatchSession extends Disposable {
 	readonly onDidUpdate: Event<WatchUpdate>;
 	readonly onDidError: Event<Error>;
 
-	/** Whether a listed path under `base` is matched by `glob`, as written in a project file there. */
 	hasPathMatching(base: string, glob: string): boolean;
 	start(): Promise<Result<void, Error>>;
 	refresh(): Promise<void>;

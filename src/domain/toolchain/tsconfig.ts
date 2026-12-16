@@ -15,7 +15,6 @@ interface Link {
 	readonly value: unknown;
 }
 
-/** A tsconfig file with the files it extends, nearest first. */
 export class Tsconfig {
 	private constructor(private readonly chain: readonly Link[]) {}
 
@@ -31,7 +30,6 @@ export class Tsconfig {
 		return this.chain.map(({ file }) => file);
 	}
 
-	/** A compiler option, with the folder of the file that sets it. */
 	compilerOption(
 		key: string
 	): { readonly value: string; readonly dir: string } | undefined {
@@ -49,7 +47,6 @@ export class Tsconfig {
 		return option && path.resolve(option.dir, option.value);
 	}
 
-	/** Whether the compiler reads the file, by `files`, `include` and `exclude`. */
 	includes(
 		file: string,
 		caseInsensitive = ignoresPathCase

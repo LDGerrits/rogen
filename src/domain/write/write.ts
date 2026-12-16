@@ -114,10 +114,6 @@ export type ScanLeftOut =
 	| { readonly status: "mounted"; readonly node: readonly string[] }
 	| { readonly status: "inProject"; readonly project: string }
 	| { readonly status: "skipped" }
-	/**
-	 * Rojo ignores it because of the letter case of its extension; `rename` is
-	 * the file name that Rojo reads.
-	 */
 	| { readonly status: "extensionCase"; readonly rename: string };
 
 export type LeftOut =
@@ -624,10 +620,6 @@ function posixFolderPrefixes(path: string): string[] {
 	return found;
 }
 
-/**
- * Finds the diagnostics that `isAbout` and `reaches` hold for a path without
- * asking every diagnostic, so that a project of many files stays linear.
- */
 export class DiagnosticIndex {
 	private readonly named: Positions = new Map();
 	private readonly within: Positions = new Map();

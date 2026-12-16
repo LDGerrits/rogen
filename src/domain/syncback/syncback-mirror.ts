@@ -194,10 +194,6 @@ export class SyncbackMirror {
 		return false;
 	}
 
-	/**
-	 * Takes the node of an instance that the project compiles out of the
-	 * project file, returning the mirror's paths that held its files.
-	 */
 	dropCompiled(parent: string, child: string): readonly string[] | undefined {
 		for (const [node, { instancePath, mirrors }] of this.compiledNodes) {
 			const at = instancePath.length;
@@ -248,7 +244,6 @@ export class SyncbackMirror {
 		return names;
 	}
 
-	/** Whether the file is in a folder the project file makes from nothing. */
 	isInEmptyFolder(mirror: string): boolean {
 		return this.entries.some(
 			(entry) => entry.empty && mirror.startsWith(`${entry.mirror}/`)
@@ -483,7 +478,6 @@ class MirrorWalk {
 		return isPlainFolder(node) && (await this.allMade(node, instancePath));
 	}
 
-	/** Whether the mirror can hold every child of the node as folders and files. */
 	private async allMade(
 		node: RojoNode,
 		instancePath: readonly string[]

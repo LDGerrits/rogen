@@ -88,12 +88,10 @@ export class SyncbackLayout {
 		return own.length === 1 ? own[0] : undefined;
 	}
 
-	/** Whether the config's tree mounts something in `folder`. */
 	holdsMount(folder: string): boolean {
 		return this.mounted.some((mount) => containsPosix(folder, mount));
 	}
 
-	/** The file of another source path that `source` stands in front of. */
 	fileReplacedBy(source: string): string | undefined {
 		const root = this.rootOf(source);
 		return this.replaced.find(

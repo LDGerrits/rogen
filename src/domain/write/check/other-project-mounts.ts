@@ -14,10 +14,6 @@ import {
 	rojoPathTarget,
 } from "../../rojo/rojo-project.js";
 
-/**
- * What the other project files and configs beside a config mount, such as a
- * demo place. A config counts whether or not its project file is written yet.
- */
 export class OtherProjectMounts {
 	constructor(
 		@FileSystemService

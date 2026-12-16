@@ -17,7 +17,6 @@ export interface IgnoredFiles {
 	readonly published?: boolean;
 }
 
-/** The line that keeps a file out of an earlier ignore, as gitignore reads it. */
 export const keepLine = (file: string): string =>
 	`!/${file.replace(/[\\[\]*?]/g, "\\$&").replace(/ +$/, (spaces) => spaces.replace(/ /g, "\\ "))}`;
 

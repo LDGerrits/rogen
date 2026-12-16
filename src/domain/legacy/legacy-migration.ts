@@ -86,8 +86,6 @@ export class LegacyMigration implements ProjectMigration {
 		return ok(await new Migration(folder, files, found).run());
 	}
 
-	// A migration that stopped early sets the v1 config aside before it
-	// writes the v2 one.
 	private static async unfinished(
 		folder: string,
 		files: FileReader,

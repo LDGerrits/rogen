@@ -89,10 +89,6 @@ export class RojoSyncback {
 		});
 	}
 
-	/**
-	 * What Rojo's warning says about the children of `instance` that it
-	 * can't write as files, where it names them.
-	 */
 	static unwritableIn(
 		messages: readonly ServerMessage[],
 		instance: string

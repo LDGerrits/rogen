@@ -22,7 +22,6 @@ import {
 	OutputStream,
 } from "./log-service.js";
 
-/** How long a wait lasts before a plain log says so, which keeps CI logs quiet. */
 export const PLAIN_WAIT_MS = 3_000;
 
 class LineWait implements LogWait {

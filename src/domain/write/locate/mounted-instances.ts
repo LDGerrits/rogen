@@ -26,12 +26,6 @@ export class MountedInstances {
 		return mount && this.instanceIn(mount, source);
 	}
 
-	/**
-	 * The instances the mounts put a file at. A project file in a folder below
-	 * a mount decides what the folder holds, and names it, which this doesn't
-	 * read, so such a file is unsure. A file inside a mount that `isIgnored`
-	 * matches lands nowhere.
-	 */
 	async landingsOf(
 		source: string,
 		isIgnored: (file: string) => boolean
@@ -63,10 +57,6 @@ export class MountedInstances {
 		return { landed, unsure };
 	}
 
-	/**
-	 * Every file a mount below `within` puts in the game. A folder that holds a
-	 * project file is left out, but for the project file of a mounted folder.
-	 */
 	async placed(
 		within: (target: string) => boolean,
 		isIgnored: (file: string) => boolean
