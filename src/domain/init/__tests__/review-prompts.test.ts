@@ -5,6 +5,18 @@ import {
 import { reviewOf } from "./init-of.js";
 
 describe("ReviewPrompts", () => {
+	it("should hold the real keyboard from either view", () => {
+		const real = new MockPromptService([]);
+		const review = reviewOf(real);
+
+		for (const view of [review.quick, review.essential]) {
+			const keys = view.holdKeys();
+			expect(real.keysHeld).toBe(true);
+			keys[Symbol.dispose]();
+			expect(real.keysHeld).toBe(false);
+		}
+	});
+
 	it("should take the default of a quick question without asking", async () => {
 		const real = new MockPromptService([]);
 		const review = reviewOf(real);

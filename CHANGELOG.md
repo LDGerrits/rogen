@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `rogen init` opens with the Rogen logo and name, lit by a short sweep, when it asks its questions in a terminal.
+
 ### Changed
 
 - The project file Rogen writes leaves out `$className` where Rojo knows the class from the name, such as `ReplicatedStorage` or `StarterPlayer/StarterPlayerScripts`, as `rojo init`'s project does.

@@ -41,6 +41,7 @@ export interface LogService {
 	result(text: string): void;
 	note(text: string): void;
 	notice(text: string): void;
+	splash(art: string, signal?: AbortSignal): Promise<void>;
 	intro(title: string): void;
 	step(title: string): void;
 	success(message: string): void;

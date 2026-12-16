@@ -3,6 +3,8 @@ import { stripVTControlCharacters } from "util";
 import { warningDiagnostic } from "../../diagnostics/diagnostic.js";
 import { LogLevel } from "../log-service.js";
 import {
+	SPLASH_FRAMES,
+	SPLASH_FRAME_MS,
 	TERMINAL_WAIT_MS,
 	TerminalLogService,
 } from "../terminal-log-service.js";
@@ -427,6 +429,202 @@ describe("TerminalLogService", () => {
 			expect(
 				stripVTControlCharacters(String(error.mock.calls[0][0]))
 			).toBe("Waiting");
+		});
+	});
+
+	describe("splash", () => {
+		const art = ["  @@", "#%%%%"].join("\n");
+		const names = ["isTTY", "columns", "rows", "getColorDepth"] as const;
+		const terminal = (
+			stream: NodeJS.WriteStream,
+			{ columns = 80, rows = 24, colorDepth = 24, isTTY = true } = {}
+		) => {
+			const values = {
+				isTTY,
+				columns,
+				rows,
+				getColorDepth: () => colorDepth,
+			};
+			const saved = names.map(
+				(name) =>
+					[
+						name,
+						Object.getOwnPropertyDescriptor(stream, name),
+					] as const
+			);
+			for (const name of names)
+				Object.defineProperty(stream, name, {
+					value: values[name],
+					configurable: true,
+					writable: true,
+				});
+			return () => {
+				for (const [name, descriptor] of saved)
+					if (descriptor)
+						Object.defineProperty(stream, name, descriptor);
+					else
+						delete (stream as unknown as Record<string, unknown>)[
+							name
+						];
+			};
+		};
+
+		let restore: () => void;
+
+		afterEach(() => {
+			restore();
+			jest.useRealTimers();
+		});
+
+		it("should sweep the art, then leave it at rest with the cursor shown", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+			const logService = new TerminalLogService({ color: true });
+
+			const splashed = logService.splash(art);
+			await jest.advanceTimersByTimeAsync(
+				SPLASH_FRAMES * SPLASH_FRAME_MS
+			);
+			await splashed;
+
+			const frames = written.split("\u001b[A\r");
+			expect(frames).toHaveLength(SPLASH_FRAMES + 1);
+			expect(written.startsWith("\n\u001b[?25l")).toBe(true);
+			expect(written.endsWith("\n\n\u001b[?25h")).toBe(true);
+			expect(drawn()).toBe(
+				`\n${Array(SPLASH_FRAMES + 1)
+					.fill(art)
+					.join("\r")}\n\n`
+			);
+			expect(frames[1]).not.toBe(frames[2]);
+		});
+
+		it("should show the cursor again when the process exits mid-sweep", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+			const before = process.listeners("exit");
+			const logService = new TerminalLogService({ color: true });
+
+			const splashed = logService.splash(art);
+			const added = process
+				.listeners("exit")
+				.filter((listener) => !before.includes(listener));
+			expect(added).toHaveLength(1);
+			(added[0] as () => void)();
+			expect(written.endsWith("\u001b[?25h")).toBe(true);
+			await jest.advanceTimersByTimeAsync(
+				SPLASH_FRAMES * SPLASH_FRAME_MS
+			);
+			await splashed;
+
+			expect(process.listeners("exit")).toEqual(before);
+		});
+
+		it("should stop the sweep and leave the art at rest when its signal aborts", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+			const stop = new AbortController();
+
+			const splashed = new TerminalLogService({ color: true }).splash(
+				art,
+				stop.signal
+			);
+			stop.abort();
+			await jest.advanceTimersByTimeAsync(SPLASH_FRAME_MS);
+			await splashed;
+
+			expect(written.split("\u001b[A\r")).toHaveLength(2);
+			expect(written.endsWith("\n\n\u001b[?25h")).toBe(true);
+		});
+
+		it("should stop the sweep and clear the art when the terminal gets too narrow for it", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+
+			const splashed = new TerminalLogService({ color: true }).splash(
+				art
+			);
+			process.stdout.columns = 3;
+			await jest.advanceTimersByTimeAsync(SPLASH_FRAME_MS);
+			await splashed;
+
+			expect(written.split("\u001b[A\r")).toHaveLength(2);
+			expect(written.endsWith("\u001b[A\r\u001b[J\u001b[?25h")).toBe(
+				true
+			);
+		});
+
+		it("should show the cursor again when a write fails mid-sweep", async () => {
+			jest.useFakeTimers();
+			restore = terminal(process.stdout);
+			const before = process.listenerCount("exit");
+			const failure = new Error("EIO");
+			let writes = 0;
+			jest.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+				if (++writes === 3) throw failure;
+				written += String(chunk);
+				return true;
+			});
+
+			const splashed = new TerminalLogService({ color: true }).splash(
+				art
+			);
+			const settled = splashed.catch((error: unknown) => error);
+			await jest.advanceTimersByTimeAsync(SPLASH_FRAME_MS);
+
+			expect(await settled).toBe(failure);
+
+			expect(written.endsWith("\u001b[?25h")).toBe(true);
+			expect(process.listenerCount("exit")).toBe(before);
+		});
+
+		it("should write the art at once in cyan with 16 colours, and plain without colours", async () => {
+			restore = terminal(process.stdout, { colorDepth: 4 });
+
+			await new TerminalLogService({ color: true }).splash(art);
+			const cyan = written;
+			written = "";
+			await new TerminalLogService().splash(art);
+
+			expect(cyan).toBe(`\n\u001b[36m${art}\u001b[39m\n\n`);
+			expect(written).toBe(`\n${art}\n\n`);
+		});
+
+		it("should draw on stderr when a command's own lines go there", async () => {
+			restore = terminal(process.stderr, { colorDepth: 1 });
+			let onStderr = "";
+			jest.spyOn(process.stderr, "write").mockImplementation((chunk) => {
+				onStderr += String(chunk);
+				return true;
+			});
+
+			await new TerminalLogService({ ownLines: "stderr" }).splash(art);
+
+			expect(onStderr).toBe(`\n${art}\n\n`);
+			expect(written).toBe("");
+		});
+
+		it.each([
+			["not a terminal", { isTTY: false }],
+			["too narrow", { columns: 5 }],
+			["too short", { rows: 2 }],
+		])(
+			"should draw nothing where the output is %s",
+			async (_case, setup) => {
+				restore = terminal(process.stdout, setup);
+
+				await new TerminalLogService({ color: true }).splash(art);
+
+				expect(written).toBe("");
+			}
+		);
+
+		it("should draw nothing under --quiet", async () => {
+			restore = terminal(process.stdout);
+
+			await new TerminalLogService({ level: LogLevel.Error }).splash(art);
+
+			expect(written).toBe("");
 		});
 	});
 });

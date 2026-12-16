@@ -11,6 +11,8 @@ export class MockLogService extends AbstractLogService {
 	declare readonly _serviceBrand: undefined;
 
 	readonly entries: LoggedEntry[] = [];
+	readonly splashes: string[] = [];
+	duringSplash?: (signal: AbortSignal | undefined) => void;
 
 	drawsFrame = false;
 
@@ -44,6 +46,14 @@ export class MockLogService extends AbstractLogService {
 
 	clear(): void {
 		this.entries.length = 0;
+	}
+
+	protected override async drawSplash(
+		art: string,
+		signal?: AbortSignal
+	): Promise<void> {
+		this.splashes.push(art);
+		this.duringSplash?.(signal);
 	}
 
 	protected write(kind: LogKind, stream: OutputStream, text: string): void {
