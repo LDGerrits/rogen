@@ -65,7 +65,6 @@ export class MockPromptService implements PromptService {
 		);
 	}
 
-	/** Aborted by a test to press Ctrl+C while the keys are held. */
 	readonly ctrlC = new AbortController();
 	keysHeld = false;
 

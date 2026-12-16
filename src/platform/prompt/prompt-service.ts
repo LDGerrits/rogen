@@ -24,11 +24,6 @@ export interface SelectPromptOptions<T extends string> extends PromptDetails {
 	readonly initialValue?: T;
 }
 
-/**
- * The keyboard, held between questions: keys pressed meanwhile are dropped
- * rather than left for the next question, and Ctrl+C aborts `cancelled`.
- * Dispose it to let go.
- */
 export interface KeyHold extends Disposable {
 	readonly cancelled: AbortSignal;
 }

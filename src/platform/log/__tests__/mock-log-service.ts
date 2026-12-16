@@ -12,7 +12,6 @@ export class MockLogService extends AbstractLogService {
 
 	readonly entries: LoggedEntry[] = [];
 	readonly splashes: string[] = [];
-	/** Runs while the splash is shown, with the signal that would cut it short. */
 	duringSplash?: (signal: AbortSignal | undefined) => void;
 
 	drawsFrame = false;

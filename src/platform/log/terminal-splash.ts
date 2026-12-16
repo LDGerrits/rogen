@@ -1,9 +1,5 @@
 type Rgb = readonly [number, number, number];
 
-/**
- * The brand teal, from green at the top left to blue at the bottom right,
- * each about 4:1 or better on black and on white.
- */
 const FROM: Rgb = [24, 148, 120];
 const TO: Rgb = [18, 128, 152];
 
@@ -32,10 +28,6 @@ function foreground([r, g, b]: Rgb, colorDepth: number): string {
 	return `38;5;${16 + 36 * level(r) + 6 * level(g) + level(b)}`;
 }
 
-/**
- * Art in text, shaded in the brand teal along its diagonal, with a band of
- * light that sweeps across it.
- */
 export class TerminalSplash {
 	private readonly lines: readonly string[];
 	private readonly width: number;
@@ -49,15 +41,11 @@ export class TerminalSplash {
 		return this.lines.length;
 	}
 
-	/** Whether the art fits: a frame that wraps leaves lines behind. */
+	// A row that wraps puts the cursor where the rewind doesn't expect it.
 	fits(columns: number, rows: number): boolean {
 		return columns > this.width && rows > this.height;
 	}
 
-	/**
-	 * The art at `progress` (0 to 1) of the sweep, or at rest without it. A
-	 * colour depth of 24 draws in true colour, and below it in xterm's 256.
-	 */
 	frame(colorDepth: number, progress?: number): string {
 		// A terminal cell is about twice as tall as it is wide, so rows count
 		// double.
