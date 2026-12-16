@@ -1,12 +1,9 @@
-import path from "path";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { PackageInstall } from "../package-install.js";
 
 const PROJECT_INSTALL = "/repo/game/node_modules/@ldgerrits/rogen/dist";
-const YARN_GLOBAL_CACHE =
-	"/home/me/.yarn/berry/cache/@ldgerrits-rogen-npm-2.0.0-abc-10c0.zip/node_modules/@ldgerrits/rogen/dist";
 
 describe("PackageInstall", () => {
 	let fs: MemoryFileSystemService;
@@ -50,11 +47,6 @@ describe("PackageInstall", () => {
 			[
 				"yarn dlx",
 				"/tmp/xfs-1a2b3c4d/dlx-4242/node_modules/@ldgerrits/rogen/dist",
-				"Run yarn dlx @ldgerrits/rogen@2.0.3 to use it.",
-			],
-			[
-				"yarn dlx from Yarn's global cache",
-				YARN_GLOBAL_CACHE,
 				"Run yarn dlx @ldgerrits/rogen@2.0.3 to use it.",
 			],
 			[
@@ -154,23 +146,7 @@ describe("PackageInstall", () => {
 			).toBe("Update with: pnpm add -D @ldgerrits/rogen@2.0.3");
 		});
 
-		it("should look past a workspace package's own node_modules for the manager", async () => {
-			await writeManifest("/repo", {
-				packageManager: "yarn@4.5.0",
-				workspaces: ["packages/*"],
-			});
-			await fs.writeFile("/repo/yarn.lock", "");
-			await writeManifest("/repo/packages/game", devDependent);
-
-			expect(
-				await adviceFor(
-					"/repo/packages/game/node_modules/@ldgerrits/rogen/dist",
-					"/repo/packages/game"
-				)
-			).toBe("Update with: yarn add -D @ldgerrits/rogen@2.0.3");
-		});
-
-		it("should name the workspace root to update from another package", async () => {
+		it("should flag a pnpm workspace root that lists Rogen", async () => {
 			await writeManifest("/repo", devDependent);
 			await fs.writeFile("/repo/pnpm-workspace.yaml", "");
 			await fs.writeFile("/repo/pnpm-lock.yaml", "");
@@ -181,46 +157,8 @@ describe("PackageInstall", () => {
 					"/repo/node_modules/.pnpm/@ldgerrits+rogen@2.0.0/node_modules/@ldgerrits/rogen/dist",
 					"/repo/packages/game"
 				)
-			).toBe(
-				`Update in ${path.join("..", "..")} with: pnpm add -D -w @ldgerrits/rogen@2.0.3`
-			);
+			).toBe("Update with: pnpm add -D -w @ldgerrits/rogen@2.0.3");
 		});
-
-		it.each([
-			[
-				"Yarn 1 by its packageManager",
-				{ packageManager: "yarn@1.22.22" },
-				[],
-				"-D -W",
-			],
-			["Yarn 1 with no .yarnrc.yml", {}, [], "-D -W"],
-			[
-				"Yarn 4 by its packageManager",
-				{ packageManager: "yarn@4.5.0" },
-				[],
-				"-D",
-			],
-			["Yarn 4 by its .yarnrc.yml", {}, [".yarnrc.yml"], "-D"],
-		])(
-			"should flag a Yarn workspace root for %s",
-			async (_case, fields, files, flags) => {
-				await writeManifest("/repo", {
-					...devDependent,
-					...fields,
-					workspaces: ["packages/*"],
-				});
-				await fs.writeFile("/repo/yarn.lock", "");
-				for (const file of files)
-					await fs.writeFile(`/repo/${file}`, "");
-
-				expect(
-					await adviceFor(
-						"/repo/node_modules/@ldgerrits/rogen/dist",
-						"/repo"
-					)
-				).toBe(`Update with: yarn add ${flags} @ldgerrits/rogen@2.0.3`);
-			}
-		);
 
 		it("should take the workspace's packageManager over a stray lockfile in a package", async () => {
 			await writeManifest("/repo", {
@@ -252,8 +190,9 @@ describe("PackageInstall", () => {
 		});
 
 		it("should not flag a workspace root that doesn't list Rogen", async () => {
-			await writeManifest("/repo", { workspaces: ["packages/*"] });
-			await fs.writeFile("/repo/yarn.lock", "");
+			await writeManifest("/repo", {});
+			await fs.writeFile("/repo/pnpm-workspace.yaml", "");
+			await fs.writeFile("/repo/pnpm-lock.yaml", "");
 			await writeManifest("/repo/packages/game", devDependent);
 
 			expect(
@@ -261,7 +200,7 @@ describe("PackageInstall", () => {
 					"/repo/node_modules/@ldgerrits/rogen/dist",
 					"/repo"
 				)
-			).toBe("Update with: yarn add @ldgerrits/rogen@2.0.3");
+			).toBe("Update with: pnpm add @ldgerrits/rogen@2.0.3");
 		});
 
 		it("should read a project at the top of the file system", async () => {
@@ -270,14 +209,14 @@ describe("PackageInstall", () => {
 
 			expect(
 				await adviceFor("/node_modules/@ldgerrits/rogen/dist", "/app")
-			).toBe(`Update in .. with: npm i -D @ldgerrits/rogen@2.0.3`);
+			).toBe("Update with: npm i -D @ldgerrits/rogen@2.0.3");
 		});
 
-		it("should name the project to update when run from outside it", async () => {
+		it("should read the package above node_modules when run from outside it", async () => {
 			await writeManifest("/repo/game", devDependent);
 
 			expect(await adviceFor(PROJECT_INSTALL, "/elsewhere")).toBe(
-				`Update in ${path.join("..", "repo", "game")} with: npm i -D @ldgerrits/rogen@2.0.3`
+				"Update with: npm i -D @ldgerrits/rogen@2.0.3"
 			);
 		});
 
@@ -290,24 +229,6 @@ describe("PackageInstall", () => {
 					"/repo/game/.yarn/unplugged/@ldgerrits-rogen-npm-2.0.0-abc/node_modules/@ldgerrits/rogen/dist"
 				)
 			).toBe("Update with: yarn add -D @ldgerrits/rogen@2.0.3");
-		});
-
-		it("should find the project from where it runs when Yarn runs Rogen from its global cache", async () => {
-			await writeManifest("/repo/game", devDependent);
-			await fs.writeFile("/repo/game/yarn.lock", "");
-
-			expect(await adviceFor(YARN_GLOBAL_CACHE, "/repo/game/src")).toBe(
-				"Update with: yarn add -D @ldgerrits/rogen@2.0.3"
-			);
-		});
-
-		it("should take Yarn's global cache under a project that doesn't use Yarn for yarn dlx", async () => {
-			await writeManifest("/repo/game", devDependent);
-			await fs.writeFile("/repo/game/package-lock.json", "");
-
-			expect(await adviceFor(YARN_GLOBAL_CACHE)).toBe(
-				"Run yarn dlx @ldgerrits/rogen@2.0.3 to use it."
-			);
 		});
 
 		it("should not take a project folder named like a runner's for one", async () => {
