@@ -62,21 +62,33 @@ describe("UpdateCache", () => {
 	});
 
 	describe("announce", () => {
-		it("should announce a version once a day", async () => {
+		it("should announce a version once, however long it waits", async () => {
 			expect(await cache.announce("2.0.1")).toBe(true);
 			expect(await cache.announce("2.0.1")).toBe(false);
 
-			clock += DAY - 1;
+			clock += 365 * DAY;
 			expect(await cache.announce("2.0.1")).toBe(false);
-
-			clock += 1;
-			expect(await cache.announce("2.0.1")).toBe(true);
 		});
 
-		it("should announce a newer version at once", async () => {
+		it("should announce a newer version at once, and no older one", async () => {
 			await cache.announce("2.0.1");
 
 			expect(await cache.announce("2.0.2")).toBe(true);
+			expect(await cache.announce("2.0.1")).toBe(false);
+			expect(await cache.announce("2.0.2-rc.1")).toBe(false);
+		});
+
+		it("should announce a version again after a cache of the old shape", async () => {
+			await fs.writeFile(
+				FILE,
+				JSON.stringify({
+					checkedAt: 0,
+					versions: [],
+					announced: { version: "2.0.1", at: clock },
+				})
+			);
+
+			expect(await cache.announce("2.0.1")).toBe(true);
 		});
 
 		it("should keep the versions a check found", async () => {
@@ -98,10 +110,40 @@ describe("UpdateCache", () => {
 		});
 	});
 
+	describe("updatedFrom", () => {
+		it("should name nothing the first time a version runs", async () => {
+			expect(await cache.updatedFrom("2.0.0")).toBeUndefined();
+			expect(await cache.updatedFrom("2.0.0")).toBeUndefined();
+		});
+
+		it("should name the version an update came from, once", async () => {
+			await cache.updatedFrom("2.0.0");
+
+			expect(await cache.updatedFrom("2.1.0")).toBe("2.0.0");
+			expect(await cache.updatedFrom("2.1.0")).toBeUndefined();
+		});
+
+		it("should say nothing as runs switch between an older and a newer install", async () => {
+			await cache.updatedFrom("2.0.0");
+			await cache.updatedFrom("2.1.0");
+
+			expect(await cache.updatedFrom("2.0.0")).toBeUndefined();
+			expect(await cache.updatedFrom("2.1.0")).toBeUndefined();
+		});
+
+		it("should keep apart from what was announced", async () => {
+			await cache.announce("2.1.0");
+			await cache.updatedFrom("2.0.0");
+
+			expect(await cache.updatedFrom("2.1.0")).toBe("2.0.0");
+			expect(await cache.announce("2.1.0")).toBe(false);
+		});
+	});
+
 	it("should read a file of another shape as empty", async () => {
 		await fs.writeFile(
 			FILE,
-			'{ "checkedAt": "today", "versions": "2.0.0", "announced": { "version": 2 } }'
+			'{ "checkedAt": "today", "versions": "2.0.0", "announced": { "version": 2 }, "ran": 3 }'
 		);
 
 		expect(await cache.versions()).toEqual([]);

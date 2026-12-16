@@ -311,8 +311,12 @@ describe("CoreUpdateService", () => {
 			}
 		);
 
-		it("should say it once for a version", async () => {
+		it("should say it once for a version, however long it waits", async () => {
 			expect(await check()).toBeDefined();
+			expect(await check()).toBeUndefined();
+
+			clock += 30 * DAY;
+			await publish(["2.0.3"]);
 			expect(await check()).toBeUndefined();
 		});
 
@@ -321,6 +325,60 @@ describe("CoreUpdateService", () => {
 			await publish(["2.0.4", "2.0.3"]);
 
 			expect(await check()).toContain("Rogen 2.0.4 is out");
+		});
+	});
+
+	describe("after an update", () => {
+		const RELEASE = "https://github.com/LDGerrits/rogen/releases/tag";
+
+		it("should say nothing the first time Rogen runs", async () => {
+			expect(await check({ version: "2.0.0" })).toBeUndefined();
+		});
+
+		it("should say once what the update brought", async () => {
+			await check({ version: "2.0.0" });
+
+			expect(await check({ version: "2.1.0" })).toBe(
+				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${RELEASE}/v2.1.0`
+			);
+			expect(await check({ version: "2.1.0" })).toBeUndefined();
+		});
+
+		it("should name breaking changes for a new major version", async () => {
+			await check({ version: "1.4.4" });
+
+			expect(await check({ version: "2.0.0" })).toBe(
+				`Rogen updated to 2.0.0 (from 1.4.4), with breaking changes. What's new: ${RELEASE}/v2.0.0`
+			);
+		});
+
+		it("should say nothing as runs switch between two installs", async () => {
+			await check({ version: "2.0.0" });
+			await check({ version: "2.1.0" });
+
+			expect(await check({ version: "2.0.0" })).toBeUndefined();
+			expect(await check({ version: "2.1.0" })).toBeUndefined();
+		});
+
+		it("should say it beside a newer release", async () => {
+			await check({ version: "2.0.0" });
+			await publish(["2.2.0"]);
+
+			expect((await check({ version: "2.1.0" }))?.split("\n")).toEqual([
+				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${RELEASE}/v2.1.0`,
+				expect.stringContaining("Rogen 2.2.0 is out (you have 2.1.0)."),
+			]);
+		});
+
+		it("should keep it for a run that checks", async () => {
+			await check({ version: "2.0.0" });
+
+			expect(
+				await check({ version: "2.1.0", quiet: true })
+			).toBeUndefined();
+			expect(await check({ version: "2.1.0" })).toContain(
+				"Rogen updated to 2.1.0"
+			);
 		});
 	});
 

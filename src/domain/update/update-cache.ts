@@ -1,12 +1,14 @@
 import { Sequencer } from "../../base/async.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import { Version } from "./version.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface UpdateRecord {
 	readonly checkedAt: number;
 	readonly versions: readonly string[];
-	readonly announced?: { readonly version: string; readonly at: number };
+	readonly announced?: string;
+	readonly ran?: string;
 }
 
 const EMPTY: UpdateRecord = { checkedAt: 0, versions: [] };
@@ -42,21 +44,28 @@ export class UpdateCache {
 		});
 	}
 
-	/** Says whether this is the first announcement of the version in a day. */
-	announce(version: string): Promise<boolean> {
+	async announce(version: string): Promise<boolean> {
+		return (await this.raise("announced", version)).raised;
+	}
+
+	async updatedFrom(version: string): Promise<string | undefined> {
+		const { raised, held } = await this.raise("ran", version);
+		return raised ? held : undefined;
+	}
+
+	private raise(
+		key: "announced" | "ran",
+		version: string
+	): Promise<{ raised: boolean; held?: string }> {
 		return this.changes.queue(async () => {
 			const record = await this.read();
-			const { announced } = record;
-			if (
-				announced?.version === version &&
-				this.now() - announced.at < DAY_MS
-			)
-				return false;
-			await this.write({
-				...record,
-				announced: { version, at: this.now() },
-			});
-			return true;
+			const held = record[key];
+			const next = Version.parse(version);
+			const past = held === undefined ? undefined : Version.parse(held);
+			if (!next || (past && past.compareTo(next) >= 0))
+				return { raised: false, held };
+			await this.write({ ...record, [key]: version });
+			return { raised: true, held };
 		});
 	}
 
@@ -71,11 +80,8 @@ export class UpdateCache {
 				versions: Array.isArray(value?.versions)
 					? value.versions.filter((v) => typeof v === "string")
 					: [],
-				announced:
-					typeof value?.announced?.version === "string" &&
-					typeof value.announced.at === "number"
-						? value.announced
-						: undefined,
+				announced: textOf(value?.announced),
+				ran: textOf(value?.ran),
 			};
 		} catch {
 			return EMPTY;
@@ -87,4 +93,8 @@ export class UpdateCache {
 			.writeFile(this.file, JSON.stringify(record))
 			.catch(() => undefined);
 	}
+}
+
+function textOf(value: unknown): string | undefined {
+	return typeof value === "string" ? value : undefined;
 }

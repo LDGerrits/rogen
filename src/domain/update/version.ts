@@ -18,6 +18,10 @@ export class Version {
 		);
 	}
 
+	get major(): number {
+		return this.numbers[0];
+	}
+
 	get isPrerelease(): boolean {
 		return this.prerelease.length > 0;
 	}

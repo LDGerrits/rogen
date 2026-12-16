@@ -63,11 +63,30 @@ export class CoreUpdateService implements UpdateService {
 		]);
 		const current = Version.parse(installed);
 		if (!current) return undefined;
+		const notices = [
+			await this.updated(current),
+			await this.available(current, published),
+		].filter((notice) => notice !== undefined);
+		return notices.length > 0 ? notices.join("\n") : undefined;
+	}
 
+	private async updated(current: Version): Promise<string | undefined> {
+		const from = Version.parse(
+			(await this.cache.updatedFrom(current.toString())) ?? ""
+		);
+		if (!from) return undefined;
+		const breaking =
+			current.major > from.major ? ", with breaking changes" : "";
+		return `Rogen updated to ${current} (from ${from})${breaking}. What's new: https://github.com/${REPOSITORY}/releases/tag/v${current}`;
+	}
+
+	private async available(
+		current: Version,
+		published: readonly string[]
+	): Promise<string | undefined> {
 		const newest = this.newestVisibleTo(current, published);
 		if (!newest || newest.compareTo(current) <= 0) return undefined;
 		if (!(await this.cache.announce(newest.toString()))) return undefined;
-
 		return `Rogen ${newest} is out (you have ${current}). ${await this.fix(newest)}`;
 	}
 
