@@ -19,6 +19,7 @@ const EMPTY: UpdateRecord = {
 };
 
 const KEPT_ANNOUNCEMENTS = 20;
+const KEPT_RUNS = 20;
 
 export class UpdateCache {
 	// Each change reads and writes the file, so they run one at a time.
@@ -81,9 +82,14 @@ export class UpdateCache {
 				: undefined;
 			const next = Version.parse(version);
 			if (!next || (held && held.compareTo(next) >= 0)) return;
+			const others = Object.entries(record.ran).filter(
+				([key]) => key !== install
+			);
 			await this.write({
 				...record,
-				ran: { ...record.ran, [install]: version },
+				ran: Object.fromEntries(
+					[...others, [install, version]].slice(-KEPT_RUNS)
+				),
 			});
 		});
 	}
@@ -99,9 +105,7 @@ export class UpdateCache {
 				versions: Array.isArray(value?.versions)
 					? value.versions.filter((v) => typeof v === "string")
 					: [],
-				announced: Array.isArray(value?.announced)
-					? value.announced.filter((v) => typeof v === "string")
-					: [],
+				announced: announcedOf(value?.announced),
 				ran: textsOf(value?.ran),
 			};
 		} catch {
@@ -124,4 +128,11 @@ function textsOf(value: unknown): Record<string, string> {
 			(entry): entry is [string, string] => typeof entry[1] === "string"
 		)
 	);
+}
+
+function announcedOf(value: unknown): string[] {
+	if (Array.isArray(value))
+		return value.filter((version) => typeof version === "string");
+	const version = (value as { version?: unknown } | undefined)?.version;
+	return typeof version === "string" ? [version] : [];
 }

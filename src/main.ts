@@ -130,7 +130,7 @@ export class UpdateNotice {
 		const news = await this.found;
 		if (!news) return;
 		this.logService.notice(news.text);
-		await news.markShown();
+		await news.markShown().catch(() => undefined);
 	}
 }
 

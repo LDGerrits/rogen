@@ -444,6 +444,21 @@ describe("UpdateNotice", () => {
 		expect(order).toEqual(["marked after 1"]);
 	});
 
+	it("should finish quietly when marking the notice fails", async () => {
+		const logService = new MockLogService();
+
+		await new UpdateNotice(
+			Promise.resolve({
+				text: "Rogen 9.0.0 is out.",
+				markShown: () => Promise.reject(new Error("read-only")),
+			}),
+			false,
+			logService
+		).print();
+
+		expect(logService.texts("notice")).toEqual(["Rogen 9.0.0 is out."]);
+	});
+
 	it("should print nothing when the check fails, finds nothing or never ran", async () => {
 		const logService = new MockLogService();
 

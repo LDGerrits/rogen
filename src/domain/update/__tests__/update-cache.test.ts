@@ -89,6 +89,15 @@ describe("UpdateCache", () => {
 			expect(await cache.wasAnnounced("2.0.20")).toBe(true);
 		});
 
+		it("should carry over the version an older cache announced", async () => {
+			await fs.writeFile(
+				FILE,
+				JSON.stringify({ announced: { version: "2.0.1", at: clock } })
+			);
+
+			expect(await cache.wasAnnounced("2.0.1")).toBe(true);
+		});
+
 		it("should not lose a check that runs beside it", async () => {
 			await Promise.all([
 				cache.markAnnounced("2.0.1"),
@@ -103,6 +112,18 @@ describe("UpdateCache", () => {
 	describe("runs", () => {
 		it("should know no run of an install before one is marked", async () => {
 			expect(await cache.lastRan("/a")).toBeUndefined();
+		});
+
+		it("should keep the twenty installs that ran last", async () => {
+			for (let install = 0; install < 21; install++)
+				await cache.markRan(`/${install}`, "2.0.0");
+			await cache.markRan("/1", "2.1.0");
+			await cache.markRan("/21", "2.0.0");
+
+			expect(await cache.lastRan("/0")).toBeUndefined();
+			expect(await cache.lastRan("/2")).toBeUndefined();
+			expect(await cache.lastRan("/1")).toBe("2.1.0");
+			expect(await cache.lastRan("/21")).toBe("2.0.0");
 		});
 
 		it("should keep the highest version that ran, for each install", async () => {

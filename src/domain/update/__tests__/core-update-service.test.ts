@@ -357,6 +357,7 @@ describe("CoreUpdateService", () => {
 
 		it("should say once what the update brought", async () => {
 			await check({ version: "2.0.0" });
+			await publish(["2.1.0", "2.0.0"]);
 
 			expect(await check({ version: "2.1.0" })).toBe(
 				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${RELEASE}/v2.1.0`
@@ -366,6 +367,7 @@ describe("CoreUpdateService", () => {
 
 		it("should name breaking changes for a new major version", async () => {
 			await check({ version: "1.4.4" });
+			await publish(["2.0.0", "1.4.4"]);
 
 			expect(await check({ version: "2.0.0" })).toBe(
 				`Rogen updated to 2.0.0 (from 1.4.4), with breaking changes. What's new: ${RELEASE}/v2.0.0`
@@ -382,7 +384,7 @@ describe("CoreUpdateService", () => {
 
 		it("should say it beside a newer release", async () => {
 			await check({ version: "2.0.0" });
-			await publish(["2.2.0"]);
+			await publish(["2.2.0", "2.1.0"]);
 
 			expect((await check({ version: "2.1.0" }))?.split("\n")).toEqual([
 				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${RELEASE}/v2.1.0`,
@@ -397,6 +399,55 @@ describe("CoreUpdateService", () => {
 			expect(await check({ version: "2.1.0" })).toBe(
 				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${DOCS_URL}/changelog`
 			);
+		});
+
+		it("should link the changelog while the listing doesn't know the new version yet", async () => {
+			await check({ version: "2.0.0" });
+			await publish(["2.0.0"]);
+
+			expect(await check({ version: "2.1.0" })).toBe(
+				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${DOCS_URL}/changelog`
+			);
+		});
+
+		it.each([
+			["the version", "/home/me/.rokit/tool-storage/ldgerrits/rogen/{v}"],
+			["v and the version", "/opt/rogen/v{v}/bin"],
+			[
+				"pnpm's store",
+				"/repo/node_modules/.pnpm/@ldgerrits+rogen@{v}/node_modules/@ldgerrits/rogen/dist",
+			],
+		])(
+			"should know an install whose folder is named by %s",
+			async (_case, folder) => {
+				await check({
+					version: "2.0.0",
+					installDir: folder.replace("{v}", "2.0.0"),
+				});
+
+				expect(
+					await check({
+						version: "2.1.0",
+						installDir: folder.replace("{v}", "2.1.0"),
+					})
+				).toContain("Rogen updated to 2.1.0 (from 2.0.0)");
+			}
+		);
+
+		it("should keep a folder whose name only holds the version", async () => {
+			await check({
+				version: "2.0.0",
+				installDir:
+					"/home/me/game-2.0.0/node_modules/@ldgerrits/rogen/dist",
+			});
+
+			expect(
+				await check({
+					version: "2.1.0",
+					installDir:
+						"/home/me/game-2.0.0/node_modules/@ldgerrits/rogen/dist",
+				})
+			).toContain("Rogen updated to 2.1.0 (from 2.0.0)");
 		});
 
 		it("should know an install that keeps each version in its own folder", async () => {

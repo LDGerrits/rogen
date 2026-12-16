@@ -81,7 +81,7 @@ export class CoreUpdateService implements UpdateService {
 		current: Version,
 		published: readonly string[]
 	): Promise<UpdateNews | undefined> {
-		const install = this.installDir.split(current.toString()).join("*");
+		const install = installKey(this.installDir, current);
 		const markShown = () => this.cache.markRan(install, current.toString());
 		const held = await this.cache.lastRan(install);
 		const from = held === undefined ? undefined : Version.parse(held);
@@ -101,9 +101,11 @@ export class CoreUpdateService implements UpdateService {
 				version.compareTo(current) < 0
 			);
 		});
-		const notes = skipped
-			? `${DOCS_URL}/changelog`
-			: `https://github.com/${REPOSITORY}/releases/tag/v${current}`;
+		const listed = published.includes(current.toString());
+		const notes =
+			skipped || !listed
+				? `${DOCS_URL}/changelog`
+				: `https://github.com/${REPOSITORY}/releases/tag/v${current}`;
 		return {
 			text: `Rogen updated to ${current} (from ${from})${breaking}. What's new: ${notes}`,
 			markShown,
@@ -174,4 +176,18 @@ export class CoreUpdateService implements UpdateService {
 		}
 		return `See https://github.com/${REPOSITORY}/releases/tag/v${version}`;
 	}
+}
+
+function installKey(installDir: string, version: Version): string {
+	const text = version.toString();
+	return installDir
+		.split(/([\\/])/)
+		.map((segment) =>
+			segment === text ||
+			segment === `v${text}` ||
+			segment.endsWith(`@${text}`)
+				? segment.slice(0, segment.length - text.length) + "*"
+				: segment
+		)
+		.join("");
 }
