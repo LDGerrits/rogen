@@ -19,7 +19,6 @@ default.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "Combat": {
         "$className": "Folder",
         "Shared": {

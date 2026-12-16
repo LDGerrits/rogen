@@ -10,6 +10,7 @@ import {
 	ProjectWrites,
 	SetupProject,
 } from "./project-code.js";
+import { WrittenTree } from "../rojo/project-text.js";
 import { SampleGame } from "./sample-game.js";
 import { StartingPlaces } from "./starter-places.js";
 import { ProjectTree } from "./tree-plan.js";
@@ -38,6 +39,10 @@ export class NewStarter implements SetupProject {
 
 	get tree(): ProjectTree {
 		return { kind: "new", ...(this.game && { game: this.game }) };
+	}
+
+	get written(): WrittenTree | undefined {
+		return this.game?.written;
 	}
 
 	get name(): string | undefined {
