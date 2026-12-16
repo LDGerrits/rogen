@@ -22,7 +22,6 @@ default.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "Inventory": {
@@ -38,7 +37,6 @@ default.project.json:
       }
     },
     "ServerScriptService": {
-      "$className": "ServerScriptService",
       "Inventory": {
         "$className": "Folder",
         "Save": {
@@ -58,7 +56,6 @@ dist.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "Inventory": {
@@ -74,7 +71,6 @@ dist.project.json:
       }
     },
     "ServerScriptService": {
-      "$className": "ServerScriptService",
       "Inventory": {
         "$className": "Folder",
         "Save": {

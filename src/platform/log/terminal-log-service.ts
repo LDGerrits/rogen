@@ -8,10 +8,17 @@ import {
 	LogServiceOptions,
 } from "./abstract-log-service.js";
 import { LogWait, OutputStream } from "./log-service.js";
+import { TerminalSplash } from "./terminal-splash.js";
 
 export const TERMINAL_WAIT_MS = 300;
 
 const ERASE_LINE = "\r\x1b[2K";
+const HIDE_CURSOR = "\x1b[?25l";
+const SHOW_CURSOR = "\x1b[?25h";
+const ERASE_DOWN = "\x1b[J";
+
+export const SPLASH_FRAMES = 16;
+export const SPLASH_FRAME_MS = 40;
 
 const FRAME_WIDTH = "│  ".length;
 
@@ -45,10 +52,12 @@ export class TerminalLogService extends AbstractLogService {
 		Record<"success" | "warning" | "error", string>
 	>;
 	private readonly outputs: Readonly<Record<OutputStream, Writable>>;
+	private readonly color: boolean;
 	private status?: Status;
 
 	constructor(options: LogServiceOptions = {}) {
 		super(options);
+		this.color = Boolean(options.color);
 		this.symbols = {
 			success: this.style("green", "✔"),
 			warning: this.style("yellow", "▲"),
@@ -60,6 +69,45 @@ export class TerminalLogService extends AbstractLogService {
 					stdout: new Uncoloured(process.stdout),
 					stderr: new Uncoloured(process.stderr),
 				};
+	}
+
+	protected override async drawSplash(
+		art: string,
+		signal?: AbortSignal
+	): Promise<void> {
+		const stream =
+			this.ownLines === "stderr" ? process.stderr : process.stdout;
+		const splash = new TerminalSplash(art);
+		if (!stream.isTTY || !splash.fits(stream.columns, stream.rows)) return;
+		const colorDepth = this.color ? stream.getColorDepth() : 1;
+		if (colorDepth < 8) {
+			stream.write(`\n${this.style("cyan", art)}\n\n`);
+			return;
+		}
+		const rewind = `${"\x1b[A".repeat(splash.height - 1)}\r`;
+		const fits = () => splash.fits(stream.columns, stream.rows);
+		const showCursor = () => stream.write(SHOW_CURSOR);
+		process.once("exit", showCursor);
+		try {
+			stream.write(`\n${HIDE_CURSOR}`);
+			for (
+				let frame = 1;
+				frame <= SPLASH_FRAMES && !signal?.aborted && fits();
+				frame++
+			) {
+				const progress = frame / (SPLASH_FRAMES + 1);
+				stream.write(`${splash.frame(colorDepth, progress)}${rewind}`);
+				await new Promise((resolve) =>
+					setTimeout(resolve, SPLASH_FRAME_MS)
+				);
+			}
+			stream.write(
+				fits() ? `${splash.frame(colorDepth)}\n\n` : ERASE_DOWN
+			);
+		} finally {
+			showCursor();
+			process.off("exit", showCursor);
+		}
 	}
 
 	protected override waitFor(text: string): LogWait {

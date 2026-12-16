@@ -4,6 +4,8 @@ import { wrappedWords } from "../../base/strings.js";
 import { Styler, style, unstyled } from "../../base/style.js";
 import {
 	ConfirmPromptOptions,
+	KeyHold,
+	NullKeyHold,
 	PromptChoice,
 	PromptDetails,
 	PromptService,
@@ -13,6 +15,10 @@ import {
 type State = Prompt<unknown>["state"];
 
 const GUTTER = "│  ".length;
+const CTRL_C = 3;
+
+type KeyboardInput = Readable &
+	Partial<Pick<NodeJS.ReadStream, "isTTY" | "isRaw" | "setRawMode">>;
 
 /**
  * Loaded when a prompt is shown: the library styles text as it loads, and Node
@@ -124,6 +130,28 @@ export class ConsolePromptService implements PromptService {
 	get detailWidth(): number | undefined {
 		const { columns } = this.streams.output as { columns?: number };
 		return columns ? columns - GUTTER : undefined;
+	}
+
+	// A terminal in raw mode neither echoes keys nor turns Ctrl+C into SIGINT.
+	holdKeys(): KeyHold {
+		const input: KeyboardInput = this.streams.input;
+		const { setRawMode } = input;
+		if (!this.isInteractive || !input.isTTY || input.isRaw || !setRawMode)
+			return NullKeyHold;
+		const cancelled = new AbortController();
+		const onData = (data: Buffer) => {
+			if (data.includes(CTRL_C)) cancelled.abort();
+		};
+		setRawMode.call(input, true);
+		input.on("data", onData);
+		return {
+			cancelled: cancelled.signal,
+			[Symbol.dispose]: () => {
+				input.off("data", onData);
+				setRawMode.call(input, false);
+				input.pause();
+			},
+		};
 	}
 
 	// The prompt library never settles when the input ends or Ctrl+D closes it.

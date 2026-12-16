@@ -63,7 +63,6 @@ describe("TreeAssembler", () => {
 				const storage = await storageOf();
 
 				expect(storage).toEqual({
-					$className: "ReplicatedStorage",
 					Inventory: { $path: optional("src/Inventory") },
 				});
 			});
@@ -116,7 +115,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Combat: { $path: optional("src/Combat/server") },
 				});
 			});
@@ -132,7 +130,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Combat: {
 						...FOLDER,
 						Hit: { $path: optional("src/Combat/server/Hit.luau") },
@@ -155,7 +152,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Combat: {
 						...FOLDER,
 						Hit: { $path: optional("src/Combat/server/Hit.luau") },
@@ -193,7 +189,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Combat: {
 						...FOLDER,
 						Dup: {
@@ -314,9 +309,7 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.StarterPlayer).toEqual({
-					$className: "StarterPlayer",
 					StarterPlayerScripts: {
-						$className: "StarterPlayerScripts",
 						Inventory: {
 							...FOLDER,
 							Hud: {
@@ -372,7 +365,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Save: {
 						...FOLDER,
 						Save: {
@@ -403,7 +395,6 @@ describe("TreeAssembler", () => {
 				});
 
 				expect(value.tree.ServerScriptService).toEqual({
-					$className: "ServerScriptService",
 					Save: { $path: optional("src/server/Save.luau") },
 				});
 			});

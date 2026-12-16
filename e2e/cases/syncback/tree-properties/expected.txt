@@ -34,7 +34,6 @@ default.project.json:
       }
     },
     "ServerScriptService": {
-      "$className": "ServerScriptService",
       "Combat": {
         "$path": {
           "optional": "src/Combat/Server"
