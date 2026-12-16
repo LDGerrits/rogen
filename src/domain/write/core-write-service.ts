@@ -337,10 +337,6 @@ export class CoreWriteService implements WriteService {
 		});
 	}
 
-	/**
-	 * The configs around the nearest ones that place an instance those don't,
-	 * read only then and without their errors, which are about other places.
-	 */
 	private async placingBeside(
 		asking: AskedPaths,
 		nearer: Locations,

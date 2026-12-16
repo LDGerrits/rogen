@@ -22,7 +22,6 @@ const KEPT_ANNOUNCEMENTS = 20;
 const KEPT_RUNS = 20;
 
 export class UpdateCache {
-	// Each change reads and writes the file, so they run one at a time.
 	private readonly changes = new Sequencer();
 
 	constructor(

@@ -36,7 +36,6 @@ export interface FileSystemService extends FileReader {
 	copyFile(from: string, to: string): Promise<void>;
 	/** Gives `to` the permission bits of `from`; Windows has none to give. */
 	copyPermissions(from: string, to: string): Promise<void>;
-	/** The path `filePath` leads to once every link on it is followed. */
 	realPath(filePath: string): Promise<string>;
 	writeFile(filePath: string, content: string): Promise<void>;
 	createFile(filePath: string, content: string): Promise<boolean>;

@@ -130,7 +130,6 @@ export class MirrorPlan implements SyncbackPlan {
 		);
 	}
 
-	/** The plan with other operations, and what the difference left out. */
 	withOperations(
 		operations: readonly Operation[],
 		unplaced: readonly UnplacedInstance[],

@@ -80,7 +80,6 @@ describe("CoreUpdateService", () => {
 	const check = (options: Parameters<typeof serviceOf>[0] = {}) =>
 		shown(serviceOf(options));
 
-	// A listing as of now, so the check has no reason to ask again.
 	const publish = async (versions: readonly string[]) => {
 		let known: Record<string, unknown> = {};
 		try {

@@ -45,10 +45,8 @@ export const BUSY_FILE_HINT =
 	"Close whatever holds it, or fix its permissions, then run syncback again.";
 
 export interface ApplyHold {
-	/** A folder on the file system of the sources, where removed files wait. */
 	readonly trash: string;
 	readonly signal: AbortSignal;
-	/** Keeps `trash` when the run ends, because a file in it was not put back. */
 	keepTrash(): void;
 }
 
@@ -78,11 +76,6 @@ export class PlanWriter {
 		});
 	}
 
-	/**
-	 * All or nothing: at the first file it can't change, or when the run is
-	 * stopped, it undoes what it did, since going on would write a moved file's
-	 * new copy beside an old one that stays.
-	 */
 	private async apply(
 		plan: MirrorPlan,
 		hold: ApplyHold

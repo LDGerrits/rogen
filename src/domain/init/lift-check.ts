@@ -20,11 +20,6 @@ export type LiftVerdict =
 	| { readonly kind: "unchecked"; readonly note: string }
 	| { readonly kind: "differs"; readonly error: Diagnostic };
 
-/**
- * Checks that the config init would write for a lifted project file builds
- * what Rojo builds from the file, so that any lift that moves a file is
- * refused, whatever its cause.
- */
 export class LiftCheck {
 	private readonly sourcemaps = new Map<
 		string,

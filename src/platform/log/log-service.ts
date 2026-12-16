@@ -18,9 +18,7 @@ export interface DiagnosticsPresentation {
 	readonly asResult?: true;
 }
 
-/** Something the user waits on, shown while it lasts; dispose it when it ends. */
 export interface LogWait extends Disposable {
-	/** A line the awaited program printed, shown with the wait. */
 	detail(text: string): void;
 }
 

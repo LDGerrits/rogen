@@ -153,7 +153,6 @@ export const commandWith = (command: string, argument: string): string =>
 
 const strictUtf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
-/** The text of bytes that are valid UTF-8, or undefined. */
 export function utf8TextOf(bytes: Uint8Array): string | undefined {
 	try {
 		return strictUtf8.decode(bytes);

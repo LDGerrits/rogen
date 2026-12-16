@@ -204,7 +204,6 @@ export class WhereAnswers {
 	}
 }
 
-/** For each instance, the answers that place it, or all when none does. */
 function placingFirst(answers: readonly Answer[]): Answer[] {
 	const placed = new Set(
 		answers.flatMap((answer) =>

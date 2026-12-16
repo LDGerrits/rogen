@@ -9,7 +9,6 @@ import {
 } from "./abstract-log-service.js";
 import { LogWait, OutputStream } from "./log-service.js";
 
-/** Long enough that a wait which ends at once never flickers. */
 export const TERMINAL_WAIT_MS = 300;
 
 const ERASE_LINE = "\r\x1b[2K";

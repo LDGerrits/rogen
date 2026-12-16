@@ -129,14 +129,12 @@ function signalTree(pid: number, signal: NodeJS.Signals): void {
 	}
 }
 
-// Ends the child and what it started, then kills what outlives the grace.
 function endTree(pid: number): NodeJS.Timeout | undefined {
 	if (isWindows) void killWindowsTree(pid);
 	else signalTree(pid, "SIGTERM");
 	return setTimeout(() => signalTree(pid, "SIGKILL"), KILL_GRACE_MS);
 }
 
-/** Kills the process and what it started, at once. */
 function killTree(pid: number): void {
 	if (isWindows)
 		childProcess.spawnSync("taskkill", taskkillTree(pid), {
@@ -212,11 +210,6 @@ class RunningChildren {
 	}
 }
 
-/**
- * The program a keeper runs, as Rogen knows it: starting until the keeper
- * names it or says why it couldn't start, then running, until the keeper
- * exits.
- */
 type KeptProgram =
 	| { readonly stage: "starting" }
 	| { readonly stage: "running"; readonly pid: number }

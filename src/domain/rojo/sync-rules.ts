@@ -146,7 +146,6 @@ export class SyncRules {
 		};
 	}
 
-	/** The files of a folder come one after another, so the last answer serves. */
 	relativeDir(dir: string): string {
 		if (dir !== this.lastDir) {
 			this.lastDir = dir;

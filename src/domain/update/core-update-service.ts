@@ -47,11 +47,6 @@ export class CoreUpdateService implements UpdateService {
 		this.updateSwitch = instantiationService.createInstance(UpdateSwitch);
 	}
 
-	/**
-	 * Settles when the background check that `check` may have started has
-	 * written its result. `check` doesn't wait for it: a check that is due
-	 * answers from the cache beside it.
-	 */
 	whenRefreshed(): Promise<void> {
 		return this.refreshing ?? Promise.resolve();
 	}

@@ -216,12 +216,10 @@ describe("NativeProcessService", () => {
 
 			const grandchildOf = async (file: string): Promise<number> => {
 				for (;;) {
-					try {
-						const pid = Number(fs.readFileSync(file, "utf8"));
-						if (pid > 0) return pid;
-					} catch {
-						// not written yet
-					}
+					const pid = fs.existsSync(file)
+						? Number(fs.readFileSync(file, "utf8"))
+						: 0;
+					if (pid > 0) return pid;
 					await new Promise((resolve) => setTimeout(resolve, 20));
 				}
 			};

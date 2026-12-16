@@ -374,10 +374,6 @@ export class CoreConfigService implements ConfigService {
 		}));
 	}
 
-	/**
-	 * A config that compiles, such as a Darklua `dist`, reads the same sources
-	 * as the one that doesn't, and warns until its compiler has run.
-	 */
 	private async uncompiledFirst(files: string[]): Promise<string[]> {
 		const compiles = await Promise.all(
 			files.map(
@@ -390,10 +386,6 @@ export class CoreConfigService implements ConfigService {
 		return plain.length > 0 ? plain : files;
 	}
 
-	/**
-	 * Undefined for a config whose source paths can't be read. With `orNone`,
-	 * a config with no source paths reads through its tree alone.
-	 */
 	private async reads(
 		file: string,
 		target: string,
