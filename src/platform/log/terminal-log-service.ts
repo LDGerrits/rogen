@@ -9,7 +9,6 @@ import {
 } from "./abstract-log-service.js";
 import { LogWait, OutputStream } from "./log-service.js";
 import { TerminalSplash } from "./terminal-splash.js";
-import { exitCodeOfSignal } from "../lifecycle/lifecycle-service.js";
 
 /** Long enough that a wait which ends at once never flickers. */
 export const TERMINAL_WAIT_MS = 300;
@@ -22,39 +21,7 @@ const ERASE_DOWN = "\x1b[J";
 export const SPLASH_FRAMES = 16;
 export const SPLASH_FRAME_MS = 40;
 
-const SPLASH_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
-const CTRL_C = 3;
-
 const FRAME_WIDTH = "│  ".length;
-
-/**
- * Keeps keys pressed during the sweep from echoing into the art or answering
- * the first question: a raw terminal neither echoes nor turns Ctrl-C into
- * SIGINT, so Ctrl-C is noted here instead.
- */
-class HeldKeys {
-	interrupted = false;
-	private onData?: (data: Buffer) => void;
-
-	constructor() {
-		const { stdin } = process;
-		if (!stdin.isTTY || stdin.isRaw) return;
-		this.onData = (data) => {
-			if (data.includes(CTRL_C)) this.interrupted = true;
-		};
-		stdin.setRawMode(true);
-		stdin.on("data", this.onData);
-	}
-
-	release(): void {
-		if (!this.onData) return;
-		const { stdin } = process;
-		stdin.off("data", this.onData);
-		this.onData = undefined;
-		stdin.setRawMode(false);
-		stdin.pause();
-	}
-}
 
 interface Status {
 	readonly text: string;
@@ -105,7 +72,10 @@ export class TerminalLogService extends AbstractLogService {
 				};
 	}
 
-	protected override async drawSplash(art: string): Promise<void> {
+	protected override async drawSplash(
+		art: string,
+		signal?: AbortSignal
+	): Promise<void> {
 		const stream =
 			this.ownLines === "stderr" ? process.stderr : process.stdout;
 		const splash = new TerminalSplash(art);
@@ -117,22 +87,13 @@ export class TerminalLogService extends AbstractLogService {
 		}
 		const rewind = `${"\x1b[A".repeat(splash.height - 1)}\r`;
 		const fits = () => splash.fits(stream.columns, stream.rows);
-		const keys = new HeldKeys();
-		const restore = () => {
-			keys.release();
-			stream.write(SHOW_CURSOR);
-		};
-		const onSignal = (signal: NodeJS.Signals) => {
-			restore();
-			process.exit(exitCodeOfSignal(signal));
-		};
-		process.once("exit", restore);
-		for (const signal of SPLASH_SIGNALS) process.once(signal, onSignal);
+		const showCursor = () => stream.write(SHOW_CURSOR);
+		process.once("exit", showCursor);
 		try {
 			stream.write(`\n${HIDE_CURSOR}`);
 			for (
 				let frame = 1;
-				frame <= SPLASH_FRAMES && !keys.interrupted && fits();
+				frame <= SPLASH_FRAMES && !signal?.aborted && fits();
 				frame++
 			) {
 				const progress = frame / (SPLASH_FRAMES + 1);
@@ -145,11 +106,9 @@ export class TerminalLogService extends AbstractLogService {
 				fits() ? `${splash.frame(colorDepth)}\n\n` : ERASE_DOWN
 			);
 		} finally {
-			restore();
-			process.off("exit", restore);
-			for (const signal of SPLASH_SIGNALS) process.off(signal, onSignal);
+			showCursor();
+			process.off("exit", showCursor);
 		}
-		if (keys.interrupted) process.exit(exitCodeOfSignal("SIGINT"));
 	}
 
 	protected override waitFor(text: string): LogWait {

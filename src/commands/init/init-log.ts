@@ -191,9 +191,9 @@ export class InitLog implements InitReporter {
 		);
 	}
 
-	async welcome(): Promise<void> {
-		await this.logService.splash(LOGO);
-		this.intro();
+	async welcome(signal: AbortSignal): Promise<void> {
+		await this.logService.splash(LOGO, signal);
+		if (!signal.aborted) this.intro();
 	}
 
 	intro(): void {

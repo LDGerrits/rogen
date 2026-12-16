@@ -1034,6 +1034,60 @@ describe("init command", () => {
 			expect(logService.lines[0]).toBe("intro: rogen init");
 		});
 
+		it("should hold the keys while the logo shows, and let them go before the questions", async () => {
+			const prompts = new MockPromptService({});
+			const logService = new MockLogService();
+			const held: boolean[] = [];
+			logService.duringSplash = () => held.push(prompts.keysHeld);
+
+			await runInit(prompts, logService);
+
+			expect(held).toEqual([true]);
+			expect(prompts.keysHeld).toBe(false);
+		});
+
+		it("should cancel init on Ctrl+C while the logo shows, as at a question", async () => {
+			const prompts = new MockPromptService({});
+			const logService = new MockLogService();
+			let aborted: boolean | undefined;
+			logService.duringSplash = (signal) => {
+				prompts.ctrlC.abort();
+				aborted = signal?.aborted;
+			};
+
+			const result = await runInit(prompts, logService);
+
+			expect(aborted).toBe(true);
+			expect((result as ResultError<Error>).error).toBeInstanceOf(
+				CancelledError
+			);
+			expect(exitCode(result)).toBe(1);
+			expect(prompts.asked).toEqual([]);
+			expect(logService.lines).not.toContain("intro: rogen init");
+			expect(await exists("default.rogen.json")).toBe(false);
+		});
+
+		it("should stop with the signal's code when one comes while the logo shows", async () => {
+			const lifecycle = new MockLifecycleService();
+			const logService = new MockLogService();
+			logService.duringSplash = () => lifecycle.shutdown("SIGTERM");
+
+			const result = await runInit(
+				new MockPromptService({}),
+				logService,
+				{},
+				[],
+				readyProcesses(),
+				lifecycle
+			);
+
+			expect((result as ResultError<Error>).error).toBeInstanceOf(
+				CancelledError
+			);
+			expect(exitCode(result, lifecycle.signal)).toBe(143);
+			expect(await exists("default.rogen.json")).toBe(false);
+		});
+
 		it.each([
 			["without a terminal", new MockPromptService([], false), {}],
 			["under --non-interactive", undefined, { "non-interactive": true }],

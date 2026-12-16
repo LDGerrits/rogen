@@ -12,6 +12,8 @@ export class MockLogService extends AbstractLogService {
 
 	readonly entries: LoggedEntry[] = [];
 	readonly splashes: string[] = [];
+	/** Runs while the splash is shown, with the signal that would cut it short. */
+	duringSplash?: (signal: AbortSignal | undefined) => void;
 
 	drawsFrame = false;
 
@@ -47,8 +49,12 @@ export class MockLogService extends AbstractLogService {
 		this.entries.length = 0;
 	}
 
-	protected override async drawSplash(art: string): Promise<void> {
+	protected override async drawSplash(
+		art: string,
+		signal?: AbortSignal
+	): Promise<void> {
 		this.splashes.push(art);
+		this.duringSplash?.(signal);
 	}
 
 	protected write(kind: LogKind, stream: OutputStream, text: string): void {

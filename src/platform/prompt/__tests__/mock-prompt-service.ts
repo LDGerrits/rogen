@@ -3,6 +3,7 @@ import {
 	PromptDetails,
 	PromptService,
 	SelectPromptOptions,
+	KeyHold,
 } from "../prompt-service.js";
 
 export const ACCEPT_DEFAULT = Symbol("acceptDefault");
@@ -62,6 +63,18 @@ export class MockPromptService implements PromptService {
 		return Object.keys(this.byQuestion ?? {}).filter(
 			(key) => !this.asked.includes(key) && !this.askedIds.includes(key)
 		);
+	}
+
+	/** Aborted by a test to press Ctrl+C while the keys are held. */
+	readonly ctrlC = new AbortController();
+	keysHeld = false;
+
+	holdKeys(): KeyHold {
+		this.keysHeld = true;
+		return {
+			cancelled: this.ctrlC.signal,
+			[Symbol.dispose]: () => (this.keysHeld = false),
+		};
 	}
 
 	async confirm(options: ConfirmPromptOptions): Promise<boolean | undefined> {

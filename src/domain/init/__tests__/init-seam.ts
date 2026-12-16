@@ -20,6 +20,8 @@ import {
 } from "../../../platform/process/process-service.js";
 import {
 	ConfirmPromptOptions,
+	KeyHold,
+	NullKeyHold,
 	PromptService,
 	SelectPromptOptions,
 } from "../../../platform/prompt/prompt-service.js";
@@ -333,6 +335,10 @@ export class RecordingPromptService implements PromptService {
 	readonly log: string[] = [];
 
 	constructor(private readonly answer: PromptAnswer) {}
+
+	holdKeys(): KeyHold {
+		return NullKeyHold;
+	}
 
 	async confirm(options: ConfirmPromptOptions): Promise<boolean | undefined> {
 		const asked: AskedPrompt = {

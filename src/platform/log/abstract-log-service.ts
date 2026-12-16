@@ -223,11 +223,14 @@ export abstract class AbstractLogService implements LogService {
 		if (this.canLog(LogLevel.Info)) this.emit("notice", text);
 	}
 
-	async splash(art: string): Promise<void> {
-		if (this.canLog(LogLevel.Info)) await this.drawSplash(art);
+	async splash(art: string, signal?: AbortSignal): Promise<void> {
+		if (this.canLog(LogLevel.Info)) await this.drawSplash(art, signal);
 	}
 
-	protected async drawSplash(_art: string): Promise<void> {}
+	protected async drawSplash(
+		_art: string,
+		_signal?: AbortSignal
+	): Promise<void> {}
 
 	intro(title: string): void {
 		if (!this.canLog(LogLevel.Info)) return;

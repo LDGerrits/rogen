@@ -17,7 +17,7 @@ export class NullLogService implements LogService {
 	result(_text: string): void {}
 	note(_text: string): void {}
 	notice(_text: string): void {}
-	async splash(_art: string): Promise<void> {}
+	async splash(_art: string, _signal?: AbortSignal): Promise<void> {}
 	intro(_title: string): void {}
 	step(_title: string): void {}
 	success(_message: string): void {}
