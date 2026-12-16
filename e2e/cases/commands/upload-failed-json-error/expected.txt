@@ -1,4 +1,4 @@
-$ rogen upload --asset_id 1 --api_key key --json
+$ rogen upload --asset_id 1 --api_key key --cookie c --json
 exit 1
 stdout:
   {
@@ -18,7 +18,7 @@ stdout:
       "messages": [
         {
           "severity": "error",
-          "message": "--universe_id must be provided to use the Open Cloud API"
+          "message": "You must specify either --cookie or --api-key to upload, not both"
         }
       ],
       "diagnostics": [
@@ -28,7 +28,7 @@ stdout:
           "code": "rojo.commandFailed",
           "message": "Rojo couldn't upload this project:",
           "details": [
-            "--universe_id must be provided to use the Open Cloud API"
+            "You must specify either --cookie or --api-key to upload, not both"
           ],
           "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#rojo-commandfailed"
         }

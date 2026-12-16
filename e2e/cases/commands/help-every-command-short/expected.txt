@@ -434,7 +434,8 @@ stdout:
                    dist.rogen.json.
   
   OPTIONS:
-          --api_key <API_KEY>            An API key from create.roblox.com/credentials.
+          --api_key <API_KEY>            An API key from create.roblox.com/dashboard/credentials, to
+                                         upload with Open Cloud.
           --asset_id <ASSET_ID>          The place or model to upload to.
           --color <COLOR>                Whether to color the output. [default: auto] [possible
                                          values: auto, always, never]
@@ -454,7 +455,7 @@ stdout:
   
   EXAMPLES:
       rogen upload --asset_id 123456
-      rogen upload lobby --asset_id 123456 --api_key $KEY --universe_id 7890
+      rogen upload lobby --asset_id 123456 --api_key $KEY
       rogen upload --asset_id 123456 --json
   
   Run with --help for details.

@@ -33,14 +33,15 @@ const ApiKeyOption = {
 	type: "string",
 	placeholder: "api_key",
 	description:
-		"An API key from create.roblox.com/credentials. Rojo uploads with Open Cloud, to a place only, and needs --universe_id.",
+		"An API key from create.roblox.com/dashboard/credentials, to upload with Open Cloud. Before 7.8.0, Rojo uploads only a place this way, and needs --universe_id.",
 } as const satisfies OptionDescriptor;
 
 const UniverseIdOption = {
 	name: "universe_id",
 	type: "string",
 	placeholder: "universe_id",
-	description: "The universe of the place, for an upload with --api_key.",
+	description:
+		"The universe of the place, for an upload with --api_key. Rojo needs it before 7.8.0, and ignores it from then on.",
 } as const satisfies OptionDescriptor;
 
 const CookieOption = {
@@ -85,7 +86,7 @@ registerCommand(
 					},
 					examples: [
 						"rogen upload --asset_id 123456",
-						"rogen upload lobby --asset_id 123456 --api_key $KEY --universe_id 7890",
+						"rogen upload lobby --asset_id 123456 --api_key $KEY",
 						"rogen upload --asset_id 123456 --json",
 					],
 				},

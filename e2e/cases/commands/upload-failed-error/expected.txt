@@ -1,10 +1,10 @@
-$ rogen upload --asset_id 1 --api_key key
+$ rogen upload --asset_id 1 --api_key key --cookie c
 exit 1
 stdout:
   Wrote default.project.json.
 stderr:
   default.project.json - error: Rojo couldn't upload this project: (rojo.commandFailed)
-    --universe_id must be provided to use the Open Cloud API
+    You must specify either --cookie or --api-key to upload, not both
 
 written:
   default.project.json

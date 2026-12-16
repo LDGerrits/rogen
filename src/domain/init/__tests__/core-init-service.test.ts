@@ -1324,7 +1324,7 @@ describe("CoreInitService", () => {
 			expect(
 				plan?.files.find(({ fileName }) => fileName === "rokit.toml")
 					?.content
-			).toBe('[tools]\nrojo = "rojo-rbx/rojo@7.7.1"\n');
+			).toBe('[tools]\nrojo = "rojo-rbx/rojo@7.8.0"\n');
 			expect(plan?.decided.map(({ question }) => question)).not.toContain(
 				"darklua"
 			);
@@ -2117,7 +2117,7 @@ describe("CoreInitService", () => {
 	});
 
 	describe("Rojo", () => {
-		const PIN = "rojo-rbx/rojo@7.7.1";
+		const PIN = "rojo-rbx/rojo@7.8.0";
 		const PLUGIN_LINE =
 			"Run 'rogen plugin install' to install Rojo's Studio plugin.";
 		const names = (plan: { files: readonly PlannedFile[] } | undefined) =>
@@ -2211,7 +2211,7 @@ describe("CoreInitService", () => {
 			expect(fileOf(plan, "foreman.toml")).toEqual({
 				fileName: "foreman.toml",
 				content:
-					'[tools]\nrojo = { github = "rojo-rbx/rojo", version = "7.7.1" }\n',
+					'[tools]\nrojo = { github = "rojo-rbx/rojo", version = "7.8.0" }\n',
 				addition: "Rojo's pin",
 			});
 			expect(plan?.nextSteps.setup[0]).toBe(

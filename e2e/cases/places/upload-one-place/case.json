@@ -18,7 +18,9 @@
 			"--asset_id",
 			"1",
 			"--api_key",
-			"key"
+			"key",
+			"--cookie",
+			"c"
 		]
 	],
 	"rojo": false
