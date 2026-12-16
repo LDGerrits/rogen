@@ -6,7 +6,10 @@ import { MemoryFileSystemService } from "../../../platform/file-system/memory-fi
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { LogLevel } from "../../../platform/log/log-service.js";
 import { MockProductService } from "../../../platform/product/__tests__/mock-product-service.js";
-import { ProductService } from "../../../platform/product/product-service.js";
+import {
+	DOCS_URL,
+	ProductService,
+} from "../../../platform/product/product-service.js";
 import { MockRequestService } from "../../../platform/request/__tests__/mock-request-service.js";
 import { RequestService } from "../../../platform/request/request-service.js";
 import { ToolchainService } from "../../toolchain/toolchain-service.js";
@@ -68,8 +71,14 @@ describe("CoreUpdateService", () => {
 		);
 	};
 
+	const shown = async (service: CoreUpdateService) => {
+		const news = await service.check();
+		await news?.markShown();
+		return news?.text;
+	};
+
 	const check = (options: Parameters<typeof serviceOf>[0] = {}) =>
-		serviceOf(options).check();
+		shown(serviceOf(options));
 
 	// A listing as of now, so the check has no reason to ask again.
 	const publish = async (versions: readonly string[]) => {
@@ -113,26 +122,26 @@ describe("CoreUpdateService", () => {
 			answer("v2.0.3", "v2.0.0");
 			const service = serviceOf();
 
-			expect(await service.check()).toBeUndefined();
+			expect(await shown(service)).toBeUndefined();
 			await service.whenRefreshed();
 
 			expect(requests.requested).toEqual([RELEASES_URL]);
-			expect(await service.check()).toContain("Rogen 2.0.3 is out");
+			expect(await shown(service)).toContain("Rogen 2.0.3 is out");
 		});
 
 		it("should not ask again within a day, and ask once after it", async () => {
 			answer("v2.0.1");
 			const service = serviceOf();
-			await service.check();
+			await shown(service);
 			await service.whenRefreshed();
 
 			clock += DAY - 1;
-			await service.check();
+			await shown(service);
 			await service.whenRefreshed();
 			expect(requests.requested).toHaveLength(1);
 
 			clock += 1;
-			await service.check();
+			await shown(service);
 			await service.whenRefreshed();
 			expect(requests.requested).toHaveLength(2);
 		});
@@ -141,7 +150,7 @@ describe("CoreUpdateService", () => {
 			answer("v2.0.1");
 			const service = serviceOf();
 
-			await Promise.all([service.check(), service.check()]);
+			await Promise.all([shown(service), shown(service)]);
 			await service.whenRefreshed();
 
 			expect(requests.requested).toHaveLength(1);
@@ -150,11 +159,11 @@ describe("CoreUpdateService", () => {
 		it("should still announce what the check found, and say it once", async () => {
 			answer("v2.1.0-rc-1");
 			const service = serviceOf({ version: "2.0.0-beta.1" });
-			await service.check();
+			await shown(service);
 			await service.whenRefreshed();
 
-			expect(await service.check()).toContain("Rogen 2.1.0-rc-1 is out");
-			expect(await service.check()).toBeUndefined();
+			expect(await shown(service)).toContain("Rogen 2.1.0-rc-1 is out");
+			expect(await shown(service)).toBeUndefined();
 		});
 
 		it.each([
@@ -166,10 +175,10 @@ describe("CoreUpdateService", () => {
 		])("should say nothing for %s", async (_, status, body) => {
 			answerWith(status, body);
 			const service = serviceOf();
-			await service.check();
+			await shown(service);
 			await service.whenRefreshed();
 
-			expect(await service.check()).toBeUndefined();
+			expect(await shown(service)).toBeUndefined();
 		});
 
 		it("should keep what it knew when a check finds nothing", async () => {
@@ -177,7 +186,7 @@ describe("CoreUpdateService", () => {
 			clock += DAY;
 			answerWith(200, []);
 			const service = serviceOf();
-			const first = await service.check();
+			const first = await shown(service);
 			await service.whenRefreshed();
 
 			expect(first).toContain("Rogen 2.0.3 is out");
@@ -190,18 +199,18 @@ describe("CoreUpdateService", () => {
 			answer("v2.0.3");
 			fs.writeFile = () => Promise.reject(new Error("read-only"));
 			const service = serviceOf();
-			await service.check();
+			await shown(service);
 			await service.whenRefreshed();
 
-			expect(await service.check()).toBeUndefined();
+			expect(await shown(service)).toBeUndefined();
 		});
 
 		it("should say nothing when no check has ever worked", async () => {
 			const service = serviceOf();
 
-			expect(await service.check()).toBeUndefined();
+			expect(await shown(service)).toBeUndefined();
 			await service.whenRefreshed();
-			expect(await service.check()).toBeUndefined();
+			expect(await shown(service)).toBeUndefined();
 		});
 	});
 
@@ -320,6 +329,17 @@ describe("CoreUpdateService", () => {
 			expect(await check()).toBeUndefined();
 		});
 
+		it("should still announce a stable release after a prerelease install announced a later one", async () => {
+			await publish(["2.1.0-rc.2", "2.0.3"]);
+			expect(await check({ version: "2.1.0-rc.1" })).toContain(
+				"Rogen 2.1.0-rc.2 is out"
+			);
+
+			expect(await check({ version: "2.0.0" })).toContain(
+				"Rogen 2.0.3 is out"
+			);
+		});
+
 		it("should say it again for a newer version", async () => {
 			await check();
 			await publish(["2.0.4", "2.0.3"]);
@@ -368,6 +388,50 @@ describe("CoreUpdateService", () => {
 				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${RELEASE}/v2.1.0`,
 				expect.stringContaining("Rogen 2.2.0 is out (you have 2.1.0)."),
 			]);
+		});
+
+		it("should link the changelog when the update skips a release", async () => {
+			await check({ version: "2.0.0" });
+			await publish(["2.1.0", "2.0.5"]);
+
+			expect(await check({ version: "2.1.0" })).toBe(
+				`Rogen updated to 2.1.0 (from 2.0.0). What's new: ${DOCS_URL}/changelog`
+			);
+		});
+
+		it("should know an install that keeps each version in its own folder", async () => {
+			const rokit = "/home/me/.rokit/tool-storage/ldgerrits/rogen";
+			await check({ version: "2.0.0", installDir: `${rokit}/2.0.0` });
+
+			expect(
+				await check({ version: "2.1.0", installDir: `${rokit}/2.1.0` })
+			).toContain("Rogen updated to 2.1.0 (from 2.0.0)");
+		});
+
+		it("should say nothing for a second install's first run", async () => {
+			await check({
+				version: "2.0.0",
+				installDir: "/repo/game/node_modules/@ldgerrits/rogen/dist",
+			});
+
+			expect(
+				await check({
+					version: "2.1.0",
+					installDir: "/usr/lib/node_modules/@ldgerrits/rogen/dist",
+				})
+			).toBeUndefined();
+		});
+
+		it("should keep the news for a later run when it was never shown", async () => {
+			await check({ version: "2.0.0" });
+			await publish(["2.2.0"]);
+
+			const lost = await serviceOf({ version: "2.1.0" }).check();
+			expect(lost?.text).toContain("Rogen updated to 2.1.0");
+
+			const kept = await check({ version: "2.1.0" });
+			expect(kept).toContain("Rogen updated to 2.1.0");
+			expect(kept).toContain("Rogen 2.2.0 is out");
 		});
 
 		it("should keep it for a run that checks", async () => {

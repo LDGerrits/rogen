@@ -1,6 +1,7 @@
 import path from "path";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import {
+	DOCS_URL,
 	PACKAGE_NAME,
 	PRODUCT_NAME,
 	ProductService,
@@ -11,7 +12,7 @@ import { InstantiationService } from "../../platform/instantiation/instantiation
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import { ReleaseFeed } from "./release-feed.js";
 import { UpdateCache } from "./update-cache.js";
-import { UpdateService } from "./update-service.js";
+import { UpdateNews, UpdateService } from "./update-service.js";
 import { UpdateSwitch } from "./update-switch.js";
 import { Version } from "./version.js";
 
@@ -55,7 +56,7 @@ export class CoreUpdateService implements UpdateService {
 		return this.refreshing ?? Promise.resolve();
 	}
 
-	async check(): Promise<string | undefined> {
+	async check(): Promise<UpdateNews | undefined> {
 		if (!this.updateSwitch.isOn) return undefined;
 		const [installed, published] = await Promise.all([
 			this.productService.readVersion(),
@@ -63,31 +64,63 @@ export class CoreUpdateService implements UpdateService {
 		]);
 		const current = Version.parse(installed);
 		if (!current) return undefined;
-		const notices = [
-			await this.updated(current),
+		const news = [
+			await this.updated(current, published),
 			await this.available(current, published),
-		].filter((notice) => notice !== undefined);
-		return notices.length > 0 ? notices.join("\n") : undefined;
+		].filter((item) => item !== undefined);
+		if (news.length === 0) return undefined;
+		return {
+			text: news.map(({ text }) => text).join("\n"),
+			markShown: async () => {
+				for (const { markShown } of news) await markShown();
+			},
+		};
 	}
 
-	private async updated(current: Version): Promise<string | undefined> {
-		const from = Version.parse(
-			(await this.cache.updatedFrom(current.toString())) ?? ""
-		);
-		if (!from) return undefined;
+	private async updated(
+		current: Version,
+		published: readonly string[]
+	): Promise<UpdateNews | undefined> {
+		const install = this.installDir.split(current.toString()).join("*");
+		const markShown = () => this.cache.markRan(install, current.toString());
+		const held = await this.cache.lastRan(install);
+		const from = held === undefined ? undefined : Version.parse(held);
+		if (!from) {
+			await markShown();
+			return undefined;
+		}
+		if (from.compareTo(current) >= 0) return undefined;
 		const breaking =
 			current.major > from.major ? ", with breaking changes" : "";
-		return `Rogen updated to ${current} (from ${from})${breaking}. What's new: https://github.com/${REPOSITORY}/releases/tag/v${current}`;
+		const skipped = published.some((text) => {
+			const version = Version.parse(text);
+			return (
+				version !== undefined &&
+				this.isVisibleTo(current, version) &&
+				version.compareTo(from) > 0 &&
+				version.compareTo(current) < 0
+			);
+		});
+		const notes = skipped
+			? `${DOCS_URL}/changelog`
+			: `https://github.com/${REPOSITORY}/releases/tag/v${current}`;
+		return {
+			text: `Rogen updated to ${current} (from ${from})${breaking}. What's new: ${notes}`,
+			markShown,
+		};
 	}
 
 	private async available(
 		current: Version,
 		published: readonly string[]
-	): Promise<string | undefined> {
+	): Promise<UpdateNews | undefined> {
 		const newest = this.newestVisibleTo(current, published);
 		if (!newest || newest.compareTo(current) <= 0) return undefined;
-		if (!(await this.cache.announce(newest.toString()))) return undefined;
-		return `Rogen ${newest} is out (you have ${current}). ${await this.fix(newest)}`;
+		if (await this.cache.wasAnnounced(newest.toString())) return undefined;
+		return {
+			text: `Rogen ${newest} is out (you have ${current}). ${await this.fix(newest)}`,
+			markShown: () => this.cache.markAnnounced(newest.toString()),
+		};
 	}
 
 	private async published(): Promise<readonly string[]> {
@@ -111,11 +144,14 @@ export class CoreUpdateService implements UpdateService {
 		let newest: Version | undefined;
 		for (const text of published) {
 			const version = Version.parse(text);
-			if (!version || (version.isPrerelease && !current.isPrerelease))
-				continue;
+			if (!version || !this.isVisibleTo(current, version)) continue;
 			if (!newest || version.compareTo(newest) > 0) newest = version;
 		}
 		return newest;
+	}
+
+	private isVisibleTo(current: Version, version: Version): boolean {
+		return !version.isPrerelease || current.isPrerelease;
 	}
 
 	private async fix(version: Version): Promise<string> {

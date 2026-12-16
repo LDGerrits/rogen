@@ -7,11 +7,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface UpdateRecord {
 	readonly checkedAt: number;
 	readonly versions: readonly string[];
-	readonly announced?: string;
-	readonly ran?: string;
+	readonly announced: readonly string[];
+	readonly ran: Readonly<Record<string, string>>;
 }
 
-const EMPTY: UpdateRecord = { checkedAt: 0, versions: [] };
+const EMPTY: UpdateRecord = {
+	checkedAt: 0,
+	versions: [],
+	announced: [],
+	ran: {},
+};
+
+const KEPT_ANNOUNCEMENTS = 20;
 
 export class UpdateCache {
 	// Each change reads and writes the file, so they run one at a time.
@@ -44,28 +51,40 @@ export class UpdateCache {
 		});
 	}
 
-	async announce(version: string): Promise<boolean> {
-		return (await this.raise("announced", version)).raised;
+	async wasAnnounced(version: string): Promise<boolean> {
+		return (await this.read()).announced.includes(version);
 	}
 
-	async updatedFrom(version: string): Promise<string | undefined> {
-		const { raised, held } = await this.raise("ran", version);
-		return raised ? held : undefined;
-	}
-
-	private raise(
-		key: "announced" | "ran",
-		version: string
-	): Promise<{ raised: boolean; held?: string }> {
+	markAnnounced(version: string): Promise<void> {
 		return this.changes.queue(async () => {
 			const record = await this.read();
-			const held = record[key];
+			if (record.announced.includes(version)) return;
+			await this.write({
+				...record,
+				announced: [...record.announced, version].slice(
+					-KEPT_ANNOUNCEMENTS
+				),
+			});
+		});
+	}
+
+	async lastRan(install: string): Promise<string | undefined> {
+		const { ran } = await this.read();
+		return Object.hasOwn(ran, install) ? ran[install] : undefined;
+	}
+
+	markRan(install: string, version: string): Promise<void> {
+		return this.changes.queue(async () => {
+			const record = await this.read();
+			const held = Object.hasOwn(record.ran, install)
+				? Version.parse(record.ran[install])
+				: undefined;
 			const next = Version.parse(version);
-			const past = held === undefined ? undefined : Version.parse(held);
-			if (!next || (past && past.compareTo(next) >= 0))
-				return { raised: false, held };
-			await this.write({ ...record, [key]: version });
-			return { raised: true, held };
+			if (!next || (held && held.compareTo(next) >= 0)) return;
+			await this.write({
+				...record,
+				ran: { ...record.ran, [install]: version },
+			});
 		});
 	}
 
@@ -80,8 +99,10 @@ export class UpdateCache {
 				versions: Array.isArray(value?.versions)
 					? value.versions.filter((v) => typeof v === "string")
 					: [],
-				announced: textOf(value?.announced),
-				ran: textOf(value?.ran),
+				announced: Array.isArray(value?.announced)
+					? value.announced.filter((v) => typeof v === "string")
+					: [],
+				ran: textsOf(value?.ran),
 			};
 		} catch {
 			return EMPTY;
@@ -95,6 +116,12 @@ export class UpdateCache {
 	}
 }
 
-function textOf(value: unknown): string | undefined {
-	return typeof value === "string" ? value : undefined;
+function textsOf(value: unknown): Record<string, string> {
+	if (typeof value !== "object" || value === null || Array.isArray(value))
+		return {};
+	return Object.fromEntries(
+		Object.entries(value).filter(
+			(entry): entry is [string, string] => typeof entry[1] === "string"
+		)
+	);
 }
