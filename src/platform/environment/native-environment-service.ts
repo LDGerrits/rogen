@@ -75,7 +75,6 @@ const nativeProcess = (): ProcessContext => ({
 
 interface OutputFlags {
 	readonly json?: boolean;
-	/** One `true` for each `-v` given. */
 	readonly verbose?: readonly boolean[];
 	readonly quiet?: boolean;
 	readonly color?: string;

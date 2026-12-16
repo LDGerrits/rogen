@@ -61,7 +61,6 @@ export class PlacementLocator {
 		return [...found.values()];
 	}
 
-	// A path comes in the case its folder has on disk, a source path in the config's.
 	private readonly inConfigCase = (target: string): string => {
 		const spelled = this.placement.roots
 			.map(({ sourcePath }) => toPosix(sourcePath))

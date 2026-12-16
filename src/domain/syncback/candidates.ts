@@ -140,10 +140,6 @@ export class Candidates {
 		};
 	}
 
-	/**
-	 * A file instance renamed in Studio stays where its old file was, in the
-	 * old file's folder and form: a `(group)` folder, a `^` or a route mark.
-	 */
 	private async siblingRenamed(
 		instance: AddedInstance
 	): Promise<Candidate | undefined> {
@@ -408,11 +404,6 @@ export class Candidates {
 		return { candidates, reason: "routing places it nowhere" };
 	}
 
-	/**
-	 * The source path that held the siblings of a feature which the place no
-	 * longer has, when it held all their files and the feature has files of
-	 * theirs: a renamed feature stays there.
-	 */
 	private async vanishedFrom(
 		instance: AddedInstance,
 		folders: ReadonlySet<string>

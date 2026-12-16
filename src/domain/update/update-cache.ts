@@ -12,7 +12,6 @@ export interface UpdateRecord {
 const EMPTY: UpdateRecord = { checkedAt: 0, versions: [] };
 
 export class UpdateCache {
-	// Each change reads and writes the file, so they run one at a time.
 	private readonly changes = new Sequencer();
 
 	constructor(
@@ -30,7 +29,6 @@ export class UpdateCache {
 		return (await this.read()).versions;
 	}
 
-	/** Keeps the versions it knew when a check found none. */
 	recordCheck(versions: readonly string[]): Promise<void> {
 		return this.changes.queue(async () => {
 			const record = await this.read();
@@ -42,7 +40,6 @@ export class UpdateCache {
 		});
 	}
 
-	/** Says whether this is the first announcement of the version in a day. */
 	announce(version: string): Promise<boolean> {
 		return this.changes.queue(async () => {
 			const record = await this.read();

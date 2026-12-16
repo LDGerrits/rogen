@@ -15,7 +15,6 @@ import { GITKEEP } from "./syncback-layout.js";
 export interface Disk {
 	entriesOf(folder: string): readonly string[] | undefined;
 	bytesOf(file: string): Uint8Array | undefined;
-	/** Whether the file is one that Rogen doesn't sync, such as a README. */
 	isForeign(file: string): boolean;
 }
 

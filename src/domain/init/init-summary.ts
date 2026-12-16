@@ -109,7 +109,6 @@ function topLevel(fileName: string): string {
 	return rest.length > 0 ? `${first}/` : fileName;
 }
 
-// A command's arguments after `--` only tune the tool it starts.
 const shortCommand = ({ command }: PlannedCommand) => command.split(" -- ")[0];
 
 export class InitSummary {

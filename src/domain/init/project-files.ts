@@ -16,8 +16,6 @@ export class ProjectFiles {
 		@FileSystemService private readonly fileSystemService: FileSystemService
 	) {}
 
-	// The project files a clone needs and no config writes: the ones in
-	// nested folders and the places init leaves alone.
 	async handWritten(
 		generated: readonly string[],
 		skipped: readonly string[]
@@ -60,8 +58,6 @@ export class ProjectFiles {
 		return found.sort();
 	}
 
-	// The folders of the project files below this one that are places of
-	// their own: a place has its own config, and nothing mounts it.
 	async nestedPlaces(skipped: readonly string[]): Promise<string[]> {
 		const found = (await this.handWritten([], skipped)).filter((file) =>
 			file.includes("/")
@@ -85,7 +81,6 @@ export class ProjectFiles {
 			.sort();
 	}
 
-	// Whether a Wally package that isn't private sits here.
 	async published(): Promise<boolean> {
 		const manifest = await tryWithAsync(() =>
 			this.fileSystemService.readFile(

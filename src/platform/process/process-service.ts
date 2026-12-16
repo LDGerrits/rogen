@@ -32,7 +32,6 @@ export interface ExecOptions {
 	readonly cwd: string;
 	readonly timeout: number;
 	readonly signal?: AbortSignal;
-	/** Gets each line the program prints on stderr as it prints it. */
 	readonly onStderrLine?: (line: string) => void;
 }
 
@@ -59,7 +58,6 @@ export interface OutputLine {
 }
 
 export interface ChildProcess extends Disposable {
-	/** Undefined until the program has started, and for one that couldn't. */
 	readonly pid: number | undefined;
 	readonly onDidOutput: Event<OutputLine>;
 	readonly onDidExit: Event<ProcessExit>;

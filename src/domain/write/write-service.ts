@@ -129,11 +129,6 @@ export interface LandedFile {
 	readonly code?: "module" | "script";
 }
 
-/**
- * What the project file of a config puts in the game: the files it mounts
- * below the source paths, each asked file with every instance the project file
- * puts it at, and the asked files that it may put elsewhere than this says.
- */
 export interface Landings {
 	readonly placed: readonly LandedFile[];
 	readonly mounted: readonly LandedFile[];
@@ -158,7 +153,6 @@ export interface RaisedDiagnostics {
 	readonly markers: readonly string[];
 }
 
-/** A folder that holds no instance, which the project file makes a Folder. */
 export interface EmptyFolder {
 	readonly folder: string;
 	readonly instancePath: readonly string[];

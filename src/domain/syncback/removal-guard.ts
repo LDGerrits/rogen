@@ -23,7 +23,6 @@ const MAX_KEYED_BYTES = 1 << 20;
 interface Entry {
 	readonly file: string;
 	readonly foreign: boolean;
-	/** What the file holds, when it is not too large to compare. */
 	readonly text?: string;
 }
 
@@ -35,13 +34,11 @@ interface SurvivingCopy {
 interface Kept {
 	readonly instance: string;
 	readonly foreign: boolean;
-	/** Where the place holds the script that Rojo wrote nothing for. */
 	readonly inPlace?: InPlace;
 }
 
 interface InPlace {
 	readonly instance: string;
-	/** The script that is one file in the tree, when the instance is below it. */
 	readonly parent?: string;
 }
 
@@ -60,10 +57,6 @@ const scriptKey = (name: string, text: string | undefined) =>
 
 type PlaceScript = PlaceLayout["instances"][number];
 
-/**
- * The scripts the place holds that no file of the tree holds after the plan:
- * Rojo wrote nothing for them, though the place has them.
- */
 class ScriptFiles {
 	private readonly used = new Set<PlaceScript>();
 
@@ -73,18 +66,10 @@ class ScriptFiles {
 		private readonly unaccounted: Map<string, number>
 	) {}
 
-	/**
-	 * Where the place holds the script a removed file held, if no file does:
-	 * a script of that name and source.
-	 */
 	holding(name: string, text: string): InPlace | undefined {
 		return this.placed(this.exact(name, text));
 	}
 
-	/**
-	 * Where the place holds a script that Studio edited or renamed, which
-	 * stands below a module that is a file, where no file can hold it.
-	 */
 	changed(name: string, text: string): InPlace | undefined {
 		return this.placed(this.below(name, text));
 	}
@@ -136,7 +121,6 @@ class ScriptFiles {
 	}
 }
 
-/** The name of the instance a file makes: a folder's init file makes the folder's. */
 function instanceNameOfFile(file: string, rules: SyncRules): string {
 	const made = RojoFile.at(toPosix(file), rules);
 	return made.isInit
@@ -144,7 +128,6 @@ function instanceNameOfFile(file: string, rules: SyncRules): string {
 		: made.instanceName;
 }
 
-/** The name of an instance's file with the name left out: `.luau`, `.server.luau`, `.txt`. */
 function formOfFile(file: string, rules: SyncRules): string {
 	const name = path.posix.basename(toPosix(file));
 	return RojoFile.at(toPosix(file), rules).isInit
@@ -161,12 +144,6 @@ function grouped(
 	return [...groups];
 }
 
-/**
- * The safety net under the planner, whatever it places: a file whose
- * instance is still in the place, but whose content the plan writes nowhere,
- * is not removed; nor is a file Rogen doesn't own removed from a folder that
- * stays, or from one whose instance moved.
- */
 export class RemovalGuard {
 	constructor(
 		@FileSystemService
@@ -440,12 +417,6 @@ export class RemovalGuard {
 		return { place, names };
 	}
 
-	/**
-	 * The copies of each content in the place that no file staying in the tree
-	 * holds already: when the plan refuses a script's move, the script's file
-	 * stays, and another removed file with the same content is not what the
-	 * place moved.
-	 */
 	private spareCopies(
 		place: ReadonlyMap<string, number>,
 		surviving: readonly SurvivingCopy[]
@@ -457,7 +428,6 @@ export class RemovalGuard {
 		return spare;
 	}
 
-	/** The copied files the plan doesn't remove, with what each holds. */
 	private async survivingCopies(
 		removals: readonly Operation[],
 		copied: readonly Copied[]
@@ -497,7 +467,6 @@ export class RemovalGuard {
 		return entries;
 	}
 
-	/** A file the plan removes by itself was read by Rojo, whatever a glob says. */
 	private async entryOf(
 		file: string,
 		workspace: MirrorWorkspace,
@@ -513,7 +482,6 @@ export class RemovalGuard {
 		};
 	}
 
-	/** What to remove of `target`: all of it, or what holds no kept file. */
 	private async leaving(
 		target: string,
 		within: (folder: string) => boolean,

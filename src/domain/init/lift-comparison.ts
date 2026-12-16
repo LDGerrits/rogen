@@ -62,13 +62,6 @@ function tally(
 const named = (instancePath: readonly string[]): string =>
 	instancePath.join("/");
 
-/**
- * Compares what Rojo builds from a project file, read from its sourcemap, with
- * what a lifted config would put in the game. Each file Rojo reads must land
- * at the instance Rojo gave it, and each file the written project places must be
- * one Rojo read. A nested project file makes one instance of its folder, so
- * only the project file is compared, not the files its tree reads.
- */
 export class LiftComparison {
 	private constructor(
 		private readonly directory: string,
@@ -77,11 +70,6 @@ export class LiftComparison {
 		private readonly narrowed: readonly string[]
 	) {}
 
-	/**
-	 * The files Rojo reads, at the paths the plan's renames give them. A file
-	 * that Rojo also puts outside a `narrowed` node, which the plan warned it
-	 * narrows, is put only there on purpose.
-	 */
 	static of(
 		sourcemap: string,
 		directory: string,
@@ -114,6 +102,7 @@ export class LiftComparison {
 			const files = (node.filePaths ?? []).filter(
 				(file) => !META_FILE.test(file)
 			);
+			// Rojo makes a nested project file one instance of its folder.
 			const project = files.find((file) => PROJECT_FILE.test(file));
 			for (const file of files)
 				if (!inProject && (project === undefined || file === project))
@@ -139,10 +128,6 @@ export class LiftComparison {
 		return [...new Set(this.rojo.map(({ source }) => source))];
 	}
 
-	/**
-	 * What differs, with the files Rojo read as `mounted` says they land, and
-	 * the files the project file places as `placed` says.
-	 */
 	differences({ placed, mounted, unsure }: Landings): string[] {
 		const unsureOf = new Set(unsure.map(keyOf));
 		const wanted = tally(this.rojo);
