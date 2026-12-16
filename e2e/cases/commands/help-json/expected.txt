@@ -333,20 +333,24 @@ stdout:
             "type": "boolean"
           },
           {
-            "name": "asset_id",
+            "name": "asset-id",
             "type": "string"
           },
           {
-            "name": "api_key",
+            "name": "api-key",
             "type": "string"
           },
           {
-            "name": "universe_id",
+            "name": "universe-id",
             "type": "string"
           },
           {
             "name": "cookie",
             "type": "string"
+          },
+          {
+            "name": "skip-publish",
+            "type": "boolean"
           }
         ],
         "effects": [

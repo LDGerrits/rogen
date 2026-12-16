@@ -633,7 +633,7 @@ describe("watch", () => {
 			["build", { output: "game.rbxl" }],
 			["build", { output: "game.rbxl", watch: true }],
 			["sourcemap", { output: "map.json" }],
-			["upload", { asset_id: "1" }],
+			["upload", { "asset-id": "1" }],
 		])(
 			"should warn which config %s %j took when a name is both a folder and a file",
 			async (command, options) => {

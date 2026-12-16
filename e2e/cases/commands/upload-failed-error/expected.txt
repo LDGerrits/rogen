@@ -1,4 +1,4 @@
-$ rogen upload --asset_id 1 --api_key key --cookie c
+$ rogen upload --asset-id 1 --api-key key --cookie c --skip-publish
 exit 1
 stdout:
   Wrote default.project.json.

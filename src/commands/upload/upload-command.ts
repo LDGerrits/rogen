@@ -21,27 +21,29 @@ import {
 } from "../write/rojo-run-report.js";
 
 const AssetIdOption = {
-	name: "asset_id",
+	name: "asset-id",
+	aliases: ["asset_id"],
 	type: "string",
 	placeholder: "asset_id",
-	description:
-		"The place or model to upload to. Rojo needs it, and spells it with an underscore.",
+	description: "The place or model to upload to. Rojo needs it.",
 } as const satisfies OptionDescriptor;
 
 const ApiKeyOption = {
-	name: "api_key",
+	name: "api-key",
+	aliases: ["api_key"],
 	type: "string",
 	placeholder: "api_key",
 	description:
-		"An API key from create.roblox.com/dashboard/credentials, to upload with Open Cloud. Before 7.8.0, Rojo uploads only a place this way, and needs --universe_id.",
+		"An API key from create.roblox.com/dashboard/credentials, to upload with Open Cloud. A place needs universe:publish, or universe-places:write with --skip-publish, and a model asset:write. Before 7.8.0, Rojo uploads only a place this way, and needs --universe-id.",
 } as const satisfies OptionDescriptor;
 
 const UniverseIdOption = {
-	name: "universe_id",
+	name: "universe-id",
+	aliases: ["universe_id"],
 	type: "string",
 	placeholder: "universe_id",
 	description:
-		"The universe of the place, for an upload with --api_key. Rojo needs it before 7.8.0, and ignores it from then on.",
+		"The universe of the place, for an upload with --api-key. Rojo needs it before 7.8.0, and ignores it from then on.",
 } as const satisfies OptionDescriptor;
 
 const CookieOption = {
@@ -52,13 +54,31 @@ const CookieOption = {
 		"The authentication cookie to upload with. Without it, on Windows, Rojo uses the cookie Roblox Studio stored; elsewhere it needs this option.",
 } as const satisfies OptionDescriptor;
 
+const SkipPublishOption = {
+	name: "skip-publish",
+	type: "boolean",
+	description:
+		"Upload a place without publishing it. Rojo's flag, from Rojo 7.8.0.",
+} as const satisfies OptionDescriptor;
+
 const UploadOptions = [
 	JsonOption,
 	AssetIdOption,
 	ApiKeyOption,
 	UniverseIdOption,
 	CookieOption,
+	SkipPublishOption,
 ] as const;
+
+// Rojo before 7.8.0 reads these only with an underscore.
+const ROJO_SPELLINGS: Readonly<Record<string, string>> = {
+	"--asset-id": "--asset_id",
+	"--api-key": "--api_key",
+	"--universe-id": "--universe_id",
+};
+
+const rojoSpelling = (flag: string): string =>
+	flag.replace(/^--[^=]+/, (name) => ROJO_SPELLINGS[name] ?? name);
 
 registerCommand(
 	class UploadCommand extends AbstractCommand<typeof UploadOptions> {
@@ -85,9 +105,9 @@ registerCommand(
 							"stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP",
 					},
 					examples: [
-						"rogen upload --asset_id 123456",
-						"rogen upload lobby --asset_id 123456 --api_key $KEY",
-						"rogen upload --asset_id 123456 --json",
+						"rogen upload --asset-id 123456",
+						"rogen upload lobby --asset-id 123456 --api-key $KEY",
+						"rogen upload --asset-id 123456 --json",
 					],
 				},
 			});
@@ -101,7 +121,7 @@ registerCommand(
 			const target: RojoTarget = {
 				command: "upload",
 				cwd,
-				asset: line.options.asset_id,
+				asset: line.options["asset-id"],
 			};
 			return accessor
 				.get(InstantiationService)
@@ -120,11 +140,10 @@ registerCommand(
 		private rojoFlags(
 			line: CommandLine<typeof UploadOptions>
 		): Result<readonly string[], UsageError> {
-			const { asset_id } = line.options;
-			if (asset_id === undefined)
+			if (line.options["asset-id"] === undefined)
 				return err(
 					new UsageError(
-						"--asset_id names the place or model to upload to, and Rojo needs it."
+						"--asset-id names the place or model to upload to, and Rojo needs it."
 					)
 				);
 			return ok(
@@ -133,7 +152,8 @@ registerCommand(
 					ApiKeyOption,
 					UniverseIdOption,
 					CookieOption,
-				])
+					SkipPublishOption,
+				]).map(rojoSpelling)
 			);
 		}
 	}

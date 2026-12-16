@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - `rogen init` pins Rojo 7.8.0, which no longer crashes when a folder with files in it is deleted during `rogen serve`.
-- `rogen upload --help` says that from Rojo 7.8.0 an API key also uploads models and `--universe_id` is no longer needed.
+- `rogen upload` takes Rojo 7.8.0's flags: `--asset-id`, `--api-key` and `--universe-id` as Rojo now spells them, and `--skip-publish`. The underscore spellings still work, and Rogen passes them on with underscores, so older Rojo keeps working. Its help says that from Rojo 7.8.0 an API key also uploads models and needs no `--universe-id`.
 - `rogen init` for roblox-ts sends shared code to `ReplicatedStorage/Shared`, as it does for Luau and as Rojo's own starter does. Projects that already have a config keep their routes.
 
 ### Fixed
