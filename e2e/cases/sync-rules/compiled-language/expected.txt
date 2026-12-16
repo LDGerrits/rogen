@@ -44,7 +44,6 @@ default.project.json:
       }
     },
     "ServerScriptService": {
-      "$className": "ServerScriptService",
       "Feature": {
         "$className": "Folder",
         "Main": {
@@ -56,9 +55,7 @@ default.project.json:
       }
     },
     "StarterPlayer": {
-      "$className": "StarterPlayer",
       "StarterPlayerScripts": {
-        "$className": "StarterPlayerScripts",
         "Feature": {
           "$className": "Folder",
           "Hud": {

@@ -28,21 +28,21 @@ export function compareByCodePoint(a: string, b: string): number {
 		const first = a.charCodeAt(at);
 		const second = b.charCodeAt(at);
 		if (first !== second) {
-			const difference = byCodePoint(first) - byCodePoint(second);
+			const difference = surrogatesLast(first) - surrogatesLast(second);
 			return difference < 0 ? -1 : 1;
 		}
 	}
 	return a.length < b.length ? -1 : a.length > b.length ? 1 : 0;
 }
 
-/**
- * A UTF-16 code unit moved so that a surrogate, which stands for a code point
- * past the basic plane, sorts after every other unit.
- */
-function byCodePoint(unit: number): number {
-	return unit >= 0xe000
-		? unit - 0x800
-		: unit >= 0xd800
-			? unit + 0x2000
-			: unit;
+const SURROGATES_START = 0xd800;
+const SURROGATES_END = 0xe000;
+const PAST_BASIC_PLANE = 0x10000;
+
+function surrogatesLast(unit: number): number {
+	if (unit >= SURROGATES_END)
+		return unit - (SURROGATES_END - SURROGATES_START);
+	if (unit >= SURROGATES_START)
+		return unit + (PAST_BASIC_PLANE - SURROGATES_END);
+	return unit;
 }

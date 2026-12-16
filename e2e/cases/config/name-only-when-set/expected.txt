@@ -16,7 +16,6 @@ named/default.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "A": {
@@ -35,7 +34,6 @@ unnamed/default.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "A": {

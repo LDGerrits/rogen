@@ -268,9 +268,6 @@ export class DraftFileReader implements FileSystemService {
 		}
 	}
 
-	// A move matches the path itself by its exact spelling, and the folders
-	// above it as the file system compares names, so a rename of only the
-	// case doesn't bring the old name back.
 	private positions(
 		side: "from" | "to",
 		candidate: string,

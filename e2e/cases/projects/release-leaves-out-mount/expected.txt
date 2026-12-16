@@ -21,7 +21,6 @@ release.project.json:
       }
     },
     "ServerScriptService": {
-      "$className": "ServerScriptService",
       "Inventory": {
         "$path": {
           "optional": "src/Inventory"

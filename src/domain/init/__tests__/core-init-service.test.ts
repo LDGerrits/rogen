@@ -16,6 +16,7 @@ import {
 import { DiagnosticsError } from "../../../platform/diagnostics/diagnostics-error.js";
 import {
 	ConfirmPromptOptions,
+	KeyHold,
 	PromptService,
 	SelectPromptOptions,
 } from "../../../platform/prompt/prompt-service.js";
@@ -51,6 +52,10 @@ class CustomizeFirst implements PromptService {
 	private summaries = 0;
 
 	constructor(private readonly inner: PromptService) {}
+
+	holdKeys(): KeyHold {
+		return this.inner.holdKeys();
+	}
 
 	private async once<T>(
 		message: string,

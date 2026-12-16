@@ -33,6 +33,51 @@ describe("ConsolePromptService", () => {
 		});
 	});
 
+	describe("holdKeys", () => {
+		it("should take the keys raw while held, and let them go after", async () => {
+			const modes: boolean[] = [];
+			terminal.input.setRawMode = (mode: boolean) =>
+				void modes.push(mode);
+
+			const keys = service.holdKeys();
+			await terminal.press("x", KEY.enter);
+			keys[Symbol.dispose]();
+
+			expect(modes).toEqual([true, false]);
+			expect(keys.cancelled.aborted).toBe(false);
+			expect(terminal.input.listenerCount("data")).toBe(0);
+			expect(terminal.input.isPaused()).toBe(true);
+		});
+
+		it("should abort its signal on Ctrl+C", async () => {
+			using keys = service.holdKeys();
+			await terminal.press(KEY.ctrlC);
+
+			expect(keys.cancelled.aborted).toBe(true);
+		});
+
+		it.each([
+			["no one can answer", { interactive: false }],
+			["the input is not a terminal", { isTTY: false }],
+			["the input is raw already", { isRaw: true }],
+		])("should hold nothing where %s", (_case, setup) => {
+			const modes: boolean[] = [];
+			Object.assign(terminal.input, {
+				setRawMode: (mode: boolean) => void modes.push(mode),
+				...("isTTY" in setup && { isTTY: setup.isTTY }),
+				...("isRaw" in setup && { isRaw: setup.isRaw }),
+			});
+			const held = new ConsolePromptService({
+				...terminal,
+				interactive: !("interactive" in setup),
+				color: true,
+			}).holdKeys();
+			held[Symbol.dispose]();
+
+			expect(modes).toEqual([]);
+		});
+	});
+
 	describe("colours", () => {
 		const hintCode = "\u001b[2m";
 

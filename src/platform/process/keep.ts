@@ -2,7 +2,6 @@ import { spawn, spawnSync } from "child_process";
 
 export const KEEPER_VARIABLE = "ROGEN_KEEPER";
 
-/** Rogen's last word as it exits: kill the program at once. */
 export const END_NOW_SIGNAL = "SIGUSR2";
 
 export interface KeptRun {

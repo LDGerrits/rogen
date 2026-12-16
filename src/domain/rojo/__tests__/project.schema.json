@@ -75,7 +75,7 @@
 											}
 										},
 										"patternProperties": {
-											"^[^\\$].*$": {
+											"^(?!StarterPlayerScripts$|StarterCharacterScripts$)[^\\$].*$": {
 												"$ref": "#/$defs/treeNormal"
 											}
 										}
@@ -84,7 +84,7 @@
 							}
 						},
 						"patternProperties": {
-							"^[^\\$].*$": {
+							"^(?!StarterPlayer$)[^\\$].*$": {
 								"$ref": "#/$defs/treeService"
 							}
 						}

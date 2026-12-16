@@ -56,6 +56,7 @@ export class ReviewPrompts {
 		return {
 			_serviceBrand: undefined,
 			isInteractive: true,
+			holdKeys: () => this.real.holdKeys(),
 			confirm: (options: ConfirmPromptOptions) =>
 				this.answer(
 					options.id ?? options.message,

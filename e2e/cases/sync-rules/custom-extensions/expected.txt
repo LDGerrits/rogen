@@ -27,7 +27,6 @@ default.project.json:
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "$className": "ReplicatedStorage",
       "shared": {
         "$className": "Folder",
         "Combat": {
@@ -49,9 +48,7 @@ default.project.json:
       }
     },
     "StarterPlayer": {
-      "$className": "StarterPlayer",
       "StarterPlayerScripts": {
-        "$className": "StarterPlayerScripts",
         "Menu": {
           "$path": {
             "optional": "src/Menu@client.hud"

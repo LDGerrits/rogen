@@ -145,8 +145,6 @@ export class CoreWatchSession
 		const listed = this.rounds.queue(
 			this.guarded(async () => {
 				this.listing = await this.indexService.list(this.plan.roots);
-				// A buffered create and delete of one path cancel out, which
-				// would leave a file the listing saw but no change removes.
 				this.relistNext = true;
 				announced = this.announce(
 					{ kind: "refresh" },
@@ -356,8 +354,6 @@ export class CoreWatchSession
 		return [...this.watched.values()].some((config) => config.reads(file));
 	}
 
-	// A file a write reads outside the roots, such as the compiler's tsconfig,
-	// is watched too, so that a change to it writes again.
 	private outsideFilesRead(): string[] {
 		const dirs = [...this.plan.roots, ...this.plan.compiledRoots];
 		const configs = new PathSet(this.selection.files);

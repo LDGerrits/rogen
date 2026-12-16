@@ -58,7 +58,6 @@ export type SummaryRow =
 	| { readonly area: "Project" | "Sample"; readonly text: string }
 	| { readonly area: "Code"; readonly routes: SummaryRoutes };
 
-/** A folder a code processor fills from a source path, as `build` from `src`. */
 export interface ProcessedFolder {
 	readonly folder: string;
 	readonly sourcePath: string;

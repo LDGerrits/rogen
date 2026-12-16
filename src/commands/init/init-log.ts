@@ -34,6 +34,16 @@ import {
 
 const S = OutputShape;
 
+const LOGO = [
+	"▄███████████▄",
+	"██▀██████████   ██████▄  ██████   ███████  ██████  ████████▄",
+	"██▄ ▀███▀▀▀██   ██      ██    ██ ██    ██ ██▄▄▄▄██ ██     ██",
+	"███▀ ▄██   ██   ██      ██    ██ ██    ██ ██▀▀▀▀▀▀ ██     ██",
+	"██ ▄█████████   ██       ██████   ███████  ███████ ██     ██",
+	"█████████████                          ██",
+	" ▀▀▀▀▀▀▀▀▀▀▀                      ██████",
+].join("\n");
+
 export const initDocumentShape = S.object({
 	changed: S.boolean,
 	dryRun: S.optional(S.boolean),
@@ -179,6 +189,11 @@ export class InitLog implements InitReporter {
 		return toNative(
 			this.within ? path.posix.join(this.within, name) : name
 		);
+	}
+
+	async welcome(signal: AbortSignal): Promise<void> {
+		await this.logService.splash(LOGO, signal);
+		if (!signal.aborted) this.intro();
 	}
 
 	intro(): void {

@@ -1918,7 +1918,7 @@ file src/Greeter/server/Greeter.server.luau -> d969f06a
 file src/Greeter/client/Greeter.client.luau -> 214d5a6c
 file README.md -> 3cebb5e5
 file AGENTS.md -> fe6eea75
-file default.rogen.json -> 816d986c
+file default.rogen.json -> 85cad95f
 == check
 clean
 == written (dry run)
@@ -3666,70 +3666,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 816d986c
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "Lighting": {
-  |       "$properties": {
-  |         "Ambient": [
-  |           0.0,
-  |           0.0,
-  |           0.0
-  |         ],
-  |         "Brightness": 2.0,
-  |         "GlobalShadows": true,
-  |         "Outlines": false,
-  |         "Technology": "Voxel"
-  |       }
-  |     },
-  |     "SoundService": {
-  |       "$properties": {
-  |         "RespectFilteringEnabled": true
-  |       }
-  |     },
-  |     "Workspace": {
-  |       "Baseplate": {
-  |         "$className": "Part",
-  |         "$properties": {
-  |           "Anchored": true,
-  |           "Color": {
-  |             "Color3uint8": [
-  |               99,
-  |               95,
-  |               99
-  |             ]
-  |           },
-  |           "Locked": true,
-  |           "Position": [
-  |             0.0,
-  |             -10.0,
-  |             0.0
-  |           ],
-  |           "Size": [
-  |             512.0,
-  |             20.0,
-  |             512.0
-  |           ]
-  |         }
-  |       },
-  |       "$properties": {
-  |         "FilteringEnabled": true
-  |       }
-  |     }
-  |   }
-  | }
-
 == 828a7616
   | {
   |   "name": "my-game",
@@ -3754,6 +3690,70 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |           }
   |         },
   |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+== 85cad95f
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Workspace": {
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       },
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": {
+  |             "Color3uint8": [
+  |               99,
+  |               95,
+  |               99
+  |             ]
+  |           },
+  |           "Locked": true,
+  |           "Position": [
+  |             0,
+  |             -10,
+  |             0
+  |           ],
+  |           "Size": [
+  |             512,
+  |             20,
+  |             512
+  |           ]
+  |         }
+  |       }
+  |     },
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0,
+  |           0,
+  |           0
+  |         ],
+  |         "Brightness": 2,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
   |       }
   |     }
   |   }

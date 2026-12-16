@@ -23,11 +23,6 @@ type Change =
 	  }
 	| { readonly kind: "pruned"; readonly folders: readonly string[] };
 
-/**
- * What a plan's operations did, so a failed run can put the tree back. A
- * removed file is moved into `trash` and only deleted by `discard`, once every
- * operation has worked.
- */
 export class PlanUndoLog {
 	private readonly changes: Change[] = [];
 
@@ -53,8 +48,6 @@ export class PlanUndoLog {
 		try {
 			await this.fileSystemService.writeFileBytes(file, bytes);
 		} catch (error) {
-			// A write that stops partway leaves a file to put back; one that
-			// never starts, because a file is where a folder goes, leaves none.
 			if (await this.fileSystemService.isFile(file))
 				this.changes.push(change);
 			throw error;
@@ -82,7 +75,6 @@ export class PlanUndoLog {
 		await this.fileSystemService.delete(folder, true);
 	}
 
-	/** Puts back what was done, newest first, and says what it could not. */
 	async undo(): Promise<string[]> {
 		const left: string[] = [];
 		for (const change of this.changes.reverse()) {
@@ -120,7 +112,6 @@ export class PlanUndoLog {
 		return this.fileSystemService.delete(change.path, true);
 	}
 
-	/** Where a removed file waits, under the name of its place in the tree. */
 	private async placeInTrash(file: string): Promise<string> {
 		const root = path.dirname(path.dirname(this.trash));
 		const inside = path.relative(root, file);
@@ -143,7 +134,6 @@ export class PlanUndoLog {
 		return kept;
 	}
 
-	/** Renames, or copies and deletes where the two places are on different file systems. */
 	private async move(from: string, to: string): Promise<void> {
 		try {
 			await this.fileSystemService.rename(from, to);
@@ -181,7 +171,6 @@ export class PlanUndoLog {
 		return `${toNative(change.path)} was a folder made by this run and could not be removed`;
 	}
 
-	/** The folder and the folders below it, which are all empty. */
 	private async foldersOf(folder: string): Promise<string[]> {
 		const found = [folder];
 		for (const [name] of await this.fileSystemService.readDirectory(folder))

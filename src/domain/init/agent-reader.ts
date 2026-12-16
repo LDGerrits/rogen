@@ -58,7 +58,6 @@ export class AgentReader {
 		);
 	}
 
-	// A file that leads to the file AGENTS.md leads to is that file.
 	private async linkedToAgents(
 		directory: InitDirectory,
 		texts: ReadonlyMap<string, string | undefined>
@@ -130,7 +129,6 @@ export class AgentReader {
 		);
 	}
 
-	// A link to nothing reads as a file that isn't there.
 	private async bytesIfThere(
 		directory: InitDirectory,
 		fileName: string,
