@@ -87,7 +87,7 @@ stderr:
 $ rogen upload ok
 exit 2
 stderr:
-  error: --asset_id names the place or model to upload to, and Rojo needs it.
+  error: --asset-id names the place or model to upload to, and Rojo needs it.
 
 $ rogen init fresh --non-interactive --skip-git --no-sample
 exit 0

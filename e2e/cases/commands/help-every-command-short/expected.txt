@@ -434,15 +434,18 @@ stdout:
                    dist.rogen.json.
   
   OPTIONS:
-          --api_key <API_KEY>            An API key from create.roblox.com/credentials.
-          --asset_id <ASSET_ID>          The place or model to upload to.
+          --api-key <API_KEY>            An API key from create.roblox.com/dashboard/credentials, to
+                                         upload with Open Cloud.
+          --asset-id <ASSET_ID>          The place or model to upload to.
           --color <COLOR>                Whether to color the output. [default: auto] [possible
                                          values: auto, always, never]
-          --cookie <COOKIE>              The authentication cookie to upload with.
+          --cookie <COOKIE>              The authentication cookie to upload with, instead of an API
+                                         key.
       -h, --help                         Print help.
           --json                         Print one JSON document instead of text.
       -q, --quiet                        Only print errors.
-          --universe_id <UNIVERSE_ID>    The universe of the place, for an upload with --api_key.
+          --skip-publish                 Upload a place without publishing it.
+          --universe-id <UNIVERSE_ID>    The universe of the place, for an upload with --api-key.
       -v, --verbose                      Print debug output; -vv, trace output. (repeatable)
       -V, --version                      Print the version.
   
@@ -453,9 +456,9 @@ stdout:
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   
   EXAMPLES:
-      rogen upload --asset_id 123456
-      rogen upload lobby --asset_id 123456 --api_key $KEY --universe_id 7890
-      rogen upload --asset_id 123456 --json
+      rogen upload --asset-id 123456
+      rogen upload lobby --asset-id 123456 --api-key $KEY
+      rogen upload --asset-id 123456 --json
   
   Run with --help for details.
 

@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { decode } from "@msgpack/msgpack";
+import { pinnedRojoVersion } from "../scripts/vendor-rojo-tests.js";
 import { describeWithRojo } from "../src/domain/rojo/__tests__/rojo-cli.js";
 import {
 	createProject,
@@ -485,7 +486,9 @@ describeWithRojo("end to end serve", () => {
 		expect(lines[1].serving).toEqual(
 			expect.objectContaining({
 				config: "default.rogen.json",
-				version: "7.7.1",
+				version: pinnedRojoVersion(
+					fs.readFileSync("rokit.toml", "utf8")
+				),
 				project: "Game",
 				port: serve.port,
 			})

@@ -57,7 +57,7 @@ function Rojo() {
 	return (
 		<div className="sy-rojo">
 			<div className="sy-wbar">
-				Rojo 7.7.1
+				Rojo 7.8.0
 				<svg viewBox="0 0 10 10" width="9" height="9">
 					<path
 						d="M1.5 1.5l7 7M8.5 1.5l-7 7"
@@ -70,7 +70,7 @@ function Rojo() {
 			<div className="sy-body">
 				<div className="sy-head">
 					<span className="sy-logo" />
-					<span className="sy-ver">7.7.1</span>
+					<span className="sy-ver">7.8.0</span>
 					<span className="sy-ago sy-on">
 						just now
 						<svg viewBox="0 0 16 16" width="16" height="16">

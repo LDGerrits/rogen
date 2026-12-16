@@ -461,19 +461,26 @@ stdout:
                    dist.rogen.json. Without one: default.rogen.json here, else default.project.json.
   
   OPTIONS:
-          --api_key <API_KEY>            An API key from create.roblox.com/credentials. Rojo uploads
-                                         with Open Cloud, to a place only, and needs --universe_id.
-          --asset_id <ASSET_ID>          The place or model to upload to. Rojo needs it, and spells it
-                                         with an underscore.
+          --api-key <API_KEY>            An API key from create.roblox.com/dashboard/credentials, to
+                                         upload with Open Cloud. A place needs universe:publish, or
+                                         universe-places:write with --skip-publish, and a model
+                                         asset:write. Before 7.8.0, Rojo uploads only a place this
+                                         way, and needs --universe-id.
+          --asset-id <ASSET_ID>          The place or model to upload to. Rojo needs it.
           --color <COLOR>                Whether to color the output. [default: auto] [possible
                                          values: auto, always, never]
-          --cookie <COOKIE>              The authentication cookie to upload with. Without it, on
-                                         Windows, Rojo uses the cookie Roblox Studio stored; elsewhere
-                                         it needs this option.
+          --cookie <COOKIE>              The authentication cookie to upload with, instead of an API
+                                         key. Without either, Rojo 7.8.0 uses the ROBLOSECURITY
+                                         environment variable, or the cookie Roblox Studio stored on
+                                         Windows and macOS; Rojo before 7.8.0 uses Studio's on Windows
+                                         only.
       -h, --help                         Print help.
           --json                         Print one JSON document instead of text.
       -q, --quiet                        Only print errors.
-          --universe_id <UNIVERSE_ID>    The universe of the place, for an upload with --api_key.
+          --skip-publish                 Upload a place without publishing it. Rojo's flag, from Rojo
+                                         7.8.0.
+          --universe-id <UNIVERSE_ID>    The universe of the place, for an upload with --api-key. Rojo
+                                         needs it before 7.8.0, and ignores it from then on.
       -v, --verbose                      Print debug output; -vv, trace output. (repeatable)
       -V, --version                      Print the version.
   
@@ -484,9 +491,9 @@ stdout:
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   
   EXAMPLES:
-      rogen upload --asset_id 123456
-      rogen upload lobby --asset_id 123456 --api_key $KEY --universe_id 7890
-      rogen upload --asset_id 123456 --json
+      rogen upload --asset-id 123456
+      rogen upload lobby --asset-id 123456 --api-key $KEY
+      rogen upload --asset-id 123456 --json
 
 $ rogen help where
 exit 0

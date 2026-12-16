@@ -751,7 +751,7 @@ describe("init command", () => {
 			);
 
 			expect(await read("rokit.toml")).toEqual(
-				'[tools]\nrojo = "rojo-rbx/rojo@7.7.1"\n'
+				'[tools]\nrojo = "rojo-rbx/rojo@7.8.0"\n'
 			);
 			expect(
 				processes.execs.filter(({ file }) => file === "/bin/rokit")
