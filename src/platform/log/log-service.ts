@@ -41,6 +41,11 @@ export interface LogService {
 	result(text: string): void;
 	note(text: string): void;
 	notice(text: string): void;
+	/**
+	 * Shows art above a command's frame. Only a terminal draws it, and lights
+	 * it up where it has colours.
+	 */
+	splash(art: string): Promise<void>;
 	intro(title: string): void;
 	step(title: string): void;
 	success(message: string): void;

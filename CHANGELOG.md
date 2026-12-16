@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `rogen init` opens with the Rogen logo and name, lit by a short sweep, when it asks its questions in a terminal.
+
 ### Changed
 
 - `rogen init` pins Rojo 7.8.0, which no longer crashes when a folder with files in it is deleted during `rogen serve`.
