@@ -1,7 +1,6 @@
 import path from "path";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import {
-	PACKAGE_NAME,
 	PRODUCT_NAME,
 	ProductService,
 	REPOSITORY,
@@ -9,6 +8,7 @@ import {
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
+import { PackageInstall } from "./package-install.js";
 import { ReleaseFeed } from "./release-feed.js";
 import { UpdateCache } from "./update-cache.js";
 import { UpdateService } from "./update-service.js";
@@ -21,10 +21,11 @@ export class CoreUpdateService implements UpdateService {
 	private readonly cache: UpdateCache;
 	private readonly feed: ReleaseFeed;
 	private readonly updateSwitch: UpdateSwitch;
+	private readonly packageInstall: PackageInstall;
 	private refreshing: Promise<void> | undefined;
 
 	constructor(
-		private readonly installDir: string,
+		installDir: string,
 		now: () => number = Date.now,
 		@InstantiationService instantiationService: InstantiationService,
 		@ProductService private readonly productService: ProductService,
@@ -44,6 +45,10 @@ export class CoreUpdateService implements UpdateService {
 		);
 		this.feed = instantiationService.createInstance(ReleaseFeed);
 		this.updateSwitch = instantiationService.createInstance(UpdateSwitch);
+		this.packageInstall = instantiationService.createInstance(
+			PackageInstall,
+			installDir
+		);
 	}
 
 	/**
@@ -100,15 +105,8 @@ export class CoreUpdateService implements UpdateService {
 	}
 
 	private async fix(version: Version): Promise<string> {
-		const project = /^(.*?)[\\/]node_modules[\\/]/.exec(
-			this.installDir
-		)?.[1];
-		if (project !== undefined) {
-			const installedAsDependency = await this.fileReader.exists(
-				path.join(project, "package.json")
-			);
-			return `Update with: npm i ${installedAsDependency ? "" : "-g "}${PACKAGE_NAME}@${version}`;
-		}
+		const installed = await this.packageInstall.advice(version.toString());
+		if (installed) return installed;
 		const repository = REPOSITORY.toLowerCase();
 		for (const manifest of await this.toolchainService.readManifests(
 			this.environmentService.cwd
