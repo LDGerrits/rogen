@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The update notice names the right command for how Rogen was installed: `npx`, `pnpm dlx`, `bunx` or `yarn dlx` with the new version for a one-off run, pnpm, Yarn or Bun for their global installs, and for a project install the package manager it uses (by `packageManager`, else its lockfile), with the dev flag when the package that lists Rogen has it as a dev dependency. It used to say `npm i` for all of these, which under npx would have added Rogen to the project.
 - Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.
 - `rogen init` in a Wally package leaves `*.project.json` out of `.gitignore`. Wally leaves out what `.gitignore` lists, so the published package had no project file.
 - `rogen init` stops over places in subfolders, such as `places/lobby/default.project.json`, and says to run it in each. Before, it mounted each place inside the new one.

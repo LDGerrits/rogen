@@ -2,14 +2,13 @@ import path from "path";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import {
 	DOCS_URL,
-	PACKAGE_NAME,
 	PRODUCT_NAME,
 	ProductService,
 	REPOSITORY,
 } from "../../platform/product/product-service.js";
-import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
+import { PackageInstall } from "./package-install.js";
 import { ReleaseFeed } from "./release-feed.js";
 import { UpdateCache } from "./update-cache.js";
 import { UpdateNews, UpdateService } from "./update-service.js";
@@ -22,6 +21,7 @@ export class CoreUpdateService implements UpdateService {
 	private readonly cache: UpdateCache;
 	private readonly feed: ReleaseFeed;
 	private readonly updateSwitch: UpdateSwitch;
+	private readonly packageInstall: PackageInstall;
 	private refreshing: Promise<void> | undefined;
 
 	constructor(
@@ -31,8 +31,7 @@ export class CoreUpdateService implements UpdateService {
 		@ProductService private readonly productService: ProductService,
 		@EnvironmentService
 		private readonly environmentService: EnvironmentService,
-		@ToolchainService private readonly toolchainService: ToolchainService,
-		@FileSystemService private readonly fileReader: FileSystemService
+		@ToolchainService private readonly toolchainService: ToolchainService
 	) {
 		this.cache = instantiationService.createInstance(
 			UpdateCache,
@@ -45,6 +44,11 @@ export class CoreUpdateService implements UpdateService {
 		);
 		this.feed = instantiationService.createInstance(ReleaseFeed);
 		this.updateSwitch = instantiationService.createInstance(UpdateSwitch);
+		this.packageInstall = instantiationService.createInstance(
+			PackageInstall,
+			installDir,
+			environmentService.cwd
+		);
 	}
 
 	whenRefreshed(): Promise<void> {
@@ -152,15 +156,8 @@ export class CoreUpdateService implements UpdateService {
 	}
 
 	private async fix(version: Version): Promise<string> {
-		const project = /^(.*?)[\\/]node_modules[\\/]/.exec(
-			this.installDir
-		)?.[1];
-		if (project !== undefined) {
-			const installedAsDependency = await this.fileReader.exists(
-				path.join(project, "package.json")
-			);
-			return `Update with: npm i ${installedAsDependency ? "" : "-g "}${PACKAGE_NAME}@${version}`;
-		}
+		const installed = await this.packageInstall.advice(version.toString());
+		if (installed) return installed;
 		const repository = REPOSITORY.toLowerCase();
 		for (const manifest of await this.toolchainService.readManifests(
 			this.environmentService.cwd
