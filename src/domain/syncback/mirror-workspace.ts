@@ -434,9 +434,11 @@ export class MirrorWorkspace {
 	 * named `""` and reads back as an instance named for the suffix.
 	 */
 	private static isNameless(file: string, rules: SyncRules): boolean {
-		const dir = path.dirname(file);
 		const probe = RojoFile.at(
-			path.join(dir, `x${path.basename(file)}`),
+			path.posix.join(
+				path.posix.dirname(file),
+				`x${path.posix.basename(file)}`
+			),
 			rules
 		);
 		return probe.kind !== undefined && probe.instanceName === "x";

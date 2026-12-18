@@ -775,7 +775,7 @@ describe("WhereLog", () => {
 				linesOf({
 					...unplaced("ServerScriptService.Shop.Prices"),
 					sameName,
-				})[0]
+				})[0].replaceAll("\\", "/")
 			).toBe(
 				"ServerScriptService.Shop.Prices -> no file places it · files have that name: src/Shop/Prices.luau places ReplicatedStorage/Shared/Shop/Prices, src/A/Prices.luau places Workspace/Prices, src/B/Prices.luau places Workspace/B/Prices and 1 more"
 			);

@@ -381,7 +381,7 @@ describe("CoreWatchSession", () => {
 				updates
 					.at(-1)
 					?.reports.map(({ outcome }) => outcome.config.file)
-			).toContain("/repo/dist.rogen.json");
+			).toContain(path.resolve("/repo/dist.rogen.json"));
 		});
 	});
 
