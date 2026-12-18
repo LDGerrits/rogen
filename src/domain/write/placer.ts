@@ -246,7 +246,9 @@ export class Placer {
 			errorDiagnostic(
 				"tree.initWithoutFolder",
 				{ resource: source },
-				`an init script becomes its folder, but ${folder} never becomes an instance. Move it into a folder of its own, or rename it.`
+				RojoFile.DEFAULT_PROJECTS.includes(path.posix.basename(source))
+					? `a project file named ${path.posix.basename(source)} becomes its folder, but ${folder} never becomes an instance. Move it into a folder of its own.`
+					: `an init script becomes its folder, but ${folder} never becomes an instance. Move it into a folder of its own, or rename it.`
 			)
 		);
 	}

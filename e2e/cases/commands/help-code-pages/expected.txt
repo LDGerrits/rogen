@@ -78,11 +78,15 @@ stdout:
   LocalScript in `ServerScriptService`.
   
     warning: 1 script will never run where it lands: (tree.deadScript)
-      src/shared/Secret.server.luau (a Script never runs in ReplicatedStorage)
+      src/shared/Secret.server.luau (a Script never runs in ReplicatedStorage: the "shared" route governs this file, so ".server" routes nothing here)
     A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterPlayerScripts, StarterCharacterScripts, StarterGui, StarterPack or ReplicatedFirst. A Script with RunContext Client never runs in ServerScriptService, which clients can't see.
   
   Move the script under a route whose target runs it. Or remove `.server` or `.client` from its name
   to make it a ModuleScript.
+  
+  A script that a sync rule reads, such as `Main.srv.lua` under a `serverScript` rule with the
+  `suffix` `.srv.lua`, routes by a key only when the `suffix` spells it, as `.server.lua` does, and
+  the message says when the rule doesn't cut the key off the name.
 
 $ rogen help route.strayAt --json
 exit 0

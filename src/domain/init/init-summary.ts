@@ -163,6 +163,9 @@ export class InitSummary {
 			...(edits.length > 0
 				? [["Edits", edits.join(", ")] as [string, string]]
 				: []),
+			...(plan.liftedFrom?.length
+				? [["Replaces", plan.liftedFrom.join(", ")] as [string, string]]
+				: []),
 			...(renames.length > 0
 				? [["Renames", renames.join(", ")] as [string, string]]
 				: []),

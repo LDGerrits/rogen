@@ -1,0 +1,13 @@
+{
+	"name": "game",
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage/Shared"
+	},
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Packages": { "$path": "Packages" }
+		}
+	}
+}

@@ -6,6 +6,7 @@ const switchOf = (
 	options: {
 		interactive?: boolean;
 		plain?: boolean;
+		ci?: boolean;
 		level?: LogLevel;
 		variables?: Record<string, string>;
 	} = {}
@@ -13,6 +14,7 @@ const switchOf = (
 	const {
 		interactive = true,
 		plain = !interactive,
+		ci = false,
 		level,
 		variables,
 	} = options;
@@ -27,7 +29,7 @@ const switchOf = (
 			undefined,
 			undefined,
 			undefined,
-			undefined,
+			ci,
 			variables,
 			plain
 		)
@@ -45,6 +47,10 @@ describe("UpdateSwitch", () => {
 
 	it("should be off under --quiet in a terminal", () => {
 		expect(switchOf({ level: LogLevel.Error }).isOn).toBe(false);
+	});
+
+	it("should be off under CI even in a terminal", () => {
+		expect(switchOf({ ci: true }).isOn).toBe(false);
 	});
 
 	it("should be off under --json in a terminal", () => {

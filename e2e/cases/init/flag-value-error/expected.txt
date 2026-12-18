@@ -4,8 +4,8 @@ stdout:
   {
     "error": {
       "kind": "usage",
-      "message": "'lua' is not a language.",
-      "hint": "The values of --language are luau and roblox-ts."
+      "message": "'lua' is not a value of '--language'.",
+      "hint": "The values are luau and roblox-ts."
     }
   }
 

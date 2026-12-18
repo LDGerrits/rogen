@@ -13,10 +13,13 @@ stdout:
     Run 'rogen plugin install' to install Rojo's Studio plugin.
     Run each in its own terminal:
       npm run watch
-      rogen serve lobby
+      rogen serve lobby --json
     In Studio, press Connect in the Rojo plugin.
     See README.md for routes, the tree and adding a place.
+    'rogen serve' keeps running, so start it in the background.
   Wrote 10 files.
+stderr:
+  lobby.rogen.json - warning: the tree mounts node_modules/@rbxts, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
 
 ran:
   npm create roblox-ts@latest -- game --dir . --yes --git=false --skipBuild

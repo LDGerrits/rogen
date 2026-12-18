@@ -22,6 +22,23 @@ describe("parse", () => {
 		expect(parse('﻿{"a": 1}').unwrap()).toEqual({ a: 1 });
 	});
 
+	it("should keep a whole number a double can't hold exactly as a BigInt, as Rojo reads it", () => {
+		expect(
+			parse(
+				'{"a": 9007199254740993, "b": -9007199254740993, "c": 9007199254740991, "d": 1e16, "e": 0.5}'
+			).unwrap()
+		).toEqual({
+			a: 9007199254740993n,
+			b: -9007199254740993n,
+			c: 9007199254740991,
+			d: 1e16,
+			e: 0.5,
+		});
+		expect(
+			parseJsoncSpans('{"a": [9007199254740993]}')?.root.value
+		).toEqual({ a: [9007199254740993n] });
+	});
+
 	it("should return the value of a non-object document", () => {
 		expect(parse("[1, 2]").unwrap()).toEqual([1, 2]);
 		expect(parse('"text"').unwrap()).toBe("text");
@@ -128,6 +145,14 @@ describe("parseJsoncSpans", () => {
 });
 
 describe("setJsoncValue", () => {
+	it("should write a BigInt as its digits", () => {
+		expect(
+			setJsoncValue('{\n\t"a": 1\n}\n', ["b"], {
+				Int64: 9007199254740993n,
+			})
+		).toContain('"Int64": 9007199254740993');
+	});
+
 	const TEXT = [
 		"{",
 		'  "tree": {',

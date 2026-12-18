@@ -1,7 +1,7 @@
 $ rogen write nothing.rogen.json
 exit 1
 stderr:
-  error: "nothing.rogen.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+  error: "nothing.rogen.json" not found. Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path.
 
 $ rogen write notes.txt
 exit 1
@@ -11,7 +11,7 @@ stderr:
 $ rogen write missing
 exit 1
 stderr:
-  error: "missing" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+  error: "missing" not found. Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path.
 
 $ rogen write empty
 exit 1
@@ -21,7 +21,7 @@ stderr:
 $ rogen write .rogen.json
 exit 1
 stderr:
-  error: ".rogen.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+  error: ".rogen.json" not found. Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path.
 
 $ rogen write dist dist
 exit 2
@@ -46,4 +46,4 @@ stderr:
 $ rogen check nothing.rogen.json
 exit 1
 stderr:
-  error: "nothing.rogen.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+  error: "nothing.rogen.json" not found. Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path.

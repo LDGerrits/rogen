@@ -21,6 +21,6 @@ stdout:
     "error": {
       "kind": "project",
       "message": "\"nowhere\" not found.",
-      "hint": "Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path."
+      "hint": "Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path."
     }
   }

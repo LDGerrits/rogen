@@ -57,6 +57,36 @@ describe("DefaultFolder", () => {
 		});
 	});
 
+	describe("when a copy with the other extension appears", () => {
+		it("should keep listing the config it started with", async () => {
+			await fs.writeFile("/repo/default.rogen.jsonc", "{}");
+			const folder = new DefaultFolder(
+				"/repo",
+				discovery,
+				"configured",
+				"/repo/default.rogen.jsonc"
+			);
+
+			await fs.writeFile("/repo/default.rogen.json", "{}");
+
+			expect(await folder.list()).toEqual(["/repo/default.rogen.jsonc"]);
+		});
+
+		it("should list the copy once the config it had is gone", async () => {
+			await fs.writeFile("/repo/default.rogen.jsonc", "{}");
+			const folder = new DefaultFolder(
+				"/repo",
+				discovery,
+				"configured",
+				"/repo/default.rogen.jsonc"
+			);
+			await fs.writeFile("/repo/default.rogen.json", "{}");
+			await fs.delete("/repo/default.rogen.jsonc");
+
+			expect(await folder.list()).toEqual(["/repo/default.rogen.json"]);
+		});
+	});
+
 	describe("when configured", () => {
 		it("should list the default config and never the project file", async () => {
 			await fs.writeFile("/repo/default.rogen.json", "{}");

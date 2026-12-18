@@ -126,7 +126,23 @@ export function initSeamOf(
 	const processes = new SeamProcessService(profile);
 	const checks = new ConfigChecks();
 	const services = new ServiceCollection();
-	services.set(EnvironmentService, new MockEnvironmentService(cwd));
+	services.set(
+		EnvironmentService,
+		new MockEnvironmentService(
+			cwd,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			false
+		)
+	);
 	services.set(PromptService, prompt);
 	services.set(FileSystemService, files);
 	services.set(

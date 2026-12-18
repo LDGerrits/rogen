@@ -4,6 +4,8 @@ import { FileSystemService } from "../../../platform/file-system/file-system-ser
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { instantiationOf } from "../../../platform/instantiation/__tests__/instantiation-of.js";
 import { LifecycleService } from "../../../platform/lifecycle/lifecycle-service.js";
+import { EnvironmentService } from "../../../platform/environment/environment-service.js";
+import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { MockLifecycleService } from "../../../platform/lifecycle/__tests__/mock-lifecycle-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { ProcessService } from "../../../platform/process/process-service.js";
@@ -69,7 +71,8 @@ describe("InitWriter", () => {
 			[FileSystemService, fileSystem],
 			[ProcessService, processes],
 			[ToolLocator, locator],
-			[LifecycleService, lifecycle]
+			[LifecycleService, lifecycle],
+			[EnvironmentService, new MockEnvironmentService(directory)]
 		).createInstance(InitWriter, gitOf(processes, fileSystem));
 	});
 

@@ -2,3 +2,4 @@ $ rogen doc
 exit 0
 stdout:
   https://rogen-roblox.vercel.app/docs/v2
+  Print one offline with 'rogen doc <topic>': routing, config, layout, output.

@@ -243,6 +243,34 @@ describe("Candidates", () => {
 		});
 	});
 
+	it("should say to give the parent a route when a model has none", async () => {
+		const workspace = await opened(["src/Shop/Server/Main.luau"]);
+
+		const found = await candidatesOf(workspace).of(
+			script(["ServerStorage"], "Map1", "Map1.rbxm")
+		);
+
+		expect(found).toEqual({
+			candidates: [],
+			reason: "Rojo writes it as the model file Map1.rbxm, and no route puts files where its parent is; give ServerStorage a route, or a node with a $path in the tree of the config",
+		});
+	});
+
+	it("should give the reason alone when a model fails for another one", async () => {
+		const workspace = await opened(["src/Shop/Server/Main.luau"], {
+			sourcePaths: [],
+		});
+
+		const found = await candidatesOf(workspace).of(
+			script(["ServerScriptService", "Shop"], "Map1", "Map1.rbxm")
+		);
+
+		expect(found).toEqual({
+			candidates: [],
+			reason: "Rojo writes it as the model file Map1.rbxm, and the project has no source path",
+		});
+	});
+
 	it("should propose a file the plan removes as free", async () => {
 		const workspace = await opened([
 			"src/Shop/Server/Main.luau",

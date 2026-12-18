@@ -185,7 +185,8 @@ export function renderDiagnostic(
 	const where = position
 		? `${resource}:${position.line}:${position.column}`
 		: resource;
-	return `${where} - ${diagnosticSummary(diagnostic, cwd, severity)}`;
+	const summary = diagnosticSummary(diagnostic, cwd, severity);
+	return where === "." ? summary : `${where} - ${summary}`;
 }
 
 export function renderDiagnostics(diagnostics: readonly Diagnostic[]): string {

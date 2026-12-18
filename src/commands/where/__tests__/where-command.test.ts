@@ -1,5 +1,7 @@
 import { toNative, toPosix } from "../../../base/path.js";
 import "../where-command.js";
+import { whereDocumentShape } from "../where-document.js";
+import { OutputShape } from "../../../platform/output/output-shape.js";
 import { commandHarness } from "../../__tests__/command-harness.js";
 import { Result } from "../../../base/result.js";
 import { CommandLine } from "../../../platform/environment/args.js";
@@ -45,6 +47,30 @@ describe("where command", () => {
 		logService = harness.log;
 		run = ({ _ = [], ...options }) =>
 			harness.run("where", { positionals: _, options });
+	});
+
+	it("should print the keys of a placed file in the order its declared shape lists them", async () => {
+		await writeConfig("default.rogen.json", { routes: ROUTES });
+		await write("src/Util.luau");
+
+		await run({ _: ["src/Util.luau"], json: true });
+
+		const placed = (shape: OutputShape): string[] | undefined => {
+			if (shape.kind === "object")
+				return "locations" in shape.fields
+					? placed(shape.fields["locations"] as OutputShape)
+					: Object.keys(shape.fields);
+			if (shape.kind === "array") return placed(shape.of);
+			if (shape.kind === "union")
+				return shape.of
+					.map(placed)
+					.find((keys) => keys?.includes("route"));
+			return undefined;
+		};
+		const [entry] = JSON.parse(printed().join("\n")).locations;
+		expect(Object.keys(entry)).toEqual(
+			placed(whereDocumentShape)!.filter((key) => key in entry)
+		);
 	});
 
 	it("should print where each path lands and why, relative to the working directory", async () => {
@@ -116,16 +142,14 @@ describe("where command", () => {
 			await write("src/Util.luau", "lib/x.luau");
 		});
 
-		it("should keep its outside line and say Rogen leaves it out", async () => {
+		it("should say it is outside once, on stdout", async () => {
 			const result = await run({ _: ["lib/x.luau"] });
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
 				"lib/x.luau -> outside the source paths",
 			]);
-			expect(logService.texts("notice")).toEqual([
-				"note: lib/x.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.",
-			]);
+			expect(logService.texts("notice")).toEqual([]);
 		});
 
 		it("should list it under skipped in the JSON document", async () => {
@@ -1304,7 +1328,7 @@ describe("where command", () => {
 			]);
 		});
 
-		it("should say a plain project's tree doesn't mount a file, not that it is outside source paths", async () => {
+		it("should say a plain project's tree doesn't mount a file, not that it is outside source paths, once", async () => {
 			await writeConfig("default.project.json", {
 				name: "Game",
 				tree: {
@@ -1316,9 +1340,7 @@ describe("where command", () => {
 
 			await run({ _: ["src/other/Orphan.luau"] });
 
-			expect(logService.texts("notice")).toEqual([
-				`note: ${toNative("src/other/Orphan.luau")}: nothing in the tree of default.project.json mounts it, so Rojo leaves it out.`,
-			]);
+			expect(logService.texts("notice")).toEqual([]);
 			expect(printed()[0]).toBe(
 				`${toNative("src/other/Orphan.luau")} -> not mounted by the tree`
 			);
@@ -1519,7 +1541,7 @@ describe("where command", () => {
 			expect(text()).toBe("ServerScriptService.Other.Thing:3: boom");
 		});
 
-		it("should leave an instance that several files place as it is, and warn which files place it", async () => {
+		it("should rewrite an instance to its own file, though a mount below it holds another", async () => {
 			await writeConfig("default.rogen.json", {
 				routes: ROUTES,
 				tree: {
@@ -1529,23 +1551,31 @@ describe("where command", () => {
 					},
 				},
 			});
+			await write("lib/init.luau", "inner/init.luau");
+
+			const result = await pipe("ReplicatedStorage.Lib:3: boom");
+
+			expect(result.isOk()).toBe(true);
+			expect(text()).toBe("lib/init.luau:3: boom");
+			expect(logService.texts("warn")).toEqual([]);
+		});
+
+		it("should leave the path of a folder as it is, whatever files lie in it", async () => {
+			await writeConfig("default.rogen.json", { routes: ROUTES });
 			await write(
 				"src/Inventory/Server/Save.luau",
-				"lib/init.luau",
-				"inner/init.luau"
+				"src/Inventory/Server/Load.luau"
 			);
 
 			const result = await pipe(
-				"ReplicatedStorage.Lib:3: boom\nServerScriptService.Inventory.Save:4: bang"
+				"ServerScriptService.Inventory:2: x\nServerScriptService.Inventory.Save:3: y"
 			);
 
 			expect(result.isOk()).toBe(true);
-			expect(text()).toEqual(
-				"ReplicatedStorage.Lib:3: boom\nsrc/Inventory/Server/Save.luau:4: bang"
+			expect(text()).toBe(
+				"ServerScriptService.Inventory:2: x\nsrc/Inventory/Server/Save.luau:3: y"
 			);
-			expect(logService.texts("warn")).toEqual([
-				"ReplicatedStorage.Lib is placed by more than one file, so it is left as it is: default.rogen.json: lib/init.luau; default.rogen.json: inner/init.luau.",
-			]);
+			expect(logService.texts("warn")).toEqual([]);
 		});
 
 		it("should pass text through when there is nothing to rewrite, even without a config", async () => {
@@ -1613,6 +1643,14 @@ describe("where command", () => {
 				expect(text()).toBe(
 					`${toNative("places/lobby/src/Server/Only.luau")}:5: b\nServerScriptService.Main:2: c`
 				);
+			});
+
+			it("should warn which files place an instance that several files place", async () => {
+				await pipe("ServerScriptService.Main:2: c");
+
+				expect(logService.texts("warn")).toEqual([
+					`ServerScriptService.Main is placed by more than one file, so it is left as it is: places/arena/default.rogen.json: ${toNative("places/arena/src/Server/Main.luau")}; places/lobby/default.rogen.json: ${toNative("places/lobby/src/Server/Main.luau")}.`,
+				]);
 			});
 
 			it("should rewrite by the config named beside it, at the root", async () => {

@@ -45,6 +45,8 @@ stdout:
 $ rogen write
 exit 0
 stdout: (not shown)
+stderr:
+  default.rogen.json - warning: the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'. (output.mountedProjectMissing)
 
 $ rogen write lib sub
 exit 0

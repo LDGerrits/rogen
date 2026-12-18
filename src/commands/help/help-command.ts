@@ -48,6 +48,7 @@ registerCommand(
 					options: HelpOptions,
 					output: { document: helpDocumentShape },
 					effects: [],
+					exitCodes: { "0": "done" },
 					ownLinesToStderr: (line) => line.asksForNothing === true,
 					examples: [
 						"rogen help where",

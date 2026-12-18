@@ -476,6 +476,7 @@ class ConfigLocator {
 			reference: asked,
 			files,
 			folders: [],
+			sameName: [],
 			fixes: [],
 			...(asked !== reference && { askedLine: reference.line }),
 		});
@@ -511,6 +512,7 @@ class ConfigLocator {
 				known.length > 0 || fixes.length > 0
 					? known
 					: await this.foldersForNewFile(reference),
+			sameName: locator.locateByName(reference),
 			fixes,
 		};
 	}

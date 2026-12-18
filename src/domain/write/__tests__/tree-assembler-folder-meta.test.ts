@@ -590,7 +590,7 @@ describe("TreeAssembler", () => {
 				expect(warnings).toMatchObject([
 					{
 						code: "tree.nodeClash",
-						resource: abs("src/Packages"),
+						resource: abs("src/Packages/server"),
 					},
 					{
 						code: "meta.treePath",

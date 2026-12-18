@@ -11,18 +11,19 @@ In Studio, save the place with **File > Save to File As** as `game.rbxlx`, then 
 
 ```
 $ rogen syncback --input game.rbxlx --dry-run
+Writing default.rogen.json
 Writing src/Greeter/shared/Greeting.luau
 Writing src/Quest/shared/QuestTypes.luau
 Writing src/Greeter/server/Welcome.luau
 Writing src/Quest/server/Main.server.luau
 Removing src/Greeter/client
-Syncback would change 5 paths (4 to write, 1 to remove).
+Syncback would change 6 paths (5 to write, 1 to remove).
 ```
 
 Read the list first: syncback also removes the files of instances the place no longer holds, so a place saved from an old copy undoes newer edits. Then run it without `--dry-run`, with `-y` in CI.
 
 ## Where Changes Go
 
-A changed instance goes back to its own file, a new one goes where routing would put it, and a folder renamed in Studio is renamed on disk.
+A changed instance goes back to its own file, a new one goes where routing would put it, and a folder renamed in Studio is renamed on disk. A change to a node of the `tree`, such as a Lighting property, goes to `default.rogen.json`, which syncback rewrites as Rojo rewrites its project file: a property the place no longer sets is dropped. As in Rojo, an attribute set on a script that has children is dropped too, so put it in the script's `init.meta.json`.
 
 Syncback warns and skips an instance whose name reads as a route, such as `save@server`. It changes nothing when a name can't be a file name or two instances in one folder share it, so rename them in Studio and run it again. Under a [`compiledPath`](/docs/v2/config), it leaves compiled code alone and warns about each change to copy into the source.

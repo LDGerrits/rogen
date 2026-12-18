@@ -179,6 +179,40 @@ const available = gitPath !== "";
 		]);
 	});
 
+	it("should run the check for a turn that only deleted a file", () => {
+		write("src/Buy.client.luau");
+		git("add", "-A");
+		git("commit", "-qm", "buy");
+		fs.rmSync(path.join(dir, "project/src/Old.client.luau"));
+
+		const deleted = stop();
+
+		expect(deleted.reply?.decision).toBe("block");
+		expect(deleted.report).toHaveLength(1);
+	});
+
+	it("should not report the old name of a file the turn renamed", () => {
+		write(
+			"default.rogen.json",
+			JSON.stringify({
+				sourcePaths: ["src"],
+				routes: {
+					server: "ServerScriptService",
+					"*": "ReplicatedStorage/Shared",
+				},
+			})
+		);
+		write("src/Combat/server/Hit.server.luau");
+		git("add", "-A");
+		git("commit", "-qm", "combat");
+		fs.renameSync(
+			path.join(dir, "project/src/Combat/server/Hit.server.luau"),
+			path.join(dir, "project/src/Combat/server/Hit.luau")
+		);
+
+		expect(stop()).toMatchObject({ exit: 0, reply: undefined });
+	});
+
 	it("should report a warning again once it is fixed and made again", () => {
 		write("src/Buy.client.luau");
 		expect(stop().report).toHaveLength(1);

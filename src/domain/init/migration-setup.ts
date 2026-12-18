@@ -1,6 +1,6 @@
 import path from "path";
 import { Result, ok } from "../../base/result.js";
-import { commandWith, joinedWithAnd } from "../../base/strings.js";
+import { commandWith, joinedWithAnd, shellWord } from "../../base/strings.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { configStem } from "../config/config.js";
 import { ConfigService } from "../config/config-service.js";
@@ -72,7 +72,14 @@ export class MigrationSetup implements Setup<MigrationChoices> {
 		builder.addEdit(
 			`Edit ${joinedWithAnd(files)}, not ${joinedWithAnd(files.map(MigrationSetup.projectFileOf))}, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.`
 		);
-		if (choices.serve) builder.addRun(choices.serve);
+		const tracked = files
+			.map(MigrationSetup.projectFileOf)
+			.filter((file) => this.directory.tracks(file));
+		if (tracked.length > 0)
+			builder.addEdit(
+				`Rogen writes ${joinedWithAnd(tracked)} now, so git can stop tracking ${tracked.length === 1 ? "it" : "them"}: git rm --cached ${tracked.map(shellWord).join(" ")}`
+			);
+		if (choices.serve) builder.addServe(choices.serve);
 	}
 
 	private static projectFileOf(fileName: string): string {

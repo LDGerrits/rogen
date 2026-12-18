@@ -49,6 +49,8 @@ export class WriteLog {
 	}
 
 	private static count(configs: readonly ConfigOutcome[]): string {
+		if (configs.length === 0)
+			return "Wrote 0 of 0 project files. 'rogen init' turns a plain project into a config";
 		const wrote = configs.filter(didWrite).length;
 		const unchanged = configs.filter(isUnchanged).length;
 		if (unchanged > 0 && unchanged === configs.length)

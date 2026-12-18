@@ -190,6 +190,28 @@ describe("platform/jsonc/jsonc-document-reader", () => {
 				expect(read('{ "host": "::1" }', addressed).isOk()).toBe(true);
 			});
 
+			describe("a number beyond the safe range", () => {
+				const open: JsonStructure = { type: "object" };
+
+				it("should accept a whole number beyond the safe range in digits, as Rojo reads it", () => {
+					expect(
+						read(
+							'{ "Int64": 9007199254740993, "b": { "Int64": -9007199254740993 } }',
+							open
+						).isOk()
+					).toBe(true);
+				});
+
+				it("should accept the safe bounds and decimals", () => {
+					expect(
+						read(
+							'{ "a": 9007199254740991, "b": -9007199254740991, "c": 0.1, "d": 1e5, "Huge": 123456789012345680000 }',
+							open
+						).isOk()
+					).toBe(true);
+				});
+			});
+
 			it("should let fields through when the structure doesn't forbid others", () => {
 				const open: JsonStructure = {
 					type: "object",

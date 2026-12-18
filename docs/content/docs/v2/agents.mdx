@@ -85,15 +85,21 @@ const top = git("rev-parse", "--show-toplevel").trim();
 if (top) process.chdir(top);
 
 const diff = (...args) =>
-	git("diff", "-z", "--name-only", "--relative", "--diff-filter=d", ...args)
-		.split("\0");
+	git("diff", "-z", "--name-only", "--relative", ...args).split("\0");
+const others = git("ls-files", "-z", "--others", "--exclude-standard").split(
+	"\0",
+);
+// A repo with no commit yet has no HEAD, so its staged files show only in --cached.
+const touched = [...diff("HEAD"), ...diff("--cached"), ...others].filter(
+	Boolean,
+);
+if (!touched.length) process.exit(0);
+// A deleted file has nothing to check, so a turn that only deleted runs the whole project.
 const changed = [
-	...diff("HEAD"),
-	// A repo with no commit yet has no HEAD, so its staged files show only here.
-	...diff("--cached"),
-	...git("ls-files", "-z", "--others", "--exclude-standard").split("\0"),
+	...diff("--diff-filter=d", "HEAD"),
+	...diff("--diff-filter=d", "--cached"),
+	...others,
 ].filter(Boolean);
-if (!changed.length) process.exit(0);
 
 const seenFile = path.resolve(
 	git("rev-parse", "--git-dir").trim(),

@@ -23,6 +23,21 @@ describe("diagnosticAnnotationLine", () => {
 		);
 	});
 
+	it("should carry the details of a diagnostic after its message, one per line", () => {
+		const diagnostic = {
+			...errorDiagnostic(
+				"rojo.commandFailed",
+				{ resource: "/work/repo/default.rogen.json" },
+				"Rojo couldn't build this project:"
+			),
+			details: ["bad json in /work/repo/src/Bad.model.json", "second"],
+		};
+
+		expect(diagnosticAnnotationLine(diagnostic, workspace)).toBe(
+			"::error file=default.rogen.json,title=rojo.commandFailed::Rojo couldn't build this project:%0Abad json in src/Bad.model.json%0Asecond"
+		);
+	});
+
 	it("should leave out the line when the diagnostic is about a whole file", () => {
 		const diagnostic = warningDiagnostic(
 			"tree.deadScript",

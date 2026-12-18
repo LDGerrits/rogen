@@ -29,19 +29,20 @@ const S = OutputShape;
 
 const instancePathShape = S.array(S.string);
 
-const fileEntryBase = {
-	config: S.string,
-	instance: S.optional(S.string),
-	line: S.optional(S.integer),
-	source: S.string,
-	exists: S.boolean,
-	diagnostics: S.array(diagnosticShape),
-};
-
 const fileEntryShape = (
 	status: OutputShape,
 	fields: Readonly<Record<string, OutputShape | OptionalKey>> = {}
-) => S.object({ ...fileEntryBase, status, ...fields });
+) =>
+	S.object({
+		config: S.string,
+		instance: S.optional(S.string),
+		line: S.optional(S.integer),
+		source: S.string,
+		status,
+		exists: S.boolean,
+		...fields,
+		diagnostics: S.array(diagnosticShape),
+	});
 
 export const whereDocumentShape = S.object({
 	locations: S.array(
@@ -91,6 +92,14 @@ export const whereDocumentShape = S.object({
 				instance: S.string,
 				status: S.enum("noFile"),
 				folders: S.optional(S.array(S.string)),
+				sameName: S.optional(
+					S.array(
+						S.object({
+							source: S.string,
+							instancePath: instancePathShape,
+						})
+					)
+				),
 				fixes: S.optional(S.array(fixShape)),
 				diagnostics: S.array(diagnosticShape),
 			})
@@ -161,6 +170,10 @@ interface WhereInstanceEntry {
 	readonly instance: string;
 	readonly status: "noFile";
 	readonly folders?: readonly string[];
+	readonly sameName?: readonly {
+		readonly source: string;
+		readonly instancePath: readonly string[];
+	}[];
 	readonly fixes?: readonly ReturnType<typeof fixToJson>[];
 	readonly diagnostics: readonly [];
 }
@@ -268,6 +281,12 @@ function entryOf(answer: Answer, cwd: string): WhereEntry {
 		...(answer.folders.length > 0 && {
 			folders: answer.folders.map((folder) => toNative(folder)),
 		}),
+		...(answer.sameName.length > 0 && {
+			sameName: answer.sameName.map(({ source, instancePath }) => ({
+				source: toNative(source),
+				instancePath,
+			})),
+		}),
 		...(answer.fixes.length > 0 && {
 			fixes: answer.fixes.map(({ rename }) => fixToJson({ rename })),
 		}),
@@ -291,6 +310,7 @@ export function whereDocument(
 				(error) => !answers.elsewhere.includes(error)
 			),
 			...answers.whyEmpty,
+			...answers.configWarnings,
 		].map((diagnostic) => diagnosticToJson(diagnostic, cwd)),
 		...(notes.length > 0 && { notes }),
 		...(answers.elsewhere.length > 0 && {

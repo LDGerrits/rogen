@@ -145,6 +145,31 @@ describe("CoreUpdateService", () => {
 			expect(requests.requested).toHaveLength(2);
 		});
 
+		it("should not ask at all while it can't keep the time of its check", async () => {
+			await fs.writeFile("/mock/cache/rogen", "");
+			answer("v2.0.3");
+			const service = serviceOf();
+
+			await shown(service);
+			await service.whenRefreshed();
+
+			expect(requests.requested).toEqual([]);
+		});
+
+		it("should ask again once the last check lies in the future", async () => {
+			answer("v2.0.3");
+			await fs.writeFile(
+				CACHE_FILE,
+				JSON.stringify({ checkedAt: clock + 30 * DAY, versions: [] })
+			);
+			const service = serviceOf();
+
+			await shown(service);
+			await service.whenRefreshed();
+
+			expect(requests.requested).toHaveLength(1);
+		});
+
 		it("should ask once for checks that overlap", async () => {
 			answer("v2.0.1");
 			const service = serviceOf();

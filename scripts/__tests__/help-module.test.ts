@@ -7,7 +7,7 @@ describe("scripts/help-module", () => {
 			"",
 			"### `route.strayAt` [#route-strayat]",
 			"",
-			"Warning. See [`legacy.config`](#legacy-config) and [Routing](/docs/v2/core-concepts/routing#matching).",
+			"Warning. See [`legacy.config`](#legacy-config) and [Routing](/docs/v2/core-concepts/routing#matching) and [Rojo](https://rojo.space/docs/v7/project-format/#sync-rules).",
 			"",
 			"```",
 			"src/A@sever.luau - warning: …",
@@ -32,7 +32,7 @@ describe("scripts/help-module", () => {
 				[
 					"route.strayAt",
 					"",
-					"Warning. See `legacy.config` and Routing (https://rogen-roblox.vercel.app/docs/v2/core-concepts/routing#matching).",
+					"Warning. See `legacy.config` and Routing (https://rogen-roblox.vercel.app/docs/v2/core-concepts/routing#matching) and Rojo (https://rojo.space/docs/v7/project-format/#sync-rules).",
 					"",
 					"  src/A@sever.luau - warning: …",
 				].join("\n")

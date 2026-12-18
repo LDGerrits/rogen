@@ -13,7 +13,7 @@ exit 0
 $ rogen check path-outside
 exit 1
 stdout:
-  outside - error: no source path exists, so default.project.json was left as it was. Check the spelling in "sourcePaths". (scan.missingSourcePath)
+  outside - error: no source path exists, so default.project.json was left as it was. Check the spelling in "sourcePaths", and that each is a folder. (scan.missingSourcePath)
 stderr:
   note: path-outside: in no source path of path-outside/default.rogen.json, so Rogen leaves it out of the project file.
   warning: The write stops on the error above, so the paths were checked only as far as it gets; fix it and check again.

@@ -283,7 +283,7 @@ describe("CoreServeService", () => {
 				"/repo/default.rogen.json"
 			);
 			expect(error.diagnostics[0].message).toBe(
-				"Port 34872 is held by another process (Rojo serving repo). Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'."
+				"Port 34872 is held by another process (Rojo serving repo). Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port 34873'."
 			);
 		});
 
@@ -298,7 +298,7 @@ describe("CoreServeService", () => {
 			})) as DiagnosticsError;
 
 			expect(error.diagnostics[0].message).toBe(
-				"Port 34872 is held by another process (Rojo serving repo). Stop it or run 'rogen serve --port <port>'."
+				"Port 34872 is held by another process (Rojo serving repo). Stop it or run 'rogen serve --port 34873'."
 			);
 		});
 
@@ -338,7 +338,7 @@ describe("CoreServeService", () => {
 			})) as DiagnosticsError;
 
 			expect(error.diagnostics[0].message).toBe(
-				"Port 34872 is taken by Rojo serving repo, which rogen serve started for default.rogen.json. Stop it, set a servePort in dist.rogen.json, or run 'rogen serve dist --port <port>'."
+				"Port 34872 is taken by Rojo serving repo, which rogen serve started for default.rogen.json. Stop it, set a servePort in dist.rogen.json, or run 'rogen serve dist --port 34873'."
 			);
 		});
 
@@ -366,7 +366,7 @@ describe("CoreServeService", () => {
 			})) as DiagnosticsError;
 
 			expect(error.diagnostics[0].message).toContain(
-				"or run 'rogen serve dist.rogen.json --port <port>'."
+				"or run 'rogen serve dist.rogen.json --port 34873'."
 			);
 		});
 
@@ -397,7 +397,7 @@ describe("CoreServeService", () => {
 			})) as DiagnosticsError;
 
 			expect(error.diagnostics[0].message).toEqual(
-				"Port 34872 is taken by Rojo serving Lobby, which rogen serve started for places/lobby/default.rogen.json. Stop it, set a servePort in places/arena/default.rogen.json, or run 'rogen serve places/arena --port <port>'."
+				"Port 34872 is taken by Rojo serving Lobby, which rogen serve started for places/lobby/default.rogen.json. Stop it, set a servePort in places/arena/default.rogen.json, or run 'rogen serve places/arena --port 34873'."
 			);
 		});
 
@@ -613,7 +613,7 @@ describe("CoreServeService", () => {
 			expect(diagnostic.code).toBe("serve.portTaken");
 			expect(diagnostic.resource).toEqual("/repo/default.rogen.json");
 			expect(diagnostic.message).toBe(
-				"Port 34872 is held by another process (Rojo serving Other). Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'."
+				"Port 34872 is held by another process (Rojo serving Other). Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port 34874'."
 			);
 			expect(diagnostic.fixes).toEqual([
 				{
@@ -669,7 +669,7 @@ describe("CoreServeService", () => {
 				"/repo/default.rogen.json"
 			);
 			expect(error.diagnostics[0].message).toBe(
-				"Port 34900 is held by another process. Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'."
+				"Port 34900 is held by another process. Stop it, change the servePort in default.rogen.json, or run 'rogen serve --port 34901'."
 			);
 		});
 
@@ -1605,7 +1605,7 @@ describe("CoreServeService", () => {
 
 				expect(spawnedProjects()).toEqual(["default.project.json"]);
 				expect(changes).toEqual([
-					"refused repo: Port 34901 is held by another process. Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'.",
+					"refused repo: Port 34901 is held by another process. Stop it, change the servePort in default.rogen.json, or run 'rogen serve --port 34902'.",
 				]);
 			});
 
@@ -1621,7 +1621,7 @@ describe("CoreServeService", () => {
 				]);
 				expect(changes).toEqual([
 					"retired repo (removed)",
-					"refused Lobby: Port 34900 is held by another process. Stop it, set a servePort in default.rogen.jsonc, or run 'rogen serve --port <port>'.",
+					"refused Lobby: Port 34900 is held by another process. Stop it, change the servePort in default.rogen.jsonc, or run 'rogen serve --port 34901'.",
 				]);
 			});
 

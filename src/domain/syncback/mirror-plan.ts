@@ -118,15 +118,45 @@ export class MirrorPlan implements SyncbackPlan {
 		private readonly before: ReadonlyMap<string, Uint8Array | undefined>,
 		readonly expected: readonly Expected[],
 		readonly listed: readonly SyncbackChange[],
-		readonly leftBehind: readonly LeftBehind[] = []
+		readonly leftBehind: readonly LeftBehind[] = [],
+		readonly goneFolders: readonly string[] = []
 	) {
 		this.compiled = outermost(compiled);
 		this.changes = withoutRemovedInside(
 			operations.map(({ kind, file }) => ({
-				kind:
-					kind === "remove" || kind === "prune" ? "remove" : "write",
+				kind: (kind === "remove" || kind === "prune"
+					? "remove"
+					: "write") as SyncbackChange["kind"],
 				file,
 			}))
+		);
+	}
+
+	withLinks(
+		operations: readonly Operation[],
+		dropped: readonly Operation[],
+		leftBehind: readonly LeftBehind[]
+	): MirrorPlan {
+		const gone = new Set(dropped.map(({ file }) => file));
+		const listed = this.listed.filter(({ file }) => !gone.has(file));
+		const shown = new Set(
+			listed.map(({ kind, file }) => `${kind} ${file}`)
+		);
+		const show = (kind: SyncbackChange["kind"], file: string) => {
+			if (!shown.has(`${kind} ${file}`)) listed.push({ kind, file });
+		};
+		for (const { kind, file } of operations)
+			if (kind === "remove") show("remove", file);
+		return new MirrorPlan(
+			this.project,
+			this.unplaced,
+			this.compiled,
+			operations,
+			this.before,
+			this.expected,
+			withoutRemovedInside(listed),
+			leftBehind,
+			this.goneFolders
 		);
 	}
 
@@ -169,7 +199,8 @@ export class MirrorPlan implements SyncbackPlan {
 			this.before,
 			this.expected,
 			withoutRemovedInside(listed),
-			[...this.leftBehind, ...leftBehind]
+			[...this.leftBehind, ...leftBehind],
+			this.goneFolders
 		);
 	}
 

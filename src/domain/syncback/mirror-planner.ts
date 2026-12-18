@@ -331,7 +331,8 @@ class MirrorPlanRun {
 				this.before,
 				this.expected,
 				this.listed(operations),
-				retained.leftBehind
+				retained.leftBehind,
+				retained.goneFolders
 			)
 		);
 	}

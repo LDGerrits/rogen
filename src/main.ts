@@ -258,7 +258,13 @@ class RogenMain {
 			: { color: choiceIn(rawArgs, ColorOption) };
 		const cwd = currentFolder();
 		const environmentService = new NativeEnvironmentService(
-			{ ...options, json },
+			{
+				...options,
+				json,
+				...(argsResult.isOk() && {
+					command: argsResult.value.command,
+				}),
+			},
 			cwd ?? path.parse(process.execPath).root
 		);
 		const logService = await this.createLogService(environmentService, {

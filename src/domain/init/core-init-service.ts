@@ -4,11 +4,15 @@ import { ProjectFiles } from "./project-files.js";
 import { Disposable, toDisposable } from "../../base/disposable.js";
 import { ErrorUtils, UsageError } from "../../base/errors.js";
 import {
+	ancestors,
+	contains,
 	isInside,
 	samePath,
 	selfAndAncestors,
 	toPosix,
 } from "../../base/path.js";
+import { parse } from "../../base/jsonc.js";
+import { isObject } from "../../base/objects.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	Diagnostic,
@@ -24,11 +28,13 @@ import { EnvironmentService } from "../../platform/environment/environment-servi
 import { FileDraft } from "../../platform/file-system/draft-file-reader.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
-import { ConfigService } from "../config/config-service.js";
+import { ConfigService, validFile } from "../config/config-service.js";
+import { isConfigFileName } from "../config/config.js";
+import { ResolvedConfig } from "../config/resolved-config.js";
 import { isProjectFileName } from "../rojo/rojo-project.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import { WriteService } from "../write/write-service.js";
-import { isRouteRespelling } from "../write/write.js";
+import { isRouteRespelling, writesDataModel } from "../write/write.js";
 import { CodeFinder } from "./code-finder.js";
 import { InitDirectory } from "./init-directory.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
@@ -381,10 +387,88 @@ export class CoreInitService implements InitService {
 		);
 	}
 
+	private async *enclosingConfigs(
+		folder: string
+	): AsyncGenerator<{ file: string; config: ResolvedConfig }> {
+		for (const above of ancestors(folder)) {
+			for (const file of await this.configService.configsIn(above)) {
+				const config = validFile(
+					await this.configService.read(file)
+				)?.config;
+				if (config) yield { file, config };
+			}
+		}
+	}
+
+	private async nestsDataModel(plan: InitPlan): Promise<Result<void, Error>> {
+		const roots = plan.files.flatMap(({ fileName, content }) => {
+			const project = isConfigFileName(fileName)
+				? parse(content)
+				: undefined;
+			return project?.isOk() && isObject(project.value)
+				? [project.value]
+				: [];
+		});
+		if (!roots.some(writesDataModel)) return ok(undefined);
+		for await (const { file, config } of this.enclosingConfigs(
+			plan.directory
+		))
+			if (
+				config.sourcePaths.some((sourcePath) =>
+					contains(sourcePath, plan.directory)
+				)
+			)
+				return err(
+					new UsageError(
+						`${this.shown(plan.directory)} is inside a source path of ${this.shown(file)}, so a project there would nest a DataModel inside that game.`,
+						"Run 'rogen init' in a folder outside the source paths, such as beside them, or give it a --kind of model or plugin."
+					)
+				);
+		return ok(undefined);
+	}
+
+	private shown(file: string): string {
+		return toPosix(path.relative(this.environmentService.cwd, file)) || ".";
+	}
+
+	private async notAFolder(
+		directory: string
+	): Promise<{ path: string; dangling: boolean } | undefined> {
+		if (
+			!(await this.fileSystemService.exists(directory)) &&
+			(await this.isDanglingLink(directory))
+		)
+			return { path: directory, dangling: true };
+		for (const folder of selfAndAncestors(directory))
+			if (await this.fileSystemService.exists(folder))
+				return (await this.fileSystemService.isDirectory(folder))
+					? undefined
+					: { path: folder, dangling: false };
+		return undefined;
+	}
+
+	private async isDanglingLink(directory: string): Promise<boolean> {
+		const beside = await tryWithAsync(() =>
+			this.fileSystemService.readDirectory(path.dirname(directory))
+		);
+		return (
+			beside.isOk() &&
+			beside.value.some(([name]) => name === path.basename(directory))
+		);
+	}
+
 	private async prepare(
 		directory: string,
 		mayBeNew: boolean
 	): Promise<Result<InitDirectory, Error>> {
+		const blocked = mayBeNew ? await this.notAFolder(directory) : undefined;
+		if (blocked)
+			return err(
+				new UsageError(
+					`"${path.relative(this.environmentService.cwd, blocked.path)}" ${blocked.dangling ? "is a link to nothing" : "is a file"}, and init needs a folder.`,
+					"Name a folder, such as 'rogen init my-game'."
+				)
+			);
 		const missing =
 			mayBeNew && !(await this.fileSystemService.exists(directory));
 		const listing = !missing
@@ -519,12 +603,15 @@ export class CoreInitService implements InitService {
 			read.directory,
 			questions.interactive,
 			questions.decided,
-			this.environmentService.cwd
+			this.environmentService.cwd,
+			this.environmentService.isPlain
 		);
 		if (action) builder.setAction(action);
 		for (const { setup, choices } of answered) setup.plan(choices, builder);
 		const plan = builder.build();
 		if (plan.isErr()) return err(new DiagnosticsError(plan.error));
+		const nested = await this.nestsDataModel(plan.value);
+		if (nested.isErr()) return nested;
 		const renamed = await this.withRouteSpellings(plan.value);
 		const lifted = await this.withLiftChecked(renamed, read.lift);
 		if (lifted.isErr()) return lifted;
@@ -546,7 +633,7 @@ export class CoreInitService implements InitService {
 			const notes: string[] = [];
 			for (const file of files) {
 				const verdict = await check.verdict(plan, file, draft);
-				if (verdict.kind === "differs")
+				if (verdict.kind === "differs" || verdict.kind === "unreadable")
 					return err(new DiagnosticsError([verdict.error]));
 				if (verdict.kind === "unchecked") notes.push(verdict.note);
 			}

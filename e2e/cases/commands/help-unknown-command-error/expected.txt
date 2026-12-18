@@ -1,9 +1,9 @@
 $ rogen help deploy
 exit 2
 stderr:
-  error: Unknown command "deploy". Run 'rogen help' to see the commands.
+  error: Unknown command, topic or code "deploy". Run 'rogen help' to see the commands, or 'rogen help codes' for the codes.
 
 $ rogen help wacth
 exit 2
 stderr:
-  error: Unknown command "wacth". Run 'rogen help' to see the commands.
+  error: Unknown command, topic or code "wacth". Run 'rogen help' to see the commands, or 'rogen help codes' for the codes.

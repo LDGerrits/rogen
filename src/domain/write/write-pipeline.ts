@@ -9,7 +9,7 @@ import { WriteValidator } from "./check/write-validator.js";
 import { MissingSourcePaths } from "./check/missing-source-paths.js";
 import { MountClashes } from "./check/mount-clashes.js";
 import { MetaReader } from "./meta-reader.js";
-import { NestedProjectNames } from "./nested-project-names.js";
+import { NestedProjects } from "./nested-projects.js";
 import { Placement } from "./placement.js";
 import { Placer } from "./placer.js";
 import { CompiledPathCheck } from "./check/compiled-path-check.js";
@@ -60,7 +60,7 @@ export function diagnosticsOf(run: PipelineRun): readonly Diagnostic[] {
 
 export class WritePipeline {
 	private readonly metaReader: MetaReader;
-	private readonly projectNames: NestedProjectNames;
+	private readonly projectNames: NestedProjects;
 	private readonly compiledPathCheck: CompiledPathCheck;
 	private readonly mountClashes: MountClashes;
 	private readonly otherProjectMounts: OtherProjectMounts;
@@ -81,7 +81,7 @@ export class WritePipeline {
 		);
 		this.metaReader = instantiationService.createInstance(MetaReader);
 		this.projectNames = instantiationService.createInstance(
-			NestedProjectNames,
+			NestedProjects,
 			index
 		);
 		this.compiledPathCheck =
@@ -151,7 +151,8 @@ export class WritePipeline {
 			...meta.warnings,
 			...new WriteValidator(
 				assembly,
-				this.environmentService.cwd
+				this.environmentService.cwd,
+				await this.projectNames.dataModelsOf(config)
 			).validate(),
 			...(await this.mountClashes.diagnostics(placement.value)),
 			...new UnmountedSources(

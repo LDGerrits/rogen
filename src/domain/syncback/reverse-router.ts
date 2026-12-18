@@ -36,6 +36,8 @@ type NewPlacement =
 
 type Conflict = { readonly kind: "conflict"; readonly reason: string };
 
+export const NO_ROUTE = "no route puts files where its parent is";
+
 const conflict = (reason: string): Conflict => ({
 	kind: "conflict",
 	reason,
@@ -290,7 +292,7 @@ export class ReverseRouter {
 		if (candidates.length === 0)
 			return {
 				kind: "conflict",
-				reason: "no route puts files where its parent is",
+				reason: NO_ROUTE,
 			};
 		const depth = Math.max(
 			...candidates.map((candidate) => candidate.depth)

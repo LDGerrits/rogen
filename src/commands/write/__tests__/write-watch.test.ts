@@ -563,16 +563,18 @@ describe("watch", () => {
 			}
 		);
 
-		it("should refuse to start when one of the configs here is invalid", async () => {
+		it("should start with the configs that load when one of the configs here is invalid, and report it", async () => {
 			await write("/repo/lobby.rogen.json", { bogus: "base" });
 			const watch = jest.spyOn(watcher, "watch");
 
-			const result = await startWatch();
+			void startWatch();
+			await settle();
 
-			expect((result as ResultError<Error>).error.message).toContain(
-				'"bogus" is not a Rojo or Rogen key'
+			expect(watch).toHaveBeenCalled();
+			expect(await placed()).toEqual([]);
+			expect(logService.texts("error")).toContain(
+				"Not writing lobby.rogen.json until it loads."
 			);
-			expect(watch).not.toHaveBeenCalled();
 		});
 
 		it("should refuse to build when a config is invalid", async () => {

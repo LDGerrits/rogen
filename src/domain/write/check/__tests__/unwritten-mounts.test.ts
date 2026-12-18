@@ -76,8 +76,23 @@ describe("UnwrittenMounts", () => {
 		expect(await warningsOf("lib.project.json")).toEqual([]);
 	});
 
-	it("should say nothing for a project file no config writes, which is a hand-written one that is gone", async () => {
-		expect(await warningsOf("lib.project.json")).toEqual([]);
+	it("should say that Rojo can't read a mount that doesn't exist and that no config writes", async () => {
+		expect(await warningsOf("lib.project.json")).toMatchObject([
+			{
+				severity: DiagnosticSeverity.Warning,
+				code: "tree.mountMissing",
+				resource: abs("default.rogen.json"),
+				message:
+					"the tree mounts lib.project.json, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount.",
+			},
+		]);
+		expect(await warningsOf("Packages")).toMatchObject([
+			{ code: "tree.mountMissing" },
+		]);
+	});
+
+	it("should say nothing for an optional mount that doesn't exist", async () => {
+		expect(await warningsOf({ optional: "Packages" })).toEqual([]);
 	});
 
 	it("should say nothing for an optional mount, which Rojo skips when it is not there", async () => {
@@ -87,7 +102,7 @@ describe("UnwrittenMounts", () => {
 	});
 
 	it("should say nothing for a .project.jsonc, which no config writes", async () => {
-		await writeFiles(fs, "lib.rogen.json");
+		await writeFiles(fs, "lib.rogen.json", "lib.project.jsonc");
 
 		expect(await warningsOf("lib.project.jsonc")).toEqual([]);
 	});
@@ -101,6 +116,17 @@ describe("UnwrittenMounts", () => {
 				message:
 					"the tree mounts the folder sub, whose project file sub/default.rogen.json writes and nobody has written yet, so Rojo reads the folder as plain files, default.rogen.json among them. Run 'rogen write sub'.",
 				fixes: [{ run: { command: "rogen write sub", cwd: abs() } }],
+			},
+		]);
+	});
+
+	it("should not nest single quotes when the folder needs them", async () => {
+		await writeFiles(fs, "my sub/default.rogen.json", "my sub/x/X.luau");
+
+		expect(await warningsOf("my sub")).toMatchObject([
+			{
+				message: expect.stringContaining(`Run "rogen write 'my sub'".`),
+				fixes: [{ run: { command: "rogen write 'my sub'" } }],
 			},
 		]);
 	});
@@ -139,7 +165,7 @@ describe("UnwrittenMounts", () => {
 	});
 
 	it("should say nothing for a mount that is no project file", async () => {
-		await writeFiles(fs, "lib.rogen.json");
+		await writeFiles(fs, "lib.rogen.json", "lib/X.luau");
 
 		expect(await warningsOf("lib")).toEqual([]);
 	});

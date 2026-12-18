@@ -63,7 +63,7 @@ stdout:
       "WriteEntry": "{config:string,projectFile:string|null,outcome:\"wrote\"|\"unchanged\"|\"wouldWrite\"|\"notWritten\",blockedBy?:[string],diagnostics:[Diagnostic]}",
       "Diagnostic": "{file:string,line?:int,column?:int,severity:\"error\"|\"warning\",code:string,message:string,details?:[string],url:string,related?:[{file:string,message:string}],fixes?:[Fix]}",
       "Fix": "{rename:{from:string,to:string}}|{replace:{file:string,line:int,column:int,from:string,to:string}}|{run:{command:string,cwd:string}}",
-      "RojoEntry": "{command:\"build\",outcome:\"built\"|\"failed\"|\"notRun\",projectFile:string|null,output?:string,plugin?:string,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
+      "RojoEntry": "{command:\"build\",output?:string,plugin?:string,outcome:\"built\"|\"failed\"|\"notRun\",projectFile:string|null,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
       "Error": "{kind:\"usage\"|\"project\"|\"tool\"|\"io\"|\"cancelled\"|\"internal\",message:string,hint?:string}"
     }
   }
@@ -80,7 +80,7 @@ stdout:
         "name": "path",
         "optional": true,
         "variadic": true,
-        "description": "A file or a directory. A directory gives the files in it, and a file that doesn't exist yet is checked as if it did. A :line or :line:col after a file is ignored.\n- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. Naming a .rogen.json, or a config as build reads it (game for game.rogen.json), checks that config whole.\n- Findings: those of a whole check that are about the path, a folder it is in or a folder in it, and those about the config itself, such as an out-of-date project file or the compiled path. An error elsewhere that stops the write is listed under stoppedBy, and fails the check.\n- Skipped: a path Rogen leaves out (in no source path of its config, or covered by no config), a missing path nothing would place, and an instance path no file places get a note on stderr and are listed under skipped in the JSON document.\n- No path: every .rogen.json of the working directory, whole; with none, the plain project file there."
+        "description": "A file, a directory or a Studio instance path (ServerScriptService.Inventory.Save). A directory gives the files in it, and a file that doesn't exist yet is checked as if it did. A :line or :line:col after a file is ignored.\n- Config: the default config at or above the path checks it if its source paths hold it, else the configs there that do. Naming a .rogen.json, or a config as build reads it (game for game.rogen.json), checks that config whole.\n- Findings: those of a whole check that are about the path, a folder it is in or a folder in it, and those about the config itself, such as an out-of-date project file or the compiled path. An error elsewhere that stops the write is listed under stoppedBy, and fails the check.\n- Skipped: a path Rogen leaves out (in no source path of its config, or covered by no config), a missing path nothing would place, and an instance path no file places get a note on stderr and are listed under skipped in the JSON document.\n- No path: every .rogen.json of the working directory, whole; with none, the plain project file there."
       }
     ],
     "options": [
@@ -92,7 +92,7 @@ stdout:
     ],
     "effects": [],
     "examples": [
-      "rogen check src/inventory/server/Save.luau",
+      "rogen check src/Inventory/server/Save.luau",
       "rogen check src --json",
       "rogen check"
     ],
@@ -144,7 +144,7 @@ stdout:
       "rogen doc --json"
     ],
     "exitCodes": {
-      "0": "done (warnings included)",
+      "0": "done",
       "1": "an error stopped it",
       "2": "the command line is wrong",
       "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
@@ -166,7 +166,7 @@ stdout:
   {
     "name": "fmt-project",
     "summary": "Formats a .rogen.json the way 'rojo fmt-project' does",
-    "description": "Formats default.rogen.json (else default.project.json), or the configs you name, as 'rojo fmt-project' formats a project file, with Rogen's keys before the tree. Comments stay with the entry they were written with. A config that 'rogen check' refuses fails, and nothing is written.",
+    "description": "Formats default.rogen.json (else default.project.json), or the configs you name, as 'rojo fmt-project' formats a project file, with Rogen's keys before the tree. Comments stay with the entry they were written with. A config with errors fails the command and is not written; a warning does not stop it.",
     "args": [
       {
         "name": "project",
@@ -243,7 +243,7 @@ stdout:
       "rogen help build --json"
     ],
     "exitCodes": {
-      "0": "done (warnings included)",
+      "0": "done",
       "1": "an error stopped it",
       "2": "the command line is wrong",
       "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
@@ -269,7 +269,7 @@ stdout:
   {
     "name": "init",
     "summary": "Starts a project with a default.rogen.json",
-    "description": "Starts a project with a default.rogen.json, as 'rojo init' does. It reads what the folder holds and, in a terminal, shows the plan and asks before it writes.\n- Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as the code's folders do, and renames a folder spelled in another case to match. It mounts the package folders that are installed.\n- Beside a hand-written default.project.json: lifts its tree into default.rogen.json, with the closest folder that holds the code it mounts as the source path. 'rogen write' then writes default.project.json from the config.\n- Beside place project files and no default.project.json, such as lobby.project.json and arena.project.json: lifts each into its own config, lobby.rogen.json and arena.rogen.json.\n- Beside a Rogen 1 .rogen.json: migrates it to a config for each v1 mode, with routes that put every file where v1 did and the tree from v1's project. It renames the files v1 routed by their names to the @ form, and keeps the v1 config as .rogen.json.v1.\n- Beside a config: writes nothing, but --agent-rules and --agent-hook still add the agent files. To change a config, edit the .rogen.json and run 'rogen check'.",
+    "description": "Starts a project with a default.rogen.json, as 'rojo init' does. It reads what the folder holds and, in a terminal, shows the plan and asks before it writes.\n- Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as the code's folders do, and renames a folder spelled in another case to match. It mounts the package folders that are installed.\n- Beside a hand-written default.project.json: copies its tree into default.rogen.json and sets the source path to the closest folder that holds all the code the tree mounts. 'rogen write' then writes default.project.json from the config.\n- Beside place project files and no default.project.json, such as lobby.project.json and arena.project.json: copies each into its own config, lobby.rogen.json and arena.rogen.json.\n- Beside a Rogen 1 .rogen.json: migrates it to a config for each v1 mode, with routes that put every file where v1 did and the tree from v1's project. It renames the files v1 routed by their names to the @ form, and keeps the v1 config as .rogen.json.v1.\n- Beside a config: writes nothing, but --agent-rules and --agent-hook still add the agent files. To change a config, edit the .rogen.json and run 'rogen check'.",
     "args": [
       {
         "name": "path",
@@ -313,6 +313,10 @@ stdout:
       {
         "name": "language",
         "type": "string",
+        "enum": [
+          "luau",
+          "roblox-ts"
+        ],
         "description": "The language: luau or roblox-ts. Detected from the folder when not given. For roblox-ts in a folder with no code, package.json or tsconfig.json, init first runs 'npm create roblox-ts', which needs npm and the network."
       },
       {
@@ -325,13 +329,13 @@ stdout:
         "name": "places",
         "type": "boolean",
         "negatable": true,
-        "description": "Whether a new project is a multi-place game. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. More places by copying those files. A single place when not given."
+        "description": "Whether a new project is a multi-place game. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. To add a place, copy its config, its source folder and, for roblox-ts, its tsconfig under another name. A single place when not given."
       },
       {
         "name": "agent-rules",
         "type": "boolean",
         "negatable": true,
-        "description": "Whether to add Rogen's rules for coding agents to the agent file. Added when not given, and imported into CLAUDE.md and GEMINI.md. Also works where a config exists."
+        "description": "Whether to add Rogen's rules for coding agents to AGENTS.md. Added when not given, and imported into CLAUDE.md and GEMINI.md. Also works where a config exists."
       },
       {
         "name": "agent-hook",
@@ -352,12 +356,12 @@ stdout:
     ],
     "exitCodes": {
       "0": "done (warnings included)",
-      "1": "the folder can't be set up as asked, you cancelled, or errors in the code stop the project file (init still writes its own files)",
+      "1": "the folder can't be set up as asked, you cancelled, or errors in your code stop it from writing the project file (it still writes its own files)",
       "2": "the command line is wrong",
       "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
     },
     "output": {
-      "document": "{changed:bool,dryRun?:bool,moves?:[{from:string,to:string,outcome:\"moved\"|\"wouldMove\"}],files:[{file:string,outcome:\"wrote\"|\"wouldWrite\",appended?:bool}],directories:[string],git?:\"initialised\"|\"wouldInitialise\"|\"failed\",commands?:[{command:string,outcome:\"ran\"|\"wouldRun\"|\"failed\"|\"skipped\",error?:string}],decided?:[{question:string,value:string|bool,flag:string}],error?:Error,projects?:[WriteEntry],notes?:[string],warnings?:[Diagnostic],nextSteps?:{directory?:string,setup:[string],run:[string],edits:[string]}}"
+      "document": "{changed:bool,dryRun?:bool,moves?:[{from:string,to:string,outcome:\"moved\"|\"wouldMove\"}],files:[{file:string,outcome:\"wrote\"|\"wouldWrite\",appended?:bool}],directories:[string],git?:\"initialised\"|\"wouldInitialise\"|\"failed\",commands?:[{command:string,outcome:\"ran\"|\"wouldRun\"|\"failed\"|\"skipped\",error?:string}],liftedFrom?:[string],routes?:[{config:string,sourcePaths:[string],routes:{*:string}}],decided?:[{question:string,value:string|bool,flag:string}],error?:Error,projects?:[WriteEntry],notes?:[string],warnings?:[Diagnostic],nextSteps?:{directory?:string,setup:[string],run:[string],edits:[string]}}"
     },
     "failure": "{diagnostics:[Diagnostic]}|{error:Error}",
     "shapes": {
@@ -423,7 +427,7 @@ stdout:
   {
     "name": "serve",
     "summary": "Serves with Rojo, and rewrites the project file on changes",
-    "description": "Writes the project file, serves it with Rojo, and writes it again on every change. A failed write keeps it running: fix the error and it writes again. With --json, a serving line says Studio can connect, and a connected line says a Studio plugin is connected and gets your edits. When none comes, press Connect in the Rojo plugin.",
+    "description": "Writes the project file, serves it with Rojo, and writes it again on every change. A failed write keeps it running: fix the error and it writes again. A config that does not load when it starts is an error, and it exits 1; one that breaks while it serves keeps the last valid version. With --json, a serving line says Studio can connect, and a connected line says a Studio plugin is connected and gets your edits. When none comes, press Connect in the Rojo plugin.",
     "args": [
       {
         "name": "project",
@@ -461,7 +465,7 @@ stdout:
     ],
     "examples": [
       "rogen serve",
-      "rogen serve lobby --port <port>",
+      "rogen serve lobby --port 34873",
       "rogen serve dist"
     ],
     "exitCodes": {
@@ -471,7 +475,7 @@ stdout:
       "128+N": "a signal stopped it: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
     },
     "output": {
-      "lines": "{agentRules:[string]}|{write:WriteEntry}|{notice:{kind:\"added\"|\"removed\"|\"broken\"|\"recovered\",config:string,keptLastValid?:bool,diagnostics?:[Diagnostic]}}|{error:Error}|{diagnostics:[Diagnostic]}|{serving:{config:string,version:string,project:string,host:string,port:int,session?:string,reportsConnections:bool,alreadyRunning?:bool}}|{restarted:{config:string,version:string,project:string,host:string,port:int,session?:string,code:int|null}}|{connected:{config:string,project:string,port:int,clients:int}}|{disconnected:{config:string,project:string,port:int,clients:int}}|{output:{config:string,severity:\"error\"|\"warning\"|\"info\",message:string}}|{refused:{config:string,diagnostics:[Diagnostic]}}|{orphan:{config:string,pid:int,owner?:int,ended:bool,error?:string}}|{stopped:{config:string,reason:\"exited\"|\"crashed\"|\"removed\"|\"moved\"|\"restarted\"|\"shutdown\",code?:int|null,signal?:string|null}}"
+      "lines": "{agentRules:[string]}|{write:WriteEntry}|{notice:{kind:\"added\"|\"removed\"|\"broken\"|\"recovered\",config:string,keptLastValid?:bool,diagnostics?:[Diagnostic]}}|{error:Error}|{diagnostics:[Diagnostic]}|{serving:{config:string,version:string,project:string,host:string,port:int,session?:string,reportsConnections:bool,alreadyRunning?:bool}}|{restarted:{config:string,version:string,project:string,host:string,port:int,session?:string,code:int|null}}|{connected:{config:string,project:string,port:int,clients:int}}|{disconnected:{config:string,project:string,port:int,clients:int}}|{output:{config:string,severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}}|{refused:{config:string,diagnostics:[Diagnostic]}}|{orphan:{config:string,pid:int,owner?:int,ended:bool,error?:string}}|{stopped:{config:string,reason:\"exited\"|\"crashed\"|\"removed\"|\"moved\"|\"restarted\"|\"shutdown\",code?:int|null,signal?:string|null}}"
     },
     "failure": "{diagnostics:[Diagnostic]}|{error:Error}",
     "shapes": {
@@ -534,7 +538,7 @@ stdout:
       "rogen sourcemap -o sourcemap.json",
       "rogen sourcemap lobby --include-non-scripts",
       "rogen sourcemap --watch -o sourcemap.json",
-      "rogen sourcemap --json"
+      "rogen sourcemap -o sourcemap.json --json"
     ],
     "exitCodes": {
       "0": "done (warnings included)",
@@ -551,7 +555,7 @@ stdout:
       "WriteEntry": "{config:string,projectFile:string|null,outcome:\"wrote\"|\"unchanged\"|\"wouldWrite\"|\"notWritten\",blockedBy?:[string],diagnostics:[Diagnostic]}",
       "Diagnostic": "{file:string,line?:int,column?:int,severity:\"error\"|\"warning\",code:string,message:string,details?:[string],url:string,related?:[{file:string,message:string}],fixes?:[Fix]}",
       "Fix": "{rename:{from:string,to:string}}|{replace:{file:string,line:int,column:int,from:string,to:string}}|{run:{command:string,cwd:string}}",
-      "RojoEntry": "{command:\"sourcemap\",outcome:\"built\"|\"failed\"|\"notRun\",projectFile:string|null,output?:string,plugin?:string,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
+      "RojoEntry": "{command:\"sourcemap\",output?:string,plugin?:string,outcome:\"built\"|\"failed\"|\"notRun\",projectFile:string|null,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
       "Error": "{kind:\"usage\"|\"project\"|\"tool\"|\"io\"|\"cancelled\"|\"internal\",message:string,hint?:string}"
     }
   }
@@ -698,7 +702,7 @@ stdout:
       "WriteEntry": "{config:string,projectFile:string|null,outcome:\"wrote\"|\"unchanged\"|\"wouldWrite\"|\"notWritten\",blockedBy?:[string],diagnostics:[Diagnostic]}",
       "Diagnostic": "{file:string,line?:int,column?:int,severity:\"error\"|\"warning\",code:string,message:string,details?:[string],url:string,related?:[{file:string,message:string}],fixes?:[Fix]}",
       "Fix": "{rename:{from:string,to:string}}|{replace:{file:string,line:int,column:int,from:string,to:string}}|{run:{command:string,cwd:string}}",
-      "RojoEntry": "{command:\"upload\",outcome:\"uploaded\"|\"failed\"|\"notRun\",projectFile:string|null,output?:string,plugin?:string,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
+      "RojoEntry": "{command:\"upload\",output?:string,plugin?:string,outcome:\"uploaded\"|\"failed\"|\"notRun\",projectFile:string|null,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
       "Error": "{kind:\"usage\"|\"project\"|\"tool\"|\"io\"|\"cancelled\"|\"internal\",message:string,hint?:string}"
     }
   }
@@ -715,7 +719,7 @@ stdout:
         "name": "path",
         "optional": true,
         "variadic": true,
-        "description": "A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.\n- Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files behind it, in the named configs, else the nearest that place it.\n- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; one several files place stays, listed on stderr.\n- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.\n- Several configs: each answer that differs names its config.\n- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.\n- No path: every file of every config of the working directory."
+        "description": "A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.\n- Instance: a Studio path (ServerScriptService.Inventory.Save:12) gives the files behind it, in the named configs, else in the nearest config that places it.\n- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; an instance path that several files place is left as it is and listed on stderr.\n- Config: the default config at or above the path answers if its source paths hold it, else the configs there that do. Name a config (game for game.rogen.json) with paths and only it answers them; alone, it lists all its files.\n- Several configs: each answer that differs names its config.\n- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.\n- No path: every file of every config of the working directory."
       }
     ],
     "options": [
@@ -727,10 +731,10 @@ stdout:
     ],
     "effects": [],
     "examples": [
-      "rogen where src/inventory/server/Save.luau",
-      "rogen where ServerScriptService.inventory.Save:12",
+      "rogen where src/Inventory/server/Save.luau",
+      "rogen where ServerScriptService.Inventory.Save:12",
       "rogen where src --json",
-      "pbpaste | rogen where -"
+      "rogen where - < error.txt"
     ],
     "exitCodes": {
       "0": "every path answered, one that no file places included",
@@ -739,7 +743,7 @@ stdout:
       "128+N": "stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP"
     },
     "output": {
-      "document": "{locations:[{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"placed\",instancePath:[string],require?:string,requireNote?:string,route:string,routeMatch:string,hoisted?:bool,synced?:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"compiled\",instancePath:[string],from:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"replaced\",by:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"extensionCase\",rename:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"blocked\",by:string,code:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"displaced\",instancePath:[string]}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"mounted\",instancePath?:[string],require?:string,requireNote?:string,mount:[string]}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"ignored\",pattern:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"inProject\",project:string}|{config:string,instance?:string,line?:int,source:string,exists:bool,diagnostics:[Diagnostic],status:\"unrouted\"|\"skipped\"|\"outside\"|\"notInstance\"|\"missing\"|\"empty\"}|{config:string,instance:string,status:\"noFile\",folders?:[string],fixes?:[Fix],diagnostics:[Diagnostic]}],diagnostics:[Diagnostic],notes?:[string],stoppedBy?:[Diagnostic],skipped?:[SkippedPath]}"
+      "document": "{locations:[{config:string,instance?:string,line?:int,source:string,status:\"placed\",exists:bool,instancePath:[string],require?:string,requireNote?:string,route:string,routeMatch:string,hoisted?:bool,synced?:string,diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"compiled\",exists:bool,instancePath:[string],from:string,diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"replaced\",exists:bool,by:string,diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"extensionCase\",exists:bool,rename:string,diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"blocked\",exists:bool,by:string,code:string,diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"displaced\",exists:bool,instancePath:[string],diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"mounted\",exists:bool,instancePath?:[string],require?:string,requireNote?:string,mount:[string],diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"ignored\",exists:bool,pattern:string,diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"inProject\",exists:bool,project:string,diagnostics:[Diagnostic]}|{config:string,instance?:string,line?:int,source:string,status:\"unrouted\"|\"skipped\"|\"outside\"|\"notInstance\"|\"missing\"|\"empty\",exists:bool,diagnostics:[Diagnostic]}|{config:string,instance:string,status:\"noFile\",folders?:[string],sameName?:[{source:string,instancePath:[string]}],fixes?:[Fix],diagnostics:[Diagnostic]}],diagnostics:[Diagnostic],notes?:[string],stoppedBy?:[Diagnostic],skipped?:[SkippedPath]}"
     },
     "failure": "{diagnostics:[Diagnostic]}|{error:Error}",
     "shapes": {
@@ -756,7 +760,7 @@ stdout:
   {
     "name": "write",
     "summary": "Writes the project file of every config here",
-    "description": "Writes the project file of every .rogen.json of the working directory, or of the configs you name, beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop the others; the run then exits 1. A project file with no .rogen.json is left alone. Running it beside rogen write --watch or rogen serve is safe: it writes only bytes that changed.",
+    "description": "Writes the project file of every .rogen.json of the working directory, or of the configs you name, beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop the others; the run then exits 1. With --watch, the configs that load are written and watched, and one that does not is reported and written once it is fixed; when none loads, it exits 1. A project file with no .rogen.json is left alone. Running it beside rogen write --watch or rogen serve is safe: it writes only bytes that changed.",
     "args": [
       {
         "name": "project",

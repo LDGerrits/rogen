@@ -170,13 +170,23 @@ export class SyncbackLayout {
 		if (this.fileMaking(node)) return undefined;
 		this.features ??= this.placed.map((file) => this.featureOf(file));
 		const { features } = this;
-		const folders = new Set(
-			features.flatMap((feature) =>
+		const featureFolders = new Set(
+			features.flatMap((feature) => (feature ? [feature.folder] : []))
+		);
+		const folders = new Set([
+			...features.flatMap((feature) =>
 				feature && isSameJson(feature.instance, node)
 					? [feature.folder]
 					: []
-			)
-		);
+			),
+			...this.placed.flatMap((file) =>
+				(file.folderNodes ?? []).flatMap(({ folder, instancePath }) =>
+					featureFolders.has(folder) && isSameJson(instancePath, node)
+						? [folder]
+						: []
+				)
+			),
+		]);
 		if (folders.size !== 1) return undefined;
 		const [folder] = folders;
 		const instances: (readonly string[])[] = [];

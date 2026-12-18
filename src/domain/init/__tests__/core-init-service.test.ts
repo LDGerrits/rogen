@@ -7,7 +7,8 @@ import { CoreToolchainService } from "../../toolchain/core-toolchain-service.js"
 import path from "path";
 import { ResultError, err, ok } from "../../../base/result.js";
 import { UsageError } from "../../../base/errors.js";
-import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
+import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import {
 	ACCEPT_DEFAULT,
@@ -105,9 +106,24 @@ describe("CoreInitService", () => {
 
 	const serviceFor = (
 		promptService: PromptService = new MockPromptService([], false),
-		cwd = directory
+		cwd = directory,
+		variables: Record<string, string> = {},
+		plain = false
 	) => {
-		const environmentService = new NativeEnvironmentService({}, cwd);
+		const environmentService = new MockEnvironmentService(
+			cwd,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			variables,
+			plain
+		);
 		const service = initServiceOf(
 			fileSystem,
 			promptService,
@@ -916,6 +932,28 @@ describe("CoreInitService", () => {
 			]);
 		});
 
+		it.each([
+			["CLAUDECODE", ".claude/settings.json", "CLAUDE.md"],
+			["GEMINI_CLI", ".gemini/settings.json", "GEMINI.md"],
+			["CODEX_SANDBOX", ".codex/hooks.json", "AGENTS.md"],
+		])(
+			"should count the running agent (%s) as one in use",
+			async (variable, settings, ownFile) => {
+				const plan = (
+					await serviceFor(
+						new MockPromptService([], false),
+						directory,
+						{ [variable]: "1" }
+					).plan({ choices: { agentHook: true } })
+				).unwrap();
+
+				expect(names(plan)).toContain(settings);
+				expect(names(plan)).toContain(SCRIPT);
+				expect(plan?.warnings).toEqual([]);
+				expect(names(plan)).toContain(ownFile);
+			}
+		);
+
 		it("should fail beside a config when the hook is all that was asked and no coding agent is found", async () => {
 			await write("default.rogen.json", "{}");
 
@@ -1390,6 +1428,37 @@ describe("CoreInitService", () => {
 					compiledPath: "build",
 				});
 				expect(plan?.warnings).toEqual([]);
+			});
+
+			it("should serve with --json and say to run it in the background when the output is plain", async () => {
+				for (const place of ["lobby", "match"]) {
+					await write(
+						`${place}.project.json`,
+						JSON.stringify({
+							name: place,
+							tree: { $className: "DataModel" },
+						})
+					);
+				}
+				await write("src/A.luau");
+
+				const plan = (
+					await serviceFor(
+						new MockPromptService([], false),
+						directory,
+						{},
+						true
+					).plan({ ask: false, choices: { agentRules: false } })
+				).unwrap();
+
+				expect(plan?.nextSteps.run).toEqual([
+					"rogen serve lobby --json",
+				]);
+				expect(plan?.nextSteps.edits).toEqual([
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --json --port 34873'.",
+					expect.stringContaining("Edit lobby.rogen.json"),
+					"'rogen serve' keeps running, so start it in the background.",
+				]);
 			});
 
 			it("should say what it took from the project file and serve the processed config", async () => {
@@ -2636,6 +2705,19 @@ describe("CoreInitService", () => {
 		});
 	});
 
+	describe("a roblox-ts model in a folder with no code", () => {
+		it("should be refused, since a model starts as Luau", async () => {
+			const result = await serviceFor().plan({
+				choices: { kind: "model", language: "roblox-ts" },
+			});
+
+			expect(result.isErr() && result.error).toBeInstanceOf(UsageError);
+			expect(result.isErr() && result.error.message).toContain(
+				"--kind model starts a Luau model"
+			);
+		});
+	});
+
 	describe("a roblox-ts folder", () => {
 		beforeEach(async () => {
 			await write(
@@ -2799,6 +2881,52 @@ describe("CoreInitService", () => {
 	});
 
 	describe("a folder named on the command line", () => {
+		it("should refuse a name that is a file, saying init needs a folder", async () => {
+			await write("afile", "");
+
+			const result = await serviceFor().plan({ place: "afile" });
+
+			expect(result.isErr() && result.error).toMatchObject({
+				message:
+					"\"afile\" is a file, and init needs a folder. Name a folder, such as 'rogen init my-game'.",
+			});
+		});
+
+		it("should refuse a folder below a file, saying init needs a folder", async () => {
+			await write("afile", "");
+
+			const result = await serviceFor().plan({ place: "afile/sub" });
+
+			expect(result.isErr() && result.error).toMatchObject({
+				message:
+					"\"afile\" is a file, and init needs a folder. Name a folder, such as 'rogen init my-game'.",
+			});
+		});
+
+		it("should refuse a link that points at nothing, saying init needs a folder", async () => {
+			const readDirectory = fileSystem.readDirectory.bind(fileSystem);
+			jest.spyOn(fileSystem, "readDirectory").mockImplementation(
+				async (folder) => [
+					...(await readDirectory(folder)),
+					...(folder === directory
+						? [
+								["dangling", FileType.SymbolicLink] as [
+									string,
+									FileType,
+								],
+							]
+						: []),
+				]
+			);
+
+			const result = await serviceFor().plan({ place: "dangling" });
+
+			expect(result.isErr() && result.error).toMatchObject({
+				message:
+					"\"dangling\" is a link to nothing, and init needs a folder. Name a folder, such as 'rogen init my-game'.",
+			});
+		});
+
 		it("should start a project there, and make the folder", async () => {
 			const plan = (
 				await serviceFor().plan({ place: "newproj" })
@@ -2809,6 +2937,83 @@ describe("CoreInitService", () => {
 			expect(
 				await fileSystem.exists(path.join(directory, "newproj"))
 			).toBe(false);
+		});
+
+		it("should refuse a folder inside a source path of a config above it", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+
+			const planned = await serviceFor().plan({ place: "src/inner" });
+
+			expect(planned.isErr() && planned.error).toBeInstanceOf(UsageError);
+			expect(planned.isErr() && planned.error.message).toContain(
+				"src/inner is inside a source path of default.rogen.json"
+			);
+		});
+
+		it("should start a model inside a source path of a config above it", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+
+			const planned = await serviceFor().plan({
+				place: "src/pkg",
+				choices: { kind: "model" },
+			});
+
+			expect(planned.isOk()).toBe(true);
+		});
+
+		it("should add agent files beside a model config inside a source path", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+			await write(
+				"src/Lib/default.rogen.json",
+				JSON.stringify({ tree: { $className: "Folder" } })
+			);
+
+			const planned = await serviceFor().plan({
+				place: "src/Lib",
+				choices: { agentRules: true },
+			});
+
+			expect(planned.isOk()).toBe(true);
+		});
+
+		it("should refuse the working folder when it is inside a source path", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+
+			const planned = await serviceFor(
+				new MockPromptService([], false),
+				path.join(directory, "src")
+			).plan();
+
+			expect(planned.isErr() && planned.error.message).toContain(
+				". is inside a source path"
+			);
+		});
+
+		it("should start a project in a folder beside the source paths of a config above it", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+
+			expect((await serviceFor().plan({ place: "inner" })).isOk()).toBe(
+				true
+			);
 		});
 
 		it("should name the folder after the project it starts", async () => {
@@ -3427,6 +3632,24 @@ describe("CoreInitService", () => {
 			expect(onWritten).not.toHaveBeenCalled();
 		});
 
+		it("should name the file from the folder init ran in, not the folder it starts", async () => {
+			jest.spyOn(fileSystem, "writeFile").mockRejectedValue(
+				new Error("disk full")
+			);
+			const plan = (
+				await serviceFor().plan({
+					place: "newproj",
+					choices: { sample: false },
+				})
+			).unwrap() as InitPlan;
+
+			const result = await serviceFor().write(plan, () => undefined);
+
+			expect((result as ResultError<Error>).error.message).toBe(
+				`Failed to write ${path.join("newproj", "src", ".gitkeep")}: disk full`
+			);
+		});
+
 		it("should create a directory that doesn't exist after the files, and report it", async () => {
 			const onWritten = jest.fn<(written: InitWritten) => void>();
 			const plan = {
@@ -3530,14 +3753,14 @@ describe("CoreInitService", () => {
 		const sourcemaps = () =>
 			processes.execs.filter(({ args }) => args[0] === "sourcemap");
 
-		const answer = (stdout: string, code = 0) =>
+		const answer = (stdout: string, code = 0, stderr = "") =>
 			jest
 				.spyOn(processes, "exec")
 				.mockImplementation(async (file, args, options) => {
 					processes.execs.push({ file, args, cwd: options.cwd });
 					return ok(
 						args[0] === "sourcemap"
-							? { code, stdout, stderr: "" }
+							? { code, stdout, stderr }
 							: ROJO_VERSION
 					);
 				});
@@ -3649,6 +3872,28 @@ describe("CoreInitService", () => {
 			expect(plan?.notes.at(-1)).toBe(
 				"Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it."
 			);
+		});
+
+		it("should refuse a project file that Rojo can't parse", async () => {
+			answer(
+				"",
+				1,
+				"[ERROR rojo] Error parsing Rojo project in path default.project.json"
+			);
+
+			const result = await serviceFor().plan();
+
+			expect(
+				result.isErr() &&
+					result.error instanceof DiagnosticsError &&
+					result.error.diagnostics
+			).toMatchObject([
+				{
+					code: "init.projectUnreadable",
+					message:
+						"Rojo can't parse this file, so it can't be lifted. Fix the file, or move it away to start a new project.",
+				},
+			]);
 		});
 
 		it("should not compare when Rojo prints no sourcemap", async () => {

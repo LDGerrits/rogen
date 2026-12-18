@@ -18,15 +18,14 @@ import { TreeChoice } from "./tree-plan.js";
 function oneOf<T extends string>(
 	value: string,
 	known: readonly T[],
-	what: string,
 	flag: string
 ): Result<T, UsageError> {
 	const found = known.find((candidate) => candidate === value);
 	if (found !== undefined) return ok(found);
 	return err(
 		new UsageError(
-			`'${value}' is not ${what}.`,
-			`The values of ${flag} are ${joinedClosestFirst(value, known)}.`
+			`'${value}' is not a value of '${flag}'.`,
+			`The values are ${joinedClosestFirst(value, known)}.`
 		)
 	);
 }
@@ -168,7 +167,6 @@ export class InitQuestions {
 			return oneOf(
 				given,
 				workspace.languages.map(({ id }) => id),
-				"a language",
 				"--language"
 			).map((id) => workspace.languageFor(id));
 		if (!this.interactive) {

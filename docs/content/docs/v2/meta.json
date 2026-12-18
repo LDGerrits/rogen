@@ -12,6 +12,7 @@
 		"routing/names",
 		"routing/patterns",
 		"routing/skipping-folders",
+		"routing/files",
 		"routing/tree",
 		"---Guides---",
 		"luau",

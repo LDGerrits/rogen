@@ -110,18 +110,20 @@ export class CoreServeService implements ServeService {
 	}
 
 	serve(plan: ServePlan): Result<ServeSession, DiagnosticsError> {
-		const watch = this.watchService.watch(plan.selection);
-		if (watch.isErr()) return watch;
-		return ok(
-			this.instantiationService.createInstance(
-				CoreServeSession,
-				plan,
-				watch.value,
-				this.probe,
-				this.records,
-				this.portsFor(plan.serverArgs),
-				this.compatibility
-			)
-		);
+		const valid = plan.selection.requireValid();
+		if (valid.isErr()) return valid;
+		return this.watchService
+			.watch(plan.selection)
+			.map((watch) =>
+				this.instantiationService.createInstance(
+					CoreServeSession,
+					plan,
+					watch,
+					this.probe,
+					this.records,
+					this.portsFor(plan.serverArgs),
+					this.compatibility
+				)
+			);
 	}
 }

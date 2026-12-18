@@ -309,6 +309,69 @@ describe("MirrorWorkspace", () => {
 		});
 	});
 
+	describe("with a node of the config's tree that holds no file", () => {
+		const treeOf = (node: object) =>
+			prepared(["src/Combat/Server/Combat.luau"], {
+				project: {
+					tree: {
+						$className: "DataModel",
+						Workspace: { Map: node },
+					},
+				},
+			});
+
+		it("should refuse the node when Rojo removes its folder from the mirror", async () => {
+			const config = await treeOf({ $className: "Folder" });
+			rojo.say = async () => [
+				`Removing ${".rogen-syncback/mirror/Workspace/Map"}`,
+			];
+
+			const outcome = await syncback(config);
+
+			expect(failureOf(outcome)).toMatchObject({
+				diagnostics: [
+					{
+						code: "syncback.removedFromProjectFile",
+						message:
+							"Workspace/Map is gone from the place, but the tree of the config defines it. Remove its node from the tree, then run syncback again.",
+					},
+				],
+			});
+		});
+
+		it("should name the whole instance path of a nested node Rojo removes", async () => {
+			const config = await treeOf({
+				$className: "Folder",
+				Zone: {
+					$className: "Folder",
+					Deep: { $className: "Folder" },
+				},
+			});
+			rojo.say = async () => [
+				`Removing ${".rogen-syncback/mirror/Workspace/Map/Zone/Deep"}`,
+			];
+
+			const outcome = await syncback(config);
+
+			expect(failureOf(outcome)).toMatchObject({
+				diagnostics: [
+					{
+						message: expect.stringMatching(
+							/^Workspace\/Map\/Zone\/Deep is gone from the place/
+						),
+					},
+				],
+			});
+		});
+
+		it("should plan the run when Rojo leaves the folder", async () => {
+			const config = await treeOf({ $className: "Folder" });
+			rojo.say = async () => [];
+
+			expect((await syncback(config)).kind).toBe("planned");
+		});
+	});
+
 	describe("with an instance whose name Rojo can't write as files", () => {
 		const root = ".rogen-syncback/mirror/ServerScriptService/Inventory";
 
@@ -333,6 +396,16 @@ describe("MirrorWorkspace", () => {
 				[`${root}/a/b`, `${root}/a/b/Bag.luau`],
 				"ServerScriptService/Inventory/a/b",
 			],
+			[
+				"no name, as a script",
+				[`${root}/.luau`],
+				"ServerScriptService/Inventory/.luau",
+			],
+			[
+				"no name, as a script with a run context",
+				[`${root}/.server.luau`],
+				"ServerScriptService/Inventory/.server.luau",
+			],
 		])(
 			"should write nothing for a name with %s",
 			async (_, files, written) => {
@@ -353,6 +426,28 @@ describe("MirrorWorkspace", () => {
 				expect(await fs.exists(abs("src/Inventory"))).toBe(true);
 			}
 		);
+
+		it("should write nothing for a name with no name, as a file of a sync rule", async () => {
+			const config = await prepared(["src/Inventory/Bag@Server.luau"], {
+				project: {
+					syncRules: [
+						{
+							pattern: "*.lang",
+							use: "moduleScript",
+							suffix: ".lang",
+						},
+					],
+					tree: { $className: "DataModel" },
+				},
+			});
+			rojo.say = async () => [`Writing ${root}/.lang`];
+
+			const outcome = await syncback(config);
+
+			expect(failureOf(outcome)).toMatchObject({
+				diagnostics: [{ code: "syncback.unwritableName" }],
+			});
+		});
 
 		it.each([
 			[

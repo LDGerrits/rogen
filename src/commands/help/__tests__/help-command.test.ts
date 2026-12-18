@@ -98,7 +98,7 @@ describe("help command", () => {
 			expect(
 				printed().trimEnd().split("\n\n").at(-1)?.replace(/\n/g, " ")
 			).toBe(
-				"Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen help <code>' to explain a diagnostic code."
+				"Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic (routing, config, layout, output), and 'rogen help <code>' to explain a diagnostic code."
 			);
 			expect(printed()).not.toContain("Exit codes");
 		});
@@ -288,7 +288,7 @@ describe("help command", () => {
 			expect(
 				starts.find((line) => line.startsWith("config.unknownField"))
 			).toMatch(
-				/^config\.unknownField +error +The config has a key that is neither one of Rojo's/
+				/^config\.unknownField +error\/warning +The config has a key that is neither one of/
 			);
 			expect(
 				starts.find((line) =>
@@ -538,7 +538,15 @@ describe("help command", () => {
 				UsageError
 			);
 			expect((result as ResultError<Error>).error.message).toContain(
-				'Unknown command "prod"'
+				'Unknown command, topic or code "prod"'
+			);
+		});
+
+		it("should point to the codes that start with a name that is a code prefix", async () => {
+			const result = await help("route");
+
+			expect((result as ResultError<Error>).error.message).toBe(
+				"Unknown command, topic or code \"route\". Run 'rogen help codes route' for the codes that start with it."
 			);
 		});
 
@@ -546,7 +554,7 @@ describe("help command", () => {
 			const result = await help("bulid");
 
 			expect((result as ResultError<Error>).error.message).toBe(
-				"Unknown command \"bulid\". Did you mean 'rogen help build'?"
+				"Unknown command, topic or code \"bulid\". Did you mean 'rogen help build'?"
 			);
 		});
 	});

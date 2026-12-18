@@ -1,0 +1,7 @@
+{
+	"steps": [
+		["where", "ServerScriptService.Shop.Sever.Prices"],
+		["where", "--json", "ServerScriptService.Shop.Sever.Prices"]
+	],
+	"rojo": false
+}

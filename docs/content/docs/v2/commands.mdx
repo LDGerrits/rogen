@@ -42,7 +42,7 @@ When a newer stable release is out, Rogen prints one line after a command in a t
 
 ## Running in CI
 
-This workflow installs the tools `rokit.toml` pins, Rogen among them, then checks and builds the game. `rogen check` shows each diagnostic on its file in the pull request, and fails on a warning as well as an error:
+This workflow installs the tools `rokit.toml` pins, Rogen among them, then installs the packages, and checks and builds the game. `rogen check` shows each diagnostic on its file in the pull request, and fails on a warning as well as an error:
 
 ```yaml title=".github/workflows/ci.yml"
 name: CI
@@ -54,6 +54,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: CompeyDev/setup-rokit@v0.2.1
+      - run: wally install
       - run: rogen check
       - run: rogen build -o game.rbxl
 ```
+
+Leave out `wally install` when nothing mounts packages. A roblox-ts project runs `npm ci` and compiles there instead, so `rogen check` finds the compiled folder.

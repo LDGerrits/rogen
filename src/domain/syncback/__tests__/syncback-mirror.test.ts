@@ -553,6 +553,93 @@ describe("SyncbackMirror", () => {
 		]);
 	});
 
+	describe("a folder an init script makes", () => {
+		const panel = (): PlacedLocation => ({
+			...placed("src/Panel/init.luau", "ServerScriptService", "Panel"),
+			folderNodes: [
+				{
+					instancePath: ["ServerScriptService", "Panel"],
+					folder: onDisk("/repo/src/Panel"),
+				},
+			],
+		});
+		const written = (): RojoProjectFile => ({
+			tree: {
+				ServerScriptService: {
+					Panel: { $path: optional("src/Panel") },
+				},
+			},
+		});
+
+		it("should read from its parent's folder by default, with no node of its own", async () => {
+			const mirror = await mirrorOf(
+				written(),
+				[panel()],
+				["/repo/src/Panel"]
+			);
+
+			expect(mirror.file.tree).toEqual({
+				ServerScriptService: { $path: `${ROOT}/ServerScriptService` },
+			});
+		});
+
+		it("should read from its parent's folder when the node reads its init script", async () => {
+			const mirror = await mirrorOf(
+				{
+					tree: {
+						ServerScriptService: {
+							Panel: { $path: optional("src/Panel/init.luau") },
+						},
+					},
+				},
+				[panel()],
+				[],
+				{},
+				{ $className: "DataModel" }
+			);
+
+			expect(mirror.file.tree).toEqual({
+				ServerScriptService: { $path: `${ROOT}/ServerScriptService` },
+			});
+		});
+
+		it("should keep the node of a script read from outside the source paths", async () => {
+			const mirror = await mirrorOf(
+				{
+					tree: {
+						ServerScriptService: {
+							Panel: { $path: optional("vendor/Panel.luau") },
+						},
+					},
+				},
+				[placed("vendor/Panel.luau", "ServerScriptService", "Panel")],
+				[],
+				{},
+				{ $className: "DataModel" }
+			);
+
+			expect(mirror.file.tree.ServerScriptService).toHaveProperty(
+				"Panel"
+			);
+		});
+	});
+
+	it("should list the folder of a plain folder node that nothing was made from", async () => {
+		const mirror = await mirrorOf(
+			{
+				tree: {
+					$className: "DataModel",
+					Workspace: { Map: { $className: "Folder" } },
+				},
+			},
+			[]
+		);
+
+		expect([...mirror.treeFolders]).toEqual([
+			["Workspace/Map", ["Workspace", "Map"]],
+		]);
+	});
+
 	it("should keep a plain folder as a node when a child stays, and read it from a folder no parent reads", async () => {
 		const mirror = await mirrorOf(
 			{

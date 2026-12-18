@@ -33,6 +33,3 @@ exit 0
 stdout:
   Src/Thing.luau -> outside the source paths
   scr/Other.luau -> outside the source paths
-stderr:
-  note: Src/Thing.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
-  note: scr/Other.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.

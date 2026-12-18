@@ -18,43 +18,66 @@ describe("UpdateCache", () => {
 		cache = new UpdateCache(FILE, () => clock, fs);
 	});
 
-	describe("isDue", () => {
-		it("should be due before any check", async () => {
-			expect(await cache.isDue()).toBe(true);
-		});
-
-		it("should be due a day after a check, and not before", async () => {
-			await cache.recordCheck(["2.0.1"]);
-
-			clock += DAY - 1;
-			expect(await cache.isDue()).toBe(false);
-
-			clock += 1;
-			expect(await cache.isDue()).toBe(true);
-		});
-	});
-
-	describe("recordCheck", () => {
-		it("should keep the versions it knew when a check found none", async () => {
-			await cache.recordCheck(["2.0.1"]);
-			clock += DAY;
-			await cache.recordCheck([]);
-
-			expect(await cache.versions()).toEqual(["2.0.1"]);
+	describe("claimCheck", () => {
+		it("should claim a check before any was made", async () => {
+			expect(await cache.claimCheck()).toBe(true);
 			expect((await stored()).checkedAt).toBe(clock);
 		});
 
+		it("should claim a check a day after the last one, and not before", async () => {
+			await cache.claimCheck();
+
+			clock += DAY - 1;
+			expect(await cache.claimCheck()).toBe(false);
+
+			clock += 1;
+			expect(await cache.claimCheck()).toBe(true);
+		});
+
+		it("should claim a check when the last one is in the future", async () => {
+			await fs.writeFile(
+				FILE,
+				JSON.stringify({ checkedAt: clock + 30 * DAY })
+			);
+
+			expect(await cache.claimCheck()).toBe(true);
+			expect((await stored()).checkedAt).toBe(clock);
+		});
+
+		it("should claim nothing in a file it can't write", async () => {
+			await fs.writeFile("/cache/rogen", "");
+
+			expect(await cache.claimCheck()).toBe(false);
+		});
+	});
+
+	describe("recordVersions", () => {
+		it("should keep the versions it knew when a check found none", async () => {
+			await cache.recordVersions(["2.0.1"]);
+			await cache.recordVersions([]);
+
+			expect(await cache.versions()).toEqual(["2.0.1"]);
+		});
+
 		it("should replace the versions with what a check found", async () => {
-			await cache.recordCheck(["2.0.1"]);
-			await cache.recordCheck(["2.0.2", "2.0.1"]);
+			await cache.recordVersions(["2.0.1"]);
+			await cache.recordVersions(["2.0.2", "2.0.1"]);
 
 			expect(await cache.versions()).toEqual(["2.0.2", "2.0.1"]);
+		});
+
+		it("should keep the time of the check it follows", async () => {
+			await cache.claimCheck();
+			clock += 1_000;
+			await cache.recordVersions(["2.0.1"]);
+
+			expect((await stored()).checkedAt).toBe(clock - 1_000);
 		});
 
 		it("should go on without a file it can't write", async () => {
 			await fs.writeFile("/cache/rogen", "");
 
-			await cache.recordCheck(["2.0.1"]);
+			await cache.recordVersions(["2.0.1"]);
 
 			expect(await cache.versions()).toEqual([]);
 			await cache.markAnnounced("2.0.1");
@@ -101,7 +124,7 @@ describe("UpdateCache", () => {
 		it("should not lose a check that runs beside it", async () => {
 			await Promise.all([
 				cache.markAnnounced("2.0.1"),
-				cache.recordCheck(["2.0.1"]),
+				cache.recordVersions(["2.0.1"]),
 			]);
 
 			expect(await cache.versions()).toEqual(["2.0.1"]);
@@ -145,7 +168,7 @@ describe("UpdateCache", () => {
 		);
 
 		expect(await cache.versions()).toEqual([]);
-		expect(await cache.isDue()).toBe(true);
+		expect(await cache.claimCheck()).toBe(true);
 		expect(await cache.wasAnnounced("2")).toBe(false);
 		expect(await cache.lastRan("0")).toBeUndefined();
 	});

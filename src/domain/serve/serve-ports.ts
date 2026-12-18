@@ -2,7 +2,7 @@ import { UsageError } from "../../base/errors.js";
 import { IpAddress } from "../../base/ip-address.js";
 import { samePath, shownFrom } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
-import { commandWith, shellWord } from "../../base/strings.js";
+import { commandWith, quotedCommand, shellWord } from "../../base/strings.js";
 import {
 	Diagnostic,
 	errorDiagnostic,
@@ -179,13 +179,15 @@ export class ServePorts {
 		const serve = `${commandWith("rogen serve", await this.configService.referenceTo(config.file, this.cwd))} --port`;
 		const command = `${serve} ${free ?? "<port>"}${rest}`;
 		const stop =
-			this.port.unwrapOr(undefined) === undefined
-				? `Stop it, set a servePort in ${this.nameOf(config)}, or`
-				: "Stop it or";
+			this.port.unwrapOr(undefined) !== undefined
+				? "Stop it or"
+				: config.project?.servePort === address.port
+					? `Stop it, change the servePort in ${this.nameOf(config)}, or`
+					: `Stop it, set a servePort in ${this.nameOf(config)}, or`;
 		return errorDiagnostic(
 			"serve.portTaken",
 			{ resource: config.file },
-			`Port ${address.port} is ${by}. ${stop} run '${serve} <port>${rest}'.`,
+			`Port ${address.port} is ${by}. ${stop} run ${quotedCommand(command)}.`,
 			free === undefined
 				? []
 				: [

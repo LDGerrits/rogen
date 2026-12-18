@@ -13,6 +13,9 @@ import {
 import "../doc-command.js";
 import { helpTexts } from "../help-texts.js";
 
+const topicsLine =
+	"Print one offline with 'rogen doc <topic>': routing, config, layout, output.";
+
 describe("doc command", () => {
 	let logService: NullLogService;
 	let print: ReturnType<typeof jest.spyOn>;
@@ -55,6 +58,24 @@ describe("doc command", () => {
 		expect(result.isOk()).toBe(true);
 		expect(info).toHaveBeenCalledWith(
 			"No browser opened; open the address above."
+		);
+		expect(info).toHaveBeenCalledWith(topicsLine);
+	});
+
+	it("should list the topics under an agent, which opens no browser", async () => {
+		const info = jest.spyOn(logService, "info");
+
+		await doc(false);
+
+		expect(info).toHaveBeenCalledWith(topicsLine);
+	});
+
+	it("should refuse a second topic as a usage error", async () => {
+		const result = await doc(false, "routing", "extra");
+
+		expect((result as ResultError<Error>).error).toBeInstanceOf(UsageError);
+		expect((result as ResultError<Error>).error.message).toBe(
+			"doc takes one topic, and 'extra' is a second."
 		);
 	});
 

@@ -139,6 +139,7 @@ export interface InstanceLocation {
 	readonly reference: InstanceReference;
 	readonly files: readonly (PlacedLocation | MountedLocation)[];
 	readonly folders: readonly string[];
+	readonly sameName?: readonly PlacedLocation[];
 	readonly fixes: readonly InstanceFix[];
 	readonly askedLine?: number;
 }
@@ -164,6 +165,7 @@ export interface ConfigLocations extends RaisedDiagnostics {
 	readonly emptyFolders?: readonly EmptyFolder[];
 	readonly instances: readonly InstanceLocation[];
 	readonly queried: readonly string[];
+	readonly configWarnings?: readonly Diagnostic[];
 	readonly projectFile?: RojoProjectFile;
 }
 
@@ -185,10 +187,13 @@ export class LocatedDiagnosis {
 				? path.posix.dirname(resource)
 				: resource;
 		});
-		this.queried = new Set(located.queried);
+		const instanceFiles = located.instances.flatMap(({ files }) =>
+			files.map(({ source }) => source)
+		);
+		this.queried = new Set([...located.queried, ...instanceFiles]);
 		const targets = [
 			...located.files.map(({ source }) => source),
-			...located.queried,
+			...this.queried,
 		];
 		const renames = new Set(
 			located.instances.flatMap(({ fixes }) =>

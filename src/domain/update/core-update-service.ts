@@ -131,8 +131,8 @@ export class CoreUpdateService implements UpdateService {
 
 	private async refreshIfDue(): Promise<void> {
 		try {
-			if (await this.cache.isDue())
-				await this.cache.recordCheck(await this.feed.fetch());
+			if (await this.cache.claimCheck())
+				await this.cache.recordVersions(await this.feed.fetch());
 		} finally {
 			this.refreshing = undefined;
 		}

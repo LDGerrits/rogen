@@ -76,7 +76,7 @@ registerCommand(
 					summary:
 						"Serves with Rojo, and rewrites the project file on changes",
 					description:
-						"Writes the project file, serves it with Rojo, and writes it again on every change. A failed write keeps it running: fix the error and it writes again. With --json, a serving line says Studio can connect, and a connected line says a Studio plugin is connected and gets your edits. When none comes, press Connect in the Rojo plugin.",
+						"Writes the project file, serves it with Rojo, and writes it again on every change. A failed write keeps it running: fix the error and it writes again. A config that does not load when it starts is an error, and it exits 1; one that breaks while it serves keeps the last valid version. With --json, a serving line says Studio can connect, and a connected line says a Studio plugin is connected and gets your edits. When none comes, press Connect in the Rojo plugin.",
 					args: ProjectArgument,
 					options: ServeOptions,
 					output: { lines: serveLineShape },
@@ -89,7 +89,7 @@ registerCommand(
 					},
 					examples: [
 						"rogen serve",
-						"rogen serve lobby --port <port>",
+						"rogen serve lobby --port 34873",
 						"rogen serve dist",
 					],
 				},

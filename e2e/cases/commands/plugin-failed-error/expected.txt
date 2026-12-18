@@ -1,7 +1,7 @@
 $ rogen plugin install
 exit 1
 stderr:
-  . - error: Rojo couldn't run 'rojo plugin install': (rojo.commandFailed)
+  error: Rojo couldn't run 'rojo plugin install': (rojo.commandFailed)
     The plugins folder can't be written.
 
 $ rogen plugin install --json

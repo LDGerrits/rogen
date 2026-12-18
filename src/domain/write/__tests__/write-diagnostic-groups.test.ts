@@ -6,7 +6,11 @@ import {
 	renderDiagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { diagnosticGroups } from "../write.js";
+import {
+	MOUNT_CLASH_FIX,
+	RUN_CONTEXT_FIX,
+	diagnosticGroups,
+} from "../write.js";
 
 describe("diagnosticGroups", () => {
 	const warnings = (count: number, code = "route.unrouted") =>
@@ -118,6 +122,28 @@ describe("diagnosticGroups", () => {
 			expect(lines.slice(count + 1)).toEqual(tail ? [tail] : []);
 		}
 	);
+
+	it("should list only where a file lands and what it clashes with, the fix said once in the tail", () => {
+		const [landing, clash] = [
+			warningDiagnostic(
+				"tree.runContextTarget",
+				{ resource: "/repo/src/Hud.client.luau" },
+				`lands in StarterPlayerScripts${RUN_CONTEXT_FIX}`
+			),
+			warningDiagnostic(
+				"tree.mountClash",
+				{ resource: "/repo/src/Hud.luau" },
+				`makes a "Hud" next to the "Hud" that the mount holds${MOUNT_CLASH_FIX}`
+			),
+		].map((diagnostic) => printed([diagnostic])[0].split("\n")[1]);
+
+		expect(landing).toBe(
+			`  ${path.normalize("/repo/src/Hud.client.luau")} (lands in StarterPlayerScripts)`
+		);
+		expect(clash).toBe(
+			`  ${path.normalize("/repo/src/Hud.luau")} (makes a "Hud" next to the "Hud" that the mount holds)`
+		);
+	});
 
 	it("should list a pattern clash whose message names no patterns as it is", () => {
 		const [text] = printed([

@@ -13,7 +13,7 @@ exit 1
 stdout:
   Wrote places/lobby/default.project.json.
 stderr:
-  places/lobby/default.project.json - error: Rojo couldn't upload this project: (rojo.commandFailed)
+  places/lobby/default.rogen.json - error: Rojo couldn't upload this project: (rojo.commandFailed)
     You must specify either --cookie or --api-key to upload, not both
 
 written:

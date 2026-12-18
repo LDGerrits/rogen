@@ -52,9 +52,19 @@ describe("platform/diagnostics/diagnostic", () => {
 			expect(renderDiagnostic(diagnostic, "/repo")).toEqual(
 				"src/Net/HttpClient.luau - warning: it contributes nothing. (test.example)"
 			);
-			expect(
-				renderDiagnostic(diagnostic, "/repo/src/Net/HttpClient.luau")
-			).toBe(". - warning: it contributes nothing. (test.example)");
+		});
+
+		it("should print no anchor for a diagnostic about the working directory itself", () => {
+			const diagnostic: Diagnostic = {
+				severity: DiagnosticSeverity.Warning,
+				code: "test.example",
+				message: "it contributes nothing.",
+				resource: "/repo",
+			};
+
+			expect(renderDiagnostic(diagnostic, "/repo")).toBe(
+				"warning: it contributes nothing. (test.example)"
+			);
 		});
 
 		it("should put the code on the headline of a message of several lines", () => {

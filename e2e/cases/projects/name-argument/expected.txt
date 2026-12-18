@@ -38,12 +38,12 @@ stdout:
 $ rogen write nope
 exit 1
 stderr:
-  error: "nope" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+  error: "nope" not found. Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path.
 
 $ rogen write nope.project.json
 exit 1
 stderr:
-  error: "nope.project.json" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.
+  error: "nope.project.json" not found. Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path.
 
 written:
   default.project.json

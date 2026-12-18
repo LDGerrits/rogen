@@ -95,6 +95,7 @@ export class SyncbackMirror {
 		readonly entries: readonly MirrorEntry[],
 		readonly folders: readonly string[],
 		readonly nodeFolders: readonly NodeFolder[],
+		readonly treeFolders: ReadonlyMap<string, readonly string[]>,
 		private readonly kept: ReadonlyMap<string, readonly string[]>,
 		private readonly rules: readonly SyncRule[],
 		private readonly added: Map<RojoNode, readonly string[]>,
@@ -121,6 +122,7 @@ export class SyncbackMirror {
 			walk.entries,
 			walk.folders,
 			walk.nodeFolders,
+			walk.treeFolders,
 			walk.keptNodes,
 			rules,
 			added,
@@ -298,6 +300,7 @@ class MirrorWalk {
 	readonly entries: MirrorEntry[] = [];
 	readonly folders: string[] = [];
 	readonly nodeFolders: NodeFolder[] = [];
+	readonly treeFolders = new Map<string, readonly string[]>();
 	readonly keptNodes = new Map<string, readonly string[]>();
 	readonly compiledNodes = new Map<RojoNode, CompiledNode>();
 	private kept = 0;
@@ -363,6 +366,11 @@ class MirrorWalk {
 					await this.children(child, here, at);
 					this.addFolder(at);
 					await this.addEmpty(here, at);
+					if (
+						!this.made.has(here.join("\0")) &&
+						!this.emptyAt.has(here.join("\0"))
+					)
+						this.treeFolders.set(at, here);
 					break;
 				case "kept":
 					if (await this.dissolves(child, here)) {

@@ -3,6 +3,16 @@ exit 0
 stdout:
   rogen init
   Defaults: luau, git, agent rules. See 'rogen init --help' to change them.
+  Luau, single place
+  
+  src
+    server       → ServerScriptService
+    client       → StarterPlayer/StarterPlayerScripts
+    shared       → ReplicatedStorage/Shared
+    other files  → ReplicatedStorage/Shared
+  
+  Writes   default.rogen.json, .gitignore, AGENTS.md
+  Runs     git init
   Would create .gitignore.
   Would create AGENTS.md.
   Would create default.rogen.json.

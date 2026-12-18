@@ -28,6 +28,7 @@ import {
 } from "./syncback.js";
 import { leftOutDiagnostics } from "./left-out-diagnostics.js";
 import { SyncbackService } from "./syncback-service.js";
+import { LinkedFolders } from "./linked-folders.js";
 import { MirrorPlan } from "./mirror-plan.js";
 import {
 	ApplyHold,
@@ -334,10 +335,13 @@ export class CoreSyncbackService implements SyncbackService {
 			.plan(ran.value, signal);
 		if (signal.aborted) return err(stopped());
 		if (planned.isErr()) return planned;
+		const kept = await this.instantiationService
+			.createInstance(RemovalGuard)
+			.keep(planned.value, workspace, ran.value.copied, signal);
 		return ok(
 			await this.instantiationService
-				.createInstance(RemovalGuard)
-				.keep(planned.value, workspace, ran.value.copied, signal)
+				.createInstance(LinkedFolders)
+				.through(kept)
 		);
 	}
 }

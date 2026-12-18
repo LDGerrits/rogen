@@ -1,0 +1,43 @@
+$ rogen init --agent-hook --skip-git --no-sample
+exit 0
+stdout:
+  rogen init
+  Defaults: luau, a single place, agent rules. See 'rogen init --help' to change them.
+  Wrote default.project.json.
+  Next steps
+    The hook runs the Rogen in node_modules/.bin, else the one on the PATH; install Rogen in the project or globally.
+    Run:
+      rogen serve --json
+    In Studio, press Connect in the Rojo plugin.
+    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+    'rogen serve' keeps running, so start it in the background.
+  Wrote 6 files.
+
+written:
+  .agents/hooks/rogen-check.mjs
+  .gemini/settings.json
+  AGENTS.md
+  GEMINI.md
+  default.project.json
+  default.rogen.json
+  src/.gitkeep
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService",
+    "client": "StarterPlayer/StarterPlayerScripts",
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel

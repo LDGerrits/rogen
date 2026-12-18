@@ -212,7 +212,7 @@ export class RojoFile {
 		if (this.kind !== undefined || this.isMeta) return undefined;
 		if (this.name.toLowerCase().endsWith(".d.ts")) return undefined;
 		const fixed = this.name.replace(
-			/(\.(?:meta|model|project))?\.[^.]+$/i,
+			/(\.(?:meta|model|project|server|client|plugin))?\.[^.]+$/i,
 			(suffix) => suffix.toLowerCase()
 		);
 		if (fixed === this.name) return undefined;
