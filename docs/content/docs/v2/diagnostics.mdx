@@ -57,8 +57,6 @@ The type includes what Rojo accepts. `servePort` is a whole number from 0 to 655
 
 `null` is never a valid value in a `.rogen.json`, and it doesn't remove anything. To remove a key, leave it out. To keep a mounted folder out of the project, list it in `globIgnorePaths`. A node of the `tree` must be an object, so `"DevPackages": null` in the tree gets this error too.
 
-Rojo refuses a number too large to hold, such as `1e400`, and an `Int64` beyond ±9007199254740991 written with an exponent or a decimal point, so both get this error, or `meta.wrongType` in a meta file. Written in plain digits, such an `Int64` is kept exactly.
-
 ### `config.unknownField` [#config-unknownfield]
 
 Error, or warning. The config has a key that is neither one of Rojo's nor one of Rogen's. It is often a typo, or a key from Rogen 1. Rojo refuses a project file with a key it doesn't know, so Rogen leaves the project file as it was.
@@ -497,7 +495,7 @@ A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterP
 
 Move the script under a route whose target runs it. Or remove `.server` or `.client` from its name to make it a ModuleScript.
 
-A script that a sync rule reads, such as `Main.srv.lua` under a `serverScript` rule with the `suffix` `.srv.lua`, routes by a key only when the `suffix` spells it, as `.server.lua` does, and the message then names the suffix as the reason.
+A script that a sync rule reads, such as `Main.srv.lua` under a `serverScript` rule with the `suffix` `.srv.lua`, routes by a key only when the `suffix` spells it, as `.server.lua` does, and the message says when the rule doesn't cut the key off the name.
 
 ### `tree.runContextTarget` [#tree-runcontexttarget]
 
@@ -808,20 +806,16 @@ Warning. A `default.project.json` or `default.project.jsonc` is directly in a so
 warning: a source path never becomes an instance, so this project becomes ReplicatedStorage/Shared/Arena on its own. Move it into a folder. (scan.nestedProject)
 ```
 
-Move the file into a folder of its own, or out of the source paths. When the project's root is a DataModel, as in a project from `rogen init`, a folder doesn't help, so move the project and its config out of the source paths, as for [`scan.nestedDataModel`](#scan-nesteddatamodel).
-
-```
-warning: this project's root is a DataModel, so ReplicatedStorage/Shared/default becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths. (scan.nestedProject)
-```
+Move the file into a folder of its own, or out of the source paths. A project whose root is a DataModel, as one from `rogen init` is, gets [`scan.nestedDataModel`](#scan-nesteddatamodel) instead.
 
 In a folder below the source path, the project file is that folder, as it is in Rojo. The folder becomes one instance, named by the project's `name`, and Rojo reads only what the project mounts.
 
 ### `scan.nestedDataModel` [#scan-nesteddatamodel]
 
-Warning. A project file in a folder of a source path, `default.project.json` or any `*.project.json`, has a DataModel root, as every project a config with routes writes does, so its folder becomes a DataModel inside the game.
+Warning. A project file in a source path or in a folder of one, `default.project.json` or any `*.project.json`, has a DataModel root, as every project a config with routes writes does, so it becomes a DataModel inside the game.
 
 ```
-src/pkg/default.project.json - warning: this project's root is a DataModel, so ReplicatedStorage/Shared/pkg becomes a DataModel inside the game. Move the project and its config out of the source paths. (scan.nestedDataModel)
+src/lib.project.json - warning: this project's root is a DataModel, so ReplicatedStorage/Shared/lib becomes a DataModel inside the game. Move the project and its config out of the source paths. (scan.nestedDataModel)
 ```
 
 Move the project and its `.rogen.json` out of the source paths, and mount the folder from the `tree` of the game's config if it belongs in the game.

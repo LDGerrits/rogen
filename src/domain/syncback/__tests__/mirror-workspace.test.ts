@@ -427,6 +427,28 @@ describe("MirrorWorkspace", () => {
 			}
 		);
 
+		it("should write nothing for a name with no name, as a file of a sync rule", async () => {
+			const config = await prepared(["src/Inventory/Bag@Server.luau"], {
+				project: {
+					syncRules: [
+						{
+							pattern: "*.lang",
+							use: "moduleScript",
+							suffix: ".lang",
+						},
+					],
+					tree: { $className: "DataModel" },
+				},
+			});
+			rojo.say = async () => [`Writing ${root}/.lang`];
+
+			const outcome = await syncback(config);
+
+			expect(failureOf(outcome)).toMatchObject({
+				diagnostics: [{ code: "syncback.unwritableName" }],
+			});
+		});
+
 		it.each([
 			[
 				"Instance has children with duplicate name (case may not exactly match):",

@@ -199,6 +199,9 @@ const NUMBER_LIST_LENGTHS = new Set([2, 3, 4, 12]);
 const isNumber = (value: unknown): value is number | bigint =>
 	typeof value === "number" || typeof value === "bigint";
 
+const isWritableNumber = (value: unknown): boolean =>
+	isNumber(value) && Number.isFinite(Number(value));
+
 export class PropertyValues {
 	static readonly READABLE_HINT =
 		'Write a boolean, number, string, list of 2, 3, 4 or 12 numbers, list of strings, or { "Type": value }.';
@@ -207,13 +210,14 @@ export class PropertyValues {
 		if (
 			typeof value === "boolean" ||
 			typeof value === "string" ||
-			isNumber(value)
+			isWritableNumber(value)
 		)
 			return true;
 		if (Array.isArray(value))
 			return (
 				value.every((item) => typeof item === "string") ||
-				(value.every(isNumber) && NUMBER_LIST_LENGTHS.has(value.length))
+				(value.every(isWritableNumber) &&
+					NUMBER_LIST_LENGTHS.has(value.length))
 			);
 		if (!isObject(value)) return false;
 		const entries = Object.entries(value);

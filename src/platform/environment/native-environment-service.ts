@@ -78,7 +78,7 @@ interface OutputFlags {
 	readonly verbose?: readonly boolean[];
 	readonly quiet?: boolean;
 	readonly color?: string;
-	readonly invocation?: readonly string[];
+	readonly command?: string;
 }
 
 export class NativeEnvironmentService implements EnvironmentService {
@@ -94,12 +94,12 @@ export class NativeEnvironmentService implements EnvironmentService {
 	readonly cacheDir: string;
 	readonly annotationsIn?: string;
 	readonly pid: number;
-	readonly invocation?: readonly string[];
+	readonly command?: string;
 	readonly isWindows: boolean;
 	private readonly variables: Variables;
 
 	constructor(
-		{ json, verbose = [], quiet, color, invocation }: OutputFlags,
+		{ json, verbose = [], quiet, color, command }: OutputFlags,
 		readonly cwd: string,
 		{
 			env,
@@ -117,7 +117,7 @@ export class NativeEnvironmentService implements EnvironmentService {
 		if (env.GITHUB_ACTIONS === "true")
 			this.annotationsIn = env.GITHUB_WORKSPACE || cwd;
 		this.pid = pid;
-		this.invocation = invocation;
+		this.command = command;
 		this.isWindows = platform === "win32";
 		this.logLevel = quiet
 			? LogLevel.Error

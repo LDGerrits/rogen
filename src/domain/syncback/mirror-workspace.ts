@@ -37,8 +37,6 @@ const COARSEST_CLOCK_MS = 2000;
 
 const COPY_BATCH = 256;
 
-const NAMELESS = /^\.(luau?|csv|txt|json|jsonc|toml|rbxmx?|ya?ml)$/;
-
 const MODEL = /\.rbxmx?$/;
 
 const LEGACY_INIT = /^(init(?:\.[^.]+)?)\.lua$/;
@@ -436,8 +434,12 @@ export class MirrorWorkspace {
 	 * named `""` and reads back as an instance named for the suffix.
 	 */
 	private static isNameless(file: string, rules: SyncRules): boolean {
-		const { name, instanceName } = RojoFile.at(file, rules);
-		return instanceName === "" || NAMELESS.test(name);
+		const dir = path.dirname(file);
+		const probe = RojoFile.at(
+			path.join(dir, `x${path.basename(file)}`),
+			rules
+		);
+		return probe.kind !== undefined && probe.instanceName === "x";
 	}
 
 	private static isMisnamed(file: string, listed: ReadonlySet<string>) {

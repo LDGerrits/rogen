@@ -10,6 +10,7 @@ import { instanceKey } from "../../roblox/roblox.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { Placement } from "../placement.js";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
+import { MOUNT_CLASH_FIX } from "../write.js";
 
 export class MountClashes {
 	constructor(
@@ -37,7 +38,7 @@ export class MountClashes {
 						warningDiagnostic(
 							"tree.mountClash",
 							{ resource: entry.source },
-							`makes a "${name}" next to the "${name}" that ${where} holds, so Rojo builds two of it. Rename one of them, or route outside the mounted folder.`
+							`makes a "${name}" next to the "${name}" that ${where} holds${MOUNT_CLASH_FIX}`
 						)
 					);
 			}

@@ -52,15 +52,11 @@ export interface ApplyHold {
 }
 
 export class PlanWriter {
-	private readonly links: LinkedFolders;
-
 	constructor(
 		@FileSystemService
 		private readonly fileSystemService: FileSystemService,
 		@WriteService private readonly writeService: WriteService
-	) {
-		this.links = new LinkedFolders(fileSystemService);
-	}
+	) {}
 
 	async write(
 		request: SyncbackRequest,
@@ -116,10 +112,9 @@ export class PlanWriter {
 		log: PlanUndoLog
 	): Promise<Failure | undefined> {
 		const order = { write: 0, folder: 0, remove: 1, prune: 2 } as const;
-		const kept = plan.operations;
-		const writes = kept.filter(({ kind }) => kind === "write");
+		const writes = plan.operations.filter(({ kind }) => kind === "write");
 		const created = new PathSet(
-			kept
+			plan.operations
 				.filter(({ kind }) => kind === "write" || kind === "folder")
 				.map(({ file }) => file)
 		);
@@ -129,7 +124,9 @@ export class PlanWriter {
 			operation.kind === "remove" && created.has(operation.file)
 				? -1
 				: order[operation.kind];
-		const operations = [...kept].sort((a, b) => rank(a) - rank(b));
+		const operations = [...plan.operations].sort(
+			(a, b) => rank(a) - rank(b)
+		);
 		const respelling = await this.respellFolders(operations, log);
 		if (respelling) return respelling;
 		for (const operation of operations) {
@@ -187,7 +184,8 @@ export class PlanWriter {
 	}
 
 	private async isEmptyFolder(dir: string): Promise<boolean> {
-		if (await this.links.isLink(dir)) return false;
+		if (await LinkedFolders.isLink(this.fileSystemService, dir))
+			return false;
 		return this.isEmptyTree(dir);
 	}
 

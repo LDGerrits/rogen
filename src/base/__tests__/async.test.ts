@@ -4,7 +4,6 @@ import {
 	RunOnceScheduler,
 	Sequencer,
 	aborted,
-	raceTimeout,
 	timeout,
 } from "../async.js";
 import { setUnexpectedErrorHandler } from "../errors.js";
@@ -225,24 +224,6 @@ describe("Async Utilities", () => {
 
 		it("should resolve at once when its signal has aborted already", async () => {
 			await expect(aborted(AbortSignal.abort())).resolves.toBeUndefined();
-		});
-	});
-
-	describe("raceTimeout", () => {
-		it("should answer what the promise answers when it settles first", async () => {
-			expect(await raceTimeout(Promise.resolve(7), 1_000)).toBe(7);
-		});
-
-		it("should fail when the promise fails first", async () => {
-			await expect(
-				raceTimeout(Promise.reject(new Error("no")), 1_000)
-			).rejects.toThrow("no");
-		});
-
-		it("should answer undefined when the promise has not settled by then", async () => {
-			expect(
-				await raceTimeout(new Promise(() => {}), 10)
-			).toBeUndefined();
 		});
 	});
 });

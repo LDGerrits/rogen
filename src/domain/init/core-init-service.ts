@@ -17,7 +17,6 @@ import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	Diagnostic,
 	DiagnosticSeverity,
-	errorDiagnostic,
 } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import {
@@ -60,7 +59,6 @@ import { ReviewMode, ReviewPrompts } from "./review-prompts.js";
 import { InitSummary, SUMMARY_WIDTH } from "./init-summary.js";
 import { Setup } from "./setup.js";
 import { ProjectSetup } from "./project-setup.js";
-import { FIX_OR_MOVE } from "./project-reader.js";
 import { ToolchainSetup } from "./toolchain-setup.js";
 import { RojoRunner } from "../runner/rojo-runner.js";
 import { LiftCheck } from "./lift-check.js";
@@ -261,8 +259,6 @@ export class CoreInitService implements InitService {
 	}: InitOptions): Promise<Result<FolderRead, Error>> {
 		const { cwd } = this.environmentService;
 		const folder = place === undefined ? cwd : path.resolve(cwd, place);
-		const inside = await this.insideCompiledPath(folder);
-		if (inside.isErr()) return inside;
 		const directory = await this.prepare(folder, place !== undefined);
 		if (directory.isErr()) return directory;
 		const migrated = await this.migrationIn(directory.value.path);
@@ -394,35 +390,14 @@ export class CoreInitService implements InitService {
 	private async *enclosingConfigs(
 		folder: string
 	): AsyncGenerator<{ file: string; config: ResolvedConfig }> {
-		const seen = new Set<string>();
-		const { cwd } = this.environmentService;
-		for (const above of [...ancestors(folder), ...selfAndAncestors(cwd)]) {
+		for (const above of ancestors(folder)) {
 			for (const file of await this.configService.configsIn(above)) {
-				if (seen.has(file)) continue;
-				seen.add(file);
 				const config = validFile(
 					await this.configService.read(file)
 				)?.config;
 				if (config) yield { file, config };
 			}
 		}
-	}
-
-	private async insideCompiledPath(
-		folder: string
-	): Promise<Result<void, Error>> {
-		for await (const { file, config } of this.enclosingConfigs(folder))
-			if (
-				config.compiledPath !== undefined &&
-				contains(config.compiledPath, folder)
-			)
-				return err(
-					new UsageError(
-						`${this.shown(folder)} is inside the compiled path of ${this.shown(file)}, where the compiler writes its output.`,
-						"Run 'rogen init' in a folder outside the compiled path, such as beside it."
-					)
-				);
-		return ok(undefined);
 	}
 
 	private async nestsDataModel(plan: InitPlan): Promise<Result<void, Error>> {
@@ -628,7 +603,8 @@ export class CoreInitService implements InitService {
 			read.directory,
 			questions.interactive,
 			questions.decided,
-			this.environmentService.cwd
+			this.environmentService.cwd,
+			this.environmentService.isPlain
 		);
 		if (action) builder.setAction(action);
 		for (const { setup, choices } of answered) setup.plan(choices, builder);
@@ -742,31 +718,7 @@ export class CoreInitService implements InitService {
 				CoreInitService.isAboutUserCode(error, plan)
 			)
 			? ok(errors)
-			: err(CoreInitService.blamingLifted(failure, plan));
-	}
-
-	private static blamingLifted(failure: Error, plan: InitPlan): Error {
-		if (
-			!(failure instanceof DiagnosticsError) ||
-			plan.liftedFrom?.length !== 1
-		)
-			return failure;
-		const [from] = plan.liftedFrom;
-		return new DiagnosticsError(
-			failure.diagnostics.map((diagnostic) =>
-				diagnostic.code.startsWith("config.") &&
-				plan.configs.includes(
-					path.relative(plan.directory, diagnostic.resource)
-				)
-					? errorDiagnostic(
-							"init.projectUnreadable",
-							{ resource: path.join(plan.directory, from) },
-							`this is not a valid project file, so it can't be lifted: ${diagnostic.message} ${FIX_OR_MOVE}`
-						)
-					: diagnostic
-			),
-			failure.kind
-		);
+			: err(failure);
 	}
 
 	private static isAboutUserCode(error: Diagnostic, plan: InitPlan): boolean {

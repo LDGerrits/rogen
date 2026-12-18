@@ -7,7 +7,6 @@ import { InstantiationService } from "../../platform/instantiation/instantiation
 import { ConfigService, validFile } from "../config/config-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
-import { RefusedNode } from "./rojo-syncback.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";
 import { ProjectText } from "../rojo/project-text.js";
 import { WriteService } from "../write/write-service.js";
@@ -30,8 +29,7 @@ export class MirrorWorkspaceOpener {
 	) {}
 
 	async open(
-		request: SyncbackRequest,
-		refused: readonly RefusedNode[] = []
+		request: SyncbackRequest
 	): Promise<Result<MirrorWorkspace, Error>> {
 		const { project } = request;
 		const { writeService, fileSystemService } = this;
@@ -71,8 +69,6 @@ export class MirrorWorkspaceOpener {
 			root: MIRROR,
 			placed: layout.placed,
 			emptyFolders: layout.emptyFolders,
-			keepInitNodes: true,
-			refusedNodes: refused,
 			compiled:
 				project.compiledPath === undefined
 					? undefined

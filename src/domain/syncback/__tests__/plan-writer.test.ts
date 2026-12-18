@@ -507,9 +507,9 @@ describe("PlanWriter", () => {
 					"a"
 				);
 				expect(await fs.isDirectory(abs("src/Lib2"))).toBe(true);
-				expect(
-					await new LinkedFolders(fs).isLink(abs("src/Lib2"))
-				).toBe(false);
+				expect(await LinkedFolders.isLink(fs, abs("src/Lib2"))).toBe(
+					false
+				);
 			});
 
 			it("should leave the link as it was when the run fails", async () => {

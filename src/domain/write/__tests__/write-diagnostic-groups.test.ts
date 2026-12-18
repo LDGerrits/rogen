@@ -6,7 +6,11 @@ import {
 	renderDiagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { diagnosticGroups } from "../write.js";
+import {
+	MOUNT_CLASH_FIX,
+	RUN_CONTEXT_FIX,
+	diagnosticGroups,
+} from "../write.js";
 
 describe("diagnosticGroups", () => {
 	const warnings = (count: number, code = "route.unrouted") =>
@@ -124,12 +128,12 @@ describe("diagnosticGroups", () => {
 			warningDiagnostic(
 				"tree.runContextTarget",
 				{ resource: "/repo/src/Hud.client.luau" },
-				"lands in StarterPlayerScripts, where it runs twice. Route it elsewhere."
+				`lands in StarterPlayerScripts${RUN_CONTEXT_FIX}`
 			),
 			warningDiagnostic(
 				"tree.mountClash",
 				{ resource: "/repo/src/Hud.luau" },
-				'makes a "Hud" next to the "Hud" that the mount holds, so Rojo builds two of it. Rename one of them.'
+				`makes a "Hud" next to the "Hud" that the mount holds${MOUNT_CLASH_FIX}`
 			),
 		].map((diagnostic) => printed([diagnostic])[0].split("\n")[1]);
 

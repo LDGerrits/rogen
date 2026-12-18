@@ -133,23 +133,20 @@ describe("WriteValidator rules", () => {
 				]);
 			});
 
-			it("should say a folder does not help when the project's root is a DataModel", async () => {
+			it("should leave a project whose root is a DataModel to scan.nestedDataModel", async () => {
 				await write("src/A.luau");
 				await fs.writeFile(
 					abs("src/default.project.json"),
 					'{ "name": "pkg", "tree": { "$className": "DataModel" } }'
 				);
 
-				const warnings = (await route())
-					.unwrap()
-					.warnings.filter(
-						({ code }) => code === "scan.nestedProject"
-					);
+				const { warnings } = (await route()).unwrap();
 
 				expect(warnings).toMatchObject([
 					{
+						code: "scan.nestedDataModel",
 						message:
-							"this project's root is a DataModel, so ReplicatedStorage/shared/pkg becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths.",
+							"this project's root is a DataModel, so ReplicatedStorage/shared/pkg becomes a DataModel inside the game. Move the project and its config out of the source paths.",
 					},
 				]);
 			});
@@ -214,6 +211,28 @@ describe("WriteValidator rules", () => {
 						resource: at("src", "pkg", "lib.project.json"),
 						message:
 							"this project's root is a DataModel, so ReplicatedStorage/shared/pkg/lib becomes a DataModel inside the game. Move the project and its config out of the source paths.",
+					},
+				]);
+			});
+
+			it("should warn for a named project file directly in the source path", async () => {
+				await write("src/A.luau");
+				await fs.writeFile(
+					abs("src/lib.project.json"),
+					'{ "name": "lib", "tree": { "$className": "DataModel" } }'
+				);
+
+				expect(
+					(await route())
+						.unwrap()
+						.warnings.filter(
+							({ code }) => code === "scan.nestedDataModel"
+						)
+				).toMatchObject([
+					{
+						resource: at("src", "lib.project.json"),
+						message:
+							"this project's root is a DataModel, so ReplicatedStorage/shared/lib becomes a DataModel inside the game. Move the project and its config out of the source paths.",
 					},
 				]);
 			});
@@ -717,6 +736,24 @@ describe("WriteValidator rules", () => {
 				]);
 			});
 
+			it("should name the routing folder of a source path outside the working directory relative to it", async () => {
+				await write("../shared/Util.luau");
+
+				const { warnings } = (
+					await route({ routes: { server: "ServerScriptService" } }, [
+						abs("../shared"),
+					])
+				).unwrap();
+
+				expect(
+					warnings
+						.filter(({ code }) => code === "route.unrouted")
+						.map(({ message }) => message)
+				).toEqual([
+					`matched no route, so it is left out. Move it into a routing folder such as ../shared/server, end its name with @server, or declare a "*" route.`,
+				]);
+			});
+
 			it("should name a single route key as before", async () => {
 				await write("src/Util.luau");
 
@@ -793,18 +830,9 @@ describe("WriteValidator rules", () => {
 				]);
 			});
 
-			it.each([
-				[
-					{ suffix: ".srv.lua" },
-					`the suffix of its sync rule (".srv.lua") doesn't spell ".server", so it routes nothing here`,
-				],
-				[
-					{},
-					`its sync rule has no suffix, so the name keeps ".server" and nothing routes by it here`,
-				],
-			])(
-				"should name the sync rule's suffix, or its lack, as why .server routes nothing",
-				async (extra, why) => {
+			it.each([[{ suffix: ".srv.lua" }], [{}]])(
+				"should say the sync rule does not cut .server, whether it has a suffix or none",
+				async (extra) => {
 					await write("src/shared/Boot.srv.lua");
 
 					expect(
@@ -822,7 +850,7 @@ describe("WriteValidator rules", () => {
 						})
 					).toMatchObject([
 						{
-							message: `a Script never runs in ReplicatedStorage: the "shared" route governs this file, and ${why}`,
+							message: `a Script never runs in ReplicatedStorage: the "shared" route governs this file, and its sync rule does not cut ".server" off the name, so it routes nothing here`,
 						},
 					]);
 				}

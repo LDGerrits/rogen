@@ -55,12 +55,14 @@ export class InitPlanBuilder {
 	private readonly commands: PlannedCommand[] = [];
 	private scaffold: PlannedScaffold | undefined;
 	private readonly summary: SummaryRow[] = [];
+	private serves = false;
 
 	constructor(
 		private readonly directory: InitDirectory,
 		private readonly asked: boolean,
 		private readonly decided: readonly InitDecision[],
-		private readonly cwd: string = directory.path
+		private readonly cwd: string = directory.path,
+		private readonly plain = false
 	) {}
 
 	setConfig(
@@ -165,6 +167,16 @@ export class InitPlanBuilder {
 		this.run.push(...commands);
 	}
 
+	serve(command: string): string {
+		if (!this.plain) return command;
+		this.serves = true;
+		return `${command} --json`;
+	}
+
+	addServe(command: string): void {
+		this.addRun(this.serve(command));
+	}
+
 	setAction(action: InitAction): void {
 		this.action = action;
 	}
@@ -227,7 +239,14 @@ export class InitPlanBuilder {
 				...(this.fromHere("") && { directory: this.fromHere("") }),
 				setup: [...this.setup],
 				run: [...this.run],
-				edits: [...this.edits],
+				edits: [
+					...this.edits,
+					...(this.serves
+						? [
+								"'rogen serve' keeps running, so start it in the background.",
+							]
+						: []),
+				],
 			},
 		});
 	}

@@ -203,10 +203,10 @@ stdout:
                                          ignores the file.
   scan.missingSourcePath                 warning/error A folder in `sourcePaths` doesn't exist, or is
                                          a file.
-  scan.nestedDataModel                   warning       A project file in a folder of a source path,
-                                         `default.project.json` or any `*.project.json`, has a
+  scan.nestedDataModel                   warning       A project file in a source path or in a folder
+                                         of one, `default.project.json` or any `*.project.json`, has a
                                          DataModel root, as every project a config with routes writes
-                                         does, so its folder becomes a DataModel inside the game.
+                                         does, so it becomes a DataModel inside the game.
   scan.nestedProject                     warning       A `default.project.json` or
                                          `default.project.jsonc` is directly in a source path, not in
                                          a folder below it.
@@ -1283,7 +1283,7 @@ stdout:
         "severities": [
           "warning"
         ],
-        "summary": "A project file in a folder of a source path, `default.project.json` or any `*.project.json`, has a DataModel root, as every project a config with routes writes does, so its folder becomes a DataModel inside the game.",
+        "summary": "A project file in a source path or in a folder of one, `default.project.json` or any `*.project.json`, has a DataModel root, as every project a config with routes writes does, so it becomes a DataModel inside the game.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-nesteddatamodel"
       },
       {

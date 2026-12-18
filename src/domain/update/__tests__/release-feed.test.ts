@@ -1,4 +1,3 @@
-import { jest } from "@jest/globals";
 import { MockRequestService } from "../../../platform/request/__tests__/mock-request-service.js";
 import { ReleaseFeed } from "../release-feed.js";
 
@@ -68,19 +67,5 @@ describe("ReleaseFeed", () => {
 		).toEqual([
 			{ accept: "application/vnd.github+json", "user-agent": "rogen" },
 		]);
-	});
-
-	it("should stop waiting after two seconds for a request that never settles", async () => {
-		jest.useFakeTimers();
-		try {
-			requests.request = () => new Promise(() => {});
-
-			const fetched = feed.fetch();
-			await jest.advanceTimersByTimeAsync(2_000);
-
-			expect(await fetched).toEqual([]);
-		} finally {
-			jest.useRealTimers();
-		}
 	});
 });

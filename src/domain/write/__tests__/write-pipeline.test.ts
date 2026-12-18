@@ -47,26 +47,6 @@ describe("WritePipeline", () => {
 			});
 		});
 
-		it("should say a source path that is a file must be a folder", async () => {
-			await fs.writeFile(abs("README.md"), "");
-			const config = configOf({ sourcePaths: [abs("README.md")] });
-			const index = await indexOf(fs, config.indexedPaths);
-
-			const run = await pipelineOf(fs, index).run(config);
-
-			expect(run).toMatchObject({
-				stoppedAt: "validation",
-				errors: [
-					{
-						code: "scan.missingSourcePath",
-						resource: abs("README.md"),
-						message:
-							'this source path is a file, and a source path must be a folder, so default.project.json was left as it was. Name the folder that holds your code in "sourcePaths".',
-					},
-				],
-			});
-		});
-
 		it("should report the metas it read, a folder's and a data file's", async () => {
 			await fs.writeFile(abs("src/Combat/Hit.luau"), "");
 			await fs.writeFile(abs("src/Combat/init.meta.json"), "{}");

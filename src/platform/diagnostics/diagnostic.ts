@@ -115,12 +115,7 @@ export const SEVERITY_LABELS: Record<DiagnosticSeverity, "error" | "warning"> =
 		[DiagnosticSeverity.Warning]: "warning",
 	};
 
-function replacePrefix(
-	text: string,
-	prefix: string,
-	replacement: string,
-	keep: (at: number) => boolean = () => false
-): string {
+function stripPrefix(text: string, prefix: string): string {
 	let result = "";
 	let from = 0;
 	for (
@@ -128,51 +123,19 @@ function replacePrefix(
 		at !== -1;
 		at = text.indexOf(prefix, from)
 	) {
-		const inLongerPath =
-			(at > 0 && /[\w./\\-]/.test(text[at - 1])) || keep(at);
+		const inLongerPath = at > 0 && /[\w./\\-]/.test(text[at - 1]);
 		result += text.slice(from, inLongerPath ? at + prefix.length : at);
-		if (!inLongerPath) result += replacement;
 		from = at + prefix.length;
 	}
 	return result + text.slice(from);
-}
-
-const FOLDERS_ABOVE_SHOWN = 3;
-
-function foldersAbove(dir: string): { folder: string; up: string }[] {
-	const above: { folder: string; up: string }[] = [];
-	let folder = dir;
-	for (let level = 1; level <= FOLDERS_ABOVE_SHOWN; level++) {
-		const parent = path.dirname(folder);
-		const grandparent = path.dirname(parent);
-		if (path.dirname(grandparent) === grandparent) break;
-		folder = parent;
-		above.push({ folder, up: "../".repeat(level) });
-	}
-	return above;
 }
 
 export function messageRelativeTo(text: string, dir: string): string {
 	const bare = dir.replace(/[\\/]+$/, "");
 	if (bare === "") return text;
 	const stripped = [`${bare}${path.sep}`, `${toPosix(bare)}/`].reduce(
-		(shown, prefix) => replacePrefix(shown, prefix, ""),
+		stripPrefix,
 		text
-	);
-	const isHere = (shown: string, at: number) =>
-		[bare, toPosix(bare)].some(
-			(here) =>
-				shown.startsWith(here, at) &&
-				!/^([\w/\\-]|\.\w)/.test(shown.slice(at + here.length))
-		);
-	const nested = foldersAbove(bare).reduce(
-		(shown, { folder, up }) =>
-			[`${folder}${path.sep}`, `${toPosix(folder)}/`].reduce(
-				(inner, prefix) =>
-					replacePrefix(inner, prefix, up, (at) => isHere(inner, at)),
-				shown
-			),
-		stripped
 	);
 	const parent = path.dirname(bare);
 	return [
@@ -181,7 +144,7 @@ export function messageRelativeTo(text: string, dir: string): string {
 		...(path.dirname(parent) === parent ? [] : [[parent, ".."]]),
 	].reduce(
 		(shown, [folder, name]) => shown.replaceAll(`"${folder}"`, `"${name}"`),
-		nested
+		stripped
 	);
 }
 

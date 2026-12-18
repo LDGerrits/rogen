@@ -154,12 +154,11 @@ describe("a new roblox-ts project", () => {
 		await fileSystem.createDirectory(directory);
 	});
 
-	const serviceFor = () => {
-		const environmentService = new NativeEnvironmentService(
-			{},
-			directory,
-			cleanProcess
-		);
+	const serviceFor = (isTerminal = true) => {
+		const environmentService = new NativeEnvironmentService({}, directory, {
+			...cleanProcess,
+			isTerminal,
+		});
 		return initServiceOf(
 			fileSystem,
 			new MockPromptService([], false),

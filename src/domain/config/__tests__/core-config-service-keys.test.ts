@@ -563,6 +563,24 @@ describe("CoreConfigService", () => {
 			expect(errors(0)).toEqual([]);
 		});
 
+		it("should refuse a number too large to hold, which would be written as null", async () => {
+			await write(
+				"/repo/default.rogen.json",
+				'{ "tree": { "$className": "DataModel", "Workspace": { "$properties": { "Gravity": 1e400 } } } }'
+			);
+
+			await start();
+
+			expect(errors(0)).toMatchObject([
+				{
+					code: "tree.unreadableValue",
+					message: expect.stringContaining(
+						'"tree.Workspace.$properties.Gravity"'
+					),
+				},
+			]);
+		});
+
 		it("should refuse a property value Rojo can't read without its type, at the value", async () => {
 			await write(
 				"/repo/default.rogen.json",

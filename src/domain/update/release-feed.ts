@@ -1,4 +1,3 @@
-import { raceTimeout } from "../../base/async.js";
 import {
 	RequestService,
 	readBody,
@@ -22,18 +21,14 @@ export class ReleaseFeed {
 	 * Answers none when the listing can't be read.
 	 */
 	async fetch(): Promise<readonly string[]> {
-		const response = await raceTimeout(
-			this.requestService.request(RELEASES_URL, {
-				timeout: CHECK_TIMEOUT_MS,
-				headers: {
-					accept: "application/vnd.github+json",
-					"user-agent": PRODUCT_NAME,
-				},
-			}),
-			CHECK_TIMEOUT_MS
-		);
-		if (!response || response.isErr() || response.value.status !== 200)
-			return [];
+		const response = await this.requestService.request(RELEASES_URL, {
+			timeout: CHECK_TIMEOUT_MS,
+			headers: {
+				accept: "application/vnd.github+json",
+				"user-agent": PRODUCT_NAME,
+			},
+		});
+		if (response.isErr() || response.value.status !== 200) return [];
 		const listing = readBody(response.value);
 		return listing.isOk() ? versionsOf(listing.value) : [];
 	}

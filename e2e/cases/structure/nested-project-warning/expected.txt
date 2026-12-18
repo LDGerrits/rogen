@@ -2,14 +2,14 @@ $ rogen write
 exit 0
 stdout: (not shown)
 stderr:
-  src/default.project.json - warning: this project's root is a DataModel, so ReplicatedStorage/shared/Arena becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths. (scan.nestedProject)
+  src/default.project.json - warning: this project's root is a DataModel, so ReplicatedStorage/shared/Arena becomes a DataModel inside the game. Move the project and its config out of the source paths. (scan.nestedDataModel)
 
 $ rogen where
 exit 0
 stdout:
   src/Load.luau -> ReplicatedStorage/shared/Load · route * (fallback)
   src/default.project.json -> ReplicatedStorage/shared/Arena · route * (fallback)
-    warning: this project's root is a DataModel, so ReplicatedStorage/shared/Arena becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths. (scan.nestedProject)
+    warning: this project's root is a DataModel, so ReplicatedStorage/shared/Arena becomes a DataModel inside the game. Move the project and its config out of the source paths. (scan.nestedDataModel)
 
 written:
   default.project.json

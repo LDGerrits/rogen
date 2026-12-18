@@ -27,12 +27,11 @@ describe("init for a multi-place game", () => {
 		await fileSystem.createDirectory(directory);
 	});
 
-	const serviceFor = () => {
-		const environmentService = new NativeEnvironmentService(
-			{},
-			directory,
-			cleanProcess
-		);
+	const serviceFor = (isTerminal = true) => {
+		const environmentService = new NativeEnvironmentService({}, directory, {
+			...cleanProcess,
+			isTerminal,
+		});
 		return initServiceOf(
 			fileSystem,
 			new MockPromptService([], false),

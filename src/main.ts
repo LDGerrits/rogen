@@ -228,11 +228,6 @@ function registerDomainServices(
 	);
 }
 
-function invocationOf(command: string, rawArgs: readonly string[]): string[] {
-	const at = rawArgs.indexOf(command);
-	return [command, ...rawArgs.filter((_, index) => index !== at)];
-}
-
 class RogenMain {
 	private readonly disposables = new DisposableStore();
 
@@ -267,7 +262,7 @@ class RogenMain {
 				...options,
 				json,
 				...(argsResult.isOk() && {
-					invocation: invocationOf(argsResult.value.command, rawArgs),
+					command: argsResult.value.command,
 				}),
 			},
 			cwd ?? path.parse(process.execPath).root

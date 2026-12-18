@@ -164,36 +164,36 @@ describe("ConfigDiscovery", () => {
 			);
 		});
 
-		it("should give the command with a config's name when there is no default", async () => {
+		it("should name a config after the command when there is no default", async () => {
 			await fs.writeFile("/repo/lobby.rogen.json", "{}");
 			const named = discoveryOf(
 				fs,
 				Object.assign(new MockEnvironmentService(cwd), {
-					invocation: ["build", "-o", "game.rbxl"],
+					command: "build",
 				})
 			);
 
 			const result = await named.discover([]);
 
 			expect(errorOf(result).message).toContain(
-				"It holds lobby.rogen.json. Name it: 'rogen build lobby -o game.rbxl'."
+				"It holds lobby.rogen.json. Name one after the command, as 'rogen build lobby'."
 			);
 		});
 
-		it("should say as in the command when several configs could be meant", async () => {
+		it("should name the first of several configs after the command", async () => {
 			await fs.writeFile("/repo/dist.rogen.json", "{}");
 			await fs.writeFile("/repo/lobby.rogen.json", "{}");
 			const named = discoveryOf(
 				fs,
 				Object.assign(new MockEnvironmentService(cwd), {
-					invocation: ["serve"],
+					command: "serve",
 				})
 			);
 
 			const result = await named.discover([]);
 
 			expect(errorOf(result).message).toContain(
-				"Name one of them, as in 'rogen serve dist'."
+				"Name one after the command, as 'rogen serve dist'."
 			);
 		});
 

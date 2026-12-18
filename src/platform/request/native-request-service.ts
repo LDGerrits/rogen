@@ -57,7 +57,7 @@ export class NativeRequestService implements RequestService {
 							signal: AbortSignal.timeout(options.timeout),
 							lookup: boundedLookup(
 								options.timeout,
-								dns.getServers()
+								dns.getServers().slice(0, 1)
 							),
 						},
 						(response) => {

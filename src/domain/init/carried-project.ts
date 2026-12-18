@@ -182,7 +182,7 @@ export class CarriedProject implements SetupProject {
 		const first = !among || among.lifted[0] === this.projectFile;
 		if (first && others.length > 0)
 			builder.addEdit(
-				`Serve another place from a second terminal, with its own --port: ${joinedWithOr(others.map((place, index) => quotedCommand(`${commandWith("rogen serve", place)} --port ${RojoServer.DEFAULT_PORT + 1 + index}`)))}.`
+				`Serve another place from a second terminal, with its own --port: ${joinedWithOr(others.map((place, index) => quotedCommand(`${builder.serve(commandWith("rogen serve", place))} --port ${RojoServer.DEFAULT_PORT + 1 + index}`)))}.`
 			);
 		builder.addEdit(...code.edits);
 		if (writes.projectFilesHint) builder.addEdit(writes.projectFilesHint);
@@ -210,8 +210,8 @@ export class CarriedProject implements SetupProject {
 		}
 		if (!first) return;
 		const { compiler } = this.code.language;
-		builder.addRun(
-			...(compiler ? [compiler.compileCommand] : []),
+		builder.addRun(...(compiler ? [compiler.compileCommand] : []));
+		builder.addServe(
 			this.processedPath
 				? `rogen serve ${PROCESSED_OUTPUT}`
 				: among

@@ -188,11 +188,7 @@ export class ConfigEdits {
 		const metas =
 			project.compiledPath === undefined
 				? featureMetas(
-						{
-							featureMaking: (node) =>
-								workspace.layout.featureMaking(node) ??
-								workspace.layout.initFolderMaking(node),
-						},
+						workspace.layout,
 						routed.map((change) => ({
 							instance: change.node,
 							edit: change,

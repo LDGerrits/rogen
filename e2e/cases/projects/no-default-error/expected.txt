@@ -1,7 +1,7 @@
 $ rogen build -o game.rbxl
 exit 1
 stderr:
-  error: No default.rogen.json or default.project.json in this folder. It holds dist.rogen.json, release.rogen.jsonc. Name one of them, as in 'rogen build dist -o game.rbxl'.
+  error: No default.rogen.json or default.project.json in this folder. It holds dist.rogen.json, release.rogen.jsonc. Name one after the command, as 'rogen build dist'.
 
 $ rogen check
 exit 0

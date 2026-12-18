@@ -551,13 +551,9 @@ describeWithRojo("end to end serve", () => {
 			const second = serve.start([], checkout.dir);
 
 			expect(await second.exited).toBe(1);
-			const startedFor = new RegExp(
-				`Port ${serve.port} is taken by Rojo serving Game, which rogen serve started for (\\S+default\\.rogen\\.json)\\.`
-			).exec(second.output)?.[1];
-			expect(startedFor).toBeDefined();
-			expect(
-				path.resolve(fs.realpathSync(checkout.dir), startedFor ?? "")
-			).toBe(path.join(fs.realpathSync(serve.dir), "default.rogen.json"));
+			expect(second.output).toContain(
+				`Port ${serve.port} is taken by Rojo serving Game, which rogen serve started for ${fs.realpathSync(serve.dir).replaceAll("\\", "/")}/default.rogen.json`
+			);
 		} finally {
 			checkout.dispose();
 		}

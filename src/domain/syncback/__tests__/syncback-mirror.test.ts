@@ -26,11 +26,9 @@ const mirrorOf = (
 	texts: Readonly<Record<string, string>> = {},
 	tree: RojoNode = written.tree,
 	routeTargets: readonly (readonly string[])[] = [],
-	emptyFolders: readonly EmptyFolder[] = [],
-	keepInitNodes = false
+	emptyFolders: readonly EmptyFolder[] = []
 ) =>
 	SyncbackMirror.of({
-		keepInitNodes,
 		written,
 		tree,
 		routeTargets,
@@ -623,27 +621,6 @@ describe("SyncbackMirror", () => {
 			expect(mirror.file.tree.ServerScriptService).toHaveProperty(
 				"Panel"
 			);
-		});
-
-		it("should keep its node when asked, so Rojo writes the attributes of the instance there", async () => {
-			const mirror = await mirrorOf(
-				written(),
-				[panel()],
-				["/repo/src/Panel"],
-				{},
-				undefined,
-				[],
-				[],
-				true
-			);
-
-			expect(mirror.file.tree).toEqual({
-				ServerScriptService: {
-					Panel: {
-						$path: optional(`${ROOT}/ServerScriptService/Panel`),
-					},
-				},
-			});
 		});
 	});
 

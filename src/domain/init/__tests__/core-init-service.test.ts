@@ -106,7 +106,8 @@ describe("CoreInitService", () => {
 	const serviceFor = (
 		promptService: PromptService = new MockPromptService([], false),
 		cwd = directory,
-		variables: Record<string, string> = {}
+		variables: Record<string, string> = {},
+		plain = false
 	) => {
 		const environmentService = new MockEnvironmentService(
 			cwd,
@@ -119,7 +120,8 @@ describe("CoreInitService", () => {
 			undefined,
 			undefined,
 			undefined,
-			variables
+			variables,
+			plain
 		);
 		const service = initServiceOf(
 			fileSystem,
@@ -1425,6 +1427,37 @@ describe("CoreInitService", () => {
 					compiledPath: "build",
 				});
 				expect(plan?.warnings).toEqual([]);
+			});
+
+			it("should serve with --json and say to run it in the background when the output is plain", async () => {
+				for (const place of ["lobby", "match"]) {
+					await write(
+						`${place}.project.json`,
+						JSON.stringify({
+							name: place,
+							tree: { $className: "DataModel" },
+						})
+					);
+				}
+				await write("src/A.luau");
+
+				const plan = (
+					await serviceFor(
+						new MockPromptService([], false),
+						directory,
+						{},
+						true
+					).plan({ ask: false, choices: { agentRules: false } })
+				).unwrap();
+
+				expect(plan?.nextSteps.run).toEqual([
+					"rogen serve lobby --json",
+				]);
+				expect(plan?.nextSteps.edits).toEqual([
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --json --port 34873'.",
+					expect.stringContaining("Edit lobby.rogen.json"),
+					"'rogen serve' keeps running, so start it in the background.",
+				]);
 			});
 
 			it("should say what it took from the project file and serve the processed config", async () => {
@@ -2955,45 +2988,6 @@ describe("CoreInitService", () => {
 			expect(planned.isOk()).toBe(true);
 		});
 
-		it("should refuse a folder reached from another folder as a source path", async () => {
-			await write(
-				"game/default.rogen.json",
-				JSON.stringify({
-					routes: { "*": "ReplicatedStorage" },
-					sourcePaths: ["../shared"],
-				})
-			);
-			await write("shared/A.luau");
-
-			const planned = await serviceFor(
-				new MockPromptService([], false),
-				path.join(directory, "game")
-			).plan({ place: "../shared/pkg" });
-
-			expect(planned.isErr() && planned.error).toBeInstanceOf(UsageError);
-		});
-
-		it("should refuse a folder inside the compiled path of a config", async () => {
-			await write(
-				"default.rogen.json",
-				JSON.stringify({
-					routes: { "*": "ReplicatedStorage" },
-					compiledPath: "out",
-				})
-			);
-			await write("src/A.luau");
-
-			const planned = await serviceFor().plan({
-				place: "out/x",
-				choices: { kind: "model" },
-			});
-
-			expect(planned.isErr() && planned.error).toBeInstanceOf(UsageError);
-			expect(planned.isErr() && planned.error.message).toContain(
-				"out/x is inside the compiled path of default.rogen.json"
-			);
-		});
-
 		it("should refuse the working folder when it is inside a source path", async () => {
 			await write(
 				"default.rogen.json",
@@ -3575,32 +3569,6 @@ describe("CoreInitService", () => {
 			const checked = await service.check(plan!);
 
 			expect(checked.isErr()).toBe(true);
-		});
-
-		it("should report a lifted project file's bad value against that file, not the config it would write", async () => {
-			await write(
-				"default.project.json",
-				JSON.stringify({ name: "x", tree: { $path: 3 } })
-			);
-			const service = serviceFor();
-			const plan = (await service.plan()).unwrap();
-
-			const checked = await service.check(plan!);
-
-			expect(
-				(checked as ResultError<DiagnosticsError>).error.diagnostics
-			).toMatchObject([
-				{
-					code: "init.projectUnreadable",
-					resource: path.join(directory, "default.project.json"),
-					message:
-						'this is not a valid project file, so it can\'t be lifted: "tree.$path": expected a string or an object, found a number. Fix the file, or move it away to start a new project.',
-				},
-			]);
-			expect(
-				(checked as ResultError<DiagnosticsError>).error.diagnostics[0]
-					.position
-			).toBeUndefined();
 		});
 
 		it("should check the project with the files it plans in place", async () => {

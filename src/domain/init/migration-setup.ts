@@ -79,7 +79,7 @@ export class MigrationSetup implements Setup<MigrationChoices> {
 			builder.addEdit(
 				`Rogen writes ${joinedWithAnd(tracked)} now, so git can stop tracking ${tracked.length === 1 ? "it" : "them"}: git rm --cached ${tracked.map(shellWord).join(" ")}`
 			);
-		if (choices.serve) builder.addRun(choices.serve);
+		if (choices.serve) builder.addServe(choices.serve);
 	}
 
 	private static projectFileOf(fileName: string): string {

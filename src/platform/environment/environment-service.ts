@@ -11,7 +11,7 @@ export interface EnvironmentService {
 	readonly annotationsIn?: string;
 	readonly isWindows: boolean;
 	readonly pid: number;
-	readonly invocation?: readonly string[];
+	readonly command?: string;
 
 	readVariable(name: string): string | undefined;
 

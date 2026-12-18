@@ -1,4 +1,3 @@
-import { withJsonServeInBackground } from "./with-json-serve-in-background.js";
 import { CancelledError, UsageError } from "../../base/errors.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { Result, err, ok } from "../../base/result.js";
@@ -161,8 +160,7 @@ registerCommand(
 					)
 				);
 			const initService = accessor.get(InitService);
-			const environment = accessor.get(EnvironmentService);
-			const { cwd } = environment;
+			const { cwd } = accessor.get(EnvironmentService);
 			const configService = accessor.get(ConfigService);
 			const writeService = accessor.get(WriteService);
 			const instantiationService = accessor.get(InstantiationService);
@@ -204,16 +202,8 @@ registerCommand(
 				log.intro();
 			}
 			if (planned.isErr()) return planned;
-			if (!planned.value)
-				return err(new CancelledError("init cancelled."));
-			const plan = environment.isPlain
-				? {
-						...planned.value,
-						nextSteps: withJsonServeInBackground(
-							planned.value.nextSteps
-						),
-					}
-				: planned.value;
+			const plan = planned.value;
+			if (!plan) return err(new CancelledError("init cancelled."));
 			const checked = await initService.check(plan);
 			if (checked.isErr()) return checked;
 			if (dryRun && checked.value.length > 0)

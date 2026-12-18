@@ -94,59 +94,6 @@ describe("SyncbackLayout", () => {
 		});
 	});
 
-	describe("initFolderMaking", () => {
-		it("should find the folder an init script makes, with every instance the folder makes", async () => {
-			const layout = await layoutOf([
-				"src/Net/init.luau",
-				"src/Net/Server/Remote.luau",
-			]);
-
-			const folder = layout.initFolderMaking([
-				"ReplicatedStorage",
-				"Shared",
-				"Net",
-			]);
-
-			expect(folder?.folder).toBe(posix("src/Net"));
-			expect(folder?.instances).toEqual(
-				expect.arrayContaining([
-					["ReplicatedStorage", "Shared", "Net"],
-					["ServerScriptService", "Net"],
-				])
-			);
-		});
-
-		it("should find none for an instance a plain script makes", async () => {
-			const layout = await layoutOf([
-				"src/Net/init.luau",
-				"src/Util.luau",
-			]);
-
-			expect(
-				layout.initFolderMaking(["ReplicatedStorage", "Shared", "Util"])
-			).toBeUndefined();
-		});
-
-		it("should find none for an instance no file makes", async () => {
-			const layout = await layoutOf(["src/Net/init.luau"]);
-
-			expect(
-				layout.initFolderMaking(["ReplicatedStorage", "Shared", "Gone"])
-			).toBeUndefined();
-		});
-
-		it("should find none for an init script named for its route", async () => {
-			const layout = await layoutOf([
-				"src/Net/init@Server.luau",
-				"src/Net/Types.luau",
-			]);
-
-			expect(
-				layout.initFolderMaking(["ServerScriptService", "Net"])
-			).toBeUndefined();
-		});
-	});
-
 	describe("featureMaking", () => {
 		it("should find the feature folder whose routing folder makes the instance", async () => {
 			const layout = await layoutOf([

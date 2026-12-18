@@ -190,20 +190,8 @@ describe("platform/jsonc/jsonc-document-reader", () => {
 				expect(read('{ "host": "::1" }', addressed).isOk()).toBe(true);
 			});
 
-			describe("a number that would not be written as it is read", () => {
+			describe("a number beyond the safe range", () => {
 				const open: JsonStructure = { type: "object" };
-
-				it("should report a whole number beyond the safe range written with an exponent, at its path", () => {
-					const diagnostics = failures2(
-						'{ "tree": { "a": [1, { "Int64": 9.007199254740993e15 }] } }'
-					);
-
-					expect(diagnostics[0]).toMatchObject({
-						code: "thing.wrongType",
-						message:
-							'"tree.a[1].Int64": write 9.007199254740993e15 as plain digits. Rojo reads an Int64 only as digits, and a number this large changes when it is read any other way.',
-					});
-				});
 
 				it("should accept a whole number beyond the safe range in digits, as Rojo reads it", () => {
 					expect(
@@ -212,32 +200,6 @@ describe("platform/jsonc/jsonc-document-reader", () => {
 							open
 						).isOk()
 					).toBe(true);
-				});
-
-				it.each([
-					"9.007199254740993e15",
-					"1e16",
-					"-1e16",
-					"9007199254740993.0",
-				])(
-					"should report %s, which is a whole number once read",
-					(text) => {
-						expect(
-							failures2(`{ "Int64": ${text} }`)[0]
-						).toMatchObject({ code: "thing.wrongType" });
-					}
-				);
-
-				const failures2 = (text: string) => {
-					const result = read(text, open);
-					if (result.isOk()) throw new Error("expected a failure");
-					return result.error;
-				};
-
-				it("should report a number too large to hold at all", () => {
-					expect(failures2('{ "Gravity": 1e400 }')[0].message).toBe(
-						'"Gravity": 1e400 is too large for a number. Use a smaller one.'
-					);
 				});
 
 				it("should accept the safe bounds and decimals", () => {

@@ -57,15 +57,6 @@ export interface RefusedNode {
 	readonly path?: readonly string[];
 }
 
-export class RefusedNodeError extends DiagnosticsError {
-	constructor(
-		diagnostics: ConstructorParameters<typeof DiagnosticsError>[0],
-		readonly refused: RefusedNode
-	) {
-		super(diagnostics);
-	}
-}
-
 const unsyncable = (kind: string): string =>
 	`Rojo can't sync back a ${kind} file, so its change stays in the place; copy it by hand`;
 
@@ -331,15 +322,12 @@ export class RojoSyncback {
 				: held.length === 0
 					? `${gone}, but the tree of the config defines it. Remove its node from the tree, then run syncback again.`
 					: `${gone}, but the project file holds it as a node of its own. Delete ${held.slice(0, SHOWN).join(", ")}${held.length > SHOWN ? ` and ${held.length - SHOWN} more` : ""}, or put it back in Studio, then run syncback again.`;
-		return new RefusedNodeError(
-			[
-				errorDiagnostic(
-					"syncback.removedFromProjectFile",
-					{ resource: files[0]?.source ?? this.request.project.file },
-					advice
-				),
-			],
-			refused
-		);
+		return new DiagnosticsError([
+			errorDiagnostic(
+				"syncback.removedFromProjectFile",
+				{ resource: files[0]?.source ?? this.request.project.file },
+				advice
+			),
+		]);
 	}
 }

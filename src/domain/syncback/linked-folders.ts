@@ -83,7 +83,11 @@ export class LinkedFolders {
 				.filter((dir) => gone.some((folder) => contains(folder, dir)))
 				.reverse();
 			for (const dir of chain) {
-				if (!known.has(dir)) known.set(dir, await this.isLink(dir));
+				if (!known.has(dir))
+					known.set(
+						dir,
+						await LinkedFolders.isLink(this.fileSystemService, dir)
+					);
 				if (known.get(dir)) {
 					links.add(dir);
 					break;
@@ -103,9 +107,12 @@ export class LinkedFolders {
 		);
 	}
 
-	async isLink(file: string): Promise<boolean> {
+	static async isLink(
+		fileSystemService: FileSystemService,
+		file: string
+	): Promise<boolean> {
 		const beside = await tryWithAsync(() =>
-			this.fileSystemService.readDirectory(path.dirname(file))
+			fileSystemService.readDirectory(path.dirname(file))
 		);
 		const name = path.basename(file);
 		const self = beside.isOk()

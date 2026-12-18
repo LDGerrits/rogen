@@ -6,7 +6,6 @@ import {
 	UsageError,
 	failureReason,
 } from "../../base/errors.js";
-import { isSameJson } from "../../base/objects.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { warningDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
@@ -38,11 +37,7 @@ import {
 	PlanWriter,
 } from "./plan-writer.js";
 import { RemovalGuard } from "./removal-guard.js";
-import {
-	RefusedNode,
-	RefusedNodeError,
-	RojoSyncback,
-} from "./rojo-syncback.js";
+import { RojoSyncback } from "./rojo-syncback.js";
 import { MirrorPlanner } from "./mirror-planner.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
 import { MirrorWorkspaceOpener } from "./mirror-workspace-opener.js";
@@ -259,12 +254,11 @@ export class CoreSyncbackService implements SyncbackService {
 
 	private async mirroredOutcome(
 		request: SyncbackRequest,
-		mode: SyncbackMode,
-		refused: readonly RefusedNode[] = []
+		mode: SyncbackMode
 	): Promise<Result<SyncbackOutcome, Error>> {
 		const workspace = await this.instantiationService
 			.createInstance(MirrorWorkspaceOpener)
-			.open(request, refused);
+			.open(request);
 		if (workspace.isErr()) return workspace;
 		const held = await workspace.value.hold<SyncbackOutcome>(
 			async (signal) => {
@@ -291,16 +285,8 @@ export class CoreSyncbackService implements SyncbackService {
 				});
 			}
 		);
-		if (held.isOk())
-			return ok(
-				withKeptTrash(held.value, workspace.value.keptByEarlierRuns)
-			);
-		const node =
-			held.error instanceof RefusedNodeError
-				? held.error.refused
-				: undefined;
-		return node && !refused.some((known) => isSameJson(known, node))
-			? this.mirroredOutcome(request, mode, [...refused, node])
+		return held.isOk()
+			? ok(withKeptTrash(held.value, workspace.value.keptByEarlierRuns))
 			: held;
 	}
 

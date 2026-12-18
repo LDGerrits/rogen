@@ -84,8 +84,6 @@ interface SyncbackMirrorInputs {
 	readonly emptyFolders: readonly EmptyFolder[];
 	readonly reads: readonly string[];
 	readonly compiled?: string;
-	readonly keepInitNodes?: boolean;
-	readonly refusedNodes?: readonly { parent: string; child: string }[];
 	readonly fileAt: (target: string) => RojoFile;
 	readonly isFolder: (target: string) => Promise<boolean>;
 	readonly readText: (target: string) => Promise<string | undefined>;
@@ -409,7 +407,6 @@ class MirrorWalk {
 	): Promise<Placement> {
 		if (!SAFE_NAME.test(name) || this.added.has(child)) return KEPT_NODE;
 		const here = [...instancePath, name];
-		if (this.keepsAsNode(here)) return KEPT_NODE;
 		const target = this.madeFrom(child, here);
 		if (target !== undefined)
 			return this.readsAlike(target, name) && !this.isInitFile(target)
@@ -418,28 +415,6 @@ class MirrorWalk {
 		return instancePath.length > 0 && (await this.madeWhole(child, here))
 			? { kind: "nested" }
 			: KEPT_NODE;
-	}
-
-	/**
-	 * Rojo drops the attributes of an init script's instance when its folder
-	 * is read through a parent's `$path`, and keeps them on a node of the
-	 * project, so the node stays. It also refuses a node the place no longer
-	 * holds, which a rename or a deletion of the folder makes it do, so that
-	 * node goes.
-	 */
-	private keepsAsNode(instancePath: readonly string[]): boolean {
-		const [parent, child] = instancePath.slice(-2);
-		return (
-			this.inputs.keepInitNodes === true &&
-			!this.inputs.refusedNodes?.some(
-				(node) => node.parent === parent && node.child === child
-			) &&
-			this.inputs.placed.some(
-				(file) =>
-					isSameJson(file.instancePath, instancePath) &&
-					SyncbackLayout.makesItsFolder(file)
-			)
-		);
 	}
 
 	private readsAlike(target: string, name: string): boolean {
@@ -481,7 +456,6 @@ class MirrorWalk {
 		)
 			return false;
 		if (!this.made.has(instancePath.join("\0"))) return false;
-		if (this.keepsAsNode(instancePath)) return false;
 		const target = toPosix(
 			path.resolve(this.inputs.dir, rojoPathTarget(node.$path))
 		);

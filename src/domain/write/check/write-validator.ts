@@ -52,6 +52,7 @@ import { MissingSourcePaths } from "./missing-source-paths.js";
 import { RoutedFile } from "../router.js";
 import { ScannedFile } from "../root-scanner.js";
 import { Assembly } from "../tree-assembler.js";
+import { RUN_CONTEXT_FIX } from "../write.js";
 
 const SCRIPT_SUFFIX_BEFORE_AT = new RegExp(
 	`^(?<stem>.+)\\.(?<suffix>${SCRIPT_SUFFIXES.join("|")})@[^.@]+(?<extension>\\.[^.@]+)$`
@@ -241,15 +242,14 @@ export class WriteValidator {
 			.filter(
 				({ entry }) =>
 					entry.file.isDefaultProject &&
-					!entry.relativePath.includes("/")
+					!entry.relativePath.includes("/") &&
+					!this.dataModels.has(entry.source)
 			)
 			.map(({ entry, instancePath }) =>
 				warningDiagnostic(
 					"scan.nestedProject",
 					{ resource: entry.source },
-					this.dataModels.has(entry.source)
-						? `this project's root is a DataModel, so ${instanceKey(instancePath)} becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths.`
-						: `a source path never becomes an instance, so this project becomes ${instanceKey(instancePath)} on its own. Move it into a folder.`
+					`a source path never becomes an instance, so this project becomes ${instanceKey(instancePath)} on its own. Move it into a folder.`
 				)
 			);
 	}
@@ -259,7 +259,6 @@ export class WriteValidator {
 			.filter(
 				({ entry }) =>
 					(entry.file.isDefaultProject || entry.file.isProject) &&
-					entry.relativePath.includes("/") &&
 					this.dataModels.has(entry.source)
 			)
 			.map(({ entry, instancePath }) =>
@@ -501,7 +500,11 @@ export class WriteValidator {
 		const [top, ...below] = path
 			.relative(sourcePath, source)
 			.split(path.sep);
-		return below.length > 0 ? path.join(sourcePath, top) : sourcePath;
+		const feature =
+			below.length > 0 ? path.join(sourcePath, top) : sourcePath;
+		return isInside(feature, this.cwd)
+			? feature
+			: toPosix(path.relative(this.cwd, feature));
 	}
 
 	private shipped(): RoutedFile[] {
@@ -564,7 +567,7 @@ export class WriteValidator {
 			!rule.suffix?.startsWith(`.${suffix}.`) &&
 			key !== file.route
 		)
-			return `: the "${file.route}" route governs this file, and ${rule.suffix ? `the suffix of its sync rule ("${rule.suffix}") doesn't spell ".${suffix}", so it routes nothing here` : `its sync rule has no suffix, so the name keeps ".${suffix}" and nothing routes by it here`}`;
+			return `: the "${file.route}" route governs this file, and its sync rule does not cut ".${suffix}" off the name, so it routes nothing here`;
 		if (key === undefined)
 			return `: no route is named "${suffix}", so ".${suffix}" routes nothing`;
 		return key === file.route
@@ -854,7 +857,7 @@ export class WriteValidator {
 				warningDiagnostic(
 					"tree.runContextTarget",
 					{ resource: entry.source },
-					`lands in ${instancePath[1]}, where emitLegacyScripts: false makes it a Script with RunContext Client, which runs twice. Route it to ReplicatedStorage, or remove emitLegacyScripts from the config.`
+					`lands in ${instancePath[1]}${RUN_CONTEXT_FIX}`
 				)
 			);
 	}
@@ -882,18 +885,8 @@ export class WriteValidator {
 
 	private displacedFolder(file: RoutedFile, source: string): string {
 		if (source === file.entry.source) return source;
-		let folder = source;
-		for (const segment of path
-			.relative(source, path.dirname(file.entry.source))
-			.split(path.sep)
-			.filter((name) => name !== "")) {
-			folder = path.join(folder, segment);
-			if (this.config.keys.resolve(segment) !== undefined) return folder;
-		}
 		const { routedBy } = file;
-		return routedBy !== undefined &&
-			routedBy !== source &&
-			containsPosix(source, routedBy)
+		return routedBy !== undefined && containsPosix(source, routedBy)
 			? routedBy
 			: source;
 	}
