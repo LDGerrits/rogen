@@ -437,6 +437,173 @@ describe("PlanWriter", () => {
 			expect(await fs.exists(abs("src/Old/Server"))).toBe(true);
 		});
 
+		describe("a linked folder", () => {
+			const linked = async () => {
+				await fs.writeFile(abs("elsewhere/lib/A.luau"), "a");
+				await fs.writeFile(abs("elsewhere/lib/Sub/B.luau"), "b");
+				await fs.createSymbolicLink(
+					abs("elsewhere/lib"),
+					abs("src/Lib")
+				);
+			};
+			const emptied = [
+				remove(abs("src/Lib/A.luau")),
+				remove(abs("src/Lib/Sub/B.luau")),
+				prune(abs("src/Lib/Sub")),
+				prune(abs("src/Lib")),
+			];
+
+			it("should remove only the link when its folder is deleted", async () => {
+				await linked();
+
+				(await written(...emptied)).unwrap();
+
+				expect(await fs.exists(abs("src/Lib"))).toBe(false);
+				expect(await fs.readFile(abs("elsewhere/lib/A.luau"))).toBe(
+					"a"
+				);
+				expect(await fs.readFile(abs("elsewhere/lib/Sub/B.luau"))).toBe(
+					"b"
+				);
+			});
+
+			it("should rename the link when the same files come back under a new name", async () => {
+				await linked();
+
+				(
+					await written(
+						...emptied,
+						{ ...write(abs("src/Lib2/A.luau"), "a") },
+						{
+							kind: "folder",
+							file: abs("src/Lib2/Sub"),
+							instance: "Sub",
+						},
+						write(abs("src/Lib2/Sub/B.luau"), "b")
+					)
+				).unwrap();
+
+				expect(await fs.exists(abs("src/Lib"))).toBe(false);
+				expect(await fs.readFile(abs("src/Lib2/A.luau"))).toBe("a");
+				expect(await fs.readFile(abs("elsewhere/lib/A.luau"))).toBe(
+					"a"
+				);
+				expect(await fs.isDirectory(abs("src/Lib2"))).toBe(true);
+			});
+
+			it("should leave the link to be renamed back when the run fails", async () => {
+				await linked();
+				refuseWritesTo(abs("src/Other.luau"));
+
+				const result = await written(
+					...emptied,
+					write(abs("src/Lib2/A.luau"), "a"),
+					write(abs("src/Lib2/Sub/B.luau"), "b"),
+					write(abs("src/Other.luau"))
+				);
+
+				expect(result.isErr()).toBe(true);
+				expect(await fs.exists(abs("src/Lib/A.luau"))).toBe(true);
+				expect(await fs.exists(abs("src/Lib2"))).toBe(false);
+			});
+
+			it("should change nothing when the link cannot be renamed", async () => {
+				await linked();
+				fs.rename = async () => {
+					throw new Error("denied");
+				};
+
+				const result = await written(
+					...emptied,
+					write(abs("src/Lib2/A.luau"), "a"),
+					write(abs("src/Lib2/Sub/B.luau"), "b")
+				);
+
+				expect(result.isErr()).toBe(true);
+				expect(await fs.exists(abs("src/Lib/A.luau"))).toBe(true);
+			});
+
+			it("should keep the linked files when the renamed folder holds other content", async () => {
+				await linked();
+
+				(
+					await written(
+						...emptied,
+						write(abs("src/Lib2/A.luau"), "edited"),
+						write(abs("src/Lib2/Sub/B.luau"), "b")
+					)
+				).unwrap();
+
+				expect(await fs.exists(abs("src/Lib"))).toBe(false);
+				expect(await fs.readFile(abs("src/Lib2/A.luau"))).toBe(
+					"edited"
+				);
+				expect(await fs.readFile(abs("elsewhere/lib/A.luau"))).toBe(
+					"a"
+				);
+				expect(await fs.readFile(abs("elsewhere/lib/Sub/B.luau"))).toBe(
+					"b"
+				);
+			});
+
+			it("should keep the linked files when the new name is taken or a file is added", async () => {
+				await linked();
+				await fs.writeFile(abs("src/Lib2/Old.luau"), "old");
+
+				(
+					await written(
+						...emptied,
+						write(abs("src/Lib2/A.luau"), "a"),
+						write(abs("src/Lib2/Sub/B.luau"), "b")
+					)
+				).unwrap();
+				expect(await fs.readFile(abs("elsewhere/lib/A.luau"))).toBe(
+					"a"
+				);
+
+				await fs.createSymbolicLink(
+					abs("elsewhere/lib"),
+					abs("src/Lib")
+				);
+				(
+					await written(
+						...emptied,
+						write(abs("src/Lib3/A.luau"), "a"),
+						write(abs("src/Lib3/Sub/B.luau"), "b"),
+						write(abs("src/Lib3/New.luau"), "new")
+					)
+				).unwrap();
+				expect(await fs.readFile(abs("elsewhere/lib/A.luau"))).toBe(
+					"a"
+				);
+				expect(await fs.exists(abs("src/Lib"))).toBe(false);
+			});
+
+			it("should still delete a file removed from inside the link", async () => {
+				await linked();
+
+				(await written(remove(abs("src/Lib/A.luau")))).unwrap();
+
+				expect(await fs.exists(abs("elsewhere/lib/A.luau"))).toBe(
+					false
+				);
+				expect(await fs.exists(abs("src/Lib"))).toBe(true);
+			});
+
+			it("should remove only the link of a linked file", async () => {
+				await fs.writeFile(abs("elsewhere/F.luau"), "f");
+				await fs.createSymbolicLink(
+					abs("elsewhere/F.luau"),
+					abs("src/F.luau")
+				);
+
+				(await written(remove(abs("src/F.luau")))).unwrap();
+
+				expect(await fs.exists(abs("src/F.luau"))).toBe(false);
+				expect(await fs.readFile(abs("elsewhere/F.luau"))).toBe("f");
+			});
+		});
+
 		it("should put the tree back when the run is stopped between operations", async () => {
 			const a = abs("src/A.luau");
 			await fs.writeFile(a, "old a");

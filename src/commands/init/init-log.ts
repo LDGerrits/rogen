@@ -127,7 +127,9 @@ const STUDIO_STEP = "In Studio, press Connect in the Rojo plugin.";
 const stepLines = ({ directory, setup, run, edits }: NextSteps): string[] => [
 	...(directory !== undefined
 		? [
-				"In each terminal, start in the project folder:",
+				run.length > 1
+					? "In each terminal, start in the project folder:"
+					: "Start in the project folder:",
 				indent(`cd ${toShellWord(directory)}`),
 			]
 		: []),

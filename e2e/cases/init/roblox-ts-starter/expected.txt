@@ -13,9 +13,10 @@ stdout:
     Run 'rogen plugin install' to install Rojo's Studio plugin.
     Run each in its own terminal:
       npm run watch
-      rogen serve
+      rogen serve --json
     In Studio, press Connect in the Rojo plugin.
     See README.md for routes and the tree.
+    'rogen serve' keeps running, so start it in the background.
   Wrote 8 files.
 
 $ rogen where src/greeter/server/greeter.server.ts

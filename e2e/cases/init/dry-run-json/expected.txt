@@ -78,10 +78,11 @@ stdout:
     "nextSteps": {
       "setup": [],
       "run": [
-        "rogen serve"
+        "rogen serve --json"
       ],
       "edits": [
-        "See README.md for routes and the tree."
+        "See README.md for routes and the tree.",
+        "'rogen serve' keeps running, so start it in the background."
       ]
     }
   }

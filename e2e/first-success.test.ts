@@ -69,7 +69,9 @@ describeWithRojo("first success from an empty folder", () => {
 						"ReplicatedStorage/Shared/Greeter/Greeting"
 					);
 				expect(success.printed).toContain(
-					["rogen serve", ...(variant.project ?? [])].join(" ")
+					["rogen serve", ...(variant.project ?? []), "--json"].join(
+						" "
+					)
 				);
 				for (const line of success.printed)
 					expect(line).not.toMatch(/^rogen (?!serve|sourcemap)/);

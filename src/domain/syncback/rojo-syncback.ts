@@ -284,7 +284,10 @@ export class RojoSyncback {
 		const unwritable = this.unwritable(failure);
 		if (unwritable) return unwritable;
 		const refused = RojoSyncback.refusedNode(failure);
-		if (!refused) return failure;
+		return refused ? this.refusal(refused, layout) : failure;
+	}
+
+	refusal(refused: RefusedNode, layout: SyncbackLayout): Error {
 		const holds = ({ instancePath }: PlacedLocation, at: number) =>
 			instancePath[at] === refused.child &&
 			(at === 0 || instancePath[at - 1] === refused.parent);

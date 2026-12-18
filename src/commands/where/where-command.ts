@@ -51,8 +51,8 @@ registerCommand(
 							name: "path",
 							description: [
 								"A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.",
-								"- Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files behind it, in the named configs, else the nearest that place it.",
-								"- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; one several files place stays, listed on stderr.",
+								"- Instance: a Studio path (ServerScriptService.Inventory.Save:12) gives the files behind it, in the named configs, else in the nearest config that places it.",
+								"- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; an instance path that several files place is left as it is and listed on stderr.",
 								"- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.",
 								"- Several configs: each answer that differs names its config.",
 								"- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.",
@@ -70,10 +70,10 @@ registerCommand(
 						"1": "the config has errors, or an error about what you asked stops its write",
 					},
 					examples: [
-						"rogen where src/inventory/server/Save.luau",
-						"rogen where ServerScriptService.inventory.Save:12",
+						"rogen where src/Inventory/server/Save.luau",
+						"rogen where ServerScriptService.Inventory.Save:12",
 						"rogen where src --json",
-						"pbpaste | rogen where -",
+						"rogen where - < error.txt",
 					],
 				},
 			});
@@ -106,7 +106,10 @@ registerCommand(
 			if (found.isErr()) return found;
 			const { locations, skipped } = found.value;
 
-			for (const note of skippedNotes(found.value, cwd))
+			const unanswered = skipped.filter(
+				({ reason }) => reason !== "outsideSourcePaths"
+			);
+			for (const note of skippedNotes({ skipped: unanswered }, cwd))
 				logService.notice(note);
 
 			const answers = new WhereAnswers(locations);
@@ -159,7 +162,7 @@ registerCommand(
 				return err(
 					new UsageError(
 						"'-' reads text on stdin, and stdin is a terminal.",
-						"Pipe the text in, as 'pbpaste | rogen where -'."
+						"Pipe the text in, as 'rogen where - < error.txt'."
 					)
 				);
 			const text = await input.readAll();

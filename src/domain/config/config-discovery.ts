@@ -1,5 +1,6 @@
 import path from "path";
 import { compareByCodePoint } from "../../base/collections.js";
+import { closestMatch, shellWord } from "../../base/strings.js";
 import {
 	isInside,
 	relativeTo,
@@ -52,11 +53,8 @@ interface NamedConfig {
 	readonly note?: string;
 }
 
-export const notFound = (ref: string): ProjectError =>
-	new ProjectError(
-		`"${ref}" not found.`,
-		`Name a folder with a ${DEFAULT_CONFIG_FILE}, a .rogen.json file, or a *.project.json path.`
-	);
+const configNameOf = (ref: string): string =>
+	ref.replace(/(\.rogen(\.jsonc?)?|\.project\.jsonc?)$/, "");
 
 const keepOne = (files: readonly string[]): DiagnosticsError =>
 	new DiagnosticsError([bothExtensions(files[0], files[1])]);
@@ -164,10 +162,24 @@ export class ConfigDiscovery {
 			return this.projectFileRef(target, base, ref);
 		if (await this.fileSystemService.exists(target))
 			return this.configFileRef(target, base, ref);
-		if (!isBareName(ref)) return err(notFound(ref));
+		if (!isBareName(ref)) return err(await this.notFound(ref));
 		const file = await this.fileNamed(this.environmentService.cwd, ref);
 		if (file.isErr()) return err(file.error);
-		return file.value ? ok({ file: file.value }) : err(notFound(ref));
+		return file.value
+			? ok({ file: file.value })
+			: err(await this.notFound(ref));
+	}
+
+	async notFound(ref: string): Promise<ProjectError> {
+		const names = (await this.list(this.environmentService.cwd))
+			.map((file) => configStem(file)!)
+			.filter((name) => name !== DEFAULT_PROJECT);
+		const close = closestMatch(configNameOf(ref), names);
+		const example = close ?? names[0] ?? "dist";
+		return new ProjectError(
+			`"${ref}" not found.`,
+			`${close === undefined ? "" : `Did you mean "${close}"? `}Name a folder with a ${DEFAULT_CONFIG_FILE}, a name such as ${example} for ${example}.rogen.json, a .rogen.json file, or a *.project.json path.`
+		);
 	}
 
 	private async folderRef(
@@ -199,7 +211,7 @@ export class ConfigDiscovery {
 		if (config.value) return ok({ file: config.value });
 		return (await this.fileSystemService.isFile(target))
 			? ok({ file: target })
-			: err(notFound(ref));
+			: err(await this.notFound(ref));
 	}
 
 	private async configFileRef(
@@ -304,6 +316,8 @@ export class ConfigDiscovery {
 		const configs = await this.defaultConfigs(directory);
 		if (configs.length > 1) return err(keepOne(configs));
 		if (configs.length === 1) return ok(configs[0]);
+		const stale = await this.staleConfigsIn(directory);
+		if (stale.length > 0) return err(new DiagnosticsError(stale));
 		const adopted = await this.adoptable(directory);
 		if (adopted) return ok(adopted);
 		return err(await this.noDefault(directory, named));
@@ -312,9 +326,7 @@ export class ConfigDiscovery {
 	private async noDefault(
 		directory: string,
 		named: string | undefined
-	): Promise<ProjectError | DiagnosticsError> {
-		const stale = await this.staleConfigsIn(directory);
-		if (stale.length > 0) return new DiagnosticsError(stale);
+	): Promise<ProjectError> {
 		const others = (await this.list(directory)).map((file) =>
 			path.basename(file)
 		);
@@ -336,7 +348,9 @@ export class ConfigDiscovery {
 		return new ProjectError(
 			`No ${DEFAULT_CONFIG_FILE} or ${DEFAULT_PROJECT}.project.json in ${where}.${holds}`,
 			others.length > 0
-				? "Name one of them."
+				? named === undefined
+					? this.nameOneOf(await this.list(directory))
+					: "Name one of them."
 				: above
 					? `A project is in ${folderOf(path.dirname(above.file))}. Run Rogen there, or name that folder.`
 					: places.length > 0
@@ -350,6 +364,18 @@ export class ConfigDiscovery {
 							? `Configs are in ${below.map(folderOf).join(", ")}. Run Rogen there, or name one.`
 							: "Run 'rogen init' to create one."
 		);
+	}
+
+	private nameOneOf(files: readonly string[]): string {
+		const { invocation } = this.environmentService;
+		const name = configStem(files[0]);
+		if (invocation === undefined || invocation.length === 0 || !name)
+			return "Name one of them.";
+		const [command, ...rest] = invocation;
+		const run = ["rogen", command, name, ...rest].map(shellWord).join(" ");
+		return files.length === 1
+			? `Name it: '${run}'.`
+			: `Name one of them, as in '${run}'.`;
 	}
 
 	async defaultConfigs(directory: string): Promise<string[]> {

@@ -29,19 +29,20 @@ const S = OutputShape;
 
 const instancePathShape = S.array(S.string);
 
-const fileEntryBase = {
-	config: S.string,
-	instance: S.optional(S.string),
-	line: S.optional(S.integer),
-	source: S.string,
-	exists: S.boolean,
-	diagnostics: S.array(diagnosticShape),
-};
-
 const fileEntryShape = (
 	status: OutputShape,
 	fields: Readonly<Record<string, OutputShape | OptionalKey>> = {}
-) => S.object({ ...fileEntryBase, status, ...fields });
+) =>
+	S.object({
+		config: S.string,
+		instance: S.optional(S.string),
+		line: S.optional(S.integer),
+		source: S.string,
+		status,
+		exists: S.boolean,
+		...fields,
+		diagnostics: S.array(diagnosticShape),
+	});
 
 export const whereDocumentShape = S.object({
 	locations: S.array(

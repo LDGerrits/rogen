@@ -46,6 +46,13 @@ const buildOptions: OptionDescriptor[] = [
 		values: ["glob", "folder", "file"],
 		description: "",
 	},
+	{
+		name: "mode",
+		type: "string",
+		values: ["fast", "slow"],
+		anyCase: true,
+		description: "",
+	},
 ];
 
 const optionsFor = (command?: string) =>
@@ -131,6 +138,11 @@ describe("parseArgs", () => {
 				hint: "The values are folder, glob and file.",
 			});
 		});
+	});
+
+	it("should take a value in any case where the option says so", () => {
+		expect(parse(["build", "--mode", "Fast"]).isOk()).toBe(true);
+		expect(parse(["build", "--listing", "Glob"]).isErr()).toBe(true);
 	});
 
 	it("should take the command from the first positional, and leave the rest", () => {
@@ -263,6 +275,18 @@ describe("parseArgs", () => {
 
 		expect(result.isErr() && result.error.message).toBe(
 			"Unknown option '--qiuet'. Did you mean '--quiet'?"
+		);
+	});
+
+	it.each([
+		["--no-cahce", "--no-cache"],
+		["--no-hoko", "--no-hook"],
+		["--hoko", "--hook"],
+	])("should keep the negation when %s is misspelled", (given, suggested) => {
+		const result = parse(["build", given]);
+
+		expect(result.isErr() && result.error.message).toBe(
+			`Unknown option '${given}'. Did you mean '${suggested}'?`
 		);
 	});
 

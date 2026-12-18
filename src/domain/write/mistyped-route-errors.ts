@@ -136,9 +136,9 @@ export function ignoredAtErrors(
 ): Diagnostic[] {
 	const ignored = new Map<
 		string,
-		{ keys: Set<string>; route: string; kind: string }
+		{ keys: Set<string>; route: string; kind: string; own: OwnRoute }
 	>();
-	for (const { entry, route, ignoredAts } of nodes)
+	for (const { entry, route, routeMatch, ignoredAts } of nodes)
 		for (const { key, dir, marker } of ignoredAts) {
 			const resource =
 				dir === undefined
@@ -150,25 +150,53 @@ export function ignoredAtErrors(
 				keys: new Set<string>(),
 				route,
 				kind,
+				own:
+					marker === undefined
+						? ownRouteOf(
+								path.posix.basename(resource),
+								route,
+								dir === undefined && routeMatch === "suffix"
+							)
+						: undefined,
 			};
 			found.keys.add(key);
 			ignored.set(resource, found);
 		}
 	return [...ignored]
 		.sort(([a], [b]) => compareByCodePoint(a, b))
-		.map(([resource, { keys, route, kind }]) => {
+		.map(([resource, { keys, route, kind, own }]) => {
 			const many = keys.size > 1;
 			const quoted = joinedWithAnd(
 				[...keys]
 					.sort(compareByCodePoint)
 					.map((key) => `"${routeMarkOf(key)}"`)
 			);
+			const head = `${quoted} ${many ? "do" : "does"} nothing here`;
+			if (own === "at")
+				return errorDiagnostic(
+					"route.ignoredAt",
+					{ resource },
+					`${head}: a name takes one @, and "${routeMarkOf(route)}" routes this ${kind}. Remove ${quoted}, or remove "${routeMarkOf(route)}" to route it by ${quoted}.`
+				);
+			if (own === "dot")
+				return errorDiagnostic(
+					"route.ignoredAt",
+					{ resource },
+					`${head}: the ".${route}" in the file's own name already routes it by the "${route}" route. To send it elsewhere, move it into a folder named for that route or a folder with its @ marker file, or drop the ".${route}".`
+				);
 			return errorDiagnostic(
 				"route.ignoredAt",
 				{ resource },
-				`${quoted} ${many ? "do" : "does"} nothing here: the "${route}" route already governs this ${kind}. Move the ${kind} out of that route, or drop ${many ? "the @s" : "the @"} to leave it in "${route}".`
+				`${head}: the "${route}" route already governs this ${kind}. Move the ${kind} out of that route, or drop ${many ? "the @s" : "the @"} to leave it in "${route}".`
 			);
 		});
+}
+
+type OwnRoute = "at" | "dot" | undefined;
+
+function ownRouteOf(name: string, route: string, byFile: boolean): OwnRoute {
+	if (name.includes(routeMarkOf(route))) return "at";
+	return byFile && name.includes(`.${route}`) ? "dot" : undefined;
 }
 
 function keepAsChild(fallback: FallbackRoute): string {

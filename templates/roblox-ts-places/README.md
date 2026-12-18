@@ -46,7 +46,7 @@ npx rbxtsc -w -p tsconfig.match.json
 A second place is served from a second terminal, with its own `--port`:
 
 ```bash
-rogen serve match --port <port>
+rogen serve match --port 34873
 ```
 
 For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).

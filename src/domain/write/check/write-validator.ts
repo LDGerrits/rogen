@@ -10,8 +10,10 @@ import {
 } from "../../../base/path.js";
 import {
 	capitalized,
+	closestMatch,
 	commandWith,
 	joinedBriefly,
+	joinedWithOr,
 } from "../../../base/strings.js";
 import {
 	Diagnostic,
@@ -48,7 +50,10 @@ const SCRIPT_SUFFIX_BEFORE_AT = new RegExp(
 	`^(?<stem>.+)\\.(?<suffix>${SCRIPT_SUFFIXES.join("|")})@[^.@]+(?<extension>\\.[^.@]+)$`
 );
 
+const DOCUMENT_FILE = /\.(md|txt|png|jpe?g|gif|svg|pdf)$/i;
+
 const LISTED_FILES = 3;
+const LISTED_ROUTE_KEYS = 3;
 
 export class WriteValidator {
 	private readonly placement: Placement;
@@ -56,7 +61,8 @@ export class WriteValidator {
 
 	constructor(
 		private readonly assembly: Assembly,
-		private readonly cwd: string
+		private readonly cwd: string,
+		private readonly dataModels: ReadonlySet<string> = new Set()
 	) {
 		this.placement = assembly.placement;
 		this.config = assembly.placement.config;
@@ -72,6 +78,7 @@ export class WriteValidator {
 			...this.extensionCase(),
 			...this.syncRuleSuffix(),
 			...this.nestedProject(),
+			...this.nestedDataModel(),
 			...this.unwrittenNestedConfig(),
 			...this.unclaimedMeta(),
 			...this.dotRoute(),
@@ -110,7 +117,7 @@ export class WriteValidator {
 			const parent = path.dirname(sourcePath);
 			const fix = isInside(parent, configDir)
 				? `use "${toPosix(path.relative(configDir, parent))}" as the source path instead`
-				: `move it into a folder, such as src/${toPosix(path.relative(configDir, sourcePath))}, and use "sourcePaths": ["src"]`;
+				: `move it into a folder of the project, such as src/${name}, and use "sourcePaths": ["src"]`;
 			return [
 				warningDiagnostic(
 					"scan.sourcePathNamedAfterKey",
@@ -194,8 +201,9 @@ export class WriteValidator {
 		const compiled = this.placement.layout.compiled.folder !== undefined;
 		const typeScript = unsynced.some((file) => /\.tsx?$/.test(file));
 		const others = unsynced.some((file) => !/\.tsx?$/.test(file));
-		const advice =
-			!compiled && typeScript
+		const advice = unsynced.every((file) => DOCUMENT_FILE.test(file))
+			? 'Add the code the routes should place, or remove the folder from "sourcePaths".'
+			: !compiled && typeScript
 				? `Set "compiledPath" to the folder roblox-ts writes, as "out".${others ? ' For the other files, add a "syncRules" entry for their extension.' : ""}`
 				: !compiled
 					? 'Add a "syncRules" entry for their extension, and a "compiledPath" if a compiler compiles them.'
@@ -237,6 +245,23 @@ export class WriteValidator {
 			);
 	}
 
+	private nestedDataModel(): Diagnostic[] {
+		return this.placement.files
+			.filter(
+				({ entry }) =>
+					entry.file.isDefaultProject &&
+					entry.relativePath.includes("/") &&
+					this.dataModels.has(entry.source)
+			)
+			.map(({ entry, instancePath }) =>
+				warningDiagnostic(
+					"scan.nestedDataModel",
+					{ resource: entry.source },
+					`this project's root is a DataModel, so ${instanceKey(instancePath)} becomes a DataModel inside the game. Move the project and its config out of the source paths.`
+				)
+			);
+	}
+
 	private unwrittenNestedConfig(): Diagnostic[] {
 		return this.placement.leftOut
 			.withStatus("ignored")
@@ -265,6 +290,12 @@ export class WriteValidator {
 						path.posix.dirname(file)
 					) || ".";
 				const command = commandWith("rogen write", folder);
+				if (this.dataModels.has(file))
+					return warningDiagnostic(
+						"scan.unwrittenNestedConfig",
+						{ resource: file },
+						"this config writes a project whose root is a DataModel, which would nest a DataModel inside this game. Move the config out of the source paths."
+					);
 				return warningDiagnostic(
 					"scan.unwrittenNestedConfig",
 					{ resource: file },
@@ -403,16 +434,42 @@ export class WriteValidator {
 	}
 
 	private unrouted(): Diagnostic[] {
-		const [first] = this.config.keys.routeKeys;
+		const keys = [...this.config.keys.routeKeys].slice(
+			0,
+			LISTED_ROUTE_KEYS
+		);
 		return this.placement.leftOut
 			.withStatus("unrouted")
-			.map(([resource]) =>
-				warningDiagnostic(
+			.map(([resource]) => {
+				const near = this.folderNearRouteKey(resource);
+				const feature = this.featureFolderOf(resource);
+				return warningDiagnostic(
 					"route.unrouted",
 					{ resource },
-					`matched no route, so it is left out. Move it into a routing folder such as ${path.join(this.featureFolderOf(resource), first)}, end its name with @${first}, or declare a "*" route.`
-				)
-			);
+					`matched no route, so it is left out. ${
+						near
+							? `Its folder "${near.folder}" is close to the route "${near.key}": rename the folder or the route so they match.`
+							: `Move it into a routing folder such as ${joinedWithOr(keys.map((key) => path.join(feature, key)))}, end its name with ${joinedWithOr(keys.map((key) => `@${key}`))}, or declare a "*" route.`
+					}`
+				);
+			});
+	}
+
+	private folderNearRouteKey(
+		source: string
+	): { folder: string; key: string } | undefined {
+		const sourcePath = this.config.sourcePaths.find((dir) =>
+			isInside(source, dir)
+		)!;
+		const folders = path
+			.relative(sourcePath, source)
+			.split(path.sep)
+			.slice(0, -1);
+		for (const folder of folders) {
+			const key = closestMatch(folder, this.config.keys.routeKeys);
+			if (key !== undefined) return { folder, key };
+		}
+		return undefined;
 	}
 
 	private featureFolderOf(source: string): string {
@@ -479,6 +536,13 @@ export class WriteValidator {
 	private outrankedSuffix(file: RoutedFile): string {
 		const suffix = this.placement.readingOf(file).scriptSuffix!;
 		const key = this.config.keys.resolveDotRoute(suffix);
+		const rule = file.entry.file.ownRule;
+		if (
+			rule &&
+			!rule.suffix?.startsWith(`.${suffix}.`) &&
+			key !== file.route
+		)
+			return `: the "${file.route}" route governs this file, and the suffix of its sync rule${rule.suffix ? ` ("${rule.suffix}")` : ""} doesn't spell ".${suffix}", so it routes nothing here`;
 		if (key === undefined)
 			return `: no route is named "${suffix}", so ".${suffix}" routes nothing`;
 		return key === file.route
@@ -768,7 +832,7 @@ export class WriteValidator {
 				warningDiagnostic(
 					"tree.runContextTarget",
 					{ resource: entry.source },
-					`lands in ${instancePath[1]}`
+					`lands in ${instancePath[1]}, where emitLegacyScripts: false makes it a Script with RunContext Client, which runs twice. Route it to ReplicatedStorage, or remove emitLegacyScripts from the config.`
 				)
 			);
 	}
@@ -779,7 +843,7 @@ export class WriteValidator {
 			{ instance: string; kind: "file" | "folder" }
 		>();
 		for (const { file, node, source } of this.placement.displaced) {
-			clashes.set(source, {
+			clashes.set(this.displacedFolder(file, source), {
 				instance: instanceKey(node),
 				kind: source === file.entry.source ? "file" : "folder",
 			});
@@ -791,6 +855,19 @@ export class WriteValidator {
 				`the tree defines "${instance}" too, so its node is kept and this ${kind} is left out. Rename one of them to keep both.`
 			)
 		);
+	}
+
+	private displacedFolder(file: RoutedFile, source: string): string {
+		if (source === file.entry.source) return source;
+		let folder = source;
+		for (const segment of path
+			.relative(source, path.dirname(file.entry.source))
+			.split(path.sep)
+			.filter((name) => name !== "")) {
+			folder = path.join(folder, segment);
+			if (this.config.keys.resolve(segment) !== undefined) return folder;
+		}
+		return source;
 	}
 
 	private metaNotCopied(): Diagnostic[] {

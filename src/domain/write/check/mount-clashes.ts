@@ -37,7 +37,7 @@ export class MountClashes {
 						warningDiagnostic(
 							"tree.mountClash",
 							{ resource: entry.source },
-							`makes a "${name}" next to the "${name}" that ${where} holds`
+							`makes a "${name}" next to the "${name}" that ${where} holds, so Rojo builds two of it. Rename one of them, or route outside the mounted folder.`
 						)
 					);
 			}

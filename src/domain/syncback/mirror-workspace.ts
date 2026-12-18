@@ -37,6 +37,8 @@ const COARSEST_CLOCK_MS = 2000;
 
 const COPY_BATCH = 256;
 
+const NAMELESS = /^\.(luau?|csv|txt|json|jsonc|toml|rbxmx?|ya?ml)$/;
+
 const MODEL = /\.rbxmx?$/;
 
 const LEGACY_INIT = /^(init(?:\.[^.]+)?)\.lua$/;
@@ -152,6 +154,8 @@ export class MirrorWorkspace {
 			if (again.isErr())
 				return err(rojo.explain(again.error, this.layout));
 		}
+		const gone = this.goneTreeNode(said);
+		if (gone) return err(rojo.refusal(gone, this.layout));
 		await this.foldInitFiles(copied);
 		return ok({
 			copied,
@@ -159,6 +163,29 @@ export class MirrorWorkspace {
 			said,
 			skipped: [...refused, ...RojoSyncback.skipped(said)],
 		});
+	}
+
+	/**
+	 * A node of the config's own `tree` with no `$path`, whose folder in the
+	 * mirror Rojo removes: Rojo takes the folder for any other and removes it
+	 * without a word, where it refuses the node of a project file.
+	 */
+	private goneTreeNode(
+		said: readonly ServerMessage[]
+	): RefusedNode | undefined {
+		const { projectDir } = this.request.project;
+		const removed = RojoSyncback.listed(said, projectDir)
+			.filter(({ kind }) => kind === "remove")
+			.map(({ file }) => toPosix(file));
+		for (const [folder, instancePath] of this.mirror.treeFolders) {
+			const at = toPosix(path.resolve(projectDir, MIRROR, folder));
+			if (removed.includes(at))
+				return {
+					parent: instancePath[instancePath.length - 2],
+					child: instancePath[instancePath.length - 1],
+				};
+		}
+		return undefined;
 	}
 
 	/**
@@ -403,6 +430,15 @@ export class MirrorWorkspace {
 		return true;
 	}
 
+	/**
+	 * A file with a suffix and no name, which Rojo writes for an instance
+	 * named `""` and reads back as an instance named for the suffix.
+	 */
+	private static isNameless(file: string, rules: SyncRules): boolean {
+		const { name, instanceName } = RojoFile.at(file, rules);
+		return instanceName === "" || NAMELESS.test(name);
+	}
+
 	private static isMisnamed(file: string, listed: ReadonlySet<string>) {
 		const names = file.split("/");
 		const climbs = Math.max(
@@ -436,13 +472,18 @@ export class MirrorWorkspace {
 		const listed = new Set(written);
 		for (const file of written) {
 			const parent = path.dirname(path.resolve(projectDir, file));
+			const at = path.resolve(projectDir, file);
 			if (
 				MirrorWorkspace.isMisnamed(file, listed) ||
+				MirrorWorkspace.isNameless(
+					at,
+					this.request.project.syncRules
+				) ||
 				!(
 					made.has(parent) ||
 					(await this.fileSystemService.isDirectory(parent))
 				) ||
-				(await this.replacesFolder(path.resolve(projectDir, file)))
+				(await this.replacesFolder(at))
 			)
 				return err(this.unwritable(file, dry.value));
 		}

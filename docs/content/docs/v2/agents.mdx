@@ -85,8 +85,7 @@ const top = git("rev-parse", "--show-toplevel").trim();
 if (top) process.chdir(top);
 
 const diff = (...args) =>
-	git("diff", "-z", "--name-only", "--relative", "--diff-filter=d", ...args)
-		.split("\0");
+	git("diff", "-z", "--name-only", "--relative", ...args).split("\0");
 const changed = [
 	...diff("HEAD"),
 	// A repo with no commit yet has no HEAD, so its staged files show only here.

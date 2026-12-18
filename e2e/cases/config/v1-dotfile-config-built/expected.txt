@@ -1,0 +1,8 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 1
+stderr:
+  .rogen.json - error: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says. (legacy.config)

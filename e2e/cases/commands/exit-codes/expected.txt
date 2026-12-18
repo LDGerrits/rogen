@@ -113,7 +113,7 @@ $ rogen plugin uninstall
 exit 1
 stderr:
   Rojo: Your platform is not currently supported
-  . - error: Rojo couldn't run 'rojo plugin uninstall' (exit code 1). (rojo.commandFailed)
+  error: Rojo couldn't run 'rojo plugin uninstall' (exit code 1). (rojo.commandFailed)
 
 $ rogen plugin
 exit 2

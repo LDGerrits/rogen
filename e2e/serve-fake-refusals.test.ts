@@ -145,7 +145,7 @@ describeOnPosix("end to end serve and what stops it", () => {
 
 			expect(await serving.exited).toBe(1);
 			expect(serving.output).toContain(
-				`Port ${serve.port} is held by another process. Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'.`
+				`Port ${serve.port} is held by another process. Stop it, change the servePort in default.rogen.json, or run 'rogen serve --port <port>'.`
 			);
 		}, 40_000);
 	});

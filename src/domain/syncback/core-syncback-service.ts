@@ -7,6 +7,7 @@ import {
 	failureReason,
 } from "../../base/errors.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { warningDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { WriteService } from "../write/write-service.js";
@@ -41,6 +42,12 @@ import { MirrorPlanner } from "./mirror-planner.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
 import { MirrorWorkspaceOpener } from "./mirror-workspace-opener.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
+
+const isRefusedNode = (error: Error) =>
+	error instanceof DiagnosticsError &&
+	error.diagnostics.some(
+		({ code }) => code === "syncback.removedFromProjectFile"
+	);
 
 function stopped(): CancelledError {
 	return new CancelledError(
@@ -253,11 +260,12 @@ export class CoreSyncbackService implements SyncbackService {
 
 	private async mirroredOutcome(
 		request: SyncbackRequest,
-		mode: SyncbackMode
+		mode: SyncbackMode,
+		keepInitNodes = true
 	): Promise<Result<SyncbackOutcome, Error>> {
 		const workspace = await this.instantiationService
 			.createInstance(MirrorWorkspaceOpener)
-			.open(request);
+			.open(request, keepInitNodes);
 		if (workspace.isErr()) return workspace;
 		const held = await workspace.value.hold<SyncbackOutcome>(
 			async (signal) => {
@@ -284,8 +292,14 @@ export class CoreSyncbackService implements SyncbackService {
 				});
 			}
 		);
-		return held.isOk()
-			? ok(withKeptTrash(held.value, workspace.value.keptByEarlierRuns))
+		if (held.isOk())
+			return ok(
+				withKeptTrash(held.value, workspace.value.keptByEarlierRuns)
+			);
+		// Rojo refuses a node of an init folder that was renamed or deleted
+		// in the place, which a mirror without those nodes can write.
+		return keepInitNodes && isRefusedNode(held.error)
+			? this.mirroredOutcome(request, mode, false)
 			: held;
 	}
 

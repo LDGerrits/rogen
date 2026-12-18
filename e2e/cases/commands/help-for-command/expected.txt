@@ -46,7 +46,7 @@ stdout:
 $ rogen help watch
 exit 2
 stderr:
-  error: Unknown command "watch". Run 'rogen help' to see the commands.
+  error: Unknown command, topic or code "watch". Run 'rogen help' to see the commands, or 'rogen help codes' for the codes.
 
 $ rogen help init
 exit 0
@@ -75,46 +75,47 @@ stdout:
       <PATH>    The folder to start the project in, made when it is not there.
   
   OPTIONS:
-          --agent-hook          Add the hook that reports Rogen warnings to the coding agents found.
-                                Added only when given, or chosen under Customize. Also works where a
-                                config exists.
-          --[no-]agent-rules    Whether to add Rogen's rules for coding agents to the agent file.
-                                Added when not given, and imported into CLAUDE.md and GEMINI.md. Also
-                                works where a config exists.
-          --color <COLOR>       Whether to color the output. [default: auto] [possible values: auto,
-                                always, never]
-      -n, --dry-run             Plan without writing: print the files and choices, then stop.
-      -h, --help                Print help.
-          --json                Print one JSON document instead of text.
-          --kind <KIND>         What a new project is, as Rojo's init names it: a place, a model or a
-                                plugin. A place when not given, or a model where the code is one
-                                folder with an init.luau at its top. A model or a plugin starts with
-                                Rojo's template of that kind and no routes. [possible values: place,
-                                model, plugin]
-          --language <ID>       The language: luau or roblox-ts. Detected from the folder when not
-                                given. For roblox-ts in a folder with no code, package.json or
-                                tsconfig.json, init first runs 'npm create roblox-ts', which needs npm
-                                and the network.
-      -y, --non-interactive     Write the defaults without asking. A run without a terminal, or under
-                                a coding agent or CI, does so anyway. --json implies it. Any flag
-                                still answers its own question.
-          --[no-]places         Whether a new project is a multi-place game. The code they share goes
-                                in src/common, a first place in src/lobby and a lobby.rogen.json at
-                                the root for it. Luau adds editor settings for luau-lsp, and roblox-ts
-                                a tsconfig.lobby.json that compiles the place into out/lobby. More
-                                places by copying those files. A single place when not given.
-      -q, --quiet               Only print errors.
-          --[no-]sample         Whether to add the Greeter sample, which a new place in a folder with
-                                no code gets by default. --no-sample leaves it out: empty source
-                                folders, and no Baseplate in the tree. The sample is a Greeter feature
-                                folder of three hello-world scripts, a README at the project root, and
-                                Rojo's Baseplate and lighting in the tree.
-          --skip-git            Leave git out of a new project: touch no .gitignore and run no git
-                                init. Otherwise init writes a .gitignore where none is or adds
-                                *.project.json to one that lacks it, and runs git init where no work
-                                tree holds the folder.
-      -v, --verbose             Print debug output; -vv, trace output. (repeatable)
-      -V, --version             Print the version.
+          --agent-hook             Add the hook that reports Rogen warnings to the coding agents
+                                   found. Added only when given, or chosen under Customize. Also works
+                                   where a config exists.
+          --[no-]agent-rules       Whether to add Rogen's rules for coding agents to the agent file.
+                                   Added when not given, and imported into CLAUDE.md and GEMINI.md.
+                                   Also works where a config exists.
+          --color <COLOR>          Whether to color the output. [default: auto] [possible values:
+                                   auto, always, never]
+      -n, --dry-run                Plan without writing: print the files and choices, then stop.
+      -h, --help                   Print help.
+          --json                   Print one JSON document instead of text.
+          --kind <KIND>            What a new project is, as Rojo's init names it: a place, a model or
+                                   a plugin. A place when not given, or a model where the code is one
+                                   folder with an init.luau at its top. A model or a plugin starts
+                                   with Rojo's template of that kind and no routes. [possible values:
+                                   place, model, plugin]
+          --language <LANGUAGE>    The language: luau or roblox-ts. Detected from the folder when not
+                                   given. For roblox-ts in a folder with no code, package.json or
+                                   tsconfig.json, init first runs 'npm create roblox-ts', which needs
+                                   npm and the network. [possible values: luau, roblox-ts]
+      -y, --non-interactive        Write the defaults without asking. A run without a terminal, or
+                                   under a coding agent or CI, does so anyway. --json implies it. Any
+                                   flag still answers its own question.
+          --[no-]places            Whether a new project is a multi-place game. The code they share
+                                   goes in src/common, a first place in src/lobby and a
+                                   lobby.rogen.json at the root for it. Luau adds editor settings for
+                                   luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the
+                                   place into out/lobby. More places by copying those files. A single
+                                   place when not given.
+      -q, --quiet                  Only print errors.
+          --[no-]sample            Whether to add the Greeter sample, which a new place in a folder
+                                   with no code gets by default. --no-sample leaves it out: empty
+                                   source folders, and no Baseplate in the tree. The sample is a
+                                   Greeter feature folder of three hello-world scripts, a README at
+                                   the project root, and Rojo's Baseplate and lighting in the tree.
+          --skip-git               Leave git out of a new project: touch no .gitignore and run no git
+                                   init. Otherwise init writes a .gitignore where none is or adds
+                                   *.project.json to one that lacks it, and runs git init where no
+                                   work tree holds the folder.
+      -v, --verbose                Print debug output; -vv, trace output. (repeatable)
+      -V, --version                Print the version.
   
   EXIT CODES:
       0        done (warnings included)
@@ -143,11 +144,12 @@ stdout:
       <PATH>...    A file, a directory, a Studio instance path, or '-' for text on stdin. A directory
                    gives the files in it, and a file that doesn't exist yet is placed as if it did. A
                    :line or :line:col after a file is ignored.
-                   - Instance: a Studio path (ServerScriptService.inventory.Save:12) gives the files
-                     behind it, in the named configs, else the nearest that place it.
+                   - Instance: a Studio path (ServerScriptService.Inventory.Save:12) gives the files
+                     behind it, in the named configs, else in the nearest config that places it.
                    - '-': reads text on stdin and writes each instance path in it (Service.Name:12 or
                      Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo
-                     reads; one several files place stays, listed on stderr.
+                     reads; an instance path that several files place is left as it is and listed on
+                     stderr.
                    - Config: the default config at or above the path if it reads it, else the configs
                      above or beside it that do. A config named beside the paths (game for
                      game.rogen.json) answers them alone; named by itself, it lists all its files.
@@ -172,10 +174,10 @@ stdout:
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   
   EXAMPLES:
-      rogen where src/inventory/server/Save.luau
-      rogen where ServerScriptService.inventory.Save:12
+      rogen where src/Inventory/server/Save.luau
+      rogen where ServerScriptService.Inventory.Save:12
       rogen where src --json
-      pbpaste | rogen where -
+      rogen where - < error.txt
 
 $ rogen build --help
 exit 0

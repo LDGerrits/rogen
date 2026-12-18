@@ -23,7 +23,7 @@ stdout:
       ],
       "diagnostics": [
         {
-          "file": "<dir>/default.project.json",
+          "file": "<dir>/default.rogen.json",
           "severity": "error",
           "code": "rojo.commandFailed",
           "message": "Rojo couldn't upload this project:",

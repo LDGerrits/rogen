@@ -8,10 +8,11 @@ stdout:
   Wrote lobby.project.json.
   Next steps
     Run:
-      rogen serve arena
+      rogen serve arena --json
     In Studio, press Connect in the Rojo plugin.
     Serve another place from a second terminal, with its own --port: 'rogen serve lobby --port <port>'.
     Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+    'rogen serve' keeps running, so start it in the background.
   Wrote 4 files.
 
 $ rogen write

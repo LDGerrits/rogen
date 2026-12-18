@@ -1,0 +1,5 @@
+{
+	"steps": [["init", "--agent-hook", "--skip-git", "--no-sample"]],
+	"env": { "GEMINI_CLI": "1" },
+	"output": ["init"]
+}

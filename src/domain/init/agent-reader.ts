@@ -6,6 +6,7 @@ import { utf8TextOf } from "../../base/strings.js";
 import { AgentFile, OwnFile } from "./agent/agent-file.js";
 import { AgentHooks, AgentInUse } from "./agent/agent-hooks.js";
 import { HOOK_SCRIPT_FILE, CODING_AGENTS } from "./agent/coding-agent.js";
+import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InitDirectory } from "./init-directory.js";
 import {
 	FileSystemService,
@@ -17,7 +18,10 @@ const OWN_FILES = ["CLAUDE.md", "GEMINI.md"] as const;
 
 export class AgentReader {
 	constructor(
-		@FileSystemService private readonly fileSystemService: FileSystemService
+		@FileSystemService
+		private readonly fileSystemService: FileSystemService,
+		@EnvironmentService
+		private readonly environmentService: EnvironmentService
 	) {}
 
 	async fileIn(directory: InitDirectory): Promise<Result<AgentFile, Error>> {
@@ -114,7 +118,10 @@ export class AgentReader {
 					)
 				)
 			);
-			if (!signs.includes(true)) continue;
+			const running = target.variables.some((name) =>
+				this.environmentService.readVariable(name)
+			);
+			if (!running && !signs.includes(true)) continue;
 			const text = await this.readIfThere(directory, target.settingsFile);
 			if (text.isErr()) return text;
 			inUse.push({ agent: target, text: text.value });

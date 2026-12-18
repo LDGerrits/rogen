@@ -228,6 +228,11 @@ function registerDomainServices(
 	);
 }
 
+function invocationOf(command: string, rawArgs: readonly string[]): string[] {
+	const at = rawArgs.indexOf(command);
+	return [command, ...rawArgs.filter((_, index) => index !== at)];
+}
+
 class RogenMain {
 	private readonly disposables = new DisposableStore();
 
@@ -258,7 +263,13 @@ class RogenMain {
 			: { color: choiceIn(rawArgs, ColorOption) };
 		const cwd = currentFolder();
 		const environmentService = new NativeEnvironmentService(
-			{ ...options, json },
+			{
+				...options,
+				json,
+				...(argsResult.isOk() && {
+					invocation: invocationOf(argsResult.value.command, rawArgs),
+				}),
+			},
 			cwd ?? path.parse(process.execPath).root
 		);
 		const logService = await this.createLogService(environmentService, {

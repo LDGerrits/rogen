@@ -76,7 +76,7 @@ registerCommand(
 				metadata: {
 					summary: "Writes the project file of every config here",
 					description:
-						"Writes the project file of every .rogen.json of the working directory, or of the configs you name, beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop the others; the run then exits 1. A project file with no .rogen.json is left alone. Running it beside rogen write --watch or rogen serve is safe: it writes only bytes that changed.",
+						"Writes the project file of every .rogen.json of the working directory, or of the configs you name, beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop the others; the run then exits 1. With --watch, the configs that load are written and watched, and one that does not is reported and written once it is fixed; when none loads, it exits 1. A project file with no .rogen.json is left alone. Running it beside rogen write --watch or rogen serve is safe: it writes only bytes that changed.",
 					args: WriteArguments,
 					options: WriteOptions,
 					output: {

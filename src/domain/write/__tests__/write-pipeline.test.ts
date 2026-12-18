@@ -157,7 +157,9 @@ describe("WritePipeline", () => {
 
 			expect(
 				result.isErr() && result.error.diagnostics[0].message
-			).toContain('Check the spelling in "sourcePaths".');
+			).toContain(
+				'Check the spelling in "sourcePaths", and that each is a folder.'
+			);
 		});
 
 		it("should write a config with no source paths at all", async () => {

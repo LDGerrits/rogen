@@ -1,0 +1,42 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerStorage/Cache was left out: no route puts files where its parent is. (syncback.unplaced)
+  Syncback changed nothing.
+
+$ rogen syncback -i place.rbxl -y --json
+exit 0
+stdout:
+  {
+    "changed": false,
+    "configs": [
+      {
+        "config": "default.rogen.json",
+        "projectFile": "<dir>/default.project.json",
+        "outcome": "unchanged",
+        "diagnostics": []
+      }
+    ],
+    "syncback": {
+      "outcome": "unchanged",
+      "config": "default.rogen.json",
+      "input": "<dir>/place.rbxl",
+      "changes": [],
+      "unplaced": [
+        {
+          "instance": "ServerStorage/Cache",
+          "reason": "no route puts files where its parent is"
+        }
+      ]
+    }
+  }
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Hit: ModuleScript  <- src/Combat/Server/Hit.luau

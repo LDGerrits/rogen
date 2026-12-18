@@ -1,6 +1,6 @@
 ---
 name: rogen
-description: Set up Rogen, which places Roblox code by its folder and file names and generates the Rojo project file. Use to start a Roblox project, move a Rojo project onto Rogen, reorganise code into feature folders, or when a repo has a *.rogen.json and its AGENTS.md or CLAUDE.md has no Rogen section.
+description: Set up Rogen, which places Roblox code by its folder and file names and generates the Rojo project file. Use to start a Roblox project, move a Rojo project onto Rogen, reorganize code into feature folders, or when a repo has a *.rogen.json and its AGENTS.md or CLAUDE.md has no Rogen section.
 ---
 
 # Setting up Rogen

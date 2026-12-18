@@ -79,7 +79,7 @@ describe("CoreWatchSession", () => {
 		const session = store.add(
 			new CoreWatchSession(
 				selection,
-				WriteSet.of(selection).unwrap(),
+				WriteSet.partition(selection).set,
 				watcher,
 				indexService,
 				writeServiceOf(fs, indexService)
@@ -231,6 +231,18 @@ describe("CoreWatchSession", () => {
 		]);
 	});
 
+	it("should count the files of a change and not the folders", async () => {
+		await start();
+
+		await fs.writeFile("/repo/src/New/Deeper/A.luau", "");
+		await settle();
+
+		expect(updates[1].cause).toMatchObject({
+			kind: "change",
+			sourceFiles: 1,
+		});
+	});
+
 	it("should rewrite only the configs whose source paths hold a change", async () => {
 		await fs.createDirectory("/repo/lobby/src");
 		await writeConfig("/repo/lobby/default.rogen.json", {});
@@ -317,6 +329,44 @@ describe("CoreWatchSession", () => {
 					await fs.readFile("/repo/places/lobby/default.project.json")
 				)
 			).toMatchObject({ name: "Lobby" });
+		});
+	});
+
+	describe("when a config does not load as it starts", () => {
+		beforeEach(async () => {
+			await write("/repo/dist.rogen.json", "{ broken");
+		});
+
+		it("should write the configs that load and report the one that does not", async () => {
+			await start([".", "dist"]);
+
+			expect(updates).toHaveLength(1);
+			expect(updates[0].reports).toMatchObject([
+				{ outcome: { config: { file: "/repo/default.rogen.json" } } },
+			]);
+			expect(updates[0].notices).toMatchObject([
+				{
+					kind: "broken",
+					file: "/repo/dist.rogen.json",
+					keptLastValid: false,
+				},
+			]);
+		});
+
+		it("should write it once it is fixed", async () => {
+			await start([".", "dist"]);
+
+			await writeConfig("/repo/dist.rogen.json", { name: "dist" });
+			await settle();
+
+			expect(updates.at(-1)?.notices).toEqual([
+				{ kind: "recovered", file: "/repo/dist.rogen.json" },
+			]);
+			expect(
+				updates
+					.at(-1)
+					?.reports.map(({ outcome }) => outcome.config.file)
+			).toContain("/repo/dist.rogen.json");
 		});
 	});
 
@@ -427,6 +477,24 @@ describe("CoreWatchSession", () => {
 	});
 
 	describe("watching the config of the folder", () => {
+		it("should keep the config it watches when a copy with the other extension appears", async () => {
+			await fs.delete("/repo/default.rogen.json");
+			await writeConfig("/repo/default.rogen.jsonc", {});
+			await start([]);
+
+			await writeConfig("/repo/default.rogen.json", {});
+			await settle();
+
+			const notices = changeUpdates().flatMap((update) => update.notices);
+			expect(notices).toMatchObject([
+				{
+					kind: "broken",
+					file: "/repo/default.rogen.jsonc",
+					keptLastValid: true,
+				},
+			]);
+		});
+
 		it("should write a config that takes the place of the deleted one, and say so", async () => {
 			await fs.writeFile("/repo/src/A.luau", "");
 			await start([]);

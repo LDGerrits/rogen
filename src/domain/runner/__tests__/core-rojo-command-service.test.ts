@@ -252,7 +252,7 @@ describe("CoreRojoCommandService", () => {
 		).toEqual(
 			expect.objectContaining({
 				code: "rojo.commandFailed",
-				resource: "/repo/default.project.json",
+				resource: "/repo/default.rogen.json",
 				message: "Rojo couldn't build this project:",
 				details: ["could not write a.rbxl"],
 			})
@@ -260,6 +260,20 @@ describe("CoreRojoCommandService", () => {
 		expect(ran.messages).toEqual([
 			{ severity: "error", text: "could not write a.rbxl" },
 		]);
+	});
+
+	it("should point at the project file itself when there is no config", async () => {
+		const plain = new MockConfigSelection([
+			mockEntry({}, "/repo/default.project.json"),
+		]);
+		const running = run(plain);
+		await finish(["ERROR: no"], 1);
+
+		const ran = (await running).unwrap();
+
+		expect(
+			(ran.failure as DiagnosticsError | undefined)?.diagnostics[0]
+		).toMatchObject({ resource: "/repo/default.project.json" });
 	});
 
 	it("should keep each line Rojo wrote, and each cause, as a detail of its own", async () => {

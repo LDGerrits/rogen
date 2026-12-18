@@ -13,7 +13,7 @@ import { WriteService } from "../write/write-service.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
 import { SyncbackRequest } from "./syncback.js";
 import { SyncbackLayout } from "./syncback-layout.js";
-import { SyncbackMirror } from "./syncback-mirror.js";
+import { EMPTY_SERVICES, SyncbackMirror } from "./syncback-mirror.js";
 import { MIRROR, SyncbackStaging } from "./syncback-staging.js";
 
 export class MirrorWorkspaceOpener {
@@ -29,7 +29,8 @@ export class MirrorWorkspaceOpener {
 	) {}
 
 	async open(
-		request: SyncbackRequest
+		request: SyncbackRequest,
+		keepInitNodes = true
 	): Promise<Result<MirrorWorkspace, Error>> {
 		const { project } = request;
 		const { writeService, fileSystemService } = this;
@@ -62,13 +63,19 @@ export class MirrorWorkspaceOpener {
 			// that names no project.
 			written: { ...written, name: written.name ?? project.projectName },
 			tree: project.project.getFile().tree,
-			routeTargets: [...project.routes.values()].map(
-				({ instancePath }) => instancePath
-			),
+			routeTargets: [
+				...[...project.routes.values()].map(
+					({ instancePath }) => instancePath
+				),
+				...(written.tree.$className === "DataModel"
+					? EMPTY_SERVICES
+					: []),
+			],
 			dir,
 			root: MIRROR,
 			placed: layout.placed,
 			emptyFolders: layout.emptyFolders,
+			keepInitNodes,
 			compiled:
 				project.compiledPath === undefined
 					? undefined

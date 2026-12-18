@@ -168,6 +168,33 @@ describe("TreeAssembler", () => {
 					},
 				]);
 			});
+
+			it("should blame only the routing folder whose files the tree's node displaces", async () => {
+				await write(
+					"src/Shop/server/S.luau",
+					"src/Shop/client/C.luau",
+					"src/Shop/Prices.luau"
+				);
+				const project = {
+					tree: {
+						$className: "DataModel",
+						ServerScriptService: { Shop: { $path: "lib" } },
+					},
+				};
+
+				const { warnings } = await assemble({
+					project,
+					routes: {
+						server: "ServerScriptService",
+						client: "StarterPlayer/StarterPlayerScripts",
+						"*": "ReplicatedStorage/Shared",
+					},
+				});
+
+				expect(warnings.map(({ resource }) => resource)).toEqual([
+					abs("src/Shop/server"),
+				]);
+			});
 		});
 
 		describe("paths", () => {
@@ -289,6 +316,22 @@ describe("TreeAssembler", () => {
 					expect(projectFile.emitLegacyScripts).toBe(false);
 				}
 			);
+
+			it("should say in the warning itself why the script runs twice and what to do", async () => {
+				const { warnings } = await assembleWith(
+					["src/Hud.client.luau"],
+					{ client: PLAYER },
+					false
+				);
+
+				expect(
+					warnings.find(
+						({ code }) => code === "tree.runContextTarget"
+					)?.message
+				).toBe(
+					"lands in StarterPlayerScripts, where emitLegacyScripts: false makes it a Script with RunContext Client, which runs twice. Route it to ReplicatedStorage, or remove emitLegacyScripts from the config."
+				);
+			});
 
 			it("should not warn of a client script that lands elsewhere", async () => {
 				const { warnings } = await assembleWith(

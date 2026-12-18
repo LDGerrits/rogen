@@ -198,6 +198,41 @@ describe("Router", () => {
 				]);
 			});
 
+			it("should say that a name takes one @ when its own last @ routes it", async () => {
+				await write(
+					"src/Net@client@server/A.luau",
+					"src/Foo@client@server.luau"
+				);
+
+				const result = await route();
+
+				expect(
+					result.isErr() &&
+						result.error.diagnostics.map(({ message }) => message)
+				).toEqual([
+					'"@client" does nothing here: a name takes one @, and "@server" routes this file. Remove "@client", or remove "@server" to route it by "@client".',
+					'"@client" does nothing here: a name takes one @, and "@server" routes this folder. Remove "@client", or remove "@server" to route it by "@client".',
+				]);
+			});
+
+			it("should say that a .client in the file's name routes it when an @ names another route", async () => {
+				await write("src/Player/Sprint@character.client.luau");
+
+				const result = await route({
+					routes: {
+						client: "StarterPlayer/StarterPlayerScripts",
+						character: "StarterPlayer/StarterCharacterScripts",
+					},
+				});
+
+				expect(
+					result.isErr() &&
+						result.error.diagnostics.map(({ message }) => message)
+				).toEqual([
+					'"@character" does nothing here: the ".client" in the file\'s own name already routes it by the "client" route. To send it elsewhere, move it into a folder named for that route or a folder with its @ marker file, or drop the ".client".',
+				]);
+			});
+
 			it("should name the route that governs and both fixes", async () => {
 				await write(
 					"src/server/Util@client.luau",

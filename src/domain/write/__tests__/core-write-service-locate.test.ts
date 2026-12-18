@@ -1374,6 +1374,17 @@ describe("CoreWriteService.locate", () => {
 			).toEqual([[abs("src/Net")]]);
 		});
 
+		it("should not name the folder of a file that only its own @ suffix routes", async () => {
+			await write(
+				"src/Shop/ShopService@Server.luau",
+				"src/Shop/Prices.luau"
+			);
+
+			expect(await foldersFor("ServerScriptService.Shop.Cart")).toEqual([
+				[abs("src/Shop/Server")],
+			]);
+		});
+
 		it("should go up to the nearest parent something is placed in", async () => {
 			await write("src/Inventory/Server/Save.luau");
 

@@ -93,10 +93,11 @@ stdout:
       ],
       "run": [
         "npm run watch",
-        "rogen serve lobby"
+        "rogen serve lobby --json"
       ],
       "edits": [
-        "See README.md for routes, the tree and adding a place."
+        "See README.md for routes, the tree and adding a place.",
+        "'rogen serve' keeps running, so start it in the background."
       ]
     }
   }

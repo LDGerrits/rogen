@@ -1,3 +1,4 @@
+import { UsageError } from "../../base/errors.js";
 import { Result, err, ok } from "../../base/result.js";
 import {
 	AbstractCommand,
@@ -54,12 +55,22 @@ registerCommand(
 			});
 		}
 
+		private static topicsLine(): string {
+			return `Print one offline with 'rogen doc <topic>': ${DocTopics.NAMES.join(", ")}.`;
+		}
+
 		async run(
 			accessor: ServicesAccessor,
 			line: CommandLine<typeof DocOptions>
 		): Promise<Result<void, Error>> {
 			const logService = accessor.get(LogService);
-			const [topic] = line.positionals;
+			const [topic, extra] = line.positionals;
+			if (extra !== undefined)
+				return err(
+					new UsageError(
+						`doc takes one topic, and '${extra}' is a second.`
+					)
+				);
 
 			if (topic !== undefined) {
 				const text = DocTopics.textOf(topic);
@@ -81,13 +92,18 @@ registerCommand(
 
 			const environment = accessor.get(EnvironmentService);
 			logService.result(DOCS_URL);
+			if (!environment.isInteractive) {
+				logService.info(DocCommand.topicsLine());
+				return ok(undefined);
+			}
 			if (
-				environment.isInteractive &&
 				!(await accessor
 					.get(BrowserService)
 					.open(DOCS_URL, environment.cwd))
-			)
+			) {
 				logService.info("No browser opened; open the address above.");
+				logService.info(DocCommand.topicsLine());
+			}
 			return ok(undefined);
 		}
 	}

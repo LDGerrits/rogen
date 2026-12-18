@@ -29,12 +29,26 @@ export class UnwrittenMounts {
 				config.projectDir,
 				rojoPathTarget(mounted)
 			);
+			const shown = toPosix(relativeTo(cwd, target));
 			const folder = await this.fileSystemService.isDirectory(target);
 			const owner = folder
 				? await this.folderWriter(target)
 				: await this.projectWriter(config, mounted, target);
-			if (owner === undefined || samePath(owner, config.file)) continue;
-			const shown = toPosix(relativeTo(cwd, target));
+			if (owner === undefined) {
+				if (
+					typeof mounted === "string" &&
+					!(await this.fileSystemService.exists(target))
+				)
+					found.push(
+						warningDiagnostic(
+							"tree.mountMissing",
+							{ resource: config.file },
+							`the tree mounts ${shown}, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount.`
+						)
+					);
+				continue;
+			}
+			if (samePath(owner, config.file)) continue;
 			const ownerShown = toPosix(relativeTo(cwd, owner));
 			const command = commandWith(
 				"rogen write",

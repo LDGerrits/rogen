@@ -190,6 +190,43 @@ describe("platform/jsonc/jsonc-document-reader", () => {
 				expect(read('{ "host": "::1" }', addressed).isOk()).toBe(true);
 			});
 
+			describe("a number that would not be written as it is read", () => {
+				const open: JsonStructure = { type: "object" };
+
+				it("should report a whole number beyond the safe range, at its path", () => {
+					const diagnostics = failures2(
+						'{ "tree": { "a": [1, { "Int64": 9007199254740993 }] } }'
+					);
+
+					expect(diagnostics[0]).toMatchObject({
+						code: "thing.wrongType",
+						message:
+							'"tree.a[1].Int64": 9007199254740993 is more than a number can hold exactly, so it would not be written as it is. Use a number up to 9007199254740991.',
+					});
+				});
+
+				const failures2 = (text: string) => {
+					const result = read(text, open);
+					if (result.isOk()) throw new Error("expected a failure");
+					return result.error;
+				};
+
+				it("should report a number too large to hold at all", () => {
+					expect(failures2('{ "Gravity": 1e400 }')[0].message).toBe(
+						'"Gravity": 1e400 is too large for a number. Use a smaller one.'
+					);
+				});
+
+				it("should accept the safe bounds and decimals", () => {
+					expect(
+						read(
+							'{ "a": 9007199254740991, "b": -9007199254740991, "c": 0.1, "d": 1e5, "Huge": 123456789012345680000 }',
+							open
+						).isOk()
+					).toBe(true);
+				});
+			});
+
 			it("should let fields through when the structure doesn't forbid others", () => {
 				const open: JsonStructure = {
 					type: "object",

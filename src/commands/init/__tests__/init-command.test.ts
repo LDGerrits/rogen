@@ -7,6 +7,7 @@ import { CancelledError, UsageError } from "../../../base/errors.js";
 import { Result, ResultError, err } from "../../../base/result.js";
 import { configStructure } from "../../../domain/config/config-structure.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
+import { cleanProcess } from "../../../platform/environment/__tests__/clean-process.js";
 import {
 	FileSystemService,
 	FileType,
@@ -52,7 +53,8 @@ describe("init command", () => {
 		options: CommandLine["options"] = {},
 		positionals: string[] = [],
 		processes: MockProcessService = readyProcesses(),
-		lifecycle: MockLifecycleService = new MockLifecycleService()
+		lifecycle: MockLifecycleService = new MockLifecycleService(),
+		processContext: typeof cleanProcess = cleanProcess
 	) => {
 		const harness = commandHarness({
 			cwd,
@@ -61,7 +63,11 @@ describe("init command", () => {
 			fs: memFs,
 			log,
 			prompt,
-			environment: new NativeEnvironmentService(options, cwd),
+			environment: new NativeEnvironmentService(
+				options,
+				cwd,
+				processContext
+			),
 		});
 		return harness.run("init", {
 			positionals,
@@ -162,9 +168,10 @@ describe("init command", () => {
 				notes: ["Syncing from out, where roblox-ts compiles to."],
 				nextSteps: {
 					setup: [],
-					run: ["npx rbxtsc -w", "rogen serve"],
+					run: ["npx rbxtsc -w", "rogen serve --json"],
 					edits: [
 						"Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
+						"'rogen serve' keeps running, so start it in the background.",
 					],
 				},
 			});
@@ -318,9 +325,10 @@ describe("init command", () => {
 				"success: Wrote default.project.json.",
 				"step: Next steps",
 				"info: Run:",
-				"info:   rogen serve",
+				"info:   rogen serve --json",
 				"info: In Studio, press Connect in the Rojo plugin.",
 				"info: See README.md for routes and the tree.",
+				"info: 'rogen serve' keeps running, so start it in the background.",
 				"outro: Wrote 7 files.",
 			]);
 		});
@@ -1698,10 +1706,43 @@ describe("init command", () => {
 		const lines = logService.lines;
 		const step = lines.indexOf("step: Next steps");
 		expect(lines.slice(step + 1, step + 4)).toEqual([
-			"info: In each terminal, start in the project folder:",
+			"info: Start in the project folder:",
 			"info:   cd lobby",
 			"info: Run:",
 		]);
+	});
+
+	it("should name each terminal when several commands run in the folder", async () => {
+		const logService = new MockLogService();
+		await write("lobby/tsconfig.json", "{}");
+		await write(
+			"lobby/package.json",
+			JSON.stringify({ devDependencies: { "roblox-ts": "^3.0.0" } })
+		);
+
+		await runInit(new MockPromptService([], false), logService, {}, [
+			"lobby",
+		]);
+
+		expect(logService.lines).toContain(
+			"info: In each terminal, start in the project folder:"
+		);
+	});
+
+	it("should give a person at a terminal serve as it is", async () => {
+		const logService = new MockLogService();
+
+		await runInit(
+			new MockPromptService([], false),
+			logService,
+			{},
+			[],
+			readyProcesses(),
+			new MockLifecycleService(),
+			{ ...cleanProcess, isTerminal: true }
+		);
+
+		expect(logService.lines).toContain("info:   rogen serve");
 	});
 
 	it("should quote a folder that a shell would split", async () => {
@@ -1724,7 +1765,7 @@ describe("init command", () => {
 		expect(logService.lines.join("\n")).not.toContain("cd ");
 	});
 
-	it("should name the folder in --json, with the commands left as they are", async () => {
+	it("should name the folder in --json, and give serve to run in the background", async () => {
 		const logService = new MockLogService();
 
 		await runInit(
@@ -1736,7 +1777,7 @@ describe("init command", () => {
 
 		const { nextSteps } = logService.json();
 		expect(nextSteps.directory).toBe("lobby");
-		expect(nextSteps.run).toEqual(["rogen serve"]);
+		expect(nextSteps.run).toEqual(["rogen serve --json"]);
 	});
 
 	it("should leave the folder out of --json when it ran in the project's own", async () => {
@@ -1797,7 +1838,7 @@ describe("init command when the config can't be read", () => {
 			config: new SyncDescriptor(SelectFailing, [
 				(files: FileSystemService) => (files !== fs) === failsInDraft,
 			]),
-			environment: new NativeEnvironmentService({}, cwd),
+			environment: new NativeEnvironmentService({}, cwd, cleanProcess),
 			processes: readyProcesses(),
 		});
 		const result = await harness.run("init");

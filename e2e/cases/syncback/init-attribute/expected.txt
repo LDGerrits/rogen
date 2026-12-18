@@ -1,0 +1,30 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Lib
+stderr:
+  Wrote default.project.json.
+  Syncback wrote 1 change.
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen syncback -i place.rbxl --dry-run
+exit 0
+stderr:
+  Syncback would change nothing.
+
+written:
+  default.project.json
+  src/Lib/init.meta.json
+
+src/Lib/init.meta.json:
+{ "attributes": { "Level": { "Float32": 2 } } }
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Lib: ModuleScript  <- src/Lib/init.luau, src/Lib/init.meta.json
+        Util: ModuleScript  <- src/Lib/Util.luau

@@ -120,8 +120,9 @@ export class PlacementLocator {
 		separator: string
 	): string[] {
 		const folders = new Set<string>();
-		for (const { source, instancePath } of placed) {
+		for (const { source, instancePath, routedBy } of placed) {
 			const becomes = this.initOf.get(source);
+			if (becomes === undefined && routedBy === source) continue;
 			const folder = becomes ?? path.posix.dirname(source);
 			const key = instancePath.join(separator);
 			if (key === parent) {

@@ -164,6 +164,39 @@ describe("ConfigDiscovery", () => {
 			);
 		});
 
+		it("should give the command with a config's name when there is no default", async () => {
+			await fs.writeFile("/repo/lobby.rogen.json", "{}");
+			const named = discoveryOf(
+				fs,
+				Object.assign(new MockEnvironmentService(cwd), {
+					invocation: ["build", "-o", "game.rbxl"],
+				})
+			);
+
+			const result = await named.discover([]);
+
+			expect(errorOf(result).message).toContain(
+				"It holds lobby.rogen.json. Name it: 'rogen build lobby -o game.rbxl'."
+			);
+		});
+
+		it("should say as in the command when several configs could be meant", async () => {
+			await fs.writeFile("/repo/dist.rogen.json", "{}");
+			await fs.writeFile("/repo/lobby.rogen.json", "{}");
+			const named = discoveryOf(
+				fs,
+				Object.assign(new MockEnvironmentService(cwd), {
+					invocation: ["serve"],
+				})
+			);
+
+			const result = await named.discover([]);
+
+			expect(errorOf(result).message).toContain(
+				"Name one of them, as in 'rogen serve dist'."
+			);
+		});
+
 		it("should name the other configs of the folder when there is no default", async () => {
 			await fs.writeFile("/repo/dist.rogen.json", "{}");
 			await fs.writeFile("/repo/release.rogen.jsonc", "{}");
@@ -198,6 +231,28 @@ describe("ConfigDiscovery", () => {
 			expect((error as DiagnosticsError).diagnostics).toMatchObject([
 				{ code: "stale", resource: path.join("/repo", ".rogen.json") },
 			]);
+		});
+
+		it("should name the stale config before adopting a plain project", async () => {
+			await fs.writeFile("/repo/.rogen.json", "{}");
+			await fs.writeFile("/repo/default.project.json", "{}");
+			const checked = discoveryOf(
+				fs,
+				new MockEnvironmentService("/repo"),
+				new Set([
+					async (folder: string) => [
+						errorDiagnostic(
+							"stale",
+							{ resource: path.join(folder, ".rogen.json") },
+							"is old."
+						),
+					],
+				])
+			);
+
+			const result = await checked.discover([]);
+
+			expect(errorOf(result)).toBeInstanceOf(DiagnosticsError);
 		});
 
 		it("should not search the folders above", async () => {
@@ -544,8 +599,20 @@ describe("ConfigDiscovery", () => {
 
 			expect(errorOf(result)).toBeInstanceOf(ProjectError);
 			expect(errorOf(result).message).toEqual(
-				`"places/nowhere" not found. Name a folder with a default.rogen.json, a .rogen.json file, or a *.project.json path.`
+				`"places/nowhere" not found. Name a folder with a default.rogen.json, a name such as dist for dist.rogen.json, a .rogen.json file, or a *.project.json path.`
 			);
+		});
+
+		it("should suggest the closest config name", async () => {
+			await fs.writeFile("/repo/lobby.rogen.json", "{}");
+
+			for (const ref of ["lobyy", "Lobby", "lobby.rogen"]) {
+				const result = await discovery.discover([ref]);
+
+				expect(errorOf(result).message).toEqual(
+					`"${ref}" not found. Did you mean "lobby"? Name a folder with a default.rogen.json, a name such as lobby for lobby.rogen.json, a .rogen.json file, or a *.project.json path.`
+				);
+			}
 		});
 
 		it("should say a folder named twice was named twice", async () => {

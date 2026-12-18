@@ -53,6 +53,17 @@ const STUDIO_FILLED: ReadonlySet<string> = new Set([
 	"Teams",
 ]);
 
+/**
+ * The services Studio leaves empty, whose instances the place holds only when
+ * someone added them, so syncback reads them even when no route reaches them.
+ */
+export const EMPTY_SERVICES: readonly (readonly string[])[] = [
+	["ReplicatedFirst"],
+	["ServerStorage"],
+	["StarterGui"],
+	["StarterPack"],
+];
+
 const isPlainFolder = (node: RojoNode): boolean =>
 	node.$className === "Folder" &&
 	Object.entries(node).every(
@@ -84,6 +95,7 @@ interface SyncbackMirrorInputs {
 	readonly emptyFolders: readonly EmptyFolder[];
 	readonly reads: readonly string[];
 	readonly compiled?: string;
+	readonly keepInitNodes?: boolean;
 	readonly fileAt: (target: string) => RojoFile;
 	readonly isFolder: (target: string) => Promise<boolean>;
 	readonly readText: (target: string) => Promise<string | undefined>;
@@ -95,6 +107,7 @@ export class SyncbackMirror {
 		readonly entries: readonly MirrorEntry[],
 		readonly folders: readonly string[],
 		readonly nodeFolders: readonly NodeFolder[],
+		readonly treeFolders: ReadonlyMap<string, readonly string[]>,
 		private readonly kept: ReadonlyMap<string, readonly string[]>,
 		private readonly rules: readonly SyncRule[],
 		private readonly added: Map<RojoNode, readonly string[]>,
@@ -121,6 +134,7 @@ export class SyncbackMirror {
 			walk.entries,
 			walk.folders,
 			walk.nodeFolders,
+			walk.treeFolders,
 			walk.keptNodes,
 			rules,
 			added,
@@ -298,6 +312,7 @@ class MirrorWalk {
 	readonly entries: MirrorEntry[] = [];
 	readonly folders: string[] = [];
 	readonly nodeFolders: NodeFolder[] = [];
+	readonly treeFolders = new Map<string, readonly string[]>();
 	readonly keptNodes = new Map<string, readonly string[]>();
 	readonly compiledNodes = new Map<RojoNode, CompiledNode>();
 	private kept = 0;
@@ -363,6 +378,11 @@ class MirrorWalk {
 					await this.children(child, here, at);
 					this.addFolder(at);
 					await this.addEmpty(here, at);
+					if (
+						!this.made.has(here.join("\0")) &&
+						!this.emptyAt.has(here.join("\0"))
+					)
+						this.treeFolders.set(at, here);
 					break;
 				case "kept":
 					if (await this.dissolves(child, here)) {
@@ -399,6 +419,7 @@ class MirrorWalk {
 	): Promise<Placement> {
 		if (!SAFE_NAME.test(name) || this.added.has(child)) return KEPT_NODE;
 		const here = [...instancePath, name];
+		if (this.keepsAsNode(here)) return KEPT_NODE;
 		const target = this.madeFrom(child, here);
 		if (target !== undefined)
 			return this.readsAlike(target, name) && !this.isInitFile(target)
@@ -407,6 +428,23 @@ class MirrorWalk {
 		return instancePath.length > 0 && (await this.madeWhole(child, here))
 			? { kind: "nested" }
 			: KEPT_NODE;
+	}
+
+	/**
+	 * Rojo drops the attributes of an init script's instance when its folder
+	 * is read through a parent's `$path`, and keeps them on a node of the
+	 * project, so the node stays. It also refuses a node the place no longer
+	 * holds, which a rename or a deletion of the folder makes it do.
+	 */
+	private keepsAsNode(instancePath: readonly string[]): boolean {
+		return (
+			this.inputs.keepInitNodes === true &&
+			this.inputs.placed.some(
+				(file) =>
+					isSameJson(file.instancePath, instancePath) &&
+					SyncbackLayout.makesItsFolder(file)
+			)
+		);
 	}
 
 	private readsAlike(target: string, name: string): boolean {
@@ -448,6 +486,7 @@ class MirrorWalk {
 		)
 			return false;
 		if (!this.made.has(instancePath.join("\0"))) return false;
+		if (this.keepsAsNode(instancePath)) return false;
 		const target = toPosix(
 			path.resolve(this.inputs.dir, rojoPathTarget(node.$path))
 		);

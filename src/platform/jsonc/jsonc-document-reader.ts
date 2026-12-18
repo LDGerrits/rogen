@@ -61,8 +61,10 @@ export class JsoncDocumentReader {
 		}
 
 		const problems = this.validate(root, structure, file, "");
-		return problems.length > 0
-			? err(problems)
+		const unreadable =
+			problems.length > 0 ? problems : this.unreadableNumbers(root, file);
+		return unreadable.length > 0
+			? err(unreadable)
 			: ok({ root, value: value as Record<string, unknown> });
 	}
 
@@ -76,6 +78,52 @@ export class JsoncDocumentReader {
 			location,
 			message
 		);
+	}
+
+	private unreadableNumbers(
+		node: JsoncNode,
+		file: string,
+		path = "",
+		name = ""
+	): Diagnostic[] {
+		if (node.kind === "object")
+			return node.properties.flatMap((property) =>
+				this.unreadableNumbers(
+					property.value,
+					file,
+					path ? `${path}.${property.name}` : property.name,
+					property.name
+				)
+			);
+		if (node.kind === "array")
+			return node.items.flatMap((item, index) =>
+				this.unreadableNumbers(item, file, `${path}[${index}]`, name)
+			);
+		if (node.kind !== "number") return [];
+		const location = {
+			resource: file,
+			position: { line: node.line, column: node.column },
+		};
+		const value = node.value as number;
+		if (!Number.isFinite(value))
+			return [
+				this.error(
+					"wrongType",
+					location,
+					`"${path}": ${node.text} is too large for a number. Use a smaller one.`
+				),
+			];
+		return name === "Int64" &&
+			/^-?\d+$/.test(node.text) &&
+			!Number.isSafeInteger(value)
+			? [
+					this.error(
+						"wrongType",
+						location,
+						`"${path}": ${node.text} is more than a number can hold exactly, so it would not be written as it is. Use a number up to ${Number.MAX_SAFE_INTEGER}.`
+					),
+				]
+			: [];
 	}
 
 	private unreadableScalar(

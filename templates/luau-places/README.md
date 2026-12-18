@@ -36,7 +36,7 @@ Edit `{{place}}.rogen.json`, not `{{place}}.project.json`, which `rogen write` r
 Copy `{{place}}.rogen.json` to `match.rogen.json`, change its `name` to `match` and its source path `src/{{place}}` to `src/match`, and make the `src/match` folder with a `.gitkeep` in it, so git keeps it. A second place is served from a second terminal, with its own `--port`:
 
 ```bash
-rogen serve match --port <port>
+rogen serve match --port 34873
 ```
 
 ## Editor
@@ -51,7 +51,7 @@ to keep `sourcemap.json` current as files come and go. To switch place, change `
 To check every place exactly at once, for an agent or CI, check each place against its own sourcemap:
 
 ```bash
-rogen sourcemap {{place}} -o sourcemap.json && luau-lsp analyze --definitions=@roblox=<types.d.luau> --sourcemap=sourcemap.json {{source}} src/{{place}}
+rogen sourcemap {{place}} -o sourcemap.json && luau-lsp analyze --definitions=@roblox=globalTypes.d.luau --sourcemap=sourcemap.json {{source}} src/{{place}}
 ```
 
 For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).

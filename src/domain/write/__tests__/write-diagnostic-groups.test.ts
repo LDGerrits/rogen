@@ -119,6 +119,28 @@ describe("diagnosticGroups", () => {
 		}
 	);
 
+	it("should list only where a file lands and what it clashes with, the fix said once in the tail", () => {
+		const [landing, clash] = [
+			warningDiagnostic(
+				"tree.runContextTarget",
+				{ resource: "/repo/src/Hud.client.luau" },
+				"lands in StarterPlayerScripts, where it runs twice. Route it elsewhere."
+			),
+			warningDiagnostic(
+				"tree.mountClash",
+				{ resource: "/repo/src/Hud.luau" },
+				'makes a "Hud" next to the "Hud" that the mount holds, so Rojo builds two of it. Rename one of them.'
+			),
+		].map((diagnostic) => printed([diagnostic])[0].split("\n")[1]);
+
+		expect(landing).toBe(
+			`  ${path.normalize("/repo/src/Hud.client.luau")} (lands in StarterPlayerScripts)`
+		);
+		expect(clash).toBe(
+			`  ${path.normalize("/repo/src/Hud.luau")} (makes a "Hud" next to the "Hud" that the mount holds)`
+		);
+	});
+
 	it("should list a pattern clash whose message names no patterns as it is", () => {
 		const [text] = printed([
 			errorDiagnostic(

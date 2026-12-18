@@ -5,8 +5,6 @@ stdout:
     require(game:GetService("ReplicatedStorage").Vendor.Lib)
   vendor/icon.png -> mounted · the tree mounts it at ReplicatedStorage/Vendor
   docs/readme.txt -> outside the source paths
-stderr:
-  note: docs/readme.txt: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
 
 $ rogen where vendor/Lib.luau vendor/icon.png docs/readme.txt --json
 exit 0

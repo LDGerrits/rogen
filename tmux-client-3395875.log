@@ -1,0 +1,67 @@
+1797454515.848309 client started (3395875): version 3.6, socket /tmp/tmux-1000/audit, protocol 8
+1797454515.848342 on Linux 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026
+1797454515.848345 using libevent 2.1.12-stable poll
+1797454515.848347 using ncurses 6.6 20251231
+1797454515.848360 flags are 0x18010000
+1797454515.848371 socket is /tmp/tmux-1000/audit
+1797454515.848382 trying connect
+1797454515.848422 add peer 0x7651c6a720e0: 6 ((nil))
+1797454515.848461 sending message 111 to peer 0x7651c6a720e0 (8 bytes)
+1797454515.848463 sending message 111 to peer 0x7651c6a720e0 (8 bytes)
+1797454515.848465 sending message 101 to peer 0x7651c6a720e0 (15 bytes)
+1797454515.848467 sending message 109 to peer 0x7651c6a720e0 (4 bytes)
+1797454515.848469 sending message 102 to peer 0x7651c6a720e0 (1 bytes)
+1797454515.848471 sending message 108 to peer 0x7651c6a720e0 (59 bytes)
+1797454515.848473 sending message 104 to peer 0x7651c6a720e0 (0 bytes)
+1797454515.848475 sending message 110 to peer 0x7651c6a720e0 (0 bytes)
+1797454515.848477 sending message 107 to peer 0x7651c6a720e0 (4 bytes)
+1797454515.848479 sending message 105 to peer 0x7651c6a720e0 (16 bytes)
+1797454515.848481 sending message 105 to peer 0x7651c6a720e0 (27 bytes)
+1797454515.848483 sending message 105 to peer 0x7651c6a720e0 (28 bytes)
+1797454515.848485 sending message 105 to peer 0x7651c6a720e0 (24 bytes)
+1797454515.848487 sending message 105 to peer 0x7651c6a720e0 (23 bytes)
+1797454515.848488 sending message 105 to peer 0x7651c6a720e0 (35 bytes)
+1797454515.848490 sending message 105 to peer 0x7651c6a720e0 (60 bytes)
+1797454515.848492 sending message 105 to peer 0x7651c6a720e0 (19 bytes)
+1797454515.848494 sending message 105 to peer 0x7651c6a720e0 (19 bytes)
+1797454515.848496 sending message 105 to peer 0x7651c6a720e0 (10 bytes)
+1797454515.848497 sending message 105 to peer 0x7651c6a720e0 (63 bytes)
+1797454515.848499 sending message 105 to peer 0x7651c6a720e0 (12 bytes)
+1797454515.848501 sending message 105 to peer 0x7651c6a720e0 (66 bytes)
+1797454515.848503 sending message 105 to peer 0x7651c6a720e0 (37 bytes)
+1797454515.848505 sending message 105 to peer 0x7651c6a720e0 (13 bytes)
+1797454515.848506 sending message 105 to peer 0x7651c6a720e0 (15 bytes)
+1797454515.848508 sending message 105 to peer 0x7651c6a720e0 (33 bytes)
+1797454515.848510 sending message 105 to peer 0x7651c6a720e0 (13 bytes)
+1797454515.848512 sending message 105 to peer 0x7651c6a720e0 (34 bytes)
+1797454515.848514 sending message 105 to peer 0x7651c6a720e0 (149 bytes)
+1797454515.848515 sending message 105 to peer 0x7651c6a720e0 (31 bytes)
+1797454515.848517 sending message 105 to peer 0x7651c6a720e0 (26 bytes)
+1797454515.848519 sending message 105 to peer 0x7651c6a720e0 (47 bytes)
+1797454515.848521 sending message 105 to peer 0x7651c6a720e0 (20 bytes)
+1797454515.848523 sending message 105 to peer 0x7651c6a720e0 (9 bytes)
+1797454515.848524 sending message 105 to peer 0x7651c6a720e0 (11 bytes)
+1797454515.848526 sending message 105 to peer 0x7651c6a720e0 (8 bytes)
+1797454515.848528 sending message 105 to peer 0x7651c6a720e0 (44 bytes)
+1797454515.848530 sending message 105 to peer 0x7651c6a720e0 (16 bytes)
+1797454515.848532 sending message 105 to peer 0x7651c6a720e0 (54 bytes)
+1797454515.848533 sending message 105 to peer 0x7651c6a720e0 (31 bytes)
+1797454515.848535 sending message 105 to peer 0x7651c6a720e0 (31 bytes)
+1797454515.848537 sending message 105 to peer 0x7651c6a720e0 (8 bytes)
+1797454515.848539 sending message 105 to peer 0x7651c6a720e0 (68 bytes)
+1797454515.848541 sending message 105 to peer 0x7651c6a720e0 (439 bytes)
+1797454515.848543 sending message 105 to peer 0x7651c6a720e0 (54 bytes)
+1797454515.848545 sending message 105 to peer 0x7651c6a720e0 (16 bytes)
+1797454515.848546 sending message 105 to peer 0x7651c6a720e0 (40 bytes)
+1797454515.848548 sending message 105 to peer 0x7651c6a720e0 (61 bytes)
+1797454515.848550 sending message 105 to peer 0x7651c6a720e0 (16 bytes)
+1797454515.848552 sending message 106 to peer 0x7651c6a720e0 (0 bytes)
+1797454515.848596 cmd_pack_argv: argv[0]=new-session
+1797454515.848607 cmd_pack_argv: argv[1]=-d
+1797454515.848608 cmd_pack_argv: argv[2]=-s
+1797454515.848610 cmd_pack_argv: argv[3]=v
+1797454515.848611 cmd_pack_argv: argv[4]=bash
+1797454515.848613 sending message 200 to peer 0x7651c6a720e0 (29 bytes)
+1797454515.848615 client loop enter
+1797454515.849624 peer 0x7651c6a720e0 message 203
+1797454515.849629 client loop exit

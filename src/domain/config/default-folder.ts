@@ -9,11 +9,15 @@ export class DefaultFolder implements PickedFolder {
 	constructor(
 		readonly directory: string,
 		private readonly discovery: ConfigDiscovery,
-		private state: DefaultFolderState
+		private state: DefaultFolderState,
+		private current?: string
 	) {}
 
 	async list(): Promise<readonly string[]> {
-		const [config] = await this.discovery.defaultConfigs(this.directory);
+		const configs = await this.discovery.defaultConfigs(this.directory);
+		const config =
+			configs.find((file) => file === this.current) ?? configs[0];
+		this.current = config;
 		if (config) this.state = "configured";
 		if (this.state === "configured") return config ? [config] : [];
 		const project = await this.discovery.adoptable(this.directory);

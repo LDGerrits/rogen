@@ -1,0 +1,16 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 1
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - error: Workspace/Map is gone from the place, but the tree of the config defines it. Remove its node from the tree, then run syncback again. (syncback.removedFromProjectFile)
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Hit: ModuleScript  <- src/Combat/Server/Hit.luau
+  Workspace: Workspace
+    Map: Folder

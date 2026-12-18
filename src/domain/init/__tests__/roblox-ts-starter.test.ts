@@ -2,6 +2,7 @@ import path from "path";
 import { jest } from "@jest/globals";
 import { ResultError, ok } from "../../../base/result.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
+import { cleanProcess } from "../../../platform/environment/__tests__/clean-process.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
@@ -154,7 +155,11 @@ describe("a new roblox-ts project", () => {
 	});
 
 	const serviceFor = () => {
-		const environmentService = new NativeEnvironmentService({}, directory);
+		const environmentService = new NativeEnvironmentService(
+			{},
+			directory,
+			cleanProcess
+		);
 		return initServiceOf(
 			fileSystem,
 			new MockPromptService([], false),

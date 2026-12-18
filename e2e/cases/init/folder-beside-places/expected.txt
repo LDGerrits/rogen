@@ -7,9 +7,10 @@ stdout:
   Wrote lobby.project.json.
   Next steps
     Run:
-      rogen serve lobby
+      rogen serve lobby --json
     In Studio, press Connect in the Rojo plugin.
     See README.md for routes, the tree and adding a place.
+    'rogen serve' keeps running, so start it in the background.
   Wrote 8 files.
 
 $ rogen init lobby --non-interactive --skip-git
@@ -20,12 +21,13 @@ stdout:
   Defaults: luau, a single place, the Greeter sample, agent rules. See 'rogen init --help' to change them.
   Wrote lobby/default.project.json.
   Next steps
-    In each terminal, start in the project folder:
+    Start in the project folder:
       cd lobby
     Run:
-      rogen serve
+      rogen serve --json
     In Studio, press Connect in the Rojo plugin.
     See README.md for routes and the tree.
+    'rogen serve' keeps running, so start it in the background.
   Wrote 6 files.
 
 written:

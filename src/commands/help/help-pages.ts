@@ -261,10 +261,12 @@ export class HelpPages {
 			const { codes } = HelpDocument.codes(target.prefix);
 			const codeWidth = Math.max(...codes.map(({ code }) => code.length));
 			const indent = " ".repeat(codeWidth + 2);
+			const labels = codes.map(({ severities }) => severities.join("/"));
+			const labelWidth = Math.max(...labels.map(({ length }) => length));
 			return codes
-				.map(({ code, severity, summary }) =>
+				.map(({ code, summary }, at) =>
 					wrapped(
-						`${severity === "error" ? "error  " : "warning"} ${summary}`,
+						`${labels[at].padEnd(labelWidth)} ${summary}`,
 						WIDTH - codeWidth - 2
 					)
 						.map((line, index) =>
@@ -293,20 +295,28 @@ export class HelpPages {
 		if (isCode(target)) codes.forEach((code) => add(code, code));
 		else {
 			[...this.commands.keys()].forEach((name) => add(name, name));
+			DocTopics.NAMES.forEach((name) => add(name, name));
 			codes.forEach((code) =>
 				add(code.slice(code.indexOf(".") + 1), code)
 			);
 		}
-		const what = isCode(target) ? "diagnostic code" : "command";
+		const what = isCode(target)
+			? "diagnostic code"
+			: "command, topic or code";
 		const closest = closestMatch(target, named.keys());
 		const suggestion = closest && named.get(closest);
+		const prefix = codes.some((code) =>
+			code.toLowerCase().startsWith(`${target.toLowerCase()}.`)
+		);
 		return new UsageError(
 			`Unknown ${what} "${target}".`,
-			suggestion
-				? `Did you mean 'rogen help ${suggestion}'?`
-				: isCode(target)
-					? "Run 'rogen help codes' to see every code."
-					: "Run 'rogen help' to see the commands."
+			prefix
+				? `Run 'rogen help codes ${target.toLowerCase()}' for the codes that start with it.`
+				: suggestion
+					? `Did you mean 'rogen help ${suggestion}'?`
+					: isCode(target)
+						? "Run 'rogen help codes' to see every code."
+						: "Run 'rogen help' to see the commands, or 'rogen help codes' for the codes."
 		);
 	}
 }

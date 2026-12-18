@@ -17,6 +17,10 @@ function asPlainText(markdown: string): string {
 				: line
 						.replace(/\[([^\]]+)\]\(#[^)]+\)/g, "$1")
 						.replace(/\[([^\]]+)\]\((\/[^)]+)\)/g, `$1 (${SITE}$2)`)
+						.replace(
+							/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
+							"$1 ($2)"
+						)
 		);
 	}
 	return lines.join("\n").trim();

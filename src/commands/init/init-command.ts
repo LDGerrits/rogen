@@ -1,3 +1,4 @@
+import { withServeInBackground } from "./with-serve-in-background.js";
 import { CancelledError, UsageError } from "../../base/errors.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { Result, err, ok } from "../../base/result.js";
@@ -60,7 +61,8 @@ const InitOptions = [
 	{
 		name: "language",
 		type: "string",
-		placeholder: "id",
+		values: ["luau", "roblox-ts"],
+		anyCase: true,
 		description:
 			"The language: luau or roblox-ts. Detected from the folder when not given. For roblox-ts in a folder with no code, package.json or tsconfig.json, init first runs 'npm create roblox-ts', which needs npm and the network.",
 	},
@@ -101,7 +103,7 @@ function choicesOf(
 		skipGit: options["skip-git"],
 		agentRules: options["agent-rules"],
 		agentHook: options["agent-hook"],
-		language: options.language,
+		language: options.language?.toLowerCase(),
 		sample: options.sample,
 		places: options.places,
 	};
@@ -160,7 +162,8 @@ registerCommand(
 					)
 				);
 			const initService = accessor.get(InitService);
-			const { cwd } = accessor.get(EnvironmentService);
+			const environment = accessor.get(EnvironmentService);
+			const { cwd } = environment;
 			const configService = accessor.get(ConfigService);
 			const writeService = accessor.get(WriteService);
 			const instantiationService = accessor.get(InstantiationService);
@@ -202,8 +205,16 @@ registerCommand(
 				log.intro();
 			}
 			if (planned.isErr()) return planned;
-			const plan = planned.value;
-			if (!plan) return err(new CancelledError("init cancelled."));
+			if (!planned.value)
+				return err(new CancelledError("init cancelled."));
+			const plan = environment.isPlain
+				? {
+						...planned.value,
+						nextSteps: withServeInBackground(
+							planned.value.nextSteps
+						),
+					}
+				: planned.value;
 			const checked = await initService.check(plan);
 			if (checked.isErr()) return checked;
 			if (dryRun && checked.value.length > 0)

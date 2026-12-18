@@ -3,7 +3,7 @@ exit 1
 stdout: (not shown)
 stderr:
   error: default.project.json · not written
-  src/Net@client@server - error: "@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
+  src/Net@client@server - error: "@client" does nothing here: a name takes one @, and "@server" routes this folder. Remove "@client", or remove "@server" to route it by "@client". (route.ignoredAt)
   src/server/@client - error: "@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
   src/server/Net/@client - error: "@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
   src/server/Store/init@client.luau - error: "@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
@@ -25,7 +25,7 @@ stdout:
             "file": "<dir>/src/Net@client@server",
             "severity": "error",
             "code": "route.ignoredAt",
-            "message": "\"@client\" does nothing here: the \"server\" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in \"server\".",
+            "message": "\"@client\" does nothing here: a name takes one @, and \"@server\" routes this folder. Remove \"@client\", or remove \"@server\" to route it by \"@client\".",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-ignoredat"
           },
           {
@@ -75,7 +75,7 @@ stdout:
   src/server/Util@client.luau -> ServerScriptService/Util@client · route server (folder)
     error: "@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
 stderr:
-  src/Net@client@server - error: "@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
+  src/Net@client@server - error: "@client" does nothing here: a name takes one @, and "@server" routes this folder. Remove "@client", or remove "@server" to route it by "@client". (route.ignoredAt)
   src/server/@client - error: "@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
   src/server/Net/@client - error: "@client" does nothing here: the "server" route already governs this folder. Move the folder out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
   src/server/Store/init@client.luau - error: "@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server". (route.ignoredAt)

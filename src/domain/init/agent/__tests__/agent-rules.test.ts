@@ -41,6 +41,24 @@ describe("AgentRules", () => {
 		);
 	});
 
+	it("should refresh the first block and drop the later ones", async () => {
+		await write("AGENTS.md", `# Team\n\n${OLD}\nMore.\n\n${OLD}\nEnd.\n`);
+
+		await rules.refresh(root);
+
+		expect(await read("AGENTS.md")).toBe(
+			`# Team\n\n${agentBlock}\nMore.\n\n\nEnd.\n`
+		);
+	});
+
+	it("should drop a later block that is current", async () => {
+		await write("AGENTS.md", `${agentBlock}\n${agentBlock}`);
+
+		await rules.refresh(root);
+
+		expect(await read("AGENTS.md")).toBe(`${agentBlock}\n`);
+	});
+
 	it("should replace the block, not the text after a stray opening marker", async () => {
 		await write("AGENTS.md", `# P\n<!-- rogen -->\nmy notes\n\n${OLD}`);
 

@@ -669,7 +669,7 @@ describe("CoreServeService", () => {
 				"/repo/default.rogen.json"
 			);
 			expect(error.diagnostics[0].message).toBe(
-				"Port 34900 is held by another process. Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'."
+				"Port 34900 is held by another process. Stop it, change the servePort in default.rogen.json, or run 'rogen serve --port <port>'."
 			);
 		});
 
@@ -1605,7 +1605,7 @@ describe("CoreServeService", () => {
 
 				expect(spawnedProjects()).toEqual(["default.project.json"]);
 				expect(changes).toEqual([
-					"refused repo: Port 34901 is held by another process. Stop it, set a servePort in default.rogen.json, or run 'rogen serve --port <port>'.",
+					"refused repo: Port 34901 is held by another process. Stop it, change the servePort in default.rogen.json, or run 'rogen serve --port <port>'.",
 				]);
 			});
 
@@ -1621,7 +1621,7 @@ describe("CoreServeService", () => {
 				]);
 				expect(changes).toEqual([
 					"retired repo (removed)",
-					"refused Lobby: Port 34900 is held by another process. Stop it, set a servePort in default.rogen.jsonc, or run 'rogen serve --port <port>'.",
+					"refused Lobby: Port 34900 is held by another process. Stop it, change the servePort in default.rogen.jsonc, or run 'rogen serve --port <port>'.",
 				]);
 			});
 

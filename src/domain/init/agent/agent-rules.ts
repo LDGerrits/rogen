@@ -16,9 +16,13 @@ import { hookScript } from "./hook-script.js";
 function refreshedRules(text: string): string | undefined {
 	const eol = text.includes("\r\n") ? "\r\n" : "\n";
 	const current = agentBlock.replaceAll("\n", eol);
-	const match = RULES_BLOCK.exec(text);
-	if (!match || match[0] === current) return undefined;
-	return `${text.slice(0, match.index)}${current}${text.slice(match.index + match[0].length)}`;
+	let first = true;
+	const refreshed = text.replace(new RegExp(RULES_BLOCK.source, "g"), () => {
+		if (!first) return "";
+		first = false;
+		return current;
+	});
+	return refreshed === text ? undefined : refreshed;
 }
 
 function refreshedScript(text: string): string | undefined {

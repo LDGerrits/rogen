@@ -15,6 +15,8 @@ export interface OptionDescriptor {
 	readonly multiple?: boolean;
 	readonly negation?: "also" | "only";
 	readonly values?: readonly string[];
+	/** Whether a value is taken in any case, and then read in lower case. */
+	readonly anyCase?: boolean;
 	readonly placeholder?: string;
 	readonly default?: string;
 	readonly description: string;
@@ -180,7 +182,7 @@ const isNegated = (token: OptionToken): boolean =>
 	token.rawName.startsWith("--no-") && token.rawName !== `--${token.name}`;
 
 function unknownOption(
-	{ name, rawName }: OptionToken,
+	{ rawName }: OptionToken,
 	options: readonly OptionDescriptor[],
 	owners: readonly string[],
 	command: string | undefined
@@ -200,15 +202,24 @@ function unknownOption(
 					`${joinedWithAnd(owners)} ${many ? "take" : "takes"} it.`
 				);
 	}
-	const suggestion = rawName.startsWith("--")
+	const closest = rawName.startsWith("--")
 		? closestMatch(
-				name,
+				rawName.slice(2).replace(/^no-/, ""),
 				options.map((option) => option.name)
 			)
 		: undefined;
+	const match = options.find((option) => option.name === closest);
+	const suggestion =
+		match &&
+		(match.negation === "only" ||
+			(match.negation !== undefined && rawName.startsWith("--no-")))
+			? `no-${match.name}`
+			: match?.name;
 	return new UsageError(
 		`Unknown option '${rawName}'.`,
-		suggestion ? `Did you mean '--${suggestion}'?` : help
+		suggestion && `--${suggestion}` !== rawName
+			? `Did you mean '--${suggestion}'?`
+			: help
 	);
 }
 
@@ -267,7 +278,9 @@ function findOptionProblem(
 			option.type === "string" &&
 			option.values &&
 			token.value !== undefined &&
-			!option.values.includes(token.value)
+			!option.values.includes(
+				option.anyCase ? token.value.toLowerCase() : token.value
+			)
 		) {
 			return new UsageError(
 				`'${token.value}' is not a value of '${token.rawName}'.`,

@@ -27,14 +27,14 @@ export const rojoEntryShape = (command: RojoTarget["command"]) =>
 		"RojoEntry",
 		S.object({
 			command: S.enum(command),
+			output: S.optional(S.string),
+			plugin: S.optional(S.string),
 			outcome: S.enum(
 				command === "upload" ? "uploaded" : "built",
 				"failed",
 				"notRun"
 			),
 			projectFile: S.nullable(S.string),
-			output: S.optional(S.string),
-			plugin: S.optional(S.string),
 			messages: rojoMessagesShape,
 			diagnostics: S.optional(S.array(diagnosticShape)),
 			error: S.optional(errorShape),
@@ -53,10 +53,10 @@ export interface RojoTarget {
 
 export interface RojoEntry {
 	readonly command: RojoTarget["command"];
-	readonly outcome: "built" | "uploaded" | "failed" | "notRun";
-	readonly projectFile: string | null;
 	readonly output?: string;
 	readonly plugin?: string;
+	readonly outcome: "built" | "uploaded" | "failed" | "notRun";
+	readonly projectFile: string | null;
 	readonly messages: readonly ServerMessageJson[];
 	readonly diagnostics?: readonly DiagnosticJson[];
 	readonly error?: ErrorJson;

@@ -93,6 +93,11 @@ error init.configExists at <dir>/default.rogen.json
 == ran"
 `;
 
+exports[`CoreInitService plans init/agent-hook-from-running-agent should plan 1`] = `
+"changes from the plan of init/sample-luau
+"
+`;
+
 exports[`CoreInitService plans init/agent-hook-no-coding-agent should plan 1`] = `
 "changes from the plan of init/sample-luau
 @@ after   language = "luau" (--language)

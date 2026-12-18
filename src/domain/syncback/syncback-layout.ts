@@ -8,6 +8,7 @@ import {
 } from "../write/write-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { configStem } from "../config/config.js";
+import { RojoFile } from "../rojo/rojo.js";
 import { rojoPathTarget } from "../rojo/rojo-project.js";
 
 export type Style = "folder" | "suffix" | "marker" | "pattern" | "fallback";
@@ -164,6 +165,24 @@ export class SyncbackLayout {
 		return this.placed.find((file) => isSameJson(file.instancePath, node));
 	}
 
+	/**
+	 * The folder whose init script makes this instance, with every instance
+	 * that folder's `init.meta.json` also sets.
+	 */
+	initFolderMaking(
+		node: readonly string[]
+	): { folder: string; instances: (readonly string[])[] } | undefined {
+		const maker = this.fileMaking(node);
+		if (
+			!maker ||
+			!SyncbackLayout.makesItsFolder(maker) ||
+			!RojoFile.INIT_FILES.has(path.posix.basename(maker.source))
+		)
+			return undefined;
+		const folder = path.posix.dirname(maker.source);
+		return { folder, instances: this.instancesMadeBy(folder) };
+	}
+
 	featureMaking(
 		node: readonly string[]
 	): { folder: string; instances: (readonly string[])[] } | undefined {
@@ -179,6 +198,10 @@ export class SyncbackLayout {
 		);
 		if (folders.size !== 1) return undefined;
 		const [folder] = folders;
+		return { folder, instances: this.instancesMadeBy(folder) };
+	}
+
+	private instancesMadeBy(folder: string): (readonly string[])[] {
 		const instances: (readonly string[])[] = [];
 		for (const file of this.placed)
 			for (const made of file.folderNodes ?? [])
@@ -189,7 +212,7 @@ export class SyncbackLayout {
 					)
 				)
 					instances.push(made.instancePath);
-		return { folder, instances };
+		return instances;
 	}
 
 	folderNameFor(route: string): string {

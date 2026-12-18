@@ -365,6 +365,21 @@ describe("Router", () => {
 				]);
 			});
 
+			it("should call a default.project.json a project file, which has no script to rename", async () => {
+				await write("src/client/default.project.json");
+
+				const result = await route();
+
+				expect(
+					result.isErr() &&
+						result.error.diagnostics.map(({ message }) => message)
+				).toEqual([
+					expect.stringMatching(
+						/^a project file named default\.project\.json becomes its folder, but .* never becomes an instance\. Move it into a folder of its own\.$/
+					),
+				]);
+			});
+
 			it("should say an init script of a ^ folder was hoisted", async () => {
 				await write(
 					"src/K/^Net/init.luau",
@@ -1021,9 +1036,9 @@ describe("Router", () => {
 					.warnings.filter(({ code }) => code === "route.unrouted");
 
 				expect(warnings.map(({ message }) => message)).toEqual([
-					`matched no route, so it is left out. Move it into a routing folder such as ${abs("src/Server")}, end its name with @Server, or declare a "*" route.`,
-					`matched no route, so it is left out. Move it into a routing folder such as ${abs("src/Shop/Server")}, end its name with @Server, or declare a "*" route.`,
-					`matched no route, so it is left out. Move it into a routing folder such as ${abs("src/Shop/Server")}, end its name with @Server, or declare a "*" route.`,
+					`matched no route, so it is left out. Move it into a routing folder such as ${abs("src/Server")}, ${abs("src/Client")} or ${abs("src/Shared")}, end its name with @Server, @Client or @Shared, or declare a "*" route.`,
+					`matched no route, so it is left out. Move it into a routing folder such as ${abs("src/Shop/Server")}, ${abs("src/Shop/Client")} or ${abs("src/Shop/Shared")}, end its name with @Server, @Client or @Shared, or declare a "*" route.`,
+					`matched no route, so it is left out. Move it into a routing folder such as ${abs("src/Shop/Server")}, ${abs("src/Shop/Client")} or ${abs("src/Shop/Shared")}, end its name with @Server, @Client or @Shared, or declare a "*" route.`,
 				]);
 			});
 

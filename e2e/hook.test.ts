@@ -179,6 +179,15 @@ const available = gitPath !== "";
 		]);
 	});
 
+	it("should run the check for a turn that only deleted a file", () => {
+		fs.rmSync(path.join(dir, "project/src/Old.client.luau"));
+
+		const deleted = stop();
+
+		expect(deleted.reply?.decision).toBe("block");
+		expect(deleted.report).toHaveLength(1);
+	});
+
 	it("should report a warning again once it is fixed and made again", () => {
 		write("src/Buy.client.luau");
 		expect(stop().report).toHaveLength(1);

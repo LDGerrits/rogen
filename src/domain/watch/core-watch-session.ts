@@ -15,6 +15,7 @@ import {
 	FileChange,
 	FileChangeType,
 } from "../../platform/file-system/file-changes.js";
+import { isDirectoryType } from "../../platform/file-system/file-system-service.js";
 import {
 	IndexService,
 	Listing,
@@ -72,6 +73,14 @@ export class CoreWatchSession
 			new ChangeBatcher({ burstThreshold: Infinity })
 		);
 		this.plan = new WatchPlan(this.selection.configs);
+		for (const entry of this.selection.entries)
+			if (entry.status === "broken")
+				this.notices.push({
+					kind: "broken",
+					file: entry.file,
+					errors: entry.errors,
+					keptLastValid: false,
+				});
 	}
 
 	get configs(): readonly ResolvedConfig[] {
@@ -502,7 +511,9 @@ export class CoreWatchSession
 		void this.announce(
 			{
 				kind: "change",
-				sourceFiles: sourceChanges.length,
+				sourceFiles: sourceChanges.filter(
+					({ fileType }) => !isDirectoryType(fileType)
+				).length,
 				configFiles,
 				reloaded: reloaded.length > 0,
 			},

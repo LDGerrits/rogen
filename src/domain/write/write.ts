@@ -508,12 +508,14 @@ const GROUPS: Readonly<Record<string, DiagnosticGroup>> = {
 		tail: () => WHERE_SCRIPTS_RUN,
 	},
 	"tree.runContextTarget": {
+		item: (message) => message.split(",")[0],
 		headline: (count) =>
 			`emitLegacyScripts: false makes ${either(count, "a client script", "client scripts")} in StarterPlayerScripts or StarterCharacterScripts ${either(count, "a Script", "Scripts")} with RunContext Client, which ${either(count, "runs", "run")} twice there:`,
 		tail: () =>
 			"Route client scripts to ReplicatedStorage, or remove emitLegacyScripts from the config.",
 	},
 	"tree.mountClash": {
+		item: (message) => message.split(", so Rojo")[0],
 		headline: (count) =>
 			`${count} ${either(count, "file sits", "files sit")} next to an instance of the same name that a mount of the tree holds, so Rojo builds two of ${either(count, "it", "each")}:`,
 		tail: (count) =>

@@ -179,9 +179,11 @@ export class ServePorts {
 		const serve = `${commandWith("rogen serve", await this.configService.referenceTo(config.file, this.cwd))} --port`;
 		const command = `${serve} ${free ?? "<port>"}${rest}`;
 		const stop =
-			this.port.unwrapOr(undefined) === undefined
-				? `Stop it, set a servePort in ${this.nameOf(config)}, or`
-				: "Stop it or";
+			this.port.unwrapOr(undefined) !== undefined
+				? "Stop it or"
+				: config.project?.servePort === address.port
+					? `Stop it, change the servePort in ${this.nameOf(config)}, or`
+					: `Stop it, set a servePort in ${this.nameOf(config)}, or`;
 		return errorDiagnostic(
 			"serve.portTaken",
 			{ resource: config.file },

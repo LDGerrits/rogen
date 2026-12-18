@@ -6,7 +6,7 @@ import { CoreToolchainService } from "../../toolchain/core-toolchain-service.js"
 import path from "path";
 import { ResultError, err, ok } from "../../../base/result.js";
 import { UsageError } from "../../../base/errors.js";
-import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
+import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import {
 	ACCEPT_DEFAULT,
@@ -104,9 +104,22 @@ describe("CoreInitService", () => {
 
 	const serviceFor = (
 		promptService: PromptService = new MockPromptService([], false),
-		cwd = directory
+		cwd = directory,
+		variables: Record<string, string> = {}
 	) => {
-		const environmentService = new NativeEnvironmentService({}, cwd);
+		const environmentService = new MockEnvironmentService(
+			cwd,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			variables
+		);
 		const service = initServiceOf(
 			fileSystem,
 			promptService,
@@ -914,6 +927,28 @@ describe("CoreInitService", () => {
 				},
 			]);
 		});
+
+		it.each([
+			["CLAUDECODE", ".claude/settings.json", "CLAUDE.md"],
+			["GEMINI_CLI", ".gemini/settings.json", "GEMINI.md"],
+			["CODEX_SANDBOX", ".codex/hooks.json", "AGENTS.md"],
+		])(
+			"should count the running agent (%s) as one in use",
+			async (variable, settings, ownFile) => {
+				const plan = (
+					await serviceFor(
+						new MockPromptService([], false),
+						directory,
+						{ [variable]: "1" }
+					).plan({ choices: { agentHook: true } })
+				).unwrap();
+
+				expect(names(plan)).toContain(settings);
+				expect(names(plan)).toContain(SCRIPT);
+				expect(plan?.warnings).toEqual([]);
+				expect(names(plan)).toContain(ownFile);
+			}
+		);
 
 		it("should fail beside a config when the hook is all that was asked and no coding agent is found", async () => {
 			await write("default.rogen.json", "{}");
@@ -2799,6 +2834,17 @@ describe("CoreInitService", () => {
 	});
 
 	describe("a folder named on the command line", () => {
+		it("should refuse a name that is a file, saying init needs a folder", async () => {
+			await write("afile", "");
+
+			const result = await serviceFor().plan({ place: "afile" });
+
+			expect(result.isErr() && result.error).toMatchObject({
+				message:
+					"\"afile\" is a file, and init needs a folder. Name a folder, such as 'rogen init my-game'.",
+			});
+		});
+
 		it("should start a project there, and make the folder", async () => {
 			const plan = (
 				await serviceFor().plan({ place: "newproj" })
@@ -2809,6 +2855,49 @@ describe("CoreInitService", () => {
 			expect(
 				await fileSystem.exists(path.join(directory, "newproj"))
 			).toBe(false);
+		});
+
+		it("should refuse a folder inside a source path of a config above it", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+
+			const planned = await serviceFor().plan({ place: "src/inner" });
+
+			expect(planned.isErr() && planned.error).toBeInstanceOf(UsageError);
+			expect(planned.isErr() && planned.error.message).toContain(
+				"src/inner is inside a source path of default.rogen.json"
+			);
+		});
+
+		it("should refuse the working folder when it is inside a source path", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+
+			const planned = await serviceFor(
+				new MockPromptService([], false),
+				path.join(directory, "src")
+			).plan();
+
+			expect(planned.isErr() && planned.error.message).toContain(
+				". is inside a source path"
+			);
+		});
+
+		it("should start a project in a folder beside the source paths of a config above it", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+
+			expect((await serviceFor().plan({ place: "inner" })).isOk()).toBe(
+				true
+			);
 		});
 
 		it("should name the folder after the project it starts", async () => {
@@ -3366,6 +3455,32 @@ describe("CoreInitService", () => {
 			expect(checked.isErr()).toBe(true);
 		});
 
+		it("should report a lifted project file's bad value against that file, not the config it would write", async () => {
+			await write(
+				"default.project.json",
+				JSON.stringify({ name: "x", tree: { $path: 3 } })
+			);
+			const service = serviceFor();
+			const plan = (await service.plan()).unwrap();
+
+			const checked = await service.check(plan!);
+
+			expect(
+				(checked as ResultError<DiagnosticsError>).error.diagnostics
+			).toMatchObject([
+				{
+					code: "init.projectUnreadable",
+					resource: path.join(directory, "default.project.json"),
+					message:
+						'this is not a valid project file, so it can\'t be lifted: "tree.$path": expected a string or an object, found a number. Fix the file, or move it away to start a new project.',
+				},
+			]);
+			expect(
+				(checked as ResultError<DiagnosticsError>).error.diagnostics[0]
+					.position
+			).toBeUndefined();
+		});
+
 		it("should check the project with the files it plans in place", async () => {
 			const service = serviceFor();
 			const plan = (
@@ -3425,6 +3540,24 @@ describe("CoreInitService", () => {
 				"Failed to write src/.gitkeep: disk full"
 			);
 			expect(onWritten).not.toHaveBeenCalled();
+		});
+
+		it("should name the file from the folder init ran in, not the folder it starts", async () => {
+			jest.spyOn(fileSystem, "writeFile").mockRejectedValue(
+				new Error("disk full")
+			);
+			const plan = (
+				await serviceFor().plan({
+					place: "newproj",
+					choices: { sample: false },
+				})
+			).unwrap() as InitPlan;
+
+			const result = await serviceFor().write(plan, () => undefined);
+
+			expect((result as ResultError<Error>).error.message).toBe(
+				`Failed to write ${path.join("newproj", "src", ".gitkeep")}: disk full`
+			);
 		});
 
 		it("should create a directory that doesn't exist after the files, and report it", async () => {

@@ -15,7 +15,7 @@ interface PlacedMeta<T> extends MetaRequest<T> {
 }
 
 export function featureMetas<T>(
-	layout: SyncbackLayout,
+	layout: Pick<SyncbackLayout, "featureMaking">,
 	requests: readonly MetaRequest<T>[],
 	same: (a: T, b: T) => boolean,
 	isGone: (instance: readonly string[]) => boolean = () => false

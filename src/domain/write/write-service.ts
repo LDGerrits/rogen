@@ -185,10 +185,13 @@ export class LocatedDiagnosis {
 				? path.posix.dirname(resource)
 				: resource;
 		});
-		this.queried = new Set(located.queried);
+		const instanceFiles = located.instances.flatMap(({ files }) =>
+			files.map(({ source }) => source)
+		);
+		this.queried = new Set([...located.queried, ...instanceFiles]);
 		const targets = [
 			...located.files.map(({ source }) => source),
-			...located.queried,
+			...this.queried,
 		];
 		const renames = new Set(
 			located.instances.flatMap(({ fixes }) =>

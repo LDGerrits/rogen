@@ -420,6 +420,38 @@ describe("CoreConfigService", () => {
 			]);
 		});
 
+		it("should warn that an empty sourcePaths scans nothing", async () => {
+			await write("/repo/default.rogen.json", {
+				sourcePaths: [],
+				routes: { "*": "ReplicatedStorage/Shared" },
+			});
+
+			await start();
+
+			expect(warningsOf(0)).toMatchObject([
+				{
+					code: "config.emptySourcePaths",
+					message:
+						'"sourcePaths" is empty and the tree mounts nothing, so nothing is placed. Add the folders that hold your code, or remove "sourcePaths" to use "src".',
+				},
+			]);
+		});
+
+		it("should not warn about an empty sourcePaths when the tree mounts a folder", async () => {
+			await write("/repo/default.rogen.json", {
+				sourcePaths: [],
+				routes: { "*": "ReplicatedStorage/Shared" },
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Lib: { $path: "src" } },
+				},
+			});
+
+			await start();
+
+			expect(warningsOf(0)).toEqual([]);
+		});
+
 		it("should refuse routes under a root that is not a DataModel", async () => {
 			await write("/repo/default.rogen.json", {
 				tree: { $className: "Folder" },
