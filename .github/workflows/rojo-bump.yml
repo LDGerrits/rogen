@@ -1,0 +1,60 @@
+name: Rojo bump
+
+on:
+    schedule:
+        - cron: "0 7 * * *"
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    pull-requests: write
+
+jobs:
+    bump:
+        name: Open a pull request for a new Rojo release
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: Look for a newer release
+              id: release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  latest=$(gh api repos/rojo-rbx/rojo/releases/latest --jq .tag_name)
+                  latest=${latest#v}
+                  pinned=$(sed -n 's/.*PINNED = RojoVersion.of("\([0-9.]*\)").*/\1/p' src/domain/runner/rojo-server.ts)
+                  echo "latest=$latest" >> "$GITHUB_OUTPUT"
+                  echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+                  newest=$(printf '%s\n%s\n' "$pinned" "$latest" | sort -V | tail -n 1)
+                  if [ -n "$pinned" ] && [ "$newest" = "$latest" ] && [ "$latest" != "$pinned" ]; then
+                      echo "newer=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Open the pull request
+              if: steps.release.outputs.newer == 'true'
+              env:
+                  # A pull request opened with the default token does not start CI. Use a personal access token in ROJO_BUMP_TOKEN so it does.
+                  GH_TOKEN: ${{ secrets.ROJO_BUMP_TOKEN || github.token }}
+                  LATEST: ${{ steps.release.outputs.latest }}
+                  PINNED: ${{ steps.release.outputs.pinned }}
+              run: |
+                  branch="rojo-$LATEST"
+                  if gh pr list --head "$branch" --state all --json number --jq length | grep -qv '^0$'; then
+                      exit 0
+                  fi
+                  sed -i "s/rojo-rbx\/rojo@$PINNED/rojo-rbx\/rojo@$LATEST/" rokit.toml
+                  sed -i "s/PINNED = RojoVersion.of(\"$PINNED\")/PINNED = RojoVersion.of(\"$LATEST\")/" src/domain/runner/rojo-server.ts
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git switch -c "$branch"
+                  git commit -am "Pin Rojo $LATEST"
+                  git push origin "$branch"
+                  gh pr create --base main --head "$branch" \
+                      --title "Pin Rojo $LATEST" \
+                      --body "Rojo $LATEST is out: https://github.com/rojo-rbx/rojo/releases/tag/v$LATEST
+
+                  This pins it for \`rogen init\` and for CI, which runs the tests against it.
+
+                  Before merging, read the release notes and add a line to the changelog."
