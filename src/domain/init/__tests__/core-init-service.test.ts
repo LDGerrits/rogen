@@ -1,3 +1,4 @@
+import { RojoServer } from "../../runner/rojo-server.js";
 import { agentBlock } from "../agent/agent-block.js";
 import { hookScript } from "../agent/hook-script.js";
 import { PlannedFile } from "../../toolchain/toolchain.js";
@@ -1367,7 +1368,7 @@ describe("CoreInitService", () => {
 			expect(
 				plan?.files.find(({ fileName }) => fileName === "rokit.toml")
 					?.content
-			).toBe('[tools]\nrojo = "rojo-rbx/rojo@7.8.0"\n');
+			).toBe(`[tools]\nrojo = "rojo-rbx/rojo@${RojoServer.PINNED}"\n`);
 			expect(plan?.decided.map(({ question }) => question)).not.toContain(
 				"darklua"
 			);
@@ -2191,7 +2192,7 @@ describe("CoreInitService", () => {
 	});
 
 	describe("Rojo", () => {
-		const PIN = "rojo-rbx/rojo@7.8.0";
+		const PIN = `rojo-rbx/rojo@${RojoServer.PINNED}`;
 		const PLUGIN_LINE =
 			"Run 'rogen plugin install' to install Rojo's Studio plugin.";
 		const names = (plan: { files: readonly PlannedFile[] } | undefined) =>
@@ -2284,8 +2285,7 @@ describe("CoreInitService", () => {
 
 			expect(fileOf(plan, "foreman.toml")).toEqual({
 				fileName: "foreman.toml",
-				content:
-					'[tools]\nrojo = { github = "rojo-rbx/rojo", version = "7.8.0" }\n',
+				content: `[tools]\nrojo = { github = "rojo-rbx/rojo", version = "${RojoServer.PINNED}" }\n`,
 				addition: "Rojo's pin",
 			});
 			expect(plan?.nextSteps.setup[0]).toBe(

@@ -2,6 +2,7 @@ import { toShellWord } from "../../../base/path.js";
 import { jest } from "@jest/globals";
 import path from "path";
 import "../init-command.js";
+import { RojoServer } from "../../../domain/runner/rojo-server.js";
 import { commandHarness } from "../../__tests__/command-harness.js";
 import { CancelledError, UsageError } from "../../../base/errors.js";
 import { Result, ResultError, err } from "../../../base/result.js";
@@ -784,7 +785,7 @@ describe("init command", () => {
 			);
 
 			expect(await read("rokit.toml")).toEqual(
-				'[tools]\nrojo = "rojo-rbx/rojo@7.8.0"\n'
+				`[tools]\nrojo = "rojo-rbx/rojo@${RojoServer.PINNED}"\n`
 			);
 			expect(
 				processes.execs.filter(({ file }) => file === "/bin/rokit")
