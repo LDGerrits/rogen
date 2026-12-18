@@ -28,6 +28,7 @@ import {
 } from "./config-service.js";
 import { CoreConfigSelection, PickedFolder } from "./core-config-selection.js";
 import { DefaultFolder } from "./default-folder.js";
+import { HereFolder } from "./here-folder.js";
 import { ManagedConfig } from "./managed-config.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ConfigChecks } from "./config-checks.js";
@@ -151,15 +152,8 @@ export class CoreConfigService implements ConfigService {
 
 	async selectHere(): Promise<ReloadableSelection> {
 		const directory = this.environmentService.cwd;
-		return this.selectionOf(
-			await this.discovery.list(directory),
-			directory,
-			{
-				directory,
-				list: () => this.discovery.list(directory),
-				holds: isConfigFileName,
-			}
-		);
+		const folder = new HereFolder(directory, this.discovery);
+		return this.selectionOf(await folder.list(), directory, folder);
 	}
 
 	private async selectionOf(

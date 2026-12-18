@@ -133,6 +133,27 @@ describe("WriteValidator rules", () => {
 				]);
 			});
 
+			it("should say a folder does not help when the project's root is a DataModel", async () => {
+				await write("src/A.luau");
+				await fs.writeFile(
+					abs("src/default.project.json"),
+					'{ "name": "pkg", "tree": { "$className": "DataModel" } }'
+				);
+
+				const warnings = (await route())
+					.unwrap()
+					.warnings.filter(
+						({ code }) => code === "scan.nestedProject"
+					);
+
+				expect(warnings).toMatchObject([
+					{
+						message:
+							"this project's root is a DataModel, so ReplicatedStorage/shared/pkg becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths.",
+					},
+				]);
+			});
+
 			it("should not warn for a default.project.json in a folder, which becomes that folder", async () => {
 				expect(await nested("src/sub/default.project.json")).toEqual(
 					[]
@@ -171,6 +192,28 @@ describe("WriteValidator rules", () => {
 						resource: at("src", "pkg", "default.project.json"),
 						message:
 							"this project's root is a DataModel, so ReplicatedStorage/shared/pkg becomes a DataModel inside the game. Move the project and its config out of the source paths.",
+					},
+				]);
+			});
+
+			it("should warn for a named project file too, which Rojo mounts as well", async () => {
+				await write("src/pkg/src/P.luau");
+				await fs.writeFile(
+					abs("src/pkg/lib.project.json"),
+					'{ "name": "lib", "tree": { "$className": "DataModel" } }'
+				);
+
+				expect(
+					(await route())
+						.unwrap()
+						.warnings.filter(
+							({ code }) => code === "scan.nestedDataModel"
+						)
+				).toMatchObject([
+					{
+						resource: at("src", "pkg", "lib.project.json"),
+						message:
+							"this project's root is a DataModel, so ReplicatedStorage/shared/pkg/lib becomes a DataModel inside the game. Move the project and its config out of the source paths.",
 					},
 				]);
 			});
@@ -288,8 +331,80 @@ describe("WriteValidator rules", () => {
 				).toEqual([]);
 			});
 
-			it("should not warn for a named config, which Rojo never reads as a folder's project", async () => {
+			it("should not warn for a named config that writes no DataModel, which Rojo never reads as a folder's project", async () => {
 				expect(await unwritten("src/pkg/lobby.rogen.json")).toEqual([]);
+			});
+
+			it("should only say to move a named config that writes a DataModel", async () => {
+				await write("src/pkg/src/P.luau");
+				await fs.writeFile(
+					abs("src/pkg/lobby.rogen.json"),
+					'{ "routes": { "*": "ReplicatedStorage" } }'
+				);
+
+				const warnings = (await route())
+					.unwrap()
+					.warnings.filter(
+						({ code }) => code === "scan.unwrittenNestedConfig"
+					);
+
+				expect(warnings).toMatchObject([
+					{
+						resource: at("src", "pkg", "lobby.rogen.json"),
+						message:
+							"this config writes a project whose root is a DataModel, which would nest a DataModel inside this game. Move the config out of the source paths.",
+					},
+				]);
+			});
+
+			it("should leave a named config whose project file exists to the warning about that file", async () => {
+				await write("src/pkg/src/P.luau", "src/pkg/lobby.project.json");
+				await fs.writeFile(
+					abs("src/pkg/lobby.rogen.json"),
+					'{ "routes": { "*": "ReplicatedStorage" } }'
+				);
+
+				expect(
+					(await route())
+						.unwrap()
+						.warnings.filter(
+							({ code }) => code === "scan.unwrittenNestedConfig"
+						)
+				).toEqual([]);
+			});
+		});
+
+		describe("a file whose extension is not in lowercase", () => {
+			const advice = async (file: string) => {
+				await write(file);
+				return (await route())
+					.unwrap()
+					.warnings.filter(
+						({ code }) => code === "scan.extensionCase"
+					);
+			};
+
+			it("should give the name Rojo reads, with the @ key spelled as the route", async () => {
+				expect(await advice("src/Q@Server.LUAU")).toMatchObject([
+					{
+						message:
+							"Rojo reads an extension only in lowercase, so it ignores this file. Rename it to Q@server.luau.",
+						fixes: [
+							{
+								rename: {
+									from: at("src", "Q@Server.LUAU"),
+									to: at("src", "Q@server.luau"),
+								},
+							},
+						],
+					},
+				]);
+			});
+
+			it("should leave an @ word that is no route as it is", async () => {
+				expect(await advice("src/Q@Other.LUAU")).toMatchObject([
+					{ message: expect.stringContaining("Q@Other.luau.") },
+				]);
 			});
 		});
 
@@ -679,11 +794,17 @@ describe("WriteValidator rules", () => {
 			});
 
 			it.each([
-				[{ suffix: ".srv.lua" }, ' (".srv.lua")'],
-				[{}, ""],
+				[
+					{ suffix: ".srv.lua" },
+					`the suffix of its sync rule (".srv.lua") doesn't spell ".server", so it routes nothing here`,
+				],
+				[
+					{},
+					`its sync rule has no suffix, so the name keeps ".server" and nothing routes by it here`,
+				],
 			])(
-				"should name the sync rule's suffix when it does not spell .server",
-				async (extra, named) => {
+				"should name the sync rule's suffix, or its lack, as why .server routes nothing",
+				async (extra, why) => {
 					await write("src/shared/Boot.srv.lua");
 
 					expect(
@@ -701,7 +822,7 @@ describe("WriteValidator rules", () => {
 						})
 					).toMatchObject([
 						{
-							message: `a Script never runs in ReplicatedStorage: the "shared" route governs this file, and the suffix of its sync rule${named} doesn't spell ".server", so it routes nothing here`,
+							message: `a Script never runs in ReplicatedStorage: the "shared" route governs this file, and ${why}`,
 						},
 					]);
 				}

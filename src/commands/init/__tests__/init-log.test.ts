@@ -209,6 +209,7 @@ describe("InitLog", () => {
 				true
 			)
 		).toEqual([
+			"info: Writes   nothing",
 			"success: Would initialize a git repository.",
 			"success: Would rename a.json to b.json.",
 			"success: Would add x to .gitignore.",
@@ -223,6 +224,7 @@ describe("InitLog", () => {
 
 		expect(writtenLines([file])).toEqual([]);
 		expect(writtenLines([file], true)).toEqual([
+			"info: Writes   nothing",
 			"success: Would create a.json.",
 		]);
 
@@ -230,6 +232,7 @@ describe("InitLog", () => {
 		log.begin(planOf({ directory: path.join(cwd, "lobby") }));
 		log.written(file);
 		expect(logService.lines).toEqual([
+			"info: Writes   nothing",
 			"success: Would create lobby/a.json.",
 		]);
 	});
@@ -476,6 +479,51 @@ describe("InitJsonLog", () => {
 			commands: [
 				{ command: "npm i", outcome: "failed", error: "exit 1" },
 				{ command: "npm run build", outcome: "skipped" },
+			],
+		});
+	});
+
+	it("should give the project file a lift replaces and the routes of each config", () => {
+		const { logService, log } = jsonLog(true);
+		const plan = planOf({
+			directory: path.join(cwd, "game"),
+			configs: ["game/default.rogen.json"],
+			liftedFrom: ["default.project.json"],
+			summary: [
+				{
+					area: "Code",
+					routes: {
+						sourcePaths: ["src"],
+						routes: { server: "ServerScriptService" },
+					},
+				},
+				{
+					area: "Code",
+					routes: {
+						config: "lobby.rogen.json",
+						sourcePaths: ["src/lobby"],
+						routes: { "*": "ReplicatedStorage/Shared" },
+					},
+				},
+			],
+		});
+
+		log.begin(plan);
+		log.planned(plan);
+
+		expect(logService.json()).toMatchObject({
+			liftedFrom: [path.join(cwd, "game", "default.project.json")],
+			routes: [
+				{
+					config: path.join("game", "default.rogen.json"),
+					sourcePaths: [path.join(cwd, "game", "src")],
+					routes: { server: "ServerScriptService" },
+				},
+				{
+					config: path.join("game", "lobby.rogen.json"),
+					sourcePaths: [path.join(cwd, "game", "src", "lobby")],
+					routes: { "*": "ReplicatedStorage/Shared" },
+				},
 			],
 		});
 	});

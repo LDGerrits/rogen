@@ -49,6 +49,24 @@ stdout:
         "diagnostics": []
       }
     ],
+    "liftedFrom": [
+      "<dir>/default.project.json"
+    ],
+    "routes": [
+      {
+        "config": "default.rogen.json",
+        "sourcePaths": [
+          "<dir>/src"
+        ],
+        "routes": {
+          "props": "Workspace/Level/Props",
+          "server": "ServerScriptService",
+          "client": "StarterPlayer/StarterPlayerScripts",
+          "shared": "ReplicatedStorage/Shared",
+          "*": "Workspace/Map"
+        }
+      }
+    ],
     "notes": [],
     "warnings": [
       {

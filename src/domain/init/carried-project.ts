@@ -3,6 +3,7 @@ import {
 	commandWith,
 	joinedWithAnd,
 	joinedWithOr,
+	quotedCommand,
 	shellWord,
 } from "../../base/strings.js";
 import { DOCS_URL } from "../../platform/product/product-service.js";
@@ -15,6 +16,7 @@ import {
 	projectStem,
 } from "../config/config.js";
 import { projectFileName } from "../rojo/rojo-project.js";
+import { RojoServer } from "../runner/rojo-server.js";
 import { DerivedRoutes } from "./derived-routes.js";
 import { InitPlanBuilder } from "./init-plan-builder.js";
 import { InitKind } from "./init-service.js";
@@ -180,7 +182,7 @@ export class CarriedProject implements SetupProject {
 		const first = !among || among.lifted[0] === this.projectFile;
 		if (first && others.length > 0)
 			builder.addEdit(
-				`Serve another place from a second terminal, with its own --port: ${joinedWithOr(others.map((place) => `'${commandWith("rogen serve", place)} --port <port>'`))}.`
+				`Serve another place from a second terminal, with its own --port: ${joinedWithOr(others.map((place, index) => quotedCommand(`${commandWith("rogen serve", place)} --port ${RojoServer.DEFAULT_PORT + 1 + index}`)))}.`
 			);
 		builder.addEdit(...code.edits);
 		if (writes.projectFilesHint) builder.addEdit(writes.projectFilesHint);

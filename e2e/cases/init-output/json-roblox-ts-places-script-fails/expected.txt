@@ -79,7 +79,30 @@ stdout:
         "config": "lobby.rogen.json",
         "projectFile": "<dir>/lobby.project.json",
         "outcome": "wrote",
-        "diagnostics": []
+        "diagnostics": [
+          {
+            "file": "<dir>/lobby.rogen.json",
+            "severity": "warning",
+            "code": "tree.mountMissing",
+            "message": "the tree mounts node_modules/@rbxts, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount.",
+            "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountmissing"
+          }
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "config": "lobby.rogen.json",
+        "sourcePaths": [
+          "<dir>/src/common",
+          "<dir>/src/lobby"
+        ],
+        "routes": {
+          "server": "ServerScriptService",
+          "client": "StarterPlayer/StarterPlayerScripts",
+          "shared": "ReplicatedStorage/Shared",
+          "*": "ReplicatedStorage/Shared"
+        }
       }
     ],
     "notes": [

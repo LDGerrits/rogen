@@ -98,7 +98,7 @@ describe("help command", () => {
 			expect(
 				printed().trimEnd().split("\n\n").at(-1)?.replace(/\n/g, " ")
 			).toBe(
-				"Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen help <code>' to explain a diagnostic code."
+				"Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic (routing, config, layout, output), and 'rogen help <code>' to explain a diagnostic code."
 			);
 			expect(printed()).not.toContain("Exit codes");
 		});

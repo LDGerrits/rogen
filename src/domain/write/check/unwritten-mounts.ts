@@ -1,6 +1,6 @@
 import path from "path";
 import { relativeTo, samePath, toPosix } from "../../../base/path.js";
-import { commandWith } from "../../../base/strings.js";
+import { commandWith, quotedCommand } from "../../../base/strings.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
@@ -59,8 +59,8 @@ export class UnwrittenMounts {
 					"output.mountedProjectMissing",
 					{ resource: config.file },
 					folder
-						? `the tree mounts the folder ${shown}, whose project file ${ownerShown} writes and nobody has written yet, so Rojo reads the folder as plain files, ${path.basename(owner)} among them. Run '${command}'.`
-						: `the tree mounts ${shown}, which ${ownerShown} writes and nobody has written yet, so Rojo can't read it. Run '${command}'.`,
+						? `the tree mounts the folder ${shown}, whose project file ${ownerShown} writes and nobody has written yet, so Rojo reads the folder as plain files, ${path.basename(owner)} among them. Run ${quotedCommand(command)}.`
+						: `the tree mounts ${shown}, which ${ownerShown} writes and nobody has written yet, so Rojo can't read it. Run ${quotedCommand(command)}.`,
 					[{ run: { command, cwd } }]
 				)
 			);

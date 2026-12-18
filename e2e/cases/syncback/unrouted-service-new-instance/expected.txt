@@ -2,7 +2,6 @@ $ rogen syncback -i place.rbxl -y --list
 exit 0
 stderr:
   Wrote default.project.json.
-  default.rogen.json - warning: ServerStorage/Cache was left out: no route puts files where its parent is. (syncback.unplaced)
   Syncback changed nothing.
 
 $ rogen syncback -i place.rbxl -y --json
@@ -23,12 +22,7 @@ stdout:
       "config": "default.rogen.json",
       "input": "<dir>/place.rbxl",
       "changes": [],
-      "unplaced": [
-        {
-          "instance": "ServerStorage/Cache",
-          "reason": "no route puts files where its parent is"
-        }
-      ]
+      "unplaced": []
     }
   }
 

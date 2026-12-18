@@ -7,6 +7,7 @@ import {
 	filesOf,
 	listsItsFiles,
 } from "../../platform/diagnostics/diagnostic.js";
+import { isObject } from "../../base/objects.js";
 import { ignoresPathCase } from "../../base/platform.js";
 import { plural, unlistedNote } from "../../base/strings.js";
 import { WHERE_SCRIPTS_RUN } from "../roblox/roblox.js";
@@ -190,6 +191,19 @@ abstract class AbstractConfigOutcome {
 
 	get diagnostics(): readonly Diagnostic[] {
 		return [...this.warnings, ...(this.syncWarnings ?? []), ...this.errors];
+	}
+
+	withWarnings(added: readonly Diagnostic[]): this {
+		return Object.assign(
+			Object.create(Object.getPrototypeOf(this) as object) as this,
+			this,
+			{
+				findings: {
+					...this.findings,
+					warnings: [...this.findings.warnings, ...added],
+				},
+			}
+		);
 	}
 
 	withConfig(config: ResolvedConfig): this {
@@ -681,4 +695,13 @@ export class DiagnosticIndex {
 			.sort((a, b) => a - b)
 			.map((at) => this.diagnostics[at]);
 	}
+}
+
+export function writesDataModel(project: Record<string, unknown>): boolean {
+	const { routes, tree } = project;
+	if (isObject(routes) && Object.keys(routes).length > 0) return true;
+	return (
+		tree === undefined ||
+		(isObject(tree) && tree.$className === "DataModel")
+	);
 }

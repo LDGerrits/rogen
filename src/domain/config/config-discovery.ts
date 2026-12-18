@@ -1,6 +1,6 @@
 import path from "path";
 import { compareByCodePoint } from "../../base/collections.js";
-import { closestMatch, shellWord } from "../../base/strings.js";
+import { closestMatch, quotedCommand, shellWord } from "../../base/strings.js";
 import {
 	isInside,
 	relativeTo,
@@ -374,8 +374,8 @@ export class ConfigDiscovery {
 		const [command, ...rest] = invocation;
 		const run = ["rogen", command, name, ...rest].map(shellWord).join(" ");
 		return files.length === 1
-			? `Name it: '${run}'.`
-			: `Name one of them, as in '${run}'.`;
+			? `Name it: ${quotedCommand(run)}.`
+			: `Name one of them, as in ${quotedCommand(run)}.`;
 	}
 
 	async defaultConfigs(directory: string): Promise<string[]> {

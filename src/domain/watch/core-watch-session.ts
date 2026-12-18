@@ -514,6 +514,9 @@ export class CoreWatchSession
 				sourceFiles: sourceChanges.filter(
 					({ fileType }) => !isDirectoryType(fileType)
 				).length,
+				folders: sourceChanges.filter(({ fileType }) =>
+					isDirectoryType(fileType)
+				).length,
 				configFiles,
 				reloaded: reloaded.length > 0,
 			},

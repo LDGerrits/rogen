@@ -1541,7 +1541,7 @@ describe("where command", () => {
 			expect(text()).toBe("ServerScriptService.Other.Thing:3: boom");
 		});
 
-		it("should leave an instance that several files place as it is, and warn which files place it", async () => {
+		it("should rewrite an instance to its own file, though a mount below it holds another", async () => {
 			await writeConfig("default.rogen.json", {
 				routes: ROUTES,
 				tree: {
@@ -1551,23 +1551,31 @@ describe("where command", () => {
 					},
 				},
 			});
+			await write("lib/init.luau", "inner/init.luau");
+
+			const result = await pipe("ReplicatedStorage.Lib:3: boom");
+
+			expect(result.isOk()).toBe(true);
+			expect(text()).toBe("lib/init.luau:3: boom");
+			expect(logService.texts("warn")).toEqual([]);
+		});
+
+		it("should leave the path of a folder as it is, whatever files lie in it", async () => {
+			await writeConfig("default.rogen.json", { routes: ROUTES });
 			await write(
 				"src/Inventory/Server/Save.luau",
-				"lib/init.luau",
-				"inner/init.luau"
+				"src/Inventory/Server/Load.luau"
 			);
 
 			const result = await pipe(
-				"ReplicatedStorage.Lib:3: boom\nServerScriptService.Inventory.Save:4: bang"
+				"ServerScriptService.Inventory:2: x\nServerScriptService.Inventory.Save:3: y"
 			);
 
 			expect(result.isOk()).toBe(true);
-			expect(text()).toEqual(
-				"ReplicatedStorage.Lib:3: boom\nsrc/Inventory/Server/Save.luau:4: bang"
+			expect(text()).toBe(
+				"ServerScriptService.Inventory:2: x\nsrc/Inventory/Server/Save.luau:3: y"
 			);
-			expect(logService.texts("warn")).toEqual([
-				"ReplicatedStorage.Lib is placed by more than one file, so it is left as it is: default.rogen.json: lib/init.luau; default.rogen.json: inner/init.luau.",
-			]);
+			expect(logService.texts("warn")).toEqual([]);
 		});
 
 		it("should pass text through when there is nothing to rewrite, even without a config", async () => {
@@ -1635,6 +1643,14 @@ describe("where command", () => {
 				expect(text()).toBe(
 					`${toNative("places/lobby/src/Server/Only.luau")}:5: b\nServerScriptService.Main:2: c`
 				);
+			});
+
+			it("should warn which files place an instance that several files place", async () => {
+				await pipe("ServerScriptService.Main:2: c");
+
+				expect(logService.texts("warn")).toEqual([
+					`ServerScriptService.Main is placed by more than one file, so it is left as it is: places/arena/default.rogen.json: ${toNative("places/arena/src/Server/Main.luau")}; places/lobby/default.rogen.json: ${toNative("places/lobby/src/Server/Main.luau")}.`,
+				]);
 			});
 
 			it("should rewrite by the config named beside it, at the root", async () => {

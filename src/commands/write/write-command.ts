@@ -1,6 +1,6 @@
 import { DisposableStore } from "../../base/disposable.js";
 import { aborted } from "../../base/async.js";
-import { Result, ok } from "../../base/result.js";
+import { Result, err, ok } from "../../base/result.js";
 import { WriteRun } from "../../domain/write/write.js";
 import { WriteService } from "../../domain/write/write-service.js";
 import { ConfigService } from "../../domain/config/config-service.js";
@@ -17,6 +17,7 @@ import { EnvironmentService } from "../../platform/environment/environment-servi
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { ServicesAccessor } from "../../platform/instantiation/instantiation.js";
 import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
+import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { LogService } from "../../platform/log/log-service.js";
 import { WatchService } from "../../domain/watch/watch-service.js";
 import { WatchJsonLog, WatchLog, WatchReporter } from "./watch-log.js";
@@ -119,7 +120,8 @@ registerCommand(
 				: undefined;
 			const targets = await this.targets(
 				services.configService,
-				line.positionals
+				line.positionals,
+				services.cwd
 			);
 			if (targets.isErr()) return targets;
 			const json = Boolean(line.options.json);
@@ -228,13 +230,20 @@ registerCommand(
 
 		private async targets(
 			configService: ConfigService,
-			given: readonly string[]
+			given: readonly string[],
+			cwd: string
 		): Promise<Result<Targets, Error>> {
 			if (given.length > 0) return ok({ configs: given, plain: [] });
 			const configs = await configService.configsHere();
+			if (configs.length > 0)
+				return ok({
+					configs,
+					plain: await configService.plainProjectsHere(),
+				});
+			const stale = await configService.staleConfigsIn(cwd);
+			if (stale.length > 0) return err(new DiagnosticsError(stale));
 			const plain = await configService.plainProjectsHere();
-			if (configs.length > 0 || plain.length > 0)
-				return ok({ configs, plain });
+			if (plain.length > 0) return ok({ configs, plain });
 			const nothing = await configService.select(FOLDER_DEFAULT);
 			return nothing.isErr() ? nothing : ok({ configs, plain });
 		}

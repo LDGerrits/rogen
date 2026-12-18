@@ -3,6 +3,7 @@ import { compareByCodePoint } from "../../../base/collections.js";
 import { ignoringGlob } from "../../../base/glob.js";
 import {
 	ancestors,
+	containsPosix,
 	isInside,
 	joinPosix,
 	samePath,
@@ -14,6 +15,7 @@ import {
 	commandWith,
 	joinedBriefly,
 	joinedWithOr,
+	quotedCommand,
 } from "../../../base/strings.js";
 import {
 	Diagnostic,
@@ -21,7 +23,12 @@ import {
 	errorDiagnostic,
 	warningDiagnostic,
 } from "../../../platform/diagnostics/diagnostic.js";
-import { DEFAULT_CONFIG_FILE_NAMES } from "../../config/config.js";
+import {
+	DEFAULT_PROJECT,
+	configStem,
+	isConfigFileName,
+	isDefaultConfigFileName,
+} from "../../config/config.js";
 import { DeclaredKeys } from "../../config/declared-keys.js";
 import { ResolvedConfig } from "../../config/resolved-config.js";
 import {
@@ -240,7 +247,9 @@ export class WriteValidator {
 				warningDiagnostic(
 					"scan.nestedProject",
 					{ resource: entry.source },
-					`a source path never becomes an instance, so this project becomes ${instanceKey(instancePath)} on its own. Move it into a folder.`
+					this.dataModels.has(entry.source)
+						? `this project's root is a DataModel, so ${instanceKey(instancePath)} becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths.`
+						: `a source path never becomes an instance, so this project becomes ${instanceKey(instancePath)} on its own. Move it into a folder.`
 				)
 			);
 	}
@@ -249,7 +258,7 @@ export class WriteValidator {
 		return this.placement.files
 			.filter(
 				({ entry }) =>
-					entry.file.isDefaultProject &&
+					(entry.file.isDefaultProject || entry.file.isProject) &&
 					entry.relativePath.includes("/") &&
 					this.dataModels.has(entry.source)
 			)
@@ -268,9 +277,7 @@ export class WriteValidator {
 			.map(([file]) => file)
 			.filter(
 				(file) =>
-					DEFAULT_CONFIG_FILE_NAMES.includes(
-						path.posix.basename(file)
-					) &&
+					isConfigFileName(file) &&
 					!samePath(file, this.config.file) &&
 					ignoringGlob(file, this.config.ignored) === undefined
 			)
@@ -278,10 +285,13 @@ export class WriteValidator {
 				const listing = this.placement.listing(
 					path.normalize(path.posix.dirname(file))
 				);
-				return !RojoFile.DEFAULT_PROJECTS.some((name) =>
-					listing.has(name)
-				);
+				return !this.projectsOf(file).some((name) => listing.has(name));
 			})
+			.filter(
+				(file) =>
+					isDefaultConfigFileName(path.posix.basename(file)) ||
+					this.dataModels.has(file)
+			)
 			.sort(compareByCodePoint)
 			.map((file) => {
 				const folder =
@@ -299,18 +309,30 @@ export class WriteValidator {
 				return warningDiagnostic(
 					"scan.unwrittenNestedConfig",
 					{ resource: file },
-					`Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs '${command}'. Run it now, or move the config out of the source paths.`,
+					`Rojo reads the folder of this config as a plain folder until its default.project.json exists, so a build here has another shape once someone runs ${quotedCommand(command)}. Run it now, or move the config out of the source paths.`,
 					[{ run: { command, cwd: this.cwd } }]
 				);
 			});
+	}
+
+	private projectsOf(config: string): readonly string[] {
+		const stem = configStem(config)!;
+		return stem === DEFAULT_PROJECT
+			? RojoFile.DEFAULT_PROJECTS
+			: [`${stem}.project.json`, `${stem}.project.jsonc`];
 	}
 
 	private extensionCase(): Diagnostic[] {
 		return this.placement.leftOut
 			.withStatus("extensionCase")
 			.sort(([a], [b]) => compareByCodePoint(a, b))
-			.map(([file, { rename }]) =>
-				warningDiagnostic(
+			.map(([file, { rename: lowercased }]) => {
+				const rename = lowercased.replace(
+					/@([A-Za-z][A-Za-z0-9]*)/g,
+					(_at, word: string) =>
+						`@${this.config.keys.nearMiss(word) ?? word}`
+				);
+				return warningDiagnostic(
 					"scan.extensionCase",
 					{ resource: file },
 					`Rojo reads an extension only in lowercase, so it ignores this file. Rename it to ${rename}.`,
@@ -325,8 +347,8 @@ export class WriteValidator {
 							},
 						},
 					]
-				)
-			);
+				);
+			});
 	}
 
 	private unclaimedMeta(): Diagnostic[] {
@@ -542,7 +564,7 @@ export class WriteValidator {
 			!rule.suffix?.startsWith(`.${suffix}.`) &&
 			key !== file.route
 		)
-			return `: the "${file.route}" route governs this file, and the suffix of its sync rule${rule.suffix ? ` ("${rule.suffix}")` : ""} doesn't spell ".${suffix}", so it routes nothing here`;
+			return `: the "${file.route}" route governs this file, and ${rule.suffix ? `the suffix of its sync rule ("${rule.suffix}") doesn't spell ".${suffix}", so it routes nothing here` : `its sync rule has no suffix, so the name keeps ".${suffix}" and nothing routes by it here`}`;
 		if (key === undefined)
 			return `: no route is named "${suffix}", so ".${suffix}" routes nothing`;
 		return key === file.route
@@ -843,9 +865,10 @@ export class WriteValidator {
 			{ instance: string; kind: "file" | "folder" }
 		>();
 		for (const { file, node, source } of this.placement.displaced) {
-			clashes.set(this.displacedFolder(file, source), {
+			const resource = this.displacedFolder(file, source);
+			clashes.set(resource, {
 				instance: instanceKey(node),
-				kind: source === file.entry.source ? "file" : "folder",
+				kind: resource === file.entry.source ? "file" : "folder",
 			});
 		}
 		return [...clashes].map(([resource, { instance, kind }]) =>
@@ -867,7 +890,12 @@ export class WriteValidator {
 			folder = path.join(folder, segment);
 			if (this.config.keys.resolve(segment) !== undefined) return folder;
 		}
-		return source;
+		const { routedBy } = file;
+		return routedBy !== undefined &&
+			routedBy !== source &&
+			containsPosix(source, routedBy)
+			? routedBy
+			: source;
 	}
 
 	private metaNotCopied(): Diagnostic[] {

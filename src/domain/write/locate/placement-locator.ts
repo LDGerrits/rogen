@@ -95,6 +95,23 @@ export class PlacementLocator {
 			.sort(this.bySource);
 	}
 
+	locateByName(reference: InstanceReference): PlacedLocation[] {
+		const names = reference.text.split(reference.separator);
+		const shared = (location: PlacedLocation) =>
+			location.instancePath.filter((name) => names.includes(name)).length;
+		return [...this.scanned.values()]
+			.filter(
+				(location): location is PlacedLocation =>
+					location.status === "placed" &&
+					location.instancePath.at(-1) === names.at(-1)
+			)
+			.sort(
+				(a, b) =>
+					shared(b) - shared(a) ||
+					compareByCodePoint(a.source, b.source)
+			);
+	}
+
 	foldersFor(reference: InstanceReference): string[] {
 		const { separator } = reference;
 		const placed = [...this.scanned.values()].filter(

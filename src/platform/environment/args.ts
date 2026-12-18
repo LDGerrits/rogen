@@ -5,6 +5,7 @@ import {
 	closestMatch,
 	joinedClosestFirst,
 	joinedWithAnd,
+	joinedWithOr,
 } from "../../base/strings.js";
 
 export interface OptionDescriptor {
@@ -209,6 +210,11 @@ function unknownOption(
 			)
 		: undefined;
 	const match = options.find((option) => option.name === closest);
+	if (match && match.negation === undefined && rawName.startsWith("--no-"))
+		return new UsageError(
+			`Unknown option '${rawName}'.`,
+			`'--${match.name}' has no '--no-' form; ${match.values ? `give it a value: ${joinedWithOr(match.values)}` : "leave it out"}.`
+		);
 	const suggestion =
 		match &&
 		(match.negation === "only" ||

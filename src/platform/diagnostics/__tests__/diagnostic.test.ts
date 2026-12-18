@@ -127,6 +127,21 @@ describe("platform/diagnostics/diagnostic", () => {
 				'path "/repo" holds "/repo/c"',
 				'path ".." holds "/repo/c"',
 			],
+			[
+				"/x/y/a/proj",
+				"see /x/y/a/shared/A, /x/y/b/B and /x/C",
+				"see ../shared/A, ../../b/B and /x/C",
+			],
+			[
+				"/x/a/b/c/d/e",
+				"see /x/a/b/c/d/F, /x/a/b/G and /x/a/H",
+				"see ../F, ../../../G and /x/a/H",
+			],
+			[
+				"/x/y/a/proj",
+				"mounts /x/y/a/proj, not /x/y/a/proj.json",
+				"mounts /x/y/a/proj, not ../proj.json",
+			],
 			[".", 'path "." holds "b"', 'path "." holds "b"'],
 			["/app", 'a pattern has no "/"', 'a pattern has no "/"'],
 		])(

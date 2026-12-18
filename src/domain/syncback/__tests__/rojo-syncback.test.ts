@@ -343,7 +343,7 @@ describe("RojoSyncback", () => {
 					"src/C/Shared/C.luau",
 					"src/D/Shared/D.luau",
 				],
-				`Game/ReplicatedStorage is gone from the place, but the project file holds it as a node of its own. Delete ${abs("src/A/Shared/A.luau")}, ${abs("src/B/Shared/B.luau")}, ${abs("src/C/Shared/C.luau")} and 1 more, or put it back in Studio, then run syncback again.`,
+				`ReplicatedStorage is gone from the place, but the project file holds it as a node of its own. Delete ${abs("src/A/Shared/A.luau")}, ${abs("src/B/Shared/B.luau")}, ${abs("src/C/Shared/C.luau")} and 1 more, or put it back in Studio, then run syncback again.`,
 			],
 		])(
 			"should name the files of %s that Rojo would not remove",

@@ -1,5 +1,6 @@
 import { Result, err, ok } from "../../base/result.js";
 import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
+import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { IndexReader } from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";
@@ -72,7 +73,9 @@ export class WritePipeline {
 		private readonly tools: readonly SyncTool[],
 		@InstantiationService instantiationService: InstantiationService,
 		@EnvironmentService
-		private readonly environmentService: EnvironmentService
+		private readonly environmentService: EnvironmentService,
+		@FileSystemService
+		private readonly fileSystemService: FileSystemService
 	) {
 		this.scopeReader = instantiationService.createInstance(
 			CompiledScopeReader,
@@ -142,7 +145,10 @@ export class WritePipeline {
 			return {
 				stoppedAt: "validation",
 				placement: placement.value,
-				errors: [...errors, ...missing.errors()],
+				errors: [
+					...errors,
+					...missing.errors(await this.filesAmong(placement.value)),
+				],
 				warnings: [],
 			};
 		const { meta, assembly } = assembled.value;
@@ -199,6 +205,14 @@ export class WritePipeline {
 				),
 			},
 		};
+	}
+
+	private async filesAmong(placement: Placement): Promise<Set<string>> {
+		const files = new Set<string>();
+		for (const { sourcePath, exists } of placement.roots)
+			if (!exists && (await this.fileSystemService.isFile(sourcePath)))
+				files.add(sourcePath);
+		return files;
 	}
 
 	private static missingOf(

@@ -53,17 +53,6 @@ const STUDIO_FILLED: ReadonlySet<string> = new Set([
 	"Teams",
 ]);
 
-/**
- * The services Studio leaves empty, whose instances the place holds only when
- * someone added them, so syncback reads them even when no route reaches them.
- */
-export const EMPTY_SERVICES: readonly (readonly string[])[] = [
-	["ReplicatedFirst"],
-	["ServerStorage"],
-	["StarterGui"],
-	["StarterPack"],
-];
-
 const isPlainFolder = (node: RojoNode): boolean =>
 	node.$className === "Folder" &&
 	Object.entries(node).every(
@@ -96,6 +85,7 @@ interface SyncbackMirrorInputs {
 	readonly reads: readonly string[];
 	readonly compiled?: string;
 	readonly keepInitNodes?: boolean;
+	readonly refusedNodes?: readonly { parent: string; child: string }[];
 	readonly fileAt: (target: string) => RojoFile;
 	readonly isFolder: (target: string) => Promise<boolean>;
 	readonly readText: (target: string) => Promise<string | undefined>;
@@ -434,11 +424,16 @@ class MirrorWalk {
 	 * Rojo drops the attributes of an init script's instance when its folder
 	 * is read through a parent's `$path`, and keeps them on a node of the
 	 * project, so the node stays. It also refuses a node the place no longer
-	 * holds, which a rename or a deletion of the folder makes it do.
+	 * holds, which a rename or a deletion of the folder makes it do, so that
+	 * node goes.
 	 */
 	private keepsAsNode(instancePath: readonly string[]): boolean {
+		const [parent, child] = instancePath.slice(-2);
 		return (
 			this.inputs.keepInitNodes === true &&
+			!this.inputs.refusedNodes?.some(
+				(node) => node.parent === parent && node.child === child
+			) &&
 			this.inputs.placed.some(
 				(file) =>
 					isSameJson(file.instancePath, instancePath) &&

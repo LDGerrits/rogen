@@ -240,6 +240,20 @@ describe("CoreWatchSession", () => {
 		expect(updates[1].cause).toMatchObject({
 			kind: "change",
 			sourceFiles: 1,
+			folders: 2,
+		});
+	});
+
+	it("should count the folders of a change that holds no file", async () => {
+		await start();
+
+		await fs.createDirectory("/repo/src/Empty");
+		await settle();
+
+		expect(updates[1].cause).toMatchObject({
+			kind: "change",
+			sourceFiles: 0,
+			folders: 1,
 		});
 	});
 
@@ -255,6 +269,7 @@ describe("CoreWatchSession", () => {
 		expect(updates[1].cause).toEqual({
 			kind: "change",
 			sourceFiles: 1,
+			folders: 0,
 			configFiles: [],
 			reloaded: false,
 		});

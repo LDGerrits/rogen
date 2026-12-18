@@ -114,13 +114,13 @@ export class JsoncDocumentReader {
 				),
 			];
 		return name === "Int64" &&
-			/^-?\d+$/.test(node.text) &&
+			Number.isInteger(value) &&
 			!Number.isSafeInteger(value)
 			? [
 					this.error(
 						"wrongType",
 						location,
-						`"${path}": ${node.text} is more than a number can hold exactly, so it would not be written as it is. Use a number up to ${Number.MAX_SAFE_INTEGER}.`
+						`"${path}": ${node.text} is more than a number can hold exactly, so it would not be written as it is. Use a number from ${Number.MIN_SAFE_INTEGER} to ${Number.MAX_SAFE_INTEGER}.`
 					),
 				]
 			: [];

@@ -2,7 +2,7 @@ import { UsageError } from "../../base/errors.js";
 import { IpAddress } from "../../base/ip-address.js";
 import { samePath, shownFrom } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
-import { commandWith, shellWord } from "../../base/strings.js";
+import { commandWith, quotedCommand, shellWord } from "../../base/strings.js";
 import {
 	Diagnostic,
 	errorDiagnostic,
@@ -187,7 +187,7 @@ export class ServePorts {
 		return errorDiagnostic(
 			"serve.portTaken",
 			{ resource: config.file },
-			`Port ${address.port} is ${by}. ${stop} run '${serve} <port>${rest}'.`,
+			`Port ${address.port} is ${by}. ${stop} run ${quotedCommand(command)}.`,
 			free === undefined
 				? []
 				: [

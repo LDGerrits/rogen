@@ -9,9 +9,10 @@ import {
 	isFileType,
 } from "../../platform/file-system/file-system-service.js";
 import { IndexReader } from "../../platform/file-system/index-service.js";
-import { DEFAULT_CONFIG_FILE_NAMES } from "../config/config.js";
+import { isConfigFileName } from "../config/config.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
+import { writesDataModel } from "./write.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 
 export class NestedProjects {
@@ -63,7 +64,7 @@ export class NestedProjects {
 			const source = joinPosix(dir, name);
 			return isFileType(type) &&
 				(RojoFile.at(source, config.syncRules).isProject ||
-					(withConfigs && DEFAULT_CONFIG_FILE_NAMES.includes(name)))
+					(withConfigs && isConfigFileName(name)))
 				? [source]
 				: [];
 		});
@@ -71,13 +72,7 @@ export class NestedProjects {
 
 	private async isDataModel(file: string): Promise<boolean> {
 		const project = await this.objectIn(file);
-		if (!project) return false;
-		const { routes, tree } = project;
-		if (isObject(routes) && Object.keys(routes).length > 0) return true;
-		return (
-			tree === undefined ||
-			(isObject(tree) && tree.$className === "DataModel")
-		);
+		return project !== undefined && writesDataModel(project);
 	}
 
 	private async nameOf(file: string): Promise<string | undefined> {

@@ -178,12 +178,14 @@ export function ignoredAtErrors(
 					{ resource },
 					`${head}: a name takes one @, and "${routeMarkOf(route)}" routes this ${kind}. Remove ${quoted}, or remove "${routeMarkOf(route)}" to route it by ${quoted}.`
 				);
-			if (own === "dot")
+			if (own === "dot") {
+				const suffix = `.${route.toLowerCase()}`;
 				return errorDiagnostic(
 					"route.ignoredAt",
 					{ resource },
-					`${head}: the ".${route}" in the file's own name already routes it by the "${route}" route. To send it elsewhere, move it into a folder named for that route or a folder with its @ marker file, or drop the ".${route}".`
+					`${head}: the "${suffix}" in the file's own name already routes it by the "${route}" route. To send it elsewhere, move it into a folder named for that route or a folder with its @ marker file, or drop the "${suffix}".`
 				);
+			}
 			return errorDiagnostic(
 				"route.ignoredAt",
 				{ resource },
@@ -196,7 +198,9 @@ type OwnRoute = "at" | "dot" | undefined;
 
 function ownRouteOf(name: string, route: string, byFile: boolean): OwnRoute {
 	if (name.includes(routeMarkOf(route))) return "at";
-	return byFile && name.includes(`.${route}`) ? "dot" : undefined;
+	return byFile && name.includes(`.${route.toLowerCase()}`)
+		? "dot"
+		: undefined;
 }
 
 function keepAsChild(fallback: FallbackRoute): string {

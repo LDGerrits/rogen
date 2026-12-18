@@ -201,9 +201,23 @@ describe("platform/jsonc/jsonc-document-reader", () => {
 					expect(diagnostics[0]).toMatchObject({
 						code: "thing.wrongType",
 						message:
-							'"tree.a[1].Int64": 9007199254740993 is more than a number can hold exactly, so it would not be written as it is. Use a number up to 9007199254740991.',
+							'"tree.a[1].Int64": 9007199254740993 is more than a number can hold exactly, so it would not be written as it is. Use a number from -9007199254740991 to 9007199254740991.',
 					});
 				});
+
+				it.each([
+					"9.007199254740993e15",
+					"1e16",
+					"-1e16",
+					"9007199254740993.0",
+				])(
+					"should report %s, which is a whole number once read",
+					(text) => {
+						expect(
+							failures2(`{ "Int64": ${text} }`)[0]
+						).toMatchObject({ code: "thing.wrongType" });
+					}
+				);
 
 				const failures2 = (text: string) => {
 					const result = read(text, open);

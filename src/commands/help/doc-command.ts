@@ -39,6 +39,7 @@ registerCommand(
 					options: DocOptions,
 					output: { document: DocOutput },
 					effects: ["opensBrowser"],
+					exitCodes: { "0": "done" },
 					args: [
 						{
 							name: "topic",

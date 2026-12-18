@@ -108,3 +108,24 @@ export function timeout(ms: number, signal?: AbortSignal): Promise<void> {
 		signal?.addEventListener("abort", done);
 	});
 }
+
+/** Answers `undefined` when the promise has not settled by then. */
+export function raceTimeout<T>(
+	promise: Promise<T>,
+	ms: number
+): Promise<T | undefined> {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(() => resolve(undefined), ms);
+		timer.unref();
+		promise.then(
+			(value) => {
+				clearTimeout(timer);
+				resolve(value);
+			},
+			(error: unknown) => {
+				clearTimeout(timer);
+				reject(error);
+			}
+		);
+	});
+}

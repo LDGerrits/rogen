@@ -57,9 +57,9 @@ stdout:
       <PATH>...    A file, a directory or a Studio instance path (ServerScriptService.Inventory.Save).
                    A directory gives the files in it, and a file that doesn't exist yet is checked as
                    if it did. A :line or :line:col after a file is ignored.
-                   - Config: the default config at or above the path if it reads it, else the configs
-                     above or beside it that do. Naming a .rogen.json, or a config as build reads it
-                     (game for game.rogen.json), checks that config whole.
+                   - Config: the default config at or above the path checks it if its source paths
+                     hold it, else the configs there that do. Naming a .rogen.json, or a config as
+                     build reads it (game for game.rogen.json), checks that config whole.
                    - Findings: those of a whole check that are about the path, a folder it is in or a
                      folder in it, and those about the config itself, such as an out-of-date project
                      file or the compiled path. An error elsewhere that stops the write is listed
@@ -114,7 +114,7 @@ stdout:
       -V, --version          Print the version.
   
   EXIT CODES:
-      0        done (warnings included)
+      0        done
       1        an error stopped it
       2        the command line is wrong
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
@@ -130,7 +130,8 @@ stdout:
   rogen-fmt-project
   Formats default.rogen.json (else default.project.json), or the configs you name, as 'rojo
   fmt-project' formats a project file, with Rogen's keys before the tree. Comments stay with the entry
-  they were written with. A config that 'rogen check' refuses fails, and nothing is written.
+  they were written with. A config with errors fails the command and is not written; a warning does
+  not stop it.
   
   USAGE:
       rogen fmt-project [OPTIONS] [PROJECT]...
@@ -184,7 +185,7 @@ stdout:
       -V, --version          Print the version.
   
   EXIT CODES:
-      0        done (warnings included)
+      0        done
       1        an error stopped it
       2        the command line is wrong
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
@@ -206,11 +207,11 @@ stdout:
   - Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as
     the code's folders do, and renames a folder spelled in another case to match. It mounts the
     package folders that are installed.
-  - Beside a hand-written default.project.json: lifts its tree into default.rogen.json, with the
-    closest folder that holds the code it mounts as the source path. 'rogen write' then writes
-    default.project.json from the config.
+  - Beside a hand-written default.project.json: copies its tree into default.rogen.json and sets the
+    source path to the closest folder that holds all the code the tree mounts. 'rogen write' then
+    writes default.project.json from the config.
   - Beside place project files and no default.project.json, such as lobby.project.json and
-    arena.project.json: lifts each into its own config, lobby.rogen.json and arena.rogen.json.
+    arena.project.json: copies each into its own config, lobby.rogen.json and arena.rogen.json.
   - Beside a Rogen 1 .rogen.json: migrates it to a config for each v1 mode, with routes that put every
     file where v1 did and the tree from v1's project. It renames the files v1 routed by their names to
     the @ form, and keeps the v1 config as .rogen.json.v1.
@@ -227,9 +228,9 @@ stdout:
           --agent-hook             Add the hook that reports Rogen warnings to the coding agents
                                    found. Added only when given, or chosen under Customize. Also works
                                    where a config exists.
-          --[no-]agent-rules       Whether to add Rogen's rules for coding agents to the agent file.
-                                   Added when not given, and imported into CLAUDE.md and GEMINI.md.
-                                   Also works where a config exists.
+          --[no-]agent-rules       Whether to add Rogen's rules for coding agents to AGENTS.md. Added
+                                   when not given, and imported into CLAUDE.md and GEMINI.md. Also
+                                   works where a config exists.
           --color <COLOR>          Whether to color the output. [default: auto] [possible values:
                                    auto, always, never]
       -n, --dry-run                Plan without writing: print the files and choices, then stop.
@@ -251,8 +252,9 @@ stdout:
                                    goes in src/common, a first place in src/lobby and a
                                    lobby.rogen.json at the root for it. Luau adds editor settings for
                                    luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the
-                                   place into out/lobby. More places by copying those files. A single
-                                   place when not given.
+                                   place into out/lobby. To add a place, copy its config, its source
+                                   folder and, for roblox-ts, its tsconfig under another name. A
+                                   single place when not given.
       -q, --quiet                  Only print errors.
           --[no-]sample            Whether to add the Greeter sample, which a new place in a folder
                                    with no code gets by default. --no-sample leaves it out: empty
@@ -268,8 +270,8 @@ stdout:
   
   EXIT CODES:
       0        done (warnings included)
-      1        the folder can't be set up as asked, you cancelled, or errors in the code stop the
-               project file (init still writes its own files)
+      1        the folder can't be set up as asked, you cancelled, or errors in your code stop it from
+               writing the project file (it still writes its own files)
       2        the command line is wrong
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
   
@@ -517,9 +519,9 @@ stdout:
                      Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo
                      reads; an instance path that several files place is left as it is and listed on
                      stderr.
-                   - Config: the default config at or above the path if it reads it, else the configs
-                     above or beside it that do. A config named beside the paths (game for
-                     game.rogen.json) answers them alone; named by itself, it lists all its files.
+                   - Config: the default config at or above the path answers if its source paths hold
+                     it, else the configs there that do. Name a config (game for game.rogen.json) with
+                     paths and only it answers them; alone, it lists all its files.
                    - Several configs: each answer that differs names its config.
                    - Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the
                      JSON.

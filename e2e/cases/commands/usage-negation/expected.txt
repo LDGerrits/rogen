@@ -41,12 +41,12 @@ stderr:
 $ rogen write --no-color
 exit 2
 stderr:
-  error: Unknown option '--no-color'. Did you mean '--color'?
+  error: Unknown option '--no-color'. '--color' has no '--no-' form; give it a value: auto, always or never.
 
 $ rogen write --no-colour
 exit 2
 stderr:
-  error: Unknown option '--no-colour'. Did you mean '--color'?
+  error: Unknown option '--no-colour'. '--color' has no '--no-' form; give it a value: auto, always or never.
 
 $ rogen write --no-nope
 exit 2

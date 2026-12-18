@@ -57,7 +57,7 @@ stdout:
   init.projectUnreadable                 error         `init` found a hand-written
                                          `default.project.json` to lift into `default.rogen.json`, but
                                          it couldn't read the file, or the file isn't a valid project
-                                         file.
+                                         file, or Rojo can't parse it.
   init.settingsDropped                   warning       `init` couldn't keep the settings of a node
                                          that it lifted from `default.project.json`.
   legacy.aliasKey                        warning       An alias of the v1 config can't become a route.
@@ -203,9 +203,10 @@ stdout:
                                          ignores the file.
   scan.missingSourcePath                 warning/error A folder in `sourcePaths` doesn't exist, or is
                                          a file.
-  scan.nestedDataModel                   warning       A `default.project.json` in a folder of a
-                                         source path has a DataModel root, as every project Rogen
-                                         writes from routes does.
+  scan.nestedDataModel                   warning       A project file in a folder of a source path,
+                                         `default.project.json` or any `*.project.json`, has a
+                                         DataModel root, as every project Rogen writes from routes
+                                         does.
   scan.nestedProject                     warning       A `default.project.json` or
                                          `default.project.jsonc` is directly in a source path, not in
                                          a folder below it.
@@ -276,6 +277,9 @@ stdout:
   tree.mountClash                        warning       A route puts files at or below a node of the
                                          `tree` that has a `$path`, and the mounted folder holds an
                                          instance with the same name.
+  tree.mountMissing                      warning       A `$path` in the `tree` names a file or folder
+                                         that doesn't exist, such as `Packages` before `wally
+                                         install`, or roblox-ts's `include` before the first compile.
   tree.mountsSourcePath                  error         A `$path` in the `tree` mounts a source path,
                                          or a folder that holds one.
   tree.nodeClash                         warning       The `tree` defines a node at the same instance
@@ -729,7 +733,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "`init` found a hand-written `default.project.json` to lift into `default.rogen.json`, but it couldn't read the file, or the file isn't a valid project file.",
+        "summary": "`init` found a hand-written `default.project.json` to lift into `default.rogen.json`, but it couldn't read the file, or the file isn't a valid project file, or Rojo can't parse it.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-projectunreadable"
       },
       {
@@ -1279,7 +1283,7 @@ stdout:
         "severities": [
           "warning"
         ],
-        "summary": "A `default.project.json` in a folder of a source path has a DataModel root, as every project Rogen writes from routes does.",
+        "summary": "A project file in a folder of a source path, `default.project.json` or any `*.project.json`, has a DataModel root, as every project Rogen writes from routes does.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-nesteddatamodel"
       },
       {
@@ -1517,6 +1521,15 @@ stdout:
         ],
         "summary": "A route puts files at or below a node of the `tree` that has a `$path`, and the mounted folder holds an instance with the same name.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountclash"
+      },
+      {
+        "code": "tree.mountMissing",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A `$path` in the `tree` names a file or folder that doesn't exist, such as `Packages` before `wally install`, or roblox-ts's `include` before the first compile.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountmissing"
       },
       {
         "code": "tree.mountsSourcePath",

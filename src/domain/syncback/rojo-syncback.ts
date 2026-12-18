@@ -4,6 +4,7 @@ import { PathSet, toNative } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
+import { instanceKey } from "../roblox/roblox.js";
 import { PlacedLocation } from "../write/write-service.js";
 import { RojoCommandService } from "../runner/rojo-command-service.js";
 import { ServerMessage } from "../runner/rojo-server.js";
@@ -53,6 +54,16 @@ const TOO_LONG = /failed to create file `(?<file>[^`]+)`/;
 export interface RefusedNode {
 	readonly parent: string;
 	readonly child: string;
+	readonly path?: readonly string[];
+}
+
+export class RefusedNodeError extends DiagnosticsError {
+	constructor(
+		diagnostics: ConstructorParameters<typeof DiagnosticsError>[0],
+		readonly refused: RefusedNode
+	) {
+		super(diagnostics);
+	}
 }
 
 const unsyncable = (kind: string): string =>
@@ -303,19 +314,32 @@ export class RojoSyncback {
 					.map(({ source }) => toNative(source))
 			),
 		];
-		const gone = `${refused.parent}/${refused.child} is gone from the place`;
+		const instance = refused.path ??
+			layout.placed.flatMap((file) =>
+				file.instancePath
+					.map((_, at) =>
+						holds(file, at)
+							? file.instancePath.slice(0, at + 1)
+							: []
+					)
+					.filter((found) => found.length > 0)
+			)[0] ?? [refused.parent, refused.child];
+		const gone = `${instanceKey(instance)} is gone from the place`;
 		const advice =
 			files.length === 1
 				? `${gone}, but the tree of the config defines it. Delete ${toNative(files[0].source)}, then run syncback again.`
 				: held.length === 0
 					? `${gone}, but the tree of the config defines it. Remove its node from the tree, then run syncback again.`
 					: `${gone}, but the project file holds it as a node of its own. Delete ${held.slice(0, SHOWN).join(", ")}${held.length > SHOWN ? ` and ${held.length - SHOWN} more` : ""}, or put it back in Studio, then run syncback again.`;
-		return new DiagnosticsError([
-			errorDiagnostic(
-				"syncback.removedFromProjectFile",
-				{ resource: files[0]?.source ?? this.request.project.file },
-				advice
-			),
-		]);
+		return new RefusedNodeError(
+			[
+				errorDiagnostic(
+					"syncback.removedFromProjectFile",
+					{ resource: files[0]?.source ?? this.request.project.file },
+					advice
+				),
+			],
+			refused
+		);
 	}
 }

@@ -6,8 +6,8 @@ import {
 	UsageError,
 	failureReason,
 } from "../../base/errors.js";
+import { isSameJson } from "../../base/objects.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
-import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { warningDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
 import { WriteService } from "../write/write-service.js";
@@ -29,6 +29,7 @@ import {
 } from "./syncback.js";
 import { leftOutDiagnostics } from "./left-out-diagnostics.js";
 import { SyncbackService } from "./syncback-service.js";
+import { LinkedFolders } from "./linked-folders.js";
 import { MirrorPlan } from "./mirror-plan.js";
 import {
 	ApplyHold,
@@ -37,17 +38,15 @@ import {
 	PlanWriter,
 } from "./plan-writer.js";
 import { RemovalGuard } from "./removal-guard.js";
-import { RojoSyncback } from "./rojo-syncback.js";
+import {
+	RefusedNode,
+	RefusedNodeError,
+	RojoSyncback,
+} from "./rojo-syncback.js";
 import { MirrorPlanner } from "./mirror-planner.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
 import { MirrorWorkspaceOpener } from "./mirror-workspace-opener.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-
-const isRefusedNode = (error: Error) =>
-	error instanceof DiagnosticsError &&
-	error.diagnostics.some(
-		({ code }) => code === "syncback.removedFromProjectFile"
-	);
 
 function stopped(): CancelledError {
 	return new CancelledError(
@@ -261,11 +260,11 @@ export class CoreSyncbackService implements SyncbackService {
 	private async mirroredOutcome(
 		request: SyncbackRequest,
 		mode: SyncbackMode,
-		keepInitNodes = true
+		refused: readonly RefusedNode[] = []
 	): Promise<Result<SyncbackOutcome, Error>> {
 		const workspace = await this.instantiationService
 			.createInstance(MirrorWorkspaceOpener)
-			.open(request, keepInitNodes);
+			.open(request, refused);
 		if (workspace.isErr()) return workspace;
 		const held = await workspace.value.hold<SyncbackOutcome>(
 			async (signal) => {
@@ -297,9 +296,13 @@ export class CoreSyncbackService implements SyncbackService {
 				withKeptTrash(held.value, workspace.value.keptByEarlierRuns)
 			);
 		// Rojo refuses a node of an init folder that was renamed or deleted
-		// in the place, which a mirror without those nodes can write.
-		return keepInitNodes && isRefusedNode(held.error)
-			? this.mirroredOutcome(request, mode, false)
+		// in the place, which a mirror without that node can write.
+		const node =
+			held.error instanceof RefusedNodeError
+				? held.error.refused
+				: undefined;
+		return node && !refused.some((known) => isSameJson(known, node))
+			? this.mirroredOutcome(request, mode, [...refused, node])
 			: held;
 	}
 
@@ -348,10 +351,13 @@ export class CoreSyncbackService implements SyncbackService {
 			.plan(ran.value, signal);
 		if (signal.aborted) return err(stopped());
 		if (planned.isErr()) return planned;
+		const kept = await this.instantiationService
+			.createInstance(RemovalGuard)
+			.keep(planned.value, workspace, ran.value.copied, signal);
 		return ok(
 			await this.instantiationService
-				.createInstance(RemovalGuard)
-				.keep(planned.value, workspace, ran.value.copied, signal)
+				.createInstance(LinkedFolders)
+				.through(kept)
 		);
 	}
 }

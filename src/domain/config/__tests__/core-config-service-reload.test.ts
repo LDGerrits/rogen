@@ -531,6 +531,22 @@ describe("CoreConfigService", () => {
 	});
 
 	describe("reload of every config here", () => {
+		it("should select one entry for a config that has a copy with the other extension, and refuse it once", async () => {
+			await write("/repo/default.rogen.json", { routes: ROUTED });
+			await write("/repo/default.rogen.jsonc", { routes: ROUTED });
+
+			const here = await service.selectHere();
+
+			expect(here.entries.map(({ file }) => file)).toEqual([
+				"/repo/default.rogen.json",
+			]);
+			const [entry] = here.entries;
+			expect(
+				entry.status === "broken" &&
+					entry.errors.map(({ code }) => code)
+			).toEqual(["config.bothExtensions"]);
+		});
+
 		it("should take up a config of any name that comes to the folder, and drop one that leaves it", async () => {
 			await write("/repo/default.rogen.json", { routes: ROUTED });
 			await write("/repo/lobby.rogen.json", {

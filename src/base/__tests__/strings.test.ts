@@ -8,6 +8,7 @@ import {
 	joinedWithAnd,
 	commandWith,
 	listLimited,
+	quotedCommand,
 	plural,
 	shellWord,
 	unlistedNote,
@@ -183,5 +184,14 @@ describe("commandWith", () => {
 		["rogen write", "my game", "rogen write 'my game'"],
 	])("should write %s and %j as %s", (command, argument, line) => {
 		expect(commandWith(command, argument)).toBe(line);
+	});
+});
+
+describe("quotedCommand", () => {
+	it.each([
+		["rogen write lobby", "'rogen write lobby'"],
+		["rogen write 'my game'", `"rogen write 'my game'"`],
+	])("should quote %s as %s", (command, quoted) => {
+		expect(quotedCommand(command)).toBe(quoted);
 	});
 });

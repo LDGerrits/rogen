@@ -23,6 +23,7 @@ export type WatchCause =
 	| {
 			readonly kind: "change";
 			readonly sourceFiles: number;
+			readonly folders: number;
 			readonly configFiles: readonly string[];
 			readonly reloaded: boolean;
 	  };

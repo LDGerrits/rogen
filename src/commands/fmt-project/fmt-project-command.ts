@@ -71,7 +71,7 @@ registerCommand(
 					summary:
 						"Formats a .rogen.json the way 'rojo fmt-project' does",
 					description:
-						"Formats default.rogen.json (else default.project.json), or the configs you name, as 'rojo fmt-project' formats a project file, with Rogen's keys before the tree. Comments stay with the entry they were written with. A config that 'rogen check' refuses fails, and nothing is written.",
+						"Formats default.rogen.json (else default.project.json), or the configs you name, as 'rojo fmt-project' formats a project file, with Rogen's keys before the tree. Comments stay with the entry they were written with. A config with errors fails the command and is not written; a warning does not stop it.",
 					args: ConfigArguments,
 					options: FmtProjectOptions,
 					output: { document: FmtProjectOutput },

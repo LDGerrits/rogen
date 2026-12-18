@@ -7,13 +7,14 @@ import { InstantiationService } from "../../platform/instantiation/instantiation
 import { ConfigService, validFile } from "../config/config-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { RojoFile } from "../rojo/rojo.js";
+import { RefusedNode } from "./rojo-syncback.js";
 import { RojoProjectFile } from "../rojo/rojo-project.js";
 import { ProjectText } from "../rojo/project-text.js";
 import { WriteService } from "../write/write-service.js";
 import { MirrorWorkspace } from "./mirror-workspace.js";
 import { SyncbackRequest } from "./syncback.js";
 import { SyncbackLayout } from "./syncback-layout.js";
-import { EMPTY_SERVICES, SyncbackMirror } from "./syncback-mirror.js";
+import { SyncbackMirror } from "./syncback-mirror.js";
 import { MIRROR, SyncbackStaging } from "./syncback-staging.js";
 
 export class MirrorWorkspaceOpener {
@@ -30,7 +31,7 @@ export class MirrorWorkspaceOpener {
 
 	async open(
 		request: SyncbackRequest,
-		keepInitNodes = true
+		refused: readonly RefusedNode[] = []
 	): Promise<Result<MirrorWorkspace, Error>> {
 		const { project } = request;
 		const { writeService, fileSystemService } = this;
@@ -63,19 +64,15 @@ export class MirrorWorkspaceOpener {
 			// that names no project.
 			written: { ...written, name: written.name ?? project.projectName },
 			tree: project.project.getFile().tree,
-			routeTargets: [
-				...[...project.routes.values()].map(
-					({ instancePath }) => instancePath
-				),
-				...(written.tree.$className === "DataModel"
-					? EMPTY_SERVICES
-					: []),
-			],
+			routeTargets: [...project.routes.values()].map(
+				({ instancePath }) => instancePath
+			),
 			dir,
 			root: MIRROR,
 			placed: layout.placed,
 			emptyFolders: layout.emptyFolders,
-			keepInitNodes,
+			keepInitNodes: true,
+			refusedNodes: refused,
 			compiled:
 				project.compiledPath === undefined
 					? undefined

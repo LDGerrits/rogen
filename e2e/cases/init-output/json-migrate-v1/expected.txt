@@ -41,6 +41,20 @@ stdout:
         "diagnostics": []
       }
     ],
+    "routes": [
+      {
+        "config": "default.rogen.json",
+        "sourcePaths": [
+          "<dir>/src"
+        ],
+        "routes": {
+          "Server": "ServerScriptService/server",
+          "Client": "StarterPlayer/StarterPlayerScripts/client",
+          "Shared": "ReplicatedStorage/shared",
+          "*": "ReplicatedStorage/shared"
+        }
+      }
+    ],
     "notes": [
       "Took the tree v1 made for .rogen.json, which has no \"project\".",
       "The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.",

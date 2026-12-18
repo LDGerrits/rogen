@@ -21,6 +21,7 @@ import { MirrorWorkspace } from "./mirror-workspace.js";
 import { RenamedInstance, markOf, withMark } from "./renamed-instances.js";
 import {
 	Mark,
+	NO_ROUTE,
 	NewHome,
 	ReverseRouter,
 	instancePathIn,
@@ -351,7 +352,7 @@ export class Candidates {
 			return {
 				candidates: [],
 				reason: model
-					? `Rojo writes it as the model file ${only.join("/")}, and ${placement.reason}; rename its children in Studio`
+					? `Rojo writes it as the model file ${only.join("/")}, and ${placement.reason}${placement.reason === NO_ROUTE ? `; give ${instanceKey(instance.parent)} a route, or a node with a $path in the tree of the config` : ""}`
 					: placement.reason,
 			};
 		}

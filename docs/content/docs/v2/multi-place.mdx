@@ -112,4 +112,5 @@ To add a place, after copying the config as above:
 1. Set `"compiledPath"` in `match.rogen.json` to `out/match`.
 2. Copy `tsconfig.lobby.json` to `tsconfig.match.json` and change each `lobby` in it to `match`.
 3. Add `{ "path": "./tsconfig.match.json" }` to the `references` in `tsconfig.json`.
-4. Add ` && rbxtsc -p tsconfig.match.json` to the `build` script in `package.json`. `rbxtsc -w` runs until you stop it, so watch the new place from a terminal of its own with `npx rbxtsc -w -p tsconfig.match.json`.
+4. Run `rogen write match` to write `match.project.json`, which `rbxtsc` reads.
+5. Add ` && rbxtsc -p tsconfig.match.json` to the `build` script in `package.json`. `rbxtsc -w` runs until you stop it, so watch the new place from a terminal of its own with `npx rbxtsc -w -p tsconfig.match.json`.

@@ -21,7 +21,7 @@ const modules = {
 			"resolved-config",
 			"route-patterns",
 		],
-		init: ["init-service", "project-migration"],
+		init: ["init-service", "init-summary", "project-migration"],
 		legacy: ["legacy-config"],
 		roblox: ["roblox", "supported-services"],
 		runner: [

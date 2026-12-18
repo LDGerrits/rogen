@@ -22,10 +22,10 @@ Beside a Rogen 1 config (a `.rogen.json` with `source`, `aliases` or a mode), `i
 
 Run `rogen init --agent-rules` in the folder of the `*.rogen.json`. It adds the rules to `AGENTS.md`, imports them into a `CLAUDE.md` or `GEMINI.md` that is there, and changes no config. Ask the user whether to add the hook too (`--agent-hook`). `rogen write` keeps the rules current after that.
 
-## Reorganise into feature folders
+## Reorganize into feature folders
 
-A project moved from Rojo has one folder per side (`src/server`, `src/client`). Grouping it by feature changes instance paths, so agree the feature names with the user first, then for each feature:
+A project moved from Rojo has one folder for the server and one for clients (`src/server`, `src/client`). Grouping it by feature changes instance paths, so agree the feature names with the user first, then for each feature:
 
 1. `git mv` its files into `src/<feature>/<route key>/`, spelled exactly as the key: `src/server/Shop.luau` → `src/Shop/server/Shop.luau` with a `server` key.
-2. Run `rogen where src/<feature> --json` and change every require of a moved module to its `require`, `script.Parent` requires included.
+2. Run `rogen where src/<feature> --json` and change every require of a moved module to its `require`, `script.Parent` requires included. A moved file's own `script.Parent.X` requires of files that stayed behind break too. Where `require` is `null`, don't invent one: for a module under a Starter container, `requireNote` says where its clone is at runtime.
 3. Run `rogen check src/<feature>` and fix what it prints.

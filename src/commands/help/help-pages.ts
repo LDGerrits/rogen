@@ -24,6 +24,7 @@ function codeNamed(name: string): string | undefined {
 }
 
 const ROOT_EXAMPLES = [
+	"rogen init",
 	"rogen write",
 	"rogen serve",
 	"rogen help build",
@@ -170,7 +171,7 @@ function formatHelp(
 		),
 		"",
 		...wrapped(
-			"Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen help <code>' to explain a diagnostic code.",
+			`Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic (${DocTopics.NAMES.join(", ")}), and 'rogen help <code>' to explain a diagnostic code.`,
 			WIDTH
 		),
 	].join("\n");

@@ -71,12 +71,14 @@ const logged = (update: Partial<WatchUpdate>) => {
 const titleOf = (
 	sourceFiles: number,
 	configFiles: string[],
-	reloaded: boolean
+	reloaded: boolean,
+	folders = 0
 ) =>
 	logged({
 		cause: {
 			kind: "change",
 			sourceFiles,
+			folders,
 			configFiles: configFiles.map((file) => path.join(cwd, file)),
 			reloaded,
 		},
@@ -156,6 +158,9 @@ describe("WatchLog.update", () => {
 		it("should count source files", () => {
 			expect(titleOf(2, [], false)).toContain("2 files changed");
 			expect(titleOf(1, [], false)).toContain("1 file changed");
+			expect(titleOf(0, [], false, 1)).toContain("1 folder changed");
+			expect(titleOf(0, [], false, 2)).toContain("2 folders changed");
+			expect(titleOf(3, [], false, 2)).not.toContain("folder");
 		});
 
 		it("should name a config that changed and was reloaded", () => {

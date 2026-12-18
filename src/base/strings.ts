@@ -148,6 +148,9 @@ export function firstLine(text: string): string | undefined {
 export const shellWord = (arg: string): string =>
 	/^[\w@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replace(/'/g, "'\\''")}'`;
 
+export const quotedCommand = (command: string): string =>
+	command.includes("'") ? `"${command}"` : `'${command}'`;
+
 export const commandWith = (command: string, argument: string): string =>
 	argument === "" ? command : `${command} ${shellWord(argument)}`;
 

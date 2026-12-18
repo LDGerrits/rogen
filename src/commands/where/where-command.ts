@@ -53,7 +53,7 @@ registerCommand(
 								"A file, a directory, a Studio instance path, or '-' for text on stdin. A directory gives the files in it, and a file that doesn't exist yet is placed as if it did. A :line or :line:col after a file is ignored.",
 								"- Instance: a Studio path (ServerScriptService.Inventory.Save:12) gives the files behind it, in the named configs, else in the nearest config that places it.",
 								"- '-': reads text on stdin and writes each instance path in it (Service.Name:12 or Script 'Service.Name', Line 12) as file:line, a compiled script as the file Rojo reads; an instance path that several files place is left as it is and listed on stderr.",
-								"- Config: the default config at or above the path if it reads it, else the configs above or beside it that do. A config named beside the paths (game for game.rogen.json) answers them alone; named by itself, it lists all its files.",
+								"- Config: the default config at or above the path answers if its source paths hold it, else the configs there that do. Name a config (game for game.rogen.json) with paths and only it answers them; alone, it lists all its files.",
 								"- Several configs: each answer that differs names its config.",
 								"- Skipped: a path Rogen leaves out gets a note on stderr and a skipped entry in the JSON.",
 								"- No path: every file of every config of the working directory.",
@@ -121,6 +121,7 @@ registerCommand(
 					failure
 				);
 			new WhereLog(cwd, answers).print(logService);
+			logService.diagnostics(answers.configWarnings);
 			logService.diagnostics(answers.elsewhere);
 			if (answers.elsewhere.length > 0)
 				logService.notice(

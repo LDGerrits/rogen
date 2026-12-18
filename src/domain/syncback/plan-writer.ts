@@ -5,13 +5,7 @@ import {
 	IoError,
 	failureReason,
 } from "../../base/errors.js";
-import {
-	PathSet,
-	ancestors,
-	isInside,
-	samePath,
-	toNative,
-} from "../../base/path.js";
+import { PathSet, ancestors, samePath, toNative } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	Diagnostic,
@@ -27,6 +21,7 @@ import { ConfigLocations, WriteService } from "../write/write-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { Expected, MirrorPlan, Operation } from "./mirror-plan.js";
 import { landingMiss } from "./draft-routing.js";
+import { LinkedFolders } from "./linked-folders.js";
 import { PlanUndoLog } from "./plan-undo-log.js";
 import { SyncbackRequest, SyncbackResult } from "./syncback.js";
 
@@ -41,9 +36,6 @@ const failureOf = (file: string, error: unknown): Failure => ({
 	reason: `${toNative(file)}: ${failureReason(error as Error)}`,
 	full: ErrorUtils.hasCode(error, "ENOSPC", "EDQUOT"),
 });
-
-const relativeFirst = (parent: string, file: string) =>
-	path.relative(parent, file).split(path.sep)[0];
 
 const isLinkType = (type: FileType) => (type & FileType.SymbolicLink) !== 0;
 
@@ -60,11 +52,15 @@ export interface ApplyHold {
 }
 
 export class PlanWriter {
+	private readonly links: LinkedFolders;
+
 	constructor(
 		@FileSystemService
 		private readonly fileSystemService: FileSystemService,
 		@WriteService private readonly writeService: WriteService
-	) {}
+	) {
+		this.links = new LinkedFolders(fileSystemService);
+	}
 
 	async write(
 		request: SyncbackRequest,
@@ -120,8 +116,7 @@ export class PlanWriter {
 		log: PlanUndoLog
 	): Promise<Failure | undefined> {
 		const order = { write: 0, folder: 0, remove: 1, prune: 2 } as const;
-		const linked = await this.throughLinks(plan.operations);
-		const kept = linked.operations;
+		const kept = plan.operations;
 		const writes = kept.filter(({ kind }) => kind === "write");
 		const created = new PathSet(
 			kept
@@ -136,10 +131,9 @@ export class PlanWriter {
 				: order[operation.kind];
 		const operations = [...kept].sort((a, b) => rank(a) - rank(b));
 		try {
-			for (const { from, to } of linked.renames)
-				await log.rename(from, to);
+			for (const { from, to } of plan.renames) await log.rename(from, to);
 		} catch (error) {
-			return failureOf(linked.renames[0].from, error);
+			return failureOf(plan.renames[0].from, error);
 		}
 		const respelling = await this.respellFolders(operations, log);
 		if (respelling) return respelling;
@@ -163,120 +157,6 @@ export class PlanWriter {
 			}
 		}
 		return undefined;
-	}
-
-	/**
-	 * A folder that is a link holds files outside the project, so deleting its
-	 * instance removes the link and leaves what it points at. When the same
-	 * files come back unchanged beside it under a new name, the link takes
-	 * that name instead.
-	 */
-	private async throughLinks(operations: readonly Operation[]): Promise<{
-		readonly operations: readonly Operation[];
-		readonly renames: readonly { from: string; to: string }[];
-	}> {
-		const dropped = new Set<Operation>();
-		const added: Operation[] = [];
-		const renames: { from: string; to: string }[] = [];
-		for (const prune of operations.filter(({ kind }) => kind === "prune")) {
-			if (!(await this.isLink(prune.file))) continue;
-			const removed = operations.filter(
-				({ kind, file }) =>
-					kind === "remove" && isInside(file, prune.file)
-			);
-			const left = await this.filesUnder(prune.file);
-			if (
-				removed.length === 0 ||
-				left.some(
-					(file) =>
-						!removed.some((operation) =>
-							samePath(operation.file, file)
-						)
-				)
-			)
-				continue;
-			dropped.add(prune);
-			for (const operation of removed) dropped.add(operation);
-			const moved = await this.movedTo(prune.file, removed, operations);
-			if (moved) {
-				renames.push({ from: prune.file, to: moved.root });
-				for (const operation of moved.operations)
-					dropped.add(operation);
-			} else added.push({ ...prune, kind: "remove" });
-		}
-		return {
-			operations: [
-				...operations.filter((operation) => !dropped.has(operation)),
-				...added,
-			],
-			renames,
-		};
-	}
-
-	private async filesUnder(dir: string): Promise<string[]> {
-		const entries = await tryWithAsync(() =>
-			this.fileSystemService.readDirectory(dir)
-		);
-		const files: string[] = [];
-		for (const [name, type] of entries.unwrapOr([])) {
-			const at = path.join(dir, name);
-			if (!isDirectoryType(type)) files.push(at);
-			else files.push(...(await this.filesUnder(at)));
-		}
-		return files;
-	}
-
-	private async movedTo(
-		link: string,
-		removed: readonly Operation[],
-		operations: readonly Operation[]
-	): Promise<{ root: string; operations: Operation[] } | undefined> {
-		const parent = path.dirname(link);
-		const roots = new Set(
-			operations
-				.filter(({ file }) => isInside(file, parent))
-				.map(({ file }) =>
-					path.join(parent, relativeFirst(parent, file))
-				)
-		);
-		for (const root of roots) {
-			if (samePath(root, link)) continue;
-			const there = operations.filter(({ file }) => isInside(file, root));
-			const writes = there.filter(({ kind }) => kind === "write");
-			const same =
-				writes.length === removed.length &&
-				there.every(
-					({ kind }) => kind === "write" || kind === "folder"
-				);
-			if (!same || (await this.fileSystemService.exists(root))) continue;
-			let identical = true;
-			for (const write of writes as (Operation & { kind: "write" })[]) {
-				const old = path.join(link, path.relative(root, write.file));
-				identical &&=
-					removed.some(({ file }) => file === old) &&
-					(await this.sameBytes(old, write.bytes));
-			}
-			if (identical) return { root, operations: there };
-		}
-		return undefined;
-	}
-
-	private async sameBytes(file: string, bytes: Uint8Array): Promise<boolean> {
-		const read = await tryWithAsync(() =>
-			this.fileSystemService.readFileBytes(file)
-		);
-		return read.isOk() && Buffer.from(read.value).equals(bytes);
-	}
-
-	private async isLink(file: string): Promise<boolean> {
-		const beside = await tryWithAsync(() =>
-			this.fileSystemService.readDirectory(path.dirname(file))
-		);
-		const name = path.basename(file);
-		const self = beside.isOk()
-			? beside.value.find(([other]) => samePath(other, name))
-			: undefined;
-		return self !== undefined && isLinkType(self[1]);
 	}
 
 	/**
@@ -312,7 +192,7 @@ export class PlanWriter {
 	}
 
 	private async isEmptyFolder(dir: string): Promise<boolean> {
-		if (await this.isLink(dir)) return false;
+		if (await this.links.isLink(dir)) return false;
 		return this.isEmptyTree(dir);
 	}
 

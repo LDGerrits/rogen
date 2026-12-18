@@ -72,6 +72,16 @@ export class CarriedProjectReader {
 					`--no-places keeps one place, and init lifts ${joinedWithAnd(among.lifted)} here, each into a config of its own. Leave --no-places out.`
 				)
 			);
+		if (
+			tree.kind === "template" &&
+			language.compiler &&
+			!directory.holdsCode
+		)
+			return err(
+				new UsageError(
+					`--kind ${kind} starts a Luau ${kind}, and --language ${language.copy.label} starts places only. Leave --language out, or use --kind place.`
+				)
+			);
 		if (questions.choices.sample === true)
 			return err(
 				new UsageError(

@@ -1,0 +1,5 @@
+$ rogen check
+exit 1
+stdout:
+  src/Pkg/lib.project.json - warning: this project's root is a DataModel, so ReplicatedStorage/Shared/Pkg/lib becomes a DataModel inside the game. Move the project and its config out of the source paths. (scan.nestedDataModel)
+  src/Named/nm.rogen.json - warning: this config writes a project whose root is a DataModel, which would nest a DataModel inside this game. Move the config out of the source paths. (scan.unwrittenNestedConfig)

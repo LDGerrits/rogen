@@ -3245,7 +3245,7 @@ describe("CoreSyncbackService", () => {
 		expect(error.diagnostics).toMatchObject([
 			{
 				code: "syncback.removedFromProjectFile",
-				message: `Inventory/Bag is gone from the place, but the tree of the config defines it. Delete ${abs("src/Inventory/Bag@Server.luau")}, then run syncback again.`,
+				message: `ServerScriptService/Inventory/Bag is gone from the place, but the tree of the config defines it. Delete ${abs("src/Inventory/Bag@Server.luau")}, then run syncback again.`,
 			},
 		]);
 	});
@@ -3276,6 +3276,44 @@ describe("CoreSyncbackService", () => {
 
 		expect(outcome.kind).not.toBe("failed");
 		expect(rojo.requests.length).toBeGreaterThan(1);
+	});
+
+	it("should drop only the node of the init folder Rojo refuses", async () => {
+		await prepare([
+			"src/Net/init.luau",
+			"src/Net/Types.luau",
+			"src/Other/init.luau",
+			"src/Other/Types.luau",
+		]);
+		rojo.say = async () =>
+			rojo.requests.length > 1
+				? []
+				: new DiagnosticsError([
+						{
+							...errorDiagnostic(
+								"rojo.commandFailed",
+								{
+									resource: abs(
+										"rogen-syncback.project.json"
+									),
+								},
+								"Rojo couldn't sync back into this project:"
+							),
+							details: [
+								"Failed to syncback because The child 'Net' of Instance 'Shared' is present only in a project file, and not the provided file.",
+							],
+						},
+					]);
+
+		await syncback();
+
+		const nodes = (at: number) =>
+			JSON.stringify(JSON.parse(rojo.projectTexts[at]).tree);
+		expect(nodes(0)).toContain('"Net"');
+		expect(nodes(0)).toContain('"Other"');
+		const last = rojo.projectTexts.length - 1;
+		expect(nodes(last)).not.toContain('"Net"');
+		expect(nodes(last)).toContain('"Other"');
 	});
 
 	it("should hand Rojo a project file it did not write as it is", async () => {

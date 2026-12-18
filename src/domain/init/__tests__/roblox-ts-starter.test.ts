@@ -277,8 +277,18 @@ describe("a new roblox-ts project", () => {
 			expect((await plan()).scaffold).toBeUndefined();
 		});
 
-		it("should run nothing for a model or a plugin", async () => {
-			expect((await plan({ kind: "model" })).scaffold).toBeUndefined();
+		it("should refuse a model, which starts as Luau, rather than run nothing", async () => {
+			const result = await serviceFor().plan({
+				choices: {
+					language: "roblox-ts",
+					skipGit: true,
+					kind: "model",
+				},
+			});
+
+			expect(result.isErr() && result.error.message).toContain(
+				"--kind model starts a Luau model"
+			);
 		});
 
 		it("should run nothing for Luau", async () => {

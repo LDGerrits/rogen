@@ -45,6 +45,7 @@ import {
 	Locations,
 } from "./write-service.js";
 import { ConfigWarnings } from "./check/config-warnings.js";
+import { UnwrittenMounts } from "./check/unwritten-mounts.js";
 import {
 	AskedPaths,
 	outsideEveryConfig,
@@ -254,10 +255,19 @@ export class CoreWriteService implements WriteService {
 			return err(
 				new DiagnosticsError([...errors, ...located.error.diagnostics])
 			);
+		const mounts =
+			this.instantiationService.createInstance(UnwrittenMounts);
+		const configs = await Promise.all(
+			located.value.configs.map(async (one) => ({
+				...one,
+				configWarnings: await mounts.diagnostics(one.config),
+			}))
+		);
 		return ok({
 			...located.value,
+			configs,
 			errors,
-			skipped: skippedByEveryConfig(located.value.configs),
+			skipped: skippedByEveryConfig(configs),
 		});
 	}
 
@@ -536,10 +546,12 @@ export class CoreWriteService implements WriteService {
 		if (write && (options.independent || failed.length === 0))
 			return [
 				...attempts.filter(isFailed),
-				...(await this.writeInOrder(prepared, {
-					force: options.force,
-					stopOnFailure: !options.independent,
-				})),
+				...(await this.withMountWarnings(
+					await this.writeInOrder(prepared, {
+						force: options.force,
+						stopOnFailure: !options.independent,
+					})
+				)),
 			];
 		return Promise.all(
 			attempts.map(async (attempt) => {
@@ -558,6 +570,22 @@ export class CoreWriteService implements WriteService {
 						)
 					: CoreWriteService.unwritten(checked, failed);
 			})
+		);
+	}
+
+	private withMountWarnings(
+		outcomes: readonly LoadedConfig[]
+	): Promise<LoadedConfig[]> {
+		const mounts =
+			this.instantiationService.createInstance(UnwrittenMounts);
+		return Promise.all(
+			outcomes.map(async (outcome) =>
+				isFailed(outcome)
+					? outcome
+					: outcome.withWarnings(
+							await mounts.diagnostics(outcome.config)
+						)
+			)
 		);
 	}
 

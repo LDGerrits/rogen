@@ -120,6 +120,17 @@ describe("UnwrittenMounts", () => {
 		]);
 	});
 
+	it("should not nest single quotes when the folder needs them", async () => {
+		await writeFiles(fs, "my sub/default.rogen.json", "my sub/x/X.luau");
+
+		expect(await warningsOf("my sub")).toMatchObject([
+			{
+				message: expect.stringContaining(`Run "rogen write 'my sub'".`),
+				fixes: [{ run: { command: "rogen write 'my sub'" } }],
+			},
+		]);
+	});
+
 	it("should give the write from the folder it is asked in, and name what it mounts from there", async () => {
 		await writeFiles(fs, "sub/default.rogen.json", "sub/x/X.luau");
 		cwd = abs("sub/x");

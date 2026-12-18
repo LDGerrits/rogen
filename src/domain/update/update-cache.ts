@@ -31,8 +31,18 @@ export class UpdateCache {
 		private readonly fileSystemService: FileSystemService
 	) {}
 
-	async isDue(): Promise<boolean> {
-		return this.now() - (await this.read()).checkedAt >= DAY_MS;
+	/**
+	 * Marks a check as made when one is due, and says whether it is, so a
+	 * cache that can't be written never sends a request on every command. A
+	 * check time in the future is due.
+	 */
+	claimCheck(): Promise<boolean> {
+		return this.changes.queue(async () => {
+			const record = await this.read();
+			const age = this.now() - record.checkedAt;
+			if (age >= 0 && age < DAY_MS) return false;
+			return this.write({ ...record, checkedAt: this.now() });
+		});
 	}
 
 	async versions(): Promise<readonly string[]> {
@@ -40,14 +50,10 @@ export class UpdateCache {
 	}
 
 	/** Keeps the versions it knew when a check found none. */
-	recordCheck(versions: readonly string[]): Promise<void> {
+	recordVersions(versions: readonly string[]): Promise<void> {
 		return this.changes.queue(async () => {
-			const record = await this.read();
-			await this.write({
-				...record,
-				checkedAt: this.now(),
-				versions: versions.length > 0 ? versions : record.versions,
-			});
+			if (versions.length === 0) return;
+			await this.write({ ...(await this.read()), versions });
 		});
 	}
 
@@ -112,10 +118,13 @@ export class UpdateCache {
 		}
 	}
 
-	private async write(record: UpdateRecord): Promise<void> {
-		await this.fileSystemService
+	private async write(record: UpdateRecord): Promise<boolean> {
+		return this.fileSystemService
 			.writeFile(this.file, JSON.stringify(record))
-			.catch(() => undefined);
+			.then(
+				() => true,
+				() => false
+			);
 	}
 }
 

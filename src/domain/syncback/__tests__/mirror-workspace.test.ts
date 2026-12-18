@@ -339,6 +339,31 @@ describe("MirrorWorkspace", () => {
 			});
 		});
 
+		it("should name the whole instance path of a nested node Rojo removes", async () => {
+			const config = await treeOf({
+				$className: "Folder",
+				Zone: {
+					$className: "Folder",
+					Deep: { $className: "Folder" },
+				},
+			});
+			rojo.say = async () => [
+				`Removing ${".rogen-syncback/mirror/Workspace/Map/Zone/Deep"}`,
+			];
+
+			const outcome = await syncback(config);
+
+			expect(failureOf(outcome)).toMatchObject({
+				diagnostics: [
+					{
+						message: expect.stringMatching(
+							/^Workspace\/Map\/Zone\/Deep is gone from the place/
+						),
+					},
+				],
+			});
+		});
+
 		it("should plan the run when Rojo leaves the folder", async () => {
 			const config = await treeOf({ $className: "Folder" });
 			rojo.say = async () => [];

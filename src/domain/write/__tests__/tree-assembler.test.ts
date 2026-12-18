@@ -197,6 +197,40 @@ describe("TreeAssembler", () => {
 			});
 		});
 
+		describe("a node that displaces files routed by an @ marker", () => {
+			it("should name the file or the @ folder, not the folder they sit in", async () => {
+				await write(
+					"src/Shop/Prices.luau",
+					"src/Shop/X@server.luau",
+					"src/Shop/@server/Y.luau"
+				);
+				const project = {
+					tree: {
+						$className: "DataModel",
+						ServerScriptService: { Shop: { $path: "lib" } },
+					},
+				};
+
+				const { warnings } = await assemble({
+					project,
+					routes: {
+						server: "ServerScriptService",
+						"*": "ReplicatedStorage/Shared",
+					},
+				});
+
+				expect(
+					warnings.map(({ resource, message }) => [
+						resource,
+						message.includes("this file"),
+					])
+				).toEqual([
+					[abs("src/Shop/@server"), false],
+					[abs("src/Shop/X@server.luau"), true],
+				]);
+			});
+		});
+
 		describe("paths", () => {
 			it("should emit generated $paths in the optional form, relative to the config's folder", async () => {
 				await write("src/Foo.luau");

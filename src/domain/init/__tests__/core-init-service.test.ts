@@ -7,6 +7,7 @@ import path from "path";
 import { ResultError, err, ok } from "../../../base/result.js";
 import { UsageError } from "../../../base/errors.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import {
 	ACCEPT_DEFAULT,
@@ -2671,6 +2672,19 @@ describe("CoreInitService", () => {
 		});
 	});
 
+	describe("a roblox-ts model in a folder with no code", () => {
+		it("should be refused, since a model starts as Luau", async () => {
+			const result = await serviceFor().plan({
+				choices: { kind: "model", language: "roblox-ts" },
+			});
+
+			expect(result.isErr() && result.error).toBeInstanceOf(UsageError);
+			expect(result.isErr() && result.error.message).toContain(
+				"--kind model starts a Luau model"
+			);
+		});
+	});
+
 	describe("a roblox-ts folder", () => {
 		beforeEach(async () => {
 			await write(
@@ -2845,6 +2859,41 @@ describe("CoreInitService", () => {
 			});
 		});
 
+		it("should refuse a folder below a file, saying init needs a folder", async () => {
+			await write("afile", "");
+
+			const result = await serviceFor().plan({ place: "afile/sub" });
+
+			expect(result.isErr() && result.error).toMatchObject({
+				message:
+					"\"afile\" is a file, and init needs a folder. Name a folder, such as 'rogen init my-game'.",
+			});
+		});
+
+		it("should refuse a link that points at nothing, saying init needs a folder", async () => {
+			const readDirectory = fileSystem.readDirectory.bind(fileSystem);
+			jest.spyOn(fileSystem, "readDirectory").mockImplementation(
+				async (folder) => [
+					...(await readDirectory(folder)),
+					...(folder === directory
+						? [
+								["dangling", FileType.SymbolicLink] as [
+									string,
+									FileType,
+								],
+							]
+						: []),
+				]
+			);
+
+			const result = await serviceFor().plan({ place: "dangling" });
+
+			expect(result.isErr() && result.error).toMatchObject({
+				message:
+					"\"dangling\" is a link to nothing, and init needs a folder. Name a folder, such as 'rogen init my-game'.",
+			});
+		});
+
 		it("should start a project there, and make the folder", async () => {
 			const plan = (
 				await serviceFor().plan({ place: "newproj" })
@@ -2869,6 +2918,79 @@ describe("CoreInitService", () => {
 			expect(planned.isErr() && planned.error).toBeInstanceOf(UsageError);
 			expect(planned.isErr() && planned.error.message).toContain(
 				"src/inner is inside a source path of default.rogen.json"
+			);
+		});
+
+		it("should start a model inside a source path of a config above it", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+
+			const planned = await serviceFor().plan({
+				place: "src/pkg",
+				choices: { kind: "model" },
+			});
+
+			expect(planned.isOk()).toBe(true);
+		});
+
+		it("should add agent files beside a model config inside a source path", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({ routes: { "*": "ReplicatedStorage" } })
+			);
+			await write("src/A.luau");
+			await write(
+				"src/Lib/default.rogen.json",
+				JSON.stringify({ tree: { $className: "Folder" } })
+			);
+
+			const planned = await serviceFor().plan({
+				place: "src/Lib",
+				choices: { agentRules: true },
+			});
+
+			expect(planned.isOk()).toBe(true);
+		});
+
+		it("should refuse a folder reached from another folder as a source path", async () => {
+			await write(
+				"game/default.rogen.json",
+				JSON.stringify({
+					routes: { "*": "ReplicatedStorage" },
+					sourcePaths: ["../shared"],
+				})
+			);
+			await write("shared/A.luau");
+
+			const planned = await serviceFor(
+				new MockPromptService([], false),
+				path.join(directory, "game")
+			).plan({ place: "../shared/pkg" });
+
+			expect(planned.isErr() && planned.error).toBeInstanceOf(UsageError);
+		});
+
+		it("should refuse a folder inside the compiled path of a config", async () => {
+			await write(
+				"default.rogen.json",
+				JSON.stringify({
+					routes: { "*": "ReplicatedStorage" },
+					compiledPath: "out",
+				})
+			);
+			await write("src/A.luau");
+
+			const planned = await serviceFor().plan({
+				place: "out/x",
+				choices: { kind: "model" },
+			});
+
+			expect(planned.isErr() && planned.error).toBeInstanceOf(UsageError);
+			expect(planned.isErr() && planned.error.message).toContain(
+				"out/x is inside the compiled path of default.rogen.json"
 			);
 		});
 
@@ -3663,14 +3785,14 @@ describe("CoreInitService", () => {
 		const sourcemaps = () =>
 			processes.execs.filter(({ args }) => args[0] === "sourcemap");
 
-		const answer = (stdout: string, code = 0) =>
+		const answer = (stdout: string, code = 0, stderr = "") =>
 			jest
 				.spyOn(processes, "exec")
 				.mockImplementation(async (file, args, options) => {
 					processes.execs.push({ file, args, cwd: options.cwd });
 					return ok(
 						args[0] === "sourcemap"
-							? { code, stdout, stderr: "" }
+							? { code, stdout, stderr }
 							: ROJO_VERSION
 					);
 				});
@@ -3782,6 +3904,28 @@ describe("CoreInitService", () => {
 			expect(plan?.notes.at(-1)).toBe(
 				"Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it."
 			);
+		});
+
+		it("should refuse a project file that Rojo can't parse", async () => {
+			answer(
+				"",
+				1,
+				"[ERROR rojo] Error parsing Rojo project in path default.project.json"
+			);
+
+			const result = await serviceFor().plan();
+
+			expect(
+				result.isErr() &&
+					result.error instanceof DiagnosticsError &&
+					result.error.diagnostics
+			).toMatchObject([
+				{
+					code: "init.projectUnreadable",
+					message:
+						"Rojo can't parse this file, so it can't be lifted. Fix the file, or move it away to start a new project.",
+				},
+			]);
 		});
 
 		it("should not compare when Rojo prints no sourcemap", async () => {

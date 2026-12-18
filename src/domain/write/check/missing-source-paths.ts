@@ -34,12 +34,15 @@ export class MissingSourcePaths {
 		);
 	}
 
-	errors(): Diagnostic[] {
+	errors(files: ReadonlySet<string>): Diagnostic[] {
+		const left = path.basename(this.projectFile);
 		return this.missing().map(({ sourcePath }) =>
 			errorDiagnostic(
 				"scan.missingSourcePath",
 				{ resource: sourcePath },
-				`no source path exists, so ${path.basename(this.projectFile)} was left as it was. ${this.isDefault ? `Create ${path.basename(sourcePath)}, or set "sourcePaths" to where your code is.` : 'Check the spelling in "sourcePaths", and that each is a folder.'}`
+				files.has(sourcePath)
+					? `this source path is a file, and a source path must be a folder, so ${left} was left as it was. Name the folder that holds your code in "sourcePaths".`
+					: `no source path exists, so ${left} was left as it was. ${this.isDefault ? `Create ${path.basename(sourcePath)}, or set "sourcePaths" to where your code is.` : 'Check the spelling in "sourcePaths", and that each is a folder.'}`
 			)
 		);
 	}

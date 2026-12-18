@@ -92,6 +92,14 @@ export const whereDocumentShape = S.object({
 				instance: S.string,
 				status: S.enum("noFile"),
 				folders: S.optional(S.array(S.string)),
+				sameName: S.optional(
+					S.array(
+						S.object({
+							source: S.string,
+							instancePath: instancePathShape,
+						})
+					)
+				),
 				fixes: S.optional(S.array(fixShape)),
 				diagnostics: S.array(diagnosticShape),
 			})
@@ -162,6 +170,10 @@ interface WhereInstanceEntry {
 	readonly instance: string;
 	readonly status: "noFile";
 	readonly folders?: readonly string[];
+	readonly sameName?: readonly {
+		readonly source: string;
+		readonly instancePath: readonly string[];
+	}[];
 	readonly fixes?: readonly ReturnType<typeof fixToJson>[];
 	readonly diagnostics: readonly [];
 }
@@ -269,6 +281,12 @@ function entryOf(answer: Answer, cwd: string): WhereEntry {
 		...(answer.folders.length > 0 && {
 			folders: answer.folders.map((folder) => toNative(folder)),
 		}),
+		...(answer.sameName.length > 0 && {
+			sameName: answer.sameName.map(({ source, instancePath }) => ({
+				source: toNative(source),
+				instancePath,
+			})),
+		}),
 		...(answer.fixes.length > 0 && {
 			fixes: answer.fixes.map(({ rename }) => fixToJson({ rename })),
 		}),
@@ -292,6 +310,7 @@ export function whereDocument(
 				(error) => !answers.elsewhere.includes(error)
 			),
 			...answers.whyEmpty,
+			...answers.configWarnings,
 		].map((diagnostic) => diagnosticToJson(diagnostic, cwd)),
 		...(notes.length > 0 && { notes }),
 		...(answers.elsewhere.length > 0 && {

@@ -1,12 +1,13 @@
 import { isProjectFileConfig } from "../../domain/config/config.js";
 import { unescapedGlob } from "../../base/glob.js";
-import { defanged } from "../../base/strings.js";
+import { defanged, joinedBriefly } from "../../base/strings.js";
 import { configPath } from "../../platform/config/config-path.js";
 import path from "path";
 import { relativeTo, toPosix } from "../../base/path.js";
 import {
 	FileLocation,
 	InstanceFix,
+	PlacedLocation,
 	requireExpressionOf,
 	requireNoteOf,
 } from "../../domain/write/write-service.js";
@@ -19,6 +20,8 @@ import {
 import { LogService } from "../../platform/log/log-service.js";
 import { instanceKey } from "../../domain/roblox/roblox.js";
 import { Answer, WhereAnswers, hasError } from "./where-answers.js";
+
+const NAMES_LISTED = 3;
 
 function patternRelativeTo(cwd: string, escaped: string): string {
 	const pattern = unescapedGlob(escaped);
@@ -279,7 +282,8 @@ export class WhereLog {
 
 	private whereToAdd(
 		folders: readonly string[],
-		fixes: readonly InstanceFix[]
+		fixes: readonly InstanceFix[],
+		sameName: readonly PlacedLocation[]
 	): string {
 		const renames = fixes.map(
 			({ code, rename }) =>
@@ -294,7 +298,17 @@ export class WhereLog {
 			folders.length > 0
 				? ` · a new file goes in ${folders.map((folder) => `${relativeTo(this.cwd, folder)}${path.sep}`).join(" or ")}`
 				: "";
-		return renames.join("") + added;
+		const named =
+			sameName.length > 0
+				? ` · ${sameName.length === 1 ? "a file has" : "files have"} that name: ${joinedBriefly(
+						sameName.map(
+							({ source, instancePath }) =>
+								`${relativeTo(this.cwd, source)} places ${instanceKey(instancePath)}`
+						),
+						NAMES_LISTED
+					)}`
+				: "";
+		return renames.join("") + named + added;
 	}
 
 	private describe(answer: Answer): string {
@@ -306,6 +320,6 @@ export class WhereLog {
 					answer.config,
 					answer.line
 				)
-			: `${answer.instance} -> no file places it${this.whereToAdd(answer.folders, answer.fixes)}`;
+			: `${answer.instance} -> no file places it${this.whereToAdd(answer.folders, answer.fixes, answer.sameName)}`;
 	}
 }

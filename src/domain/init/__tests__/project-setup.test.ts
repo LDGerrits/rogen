@@ -419,7 +419,7 @@ describe("ProjectSetup plan", () => {
 
 				expect(nextSteps.run).toEqual(["rogen serve lobby"]);
 				expect(nextSteps.edits).toEqual([
-					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port <port>'.",
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port 34873'.",
 					"Edit lobby.rogen.json and match.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
 				]);
 			});
@@ -478,7 +478,7 @@ describe("ProjectSetup plan", () => {
 
 				expect(nextSteps.run).toEqual(["rogen serve 'Main Lobby'"]);
 				expect(nextSteps.edits[0]).toBe(
-					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port <port>'."
+					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port 34873'."
 				);
 			});
 

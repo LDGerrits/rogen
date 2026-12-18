@@ -244,6 +244,22 @@ describe("SyncbackLayout", () => {
 			});
 		});
 
+		it("should take the instance a feature folder makes from files the fallback route places", async () => {
+			const layout = await layoutOf([
+				"src/Shop/Server/S.luau",
+				"src/Shop/Util.luau",
+			]);
+
+			const feature = layout.featureMaking([
+				"ReplicatedStorage",
+				"Shared",
+				"Shop",
+			]);
+
+			expect(feature?.folder).toBe(posix("src/Shop"));
+			expect(feature?.instances).toHaveLength(2);
+		});
+
 		it("should find none when the routing folder sits at the source path", async () => {
 			const layout = await layoutOf(["src/Server/Loose.luau"]);
 

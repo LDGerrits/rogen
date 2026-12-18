@@ -183,6 +183,7 @@ export class MirrorWorkspace {
 				return {
 					parent: instancePath[instancePath.length - 2],
 					child: instancePath[instancePath.length - 1],
+					path: instancePath,
 				};
 		}
 		return undefined;

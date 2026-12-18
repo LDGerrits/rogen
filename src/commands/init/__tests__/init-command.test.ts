@@ -162,7 +162,23 @@ describe("init command", () => {
 						config: "default.rogen.json",
 						projectFile: path.join(cwd, "default.project.json"),
 						outcome: "wrote",
-						diagnostics: [],
+						diagnostics: [
+							expect.objectContaining({
+								code: "tree.mountMissing",
+							}),
+						],
+					},
+				],
+				routes: [
+					{
+						config: "default.rogen.json",
+						sourcePaths: [path.join(cwd, "src")],
+						routes: {
+							server: "ServerScriptService",
+							client: "StarterPlayer/StarterPlayerScripts",
+							shared: "ReplicatedStorage/Shared",
+							"*": "ReplicatedStorage/Shared",
+						},
 					},
 				],
 				notes: ["Syncing from out, where roblox-ts compiles to."],
@@ -578,6 +594,15 @@ describe("init command", () => {
 				"intro: rogen init",
 				`info: Greeter sample in ${path.join("src", "Greeter")}, Rojo's Baseplate in default.rogen.json.`,
 				"info: Defaults: luau, a single place, the Greeter sample, git, agent rules. See 'rogen init --help' to change them.",
+				"info: Luau, single place, with the Greeter sample",
+				"info: ",
+				"info: src",
+				"info:   server       → ServerScriptService",
+				"info:   client       → StarterPlayer/StarterPlayerScripts",
+				"info:   shared       → ReplicatedStorage/Shared",
+				"info:   other files  → ReplicatedStorage/Shared",
+				"info: ",
+				"info: Writes   default.rogen.json, .gitignore, README.md, AGENTS.md, src/",
 				"success: Would create .gitignore.",
 				"success: Would create src/Greeter/shared/Greeting.luau.",
 				"success: Would create src/Greeter/server/Greeter.server.luau.",
@@ -693,6 +718,24 @@ describe("init command", () => {
 			expect(await exists(".gitignore")).toBe(false);
 			expect(await exists("AGENTS.md")).toBe(false);
 			expect(logService.json()).not.toHaveProperty("decided");
+		});
+
+		it("should take the kind and the language in any case", async () => {
+			const logService = new MockLogService();
+
+			const result = await runInit(
+				new MockPromptService([], false),
+				logService,
+				jsonOptions({
+					kind: "Model",
+					language: "Luau",
+					"skip-git": true,
+					"agent-rules": false,
+				})
+			);
+
+			expect(result.isOk()).toBe(true);
+			expect(await exists("src/init.luau")).toBe(true);
 		});
 
 		it("should add the agent hook when asked to, though it can't ask", async () => {

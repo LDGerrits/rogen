@@ -1,0 +1,53 @@
+$ rogen check
+exit 1
+stdout:
+  default.rogen.json - warning: the tree mounts Packages, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
+
+$ rogen write
+exit 0
+stdout: (not shown)
+stderr:
+  default.rogen.json - warning: the tree mounts Packages, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
+
+$ rogen where src
+exit 0
+stdout:
+  src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)
+  src/server/Main.server.luau -> ServerScriptService/Main · route server (folder)
+stderr:
+  default.rogen.json - warning: the tree mounts Packages, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
+
+$ rogen where src/Util.luau --json
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "source": "<dir>/src/Util.luau",
+        "status": "placed",
+        "exists": true,
+        "instancePath": [
+          "ReplicatedStorage",
+          "Shared",
+          "Util"
+        ],
+        "require": "game:GetService(\"ReplicatedStorage\").Shared.Util",
+        "route": "*",
+        "routeMatch": "fallback",
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": [
+      {
+        "file": "<dir>/default.rogen.json",
+        "severity": "warning",
+        "code": "tree.mountMissing",
+        "message": "the tree mounts Packages, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountmissing"
+      }
+    ]
+  }
+
+written:
+  default.project.json

@@ -233,6 +233,24 @@ describe("Router", () => {
 				]);
 			});
 
+			it("should say the same when the route keys are capitalised, as the file's own suffix is lowercase", async () => {
+				await write("src/Player/Sprint@Character.client.luau");
+
+				const result = await route({
+					routes: {
+						Client: "StarterPlayer/StarterPlayerScripts",
+						Character: "StarterPlayer/StarterCharacterScripts",
+					},
+				});
+
+				expect(
+					result.isErr() &&
+						result.error.diagnostics.map(({ message }) => message)
+				).toEqual([
+					'"@Character" does nothing here: the ".client" in the file\'s own name already routes it by the "Client" route. To send it elsewhere, move it into a folder named for that route or a folder with its @ marker file, or drop the ".client".',
+				]);
+			});
+
 			it("should name the route that governs and both fixes", async () => {
 				await write(
 					"src/server/Util@client.luau",

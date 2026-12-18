@@ -80,13 +80,14 @@ stderr:
       write          Writes the project file of every config here
   
   EXAMPLES:
+      rogen init
       rogen write
       rogen serve
       rogen help build
       rogen help route.strayAt
   
-  Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic, and 'rogen
-  help <code>' to explain a diagnostic code.
+  Run 'rogen help <command>' for details on a command, 'rogen doc <topic>' to read a topic (routing,
+  config, layout, output), and 'rogen help <code>' to explain a diagnostic code.
 
 $ rogen --=x
 exit 2
