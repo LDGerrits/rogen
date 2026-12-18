@@ -62,7 +62,7 @@ With a `server` or `client` route, Rojo's `.server` and `.client` suffixes route
 
 ## Init Scripts
 
-A route in an init script's name moves only the script, not its folder, so each side can have its own:
+A route in an init script's name moves only the script, so each side can have its own:
 
 <RouteFigure
 	disk={`
@@ -84,6 +84,4 @@ A route in an init script's name moves only the script, not its folder, so each 
 `}
 />
 
-To move the whole folder, route the folder instead.
-
-A plain `init.luau` is routed like any other file: to `*`, unless a folder around it carries a route. Its folder becomes a script only there. Where the folder's other files land, such as ServerScriptService, it stays a plain Folder, so the script reaches them by their full path, such as `ServerScriptService.Shop.ShopService`, not through `script`.
+To move the folder with its script, route the folder instead, as `Shop@server/`. A plain `init.luau` goes to `*` like any other file, and where the folder's other files land elsewhere, it stays a plain Folder, so the script reaches them by their full path, such as `ServerScriptService.Shop.ShopService`, not through `script`.

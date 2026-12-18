@@ -46,7 +46,7 @@ When files are named for their role, a pattern route sends each one where it bel
 
 A pattern matches the instance's name, so `*Controller` takes `ShopController.luau`, and the file keeps its feature folder. In roblox-ts the keys are `*-controller` and `*-service`.
 
-A routing folder or `@` name beats a pattern, so `shared/PriceService.luau` stays shared. Of two patterns, the one with more characters that aren't `*` wins, so `*.story.luau` beats `*.luau`; a `?` or a set counts as one character. A pattern matches files, never folders, so route a folder script such as `InputController/init.luau` by its folder, as `InputController@client/`.
+A routing folder or `@` name beats a pattern, so `shared/PriceService.luau` stays shared. Of two patterns, the more specific wins, so `*.story.luau` beats `*.luau`. A pattern matches files, never folders, so route a folder script such as `InputController/init.luau` by its folder, as `InputController@client/`.
 
 ## File Extensions
 
@@ -72,6 +72,6 @@ Patterns use Rojo's glob syntax, on a file's name:
 | `[Ss]` | one character from the set | `[Hh]ud*` matches `HudBar` and `hudBar` |
 | `[0-9]` | one character in the range | `Item[0-9]` matches `Item7` |
 | `[!_]` | one character not in the set | `[!_]*Util` matches `MathUtil`, not `_MathUtil` |
-| `{ui,menu}` | either word | `{Ui,Menu}Kit` matches `UiKit` and `MenuKit` |
+| `{Ui,Menu}` | either word | `{Ui,Menu}Kit` matches `UiKit` and `MenuKit` |
 
 Other characters match as written, letter case included. A pattern matches a name, not a path, so it never holds `/`.
