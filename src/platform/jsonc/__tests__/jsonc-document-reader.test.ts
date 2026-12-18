@@ -193,16 +193,25 @@ describe("platform/jsonc/jsonc-document-reader", () => {
 			describe("a number that would not be written as it is read", () => {
 				const open: JsonStructure = { type: "object" };
 
-				it("should report a whole number beyond the safe range, at its path", () => {
+				it("should report a whole number beyond the safe range written with an exponent, at its path", () => {
 					const diagnostics = failures2(
-						'{ "tree": { "a": [1, { "Int64": 9007199254740993 }] } }'
+						'{ "tree": { "a": [1, { "Int64": 9.007199254740993e15 }] } }'
 					);
 
 					expect(diagnostics[0]).toMatchObject({
 						code: "thing.wrongType",
 						message:
-							'"tree.a[1].Int64": 9007199254740993 is more than a number can hold exactly, so it would not be written as it is. Use a number from -9007199254740991 to 9007199254740991.',
+							'"tree.a[1].Int64": write 9.007199254740993e15 as plain digits. Rojo reads an Int64 only as digits, and a number this large changes when it is read any other way.',
 					});
+				});
+
+				it("should accept a whole number beyond the safe range in digits, as Rojo reads it", () => {
+					expect(
+						read(
+							'{ "Int64": 9007199254740993, "b": { "Int64": -9007199254740993 } }',
+							open
+						).isOk()
+					).toBe(true);
 				});
 
 				it.each([

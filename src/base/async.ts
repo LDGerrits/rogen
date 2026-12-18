@@ -109,7 +109,6 @@ export function timeout(ms: number, signal?: AbortSignal): Promise<void> {
 	});
 }
 
-/** Answers `undefined` when the promise has not settled by then. */
 export function raceTimeout<T>(
 	promise: Promise<T>,
 	ms: number

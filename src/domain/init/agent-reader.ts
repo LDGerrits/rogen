@@ -118,7 +118,7 @@ export class AgentReader {
 					)
 				)
 			);
-			const running = target.variables.some((name) =>
+			const running = target.runningVariables.some((name) =>
 				this.environmentService.readVariable(name)
 			);
 			if (!running && !signs.includes(true)) continue;

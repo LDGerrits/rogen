@@ -2,11 +2,7 @@ import { NextSteps } from "../../domain/init/init-service.js";
 
 const SERVES = /^rogen serve\b/;
 
-/**
- * `rogen serve` never returns, so a caller that waits on each step, such as an
- * agent, gets it as JSON and is told to start it in the background.
- */
-export function withServeInBackground(steps: NextSteps): NextSteps {
+export function withJsonServeInBackground(steps: NextSteps): NextSteps {
 	let serves = false;
 	const run = steps.run.map((step) =>
 		step

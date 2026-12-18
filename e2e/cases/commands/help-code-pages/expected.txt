@@ -84,10 +84,9 @@ stdout:
   Move the script under a route whose target runs it. Or remove `.server` or `.client` from its name
   to make it a ModuleScript.
   
-  A script that a sync rule reads, such as `Boot.srv.lua` with a `serverScript` rule whose `suffix` is
-  `.srv.lua`, is routed by a key only when the rule's `suffix` spells the key, here `.server.lua`. The
-  message then names the rule's suffix as the reason, or says the rule has no suffix, so the name
-  keeps the whole extension.
+  A script that a sync rule reads, such as `Main.srv.lua` under a `serverScript` rule with the
+  `suffix` `.srv.lua`, routes by a key only when the `suffix` spells it, as `.server.lua` does, and
+  the message then names the suffix as the reason.
 
 $ rogen help route.strayAt --json
 exit 0

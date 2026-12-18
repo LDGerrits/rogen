@@ -115,12 +115,13 @@ export class JsoncDocumentReader {
 			];
 		return name === "Int64" &&
 			Number.isInteger(value) &&
-			!Number.isSafeInteger(value)
+			!Number.isSafeInteger(value) &&
+			!/^-?\d+$/.test(node.text)
 			? [
 					this.error(
 						"wrongType",
 						location,
-						`"${path}": ${node.text} is more than a number can hold exactly, so it would not be written as it is. Use a number from ${Number.MIN_SAFE_INTEGER} to ${Number.MAX_SAFE_INTEGER}.`
+						`"${path}": write ${node.text} as plain digits. Rojo reads an Int64 only as digits, and a number this large changes when it is read any other way.`
 					),
 				]
 			: [];

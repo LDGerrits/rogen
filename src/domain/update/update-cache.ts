@@ -31,17 +31,16 @@ export class UpdateCache {
 		private readonly fileSystemService: FileSystemService
 	) {}
 
-	/**
-	 * Marks a check as made when one is due, and says whether it is, so a
-	 * cache that can't be written never sends a request on every command. A
-	 * check time in the future is due.
-	 */
 	claimCheck(): Promise<boolean> {
 		return this.changes.queue(async () => {
 			const record = await this.read();
 			const age = this.now() - record.checkedAt;
 			if (age >= 0 && age < DAY_MS) return false;
-			return this.write({ ...record, checkedAt: this.now() });
+			const recorded = await this.write({
+				...record,
+				checkedAt: this.now(),
+			});
+			return recorded;
 		});
 	}
 

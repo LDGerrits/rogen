@@ -130,11 +130,6 @@ export class PlanWriter {
 				? -1
 				: order[operation.kind];
 		const operations = [...kept].sort((a, b) => rank(a) - rank(b));
-		try {
-			for (const { from, to } of plan.renames) await log.rename(from, to);
-		} catch (error) {
-			return failureOf(plan.renames[0].from, error);
-		}
 		const respelling = await this.respellFolders(operations, log);
 		if (respelling) return respelling;
 		for (const operation of operations) {

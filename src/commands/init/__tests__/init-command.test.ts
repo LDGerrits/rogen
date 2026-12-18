@@ -720,24 +720,6 @@ describe("init command", () => {
 			expect(logService.json()).not.toHaveProperty("decided");
 		});
 
-		it("should take the kind and the language in any case", async () => {
-			const logService = new MockLogService();
-
-			const result = await runInit(
-				new MockPromptService([], false),
-				logService,
-				jsonOptions({
-					kind: "Model",
-					language: "Luau",
-					"skip-git": true,
-					"agent-rules": false,
-				})
-			);
-
-			expect(result.isOk()).toBe(true);
-			expect(await exists("src/init.luau")).toBe(true);
-		});
-
 		it("should add the agent hook when asked to, though it can't ask", async () => {
 			await write(".claude/keep");
 

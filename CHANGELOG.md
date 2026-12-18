@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `rogen init` opens with the Rogen logo and name, lit by a short sweep, when it asks its questions in a terminal.
+- Warnings for a `tree` mount that doesn't exist, such as `Packages` before `wally install`, which Rojo refuses (`tree.mountMissing`), and for an empty `sourcePaths` when the tree mounts nothing (`config.emptySourcePaths`).
 
 ### Changed
 
@@ -25,25 +26,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.
 - `rogen init` in a Wally package leaves `*.project.json` out of `.gitignore`. Wally leaves out what `.gitignore` lists, so the published package had no project file.
 - `rogen init` stops over places in subfolders, such as `places/lobby/default.project.json`, and says to run it in each. Before, it mounted each place inside the new one.
-- `rogen syncback` no longer empties the folder a linked folder points at when Studio deletes or renames it, whatever else the folder holds: it removes or renames the link, and its listing says so. It also writes `init.meta.json` for an attribute set on an init folder's instance, refuses deleting a `tree` node that has no `$path` as Rojo does, and refuses a script with no name. An attribute set alike on every side of a split folder goes to its `init.meta.json`, and renaming one init folder no longer drops attribute edits on the others.
-- A Rogen 1 project that Rogen 1 has already built is told to run `rogen init`. Before, `write`, `build` and `serve` read its `default.project.json` as a plain Rojo project.
-- A bare `rogen write` in a folder with a Rogen 1 config fails with `legacy.config` too.
-- `rogen check ServerScriptService.Shop.Hud` reports the diagnostics of the file behind the instance. Before, it passed.
-- `rogen init` refuses a folder inside another config's source paths or compiled path when it would put a DataModel inside the game, and a nested project or config that would do so, default or named, gets a warning (`scan.nestedDataModel`) instead of advice to write it. `rogen init` also refuses a project file Rojo can't parse instead of replacing it.
-- A number in a config that Rogen can't write as it was read, such as `1e400` or an `Int64` beyond 2^53 however it is written, is an error instead of a changed value.
-- `rogen write --watch` starts with the configs that load and picks up the others once they're fixed, and serving `default.rogen.jsonc` no longer stops when a `default.rogen.json` copy appears.
-- `rogen serve --json` keeps Rojo's reason for an error in `details`, with paths relative to the folder you ran in.
-- `rogen init --agent-hook` run by a coding agent sets up that agent, and init under an agent or in a pipe suggests `rogen serve --json` in the background.
-- `write` refreshes the first Rogen block of `AGENTS.md` and removes a second one. The agent hook checks the whole project after a turn that only deleted files, and no longer checks a file that was renamed away.
-- `rogen init --dry-run --json` has `liftedFrom` and `routes`, so an agent sees the plan a person sees, and a plain-text dry run prints it.
-- Diagnostics name their real cause: an unrouted file lists the route keys and spots a routing folder one letter off its key, a clash names the routing folder that is left out, and `tree.runContextTarget` and `tree.mountClash` say why and what to do wherever they show. An empty `sourcePaths` that mounts nothing is a warning (`config.emptySourcePaths`).
-- `rogen write`, `build`, `serve`, `check` and `rogen where` warn when the tree mounts a file or folder that doesn't exist, such as `Packages` before `wally install`, which Rojo refuses (`tree.mountMissing`).
-- A failed Rojo run is reported against the `.rogen.json`, not the project file Rogen wrote.
-- `rogen where <instance>` lists the files of that name and where they land before it suggests a folder for a new file, and suggests a folder only where a new file would land there. `rogen where -` leaves a folder's instance path alone, and `where` is much faster on large projects.
-- The release check gives up after two seconds even when DNS never answers, checks again after the clock moved back, sends no request when it can't record the check, and shows no notice under Azure, Jenkins, TeamCity or Bamboo.
-- GitHub Actions annotations carry the details of a failure, such as Rojo's reason.
-- Watch and serve no longer print an empty header when only a folder changes, and `write --watch` handles a `.json`/`.jsonc` twin as `serve` does.
-- Smaller fixes: a misspelled config name gets the closest one, a bare command among named configs says the command to run, a misspelled `--no-` flag keeps its `no-` or says the flag has no `--no-` form, `--language` and `--kind` take any case, commands and ports named in messages can be pasted as they are, paths above the folder you ran in print as `../`, `rogen doc` lists its topics and refuses a second argument, `rogen help codes` shows both severities of a code that has two, and the help examples run as written.
+- When Studio deletes or renames a linked folder, `rogen syncback` removes the link, as Rojo does, instead of emptying the folder it points at. It also keeps attribute edits on init folders in `init.meta.json`, refuses a script with no name, and refuses deleting a `tree` node with no `$path`, as Rojo does.
+- A Rogen 1 project is told to run `rogen init`, also once Rogen 1 has built it. Before, `write`, `build` and `serve` read the built `default.project.json` as a plain Rojo project.
+- A project in another config's source paths that would put a DataModel inside the game gets a warning (`scan.nestedDataModel`) instead of advice to write it, and `rogen init` refuses to create one there. `rogen init` also refuses a project file Rojo can't parse instead of replacing it.
+- An `Int64` beyond 2^53 keeps its exact value, as in Rojo, and a number Rojo refuses, such as `1e400`, is an error. Before, the first was rounded and the second written as `null`.
+- `rogen write --watch` starts with the configs that load and picks up the others once they're fixed. Watch and serve no longer stop when a `.json` copy of a `.jsonc` config appears, or print an empty header when only a folder changes.
+- A failed Rojo run is reported against the `.rogen.json`, not the project file Rogen wrote, and Rojo's reason reaches the `details` of `rogen serve --json` and the GitHub Actions annotation.
+- `rogen check` given an instance path checks the file behind it instead of passing, and `rogen where` given one lists the files of that name before it suggests a folder for a new file. `where` is also much faster on large projects.
+- Agent setup: `rogen init --agent-hook` sets up the coding agent that runs it, `init` under an agent or in a pipe suggests `rogen serve --json` in the background, `init --dry-run` shows the routes and the project it lifts, `--json` included, `write` removes a second Rogen block from `AGENTS.md`, and the hook checks the whole project after a turn that only deleted files.
+- Diagnostics name their real cause: `route.unrouted` lists the route keys and spots a routing folder that nearly spells one, `tree.nodeClash` names the routing folder it leaves out, and `tree.runContextTarget` and `tree.mountClash` give their fix under each file.
+- The update check never holds a command more than two seconds, even when DNS doesn't answer, and shows no notice under Azure, Jenkins, TeamCity or Bamboo.
+- Smaller fixes to messages and help: a misspelled config name or `--no-` flag gets a better suggestion, commands and ports in messages can be pasted as they are, paths above the folder you ran in print as `../`, and the help examples run as written.
 
 ## [2.0.0-rc.3] - 2026-12-07
 

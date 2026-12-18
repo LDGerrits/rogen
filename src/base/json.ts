@@ -18,10 +18,40 @@ export function safeStringify(obj: unknown): string {
 	});
 }
 
+const BIGINT_MARK = "\u{f8ff}bigint:";
+
+export function markBigInts(value: unknown): unknown {
+	if (typeof value === "bigint") return `${BIGINT_MARK}${value}`;
+	if (Array.isArray(value)) return value.map(markBigInts);
+	if (isObject(value))
+		return Object.fromEntries(
+			Object.entries(value).map(([key, entry]) => [
+				key,
+				markBigInts(entry),
+			])
+		);
+	return value;
+}
+
+export function unmarkBigInts(text: string): string {
+	return text.replace(/"\u{f8ff}bigint:(-?\d+)"/gu, "$1");
+}
+
+export function stringifyJson(value: unknown, space?: string): string {
+	return unmarkBigInts(
+		JSON.stringify(
+			value,
+			(_, entry: unknown) =>
+				typeof entry === "bigint" ? `${BIGINT_MARK}${entry}` : entry,
+			space
+		)
+	);
+}
+
 export function formatJsonFile(value: unknown): string {
-	return `${JSON.stringify(value, null, "\t")}\n`;
+	return `${stringifyJson(value, "\t")}\n`;
 }
 
 export function formatJsonDocument(value: unknown): string {
-	return JSON.stringify(value);
+	return stringifyJson(value);
 }

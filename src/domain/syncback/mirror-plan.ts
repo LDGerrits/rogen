@@ -101,11 +101,6 @@ export function intentOf(operation: Operation): ChangeIntent {
 	}
 }
 
-export interface Rename {
-	readonly from: string;
-	readonly to: string;
-}
-
 export interface Expected {
 	readonly file: string;
 	readonly instance: readonly string[];
@@ -124,32 +119,22 @@ export class MirrorPlan implements SyncbackPlan {
 		readonly expected: readonly Expected[],
 		readonly listed: readonly SyncbackChange[],
 		readonly leftBehind: readonly LeftBehind[] = [],
-		readonly goneFolders: readonly string[] = [],
-		readonly renames: readonly Rename[] = []
+		readonly goneFolders: readonly string[] = []
 	) {
 		this.compiled = outermost(compiled);
-		this.changes = withoutRemovedInside([
-			...operations.map(({ kind, file }) => ({
+		this.changes = withoutRemovedInside(
+			operations.map(({ kind, file }) => ({
 				kind: (kind === "remove" || kind === "prune"
 					? "remove"
 					: "write") as SyncbackChange["kind"],
 				file,
-			})),
-			...renames.flatMap(({ from, to }) => [
-				{ kind: "remove" as const, file: from },
-				{ kind: "write" as const, file: to },
-			]),
-		]);
+			}))
+		);
 	}
 
-	/**
-	 * The plan once links are settled: `dropped` are the operations that went
-	 * through a link and are gone, `operations` the ones now in the plan.
-	 */
 	withLinks(
 		operations: readonly Operation[],
 		dropped: readonly Operation[],
-		renames: readonly Rename[],
 		leftBehind: readonly LeftBehind[]
 	): MirrorPlan {
 		const gone = new Set(dropped.map(({ file }) => file));
@@ -162,10 +147,6 @@ export class MirrorPlan implements SyncbackPlan {
 		};
 		for (const { kind, file } of operations)
 			if (kind === "remove") show("remove", file);
-		for (const { from, to } of renames) {
-			show("remove", from);
-			show("write", to);
-		}
 		return new MirrorPlan(
 			this.project,
 			this.unplaced,
@@ -175,8 +156,7 @@ export class MirrorPlan implements SyncbackPlan {
 			this.expected,
 			withoutRemovedInside(listed),
 			leftBehind,
-			this.goneFolders,
-			renames
+			this.goneFolders
 		);
 	}
 
@@ -220,8 +200,7 @@ export class MirrorPlan implements SyncbackPlan {
 			this.expected,
 			withoutRemovedInside(listed),
 			[...this.leftBehind, ...leftBehind],
-			this.goneFolders,
-			this.renames
+			this.goneFolders
 		);
 	}
 

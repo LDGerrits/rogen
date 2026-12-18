@@ -1,4 +1,4 @@
-import { withServeInBackground } from "./with-serve-in-background.js";
+import { withJsonServeInBackground } from "./with-json-serve-in-background.js";
 import { CancelledError, UsageError } from "../../base/errors.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { Result, err, ok } from "../../base/result.js";
@@ -49,7 +49,6 @@ const InitOptions = [
 		name: "kind",
 		type: "string",
 		values: ["place", "model", "plugin"],
-		anyCase: true,
 		description:
 			"What a new project is, as Rojo's init names it: a place, a model or a plugin. A place when not given, or a model where the code is one folder with an init.luau at its top. A model or a plugin starts with Rojo's template of that kind and no routes.",
 	},
@@ -63,7 +62,6 @@ const InitOptions = [
 		name: "language",
 		type: "string",
 		values: ["luau", "roblox-ts"],
-		anyCase: true,
 		description:
 			"The language: luau or roblox-ts. Detected from the folder when not given. For roblox-ts in a folder with no code, package.json or tsconfig.json, init first runs 'npm create roblox-ts', which needs npm and the network.",
 	},
@@ -100,11 +98,11 @@ function choicesOf(
 	options: CommandLine<typeof InitOptions>["options"]
 ): InitChoices {
 	return {
-		kind: options.kind?.toLowerCase() as InitChoices["kind"],
+		kind: options.kind as InitChoices["kind"],
 		skipGit: options["skip-git"],
 		agentRules: options["agent-rules"],
 		agentHook: options["agent-hook"],
-		language: options.language?.toLowerCase(),
+		language: options.language,
 		sample: options.sample,
 		places: options.places,
 	};
@@ -211,7 +209,7 @@ registerCommand(
 			const plan = environment.isPlain
 				? {
 						...planned.value,
-						nextSteps: withServeInBackground(
+						nextSteps: withJsonServeInBackground(
 							planned.value.nextSteps
 						),
 					}

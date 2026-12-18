@@ -49,7 +49,7 @@ The sourcemap comes from `default.rogen.json`, which routes `src`. Rojo serves f
 
 Keep the two configs in step when you change routes or the tree. On a Rojo project that already uses Darklua, `rogen init` writes both.
 
-Run each command in its own terminal, the sourcemap first so Darklua can find it. For a release, run the sourcemap and Darklua once without `--watch`, then build the game from `dist` with `rogen build dist -o game.rbxl` instead of serving it:
+Run each command in its own terminal, the sourcemap first so Darklua can find it. For a release, run the sourcemap and Darklua once without `--watch`, then `rogen build dist -o game.rbxl` instead of serving:
 
 ```bash
 rogen sourcemap --watch -o sourcemap.json

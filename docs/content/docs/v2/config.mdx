@@ -8,7 +8,7 @@ A config, `default.rogen.json`, is a Rojo project file with three more keys. Rog
 | Key | Default | What it does |
 |---|---|---|
 | `routes` | none | Where each [route](/docs/v2/routing) sends its files. |
-| `sourcePaths` | `["src"]` with `routes` | The folders Rogen reads, an error without `routes`. A later folder's file replaces an earlier one's at the same path. |
+| `sourcePaths` | `["src"]` with `routes` | The folders Rogen reads, which needs `routes`. A later folder's file replaces an earlier one's at the same path. |
 | `compiledPath` | none | The folder a compiler such as [roblox-ts](/docs/v2/roblox-ts) or [Darklua](/docs/v2/luau#darklua) writes to, such as `out`. Rogen routes by the source paths, and Rojo syncs the compiled files. Set the compiler's `rootDir` to the folder that holds the source paths. |
 
 ## Routes
@@ -37,20 +37,20 @@ Rojo's `globIgnorePaths` lists the files Rojo ignores, relative to the config. R
 }
 ```
 
-Rogen keeps out of routing what a glob names, and warns about none of it. A `tree` mount whose folder or file a glob names, or covers with `/**` as in `DevPackages/**`, is left out of the project file, and one that a glob ignores only in part stays.
+Rogen neither routes nor warns about an ignored file, and leaves a `tree` mount out of the project file when a glob ignores all of it, as `DevPackages/**` does.
 
 ## The Compiled Path
 
-`compiledPath` repeats the layout of the source paths under their common folder, so `["src/common", "src/game"]` with `out/game` reads `out/game/common` and `out/game/game`. Set the compiler's `rootDir` to that common folder, here `src`, since TypeScript 6 and later no longer work it out. The compiled path may not overlap a source path, and holds only compiler output, so edit the sources.
+`compiledPath` repeats the layout of the source paths under the folder that holds them, so `["src/common", "src/game"]` with `out/game` reads `out/game/common` and `out/game/game`. That folder, here `src`, is the compiler's `rootDir`, which TypeScript 6 no longer works out for you. The compiled path holds only compiler output and may not overlap a source path.
 
 ## Sync Rules
 
-`syncRules` is Rojo's list of rules that turn a file name into an instance, tried before Rojo's own. Rogen reads files by it and writes it to each project file. With a `compiledPath`, a script rule on an extension other than `.lua` and `.luau` names a compiled language: the project file points at the `.luau` file the compiler writes, and Rojo reads the class from that name. Only the rule's `pattern` counts for those files, so it should name the extension, as `*.lang` does. A broader one such as `src/**/*` also takes the `.luau` file, and Rojo then reads that file by the rule and not by its name. A tool that copies such files unchanged into the compiled path isn't supported.
+Rogen reads files by Rojo's `syncRules` and writes them into each project file. With a `compiledPath`, a script rule for an extension other than `.lua` or `.luau` names a compiled language: the project file points at the `.luau` file the compiler writes, and Rojo takes the class from that file's name. Keep the rule's `pattern` to the extension, as in `*.lang`, since a broader one such as `src/**/*` also matches the `.luau` file and overrides its name.
 
 ## Legacy Scripts
 
-`emitLegacyScripts: false` means in Rogen what it means in Rojo: every client script is a Script with RunContext Client. Roblox copies `StarterPlayerScripts` and `StarterCharacterScripts` to each player, and such a Script runs both in the original and in the copy, so Rogen warns about a client script a route puts there ([`tree.runContextTarget`](/docs/v2/diagnostics#tree-runcontexttarget)). Route client scripts to `ReplicatedStorage` instead. A script whose meta sets `RunContext` is left alone.
+`emitLegacyScripts: false` makes every client script a Script with RunContext Client, as in Rojo. In `StarterPlayerScripts` or `StarterCharacterScripts` such a Script runs twice, in the original and in each player's copy, so route client scripts to `ReplicatedStorage` instead ([`tree.runContextTarget`](/docs/v2/diagnostics#tree-runcontexttarget)).
 
 ## Who Writes the Project File
 
-`rogen write` overwrites the project file of each config it writes, and so does every command that writes one, so put changes in the config. A command that runs Rojo, such as `build` or `serve`, writes only the project file of the config it names. `rogen init` lists `*.project.json` in the `.gitignore`, with a `!` line for each project file that no config writes, or asks you to add it where it leaves the file alone, as with `--skip-git`. Add `!name.project.json` to keep one.
+Every command that writes a project file overwrites it, so put changes in the config. A bare `rogen write` writes the project file of every config in the folder, and a command that runs Rojo, such as `build` or `serve`, only that of the config it names. `rogen init` ignores `*.project.json` in git, except the project files no config writes; add `!name.project.json` to the `.gitignore` to commit another.

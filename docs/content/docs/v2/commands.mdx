@@ -59,4 +59,4 @@ jobs:
       - run: rogen build -o game.rbxl
 ```
 
-Drop `wally install` when nothing mounts packages. A roblox-ts project runs `npm ci` and compiles there instead, so the compiled folder exists for `rogen check`.
+Leave out `wally install` when nothing mounts packages. A roblox-ts project runs `npm ci` and compiles there instead, so `rogen check` finds the compiled folder.

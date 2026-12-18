@@ -14,7 +14,7 @@ These diagnostics come from reading a `.rogen.json`, or a Rojo project file you 
 
 ### `config.unreadable` [#config-unreadable]
 
-Error. Rogen can't read a config that is there. The message says why the read failed. A folder with no config prints a plain message that names the files Rogen looked for.
+Error. A config is there, but Rogen can't read it, and the message says why. A folder with no config gets a plain message instead, which names the files Rogen looked for.
 
 ```
 error: the config could not be read: permission denied. (config.unreadable)
@@ -57,7 +57,7 @@ The type includes what Rojo accepts. `servePort` is a whole number from 0 to 655
 
 `null` is never a valid value in a `.rogen.json`, and it doesn't remove anything. To remove a key, leave it out. To keep a mounted folder out of the project, list it in `globIgnorePaths`. A node of the `tree` must be an object, so `"DevPackages": null` in the tree gets this error too.
 
-An `Int64` value beyond 9007199254740991 or below -9007199254740991, written with an exponent or a decimal point as well, and a number too large to hold such as `1e400`, get this error anywhere in the file, because Rogen would write another number than yours. `meta.wrongType` reports the same in a meta file.
+Rojo refuses a number too large to hold, such as `1e400`, and an `Int64` beyond ±9007199254740991 written with an exponent or a decimal point, so both get this error, or `meta.wrongType` in a meta file. Written in plain digits, such an `Int64` is kept exactly.
 
 ### `config.unknownField` [#config-unknownfield]
 
@@ -143,7 +143,7 @@ Add a `routes` map. Or remove `sourcePaths`, and mount the folders in the `tree`
 
 ### `config.emptySourcePaths` [#config-emptysourcepaths]
 
-Warning. The config declares `routes` but sets `sourcePaths` to an empty list, and no node of the `tree` has a `$path`, so Rogen scans nothing, mounts nothing and writes an empty tree. An empty `sourcePaths` is fine when the tree mounts folders itself.
+Warning. The config has `routes` and an empty `sourcePaths`, and no node of the `tree` has a `$path`, so the project file places nothing. An empty `sourcePaths` is fine when the tree mounts folders itself.
 
 ```
 warning: "sourcePaths" is empty and the tree mounts nothing, so nothing is placed. Add the folders that hold your code, or remove "sourcePaths" to use "src". (config.emptySourcePaths)
@@ -153,12 +153,7 @@ List the folders that hold your code in `sourcePaths`, or remove the key to scan
 
 ### `config.invalidSyncRule` [#config-invalidsyncrule]
 
-Error. A rule in `syncRules` isn't one that Rojo can read. One of these is true:
-
-- The rule has no `pattern` or no `use`.
-- The rule's `use` isn't one that Rojo has.
-
-A rule that isn't an object, or whose `exclude` or `suffix` isn't a string, is a [`config.wrongType`](#config-wrongtype) error.
+Error. A rule in `syncRules` has no `pattern` or no `use`, or a `use` that Rojo doesn't have. A rule that isn't an object, or whose `exclude` or `suffix` isn't a string, is a [`config.wrongType`](#config-wrongtype) error instead.
 
 ```
 error: "syncRules[0]": a sync rule needs a "use" that Rojo knows, such as moduleScript, serverScript or ignore. (config.invalidSyncRule)
@@ -238,7 +233,7 @@ Do one of these:
 - Add an `@key` suffix to the file's name.
 - Declare a `"*"` route, if every file like this one belongs in one place.
 
-The message names a routing folder of the file's feature for each of the first three route keys, and the `@` suffix of each. The feature is the folder directly inside the source path that holds the file. When a folder on the file's path is one edit from a route key, as `client/` beside a route named `clinet`, the message names that folder and the route instead, since the fix is to make the two match. For a file at the top of a source path, the feature is the source path. See [Files Without a Route](/docs/v2/routing#files-without-a-route).
+The message names the feature's routing folder and the `@` suffix for each of the first three route keys. The feature is the folder directly inside the source path that holds the file, or the source path for a file at its top. When a folder on the file's path nearly spells a route key, as `client/` beside a route named `clinet`, the message names the two instead, since they should match. See [Files Without a Route](/docs/v2/routing#files-without-a-route).
 
 ### `route.strayAt` [#route-strayat]
 
@@ -315,11 +310,11 @@ Rename the folder with the `@` of the route key that has the pattern's target, a
 
 ### `route.ignoredAt` [#route-ignoredat]
 
-Error. A name or marker file has an `@key` that does nothing, so the name says the file goes somewhere that it doesn't. This happens in two cases:
+Error. A name or marker file has an `@key` that does nothing, so the name says the file goes somewhere that it doesn't. This happens when:
 
 - The file is inside a folder that another route already governs. Only the outermost route acts. This is so for an `@` that only nearly spells a key too, as `server/Up@clinet.luau`, since fixing its spelling wouldn't route it.
-- The `@key` comes before another `@key` in the same name, as in `Net@client@server/`. Only the last `@key` in a name routes, and the message says that a name takes one `@`.
-- A file's own `.client` or `.server` routes it by the route of that name, so an `@` for another route in the same name does nothing, as in `Sprint@character.client.luau`. The message says so, and that a folder named for the other route, or a folder with its `@` marker file, sends the script there.
+- The `@key` comes before another `@key` in the same name, as in `Net@client@server/`. Only the last `@key` in a name routes.
+- The name also ends in `.client` or `.server`, which routes the script by the route of that name, as in `Sprint@character.client.luau`. To send it to the other route, put it in that route's folder, or in a folder with that route's `@` marker file.
 
 ```
 error: "@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
@@ -453,7 +448,7 @@ Warning. The `tree` defines a node at the same instance path as a file or folder
 warning: the tree defines "ServerScriptService/Save" too, so its node is kept and this file is left out. Rename one of them to keep both. (tree.nodeClash)
 ```
 
-Rename the file, or remove the node from the `tree`. When a routing folder is left out, as `src/Shop/server`, the warning is about that folder only, and the feature's other routing folders still place their files.
+Rename the file, or remove the node from the `tree`. When the clash leaves out a routing folder, such as `src/Shop/server`, the feature's other routing folders still place their files.
 
 ### `tree.mountClash` [#tree-mountclash]
 
@@ -468,17 +463,17 @@ Rename one of each pair, or route outside the mounted folder.
 
 Rename one of each pair, or route the files somewhere that the mount doesn't cover.
 
-`rogen where` shows the warning under each file, and each file's own message carries the fix: `makes a "Combat" next to the "Combat" that the mount of vendor/Lib at "ReplicatedStorage/Lib" holds, so Rojo builds two of it. Rename one of them, or route outside the mounted folder.` Files that the config ignores in the mounted folder don't count.
+`rogen where` shows the warning, with its fix, under each file. Files that the config ignores in the mounted folder don't count.
 
 ### `tree.initWithoutFolder` [#tree-initwithoutfolder]
 
-Error. An init script becomes the folder it is in, but that folder never becomes an instance: a source path, or a routing folder with no feature folder above it. In an invisible folder, or a routing folder inside a feature folder, the script becomes the folder above instead, so `src/J/(grp)/init.luau` is `J` and `src/I/server/init.luau` is `ServerScriptService/I`. A nested project file counts as an init script here: it becomes its folder too.
+Error. An init script becomes the folder it is in, but that folder is a source path, or a routing folder straight in one, and never becomes an instance. A `default.project.json` in such a routing folder, as `src/client/default.project.json`, gets this error too, since it also becomes its folder. In an invisible folder, or a routing folder inside a feature folder, an init script becomes the folder above instead, as `src/Shop/server/init.luau` becomes `ServerScriptService/Shop`.
 
 ```
 error: an init script becomes its folder, but a routing folder never becomes an instance. Move it into a folder of its own, or rename it. (tree.initWithoutFolder)
 ```
 
-Move the script into a folder of its own, or rename it so it isn't an init script. A project file named `default.project.json` is an init script in this way too: it becomes its folder, so it needs a folder of its own, and the message says `a project file named default.project.json` for it.
+Move the file into a folder of its own, or rename the script so it isn't an init script.
 
 ### `tree.hoistedInit` [#tree-hoistedinit]
 
@@ -502,7 +497,7 @@ A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterP
 
 Move the script under a route whose target runs it. Or remove `.server` or `.client` from its name to make it a ModuleScript.
 
-A script that a sync rule reads, such as `Boot.srv.lua` with a `serverScript` rule whose `suffix` is `.srv.lua`, is routed by a key only when the rule's `suffix` spells the key, here `.server.lua`. The message then names the rule's suffix as the reason, or says the rule has no suffix, so the name keeps the whole extension.
+A script that a sync rule reads, such as `Main.srv.lua` under a `serverScript` rule with the `suffix` `.srv.lua`, routes by a key only when the `suffix` spells it, as `.server.lua` does, and the message then names the suffix as the reason.
 
 ### `tree.runContextTarget` [#tree-runcontexttarget]
 
@@ -515,7 +510,7 @@ warning: emitLegacyScripts: false makes client scripts in StarterPlayerScripts o
 Route client scripts to ReplicatedStorage, or remove emitLegacyScripts from the config.
 ```
 
-Route client scripts to `ReplicatedStorage`, or remove `emitLegacyScripts`. `check`, `where` and `--json` give each file's own message, `lands in StarterPlayerScripts, where emitLegacyScripts: false makes it a Script with RunContext Client, which runs twice. Route it to ReplicatedStorage, or remove emitLegacyScripts from the config.` A script whose meta sets `RunContext`, or that your own `legacyClientScript` or `runContextClientScript` rule reads, is skipped.
+Route client scripts to `ReplicatedStorage`, or remove `emitLegacyScripts`. A script whose meta sets `RunContext`, or that your own `legacyClientScript` or `runContextClientScript` rule reads, is skipped.
 
 ### `tree.mountsSourcePath` [#tree-mountssourcepath]
 
@@ -529,7 +524,7 @@ Mount a folder inside the source path instead, such as a vendored package. Or re
 
 ### `tree.mountMissing` [#tree-mountmissing]
 
-Warning. A `$path` in the `tree` names a file or folder that doesn't exist, such as `Packages` before `wally install`, or roblox-ts's `include` before the first compile. `write`, `write --watch`, `build`, `serve`, `check` and `where` say so; Rojo refuses the project, so `build`, `serve` and `sourcemap` fail until it exists. An `{ "optional": ... }` mount gets no warning, since Rojo skips it, and a project file another config writes gets `output.mountedProjectMissing` instead.
+Warning. A `$path` in the `tree` names a file or folder that doesn't exist, such as `Packages` before `wally install`, or roblox-ts's `include` before the first compile. Rojo refuses such a project, so `build`, `serve` and `sourcemap` fail until it exists. An `optional` mount gets no warning, since Rojo skips it, and a missing project file that another config writes gets [`output.mountedProjectMissing`](#output-mountedprojectmissing) instead.
 
 ```
 default.rogen.json - warning: the tree mounts Packages, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
@@ -745,8 +740,6 @@ warning: this source path does not exist or is not a folder, so it contributes n
 error: no source path exists, so default.project.json was left as it was. Check the spelling in "sourcePaths", and that each is a folder. (scan.missingSourcePath)
 ```
 
-A source path that is a file, such as `README.md`, gets its own error: `this source path is a file, and a source path must be a folder, so default.project.json was left as it was. Name the folder that holds your code in "sourcePaths".`
-
 Create the folder, fix the spelling, or remove the path from `sourcePaths`. Each path is relative to the `.rogen.json` that lists it.
 
 A config with no `sourcePaths` uses the default, `src`. The error then tells you to create `src`, or to set `sourcePaths` to where your code is. A running `rogen write --watch`, `rogen build --watch` or `rogen serve` keeps the last good project file, and builds again when a source path is back.
@@ -775,7 +768,7 @@ Warning. A source path holds files, but Rojo reads none of them, such as the fil
 warning: this source path places nothing: Rojo reads none of its files (server/main.server.lang and shared/util.lang). Add a "syncRules" entry for their extension, and a "compiledPath" if a compiler compiles them. (scan.noSyncedFiles)
 ```
 
-Add [`syncRules`](https://rojo.space/docs/v7/project-format/#sync-rules) for their extension, and `compiledPath` if a compiler turns them into Luau. Rogen then points the project file at the `.luau` files it writes. Otherwise, remove the folder from `sourcePaths`. When the files are only documents or images, such as a `README.md`, the message says to add the code the routes should place, or to remove the folder from `sourcePaths`.
+Add [`syncRules`](https://rojo.space/docs/v7/project-format/#sync-rules) for their extension, and `compiledPath` if a compiler turns them into Luau. Rogen then points the project file at the `.luau` files it writes. Otherwise, remove the folder from `sourcePaths`.
 
 ### `scan.extensionCase` [#scan-extensioncase]
 
@@ -785,7 +778,7 @@ Warning. A file's extension has capital letters, so Rojo ignores the file. Rojo 
 warning: Rojo reads an extension only in lowercase, so it ignores this file. Rename it to Save.luau. (scan.extensionCase)
 ```
 
-Rename the file as the message says. This applies to `.JSON`, `.MODEL.JSON` and every other extension that Rojo reads, and a script suffix before it is lowercased too, as `Save.SERVER.LUAU` to `Save.server.luau`.
+Rename the file as the message says. This applies to `.JSON`, `.MODEL.JSON` and every other extension that Rojo reads, and to a script suffix before it, as in `Save.SERVER.LUAU`.
 
 ### `scan.uncompiled` [#scan-uncompiled]
 
@@ -815,7 +808,7 @@ Warning. A `default.project.json` or `default.project.jsonc` is directly in a so
 warning: a source path never becomes an instance, so this project becomes ReplicatedStorage/Shared/Arena on its own. Move it into a folder. (scan.nestedProject)
 ```
 
-Move the file into a folder of its own, or out of the source paths. When the project's root is a DataModel, as the project of an `init` in the parent folder is, a folder does not help: the message says so, and the project and its config belong outside the source paths (see `scan.nestedDataModel`).
+Move the file into a folder of its own, or out of the source paths. When the project's root is a DataModel, as in a project from `rogen init`, a folder doesn't help, so move the project and its config out of the source paths, as for [`scan.nestedDataModel`](#scan-nesteddatamodel).
 
 ```
 warning: this project's root is a DataModel, so ReplicatedStorage/Shared/default becomes a DataModel inside the game, and a folder would not change that. Move the project and its config out of the source paths. (scan.nestedProject)
@@ -825,7 +818,7 @@ In a folder below the source path, the project file is that folder, as it is in 
 
 ### `scan.nestedDataModel` [#scan-nesteddatamodel]
 
-Warning. A project file in a folder of a source path, `default.project.json` or any `*.project.json`, has a DataModel root, as every project Rogen writes from routes does. The folder becomes one instance of the game, and that instance is a DataModel.
+Warning. A project file in a folder of a source path, `default.project.json` or any `*.project.json`, has a DataModel root, as every project a config with routes writes does, so its folder becomes a DataModel inside the game.
 
 ```
 src/pkg/default.project.json - warning: this project's root is a DataModel, so ReplicatedStorage/Shared/pkg becomes a DataModel inside the game. Move the project and its config out of the source paths. (scan.nestedDataModel)
@@ -843,7 +836,7 @@ src/shared/pkg/default.rogen.json - warning: Rojo reads the folder of this confi
 
 Run the `rogen write` the warning names, and write the nested project in the same step as the outer one, as a script or a CI job. Or move the config out of the source paths.
 
-A config with routes writes a project with a DataModel root, which would nest a DataModel inside the game. For such a config the warning only says to move it out of the source paths, and offers no `rogen write`: the written project would be reported by `scan.nestedDataModel`. A named config, such as `lobby.rogen.json`, gets this warning only when it has routes, since the project it writes beside itself, `lobby.project.json`, is mounted as a nested project once it exists.
+A config with routes would write a DataModel into the game, so for one the warning offers no `rogen write` and says only to move the config out of the source paths, as for [`scan.nestedDataModel`](#scan-nesteddatamodel).
 
 ### `scan.sourcePathNamedAfterKey` [#scan-sourcepathnamedafterkey]
 
@@ -953,7 +946,7 @@ Rogen doesn't report a project file that doesn't exist yet.
 
 ### `output.mountedProjectMissing` [#output-mountedprojectmissing]
 
-Warning. The `tree` has a `$path` to a project file such as `lib.project.json`, the file does not exist, and a config beside it, `lib.rogen.json`, is the one that writes it. Every command that writes the project file, and `check` and `where`, report it. Rojo can't read a project that has not been written, so a build or a serve fails with its own message about a `$path` it could not turn into an instance. `rogen write <name>` and `rogen build` write only the configs you name, and Rogen does not write a project that another config mounts.
+Warning. The `tree` has a `$path` to a project file such as `lib.project.json`, the file does not exist, and a config beside it, `lib.rogen.json`, is the one that writes it. Rojo can't read a project that has not been written, so a build or a serve fails with its own message about a `$path` it could not turn into an instance. `rogen write <name>` and `rogen build` write only the configs you name, and Rogen does not write a project that another config mounts.
 
 ```
 default.rogen.json - warning: the tree mounts lib.project.json, which lib.rogen.json writes and nobody has written yet, so Rojo can't read it. Run 'rogen write lib'. (output.mountedProjectMissing)
@@ -1096,7 +1089,7 @@ Each line names an instance, then what differs: a file Rojo puts there that the 
 
 Keep using `default.project.json`: `rogen serve`, `rogen build` and the other commands run a plain project file as Rojo does, with no config. To get Rogen's routes, write `default.rogen.json` by hand and check it with `rogen where` and `rogen check`. If the project is ordinary, please report it, with its `default.project.json`.
 
-The comparison leaves out what it can't read from Rojo's output or from the lifted project: the files that a nested project file reads, a folder that only an `init.meta.json` makes, an empty folder, a node's class, and a file that [`init.mountNarrowed`](#init-mountnarrowed) already warned about. A folder that Darklua fills is compared with the source folder it mirrors. The comparison needs Rojo. Without it, or when Rojo can't read the project file, `init` says in a note that it didn't compare.
+The comparison leaves out what it can't read from Rojo's output or from the lifted project: the files that a nested project file reads, a folder that only an `init.meta.json` makes, an empty folder, a node's class, and a file that [`init.mountNarrowed`](#init-mountnarrowed) already warned about. A folder that Darklua fills is compared with the source folder it mirrors. The comparison needs Rojo: without it, or when Rojo can't read the project file, `init` says in a note that it didn't compare.
 
 ### `init.mountNarrowed` [#init-mountnarrowed]
 
@@ -1396,7 +1389,7 @@ Warning. The place holds an instance that no folder of the project can take, so 
 
 Syncback writes a new instance where routing would place a file for it, in the style of the nearest files. It can't decide where in these cases:
 
-- No route puts files where the instance's parent is, under a service that a route reaches or the `tree` has a node for. An instance new in a service with neither, such as the maps, models and tools people keep in `ServerStorage`, `StarterGui` or `StarterPack`, is left out without a word, as Rojo leaves it.
+- No route puts files where the instance's parent is, in a service that a route reaches or the `tree` has a node for. In any other service, such as `ServerStorage` holding maps, a new instance is left out without a warning, as Rojo leaves it.
 - Two routes do.
 - The project has several source paths, no file beside the instance and no feature folder of its name in one of them says which one, and no one of them is the place's own. A source path is the place's own when its last folder has the place's name, as `src/game` for `game.rogen.json`. When no source path or more than one has that name, the place's own is the one source path inside the config's folder, as `src` for `projects/game/default.rogen.json` beside `../common/src`, else the one source path that no other config in the config's folder lists.
 - The files beside the instance are split evenly between two folders of one style.
@@ -1424,7 +1417,7 @@ Create the file where you want it, by hand, and run `rogen syncback` again. The 
 
 The reasons that the message gives are short, so here is what they stand for.
 
-- `Rojo writes it as the model file X.rbxm, and no route puts files where its parent is`: Rojo writes an instance that is no folder or script, such as a Model, as a model file, and so it does a folder whose children share a name or have names a file can't take. The model file needs a route to the parent's place like any other file, so give the parent a route or a node with a `$path` in the `tree`. For a folder, renaming its children in Studio also works.
+- `Rojo writes it as the model file X.rbxm, and no route puts files where its parent is`: Rojo writes an instance that isn't a folder or a script, such as a Model, as a model file, and a folder too when its children share a name or have names a file can't take. Like any file, the model file needs a route to its parent's place, so give the parent a route or a `tree` node with a `$path`; for a folder, renaming its children in Studio also works.
 - `routing would read X as Y`: the file Rojo wrote would become another instance than the one in the place, since routing places a script by its type, as in a `.server.luau` file under a folder that routes to ReplicatedStorage. Make it a ModuleScript, or move it to where that type runs. For another file, rename the instance in Studio.
 - `the write would stop on X (code)`: the file would break a rule that the write checks, and a file it clashes with is named. For `tree.instanceClash`, `route.caseMismatch` and `route.ignoredAt`, rename the instance in Studio. For another code, `rogen help <code>` says what to do.
 - `Rojo would write it as init.luau, the init script of F`: an instance named like an init file becomes the folder itself, so rename it in Studio.

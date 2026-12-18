@@ -6,13 +6,13 @@ Rogen reads the folder and file names under each config's `sourcePaths` and writ
 
 `routes` maps a route key to a target, `Service` or `Service/Folder/...`. Only declared keys route, and nothing is built in.
 
-Route with folders. Give each feature a folder for each place its code runs, named after the config's route keys, and put every file inside one of them:
+Route with folders. Give each feature a folder for each route it uses, named after the key, and put every file inside one of them:
 
   src/Inventory/server/InventoryService.luau   -> ServerScriptService/Inventory/InventoryService
   src/Inventory/client/InventoryController.luau -> StarterPlayer/StarterPlayerScripts/Inventory/InventoryController
   src/Inventory/shared/InventoryTypes.luau     -> ReplicatedStorage/Shared/Inventory/InventoryTypes
 
-A key routes a file in four ways, and a key with a wildcard routes by [pattern](#patterns):
+A key routes a file in four ways, and a key with a wildcard by pattern (below):
 
 - Routing folder: `server/` (the key's name) sends everything inside to the key's target and leaves no folder.
 - Suffix: `Combat@server.luau` routes one file, and `@server` comes off the name. `Matchmaking@server/` routes a folder and keeps its name; a bare `@server/` routes and leaves no folder. `@` never changes the script class, so `Combat@server.luau` is a ModuleScript in ServerScriptService.
@@ -46,6 +46,6 @@ A file's instance path is its route's target, then its folders without the routi
 - roblox-ts: import by relative file path; `rbxtsc` resolves it through the project file, so run `rogen write` before compiling.
 - If the repo states import boundaries, keep them. A crossed boundary means the code is in the wrong place: move it, don't add an exception.
 
-`rogen where <path>` prints where a file lands and why, before or after it exists. After the route it names how the key matched, in parentheses: `folder` for a routing folder (`server/`, or `Mid@server/`), `marker` for an `@server` file, `suffix` for a key at the end of a file's name (`Combat@server.luau` and `Main.server.luau` both), `pattern` for a wildcard key and `fallback` for `*`. Given an instance as Studio prints it (`ServerScriptService.Inventory.Save:12`), it prints the file behind it.
+`rogen where <path>` prints where a file lands, its route and how the key matched (`folder`, `marker`, `suffix`, `pattern` or `fallback`), before or after the file exists. Given an instance as Studio prints it (`ServerScriptService.Inventory.Save:12`), it prints the file behind it.
 
 The docs page: https://rogen-roblox.vercel.app/docs/v2/routing

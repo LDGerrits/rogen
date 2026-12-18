@@ -295,8 +295,6 @@ export class CoreSyncbackService implements SyncbackService {
 			return ok(
 				withKeptTrash(held.value, workspace.value.keptByEarlierRuns)
 			);
-		// Rojo refuses a node of an init folder that was renamed or deleted
-		// in the place, which a mirror without that node can write.
 		const node =
 			held.error instanceof RefusedNodeError
 				? held.error.refused

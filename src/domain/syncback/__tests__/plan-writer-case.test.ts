@@ -228,7 +228,6 @@ describe("PlanWriter where the file system ignores case", () => {
 			);
 
 			expect(plan.operations).toEqual(operations);
-			expect(plan.renames).toEqual([]);
 		});
 
 		it("should go on when the folder is already gone", async () => {

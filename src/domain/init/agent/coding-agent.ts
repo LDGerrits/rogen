@@ -77,8 +77,7 @@ export interface CodingAgent {
 	readonly name: string;
 	readonly settingsFile: string;
 	readonly signs: readonly string[];
-	/** Variables the agent's own process sets, such as CLAUDECODE. */
-	readonly variables: readonly string[];
+	readonly runningVariables: readonly string[];
 	readonly afterwards?: string;
 	readonly hook: HookEntry;
 	readonly upgrade?: HookUpgrade;
@@ -103,7 +102,7 @@ export const CODING_AGENTS: readonly CodingAgent[] = [
 		name: "Claude Code",
 		settingsFile: CLAUDE_SETTINGS_FILE,
 		signs: [".claude", "CLAUDE.md"],
-		variables: ["CLAUDECODE"],
+		runningVariables: ["CLAUDECODE"],
 		// Claude Code runs a hook in PowerShell where Git Bash is missing; the
 		// exec form (2.1.139+) runs node without a shell.
 		hook: {
@@ -121,7 +120,7 @@ export const CODING_AGENTS: readonly CodingAgent[] = [
 		name: "Codex",
 		settingsFile: ".codex/hooks.json",
 		signs: [".codex"],
-		variables: ["CODEX_SANDBOX", "CODEX_THREAD_ID"],
+		runningVariables: ["CODEX_SANDBOX", "CODEX_THREAD_ID"],
 		afterwards:
 			"Codex runs a new hook only once you trust it: open /hooks in Codex to review it.",
 		hook: { event: "Stop", entry: group(rootCommand) },
@@ -134,7 +133,7 @@ export const CODING_AGENTS: readonly CodingAgent[] = [
 		name: "Gemini CLI",
 		settingsFile: GEMINI_SETTINGS_FILE,
 		signs: [".gemini", "GEMINI.md"],
-		variables: ["GEMINI_CLI"],
+		runningVariables: ["GEMINI_CLI"],
 		// Gemini CLI puts a quoted path in place of $GEMINI_PROJECT_DIR, and
 		// runs the hook in that folder.
 		hook: {
@@ -150,7 +149,7 @@ export const CODING_AGENTS: readonly CodingAgent[] = [
 		name: "Cursor",
 		settingsFile: ".cursor/hooks.json",
 		signs: [".cursor"],
-		variables: ["CURSOR_AGENT"],
+		runningVariables: ["CURSOR_AGENT"],
 		hook: {
 			event: "stop",
 			entry: { command: `node ${HOOK_SCRIPT_FILE} cursor` },
@@ -161,7 +160,7 @@ export const CODING_AGENTS: readonly CodingAgent[] = [
 		name: "Copilot",
 		settingsFile: ".github/hooks/rogen.json",
 		signs: [".github/copilot-instructions.md", ".github/hooks"],
-		variables: ["COPILOT_AGENT"],
+		runningVariables: ["COPILOT_AGENT"],
 		hook: {
 			event: "agentStop",
 			entry: {

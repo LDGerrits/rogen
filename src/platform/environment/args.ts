@@ -16,8 +16,6 @@ export interface OptionDescriptor {
 	readonly multiple?: boolean;
 	readonly negation?: "also" | "only";
 	readonly values?: readonly string[];
-	/** Whether a value is taken in any case, and then read in lower case. */
-	readonly anyCase?: boolean;
 	readonly placeholder?: string;
 	readonly default?: string;
 	readonly description: string;
@@ -284,9 +282,7 @@ function findOptionProblem(
 			option.type === "string" &&
 			option.values &&
 			token.value !== undefined &&
-			!option.values.includes(
-				option.anyCase ? token.value.toLowerCase() : token.value
-			)
+			!option.values.includes(token.value)
 		) {
 			return new UsageError(
 				`'${token.value}' is not a value of '${token.rawName}'.`,

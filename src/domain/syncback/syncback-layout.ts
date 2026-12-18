@@ -165,10 +165,6 @@ export class SyncbackLayout {
 		return this.placed.find((file) => isSameJson(file.instancePath, node));
 	}
 
-	/**
-	 * The folder whose init script makes this instance, with every instance
-	 * that folder's `init.meta.json` also sets.
-	 */
 	initFolderMaking(
 		node: readonly string[]
 	): { folder: string; instances: (readonly string[])[] } | undefined {

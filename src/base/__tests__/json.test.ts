@@ -1,4 +1,10 @@
-import { formatJsonDocument, safeStringify } from "../json.js";
+import {
+	formatJsonDocument,
+	formatJsonFile,
+	markBigInts,
+	safeStringify,
+	stringifyJson,
+} from "../json.js";
 
 describe("safeStringify", () => {
 	it("should stringify standard objects and primitives normally", () => {
@@ -35,6 +41,20 @@ describe("safeStringify", () => {
 
 		const result = safeStringify(input);
 		expect(result).toBe('{"a":{"val":1},"b":"[Circular]"}');
+	});
+});
+
+describe("stringifyJson", () => {
+	it("should write a BigInt as the whole number it holds", () => {
+		expect(
+			stringifyJson({ a: [9007199254740993n, -1n], b: "x" }, "\t")
+		).toBe(
+			'{\n\t"a": [\n\t\t9007199254740993,\n\t\t-1\n\t],\n\t"b": "x"\n}'
+		);
+		expect(formatJsonFile({ a: 1n })).toBe('{\n\t"a": 1\n}\n');
+		expect(markBigInts({ ["__proto__"]: 2n })).toEqual(
+			JSON.parse('{"__proto__": "\uf8ffbigint:2"}')
+		);
 	});
 });
 

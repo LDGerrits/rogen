@@ -485,7 +485,7 @@ describe("PlanWriter", () => {
 				);
 			});
 
-			it("should rename the link when the same files come back under a new name", async () => {
+			it("should write a renamed folder anew and remove the link, as Rojo does", async () => {
 				await linked();
 
 				(
@@ -507,9 +507,12 @@ describe("PlanWriter", () => {
 					"a"
 				);
 				expect(await fs.isDirectory(abs("src/Lib2"))).toBe(true);
+				expect(
+					await new LinkedFolders(fs).isLink(abs("src/Lib2"))
+				).toBe(false);
 			});
 
-			it("should leave the link to be renamed back when the run fails", async () => {
+			it("should leave the link as it was when the run fails", async () => {
 				await linked();
 				refuseWritesTo(abs("src/Other.luau"));
 
@@ -525,7 +528,7 @@ describe("PlanWriter", () => {
 				expect(await fs.exists(abs("src/Lib2"))).toBe(false);
 			});
 
-			it("should change nothing when the link cannot be renamed", async () => {
+			it("should change nothing when the link cannot be removed", async () => {
 				await linked();
 				fs.rename = async () => {
 					throw new Error("denied");
@@ -738,8 +741,10 @@ describe("PlanWriter", () => {
 				]);
 
 				expect(renamed.changes).toEqual([
+					{ kind: "write", file: abs("src/Lib2/A.luau") },
+					{ kind: "write", file: abs("src/Lib2/Sub") },
+					{ kind: "write", file: abs("src/Lib2/Sub/B.luau") },
 					{ kind: "remove", file: abs("src/Lib") },
-					{ kind: "write", file: abs("src/Lib2") },
 				]);
 			});
 

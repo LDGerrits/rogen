@@ -12,16 +12,15 @@ stdout:
                                          `routes`, is written more than once in one object.
   config.duplicateSourcePath             error         One folder appears twice in `sourcePaths`, so
                                          every file in it would belong to both entries.
-  config.emptySourcePaths                warning       The config declares `routes` but sets
-                                         `sourcePaths` to an empty list, and no node of the `tree` has
-                                         a `$path`, so Rogen scans nothing, mounts nothing and writes
-                                         an empty tree.
+  config.emptySourcePaths                warning       The config has `routes` and an empty
+                                         `sourcePaths`, and no node of the `tree` has a `$path`, so
+                                         the project file places nothing.
   config.identicalConfig                 error         Two configs in one folder are the same except
                                          for their file names.
   config.invalidRouteKey                 error         A route key is neither a name nor a file-name
                                          pattern.
-  config.invalidSyncRule                 error         A rule in `syncRules` isn't one that Rojo can
-                                         read.
+  config.invalidSyncRule                 error         A rule in `syncRules` has no `pattern` or no
+                                         `use`, or a `use` that Rojo doesn't have.
   config.invalidSyntax                   error         The config isn't valid JSONC.
   config.nestedSourcePath                error         One source path is inside another, so the files
                                          in it would belong to both.
@@ -33,7 +32,8 @@ stdout:
                                          Rojo's nor one of Rogen's.
   config.unnamedProjectFile              error         A project file other than
                                          `default.project.json` has no `name`.
-  config.unreadable                      error         Rogen can't read a config that is there.
+  config.unreadable                      error         A config is there, but Rogen can't read it, and
+                                         the message says why.
   config.wrongType                       error         A field holds the wrong type of value, such as
                                          a string where `sourcePaths` needs an array.
   format.writeFailed                     error         `rogen fmt-project` couldn't write the
@@ -205,8 +205,8 @@ stdout:
                                          a file.
   scan.nestedDataModel                   warning       A project file in a folder of a source path,
                                          `default.project.json` or any `*.project.json`, has a
-                                         DataModel root, as every project Rogen writes from routes
-                                         does.
+                                         DataModel root, as every project a config with routes writes
+                                         does, so its folder becomes a DataModel inside the game.
   scan.nestedProject                     warning       A `default.project.json` or
                                          `default.project.jsonc` is directly in a source path, not in
                                          a folder below it.
@@ -269,8 +269,8 @@ stdout:
   tree.hoistedInit                       error         An init script's name starts with `^`, but an
                                          init script can't be hoisted alone.
   tree.initWithoutFolder                 error         An init script becomes the folder it is in, but
-                                         that folder never becomes an instance: a source path, or a
-                                         routing folder with no feature folder above it.
+                                         that folder is a source path, or a routing folder straight in
+                                         one, and never becomes an instance.
   tree.instanceClash                     warning/error Two files in one source path become the same
                                          instance, such as `Types.lua` and `Types.luau`, or two `^`
                                          files that hoist to one place.
@@ -551,7 +551,7 @@ stdout:
         "severities": [
           "warning"
         ],
-        "summary": "The config declares `routes` but sets `sourcePaths` to an empty list, and no node of the `tree` has a `$path`, so Rogen scans nothing, mounts nothing and writes an empty tree.",
+        "summary": "The config has `routes` and an empty `sourcePaths`, and no node of the `tree` has a `$path`, so the project file places nothing.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-emptysourcepaths"
       },
       {
@@ -578,7 +578,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "A rule in `syncRules` isn't one that Rojo can read.",
+        "summary": "A rule in `syncRules` has no `pattern` or no `use`, or a `use` that Rojo doesn't have.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-invalidsyncrule"
       },
       {
@@ -642,7 +642,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "Rogen can't read a config that is there.",
+        "summary": "A config is there, but Rogen can't read it, and the message says why.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unreadable"
       },
       {
@@ -1283,7 +1283,7 @@ stdout:
         "severities": [
           "warning"
         ],
-        "summary": "A project file in a folder of a source path, `default.project.json` or any `*.project.json`, has a DataModel root, as every project Rogen writes from routes does.",
+        "summary": "A project file in a folder of a source path, `default.project.json` or any `*.project.json`, has a DataModel root, as every project a config with routes writes does, so its folder becomes a DataModel inside the game.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-nesteddatamodel"
       },
       {
@@ -1500,7 +1500,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "An init script becomes the folder it is in, but that folder never becomes an instance: a source path, or a routing folder with no feature folder above it.",
+        "summary": "An init script becomes the folder it is in, but that folder is a source path, or a routing folder straight in one, and never becomes an instance.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-initwithoutfolder"
       },
       {
