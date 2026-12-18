@@ -17,14 +17,17 @@ export class CoreWatchService implements WatchService {
 	watch(
 		selection: ReloadableSelection
 	): Result<WatchSession, DiagnosticsError> {
-		const set = WriteSet.of(selection);
-		if (set.isErr()) return set;
+		if (selection.configs.length === 0) {
+			const valid = selection.requireValid();
+			if (valid.isErr()) return valid;
+		}
+		const { set } = WriteSet.partition(selection);
 
 		return ok(
 			this.instantiationService.createInstance(
 				CoreWatchSession,
 				selection,
-				set.value
+				set
 			)
 		);
 	}

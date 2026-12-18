@@ -3,7 +3,7 @@ title: Routing by Pattern
 description: Route files by what they're called, such as every controller to the client
 ---
 
-When files are named for their role, a pattern route sends each one where it belongs, with no routing folder or `@`. A route key with a `*` is a pattern:
+When files are named for their role, a pattern route sends each one where it belongs, with no routing folder or `@`. A route key with a wildcard is a pattern:
 
 ```json title="default.rogen.json"
 {
@@ -46,7 +46,7 @@ When files are named for their role, a pattern route sends each one where it bel
 
 A pattern matches the instance's name, so `*Controller` takes `ShopController.luau`, and the file keeps its feature folder. In roblox-ts the keys are `*-controller` and `*-service`.
 
-A routing folder or `@` name beats a pattern, so `shared/PriceService.luau` stays shared. Of two patterns, the longer wins, so `*.story.luau` beats `*.luau`. A pattern matches files, never folders, so route a folder script such as `InputController/init.luau` by its folder, as `InputController@client/`.
+A routing folder or `@` name beats a pattern, so `shared/PriceService.luau` stays shared. Of two patterns, the one with more characters that aren't `*` wins, so `*.story.luau` beats `*.luau`; a `?` or a set counts as one character. A pattern matches files, never folders, so route a folder script such as `InputController/init.luau` by its folder, as `InputController@client/`.
 
 ## File Extensions
 
@@ -55,7 +55,7 @@ A pattern with a dot matches the extension too, so it can route every story or, 
 ```json title="default.rogen.json"
 {
 	"routes": {
-		"*.story.luau": "ReplicatedStorage/stories",
+		"*.story.luau": "ReplicatedStorage/Stories",
 		"*.tsx": "StarterPlayer/StarterPlayerScripts"
 	}
 }
@@ -68,10 +68,10 @@ Patterns use Rojo's glob syntax, on a file's name:
 | Write | Matches | Example |
 |---|---|---|
 | `*` | any run of characters, or none | `*Controller` matches `ShopController` |
-| `?` | exactly one character | `wave-?` matches `wave-a` |
-| `[Ss]` | one character from the set | `[Hh]ud-*` matches `hud-bar` and `Hud-bar` |
-| `[0-9]` | one character in the range | `item[0-9]` matches `item7` |
-| `[!_]` | one character not in the set | `[!_]*-util` matches `math-util`, not `_math-util` |
-| `{ui,menu}` | either word | `{ui,menu}-kit` matches `ui-kit` and `menu-kit` |
+| `?` | exactly one character | `Wave?` matches `WaveA` |
+| `[Ss]` | one character from the set | `[Hh]ud*` matches `HudBar` and `hudBar` |
+| `[0-9]` | one character in the range | `Item[0-9]` matches `Item7` |
+| `[!_]` | one character not in the set | `[!_]*Util` matches `MathUtil`, not `_MathUtil` |
+| `{ui,menu}` | either word | `{Ui,Menu}Kit` matches `UiKit` and `MenuKit` |
 
 Other characters match as written, letter case included. A pattern matches a name, not a path, so it never holds `/`.

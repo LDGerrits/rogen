@@ -2,6 +2,7 @@ import path from "path";
 import { jest } from "@jest/globals";
 import { ResultError, ok } from "../../../base/result.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
+import { cleanProcess } from "../../../platform/environment/__tests__/clean-process.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
@@ -153,8 +154,11 @@ describe("a new roblox-ts project", () => {
 		await fileSystem.createDirectory(directory);
 	});
 
-	const serviceFor = () => {
-		const environmentService = new NativeEnvironmentService({}, directory);
+	const serviceFor = (isTerminal = true) => {
+		const environmentService = new NativeEnvironmentService({}, directory, {
+			...cleanProcess,
+			isTerminal,
+		});
 		return initServiceOf(
 			fileSystem,
 			new MockPromptService([], false),
@@ -272,8 +276,18 @@ describe("a new roblox-ts project", () => {
 			expect((await plan()).scaffold).toBeUndefined();
 		});
 
-		it("should run nothing for a model or a plugin", async () => {
-			expect((await plan({ kind: "model" })).scaffold).toBeUndefined();
+		it("should refuse a model, which starts as Luau, rather than run nothing", async () => {
+			const result = await serviceFor().plan({
+				choices: {
+					language: "roblox-ts",
+					skipGit: true,
+					kind: "model",
+				},
+			});
+
+			expect(result.isErr() && result.error.message).toContain(
+				"--kind model starts a Luau model"
+			);
 		});
 
 		it("should run nothing for Luau", async () => {

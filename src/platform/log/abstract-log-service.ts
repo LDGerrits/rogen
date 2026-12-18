@@ -22,7 +22,6 @@ import {
 	OutputStream,
 } from "./log-service.js";
 
-/** How long a wait lasts before a plain log says so, which keeps CI logs quiet. */
 export const PLAIN_WAIT_MS = 3_000;
 
 class LineWait implements LogWait {
@@ -222,6 +221,15 @@ export abstract class AbstractLogService implements LogService {
 	notice(text: string): void {
 		if (this.canLog(LogLevel.Info)) this.emit("notice", text);
 	}
+
+	async splash(art: string, signal?: AbortSignal): Promise<void> {
+		if (this.canLog(LogLevel.Info)) await this.drawSplash(art, signal);
+	}
+
+	protected async drawSplash(
+		_art: string,
+		_signal?: AbortSignal
+	): Promise<void> {}
 
 	intro(title: string): void {
 		if (!this.canLog(LogLevel.Info)) return;

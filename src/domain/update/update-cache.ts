@@ -1,18 +1,27 @@
 import { Sequencer } from "../../base/async.js";
 import { FileSystemService } from "../../platform/file-system/file-system-service.js";
+import { Version } from "./version.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface UpdateRecord {
 	readonly checkedAt: number;
 	readonly versions: readonly string[];
-	readonly announced?: { readonly version: string; readonly at: number };
+	readonly announced: readonly string[];
+	readonly ran: Readonly<Record<string, string>>;
 }
 
-const EMPTY: UpdateRecord = { checkedAt: 0, versions: [] };
+const EMPTY: UpdateRecord = {
+	checkedAt: 0,
+	versions: [],
+	announced: [],
+	ran: {},
+};
+
+const KEPT_ANNOUNCEMENTS = 20;
+const KEPT_RUNS = 20;
 
 export class UpdateCache {
-	// Each change reads and writes the file, so they run one at a time.
 	private readonly changes = new Sequencer();
 
 	constructor(
@@ -22,8 +31,17 @@ export class UpdateCache {
 		private readonly fileSystemService: FileSystemService
 	) {}
 
-	async isDue(): Promise<boolean> {
-		return this.now() - (await this.read()).checkedAt >= DAY_MS;
+	claimCheck(): Promise<boolean> {
+		return this.changes.queue(async () => {
+			const record = await this.read();
+			const age = this.now() - record.checkedAt;
+			if (age >= 0 && age < DAY_MS) return false;
+			const recorded = await this.write({
+				...record,
+				checkedAt: this.now(),
+			});
+			return recorded;
+		});
 	}
 
 	async versions(): Promise<readonly string[]> {
@@ -31,32 +49,52 @@ export class UpdateCache {
 	}
 
 	/** Keeps the versions it knew when a check found none. */
-	recordCheck(versions: readonly string[]): Promise<void> {
+	recordVersions(versions: readonly string[]): Promise<void> {
+		return this.changes.queue(async () => {
+			if (versions.length === 0) return;
+			await this.write({ ...(await this.read()), versions });
+		});
+	}
+
+	async wasAnnounced(version: string): Promise<boolean> {
+		return (await this.read()).announced.includes(version);
+	}
+
+	markAnnounced(version: string): Promise<void> {
 		return this.changes.queue(async () => {
 			const record = await this.read();
+			if (record.announced.includes(version)) return;
 			await this.write({
 				...record,
-				checkedAt: this.now(),
-				versions: versions.length > 0 ? versions : record.versions,
+				announced: [...record.announced, version].slice(
+					-KEPT_ANNOUNCEMENTS
+				),
 			});
 		});
 	}
 
-	/** Says whether this is the first announcement of the version in a day. */
-	announce(version: string): Promise<boolean> {
+	async lastRan(install: string): Promise<string | undefined> {
+		const { ran } = await this.read();
+		return Object.hasOwn(ran, install) ? ran[install] : undefined;
+	}
+
+	markRan(install: string, version: string): Promise<void> {
 		return this.changes.queue(async () => {
 			const record = await this.read();
-			const { announced } = record;
-			if (
-				announced?.version === version &&
-				this.now() - announced.at < DAY_MS
-			)
-				return false;
+			const held = Object.hasOwn(record.ran, install)
+				? Version.parse(record.ran[install])
+				: undefined;
+			const next = Version.parse(version);
+			if (!next || (held && held.compareTo(next) >= 0)) return;
+			const others = Object.entries(record.ran).filter(
+				([key]) => key !== install
+			);
 			await this.write({
 				...record,
-				announced: { version, at: this.now() },
+				ran: Object.fromEntries(
+					[...others, [install, version]].slice(-KEPT_RUNS)
+				),
 			});
-			return true;
 		});
 	}
 
@@ -71,20 +109,37 @@ export class UpdateCache {
 				versions: Array.isArray(value?.versions)
 					? value.versions.filter((v) => typeof v === "string")
 					: [],
-				announced:
-					typeof value?.announced?.version === "string" &&
-					typeof value.announced.at === "number"
-						? value.announced
-						: undefined,
+				announced: announcedOf(value?.announced),
+				ran: textsOf(value?.ran),
 			};
 		} catch {
 			return EMPTY;
 		}
 	}
 
-	private async write(record: UpdateRecord): Promise<void> {
-		await this.fileSystemService
+	private async write(record: UpdateRecord): Promise<boolean> {
+		return this.fileSystemService
 			.writeFile(this.file, JSON.stringify(record))
-			.catch(() => undefined);
+			.then(
+				() => true,
+				() => false
+			);
 	}
+}
+
+function textsOf(value: unknown): Record<string, string> {
+	if (typeof value !== "object" || value === null || Array.isArray(value))
+		return {};
+	return Object.fromEntries(
+		Object.entries(value).filter(
+			(entry): entry is [string, string] => typeof entry[1] === "string"
+		)
+	);
+}
+
+function announcedOf(value: unknown): string[] {
+	if (Array.isArray(value))
+		return value.filter((version) => typeof version === "string");
+	const version = (value as { version?: unknown } | undefined)?.version;
+	return typeof version === "string" ? [version] : [];
 }

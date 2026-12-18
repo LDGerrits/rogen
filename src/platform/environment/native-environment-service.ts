@@ -75,10 +75,10 @@ const nativeProcess = (): ProcessContext => ({
 
 interface OutputFlags {
 	readonly json?: boolean;
-	/** One `true` for each `-v` given. */
 	readonly verbose?: readonly boolean[];
 	readonly quiet?: boolean;
 	readonly color?: string;
+	readonly command?: string;
 }
 
 export class NativeEnvironmentService implements EnvironmentService {
@@ -94,11 +94,12 @@ export class NativeEnvironmentService implements EnvironmentService {
 	readonly cacheDir: string;
 	readonly annotationsIn?: string;
 	readonly pid: number;
+	readonly command?: string;
 	readonly isWindows: boolean;
 	private readonly variables: Variables;
 
 	constructor(
-		{ json, verbose = [], quiet, color }: OutputFlags,
+		{ json, verbose = [], quiet, color, command }: OutputFlags,
 		readonly cwd: string,
 		{
 			env,
@@ -116,6 +117,7 @@ export class NativeEnvironmentService implements EnvironmentService {
 		if (env.GITHUB_ACTIONS === "true")
 			this.annotationsIn = env.GITHUB_WORKSPACE || cwd;
 		this.pid = pid;
+		this.command = command;
 		this.isWindows = platform === "win32";
 		this.logLevel = quiet
 			? LogLevel.Error

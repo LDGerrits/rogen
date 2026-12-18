@@ -7,6 +7,7 @@ import {
 	filesOf,
 	listsItsFiles,
 } from "../../platform/diagnostics/diagnostic.js";
+import { isObject } from "../../base/objects.js";
 import { ignoresPathCase } from "../../base/platform.js";
 import { plural, unlistedNote } from "../../base/strings.js";
 import { WHERE_SCRIPTS_RUN } from "../roblox/roblox.js";
@@ -114,10 +115,6 @@ export type ScanLeftOut =
 	| { readonly status: "mounted"; readonly node: readonly string[] }
 	| { readonly status: "inProject"; readonly project: string }
 	| { readonly status: "skipped" }
-	/**
-	 * Rojo ignores it because of the letter case of its extension; `rename` is
-	 * the file name that Rojo reads.
-	 */
 	| { readonly status: "extensionCase"; readonly rename: string };
 
 export type LeftOut =
@@ -194,6 +191,19 @@ abstract class AbstractConfigOutcome {
 
 	get diagnostics(): readonly Diagnostic[] {
 		return [...this.warnings, ...(this.syncWarnings ?? []), ...this.errors];
+	}
+
+	withWarnings(added: readonly Diagnostic[]): this {
+		return Object.assign(
+			Object.create(Object.getPrototypeOf(this) as object) as this,
+			this,
+			{
+				findings: {
+					...this.findings,
+					warnings: [...this.findings.warnings, ...added],
+				},
+			}
+		);
 	}
 
 	withConfig(config: ResolvedConfig): this {
@@ -468,6 +478,12 @@ export class WriteSet {
 	}
 }
 
+export const MOUNT_CLASH_FIX =
+	", so Rojo builds two of it. Rename one of them, or route outside the mounted folder.";
+
+export const RUN_CONTEXT_FIX =
+	", where emitLegacyScripts: false makes it a Script with RunContext Client, which runs twice. Route it to ReplicatedStorage, or remove emitLegacyScripts from the config.";
+
 const LISTED_PER_CODE = 10;
 
 interface DiagnosticGroup {
@@ -512,12 +528,14 @@ const GROUPS: Readonly<Record<string, DiagnosticGroup>> = {
 		tail: () => WHERE_SCRIPTS_RUN,
 	},
 	"tree.runContextTarget": {
+		item: (message) => message.replace(RUN_CONTEXT_FIX, ""),
 		headline: (count) =>
 			`emitLegacyScripts: false makes ${either(count, "a client script", "client scripts")} in StarterPlayerScripts or StarterCharacterScripts ${either(count, "a Script", "Scripts")} with RunContext Client, which ${either(count, "runs", "run")} twice there:`,
 		tail: () =>
 			"Route client scripts to ReplicatedStorage, or remove emitLegacyScripts from the config.",
 	},
 	"tree.mountClash": {
+		item: (message) => message.replace(MOUNT_CLASH_FIX, ""),
 		headline: (count) =>
 			`${count} ${either(count, "file sits", "files sit")} next to an instance of the same name that a mount of the tree holds, so Rojo builds two of ${either(count, "it", "each")}:`,
 		tail: (count) =>
@@ -624,10 +642,6 @@ function posixFolderPrefixes(path: string): string[] {
 	return found;
 }
 
-/**
- * Finds the diagnostics that `isAbout` and `reaches` hold for a path without
- * asking every diagnostic, so that a project of many files stays linear.
- */
 export class DiagnosticIndex {
 	private readonly named: Positions = new Map();
 	private readonly within: Positions = new Map();
@@ -687,4 +701,13 @@ export class DiagnosticIndex {
 			.sort((a, b) => a - b)
 			.map((at) => this.diagnostics[at]);
 	}
+}
+
+export function writesDataModel(project: Record<string, unknown>): boolean {
+	const { routes, tree } = project;
+	if (isObject(routes) && Object.keys(routes).length > 0) return true;
+	return (
+		tree === undefined ||
+		(isObject(tree) && tree.$className === "DataModel")
+	);
 }

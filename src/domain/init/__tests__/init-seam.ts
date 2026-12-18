@@ -20,6 +20,8 @@ import {
 } from "../../../platform/process/process-service.js";
 import {
 	ConfirmPromptOptions,
+	KeyHold,
+	NullKeyHold,
 	PromptService,
 	SelectPromptOptions,
 } from "../../../platform/prompt/prompt-service.js";
@@ -124,7 +126,23 @@ export function initSeamOf(
 	const processes = new SeamProcessService(profile);
 	const checks = new ConfigChecks();
 	const services = new ServiceCollection();
-	services.set(EnvironmentService, new MockEnvironmentService(cwd));
+	services.set(
+		EnvironmentService,
+		new MockEnvironmentService(
+			cwd,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			false
+		)
+	);
 	services.set(PromptService, prompt);
 	services.set(FileSystemService, files);
 	services.set(
@@ -333,6 +351,10 @@ export class RecordingPromptService implements PromptService {
 	readonly log: string[] = [];
 
 	constructor(private readonly answer: PromptAnswer) {}
+
+	holdKeys(): KeyHold {
+		return NullKeyHold;
+	}
 
 	async confirm(options: ConfirmPromptOptions): Promise<boolean | undefined> {
 		const asked: AskedPrompt = {

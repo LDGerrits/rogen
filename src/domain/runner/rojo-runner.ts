@@ -87,7 +87,6 @@ export function crashedAgain(
 export interface RojoRunner {
 	readonly _serviceBrand: undefined;
 
-	/** Fires when Rogen starts asking Rojo for its version, which a toolchain manager can hold up. */
 	readonly onDidStartCheck: Event<VersionCheck>;
 
 	find(

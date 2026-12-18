@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen write
   test.project.json · plain project, not written
-  Wrote 0 of 0 project files.
+  Wrote 0 of 0 project files. 'rogen init' turns a plain project into a config.
 
 $ rogen sourcemap test.project.json
 exit 0

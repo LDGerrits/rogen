@@ -15,6 +15,7 @@ import {
 	FileChange,
 	FileChangeType,
 } from "../../platform/file-system/file-changes.js";
+import { isDirectoryType } from "../../platform/file-system/file-system-service.js";
 import {
 	IndexService,
 	Listing,
@@ -72,6 +73,14 @@ export class CoreWatchSession
 			new ChangeBatcher({ burstThreshold: Infinity })
 		);
 		this.plan = new WatchPlan(this.selection.configs);
+		for (const entry of this.selection.entries)
+			if (entry.status === "broken")
+				this.notices.push({
+					kind: "broken",
+					file: entry.file,
+					errors: entry.errors,
+					keptLastValid: false,
+				});
 	}
 
 	get configs(): readonly ResolvedConfig[] {
@@ -145,8 +154,6 @@ export class CoreWatchSession
 		const listed = this.rounds.queue(
 			this.guarded(async () => {
 				this.listing = await this.indexService.list(this.plan.roots);
-				// A buffered create and delete of one path cancel out, which
-				// would leave a file the listing saw but no change removes.
 				this.relistNext = true;
 				announced = this.announce(
 					{ kind: "refresh" },
@@ -356,8 +363,6 @@ export class CoreWatchSession
 		return [...this.watched.values()].some((config) => config.reads(file));
 	}
 
-	// A file a write reads outside the roots, such as the compiler's tsconfig,
-	// is watched too, so that a change to it writes again.
 	private outsideFilesRead(): string[] {
 		const dirs = [...this.plan.roots, ...this.plan.compiledRoots];
 		const configs = new PathSet(this.selection.files);
@@ -506,7 +511,12 @@ export class CoreWatchSession
 		void this.announce(
 			{
 				kind: "change",
-				sourceFiles: sourceChanges.length,
+				sourceFiles: sourceChanges.filter(
+					({ fileType }) => !isDirectoryType(fileType)
+				).length,
+				folders: sourceChanges.filter(({ fileType }) =>
+					isDirectoryType(fileType)
+				).length,
 				configFiles,
 				reloaded: reloaded.length > 0,
 			},

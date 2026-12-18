@@ -44,7 +44,6 @@ export class SyncbackStaging {
 		this.trash = path.join(this.folder, `${TRASH}${pid}-${Date.now()}`);
 	}
 
-	/** The folders of removed files that earlier runs kept, which stay until the user deletes them. */
 	get keptByEarlierRuns(): readonly string[] {
 		return this.earlier;
 	}

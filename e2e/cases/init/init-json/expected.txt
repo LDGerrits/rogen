@@ -75,16 +75,31 @@ stdout:
         "diagnostics": []
       }
     ],
+    "routes": [
+      {
+        "config": "default.rogen.json",
+        "sourcePaths": [
+          "<dir>/src"
+        ],
+        "routes": {
+          "server": "ServerScriptService",
+          "client": "StarterPlayer/StarterPlayerScripts",
+          "shared": "ReplicatedStorage/Shared",
+          "*": "ReplicatedStorage/Shared"
+        }
+      }
+    ],
     "notes": [
       "Greeter sample in src/Greeter, Rojo's Baseplate in default.rogen.json."
     ],
     "nextSteps": {
       "setup": [],
       "run": [
-        "rogen serve"
+        "rogen serve --json"
       ],
       "edits": [
-        "See README.md for routes and the tree."
+        "See README.md for routes and the tree.",
+        "'rogen serve' keeps running, so start it in the background."
       ]
     }
   }
@@ -114,25 +129,10 @@ default.rogen.json:
   },
   "tree": {
     "$className": "DataModel",
-    "Lighting": {
-      "$properties": {
-        "Ambient": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "Brightness": 2.0,
-        "GlobalShadows": true,
-        "Outlines": false,
-        "Technology": "Voxel"
-      }
-    },
-    "SoundService": {
-      "$properties": {
-        "RespectFilteringEnabled": true
-      }
-    },
     "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
@@ -146,19 +146,34 @@ default.rogen.json:
           },
           "Locked": true,
           "Position": [
-            0.0,
-            -10.0,
-            0.0
+            0,
+            -10,
+            0
           ],
           "Size": [
-            512.0,
-            20.0,
-            512.0
+            512,
+            20,
+            512
           ]
         }
-      },
+      }
+    },
+    "Lighting": {
       "$properties": {
-        "FilteringEnabled": true
+        "Ambient": [
+          0,
+          0,
+          0
+        ],
+        "Brightness": 2,
+        "GlobalShadows": true,
+        "Outlines": false,
+        "Technology": "Voxel"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
       }
     }
   }

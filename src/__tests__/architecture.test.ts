@@ -76,9 +76,6 @@ const hasModifier = (node: ts.Node, kind: ts.SyntaxKind) =>
 	ts.canHaveModifiers(node) &&
 	(ts.getModifiers(node)?.some((m) => m.kind === kind) ?? false);
 
-// Each `allowed` list is what broke the rule when it was written. Shorten it
-// when you fix one; don't add to it without a reason beside the entry. `fix` is
-// compared with itself so that a failure prints it.
 const expectOnly = (found: string[], allowed: string[], fix: string) =>
 	expect({ fix, found: [...new Set(found)].sort() }).toEqual({
 		fix,
@@ -211,7 +208,6 @@ describe("architecture", () => {
 					(e) => !/_register\(|\.add\(/.test(e.initializer!.getText())
 				)
 				.map((e) => e.name.getText()),
-			// It lives as long as the process does.
 			["_onDidChangeRunning"],
 			fix
 		);
@@ -232,7 +228,6 @@ describe("architecture", () => {
 		expectOnly(
 			dropped,
 			[
-				// `rojo` is disposed a few lines down, and its emitters with it.
 				"src/domain/runner/core-rojo-command-service.ts rojo.onDidMessage",
 			],
 			"Wrap it in `this._register(...)`, or pass a DisposableStore as the second argument."

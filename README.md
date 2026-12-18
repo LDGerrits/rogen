@@ -17,7 +17,7 @@
 	<a href="https://www.npmjs.com/package/@ldgerrits/rogen"><img alt="npm version" src="https://img.shields.io/npm/v/@ldgerrits/rogen/latest?style=flat-square&label=npm" /></a>
 	<a href="https://rogen-roblox.vercel.app/docs/v2"><img alt="Documentation" src="https://img.shields.io/badge/docs-website-blueviolet?style=flat-square" /></a>
 	<a href="https://github.com/LDGerrits/rogen/actions/workflows/test.yml"><img alt="Test coverage" src="https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fraw.githubusercontent.com%2FLDGerrits%2Frogen%2Fbadges%2Fcoverage.json" /></a>
-	<a href="https://discord.com/channels/385151591524597761/1503801029232295996"><img alt="Discord" src="https://img.shields.io/badge/discord-chat-5865F2?style=flat-square&logo=discord&logoColor=white" /></a>
+	<a href="https://discord.gg/Qm3JNyEc32"><img alt="Discord" src="https://img.shields.io/badge/discord-chat-5865F2?style=flat-square&logo=discord&logoColor=white" /></a>
 	<a href="https://github.com/LDGerrits/rogen/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/LDGerrits/rogen?style=flat-square&logo=github" /></a>
 	<a href="https://luau.org"><img alt="Luau" src="https://img.shields.io/badge/Luau-00A2FF?style=flat-square&logo=luau&logoColor=white" /></a>
 	<a href="https://roblox-ts.com"><img alt="roblox-ts" src="https://img.shields.io/badge/roblox--ts-3178C6?style=flat-square&logo=typescript&logoColor=white" /></a>
@@ -32,12 +32,12 @@
 
 ## Why Rogen?
 
-- **Organize by feature** — Group all code, UI, and assets for a specific feature in one place. This gives you high cohesion, better scalability, fewer merge conflicts, and features that are simple to maintain or delete.
+- **Organize by feature** — Everything a feature needs sits in one folder, from server to client, so you change or delete a feature in one place.
 - **Enforce boundaries** — Keep coupling low with a linter. Every path names its feature, so a [lint rule](https://rogen-roblox.vercel.app/docs/v2/linting) can stop one feature from requiring another.
-- **Multi-place games** — Write shared code once and use it in every place. When one place needs something different, add a file with the same name to that place's folder, and it replaces the shared one there.
+- **Multi-place games** — Write shared code once and use it in every place. When one place needs something different, add a file at the same path in that place's folder, and it replaces the shared one there.
 - **Still Rojo** — Rogen runs the Rojo commands you use, with the same flags. One tool, and nothing to relearn.
 
-## Built for agents
+## Made for coding agents
 
 When an agent works on a feature, everything it needs is in one folder, from server to client. It spends its context on your task instead of searching the codebase.
 
@@ -96,7 +96,7 @@ Yes and no. You run `rogen` instead of `rojo`, but Rojo still does the syncing a
 
 #### Does Rogen work with Argon?
 
-Yes, for syncing your files into Studio. Run `rogen write --watch` and serve with Argon. To bring Studio changes back, save the place and run `rogen syncback --input game.rbxl`. With Rojo, it's one command: `rogen serve` keeps the project file current and serves it.
+Yes, for syncing your files into Studio. Run `rogen write --watch` and serve with Argon. To bring Studio changes back, save the place and run `rogen syncback --input game.rbxl`. With Rojo, it's one command: `rogen serve` keeps the project file current and serves it. [Other Tools](https://rogen-roblox.vercel.app/docs/v2/other-tools) covers Argon and the other tools around Rojo.
 
 #### Can I use Rogen in an existing Rojo project?
 

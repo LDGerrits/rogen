@@ -49,7 +49,7 @@ export class ConfigLoader {
 		const twin = twinOf(file);
 		if (loaded.resolved.isErr())
 			return { ...loaded, files: [...loaded.files, twin] };
-		const { siblings, read } = await this.siblingsOf(file);
+		const { siblings, read } = await this.siblingsOf(file, twin);
 		const clashes = [
 			...(new PathSet(read).has(twin)
 				? [bothExtensions(file, twin)]
@@ -72,7 +72,8 @@ export class ConfigLoader {
 	}
 
 	private async siblingsOf(
-		file: string
+		file: string,
+		twin: string
 	): Promise<{ siblings: FolderConfig[]; read: string[] }> {
 		const folder = path.dirname(file);
 		const listing = await tryWithAsync(() =>
@@ -90,6 +91,7 @@ export class ConfigLoader {
 			)
 				continue;
 			read.push(other);
+			if (samePath(other, twin)) continue;
 			const { resolved, value } = await this.loadFile(other);
 			if (resolved.isOk())
 				siblings.push({ config: resolved.value.config, value: value! });

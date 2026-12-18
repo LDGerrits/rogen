@@ -12,11 +12,7 @@ import {
 } from "./harness.js";
 import { freePort, projectFiles, useServeProject } from "./serve-fixtures.js";
 
-/**
- * A Rojo that serves its project for a moment, then crashes as Rojo 7.7.1 does
- * on a deleted folder; started again, it crashes before it serves.
- */
-const CRASHING_ROJO = `#!/usr/bin/env node
+const crashingRojo = (crashesOnRestart: boolean) => `#!/usr/bin/env node
 const fs = require("fs");
 const http = require("http");
 const args = process.argv.slice(2);
@@ -34,7 +30,8 @@ const crash = () => {
 	process.exit(1);
 };
 const crashed = __filename + ".crashed";
-if (fs.existsSync(crashed)) crash();
+const first = !fs.existsSync(crashed);
+if (!first && ${crashesOnRestart}) crash();
 fs.writeFileSync(crashed, "");
 const port = Number(args[args.indexOf("--port") + 1]);
 const project = JSON.parse(fs.readFileSync(args[1], "utf8")).name;
@@ -44,7 +41,7 @@ http
 		response.end(JSON.stringify({ projectName: project, serverVersion: "7.7.1", sessionId: String(process.pid) }));
 	})
 	.listen(port, "127.0.0.1");
-setTimeout(crash, 1500);
+if (first) setTimeout(crash, 1500);
 `;
 
 async function servedNames(port: number): Promise<string[]> {
@@ -64,11 +61,11 @@ async function servedNames(port: number): Promise<string[]> {
 
 const describeOnUnix = process.platform === "win32" ? describe.skip : describe;
 
-describeOnUnix("end to end serve with a Rojo that keeps crashing", () => {
+describeOnUnix("end to end serve with a crashing Rojo", () => {
 	let bundle: ReturnType<typeof bundleCli>;
 	let project: ReturnType<typeof createProject>;
 	let bin: string;
-	let serving: RunningRogen | undefined;
+	let started: RunningRogen[];
 
 	beforeAll(() => {
 		bundle = bundleCli();
@@ -78,23 +75,15 @@ describeOnUnix("end to end serve with a Rojo that keeps crashing", () => {
 		bundle.dispose();
 	});
 
-	beforeEach(async () => {
-		project = createProject(projectFiles(await freePort(37000)));
-		fs.rmSync(path.join(project.dir, "rokit.toml"));
-		bin = fs.mkdtempSync(path.join(os.tmpdir(), "rogen-e2e-bin-"));
-		fs.writeFileSync(path.join(bin, "rojo"), CRASHING_ROJO, {
-			mode: 0o755,
-		});
-	});
-
-	afterEach(async () => {
-		await serving?.stop();
-		project.dispose();
-		fs.rmSync(bin, { recursive: true, force: true });
-	});
-
-	it("should restart it once, then give up with its crash text and exit 1 when the new one crashes before it serves", async () => {
-		serving = new RunningRogen(
+	const start = (crashesOnRestart: boolean) => {
+		fs.writeFileSync(
+			path.join(bin, "rojo"),
+			crashingRojo(crashesOnRestart),
+			{
+				mode: 0o755,
+			}
+		);
+		const serving = new RunningRogen(
 			bundle.cli,
 			project.dir,
 			[],
@@ -102,6 +91,37 @@ describeOnUnix("end to end serve with a Rojo that keeps crashing", () => {
 			"serve",
 			{ PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` }
 		);
+		started.push(serving);
+		return serving;
+	};
+
+	beforeEach(async () => {
+		started = [];
+		project = createProject(projectFiles(await freePort(37000)));
+		fs.rmSync(path.join(project.dir, "rokit.toml"));
+		bin = fs.mkdtempSync(path.join(os.tmpdir(), "rogen-e2e-bin-"));
+	});
+
+	afterEach(async () => {
+		await Promise.all(started.map((serving) => serving.stop()));
+		project.dispose();
+		fs.rmSync(bin, { recursive: true, force: true });
+	});
+
+	it("should start it again after it crashes while it serves, and keep serving", async () => {
+		const serving = start(false);
+
+		await serving.waitFor(() => {
+			expect(serving.output).toMatch(
+				/Rojo crashed, so Rogen restarted it on localhost:\d+\./
+			);
+		}, 20_000);
+		expect(serving.output).not.toContain("error");
+		expect(await serving.stop()).toBe(INTERRUPTED_EXIT);
+	}, 40_000);
+
+	it("should restart it once, then give up with its crash text and exit 1 when the new one crashes before it serves", async () => {
+		const serving = start(true);
 
 		expect(await serving.exited).toBe(1);
 		expect(serving.output).toContain(
@@ -116,27 +136,21 @@ describeOnUnix("end to end serve with a Rojo that keeps crashing", () => {
 	}, 40_000);
 });
 
-describeWithRojo("end to end serve when Rojo crashes", () => {
+describeWithRojo("end to end serve when a folder is deleted", () => {
 	const serve = useServeProject(38000, { "src/Shop/Buy.luau": "" });
 
-	it("should start Rojo again after it crashes on a deleted folder, and keep serving", async () => {
+	it("should keep serving when a served folder is deleted", async () => {
 		const serving = serve.start();
 		await serving.waitFor(() => {
 			expect(serving.output).toContain("Serving ");
 		}, 20_000);
 
 		fs.rmSync(path.join(serve.dir, "src/Shop"), { recursive: true });
-
-		await serving.waitFor(() => {
-			expect(serving.output).toContain(
-				`Rojo crashed, so Rogen restarted it on localhost:${serve.port}.`
-			);
-		}, 20_000);
 		writeProjectFile(serve.dir, "src/Fresh.luau");
 		await serving.waitFor(async () => {
 			expect(await servedNames(serve.port)).toContain("Fresh");
 		}, 20_000);
-		expect(serving.output).not.toContain("error");
+		expect(serving.output).not.toContain("Rojo crashed");
 		expect(await serving.stop()).toBe(INTERRUPTED_EXIT);
 	}, 60_000);
 });

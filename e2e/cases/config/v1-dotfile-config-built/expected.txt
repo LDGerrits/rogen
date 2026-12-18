@@ -1,0 +1,29 @@
+$ rogen write
+exit 1
+stderr:
+  .rogen.json - error: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says. (legacy.config)
+
+$ rogen write --json
+exit 1
+stdout:
+  {
+    "diagnostics": [
+      {
+        "file": "<dir>/.rogen.json",
+        "severity": "error",
+        "code": "legacy.config",
+        "message": "this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-config"
+      }
+    ]
+  }
+
+$ rogen write --watch
+exit 1
+stderr:
+  .rogen.json - error: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says. (legacy.config)
+
+$ rogen check
+exit 1
+stderr:
+  .rogen.json - error: this is a Rogen 1 config. Run 'rogen init' to migrate it, as https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2 says. (legacy.config)

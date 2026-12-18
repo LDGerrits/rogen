@@ -145,7 +145,8 @@ export class MetaReader {
 		);
 	}
 
-	// Rojo reads the meta file beside a script or in a folder even when it is a folder.
+	// Rojo reads the meta file beside a script or in a folder even when it is
+	// a folder.
 	private metasThatAreFolders(placement: Placement): Diagnostic[] {
 		const candidates = new Map<string, Set<string>>();
 		const names = (dir: string) =>

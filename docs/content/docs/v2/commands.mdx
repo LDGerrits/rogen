@@ -23,12 +23,10 @@ Beside a plain `default.project.json` and no config, they run on that file as Ro
 
 ## Rogen's Commands
 
-To sync with Argon or another tool instead of Rojo, run `rogen write --watch` beside it:
-
 | Command | What it does |
 |---|---|
 | `rogen init` | Starts a project |
-| `rogen write` | Writes the project file, and with `--watch` on every change |
+| `rogen write` | Writes the project file, and with `--watch` on every change, so Argon or another sync tool can serve it |
 | `rogen check` | Prints every error and warning |
 | `rogen where` | Prints where a file lands in the game, and how to require it |
 | `rogen help` | Prints a command's flags, or what a [diagnostic](/docs/v2/diagnostics) code means |
@@ -36,13 +34,15 @@ To sync with Argon or another tool instead of Rojo, run `rogen write --watch` be
 
 ## Exit Codes and JSON
 
-A command exits 0 when it did what it was asked, warnings included, 1 when the project has errors, and 2 when the command line is wrong or a command needs a terminal and there is none. A command a signal stops exits 128 plus the signal's number: 130 on Ctrl+C, 143 on SIGTERM and 129 on SIGHUP. `rogen check` exits 1 on any warning too.
+A command exits 0 when it did what it was asked, 1 when the project has errors, and 2 when the command line is wrong. With `--json`, it prints JSON on stdout and nothing else. Scripts and agents that read it will find every exit code and key in [JSON Output](/docs/v2/output), as `rogen doc output` does offline.
 
-With `--json`, a command prints one JSON document on one line of stdout and nothing else, except `serve` and the `--watch` runs, which print one object per line. Match a diagnostic on its `code`, not its `message`. [Output and JSON](/docs/v2/output) explains every key, as `rogen doc output` does offline.
+## Update Notice
+
+When a newer stable release is out, Rogen prints one line after a command in a terminal, with the command that updates it for how you installed it. After you update, the first run says so once, with a link to what's new. Each line shows once per version, and never in CI, in a pipe or under an agent. To turn them off, set `ROGEN_NO_UPDATE_CHECK=1`.
 
 ## Running in CI
 
-This workflow installs the tools `rokit.toml` pins, Rogen among them, then checks and builds the game. `rogen check` shows each diagnostic on its file in the pull request:
+This workflow installs the tools `rokit.toml` pins, Rogen among them, then installs the packages, and checks and builds the game. `rogen check` shows each diagnostic on its file in the pull request, and fails on a warning as well as an error:
 
 ```yaml title=".github/workflows/ci.yml"
 name: CI
@@ -54,6 +54,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: CompeyDev/setup-rokit@v0.2.1
+      - run: wally install
       - run: rogen check
       - run: rogen build -o game.rbxl
 ```
+
+Leave out `wally install` when nothing mounts packages. A roblox-ts project runs `npm ci` and compiles there instead, so `rogen check` finds the compiled folder.

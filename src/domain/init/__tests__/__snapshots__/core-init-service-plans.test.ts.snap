@@ -1571,9 +1571,8 @@ exports[`CoreInitService plans init/roblox-ts-default-out-dir should plan 1`] = 
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from out, where roblox-ts compiles to.
@@ -1585,7 +1584,7 @@ exports[`CoreInitService plans init/roblox-ts-default-out-dir should plan 1`] = 
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1
++ file default.rogen.json -> 4e4227b6
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules"
 `;
@@ -1616,9 +1615,8 @@ exports[`CoreInitService plans init/roblox-ts-starter-existing-project should pl
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after   default.rogen.json
 - 2 lines
 @@ after notes:
@@ -1633,7 +1631,7 @@ exports[`CoreInitService plans init/roblox-ts-starter-existing-project should pl
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1"
++ file default.rogen.json -> 4e4227b6"
 `;
 
 exports[`CoreInitService plans init/roblox-ts-starter-fails should plan 1`] = `
@@ -1759,7 +1757,7 @@ exports[`CoreInitService plans init/rojo-places-lifted should plan 1`] = `
 @@ after   directory: (here)
 - 2 lines
 +   run: rogen serve arena
-+   edit: Serve another place from a second terminal, with its own --port: 'rogen serve lobby --port <port>'.
++   edit: Serve another place from a second terminal, with its own --port: 'rogen serve lobby --port 34873'.
 +   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
@@ -1846,9 +1844,8 @@ exports[`CoreInitService plans init/routing-roblox-ts should plan 1`] = `
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after   default.rogen.json
 + moves:
 +   src/Inventory/Server -> src/Inventory/server (to match the route "server")
@@ -1863,7 +1860,7 @@ exports[`CoreInitService plans init/routing-roblox-ts should plan 1`] = `
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1
++ file default.rogen.json -> 4e4227b6
 @@ after == written (dry run)
 + move src/Inventory/Server -> src/Inventory/server
 @@ after == ran
@@ -1919,9 +1916,9 @@ file .gitignore -> 76805639
 file src/Greeter/shared/Greeting.luau -> 945470c8
 file src/Greeter/server/Greeter.server.luau -> d969f06a
 file src/Greeter/client/Greeter.client.luau -> 214d5a6c
-file README.md -> 3cebb5e5
+file README.md -> aee33ecd
 file AGENTS.md -> fe6eea75
-file default.rogen.json -> 816d986c
+file default.rogen.json -> 85cad95f
 == check
 clean
 == written (dry run)
@@ -2087,9 +2084,8 @@ exports[`CoreInitService plans init/tsconfig-extends-and-files should plan 1`] =
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from out, where roblox-ts compiles to.
@@ -2101,7 +2097,7 @@ exports[`CoreInitService plans init/tsconfig-extends-and-files should plan 1`] =
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1
++ file default.rogen.json -> 4e4227b6
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules"
 `;
@@ -2112,9 +2108,8 @@ exports[`CoreInitService plans init/tsconfig-not-json should plan 1`] = `
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from out, where roblox-ts compiles to.
@@ -2126,7 +2121,7 @@ exports[`CoreInitService plans init/tsconfig-not-json should plan 1`] = `
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 2dbb8ae1"
++ file default.rogen.json -> 4e4227b6"
 `;
 
 exports[`CoreInitService plans init/wally should plan 1`] = `
@@ -2633,9 +2628,8 @@ exports[`CoreInitService plans init-output/roblox-ts should plan 1`] = `
 - 3 lines
 +   language = "roblox-ts" (--language)
 @@ after summary:
-- 3 lines
+- 2 lines
 +   Project: roblox-ts, single place
-+   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService","client":"StarterPlayer/StarterPlayerScripts","shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
 @@ after notes:
 - 1 line
 +   Syncing from dist-ts, where roblox-ts compiles to.
@@ -2647,7 +2641,7 @@ exports[`CoreInitService plans init-output/roblox-ts should plan 1`] = `
 + file .gitignore -> 01dbfca3
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
-+ file default.rogen.json -> 51d4d962
++ file default.rogen.json -> 97d2f667
 @@ after == ran
 + git ls-files --error-unmatch -- node_modules"
 `;
@@ -3187,35 +3181,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 2dbb8ae1
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
-  |   },
-  |   "compiledPath": "out",
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "ReplicatedStorage": {
-  |       "rbxts_include": {
-  |         "node_modules": {
-  |           "$className": "Folder",
-  |           "@rbxts": {
-  |             "$path": "node_modules/@rbxts"
-  |           }
-  |         },
-  |         "$path": "include"
-  |       }
-  |     }
-  |   }
-  | }
-
 == 2df7a057
   | {
   |   "name": "my-game",
@@ -3285,40 +3250,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     }
   |   }
   | }
-
-== 3cebb5e5
-  | # my-game
-  | Generated by [Rogen](https://rogen-roblox.vercel.app/).
-  | 
-  | ## What's here
-  | \`src/Greeter\` is a feature: one folder for the code that belongs together.
-  | 
-  | The folders inside it decide where its code runs: \`server\` goes to ServerScriptService, \`client\` to StarterPlayerScripts and \`shared\` to ReplicatedStorage/Shared. To see where a file lands, and how to require it, use:
-  | 
-  | \`\`\`bash
-  | rogen where src/Greeter/shared/Greeting.luau
-  | \`\`\`
-  | 
-  | The tree in \`default.rogen.json\` holds Rojo's sample Baseplate and the Lighting and SoundService settings, as \`$properties\` and a \`Baseplate\` node, and Rogen routes nothing in it.
-  | 
-  | ## Getting Started
-  | To build the place from scratch, use:
-  | 
-  | \`\`\`bash
-  | rogen build -o "my-game.rbxlx"
-  | \`\`\`
-  | 
-  | Next, open \`my-game.rbxlx\` in Roblox Studio and start the Rojo server:
-  | 
-  | \`\`\`bash
-  | rogen serve
-  | \`\`\`
-  | 
-  | ## Changing the project
-  | Edit \`default.rogen.json\`, not \`default.project.json\`, which \`rogen write\` replaces. After you add a feature folder, run \`rogen write\` so the editor's \`default.project.json\` follows. The \`routes\` in the config say where each folder's code goes, and a folder to place as it is, such as \`Packages\`, is mounted in its \`tree\`.
-  | 
-  | For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).
-  | 
 
 == 3f7f4fd2
   | # Place files
@@ -3395,7 +3326,7 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 51d4d962
+== 4e4227b6
   | {
   |   "name": "my-game",
   |   "sourcePaths": [
@@ -3404,10 +3335,10 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   "routes": {
   |     "server": "ServerScriptService",
   |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/shared",
-  |     "*": "ReplicatedStorage/shared"
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
   |   },
-  |   "compiledPath": "dist-ts",
+  |   "compiledPath": "out",
   |   "tree": {
   |     "$className": "DataModel",
   |     "ReplicatedStorage": {
@@ -3701,70 +3632,6 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
-== 816d986c
-  | {
-  |   "name": "my-game",
-  |   "sourcePaths": [
-  |     "src"
-  |   ],
-  |   "routes": {
-  |     "server": "ServerScriptService",
-  |     "client": "StarterPlayer/StarterPlayerScripts",
-  |     "shared": "ReplicatedStorage/Shared",
-  |     "*": "ReplicatedStorage/Shared"
-  |   },
-  |   "tree": {
-  |     "$className": "DataModel",
-  |     "Lighting": {
-  |       "$properties": {
-  |         "Ambient": [
-  |           0.0,
-  |           0.0,
-  |           0.0
-  |         ],
-  |         "Brightness": 2.0,
-  |         "GlobalShadows": true,
-  |         "Outlines": false,
-  |         "Technology": "Voxel"
-  |       }
-  |     },
-  |     "SoundService": {
-  |       "$properties": {
-  |         "RespectFilteringEnabled": true
-  |       }
-  |     },
-  |     "Workspace": {
-  |       "Baseplate": {
-  |         "$className": "Part",
-  |         "$properties": {
-  |           "Anchored": true,
-  |           "Color": {
-  |             "Color3uint8": [
-  |               99,
-  |               95,
-  |               99
-  |             ]
-  |           },
-  |           "Locked": true,
-  |           "Position": [
-  |             0.0,
-  |             -10.0,
-  |             0.0
-  |           ],
-  |           "Size": [
-  |             512.0,
-  |             20.0,
-  |             512.0
-  |           ]
-  |         }
-  |       },
-  |       "$properties": {
-  |         "FilteringEnabled": true
-  |       }
-  |     }
-  |   }
-  | }
-
 == 828a7616
   | {
   |   "name": "my-game",
@@ -3789,6 +3656,70 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |           }
   |         },
   |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
+
+== 85cad95f
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "Workspace": {
+  |       "$properties": {
+  |         "FilteringEnabled": true
+  |       },
+  |       "Baseplate": {
+  |         "$className": "Part",
+  |         "$properties": {
+  |           "Anchored": true,
+  |           "Color": {
+  |             "Color3uint8": [
+  |               99,
+  |               95,
+  |               99
+  |             ]
+  |           },
+  |           "Locked": true,
+  |           "Position": [
+  |             0,
+  |             -10,
+  |             0
+  |           ],
+  |           "Size": [
+  |             512,
+  |             20,
+  |             512
+  |           ]
+  |         }
+  |       }
+  |     },
+  |     "Lighting": {
+  |       "$properties": {
+  |         "Ambient": [
+  |           0,
+  |           0,
+  |           0
+  |         ],
+  |         "Brightness": 2,
+  |         "GlobalShadows": true,
+  |         "Outlines": false,
+  |         "Technology": "Voxel"
+  |       }
+  |     },
+  |     "SoundService": {
+  |       "$properties": {
+  |         "RespectFilteringEnabled": true
   |       }
   |     }
   |   }
@@ -3841,6 +3772,35 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   | 	return \`Hello, {who}!\`
   | end
   | 
+
+== 97d2f667
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService",
+  |     "client": "StarterPlayer/StarterPlayerScripts",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "compiledPath": "dist-ts",
+  |   "tree": {
+  |     "$className": "DataModel",
+  |     "ReplicatedStorage": {
+  |       "rbxts_include": {
+  |         "node_modules": {
+  |           "$className": "Folder",
+  |           "@rbxts": {
+  |             "$path": "node_modules/@rbxts"
+  |           }
+  |         },
+  |         "$path": "include"
+  |       }
+  |     }
+  |   }
+  | }
 
 == 98075ee0
   | {
@@ -4023,6 +3983,40 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     }
   |   }
   | }
+
+== aee33ecd
+  | # my-game
+  | Generated by [Rogen](https://rogen-roblox.vercel.app/).
+  | 
+  | ## What's here
+  | \`src/Greeter\` is a feature: one folder for the code that belongs together.
+  | 
+  | The folders inside it decide where its code runs: \`server\` goes to ServerScriptService, \`client\` to StarterPlayerScripts and \`shared\` to ReplicatedStorage/Shared. To see where a file lands, and how to require it, use:
+  | 
+  | \`\`\`bash
+  | rogen where src/Greeter/shared/Greeting.luau
+  | \`\`\`
+  | 
+  | The tree in \`default.rogen.json\` holds Rojo's sample Baseplate and the Lighting and SoundService settings, as \`$properties\` and a \`Baseplate\` node, and Rogen routes nothing in it.
+  | 
+  | ## Getting Started
+  | To build the place from scratch, use:
+  | 
+  | \`\`\`bash
+  | rogen build -o "my-game.rbxlx"
+  | \`\`\`
+  | 
+  | Next, open \`my-game.rbxlx\` in Roblox Studio and start the Rojo server:
+  | 
+  | \`\`\`bash
+  | rogen serve
+  | \`\`\`
+  | 
+  | ## Changing the project
+  | Edit \`default.rogen.json\`, not \`default.project.json\`, which \`rogen write\` replaces. After you add a feature folder, run \`rogen write\` so \`default.project.json\` follows. The \`routes\` in the config say where each folder's code goes, and a folder to place as it is, such as \`Packages\`, is mounted in its \`tree\`.
+  | 
+  | For more help, check out [the Rogen documentation](https://rogen-roblox.vercel.app/).
+  | 
 
 == b25fbc28
   | # Plugin model files

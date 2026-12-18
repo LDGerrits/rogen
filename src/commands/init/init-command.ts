@@ -17,6 +17,8 @@ import { CommandLine, JsonOption } from "../../platform/environment/args.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 import { PromptService } from "../../platform/prompt/prompt-service.js";
+import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
+import { DisposableStore } from "../../base/disposable.js";
 import { ServicesAccessor } from "../../platform/instantiation/instantiation.js";
 import {
 	InitJsonLog,
@@ -58,7 +60,7 @@ const InitOptions = [
 	{
 		name: "language",
 		type: "string",
-		placeholder: "id",
+		values: ["luau", "roblox-ts"],
 		description:
 			"The language: luau or roblox-ts. Detected from the folder when not given. For roblox-ts in a folder with no code, package.json or tsconfig.json, init first runs 'npm create roblox-ts', which needs npm and the network.",
 	},
@@ -74,14 +76,14 @@ const InitOptions = [
 		type: "boolean",
 		negation: "also",
 		description:
-			"Whether a new project is a multi-place game. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. More places by copying those files. A single place when not given.",
+			"Whether a new project is a multi-place game. The code they share goes in src/common, a first place in src/lobby and a lobby.rogen.json at the root for it. Luau adds editor settings for luau-lsp, and roblox-ts a tsconfig.lobby.json that compiles the place into out/lobby. To add a place, copy its config, its source folder and, for roblox-ts, its tsconfig under another name. A single place when not given.",
 	},
 	{
 		name: "agent-rules",
 		type: "boolean",
 		negation: "also",
 		description:
-			"Whether to add Rogen's rules for coding agents to the agent file. Added when not given, and imported into CLAUDE.md and GEMINI.md. Also works where a config exists.",
+			"Whether to add Rogen's rules for coding agents to AGENTS.md. Added when not given, and imported into CLAUDE.md and GEMINI.md. Also works where a config exists.",
 	},
 	{
 		name: "agent-hook",
@@ -115,8 +117,8 @@ registerCommand(
 					description: [
 						"Starts a project with a default.rogen.json, as 'rojo init' does. It reads what the folder holds and, in a terminal, shows the plan and asks before it writes.",
 						"- Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as the code's folders do, and renames a folder spelled in another case to match. It mounts the package folders that are installed.",
-						"- Beside a hand-written default.project.json: lifts its tree into default.rogen.json, with the closest folder that holds the code it mounts as the source path. 'rogen write' then writes default.project.json from the config.",
-						"- Beside place project files and no default.project.json, such as lobby.project.json and arena.project.json: lifts each into its own config, lobby.rogen.json and arena.rogen.json.",
+						"- Beside a hand-written default.project.json: copies its tree into default.rogen.json and sets the source path to the closest folder that holds all the code the tree mounts. 'rogen write' then writes default.project.json from the config.",
+						"- Beside place project files and no default.project.json, such as lobby.project.json and arena.project.json: copies each into its own config, lobby.rogen.json and arena.rogen.json.",
 						"- Beside a Rogen 1 .rogen.json: migrates it to a config for each v1 mode, with routes that put every file where v1 did and the tree from v1's project. It renames the files v1 routed by their names to the @ form, and keeps the v1 config as .rogen.json.v1.",
 						"- Beside a config: writes nothing, but --agent-rules and --agent-hook still add the agent files. To change a config, edit the .rogen.json and run 'rogen check'.",
 					].join("\n"),
@@ -132,7 +134,7 @@ registerCommand(
 					output: { document: initDocumentShape },
 					effects: ["writesFiles", "runsProcesses"],
 					exitCodes: {
-						"1": "the folder can't be set up as asked, you cancelled, or errors in the code stop the project file (init still writes its own files)",
+						"1": "the folder can't be set up as asked, you cancelled, or errors in your code stop it from writing the project file (it still writes its own files)",
 						"128+N":
 							"stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP",
 					},
@@ -170,8 +172,25 @@ registerCommand(
 			);
 			const ask = !line.options["non-interactive"] && !line.options.json;
 
-			const asking = ask && accessor.get(PromptService).isInteractive;
-			if (asking) log.intro();
+			const promptService = accessor.get(PromptService);
+			const asking = ask && promptService.isInteractive;
+			if (asking) {
+				const store = new DisposableStore();
+				const keys = store.add(promptService.holdKeys());
+				const shutdown = this.untilShutdown(
+					accessor.get(LifecycleService),
+					store
+				);
+				try {
+					await log.welcome(
+						AbortSignal.any([keys.cancelled, shutdown])
+					);
+				} finally {
+					store[Symbol.dispose]();
+				}
+				if (keys.cancelled.aborted || shutdown.aborted)
+					return err(new CancelledError("init cancelled."));
+			}
 			const planned = await initService.plan({
 				ask,
 				place: line.positionals[0],

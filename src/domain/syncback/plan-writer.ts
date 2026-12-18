@@ -21,6 +21,7 @@ import { ConfigLocations, WriteService } from "../write/write-service.js";
 import { instanceKey } from "../roblox/roblox.js";
 import { Expected, MirrorPlan, Operation } from "./mirror-plan.js";
 import { landingMiss } from "./draft-routing.js";
+import { LinkedFolders } from "./linked-folders.js";
 import { PlanUndoLog } from "./plan-undo-log.js";
 import { SyncbackRequest, SyncbackResult } from "./syncback.js";
 
@@ -45,10 +46,8 @@ export const BUSY_FILE_HINT =
 	"Close whatever holds it, or fix its permissions, then run syncback again.";
 
 export interface ApplyHold {
-	/** A folder on the file system of the sources, where removed files wait. */
 	readonly trash: string;
 	readonly signal: AbortSignal;
-	/** Keeps `trash` when the run ends, because a file in it was not put back. */
 	keepTrash(): void;
 }
 
@@ -78,11 +77,6 @@ export class PlanWriter {
 		});
 	}
 
-	/**
-	 * All or nothing: at the first file it can't change, or when the run is
-	 * stopped, it undoes what it did, since going on would write a moved file's
-	 * new copy beside an old one that stays.
-	 */
 	private async apply(
 		plan: MirrorPlan,
 		hold: ApplyHold
@@ -190,14 +184,8 @@ export class PlanWriter {
 	}
 
 	private async isEmptyFolder(dir: string): Promise<boolean> {
-		const beside = await tryWithAsync(() =>
-			this.fileSystemService.readDirectory(path.dirname(dir))
-		);
-		const name = path.basename(dir);
-		const self = beside.isOk()
-			? beside.value.find(([other]) => samePath(other, name))
-			: undefined;
-		if (self && isLinkType(self[1])) return false;
+		if (await LinkedFolders.isLink(this.fileSystemService, dir))
+			return false;
 		return this.isEmptyTree(dir);
 	}
 

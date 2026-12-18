@@ -105,7 +105,6 @@ export class RobloxTs implements Language {
 	};
 	readonly extension = "ts";
 	readonly compiler: RobloxTsCompiler;
-	readonly sharedName = "shared";
 	readonly reservedFolders: readonly string[];
 
 	constructor(
@@ -303,7 +302,6 @@ export class RobloxTsDetector implements LanguageDetector {
 
 const TSCONFIG_NAME = /^tsconfig(\..+)?\.json$/i;
 
-/** The tsconfig whose outDir is a place's compiled path says what it compiles. */
 export class RobloxTsScopeReader {
 	constructor(
 		@FileSystemService private readonly fileSystemService: FileSystemService

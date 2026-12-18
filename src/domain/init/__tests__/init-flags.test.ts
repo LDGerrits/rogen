@@ -177,10 +177,8 @@ describe("init choices given as flags", () => {
 		it("should refuse another, naming the languages with the closest first", async () => {
 			const error = await refused(run(luau, { language: "lua" }));
 
-			expect(error.reason).toBe("'lua' is not a language.");
-			expect(error.hint).toBe(
-				"The values of --language are luau and roblox-ts."
-			);
+			expect(error.reason).toBe("'lua' is not a value of '--language'.");
+			expect(error.hint).toBe("The values are luau and roblox-ts.");
 		});
 	});
 

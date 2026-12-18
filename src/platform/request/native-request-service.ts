@@ -1,5 +1,7 @@
+import dns from "dns";
 import http from "http";
 import https from "https";
+import { boundedLookup } from "./bounded-lookup.js";
 import { ErrorUtils } from "../../base/errors.js";
 import { Result, err, ok } from "../../base/result.js";
 import {
@@ -53,6 +55,10 @@ export class NativeRequestService implements RequestService {
 						{
 							headers: options.headers,
 							signal: AbortSignal.timeout(options.timeout),
+							lookup: boundedLookup(
+								options.timeout,
+								dns.getServers().slice(0, 1)
+							),
 						},
 						(response) => {
 							const chunks: Buffer[] = [];

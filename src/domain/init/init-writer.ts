@@ -1,5 +1,6 @@
 import path from "path";
-import { containsPosix } from "../../base/path.js";
+import { containsPosix, relativeTo } from "../../base/path.js";
+import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { NullDisposable } from "../../base/disposable.js";
 import { firstLine } from "../../base/strings.js";
 import {
@@ -76,7 +77,9 @@ export class InitWriter {
 		@ToolLocator private readonly locator: ToolLocator,
 		@LifecycleService private readonly lifecycleService: LifecycleService,
 		@InstantiationService
-		private readonly instantiationService: InstantiationService
+		private readonly instantiationService: InstantiationService,
+		@EnvironmentService
+		private readonly environmentService: EnvironmentService
 	) {}
 
 	async write(
@@ -163,12 +166,14 @@ export class InitWriter {
 			written.push({ kind: "scaffold", scaffold: plan.scaffold });
 		}
 		const at = (relative: string) => path.join(plan.directory, relative);
+		const shown = (relative: string) =>
+			relativeTo(this.environmentService.cwd, at(relative));
 		for (const move of plan.moves) {
 			if (signal.aborted) return err(stopped());
 			const moved = dryRun
 				? ok(undefined)
 				: await attempt(
-						`Failed to rename ${move.from} to ${move.to}`,
+						`Failed to rename ${shown(move.from)} to ${shown(move.to)}`,
 						() => log.rename(at(move.from), at(move.to))
 					);
 			if (moved.isErr()) return moved;
@@ -178,7 +183,7 @@ export class InitWriter {
 			if (signal.aborted) return err(stopped());
 			const wrote = dryRun
 				? ok(undefined)
-				: await attempt(`Failed to write ${file.fileName}`, () =>
+				: await attempt(`Failed to write ${shown(file.fileName)}`, () =>
 						log.writeFile(at(file.fileName), file.content)
 					);
 			if (wrote.isErr()) return wrote;
@@ -199,7 +204,7 @@ export class InitWriter {
 		for (const directory of plan.directories) {
 			if (signal.aborted) return err(stopped());
 			const created = await attempt(
-				`Failed to create ${directory}`,
+				`Failed to create ${shown(directory)}`,
 				async () =>
 					dryRun
 						? !(await folder.exists(at(directory)))

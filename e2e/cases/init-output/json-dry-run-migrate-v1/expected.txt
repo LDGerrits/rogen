@@ -34,6 +34,20 @@ stdout:
         "flag": "--no-agent-rules"
       }
     ],
+    "routes": [
+      {
+        "config": "default.rogen.json",
+        "sourcePaths": [
+          "<dir>/src"
+        ],
+        "routes": {
+          "Server": "ServerScriptService/server",
+          "Client": "StarterPlayer/StarterPlayerScripts/client",
+          "Shared": "ReplicatedStorage/shared",
+          "*": "ReplicatedStorage/shared"
+        }
+      }
+    ],
     "notes": [
       "Took the tree v1 made for .rogen.json, which has no \"project\".",
       "The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.",
@@ -42,12 +56,13 @@ stdout:
     "nextSteps": {
       "setup": [],
       "run": [
-        "rogen serve"
+        "rogen serve --json"
       ],
       "edits": [
         "Run 'rogen check' and fix what it reports.",
         "Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.",
-        "Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder."
+        "Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.",
+        "'rogen serve' keeps running, so start it in the background."
       ]
     }
   }

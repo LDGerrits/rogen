@@ -328,6 +328,34 @@ describe("WhereLog", () => {
 			expect(
 				entries({ reference, files: [], folders: [], fixes: [] })[0]
 			).not.toHaveProperty("fixes");
+			expect(
+				entries({ reference, files: [], folders: [], fixes: [] })[0]
+			).not.toHaveProperty("sameName");
+			expect(
+				entries({
+					reference,
+					files: [],
+					folders: [],
+					fixes: [],
+					sameName: [
+						{
+							status: "placed",
+							source: "/repo/src/Missing.luau",
+							exists: true,
+							instancePath: ["Workspace", "Missing"],
+							route: "*",
+							routeMatch: "folder",
+						},
+					],
+				})[0]
+			).toMatchObject({
+				sameName: [
+					{
+						source: path.normalize("/repo/src/Missing.luau"),
+						instancePath: ["Workspace", "Missing"],
+					},
+				],
+			});
 		});
 
 		it("should keep a config's outside entry when another config places the path", () => {

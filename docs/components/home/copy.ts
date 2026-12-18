@@ -5,7 +5,6 @@
 export interface Head {
 	label: string;
 	title: string;
-	muted: string;
 }
 export interface Item {
 	title: string;
@@ -20,13 +19,12 @@ export const HERO = {
 
 export const WHY: Head & { items: Item[] } = {
 	label: "Why Rogen",
-	title: "A better codebase.",
-	muted: "The same tools.",
+	title: "What Rogen adds to Rojo.",
 	items: [
 		{
 			title: "Organize by feature",
 			text: "Everything a feature needs sits in one folder, from server to client, so you read, change and review it in one place.",
-			href: "/docs/v2/architectures",
+			href: "/docs/v2/routing",
 		},
 		{
 			title: "Multi-place games",
@@ -44,14 +42,13 @@ export const WHY: Head & { items: Item[] } = {
 export const ROUTES: [key: string, target: string][] = [
 	["server", "ServerScriptService"],
 	["client", "StarterPlayer/StarterPlayerScripts"],
-	["shared", "ReplicatedStorage/shared"],
-	["*", "ReplicatedStorage/shared"],
+	["shared", "ReplicatedStorage/Shared"],
+	["*", "ReplicatedStorage/Shared"],
 ];
 
 export const ROUTING: Head & { steps: Item[] } = {
 	label: "Routing",
-	title: "How routing works.",
-	muted: "From folder to Studio.",
+	title: "From a folder on disk to a service in Studio.",
 	steps: [
 		{
 			title: "Configure your routes",
@@ -61,7 +58,7 @@ export const ROUTING: Head & { steps: Item[] } = {
 		{
 			title: "Write a feature",
 			text: "Keep a feature's code in one folder. Split it into `client/`, `server/` and `shared/`, or route single files by name, as `@server` does.",
-			href: "/docs/v2/routing/folders",
+			href: "/docs/v2/routing#routing-folders",
 		},
 		{
 			title: "Serve the project",
@@ -79,8 +76,7 @@ export const ROUTING: Head & { steps: Item[] } = {
 const AGENTS_DOCS = "/docs/v2/agents";
 export const AGENTS: Head & { items: Item[] } = {
 	label: "Agents",
-	title: "Built for agents.",
-	muted: "One feature per agent.",
+	title: "Made for coding agents.",
 	items: [
 		{
 			title: "One feature, one folder",
@@ -102,8 +98,7 @@ export const AGENTS: Head & { items: Item[] } = {
 
 export const PLACES: Head & { points: Omit<Item, "href">[] } = {
 	label: "Multi-place",
-	title: "Several places, one codebase.",
-	muted: "Shared code in every place.",
+	title: "One codebase for every place in your game.",
 	points: [
 		{
 			title: "One line per place",
@@ -120,25 +115,31 @@ export const PLACES: Head & { points: Omit<Item, "href">[] } = {
 	],
 };
 
+export const QUOTES_HEAD: Head = {
+	label: "In use",
+	title: "Studios already build with Rogen.",
+};
+
 export const QUOTES = [
 	{
 		quote: "It has been a game changer for my team and I",
-		author: "Acecateer",
-		role: "Technical Director, Wonder Works Studio",
+		studio: "Wonder Works Studio",
 		url: "https://wonderworks.gg",
+		logo: "/studios/wonder-works.png",
+		author: "Acecateer, Technical Director",
 	},
 	{
 		quote: "Spent the last couple days refactoring Lua Learning to use Rogen. I love it",
-		author: "Zack (boatbomber) Williams",
-		role: "CEO, Torpedo Software",
+		studio: "Torpedo Software",
 		url: "https://www.torpedosoftware.llc",
+		logo: "/studios/torpedo-software.svg",
+		author: "Zack (boatbomber) Williams, CEO",
 	},
 ];
 
 export const FAQ: Head & { items: [question: string, answer: string][] } = {
 	label: "FAQ",
-	title: "Questions,",
-	muted: "answered.",
+	title: "Questions",
 	items: [
 		[
 			"Can I use Argon or another sync tool?",
@@ -158,7 +159,7 @@ export const FAQ: Head & { items: [question: string, answer: string][] } = {
 		],
 		[
 			"Can I go back to Rojo?",
-			"Yes. `rogen write` writes `default.project.json`, a Rojo project file. Keep it and run Rojo as before.",
+			"Yes. `rogen serve` writes `default.project.json`, a plain Rojo project file, and so do `rogen write` and every other command that runs Rojo. Keep it and run Rojo as before.",
 		],
 	],
 };

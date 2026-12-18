@@ -16,7 +16,7 @@ export function diagnosticAnnotationLine(
 	diagnostic: Diagnostic,
 	workspace: string
 ): string {
-	const { severity, code, resource, position, message } = diagnostic;
+	const { severity, code, resource, position, message, details } = diagnostic;
 	const file = isInside(resource, workspace)
 		? toPosix(path.relative(workspace, resource))
 		: undefined;
@@ -27,5 +27,8 @@ export function diagnosticAnnotationLine(
 		`title=${escapeProperty(code)}`,
 	].filter((property) => property !== undefined);
 	const command = severity === DiagnosticSeverity.Error ? "error" : "warning";
-	return `::${command} ${properties.join(",")}::${escapeData(messageRelativeTo(message, workspace))}`;
+	const text = [message, ...(details ?? [])]
+		.map((part) => messageRelativeTo(part, workspace))
+		.join("\n");
+	return `::${command} ${properties.join(",")}::${escapeData(text)}`;
 }

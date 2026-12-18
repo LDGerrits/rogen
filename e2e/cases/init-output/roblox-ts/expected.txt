@@ -9,9 +9,10 @@ stdout:
   Next steps
     Run each in its own terminal:
       npx rbxtsc -w
-      rogen serve
+      rogen serve --json
     In Studio, press Connect in the Rojo plugin.
     Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+    'rogen serve' keeps running, so start it in the background.
   Wrote 3 files.
 
 $ rogen write
@@ -34,8 +35,8 @@ default.rogen.json:
   "routes": {
     "server": "ServerScriptService",
     "client": "StarterPlayer/StarterPlayerScripts",
-    "shared": "ReplicatedStorage/shared",
-    "*": "ReplicatedStorage/shared"
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
   },
   "compiledPath": "dist-ts",
   "tree": {

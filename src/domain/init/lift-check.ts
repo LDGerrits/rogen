@@ -9,22 +9,20 @@ import { configFileName, projectStem } from "../config/config.js";
 import { RojoRunner } from "../runner/rojo-runner.js";
 import { InitPlan } from "./init-service.js";
 import { LiftComparison } from "./lift-comparison.js";
+import { FIX_OR_MOVE } from "./project-reader.js";
 import { narrowedNodeOf } from "./tree-plan.js";
 
 const SOURCEMAP_TIMEOUT_MS = 60_000;
 
 const DIFFERENCES_SHOWN = 8;
 
+const PARSE_FAILURE = "Error parsing Rojo project";
+
 export type LiftVerdict =
 	| { readonly kind: "same" }
 	| { readonly kind: "unchecked"; readonly note: string }
-	| { readonly kind: "differs"; readonly error: Diagnostic };
+	| { readonly kind: "differs" | "unreadable"; readonly error: Diagnostic };
 
-/**
- * Checks that the config init would write for a lifted project file builds
- * what Rojo builds from the file, so that any lift that moves a file is
- * refused, whatever its cause.
- */
 export class LiftCheck {
 	private readonly sourcemaps = new Map<
 		string,
@@ -115,11 +113,19 @@ export class LiftCheck {
 			["sourcemap", "--include-non-scripts", file],
 			{ cwd: directory, timeout: SOURCEMAP_TIMEOUT_MS }
 		);
-		return ran.isOk() && ran.value.code === 0
-			? ran.value.stdout
-			: {
-					kind: "unchecked",
-					note: `Rojo couldn't read ${file}, so init couldn't check that the lifted config builds what Rojo builds from it.`,
-				};
+		if (ran.isOk() && ran.value.code === 0) return ran.value.stdout;
+		if (ran.isOk() && ran.value.stderr.includes(PARSE_FAILURE))
+			return {
+				kind: "unreadable",
+				error: errorDiagnostic(
+					"init.projectUnreadable",
+					{ resource: path.join(directory, file) },
+					`Rojo can't parse this file, so it can't be lifted. ${FIX_OR_MOVE}`
+				),
+			};
+		return {
+			kind: "unchecked",
+			note: `Rojo couldn't read ${file}, so init couldn't check that the lifted config builds what Rojo builds from it.`,
+		};
 	}
 }

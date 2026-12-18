@@ -111,7 +111,7 @@ registerCommand(
 						"rogen sourcemap -o sourcemap.json",
 						"rogen sourcemap lobby --include-non-scripts",
 						"rogen sourcemap --watch -o sourcemap.json",
-						"rogen sourcemap --json",
+						"rogen sourcemap -o sourcemap.json --json",
 					],
 				},
 			});

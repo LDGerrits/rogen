@@ -86,7 +86,6 @@ describe("WritePipeline", () => {
 			expect(result.unwrap().projectFile.tree).toEqual({
 				$className: "DataModel",
 				ReplicatedStorage: {
-					$className: "ReplicatedStorage",
 					A: { $path: { optional: "src/A.luau" } },
 				},
 			});
@@ -140,8 +139,6 @@ describe("WritePipeline", () => {
 		});
 
 		it("should not tell a config on the default source path to check a spelling", async () => {
-			await fs.writeFile(abs("src"), "");
-
 			const result = await prepare(configOf());
 
 			expect(
@@ -158,7 +155,9 @@ describe("WritePipeline", () => {
 
 			expect(
 				result.isErr() && result.error.diagnostics[0].message
-			).toContain('Check the spelling in "sourcePaths".');
+			).toContain(
+				'Check the spelling in "sourcePaths", and that each is a folder.'
+			);
 		});
 
 		it("should write a config with no source paths at all", async () => {
@@ -192,7 +191,6 @@ describe("WritePipeline", () => {
 			expect(result.unwrap().projectFile.tree).toEqual({
 				$className: "DataModel",
 				ReplicatedStorage: {
-					$className: "ReplicatedStorage",
 					Shared: { $path: { optional: "src/Shared" } },
 				},
 			});
@@ -209,7 +207,6 @@ describe("WritePipeline", () => {
 			expect(result.unwrap().projectFile.tree).toEqual({
 				$className: "DataModel",
 				ReplicatedStorage: {
-					$className: "ReplicatedStorage",
 					One: { $path: { optional: "src/One" } },
 					Two: { $path: { optional: "src/Two" } },
 				},

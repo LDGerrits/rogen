@@ -1,5 +1,6 @@
 import path from "path";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
+import { cleanProcess } from "../../../platform/environment/__tests__/clean-process.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../../platform/process/__tests__/mock-process-service.js";
 import { MockPromptService } from "../../../platform/prompt/__tests__/mock-prompt-service.js";
@@ -26,8 +27,11 @@ describe("init for a multi-place game", () => {
 		await fileSystem.createDirectory(directory);
 	});
 
-	const serviceFor = () => {
-		const environmentService = new NativeEnvironmentService({}, directory);
+	const serviceFor = (isTerminal = true) => {
+		const environmentService = new NativeEnvironmentService({}, directory, {
+			...cleanProcess,
+			isTerminal,
+		});
 		return initServiceOf(
 			fileSystem,
 			new MockPromptService([], false),
@@ -283,8 +287,8 @@ describe("init for a multi-place game", () => {
 					routes: {
 						server: "ServerScriptService",
 						client: "StarterPlayer/StarterPlayerScripts",
-						shared: "ReplicatedStorage/shared",
-						"*": "ReplicatedStorage/shared",
+						shared: "ReplicatedStorage/Shared",
+						"*": "ReplicatedStorage/Shared",
 					},
 				},
 			});

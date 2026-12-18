@@ -18,6 +18,7 @@ export class UpdateSwitch {
 			?.toLowerCase();
 		return (
 			environmentService.isInteractive &&
+			!environmentService.isCi &&
 			!environmentService.isPlain &&
 			environmentService.logLevel > LogLevel.Error &&
 			(optOut === undefined ||

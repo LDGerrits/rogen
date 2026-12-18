@@ -190,10 +190,13 @@ describe("rogen help --json", () => {
 			expect(document().exitCodes["1"]).toContain("Rojo failed");
 		});
 
-		it("should give a command that says nothing different the general meaning of each code", async () => {
+		it("should give a command the general meaning of each code it doesn't say differently", async () => {
 			await help("doc");
 
-			expect(document().exitCodes).toEqual(DefaultCommandExitCodes);
+			expect(document().exitCodes).toEqual({
+				...DefaultCommandExitCodes,
+				"0": "done",
+			});
 		});
 
 		it("should not say Rojo or a terminal in the exit codes of a command that needs neither", async () => {

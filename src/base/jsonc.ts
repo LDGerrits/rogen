@@ -4,11 +4,11 @@ import {
 	ParseErrorCode,
 	applyEdits,
 	findNodeAtLocation,
-	getNodeValue,
 	modify,
 	parseTree,
 	printParseErrorCode,
 } from "jsonc-parser";
+import { markBigInts, unmarkBigInts } from "./json.js";
 import { Result, err, ok } from "./result.js";
 
 const BYTE_ORDER_MARK = 0xfeff;
@@ -87,15 +87,15 @@ export function parseJsoncSpans(
 	const errors: ParseError[] = [];
 	const tree = parseTree(source, errors, { allowTrailingComma: true });
 	return tree && errors.length === 0
-		? { text: source, root: toSpan(tree) }
+		? { text: source, root: toSpan(tree, source) }
 		: undefined;
 }
 
-function toSpan(node: Node): JsoncSpan {
+function toSpan(node: Node, source: string): JsoncSpan {
 	const span = {
 		start: node.offset,
 		end: node.offset + node.length,
-		value: getNodeValue(node),
+		value: valueOf(node, source),
 	};
 	if (node.type !== "object") return span;
 	return {
@@ -105,7 +105,7 @@ function toSpan(node: Node): JsoncSpan {
 			return {
 				name: String(key.value),
 				start: property.offset,
-				value: toSpan(value),
+				value: toSpan(value, source),
 			};
 		}),
 	};
@@ -123,7 +123,7 @@ export function parseJsonc(text: string): JsoncDocument {
 	try {
 		tree = parseTree(source, errors, { allowTrailingComma: true });
 		if (tree) {
-			value = getNodeValue(tree);
+			value = valueOf(tree, source);
 			root = toJsoncNode(tree, positionAt, source);
 		}
 	} catch {
@@ -214,6 +214,32 @@ function toJsoncNode(
 	}
 }
 
+const WHOLE = /^-?\d+$/;
+
+function valueOf(node: Node, source: string): unknown {
+	switch (node.type) {
+		case "array":
+			return node.children!.map((item) => valueOf(item, source));
+		case "object": {
+			const object: Record<string, unknown> = Object.create(null);
+			for (const [key, value] of node.children!.map(
+				(property) => property.children!
+			))
+				if (value) object[key.value as string] = valueOf(value, source);
+			return object;
+		}
+		case "number": {
+			const number = node.value as number;
+			const text = source.slice(node.offset, node.offset + node.length);
+			return Number.isSafeInteger(number) || !WHOLE.test(text)
+				? number
+				: BigInt(text);
+		}
+		default:
+			return node.value;
+	}
+}
+
 function describeSyntaxError(code: ParseErrorCode): string {
 	return SYNTAX_MESSAGES[printParseErrorCode(code)];
 }
@@ -263,9 +289,9 @@ export function setJsoncValue(
 	at: readonly string[],
 	value: unknown
 ): string {
-	const edits = modify(text, [...at], value, {
+	const edits = modify(text, [...at], markBigInts(value), {
 		formattingOptions: formattingOf(text),
-	});
+	}).map((edit) => ({ ...edit, content: unmarkBigInts(edit.content) }));
 	const tree = parseTree(text, [], { allowTrailingComma: true });
 	const replaced = tree && findNodeAtLocation(tree, [...at]);
 	const oneLine =

@@ -1,276 +1,298 @@
 $ rogen help codes
 exit 0
 stdout:
-  compiled.orphan                        warning The compiled path holds a file that no source file
-                                         makes.
-  config.ambiguousKey                    error   Two declared keys differ only in letter case.
-  config.bothExtensions                  error   A config has a twin with the other extension, such as
-                                         `default.rogen.json` and `default.rogen.jsonc`.
-  config.compiledPathOverlapsSourcePath  error   The compiled path is a source path, is inside one, or
-                                         contains one.
-  config.duplicateKey                    error   A route key, or one of Rogen's own keys such as
+  compiled.orphan                        warning       The compiled path holds a file that no source
+                                         file makes.
+  config.ambiguousKey                    error         Two declared keys differ only in letter case.
+  config.bothExtensions                  error         A config has a twin with the other extension,
+                                         such as `default.rogen.json` and `default.rogen.jsonc`.
+  config.compiledPathOverlapsSourcePath  error         The compiled path is a source path, is inside
+                                         one, or contains one.
+  config.duplicateKey                    error         A route key, or one of Rogen's own keys such as
                                          `routes`, is written more than once in one object.
-  config.duplicateSourcePath             error   One folder appears twice in `sourcePaths`, so every
-                                         file in it would belong to both entries.
-  config.identicalConfig                 error   Two configs in one folder are the same except for
-                                         their file names.
-  config.invalidRouteKey                 error   A route key is neither a name nor a file-name
+  config.duplicateSourcePath             error         One folder appears twice in `sourcePaths`, so
+                                         every file in it would belong to both entries.
+  config.emptySourcePaths                warning       The config has `routes` and an empty
+                                         `sourcePaths`, and no node of the `tree` has a `$path`, so
+                                         the project file places nothing.
+  config.identicalConfig                 error         Two configs in one folder are the same except
+                                         for their file names.
+  config.invalidRouteKey                 error         A route key is neither a name nor a file-name
                                          pattern.
-  config.invalidSyncRule                 error   A rule in `syncRules` isn't one that Rojo can read.
-  config.invalidSyntax                   error   The config isn't valid JSONC.
-  config.nestedSourcePath                error   One source path is inside another, so the files in it
-                                         would belong to both.
-  config.notAnObject                     error   The config holds a JSON value that isn't an object,
-                                         such as an array or a string.
-  config.sourcePathsWithoutRoutes        error   The config lists `sourcePaths` but declares no
+  config.invalidSyncRule                 error         A rule in `syncRules` has no `pattern` or no
+                                         `use`, or a `use` that Rojo doesn't have.
+  config.invalidSyntax                   error         The config isn't valid JSONC.
+  config.nestedSourcePath                error         One source path is inside another, so the files
+                                         in it would belong to both.
+  config.notAnObject                     error         The config holds a JSON value that isn't an
+                                         object, such as an array or a string.
+  config.sourcePathsWithoutRoutes        error         The config lists `sourcePaths` but declares no
                                          `routes`.
-  config.unknownField                    error   The config has a key that is neither one of Rojo's
-                                         nor one of Rogen's.
-  config.unnamedProjectFile              error   A project file other than `default.project.json` has
-                                         no `name`.
-  config.unreadable                      error   Rogen can't read the config.
-  config.wrongType                       error   A field holds the wrong type of value, such as a
-                                         string where `sourcePaths` needs an array.
-  format.writeFailed                     error   `rogen fmt-project` couldn't write the formatted
-                                         config.
-  init.codeOutsideSourcePaths            warning `init` found code that no source path holds and that
-                                         the tree doesn't mount, so Rogen places none of it.
-  init.commentsDropped                   warning `init` lifted a `default.project.json` with comments,
-                                         and `default.rogen.json` doesn't keep all of them.
-  init.configExists                      error   The folder already has a `.rogen.json` or
+  config.unknownField                    error/warning The config has a key that is neither one of
+                                         Rojo's nor one of Rogen's.
+  config.unnamedProjectFile              error         A project file other than
+                                         `default.project.json` has no `name`.
+  config.unreadable                      error         A config is there, but Rogen can't read it, and
+                                         the message says why.
+  config.wrongType                       error         A field holds the wrong type of value, such as
+                                         a string where `sourcePaths` needs an array.
+  format.writeFailed                     error         `rogen fmt-project` couldn't write the
+                                         formatted config.
+  init.codeOutsideSourcePaths            warning       `init` found code that no source path holds and
+                                         that the tree doesn't mount, so Rogen places none of it.
+  init.commentsDropped                   warning       `init` lifted a `default.project.json` with
+                                         comments, and `default.rogen.json` doesn't keep all of them.
+  init.configExists                      error         The folder already has a `.rogen.json` or
                                          `.rogen.jsonc`, either `default` or named.
-  init.fileExists                        error   A file that `init` would write already exists, such
-                                         as a roblox-ts `tsconfig.json`.
-  init.liftDiffers                       error   `init` found a hand-written project file, such as
-                                         `default.project.json`, and the config it would write from it
-                                         puts at least one file in another place than Rojo does.
-  init.mountNarrowed                     warning `init` lifted a `default.project.json` with a node
-                                         that mounts a whole source path, beside nodes that mount
+  init.fileExists                        error         A file that `create-roblox-ts` refuses to start
+                                         beside is in the folder, so `init` stops before it runs it.
+  init.liftDiffers                       error         `init` found a hand-written project file, such
+                                         as `default.project.json`, and the config it would write from
+                                         it puts at least one file in another place than Rojo does.
+  init.mountNarrowed                     warning       `init` lifted a `default.project.json` with a
+                                         node that mounts a whole source path, beside nodes that mount
                                          folders inside it.
-  init.noCodingAgent                     warning `--agent-hook` was given, and `init` found no coding
-                                         agent in use in the folder.
-  init.projectUnreadable                 error   `init` found a hand-written `default.project.json` to
-                                         lift into `default.rogen.json`, but it couldn't read the
-                                         file, or the file isn't a valid project file.
-  init.settingsDropped                   warning `init` couldn't keep the settings of a node that it
-                                         lifted from `default.project.json`.
-  legacy.aliasKey                        warning An alias of the v1 config can't become a route.
-  legacy.config                          error   A `.rogen.json` has keys from Rogen 1, such as
+  init.noCodingAgent                     warning/error `--agent-hook` was given, and `init` found no
+                                         coding agent in use in the folder.
+  init.projectUnreadable                 error         `init` found a hand-written
+                                         `default.project.json` to lift into `default.rogen.json`, but
+                                         it couldn't read the file, or the file isn't a valid project
+                                         file, or Rojo can't parse it.
+  init.settingsDropped                   warning       `init` couldn't keep the settings of a node
+                                         that it lifted from `default.project.json`.
+  legacy.aliasKey                        warning       An alias of the v1 config can't become a route.
+  legacy.config                          error         A `.rogen.json` has keys from Rogen 1, such as
                                          `source`, `aliases` or a mode.
-  legacy.marker                          warning A folder has a v1 marker file that v2 has no use for:
-                                         `.structure`, `.unwrap` or `.sync`.
-  legacy.migrationUnfinished             error   A `<name>.v1` copy of a v1 config is in the folder,
-                                         and no v2 config is beside it, or the only ones are empty.
-  legacy.outputClash                     warning Two modes of the v1 config wrote the same project
-                                         file, or wrote project files that come out as the same config
-                                         once v1's tags are gone, so `init` writes one config for
-                                         them, from the first mode.
-  legacy.outrankedRoute                  warning A file lands somewhere other than where v1 put it.
-  legacy.projectUnreadable               error   The v1 config's `project` names a file that `init`
-                                         can't read as a project file, so `init` has no tree to start
-                                         from.
-  legacy.renameClash                     warning `init` can't rename a file that v1 routed by its
-                                         name.
-  legacy.setAsideTaken                   error   `init` sets a v1 config aside as `<name>.v1` when it
-                                         writes the v2 config, and that name is already taken, for
-                                         example by the copy an earlier migration left.
-  legacy.tags                            warning The v1 config has tags, which v2 doesn't have.
-  legacy.typeScriptName                  warning A roblox-ts file has a routing word in its name that
-                                         v1 read and v2 doesn't, such as `CombatServer.ts`.
-  meta.appliesToNothing                  warning An `init.meta.json` is in a folder that never becomes
-                                         an instance, such as a routing folder without an init script
-                                         or an invisible folder.
-  meta.byteOrderMark                     error   A meta file starts with a byte order mark, which Rojo
-                                         can't read.
-  meta.classNameOnScript                 error   A folder's `init.meta.json` sets `className`, but the
-                                         folder holds an init script.
-  meta.idOnSeveralNodes                  error   A folder's meta sets an `id`, but the folder's files
-                                         are split across services.
-  meta.invalidSyntax                     error   A meta file that Rojo reads, a folder's
+  legacy.marker                          warning       A folder has a v1 marker file that v2 has no
+                                         use for: `.structure`, `.unwrap` or `.sync`.
+  legacy.migrationUnfinished             error         A `<name>.v1` copy of a v1 config is in the
+                                         folder, and no v2 config is beside it, or the only ones are
+                                         empty.
+  legacy.outputClash                     warning       Two modes of the v1 config wrote the same
+                                         project file, or wrote project files that come out as the
+                                         same config once v1's tags are gone, so `init` writes one
+                                         config for them, from the first mode.
+  legacy.outrankedRoute                  warning       A file lands somewhere other than where v1 put
+                                         it.
+  legacy.projectUnreadable               error         The v1 config's `project` names a file that
+                                         `init` can't read as a project file, so `init` has no tree to
+                                         start from.
+  legacy.renameClash                     warning       `init` can't rename a file that v1 routed by
+                                         its name.
+  legacy.setAsideTaken                   error         `init` sets a v1 config aside as `<name>.v1`
+                                         when it writes the v2 config, and that name is already taken,
+                                         for example by the copy an earlier migration left.
+  legacy.tags                            warning       The v1 config has tags, which v2 doesn't have.
+  legacy.typeScriptName                  warning       A roblox-ts file has a routing word in its name
+                                         that v1 read and v2 doesn't, such as `CombatServer.ts`.
+  meta.appliesToNothing                  warning       An `init.meta.json` is in a folder that never
+                                         becomes an instance, such as a routing folder without an init
+                                         script or an invisible folder.
+  meta.byteOrderMark                     error         A meta file starts with a byte order mark,
+                                         which Rojo can't read.
+  meta.classNameOnScript                 error         A folder's `init.meta.json` sets `className`,
+                                         but the folder holds an init script.
+  meta.idOnSeveralNodes                  error         A folder's meta sets an `id`, but the folder's
+                                         files are split across services.
+  meta.invalidSyntax                     error         A meta file that Rojo reads, a folder's
                                          `init.meta.json` or the meta of a file such as
                                          `Save.meta.json`, isn't valid JSONC.
-  meta.notAnObject                       error   A meta file that Rojo reads holds a JSON value that
-                                         isn't an object.
-  meta.runContextOnModule                error   A meta file sets `RunContext` on a ModuleScript.
-  meta.sameNode                          error   Two folders in one source path become the same
+  meta.notAnObject                       error         A meta file that Rojo reads holds a JSON value
+                                         that isn't an object.
+  meta.runContextOnModule                error         A meta file sets `RunContext` on a
+                                         ModuleScript.
+  meta.sameNode                          error         Two folders in one source path become the same
                                          instance, and both have an `init.meta.json`.
-  meta.sharedWithScript                  warning A folder and a script become the same instance, and
-                                         the folder has an `init.meta.json`.
-  meta.treeClass                         warning The `tree` and a folder's meta give one instance
-                                         different classes.
-  meta.treePath                          warning The `tree` gives the folder's instance its own
+  meta.sharedWithScript                  warning       A folder and a script become the same instance,
+                                         and the folder has an `init.meta.json`.
+  meta.treeClass                         warning       The `tree` and a folder's meta give one
+                                         instance different classes.
+  meta.treePath                          warning       The `tree` gives the folder's instance its own
                                          `$path`, so Rogen can't copy the folder's meta to it.
-  meta.unclaimed                         warning A `.meta.json` file belongs to no file, so Rojo
+  meta.unclaimed                         warning       A `.meta.json` file belongs to no file, so Rojo
                                          ignores it.
-  meta.unknownField                      warning A meta file has a field that looks like a misspelling
-                                         of one that Rojo reads, such as `classname` for `className`
-                                         in an `init.meta.json`.
-  meta.unreadable                        error   Rogen found a `.meta.json` file when it scanned, but
-                                         it couldn't read the file.
-  meta.unreadableValue                   error   A value in a meta file's `properties` or `attributes`
-                                         is one that Rojo can't read, such as `null`, a list of
-                                         numbers of the wrong length, a `{ "Type": value }` of a type
-                                         Rojo doesn't know, or an object of several keys that is
-                                         neither attributes of types Rojo knows nor material colors of
-                                         whole numbers from 0 to 255.
-  meta.wrongType                         error   A field in a meta file that Rojo reads holds the
-                                         wrong type of value.
-  output.dataFileConverted               warning A processor turned data files, such as `.json` or
-                                         `.txt` files, into Lua modules in the compiled path.
-  output.differs                         warning `rogen check` found a project file on disk that
+  meta.unknownField                      warning       A meta file has a field that looks like a
+                                         misspelling of one that Rojo reads, such as `classname` for
+                                         `className` in an `init.meta.json`.
+  meta.unreadable                        error         Rogen found a `.meta.json` file when it
+                                         scanned, but it couldn't read the file.
+  meta.unreadableValue                   error         A value in a meta file's `properties` or
+                                         `attributes` is one that Rojo can't read, such as `null`, a
+                                         list of numbers of the wrong length, a `{ "Type": value }` of
+                                         a type Rojo doesn't know, or an object of several keys that
+                                         is neither attributes of types Rojo knows nor material colors
+                                         of whole numbers from 0 to 255.
+  meta.wrongType                         error         A field in a meta file that Rojo reads holds
+                                         the wrong type of value.
+  output.dataFileConverted               warning       A processor turned data files, such as `.json`
+                                         or `.txt` files, into Lua modules in the compiled path.
+  output.differs                         warning       `rogen check` found a project file on disk that
                                          differs from what `rogen write` would write now, so the file
                                          is stale.
-  output.metaNotSynced                   warning Some `.meta.json` files have no copy in the compiled
-                                         path, so Rojo doesn't apply them.
-  output.mountedProjectMissing           warning The `tree` has a `$path` to a project file such as
-                                         `lib.project.json`, the file does not exist, and a config
+  output.metaNotSynced                   warning       Some `.meta.json` files have no copy in the
+                                         compiled path, so Rojo doesn't apply them.
+  output.mountedProjectMissing           warning       The `tree` has a `$path` to a project file such
+                                         as `lib.project.json`, the file does not exist, and a config
                                          beside it, `lib.rogen.json`, is the one that writes it.
-  output.nothingEmitted                  warning The config has a `compiledPath`, but the compiled
-                                         path holds nothing that the compiler or processor should have
-                                         written for a source path.
-  output.placeholderLeft                 warning Where Rojo maps a compiled file on its own, as when
-                                         two source paths share a service, Rogen writes a placeholder
-                                         at that file's path in the compiled path, so that Rojo
-                                         watches it.
-  output.writeFailed                     error   Rogen couldn't write the project file.
-  roblox.invalidFolder                   error   A route's target has a folder whose name is empty,
-                                         `.` or `..`, or one of Rojo's `$` fields (`$className`,
-                                         `$path`, `$properties`, `$attributes`,
+  output.nothingEmitted                  warning       The config has a `compiledPath`, but the
+                                         compiled path holds nothing that the compiler or processor
+                                         should have written for a source path.
+  output.placeholderLeft                 warning       Where Rojo maps a compiled file on its own, as
+                                         when two source paths share a service, Rogen writes a
+                                         placeholder at that file's path in the compiled path, so that
+                                         Rojo watches it.
+  output.writeFailed                     error         Rogen couldn't write the project file.
+  roblox.invalidFolder                   error         A route's target has a folder whose name is
+                                         empty, `.` or `..`, or one of Rojo's `$` fields
+                                         (`$className`, `$path`, `$properties`, `$attributes`,
                                          `$ignoreUnknownInstances`, `$id`).
-  roblox.unsupportedService              error   A route's target doesn't start with a Roblox service
-                                         that Rojo can write to.
-  rojo.commandFailed                     error   Rojo exited with an error while Rogen ran it, such as
-                                         `rojo build` for `rogen build -o`, or `rojo plugin install`
-                                         for `rogen plugin install`.
-  rojo.commandUnsupported                error   The Rojo that would run doesn't have the command,
-                                         because it is older than the release that added it.
-  rojo.crashed                           error   Rojo crashed again before it served after a restart,
-                                         so Rogen stopped.
-  rojo.negationUnsupported               error   The Rojo that would run is older than 7.7.0, and a
-                                         project file that Rogen wrote has a `globIgnorePaths` glob
-                                         that starts with `!`.
-  rojo.notFound                          error   A command that runs Rojo, such as `rogen serve` or
-                                         `rogen build -o`, found no Rojo.
-  rojo.notInstalled                      error   A toolchain file pins Rojo, but Rojo isn't installed,
-                                         so its command isn't on the PATH.
-  rojo.syncRulesUnsupported              error   The Rojo that would run is older than 7.5.0, and a
-                                         project file that Rogen wrote has `syncRules`.
-  rojo.unusable                          error   `<tool> --version` failed, so Rojo can't start.
-  rojo.windowsRules                      error   On Windows, Rojo 7.7.0 applies no sync rule and no
-                                         ignore glob to a file under a `$path` outside the project
+  roblox.unsupportedService              error         A route's target doesn't start with a Roblox
+                                         service that Rojo can write to.
+  rojo.commandFailed                     error         Rojo exited with an error while Rogen ran it,
+                                         such as `rojo build` for `rogen build -o`, or `rojo plugin
+                                         install` for `rogen plugin install`.
+  rojo.commandUnsupported                error         The Rojo that would run doesn't have the
+                                         command, because it is older than the release that added it.
+  rojo.crashed                           error         Rojo crashed again before it served after a
+                                         restart, so Rogen stopped.
+  rojo.negationUnsupported               error         The Rojo that would run is older than 7.7.0,
+                                         and a project file that Rogen wrote has a `globIgnorePaths`
+                                         glob that starts with `!`.
+  rojo.notFound                          error         A command that runs Rojo, such as `rogen serve`
+                                         or `rogen build -o`, found no Rojo.
+  rojo.notInstalled                      error         A toolchain file pins Rojo, but Rojo isn't
+                                         installed, so its command isn't on the PATH.
+  rojo.syncRulesUnsupported              error         The Rojo that would run is older than 7.5.0,
+                                         and a project file that Rogen wrote has `syncRules`.
+  rojo.unusable                          error         `<tool> --version` failed, so Rojo can't start.
+  rojo.windowsRules                      error         On Windows, Rojo 7.7.0 applies no sync rule and
+                                         no ignore glob to a file under a `$path` outside the project
                                          file's folder.
-  route.caseMismatch                     error   A folder matches a declared key except for letter
-                                         case.
-  route.dotRoute                         error   A name writes a route key after a dot where a dot can
-                                         only have meant a route, so the key routes nothing, and Rogen
-                                         stops until it is fixed.
-  route.folderPattern                    warning A folder with an init script goes to `*` though its
-                                         name matches a pattern route, as `InputController/init.luau`
-                                         under a `*Controller` pattern.
-  route.ignoredAt                        error   A name or marker file has an `@key` that does
+  route.caseMismatch                     error         A folder matches a declared key except for
+                                         letter case.
+  route.dotRoute                         error         A name writes a route key after a dot where a
+                                         dot can only have meant a route, so the key routes nothing,
+                                         and Rogen stops until it is fixed.
+  route.folderPattern                    warning       A folder with an init script goes to `*` though
+                                         its name matches a pattern route, as
+                                         `InputController/init.luau` under a `*Controller` pattern.
+  route.ignoredAt                        error         A name or marker file has an `@key` that does
                                          nothing, so the name says the file goes somewhere that it
                                          doesn't.
-  route.markerClash                      error   Two marker files in one folder name different routes,
-                                         such as `@server` beside `@client`.
-  route.patternClash                     error   Two or more pattern routes match a file's name with
-                                         as many characters that aren't `*`, and they send it to
+  route.markerClash                      error         Two marker files in one folder name different
+                                         routes, such as `@server` beside `@client`.
+  route.patternClash                     error         Two or more pattern routes match a file's name
+                                         with as many characters that aren't `*`, and they send it to
                                          different places.
-  route.scriptClassMismatch              warning A script's name and its sync rule disagree on its
-                                         class.
-  route.scriptSuffixBeforeAt             warning A script has `.server`, `.client` or `.plugin` before
-                                         its `@` suffix, as in `Start.server@client.luau`.
-  route.serverCodeShipped                warning A file is in a plain folder named after a server
-                                         route in any letter case, such as `Server/`, `server/` or
-                                         `(Server)/`, but an outer route outranks that folder.
-  route.strayAt                          error   A name, folder or marker file has an `@` that doesn't
-                                         route.
-  route.unrouted                         warning No route matches the file, and the config has no `*`
-                                         route, so Rogen leaves the file out of the project file.
-  scan.emptyName                         warning A script file's name is only its suffix, such as
-                                         `.server.luau`, so it becomes an instance with an empty name.
-  scan.extensionCase                     warning A file's extension has capital letters, so Rojo
-                                         ignores the file.
-  scan.missingSourcePath                 warning A folder in `sourcePaths` doesn't exist, or is a
+  route.scriptClassMismatch              warning       A script's name and its sync rule disagree on
+                                         its class.
+  route.scriptSuffixBeforeAt             warning       A script has `.server`, `.client` or `.plugin`
+                                         before its `@` suffix, as in `Start.server@client.luau`.
+  route.serverCodeShipped                warning       A file is in a plain folder named after a
+                                         server route in any letter case, such as `Server/`, `server/`
+                                         or `(Server)/`, but an outer route outranks that folder.
+  route.strayAt                          error         A name, folder or marker file has an `@` that
+                                         doesn't route.
+  route.unrouted                         warning       No route matches the file, and the config has
+                                         no `*` route, so Rogen leaves the file out of the project
                                          file.
-  scan.nestedProject                     warning A `default.project.json` or `default.project.jsonc`
-                                         is directly in a source path, not in a folder below it.
-  scan.noSyncedFiles                     warning A source path holds files, but Rojo reads none of
-                                         them, such as the files of a language that compiles to Luau.
-  scan.outsideSourcePaths                warning `rogen check <path>` got a path that is in no source
-                                         path, and the path's first folder is one edit from a source
-                                         path, or differs from one only in letter case.
-  scan.portableName                      warning A file or folder name works on this machine, but
-                                         fails on Windows or macOS, or Rogen can't read it.
-  scan.sourcePathNamedAfterKey           warning A source path is named after a route key, but its
-                                         name routes nothing.
-  scan.syncRuleSuffix                    warning A sync rule takes a file, but the rule's `suffix`
-                                         doesn't end the file's name.
-  scan.uncompiled                        warning A `.ts` or `.tsx` file sits in a source path, but the
-                                         config has no `compiledPath`.
-  scan.unmountedSource                   warning The default `src` folder holds files that Rojo never
-                                         syncs.
-  scan.unreadable                        error   Rogen can't list a folder in a source path, because
-                                         the folder has no read permission, or its path is longer than
-                                         the file system allows.
-  scan.unresolvedLink                    warning A symlink or junction in a source path points at
-                                         nothing, or back at a folder that contains it.
-  scan.unwrittenNestedConfig             warning A `default.rogen.json` is in a folder of a source
-                                         path, and the folder has no `default.project.json` yet.
-  serve.portTaken                        error   Another process holds the port that a config would be
-                                         served on.
-  serve.serverExited                     error   A server stopped on its own with a non-zero exit
-                                         code, or couldn't start.
-  syncback.busy                          error   Another `rogen syncback` is running in the same
+  scan.emptyName                         warning       A script file's name is only its suffix, such
+                                         as `.server.luau`, so it becomes an instance with an empty
+                                         name.
+  scan.extensionCase                     warning       A file's extension has capital letters, so Rojo
+                                         ignores the file.
+  scan.missingSourcePath                 warning/error A folder in `sourcePaths` doesn't exist, or is
+                                         a file.
+  scan.nestedDataModel                   warning       A project file in a source path or in a folder
+                                         of one, `default.project.json` or any `*.project.json`, has a
+                                         DataModel root, as every project a config with routes writes
+                                         does, so it becomes a DataModel inside the game.
+  scan.nestedProject                     warning       A `default.project.json` or
+                                         `default.project.jsonc` is directly in a source path, not in
+                                         a folder below it.
+  scan.noSyncedFiles                     warning       A source path holds files, but Rojo reads none
+                                         of them, such as the files of a language that compiles to
+                                         Luau.
+  scan.outsideSourcePaths                warning       `rogen check <path>` got a path that is in no
+                                         source path, and the path's first folder is one edit from a
+                                         source path, or differs from one only in letter case.
+  scan.portableName                      warning       A file or folder name works on this machine,
+                                         but fails on Windows or macOS, or Rogen can't read it.
+  scan.sourcePathNamedAfterKey           warning       A source path is named after a route key, but
+                                         its name routes nothing.
+  scan.syncRuleSuffix                    warning       A sync rule takes a file, but the rule's
+                                         `suffix` doesn't end the file's name.
+  scan.uncompiled                        warning       A `.ts` or `.tsx` file sits in a source path,
+                                         but the config has no `compiledPath`.
+  scan.unmountedSource                   warning       The default `src` folder holds files that Rojo
+                                         never syncs.
+  scan.unreadable                        error         Rogen can't list a folder in a source path,
+                                         because the folder has no read permission, or its path is
+                                         longer than the file system allows.
+  scan.unresolvedLink                    warning       A symlink or junction in a source path points
+                                         at nothing, or back at a folder that contains it.
+  scan.unwrittenNestedConfig             warning       A `default.rogen.json` is in a folder of a
+                                         source path, and the folder has no `default.project.json`
+                                         yet.
+  serve.portTaken                        error         Another process holds the port that a config
+                                         would be served on.
+  serve.serverExited                     error         A server stopped on its own with a non-zero
+                                         exit code, or couldn't start.
+  syncback.busy                          error         Another `rogen syncback` is running in the same
                                          project folder, so this one stopped before it touched
                                          anything.
-  syncback.compiledPath                  warning The project has a `compiledPath`, and an instance
-                                         that comes from it changed in the place, was removed, or is
-                                         new: a script, or a folder or model the compiler copies
-                                         there.
-  syncback.leftBehind                    warning Syncback removed every instance file of a folder, but
-                                         the folder still holds files that Rojo doesn't sync: a
-                                         README, a `.luaurc`, an image, or a file that
+  syncback.compiledPath                  warning       The project has a `compiledPath`, and an
+                                         instance that comes from it changed in the place, was
+                                         removed, or is new: a script, or a folder or model the
+                                         compiler copies there.
+  syncback.leftBehind                    warning       Syncback removed every instance file of a
+                                         folder, but the folder still holds files that Rojo doesn't
+                                         sync: a README, a `.luaurc`, an image, or a file that
                                          `globIgnorePaths` matches.
-  syncback.misplaced                     warning After syncback, Rogen checked where the files it
-                                         wrote land, and one of them lands at a different instance
+  syncback.misplaced                     warning       After syncback, Rogen checked where the files
+                                         it wrote land, and one of them lands at a different instance
                                          than the one in the place.
-  syncback.removedFromProjectFile        error   The place no longer holds an instance that a node of
-                                         the config's own `tree` defines.
-  syncback.unplaced                      warning The place holds an instance that no folder of the
-                                         project can take, so syncback left it out.
-  syncback.unwritableName                error   The place holds instances that Rojo can't write as
-                                         files, because two of them share a name in one folder, or a
-                                         name is one no file can have (`CON`, `a:b`, a trailing dot, a
-                                         name too long for the file system).
-  syncback.workFolder                    error   Syncback keeps its working files in a
+  syncback.removedFromProjectFile        error         The place no longer holds an instance that a
+                                         node of the config's own `tree` defines.
+  syncback.unplaced                      warning       The place holds an instance that no folder of
+                                         the project can take, so syncback left it out.
+  syncback.unwritableName                error         The place holds instances that Rojo can't write
+                                         as files, because two of them share a name in one folder, or
+                                         a name is one no file can have (an empty name, `CON`, `a:b`,
+                                         a trailing dot, a name too long for the file system).
+  syncback.workFolder                    error/warning Syncback keeps its working files in a
                                          `.rogen-syncback` folder beside the config, and it couldn't
                                          make that folder or clear what an earlier run left in it.
-  tree.deadScript                        warning A Script or LocalScript lands in a service where
-                                         Roblox never runs it, such as a LocalScript in
+  tree.deadScript                        warning       A Script or LocalScript lands in a service
+                                         where Roblox never runs it, such as a LocalScript in
                                          `ServerScriptService`.
-  tree.hoistedInit                       error   An init script's name starts with `^`, but an init
-                                         script can't be hoisted alone.
-  tree.initWithoutFolder                 error   An init script becomes the folder it is in, but that
-                                         folder never becomes an instance.
-  tree.instanceClash                     warning Two files in one source path become the same
+  tree.hoistedInit                       error         An init script's name starts with `^`, but an
+                                         init script can't be hoisted alone.
+  tree.initWithoutFolder                 error         An init script becomes the folder it is in, but
+                                         that folder is a source path, or a routing folder straight in
+                                         one, and never becomes an instance.
+  tree.instanceClash                     warning/error Two files in one source path become the same
                                          instance, such as `Types.lua` and `Types.luau`, or two `^`
                                          files that hoist to one place.
-  tree.mountClash                        warning A route puts files at or below a node of the `tree`
-                                         that has a `$path`, and the mounted folder holds an instance
-                                         with the same name.
-  tree.mountsSourcePath                  error   A `$path` in the `tree` mounts a source path, or a
-                                         folder that holds one.
-  tree.nodeClash                         warning The `tree` defines a node at the same instance path
-                                         as a file or folder.
-  tree.reservedName                      warning The project file gets an instance whose name starts
-                                         with `$`, which Rojo reserves for its own fields.
-  tree.rootNotDataModel                  error   The config declares `routes`, but the root of its
-                                         `tree` isn't a DataModel.
-  tree.runContextTarget                  warning With `emitLegacyScripts: false`, a route puts a
+  tree.mountClash                        warning       A route puts files at or below a node of the
+                                         `tree` that has a `$path`, and the mounted folder holds an
+                                         instance with the same name.
+  tree.mountMissing                      warning       A `$path` in the `tree` names a file or folder
+                                         that doesn't exist, such as `Packages` before `wally
+                                         install`, or roblox-ts's `include` before the first compile.
+  tree.mountsSourcePath                  error         A `$path` in the `tree` mounts a source path,
+                                         or a folder that holds one.
+  tree.nodeClash                         warning       The `tree` defines a node at the same instance
+                                         path as a file or folder.
+  tree.reservedName                      warning/error The project file gets an instance whose name
+                                         starts with `$`, which Rojo reserves for its own fields.
+  tree.rootNotDataModel                  error         The config declares `routes`, but the root of
+                                         its `tree` isn't a DataModel.
+  tree.runContextTarget                  warning       With `emitLegacyScripts: false`, a route puts a
                                          client script in `StarterPlayerScripts` or
                                          `StarterCharacterScripts`.
-  tree.unreadableValue                   error   A value in the `$properties` or `$attributes` of a
-                                         node in the config's `tree` is one that Rojo can't read
+  tree.unreadableValue                   error         A value in the `$properties` or `$attributes`
+                                         of a node in the config's `tree` is one that Rojo can't read
                                          without the property's type.
 
 $ rogen help CODES route.s
@@ -339,7 +361,7 @@ stdout:
 $ rogen help codes route.strayAt
 exit 0
 stdout:
-  route.strayAt  error   A name, folder or marker file has an `@` that doesn't route.
+  route.strayAt  error A name, folder or marker file has an `@` that doesn't route.
 
 $ rogen help codes route --json
 exit 0
@@ -524,6 +546,15 @@ stdout:
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-duplicatesourcepath"
       },
       {
+        "code": "config.emptySourcePaths",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "The config has `routes` and an empty `sourcePaths`, and no node of the `tree` has a `$path`, so the project file places nothing.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-emptysourcepaths"
+      },
+      {
         "code": "config.identicalConfig",
         "severity": "error",
         "severities": [
@@ -547,7 +578,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "A rule in `syncRules` isn't one that Rojo can read.",
+        "summary": "A rule in `syncRules` has no `pattern` or no `use`, or a `use` that Rojo doesn't have.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-invalidsyncrule"
       },
       {
@@ -611,7 +642,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "Rogen can't read the config.",
+        "summary": "A config is there, but Rogen can't read it, and the message says why.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#config-unreadable"
       },
       {
@@ -665,7 +696,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "A file that `init` would write already exists, such as a roblox-ts `tsconfig.json`.",
+        "summary": "A file that `create-roblox-ts` refuses to start beside is in the folder, so `init` stops before it runs it.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-fileexists"
       },
       {
@@ -702,7 +733,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "`init` found a hand-written `default.project.json` to lift into `default.rogen.json`, but it couldn't read the file, or the file isn't a valid project file.",
+        "summary": "`init` found a hand-written `default.project.json` to lift into `default.rogen.json`, but it couldn't read the file, or the file isn't a valid project file, or Rojo can't parse it.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#init-projectunreadable"
       },
       {
@@ -1247,6 +1278,15 @@ stdout:
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-missingsourcepath"
       },
       {
+        "code": "scan.nestedDataModel",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A project file in a source path or in a folder of one, `default.project.json` or any `*.project.json`, has a DataModel root, as every project a config with routes writes does, so it becomes a DataModel inside the game.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#scan-nesteddatamodel"
+      },
+      {
         "code": "scan.nestedProject",
         "severity": "warning",
         "severities": [
@@ -1423,7 +1463,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (`CON`, `a:b`, a trailing dot, a name too long for the file system).",
+        "summary": "The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (an empty name, `CON`, `a:b`, a trailing dot, a name too long for the file system).",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#syncback-unwritablename"
       },
       {
@@ -1460,7 +1500,7 @@ stdout:
         "severities": [
           "error"
         ],
-        "summary": "An init script becomes the folder it is in, but that folder never becomes an instance.",
+        "summary": "An init script becomes the folder it is in, but that folder is a source path, or a routing folder straight in one, and never becomes an instance.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-initwithoutfolder"
       },
       {
@@ -1481,6 +1521,15 @@ stdout:
         ],
         "summary": "A route puts files at or below a node of the `tree` that has a `$path`, and the mounted folder holds an instance with the same name.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountclash"
+      },
+      {
+        "code": "tree.mountMissing",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "A `$path` in the `tree` names a file or folder that doesn't exist, such as `Packages` before `wally install`, or roblox-ts's `include` before the first compile.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#tree-mountmissing"
       },
       {
         "code": "tree.mountsSourcePath",

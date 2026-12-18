@@ -15,7 +15,6 @@ import { GITKEEP } from "./syncback-layout.js";
 export interface Disk {
 	entriesOf(folder: string): readonly string[] | undefined;
 	bytesOf(file: string): Uint8Array | undefined;
-	/** Whether the file is one that Rogen doesn't sync, such as a README. */
 	isForeign(file: string): boolean;
 }
 
@@ -33,12 +32,14 @@ export interface Retention {
 	readonly gitkeeps: readonly Operation[];
 	readonly leftOut: readonly string[];
 	readonly leftBehind: readonly LeftBehind[];
+	readonly goneFolders: readonly string[];
 }
 
 interface Pruning {
 	readonly prunes: readonly Operation[];
 	readonly keeps: ReadonlyMap<string, string>;
 	readonly leftOut: readonly string[];
+	readonly goneFolders: readonly string[];
 	readonly leftBehind: readonly LeftBehind[];
 }
 
@@ -113,6 +114,7 @@ function pruningOf(
 	const emptiedBy = (folder: string) => isEmptiedBy(removed, folder, disk);
 	const prunes: Operation[] = [];
 	const leftOut: string[] = [];
+	const goneFolders: string[] = [];
 	for (const [at, target] of [...place.folders].sort(
 		([a], [b]) => b.length - a.length
 	)) {
@@ -123,6 +125,7 @@ function pruningOf(
 			leftOut.push(instance);
 			continue;
 		}
+		goneFolders.push(folder);
 		if (!emptiedBy(folder)) continue;
 		removed.add(folder);
 		prunes.push({ kind: "prune", file: folder, instance, from: at });
@@ -192,7 +195,7 @@ function pruningOf(
 			});
 		}
 	}
-	return { prunes, keeps, leftOut, leftBehind };
+	return { prunes, keeps, leftOut, leftBehind, goneFolders };
 }
 
 function movedFrom(
@@ -379,6 +382,7 @@ export function retain(
 			(gitkeep) => !operations.some((other) => isSame(other, gitkeep))
 		),
 		leftOut: pruning.leftOut,
+		goneFolders: pruning.goneFolders,
 		leftBehind: pruning.leftBehind.filter(
 			({ folder }) =>
 				!fillsBelow(folder) &&

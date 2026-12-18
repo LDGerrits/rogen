@@ -331,7 +331,8 @@ class MirrorPlanRun {
 				this.before,
 				this.expected,
 				this.listed(operations),
-				retained.leftBehind
+				retained.leftBehind,
+				retained.goneFolders
 			)
 		);
 	}
@@ -381,8 +382,6 @@ class MirrorPlanRun {
 				const read = await tryWithAsync(() =>
 					this.fileSystemService.readFileBytes(file)
 				);
-				// A compiler may replace its output at any time, and syncback
-				// never writes it.
 				if (read.isErr() && this.isCompiled(file))
 					return { kind: "same", file, instance };
 				const original = read.unwrap();
@@ -391,9 +390,9 @@ class MirrorPlanRun {
 					target,
 					this.request.project.syncRules
 				);
-				// Rojo builds a script's \r\n source as \n and reads JSON's line
-				// endings as whitespace, but keeps the \r of a text or CSV file
-				// in the place.
+				// Rojo builds a script's \r\n source as \n and reads JSON's
+				// line endings as whitespace, but keeps the \r of a text or
+				// CSV file in the place.
 				const next =
 					rojoFile.isText || rojoFile.isCsv
 						? written
@@ -774,7 +773,6 @@ class MirrorPlanRun {
 		return false;
 	}
 
-	/** Whether the place no longer holds the instance, so a meta needn't set it. */
 	private isGone(instance: readonly string[]): boolean {
 		const key = instanceKey(instance);
 		const { mirror } = this.workspace;

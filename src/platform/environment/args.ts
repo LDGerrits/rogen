@@ -5,6 +5,7 @@ import {
 	closestMatch,
 	joinedClosestFirst,
 	joinedWithAnd,
+	joinedWithOr,
 } from "../../base/strings.js";
 
 export interface OptionDescriptor {
@@ -180,7 +181,7 @@ const isNegated = (token: OptionToken): boolean =>
 	token.rawName.startsWith("--no-") && token.rawName !== `--${token.name}`;
 
 function unknownOption(
-	{ name, rawName }: OptionToken,
+	{ rawName }: OptionToken,
 	options: readonly OptionDescriptor[],
 	owners: readonly string[],
 	command: string | undefined
@@ -200,15 +201,29 @@ function unknownOption(
 					`${joinedWithAnd(owners)} ${many ? "take" : "takes"} it.`
 				);
 	}
-	const suggestion = rawName.startsWith("--")
+	const closest = rawName.startsWith("--")
 		? closestMatch(
-				name,
+				rawName.slice(2).replace(/^no-/, ""),
 				options.map((option) => option.name)
 			)
 		: undefined;
+	const match = options.find((option) => option.name === closest);
+	if (match && match.negation === undefined && rawName.startsWith("--no-"))
+		return new UsageError(
+			`Unknown option '${rawName}'.`,
+			`'--${match.name}' has no '--no-' form; ${match.values ? `give it a value: ${joinedWithOr(match.values)}` : "leave it out"}.`
+		);
+	const suggestion =
+		match &&
+		(match.negation === "only" ||
+			(match.negation !== undefined && rawName.startsWith("--no-")))
+			? `no-${match.name}`
+			: match?.name;
 	return new UsageError(
 		`Unknown option '${rawName}'.`,
-		suggestion ? `Did you mean '--${suggestion}'?` : help
+		suggestion && `--${suggestion}` !== rawName
+			? `Did you mean '--${suggestion}'?`
+			: help
 	);
 }
 

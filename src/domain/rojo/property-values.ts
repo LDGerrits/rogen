@@ -196,6 +196,12 @@ const isColor3uint8 = (value: unknown): boolean =>
  */
 const NUMBER_LIST_LENGTHS = new Set([2, 3, 4, 12]);
 
+const isNumber = (value: unknown): value is number | bigint =>
+	typeof value === "number" || typeof value === "bigint";
+
+const isWritableNumber = (value: unknown): boolean =>
+	isNumber(value) && Number.isFinite(Number(value));
+
 export class PropertyValues {
 	static readonly READABLE_HINT =
 		'Write a boolean, number, string, list of 2, 3, 4 or 12 numbers, list of strings, or { "Type": value }.';
@@ -204,13 +210,13 @@ export class PropertyValues {
 		if (
 			typeof value === "boolean" ||
 			typeof value === "string" ||
-			typeof value === "number"
+			isWritableNumber(value)
 		)
 			return true;
 		if (Array.isArray(value))
 			return (
 				value.every((item) => typeof item === "string") ||
-				(value.every((item) => typeof item === "number") &&
+				(value.every(isWritableNumber) &&
 					NUMBER_LIST_LENGTHS.has(value.length))
 			);
 		if (!isObject(value)) return false;
@@ -237,7 +243,7 @@ export class PropertyValues {
 	}
 
 	private static value(value: unknown): unknown {
-		if (typeof value === "number") return new FloatText(value, 64);
+		if (isNumber(value)) return new FloatText(Number(value), 64);
 		if (Array.isArray(value))
 			return value.map((entry) => PropertyValues.value(entry));
 		if (!isObject(value) || !isTypedValue(value)) return value;
@@ -264,8 +270,8 @@ export class PropertyValues {
 
 	private static shape(value: unknown, shape: Shape): unknown {
 		if (shape === "f32" || shape === "f64")
-			return typeof value === "number"
-				? new FloatText(value, shape === "f32" ? 32 : 64)
+			return isNumber(value)
+				? new FloatText(Number(value), shape === "f32" ? 32 : 64)
 				: value;
 		if ("list" in shape)
 			return Array.isArray(value)

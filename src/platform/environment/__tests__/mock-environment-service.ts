@@ -7,6 +7,7 @@ export class MockEnvironmentService implements EnvironmentService {
 
 	readonly cwd: string;
 	readonly hasColor: boolean;
+	command?: string;
 
 	constructor(
 		cwd: string = "/mock/cwd",

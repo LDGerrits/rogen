@@ -1,0 +1,5 @@
+$ rogen init --non-interactive --skip-git
+exit 1
+stdout: (not shown)
+stderr:
+  default.project.json - error: Rojo can't parse this file, so it can't be lifted. Fix the file, or move it away to start a new project. (init.projectUnreadable)

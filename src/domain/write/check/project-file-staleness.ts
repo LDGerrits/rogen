@@ -1,6 +1,6 @@
 import { tryWithAsync } from "../../../base/result.js";
 import { relativeTo, toPosix } from "../../../base/path.js";
-import { commandWith } from "../../../base/strings.js";
+import { commandWith, quotedCommand } from "../../../base/strings.js";
 import {
 	Diagnostic,
 	warningDiagnostic,
@@ -51,7 +51,7 @@ export class ProjectFileStaleness {
 		return warningDiagnostic(
 			"output.differs",
 			{ resource: projectFile },
-			`this file differs from what its config writes. Run '${command}'; to change it, edit ${toPosix(relativeTo(cwd, config.file))}.`,
+			`this file differs from what its config writes. Run ${quotedCommand(command)}; to change it, edit ${toPosix(relativeTo(cwd, config.file))}.`,
 			[{ run: { command, cwd } }]
 		);
 	}

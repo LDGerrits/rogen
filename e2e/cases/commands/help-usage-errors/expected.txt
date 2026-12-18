@@ -27,12 +27,12 @@ stdout:
 $ rogen help route
 exit 2
 stderr:
-  error: Unknown command "route". Run 'rogen help' to see the commands.
+  error: Unknown command, topic or code "route". Run 'rogen help codes route' for the codes that start with it.
 
 $ rogen help topics
 exit 2
 stderr:
-  error: Unknown command "topics". Run 'rogen help' to see the commands.
+  error: Unknown command, topic or code "topics". Run 'rogen help' to see the commands, or 'rogen help codes' for the codes.
 
 $ rogen help --nope
 exit 2
@@ -109,7 +109,7 @@ stdout:
       "WriteEntry": "{config:string,projectFile:string|null,outcome:\"wrote\"|\"unchanged\"|\"wouldWrite\"|\"notWritten\",blockedBy?:[string],diagnostics:[Diagnostic]}",
       "Diagnostic": "{file:string,line?:int,column?:int,severity:\"error\"|\"warning\",code:string,message:string,details?:[string],url:string,related?:[{file:string,message:string}],fixes?:[Fix]}",
       "Fix": "{rename:{from:string,to:string}}|{replace:{file:string,line:int,column:int,from:string,to:string}}|{run:{command:string,cwd:string}}",
-      "RojoEntry": "{command:\"build\",outcome:\"built\"|\"failed\"|\"notRun\",projectFile:string|null,output?:string,plugin?:string,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
+      "RojoEntry": "{command:\"build\",output?:string,plugin?:string,outcome:\"built\"|\"failed\"|\"notRun\",projectFile:string|null,messages:[{severity:\"error\"|\"warning\"|\"info\",message:string,details?:[string]}],diagnostics?:[Diagnostic],error?:Error}",
       "Error": "{kind:\"usage\"|\"project\"|\"tool\"|\"io\"|\"cancelled\"|\"internal\",message:string,hint?:string}"
     }
   }
@@ -167,7 +167,7 @@ stdout:
       -V, --version          Print the version.
   
   EXIT CODES:
-      0        done (warnings included)
+      0        done
       1        an error stopped it
       2        the command line is wrong
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP
@@ -204,7 +204,7 @@ stdout:
       -V, --version          Print the version.
   
   EXIT CODES:
-      0        done (warnings included)
+      0        done
       1        an error stopped it
       2        the command line is wrong
       128+N    stopped by a signal: 130 for Ctrl+C, 143 for SIGTERM, 129 for SIGHUP

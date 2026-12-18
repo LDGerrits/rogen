@@ -41,17 +41,20 @@ import { OutcomeLog } from "./outcome-log.js";
 
 interface WatchChange {
 	readonly sourceFiles: number;
+	readonly folders: number;
 	readonly configFiles: readonly string[];
 	readonly reloaded: boolean;
 }
 
 function describeChange({
 	sourceFiles,
+	folders,
 	configFiles,
 	reloaded,
 }: WatchChange): string {
 	const parts: string[] = [];
 	if (sourceFiles > 0) parts.push(`${plural(sourceFiles, "file")} changed`);
+	else if (folders > 0) parts.push(`${plural(folders, "folder")} changed`);
 	if (configFiles.length > 0) parts.push(`${configFiles.join(", ")} changed`);
 	if (reloaded) parts.push("reloaded");
 	return parts.join(" · ");
@@ -98,6 +101,7 @@ function titleOf(cause: WatchCause, cwd: string): string {
 		case "change":
 			return describeChange({
 				sourceFiles: cause.sourceFiles,
+				folders: cause.folders,
 				configFiles: cause.configFiles.map((file) =>
 					configPath(cwd, file)
 				),

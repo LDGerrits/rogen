@@ -12,17 +12,11 @@ import { SetupProject } from "../project-code.js";
 import { WorkspaceSpec, directory, planOf } from "./init-fixtures.js";
 import { codeFinderOf, questionsOf, setupOf } from "./init-of.js";
 
-export const LUAU_ROUTES = {
+export const STANDARD_ROUTES = {
 	server: "ServerScriptService",
 	client: "StarterPlayer/StarterPlayerScripts",
 	shared: "ReplicatedStorage/Shared",
 	"*": "ReplicatedStorage/Shared",
-};
-export const ROBLOX_TS_ROUTES = {
-	server: "ServerScriptService",
-	client: "StarterPlayer/StarterPlayerScripts",
-	shared: "ReplicatedStorage/shared",
-	"*": "ReplicatedStorage/shared",
 };
 
 export const luau: WorkspaceSpec = {};

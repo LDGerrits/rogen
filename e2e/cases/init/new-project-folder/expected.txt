@@ -7,12 +7,13 @@ stdout:
   Initialized a git repository.
   Wrote newproj/default.project.json.
   Next steps
-    In each terminal, start in the project folder:
+    Start in the project folder:
       cd newproj
     Run:
-      rogen serve
+      rogen serve --json
     In Studio, press Connect in the Rojo plugin.
     See README.md for routes and the tree.
+    'rogen serve' keeps running, so start it in the background.
   Wrote 7 files.
 
 $ rogen write newproj
@@ -44,25 +45,10 @@ newproj/default.rogen.json:
   },
   "tree": {
     "$className": "DataModel",
-    "Lighting": {
-      "$properties": {
-        "Ambient": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "Brightness": 2.0,
-        "GlobalShadows": true,
-        "Outlines": false,
-        "Technology": "Voxel"
-      }
-    },
-    "SoundService": {
-      "$properties": {
-        "RespectFilteringEnabled": true
-      }
-    },
     "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
@@ -76,19 +62,34 @@ newproj/default.rogen.json:
           },
           "Locked": true,
           "Position": [
-            0.0,
-            -10.0,
-            0.0
+            0,
+            -10,
+            0
           ],
           "Size": [
-            512.0,
-            20.0,
-            512.0
+            512,
+            20,
+            512
           ]
         }
-      },
+      }
+    },
+    "Lighting": {
       "$properties": {
-        "FilteringEnabled": true
+        "Ambient": [
+          0,
+          0,
+          0
+        ],
+        "Brightness": 2,
+        "GlobalShadows": true,
+        "Outlines": false,
+        "Technology": "Voxel"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
       }
     }
   }

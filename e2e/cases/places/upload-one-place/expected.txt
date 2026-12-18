@@ -8,13 +8,13 @@ exit 2
 stderr:
   error: upload takes one [PROJECT], and 'places/arena' is a second. Usage: rogen upload [OPTIONS] [PROJECT]
 
-$ rogen upload places/lobby --asset_id 1 --api_key key
+$ rogen upload places/lobby --asset_id 1 --api_key key --cookie c
 exit 1
 stdout:
   Wrote places/lobby/default.project.json.
 stderr:
-  places/lobby/default.project.json - error: Rojo couldn't upload this project: (rojo.commandFailed)
-    --universe_id must be provided to use the Open Cloud API
+  places/lobby/default.rogen.json - error: Rojo couldn't upload this project: (rojo.commandFailed)
+    You must specify either --cookie or --api-key to upload, not both
 
 written:
   places/lobby/default.project.json

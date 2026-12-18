@@ -117,7 +117,7 @@ export class ConfigValidator {
 		this.checkPropertyValues(project);
 		this.checkReservedKeys(project);
 		this.checkRoot(project, routed);
-		this.checkSourcePaths(routed);
+		this.checkSourcePaths(routed, project);
 		const compiledPath = this.checkCompiledPath();
 
 		const name = project.name;
@@ -327,12 +327,25 @@ export class ConfigValidator {
 		);
 	}
 
-	private checkSourcePaths(routed: boolean): void {
+	private checkSourcePaths(
+		routed: boolean,
+		project: RojoProject<ParsedProjectFile>
+	): void {
 		if (!routed && this.field("sourcePaths") !== undefined)
 			this.problems.error(
 				"config.sourcePathsWithoutRoutes",
 				this.locate("sourcePaths"),
 				'"sourcePaths" has no "routes" to use it. Add "routes", or remove "sourcePaths".'
+			);
+		if (
+			routed &&
+			this.sourcePaths.length === 0 &&
+			project.mountedPaths().length === 0
+		)
+			this.problems.warning(
+				"config.emptySourcePaths",
+				this.locate("sourcePaths"),
+				'"sourcePaths" is empty and the tree mounts nothing, so nothing is placed. Add the folders that hold your code, or remove "sourcePaths" to use "src".'
 			);
 		this.sourcePaths.forEach((sourcePath, index) => {
 			const overlap = sourcePathOverlap(this.sourcePaths, index);

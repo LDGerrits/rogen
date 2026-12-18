@@ -453,7 +453,12 @@ describe("RootScanner", () => {
 			});
 
 			it("should leave out a file whose extension is not in lowercase, as Rojo does, and name the file Rojo reads", async () => {
-				await write("src/A.LUAU", "src/B.Rbxm", "src/C.MODEL.JSON");
+				await write(
+					"src/A.LUAU",
+					"src/B.Rbxm",
+					"src/C.MODEL.JSON",
+					"src/D.SERVER.LUAU"
+				);
 
 				const { roots } = await scan();
 
@@ -467,6 +472,7 @@ describe("RootScanner", () => {
 					[abs("src/A.LUAU"), "A.luau"],
 					[abs("src/B.Rbxm"), "B.rbxm"],
 					[abs("src/C.MODEL.JSON"), "C.model.json"],
+					[abs("src/D.SERVER.LUAU"), "D.server.luau"],
 				]);
 			});
 

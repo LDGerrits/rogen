@@ -279,7 +279,7 @@ export class CoreRojoCommandService implements RojoCommandService {
 				{
 					...errorDiagnostic(
 						"rojo.commandFailed",
-						{ resource: project.projectFile },
+						{ resource: project.file },
 						this.failed(
 							`${WHAT_FAILED[command] ?? `run '${command}' on`} this project`,
 							failure

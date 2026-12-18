@@ -137,6 +137,30 @@ describe("ServeLog and ServeJsonLog events", () => {
 		return { log, lines };
 	};
 
+	it("should carry Rojo's details and a relative path in the output line", () => {
+		const { log, lines } = jsonLog();
+
+		log.said({
+			target: servingTarget,
+			message: {
+				severity: "error",
+				text: "Could not load JSON model: /repo/src/Bad.model.json",
+				details: ["Wrong type of value for property Part.Size"],
+			},
+		});
+
+		expect(lines()).toEqual([
+			{
+				output: {
+					config: "default.rogen.json",
+					severity: "error",
+					message: "Could not load JSON model: src/Bad.model.json",
+					details: ["Wrong type of value for property Part.Size"],
+				},
+			},
+		]);
+	});
+
 	it("should name the server without a session under --verbose", () => {
 		const { log, logService } = textLog();
 

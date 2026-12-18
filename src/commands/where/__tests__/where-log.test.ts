@@ -740,6 +740,47 @@ describe("WhereLog", () => {
 			]);
 		});
 
+		it("should name the files of that name, and where they land, before the folder a new file goes in", () => {
+			const named = (source: string, instancePath: string[]) => ({
+				status: "placed" as const,
+				source,
+				exists: true,
+				instancePath,
+				route: "*",
+				routeMatch: "folder" as const,
+			});
+			const sameName = [
+				named("/repo/src/Shop/Prices.luau", [
+					"ReplicatedStorage",
+					"Shared",
+					"Shop",
+					"Prices",
+				]),
+				named("/repo/src/A/Prices.luau", ["Workspace", "Prices"]),
+				named("/repo/src/B/Prices.luau", ["Workspace", "B", "Prices"]),
+				named("/repo/src/C/Prices.luau", ["Workspace", "C", "Prices"]),
+			];
+
+			expect(
+				linesOf({
+					...unplaced("ServerScriptService.Shop.Prices", [
+						"/repo/src/Shop/Server",
+					]),
+					sameName: sameName.slice(0, 1),
+				})
+			).toEqual([
+				"ServerScriptService.Shop.Prices -> no file places it · a file has that name: src/Shop/Prices.luau places ReplicatedStorage/Shared/Shop/Prices · a new file goes in src/Shop/Server/",
+			]);
+			expect(
+				linesOf({
+					...unplaced("ServerScriptService.Shop.Prices"),
+					sameName,
+				})[0]
+			).toBe(
+				"ServerScriptService.Shop.Prices -> no file places it · files have that name: src/Shop/Prices.luau places ReplicatedStorage/Shared/Shop/Prices, src/A/Prices.luau places Workspace/Prices, src/B/Prices.luau places Workspace/B/Prices and 1 more"
+			);
+		});
+
 		it("should name each folder a new file for it goes in", () => {
 			expect(
 				linesOf(

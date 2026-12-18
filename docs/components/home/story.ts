@@ -1,5 +1,6 @@
 import { LUAU_ICON, setiOf } from "../ide";
 import { ROUTES } from "./copy";
+import { named, pascal } from "./inventory";
 import type { Lang } from "./lang-script";
 
 type Ease = "io" | "out";
@@ -7,6 +8,7 @@ type Track = [state: string, from: number, to: number, ease: Ease];
 type State = Record<string, number>;
 
 interface Words {
+	lang: Lang;
 	ext: string;
 	client: string[];
 	path: string;
@@ -20,11 +22,13 @@ const CLIENT = ["inventory-controller", "inventory-input", "item-tooltip"];
 const ADDRESS = "localhost:34872";
 const WORDS: Record<Lang, Words> = {
 	luau: {
+		lang: "luau",
 		ext: ".luau",
-		client: CLIENT.map((n) => n + ".luau"),
-		path: "src/inventory/server/inventory-service.luau",
+		client: CLIENT.map((n) => pascal(n) + ".luau"),
+		path: "src/Inventory/server/InventoryService.luau",
 	},
 	ts: {
+		lang: "ts",
 		ext: ".ts",
 		client: [
 			"inventory-controller.ts",
@@ -39,8 +43,8 @@ let W = WORDS.luau;
 // The disk tree under src/inventory: one routing folder per side.
 const diskSides = (): Side[] => [
 	["client", W.client],
-	["server", SERVER.map((n) => n + W.ext)],
-	["shared", SHARED.map((n) => n + W.ext)],
+	["server", SERVER.map((n) => named(n, W.lang) + W.ext)],
+	["shared", SHARED.map((n) => named(n, W.lang) + W.ext)],
 ];
 // The walk goes from the client folder down to the server folder.
 const WALK = 1 + CLIENT.length;
@@ -153,7 +157,7 @@ const fileIcon = (name: string) => {
 const folderRow = (name: string, depth: number) =>
 	`<li style="--d:${depth}">${chev(true)}<span class="nm">${name}</span></li>`;
 const diskHTML = () =>
-	`<div class="ide-section">${chev(true)}MY-GAME</div><ul class="tree dt"><span class="band"></span>${folderRow("src", 0)}${folderRow(`<span class="feat">${FEATURE}</span>`, 1)}${diskSides()
+	`<div class="ide-section">${chev(true)}MY-GAME</div><ul class="tree dt"><span class="band"></span>${folderRow("src", 0)}${folderRow(`<span class="feat">${named(FEATURE, W.lang)}</span>`, 1)}${diskSides()
 		.map(
 			([side, files]) =>
 				folderRow(
@@ -187,9 +191,9 @@ const projHTML = () => {
 	const i = M.ind;
 	const rows = [
 		'<span class="crumb">tree › ServerScriptService</span>',
-		`<span class="q">"</span><span class="feat">${FEATURE}</span><span class="q">"</span>: {`,
+		`<span class="q">"</span><span class="feat">${named(FEATURE, W.lang)}</span><span class="q">"</span>: {`,
 		`${i}${k("$className")}: ${s("Folder")},`,
-		`${i}<span class="key">"${FILE}"</span>: {`,
+		`${i}<span class="key">"${named(FILE, W.lang)}"</span>: {`,
 		`${i}${i}${k("$path")}: {`,
 		`${i}${i}${i}${k("optional")}: <span class="val">"${W.path}"</span>`,
 		`${i}${i}}`,

@@ -14,20 +14,17 @@ const lifted = (tree: object) =>
 
 describe("domain/init/starting-routes", () => {
 	describe("StartingRoutes", () => {
-		it("should start with the server, client, shared and * routes, spelled the way the language does", () => {
-			expect(luau.routes).toEqual({
-				server: "ServerScriptService",
-				client: "StarterPlayer/StarterPlayerScripts",
-				shared: "ReplicatedStorage/Shared",
-				"*": "ReplicatedStorage/Shared",
-			});
-			expect(rbxts.routes).toEqual({
-				server: "ServerScriptService",
-				client: "StarterPlayer/StarterPlayerScripts",
-				shared: "ReplicatedStorage/shared",
-				"*": "ReplicatedStorage/shared",
-			});
-		});
+		it.each([luau, rbxts])(
+			"should start with the server, client, shared and * routes, into ReplicatedStorage/Shared in every language",
+			(routes) => {
+				expect(routes.routes).toEqual({
+					server: "ServerScriptService",
+					client: "StarterPlayer/StarterPlayerScripts",
+					shared: "ReplicatedStorage/Shared",
+					"*": "ReplicatedStorage/Shared",
+				});
+			}
+		);
 
 		it("should leave out the standard routes it is told to withhold", () => {
 			const routes = new StartingRoutes(

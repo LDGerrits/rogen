@@ -49,6 +49,24 @@ stdout:
         "diagnostics": []
       }
     ],
+    "liftedFrom": [
+      "<dir>/default.project.json"
+    ],
+    "routes": [
+      {
+        "config": "default.rogen.json",
+        "sourcePaths": [
+          "<dir>/src"
+        ],
+        "routes": {
+          "props": "Workspace/Level/Props",
+          "server": "ServerScriptService",
+          "client": "StarterPlayer/StarterPlayerScripts",
+          "shared": "ReplicatedStorage/Shared",
+          "*": "Workspace/Map"
+        }
+      }
+    ],
     "notes": [],
     "warnings": [
       {
@@ -62,10 +80,11 @@ stdout:
     "nextSteps": {
       "setup": [],
       "run": [
-        "rogen serve"
+        "rogen serve --json"
       ],
       "edits": [
-        "Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing"
+        "Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
+        "'rogen serve' keeps running, so start it in the background."
       ]
     }
   }

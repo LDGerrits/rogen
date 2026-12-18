@@ -21,6 +21,7 @@ import { MirrorWorkspace } from "./mirror-workspace.js";
 import { RenamedInstance, markOf, withMark } from "./renamed-instances.js";
 import {
 	Mark,
+	NO_ROUTE,
 	NewHome,
 	ReverseRouter,
 	instancePathIn,
@@ -140,10 +141,6 @@ export class Candidates {
 		};
 	}
 
-	/**
-	 * A file instance renamed in Studio stays where its old file was, in the
-	 * old file's folder and form: a `(group)` folder, a `^` or a route mark.
-	 */
 	private async siblingRenamed(
 		instance: AddedInstance
 	): Promise<Candidate | undefined> {
@@ -355,7 +352,7 @@ export class Candidates {
 			return {
 				candidates: [],
 				reason: model
-					? `Rojo writes it as the model file ${only.join("/")}, and ${placement.reason}; rename its children in Studio`
+					? `Rojo writes it as the model file ${only.join("/")}, and ${placement.reason}${placement.reason === NO_ROUTE ? `; give ${instanceKey(instance.parent)} a route, or a node with a $path in the tree of the config` : ""}`
 					: placement.reason,
 			};
 		}
@@ -408,11 +405,6 @@ export class Candidates {
 		return { candidates, reason: "routing places it nowhere" };
 	}
 
-	/**
-	 * The source path that held the siblings of a feature which the place no
-	 * longer has, when it held all their files and the feature has files of
-	 * theirs: a renamed feature stays there.
-	 */
 	private async vanishedFrom(
 		instance: AddedInstance,
 		folders: ReadonlySet<string>

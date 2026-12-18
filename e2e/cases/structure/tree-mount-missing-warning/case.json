@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["check"],
+		["write"],
+		["where", "src"],
+		["where", "src/Util.luau", "--json"]
+	],
+	"rojo": false
+}

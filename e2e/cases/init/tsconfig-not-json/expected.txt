@@ -1,6 +1,8 @@
 $ rogen init --non-interactive --skip-git
 exit 0
 stdout: (not shown)
+stderr:
+  default.rogen.json - warning: the tree mounts node_modules/@rbxts, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
 
 written:
   AGENTS.md
@@ -17,8 +19,8 @@ default.rogen.json:
   "routes": {
     "server": "ServerScriptService",
     "client": "StarterPlayer/StarterPlayerScripts",
-    "shared": "ReplicatedStorage/shared",
-    "*": "ReplicatedStorage/shared"
+    "shared": "ReplicatedStorage/Shared",
+    "*": "ReplicatedStorage/Shared"
   },
   "compiledPath": "out",
   "tree": {

@@ -78,15 +78,11 @@ $ rogen where Foo.Bar
 exit 0
 stdout:
   Foo.Bar -> outside the source paths
-stderr:
-  note: Foo.Bar: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
 
 $ rogen where game.Foo
 exit 0
 stdout:
   game.Foo -> outside the source paths
-stderr:
-  note: game.Foo: in no source path of default.rogen.json, so Rogen leaves it out of the project file.
 
 $ rogen where Players.Me
 exit 0

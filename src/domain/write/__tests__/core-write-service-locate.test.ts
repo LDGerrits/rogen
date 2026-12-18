@@ -59,6 +59,31 @@ describe("CoreWriteService.locate", () => {
 		fs = new MemoryFileSystemService();
 	});
 
+	it("should give the warnings about the config's mounts beside the files", async () => {
+		await write("src/Util.luau");
+
+		const located = (
+			await locateIn(
+				writeService(),
+				configOf({
+					project: {
+						tree: {
+							$className: "DataModel",
+							ReplicatedStorage: {
+								Packages: { $path: "Packages" },
+							},
+						},
+					},
+				}),
+				{ args: [], cwd: abs() }
+			)
+		).unwrap();
+
+		expect(located.configWarnings).toMatchObject([
+			{ code: "tree.mountMissing" },
+		]);
+	});
+
 	describe("a named file", () => {
 		beforeEach(() =>
 			write("src/Util.luau", "src/Net/Http.luau", "src/Net/Socket.luau")
@@ -1322,6 +1347,41 @@ describe("CoreWriteService.locate", () => {
 			return located.instances.map(({ folders }) => folders);
 		};
 
+		it("should list the files with the name of the instance, those on its own path first", async () => {
+			await write(
+				"src/Other/Prices.luau",
+				"src/Another/Prices.luau",
+				"src/Shop/Sever/Prices.luau",
+				"src/Shop/Sever/Server/Buy.server.luau"
+			);
+
+			const located = (
+				await locateIn(writeService(), configOf(), {
+					args: ["ServerScriptService.Shop.Sever.Prices"],
+					cwd: abs(),
+				})
+			).unwrap();
+
+			expect(
+				located.instances[0].sameName?.map(
+					({ source, instancePath }) => [source, instancePath]
+				)
+			).toEqual([
+				[
+					abs("src/Shop/Sever/Prices.luau"),
+					["ReplicatedStorage", "Shared", "Shop", "Sever", "Prices"],
+				],
+				[
+					abs("src/Another/Prices.luau"),
+					["ReplicatedStorage", "Shared", "Another", "Prices"],
+				],
+				[
+					abs("src/Other/Prices.luau"),
+					["ReplicatedStorage", "Shared", "Other", "Prices"],
+				],
+			]);
+		});
+
 		it("should name the folder of the files placed beside it", async () => {
 			await write(
 				"src/Inventory/Server/Save.luau",
@@ -1372,6 +1432,17 @@ describe("CoreWriteService.locate", () => {
 			expect(
 				await foldersFor("ServerScriptService.Net.NewThing")
 			).toEqual([[abs("src/Net")]]);
+		});
+
+		it("should not name the folder of a file that only its own @ suffix routes", async () => {
+			await write(
+				"src/Shop/ShopService@Server.luau",
+				"src/Shop/Prices.luau"
+			);
+
+			expect(await foldersFor("ServerScriptService.Shop.Cart")).toEqual([
+				[abs("src/Shop/Server")],
+			]);
 		});
 
 		it("should go up to the nearest parent something is placed in", async () => {

@@ -45,7 +45,8 @@ export function toShellWord(
 	const plain = windows ? /^[\w@%+=:,./\\-]+$/ : /^[\w@%+=:,./-]+$/;
 	if (plain.test(native)) return native;
 	if (!windows) return `'${native.replace(/'/g, `'\\''`)}'`;
-	// PowerShell expands $ and ` inside double quotes; cmd takes no single ones.
+	// PowerShell expands $ and ` inside double quotes; cmd takes no single
+	// ones.
 	return /[$`]/.test(native)
 		? `'${native.replace(/'/g, "''")}'`
 		: `"${native}"`;

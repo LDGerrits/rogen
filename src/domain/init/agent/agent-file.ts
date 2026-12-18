@@ -6,8 +6,6 @@ const CLAUDE_MD = "CLAUDE.md";
 const GEMINI_MD = "GEMINI.md";
 const IMPORT = `@${AGENTS_MD}`;
 
-// The block `rogen write` keeps current: both markers, and no other opening
-// marker between them.
 export const RULES_BLOCK =
 	/<!-- rogen -->\r?\n(?:(?!<!-- rogen -->)[\s\S])*?<!-- \/rogen -->(\r?\n)?/;
 

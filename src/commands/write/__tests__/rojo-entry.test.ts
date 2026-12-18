@@ -1,6 +1,10 @@
 import path from "path";
 import { err } from "../../../base/result.js";
-import { rojoEntry, serverMessagesJson } from "../rojo-entry.js";
+import {
+	rojoEntry,
+	rojoEntryShape,
+	serverMessagesJson,
+} from "../rojo-entry.js";
 
 const cwd = path.resolve("/repo");
 
@@ -21,6 +25,24 @@ describe("rojoEntry", () => {
 				message: expect.stringContaining("no rojo"),
 			}),
 		});
+	});
+});
+
+describe("rojoEntryShape", () => {
+	it("should list the keys in the order rojoEntry prints them", () => {
+		const entry = rojoEntry(
+			{ command: "build", cwd, output: "game.rbxl", plugin: "P.rbxm" },
+			err(new Error("no rojo"))
+		);
+		const shape = rojoEntryShape("build");
+		const declared =
+			shape.kind === "named" && shape.shape.kind === "object"
+				? Object.keys(shape.shape.fields)
+				: [];
+
+		expect(Object.keys(entry)).toEqual(
+			declared.filter((key) => key in entry)
+		);
 	});
 });
 

@@ -5,12 +5,12 @@ $ rogen where src/Loose.luau src/server/Combat/Hit.luau src/Nested/A.luau src/Ne
 exit 0
 stdout:
   src/Loose.luau -> unrouted · no route matches it
-    warning: matched no route, so it is left out. Move it into a routing folder such as src/server, end its name with @server, or declare a "*" route. (route.unrouted)
+    warning: matched no route, so it is left out. Move it into a routing folder such as src/server or src/shared, end its name with @server or @shared, or declare a "*" route. (route.unrouted)
   src/server/Combat/Hit.luau -> displaced · the tree defines ServerScriptService/Combat
     warning: the tree defines "ServerScriptService/Combat" too, so its node is kept and this folder is left out. Rename one of them to keep both. (tree.nodeClash)
   src/Nested/A.luau -> in a nested project · src/Nested/default.project.json decides what Rojo reads of its folder
   src/Nested/default.project.json -> unrouted · no route matches it
-    warning: matched no route, so it is left out. Move it into a routing folder such as src/Nested/server, end its name with @server, or declare a "*" route. (route.unrouted)
+    warning: matched no route, so it is left out. Move it into a routing folder such as src/Nested/server or src/Nested/shared, end its name with @server or @shared, or declare a "*" route. (route.unrouted)
   src/shared/Save.LUAU -> not an instance · its extension is not in lowercase
     warning: Rojo reads an extension only in lowercase, so it ignores this file. Rename it to Save.luau. (scan.extensionCase)
   src/shared/Gone.luau -> ReplicatedStorage/shared/Gone · route shared (folder) · the file does not exist yet
@@ -33,7 +33,7 @@ stdout:
             "file": "<dir>/src/Loose.luau",
             "severity": "warning",
             "code": "route.unrouted",
-            "message": "matched no route, so it is left out. Move it into a routing folder such as src/server, end its name with @server, or declare a \"*\" route.",
+            "message": "matched no route, so it is left out. Move it into a routing folder such as src/server or src/shared, end its name with @server or @shared, or declare a \"*\" route.",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-unrouted"
           }
         ]
@@ -75,7 +75,7 @@ stdout:
             "file": "<dir>/src/Nested/default.project.json",
             "severity": "warning",
             "code": "route.unrouted",
-            "message": "matched no route, so it is left out. Move it into a routing folder such as src/Nested/server, end its name with @server, or declare a \"*\" route.",
+            "message": "matched no route, so it is left out. Move it into a routing folder such as src/Nested/server or src/Nested/shared, end its name with @server or @shared, or declare a \"*\" route.",
             "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#route-unrouted"
           }
         ]

@@ -129,11 +129,6 @@ export interface LandedFile {
 	readonly code?: "module" | "script";
 }
 
-/**
- * What the project file of a config puts in the game: the files it mounts
- * below the source paths, each asked file with every instance the project file
- * puts it at, and the asked files that it may put elsewhere than this says.
- */
 export interface Landings {
 	readonly placed: readonly LandedFile[];
 	readonly mounted: readonly LandedFile[];
@@ -144,6 +139,7 @@ export interface InstanceLocation {
 	readonly reference: InstanceReference;
 	readonly files: readonly (PlacedLocation | MountedLocation)[];
 	readonly folders: readonly string[];
+	readonly sameName?: readonly PlacedLocation[];
 	readonly fixes: readonly InstanceFix[];
 	readonly askedLine?: number;
 }
@@ -158,7 +154,6 @@ export interface RaisedDiagnostics {
 	readonly markers: readonly string[];
 }
 
-/** A folder that holds no instance, which the project file makes a Folder. */
 export interface EmptyFolder {
 	readonly folder: string;
 	readonly instancePath: readonly string[];
@@ -170,6 +165,7 @@ export interface ConfigLocations extends RaisedDiagnostics {
 	readonly emptyFolders?: readonly EmptyFolder[];
 	readonly instances: readonly InstanceLocation[];
 	readonly queried: readonly string[];
+	readonly configWarnings?: readonly Diagnostic[];
 	readonly projectFile?: RojoProjectFile;
 }
 
@@ -191,10 +187,13 @@ export class LocatedDiagnosis {
 				? path.posix.dirname(resource)
 				: resource;
 		});
-		this.queried = new Set(located.queried);
+		const instanceFiles = located.instances.flatMap(({ files }) =>
+			files.map(({ source }) => source)
+		);
+		this.queried = new Set([...located.queried, ...instanceFiles]);
 		const targets = [
 			...located.files.map(({ source }) => source),
-			...located.queried,
+			...this.queried,
 		];
 		const renames = new Set(
 			located.instances.flatMap(({ fixes }) =>

@@ -12,6 +12,7 @@ import {
 	LocatedDiagnosis,
 	LocatedVerdict,
 	Locations,
+	PlacedLocation,
 } from "../../domain/write/write-service.js";
 import {
 	Diagnostic,
@@ -26,6 +27,7 @@ interface FileAnswer {
 	readonly root: string;
 	readonly instance?: string;
 	readonly line?: number;
+	readonly itself: boolean;
 	readonly diagnostics: readonly Diagnostic[];
 }
 
@@ -34,6 +36,7 @@ interface InstanceAnswer {
 	readonly config: string;
 	readonly instance: string;
 	readonly folders: readonly string[];
+	readonly sameName: readonly PlacedLocation[];
 	readonly fixes: readonly InstanceFix[];
 }
 
@@ -60,6 +63,7 @@ export class WhereAnswers {
 	readonly failing: readonly Diagnostic[];
 	readonly elsewhere: readonly Diagnostic[];
 	readonly whyEmpty: readonly Diagnostic[];
+	readonly configWarnings: readonly Diagnostic[];
 	readonly configCount: number;
 	readonly sourcePaths: readonly string[];
 	private readonly routeless: readonly Routeless[];
@@ -67,6 +71,7 @@ export class WhereAnswers {
 	private readonly answers: Answer[];
 	private readonly sorted: boolean;
 	private readonly asked: readonly Asked[];
+	private grouped: Answer[][] | undefined;
 
 	constructor(locations: Locations) {
 		const { everyFile, asked, configs } = locations;
@@ -107,6 +112,9 @@ export class WhereAnswers {
 				)
 			),
 		];
+		this.configWarnings = uniqueDiagnostics(
+			configs.flatMap(({ configWarnings = [] }) => configWarnings)
+		);
 		this.stops = verdict.stops;
 		this.errors = verdict.errors;
 		this.failing = verdict.failing;
@@ -140,12 +148,21 @@ export class WhereAnswers {
 	}
 
 	bySource(): Answer[][] {
+		return (this.grouped ??= this.groupBySource());
+	}
+
+	private groupBySource(): Answer[][] {
 		const bySource = groupBy(this.answers, sourceOf);
+		const shadowed = new Set<string>();
+		for (const other of bySource.keys())
+			for (
+				let colon = other.indexOf(":");
+				colon !== -1;
+				colon = other.indexOf(":", colon + 1)
+			)
+				shadowed.add(other.slice(0, colon));
 		const sources = [...bySource.keys()].filter(
-			(source) =>
-				![...bySource.keys()].some((other) =>
-					other.startsWith(`${source}:`)
-				)
+			(source) => !shadowed.has(source)
 		);
 		if (this.sorted) sources.sort();
 		else if (this.asked.length > 1) {
@@ -180,7 +197,9 @@ export class WhereAnswers {
 	byInstance(): Map<string, Map<string, FileAnswer[]>> {
 		const placing = this.answers.filter(
 			(answer): answer is FileAnswer & { readonly instance: string } =>
-				answer.kind === "file" && answer.instance !== undefined
+				answer.kind === "file" &&
+				answer.instance !== undefined &&
+				answer.itself
 		);
 		return new Map(
 			[...groupBy(placing, ({ instance }) => instance)].map(
@@ -204,7 +223,21 @@ export class WhereAnswers {
 	}
 }
 
-/** For each instance, the answers that place it, or all when none does. */
+function isItself(
+	location: FileLocation,
+	reference: InstanceReference
+): boolean {
+	const { instancePath } = location as { instancePath?: readonly string[] };
+	return (
+		instancePath !== undefined &&
+		[reference, reference.characterScript].some(
+			(named) =>
+				named !== undefined &&
+				instancePath.join(named.separator) === named.text
+		)
+	);
+}
+
 function placingFirst(answers: readonly Answer[]): Answer[] {
 	const placed = new Set(
 		answers.flatMap((answer) =>
@@ -234,12 +267,13 @@ function answersOf(
 		root: config.projectName,
 		...(reference && { instance: reference.text }),
 		...(reference?.line !== undefined && { line: reference.line }),
+		itself: reference !== undefined && isItself(location, reference),
 		diagnostics: diagnosis.of(location),
 	});
 	return [
 		...locations.map((location) => answer(location)),
 		...instances.flatMap(
-			({ reference, files, folders, fixes }): Answer[] =>
+			({ reference, files, folders, sameName, fixes }): Answer[] =>
 				files.length > 0
 					? files.map((file) => answer(file, reference))
 					: [
@@ -248,6 +282,7 @@ function answersOf(
 								config: file,
 								instance: reference.text,
 								folders,
+								sameName: sameName ?? [],
 								fixes,
 							},
 						]

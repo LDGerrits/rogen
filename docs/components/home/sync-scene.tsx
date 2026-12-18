@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Arrow, SERVER_AT, STORE, STUDIO, type StudioRow } from "./hero-stage";
 import { HeroStudio } from "./hero-studio";
+import { N } from "./inventory";
 import { player, restingFrame, type SceneControl } from "./story";
 import { STUDIO_ICONS } from "./studio-icons";
 
@@ -13,7 +14,7 @@ const SYNCED: StudioRow[] = [
 ];
 // Rows Rojo adds on connect, in the order they arrive.
 const ARRIVE = new Set([
-	"shared",
+	"Shared",
 	"inventory",
 	"item-catalog",
 	"item-rarity",
@@ -42,7 +43,9 @@ function SyncExplorer() {
 					>
 						<Arrow fold={fold} />
 						<span className="st-ic">{STUDIO_ICONS[icon]}</span>
-						<span className="st-nm">{name}</span>
+						<span className="st-nm">
+							<N name={name} />
+						</span>
 					</li>
 				);
 			})}
@@ -54,7 +57,7 @@ function Rojo() {
 	return (
 		<div className="sy-rojo">
 			<div className="sy-wbar">
-				Rojo 7.7.1
+				Rojo 7.8.0
 				<svg viewBox="0 0 10 10" width="9" height="9">
 					<path
 						d="M1.5 1.5l7 7M8.5 1.5l-7 7"
@@ -67,7 +70,7 @@ function Rojo() {
 			<div className="sy-body">
 				<div className="sy-head">
 					<span className="sy-logo" />
-					<span className="sy-ver">7.7.1</span>
+					<span className="sy-ver">7.8.0</span>
 					<span className="sy-ago sy-on">
 						just now
 						<svg viewBox="0 0 16 16" width="16" height="16">

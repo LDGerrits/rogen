@@ -95,6 +95,7 @@ export class SyncbackMirror {
 		readonly entries: readonly MirrorEntry[],
 		readonly folders: readonly string[],
 		readonly nodeFolders: readonly NodeFolder[],
+		readonly treeFolders: ReadonlyMap<string, readonly string[]>,
 		private readonly kept: ReadonlyMap<string, readonly string[]>,
 		private readonly rules: readonly SyncRule[],
 		private readonly added: Map<RojoNode, readonly string[]>,
@@ -121,6 +122,7 @@ export class SyncbackMirror {
 			walk.entries,
 			walk.folders,
 			walk.nodeFolders,
+			walk.treeFolders,
 			walk.keptNodes,
 			rules,
 			added,
@@ -194,10 +196,6 @@ export class SyncbackMirror {
 		return false;
 	}
 
-	/**
-	 * Takes the node of an instance that the project compiles out of the
-	 * project file, returning the mirror's paths that held its files.
-	 */
 	dropCompiled(parent: string, child: string): readonly string[] | undefined {
 		for (const [node, { instancePath, mirrors }] of this.compiledNodes) {
 			const at = instancePath.length;
@@ -248,7 +246,6 @@ export class SyncbackMirror {
 		return names;
 	}
 
-	/** Whether the file is in a folder the project file makes from nothing. */
 	isInEmptyFolder(mirror: string): boolean {
 		return this.entries.some(
 			(entry) => entry.empty && mirror.startsWith(`${entry.mirror}/`)
@@ -303,6 +300,7 @@ class MirrorWalk {
 	readonly entries: MirrorEntry[] = [];
 	readonly folders: string[] = [];
 	readonly nodeFolders: NodeFolder[] = [];
+	readonly treeFolders = new Map<string, readonly string[]>();
 	readonly keptNodes = new Map<string, readonly string[]>();
 	readonly compiledNodes = new Map<RojoNode, CompiledNode>();
 	private kept = 0;
@@ -368,6 +366,11 @@ class MirrorWalk {
 					await this.children(child, here, at);
 					this.addFolder(at);
 					await this.addEmpty(here, at);
+					if (
+						!this.made.has(here.join("\0")) &&
+						!this.emptyAt.has(here.join("\0"))
+					)
+						this.treeFolders.set(at, here);
 					break;
 				case "kept":
 					if (await this.dissolves(child, here)) {
@@ -483,7 +486,6 @@ class MirrorWalk {
 		return isPlainFolder(node) && (await this.allMade(node, instancePath));
 	}
 
-	/** Whether the mirror can hold every child of the node as folders and files. */
 	private async allMade(
 		node: RojoNode,
 		instancePath: readonly string[]

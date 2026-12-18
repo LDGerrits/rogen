@@ -8,6 +8,7 @@ import {
 	ConfigLocations,
 	FileLocation,
 	LocatedDiagnosis,
+	PlacedLocation,
 	skippedNotes,
 } from "../write-service.js";
 import { abs, absPosix, configOf } from "./fixtures.js";
@@ -221,6 +222,36 @@ describe("LocatedDiagnosis of an instance asked about", () => {
 	});
 });
 
+describe("LocatedDiagnosis of an instance whose file places it", () => {
+	it("should give it the diagnostics of that file", () => {
+		const dead = warning(
+			"src/Shop/server/Hud.client.luau",
+			"tree.deadScript"
+		);
+		const other = warning("src/Shop/Other.luau", "x.other");
+		const file = placed(
+			"src/Shop/server/Hud.client.luau"
+		) as PlacedLocation;
+		const asked: ConfigLocations = {
+			...located([], [dead, other]),
+			instances: [
+				{
+					reference: InstanceReference.parse(
+						"ServerScriptService.Shop.Hud"
+					)!,
+					files: [file],
+					folders: [],
+					fixes: [],
+				},
+			],
+		};
+		const diagnosis = new LocatedDiagnosis(asked);
+
+		expect(diagnosis.reaching).toEqual([dead]);
+		expect(diagnosis.of(file)).toEqual([dead]);
+	});
+});
+
 describe("skippedNotes", () => {
 	const notesOf = (skipped: Parameters<typeof skippedNotes>[0]["skipped"]) =>
 		skippedNotes({ skipped }, "/repo");
@@ -263,11 +294,37 @@ describe("skippedNotes", () => {
 		]);
 	});
 
+	it("should say a path in no source path is left out of the project file", () => {
+		expect(
+			notesOf([
+				{
+					path: "/repo/lib/x.luau",
+					reason: "outsideSourcePaths",
+					config: "/repo/default.rogen.json",
+				},
+			])
+		).toEqual([
+			"note: lib/x.luau: in no source path of default.rogen.json, so Rogen leaves it out of the project file.",
+		]);
+	});
+
+	it("should say a plain project's tree does not mount a path", () => {
+		expect(
+			notesOf([
+				{
+					path: "/repo/lib/x.luau",
+					reason: "outsideSourcePaths",
+					config: "/repo/default.project.json",
+				},
+			])
+		).toEqual([
+			"note: lib/x.luau: nothing in the tree of default.project.json mounts it, so Rojo leaves it out.",
+		]);
+	});
+
 	it("should say no config reads a path", () => {
 		expect(
 			notesOf([{ path: "/repo/shared/A.luau", reason: "noConfig" }])
-		).toEqual([
-			"note: shared/A.luau: no config reads it.",
-		]);
+		).toEqual(["note: shared/A.luau: no config reads it."]);
 	});
 });

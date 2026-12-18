@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { FAQ } from "./copy";
 import { Inline } from "./inline";
 import { SectionHead } from "./section-head";
+import { socials } from "@/lib/shared";
 
 export function Faq() {
 	const id = useId();
@@ -11,12 +12,32 @@ export function Faq() {
 	return (
 		<section className="sec faq" aria-labelledby="faq-h">
 			<div className="wrap faq-in">
-				<SectionHead
-					id="faq-h"
-					label={FAQ.label}
-					title={FAQ.title}
-					muted={FAQ.muted}
-				/>
+				<div>
+					<SectionHead
+						id="faq-h"
+						label={FAQ.label}
+						title={FAQ.title}
+					/>
+					<p className="faq-ask">
+						Something else? Ask in the{" "}
+						<a
+							href={socials.discordThread}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Rogen thread
+						</a>{" "}
+						on the{" "}
+						<a
+							href={socials.discord}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Roblox OSS Discord
+						</a>
+						.
+					</p>
+				</div>
 				<ul className="faq-list">
 					{FAQ.items.map(([question, answer], i) => {
 						const on = open === i;

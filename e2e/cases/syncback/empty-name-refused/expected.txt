@@ -1,0 +1,14 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 1
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - error: an instance has a name no file can have, so Rojo would write ServerScriptService/Combat/.luau. Rename it in Studio, then run syncback again. (syncback.unwritableName)
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Hit: ModuleScript  <- src/Combat/Server/Hit.luau

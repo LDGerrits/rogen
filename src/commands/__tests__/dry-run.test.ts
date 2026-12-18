@@ -10,6 +10,7 @@ import {
 } from "../../platform/commands/commands.js";
 import { CommandLine } from "../../platform/environment/args.js";
 import { NativeEnvironmentService } from "../../platform/environment/native-environment-service.js";
+import { cleanProcess } from "../../platform/environment/__tests__/clean-process.js";
 import { isDirectoryType } from "../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../platform/file-system/memory-file-system-service.js";
 import { MockProcessService } from "../../platform/process/__tests__/mock-process-service.js";
@@ -71,7 +72,7 @@ async function dryRunOf(command: string) {
 		cwd,
 		fs,
 		processes,
-		environment: new NativeEnvironmentService(options, cwd),
+		environment: new NativeEnvironmentService(options, cwd, cleanProcess),
 		...(command === "syncback" && {
 			config: new MockConfigService([
 				mockEntry(

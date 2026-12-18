@@ -8,6 +8,36 @@ import { describeWithRojo, makeRojoDir, runRojo } from "./rojo-cli.js";
 
 describe("domain/rojo/project-text", () => {
 	describe("ProjectText", () => {
+		it("should write a whole number a double can't hold as it was read", () => {
+			const text = ProjectText.of({
+				name: "Big",
+				tree: {
+					$className: "IntValue",
+					$properties: { Value: { Int64: 9007199254740993n } },
+				},
+			} as unknown as RojoProjectFile);
+
+			expect(text).toContain('"Int64": 9007199254740993');
+		});
+
+		it("should write a whole number past 2^53 as a float where Rojo reads a float", () => {
+			const text = ProjectText.of({
+				name: "Big",
+				tree: {
+					$className: "Part",
+					$properties: {
+						Huge: 123456789012345678901n,
+						Size: [1, 2, 123456789012345678901n],
+						Mass: { Float64: 123456789012345678901n },
+					},
+				},
+			} as unknown as RojoProjectFile);
+
+			expect(text).toContain('"Huge": 1.2345678901234568e20');
+			expect(text).toContain("2.0,\n        1.2345678901234568e20");
+			expect(text).toContain('"Float64": 1.2345678901234568e20');
+		});
+
 		it("should write a tree nested as deep as Rojo builds", () => {
 			const depth = 3000;
 			let tree: RojoNode = { $className: "Folder" };

@@ -32,7 +32,7 @@ describe("upload command", () => {
 
 	const start = (
 		config: MockConfigService,
-		options: CommandLine["options"] = { asset_id: "123" },
+		options: CommandLine["options"] = { "asset-id": "123" },
 		positionals: string[] = []
 	) => {
 		const log = new MockLogService();
@@ -64,12 +64,13 @@ describe("upload command", () => {
 		});
 	});
 
-	it("should write the project file, then upload it with Rojo's flags as Rojo spells them", async () => {
+	it("should write the project file, then upload it with the flags as every Rojo since 7.5.0 spells them", async () => {
 		const { running } = start(new MockConfigService([validEntry()]), {
-			asset_id: "123",
-			api_key: "key",
-			universe_id: "45",
+			"asset-id": "123",
+			"api-key": "key",
+			"universe-id": "45",
 			cookie: "cookie",
+			"skip-publish": true,
 		});
 		const [rojo] = await spawnedCount(1);
 		rojo.exit({ code: 0, signal: null });
@@ -83,15 +84,16 @@ describe("upload command", () => {
 			"--api_key=key",
 			"--universe_id=45",
 			"--cookie=cookie",
+			"--skip-publish",
 		]);
 		expect(rojo.options.cwd).toEqual("/repo");
 	});
 
-	it("should ask for --asset_id before it writes anything", async () => {
+	it("should ask for --asset-id before it writes anything", async () => {
 		const { running } = start(new MockConfigService([validEntry()]), {});
 
 		expect(((await running) as ResultError<Error>).error.message).toBe(
-			"--asset_id names the place or model to upload to, and Rojo needs it."
+			"--asset-id names the place or model to upload to, and Rojo needs it."
 		);
 		expect(await fs.exists(abs("default.project.json"))).toBe(false);
 		expect(processes.spawned).toEqual([]);
@@ -100,7 +102,7 @@ describe("upload command", () => {
 	it("should refuse a second project, as Rojo's upload does, before it writes anything", async () => {
 		const { running } = start(
 			new MockConfigService([validEntry("places/lobby")]),
-			{ asset_id: "123" },
+			{ "asset-id": "123" },
 			["places/lobby", "places/arena"]
 		);
 
@@ -170,8 +172,8 @@ describe("upload command", () => {
 
 	it("should print one document with --json, without the credentials", async () => {
 		const { log, running } = start(new MockConfigService([validEntry()]), {
-			asset_id: "123",
-			api_key: "secret",
+			"asset-id": "123",
+			"api-key": "secret",
 			json: true,
 		});
 		const [rojo] = await spawnedCount(1);
@@ -192,7 +194,7 @@ describe("upload command", () => {
 	it("should fail before it writes anything when the named config is not there", async () => {
 		const result = await commandHarness({ fs, processes }).run("upload", {
 			positionals: ["missing"],
-			options: { asset_id: "123" },
+			options: { "asset-id": "123" },
 		});
 
 		expect(result.isErr()).toBe(true);

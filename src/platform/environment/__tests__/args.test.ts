@@ -266,6 +266,34 @@ describe("parseArgs", () => {
 		);
 	});
 
+	it.each([
+		["--no-cahce", "--no-cache"],
+		["--no-hoko", "--no-hook"],
+		["--hoko", "--hook"],
+	])("should keep the negation when %s is misspelled", (given, suggested) => {
+		const result = parse(["build", given]);
+
+		expect(result.isErr() && result.error.message).toBe(
+			`Unknown option '${given}'. Did you mean '${suggested}'?`
+		);
+	});
+
+	it("should say an option has no --no- form instead of suggesting the one that does the opposite", () => {
+		const result = parse(["build", "--no-qiuet"]);
+
+		expect(result.isErr() && result.error.message).toBe(
+			"Unknown option '--no-qiuet'. '--quiet' has no '--no-' form; leave it out."
+		);
+	});
+
+	it("should name the values of an option that takes them when --no- is given", () => {
+		const result = parse(["build", "--no-listing"]);
+
+		expect(result.isErr() && result.error.message).toBe(
+			"Unknown option '--no-listing'. '--listing' has no '--no-' form; give it a value: glob, folder or file."
+		);
+	});
+
 	it("should suggest only among the command's own options", () => {
 		const result = parse(["watch", "--tga", "a"]);
 

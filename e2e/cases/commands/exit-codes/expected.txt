@@ -87,7 +87,7 @@ stderr:
 $ rogen upload ok
 exit 2
 stderr:
-  error: --asset_id names the place or model to upload to, and Rojo needs it.
+  error: --asset-id names the place or model to upload to, and Rojo needs it.
 
 $ rogen init fresh --non-interactive --skip-git --no-sample
 exit 0
@@ -113,7 +113,7 @@ $ rogen plugin uninstall
 exit 1
 stderr:
   Rojo: Your platform is not currently supported
-  . - error: Rojo couldn't run 'rojo plugin uninstall' (exit code 1). (rojo.commandFailed)
+  error: Rojo couldn't run 'rojo plugin uninstall' (exit code 1). (rojo.commandFailed)
 
 $ rogen plugin
 exit 2

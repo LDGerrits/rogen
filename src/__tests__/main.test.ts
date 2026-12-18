@@ -427,11 +427,31 @@ describe("isLongRunning", () => {
 });
 
 describe("UpdateNotice", () => {
-	it("should print the notice its check found", async () => {
+	it("should print the notice its check found, and only then mark it shown", async () => {
+		const logService = new MockLogService();
+		const order: string[] = [];
+		const markShown = async () => {
+			order.push(`marked after ${logService.texts("notice").length}`);
+		};
+
+		await new UpdateNotice(
+			Promise.resolve({ text: "Rogen 9.0.0 is out.", markShown }),
+			false,
+			logService
+		).print();
+
+		expect(logService.texts("notice")).toEqual(["Rogen 9.0.0 is out."]);
+		expect(order).toEqual(["marked after 1"]);
+	});
+
+	it("should finish quietly when marking the notice fails", async () => {
 		const logService = new MockLogService();
 
 		await new UpdateNotice(
-			Promise.resolve("Rogen 9.0.0 is out."),
+			Promise.resolve({
+				text: "Rogen 9.0.0 is out.",
+				markShown: () => Promise.reject(new Error("read-only")),
+			}),
 			false,
 			logService
 		).print();

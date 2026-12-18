@@ -33,13 +33,13 @@ In the folder with `default.project.json`, run `rogen init`. It moves no files a
 }
 ```
 
-`src/shared` becomes a route, and every file lands where Rojo put it, so your requires keep working. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it.
+The tree also keeps `rojo init`'s sample world, left out here. `src/shared` becomes a route, and every file lands where Rojo put it, so your requires keep working. From now on you edit `default.rogen.json`, and Rogen writes `default.project.json` from it.
 
 If the project file already mounts feature folders, such as `src/Combat/Server` at `ServerScriptService/Combat`, the folder that holds the features becomes the source path, and `Server` a route to `ServerScriptService`.
 
 ## Sort by Feature
 
-Then move code into [feature folders](/docs/v2/routing/folders) one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it. `rogen where <file>` prints the new one:
+Then move code into [feature folders](/docs/v2/routing#routing-folders) one feature at a time, since old folders keep working beside them. A move changes the file's path in the game, so update the requires that reach it, and `rogen where <file>` prints the new path. To move the inventory:
 
 ```bash
 mkdir -p src/Inventory/server src/Inventory/client src/Inventory/shared

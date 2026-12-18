@@ -319,6 +319,8 @@ describe("CoreWriteService", () => {
 				project: { tree },
 			});
 
+			await fs.createDirectory(abs("vendor"));
+
 			const [outcome] = await runOf([config]);
 
 			expect(outcome).toMatchObject({
@@ -342,6 +344,26 @@ describe("CoreWriteService", () => {
 
 			expect(outcome.kind).toBe("wrote");
 			expect(outcome.warnings).toEqual([]);
+		});
+
+		it("should warn of a mount that doesn't exist, as check does", async () => {
+			const [outcome] = await runOf([
+				configOf({
+					project: {
+						tree: {
+							$className: "DataModel",
+							ReplicatedStorage: {
+								Packages: { $path: "Packages" },
+							},
+						},
+					},
+				}),
+			]);
+
+			expect(outcome.kind).toBe("wrote");
+			expect(outcome.warnings).toMatchObject([
+				{ code: "tree.mountMissing" },
+			]);
 		});
 
 		it("should create the compiled folders the project mounts, so Rojo watches them before the compiler writes", async () => {

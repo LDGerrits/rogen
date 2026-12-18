@@ -92,6 +92,19 @@ function childEnv(extra: Readonly<Record<string, string>> = {}) {
 	);
 }
 
+const CODING_AGENT_VARIABLES = [
+	"CLAUDECODE",
+	"CODEX_SANDBOX",
+	"CODEX_THREAD_ID",
+	"CURSOR_AGENT",
+	"GEMINI_CLI",
+	"COPILOT_AGENT",
+	"OPENCODE",
+	"CLINE_ACTIVE",
+	"AGENT",
+	"AI_AGENT",
+];
+
 function withoutCiVariables(
 	env: NodeJS.ProcessEnv,
 	caseEnv: Readonly<Record<string, string>>
@@ -99,6 +112,8 @@ function withoutCiVariables(
 	if (!("GITHUB_ACTIONS" in caseEnv)) delete env.GITHUB_ACTIONS;
 	if (!("CI" in caseEnv)) delete env.CI;
 	delete env.GITHUB_WORKSPACE;
+	for (const name of CODING_AGENT_VARIABLES)
+		if (!(name in caseEnv)) delete env[name];
 	return env;
 }
 

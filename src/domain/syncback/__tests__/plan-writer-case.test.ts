@@ -12,6 +12,7 @@ const { selectionOf } =
 const { abs, configOf, writeServiceOf } =
 	await import("../../write/__tests__/fixtures.js");
 const { MirrorPlan } = await import("../mirror-plan.js");
+const { LinkedFolders } = await import("../linked-folders.js");
 const { PlanWriter } = await import("../plan-writer.js");
 
 describe("PlanWriter where the file system ignores case", () => {
@@ -187,6 +188,46 @@ describe("PlanWriter where the file system ignores case", () => {
 			);
 
 			expect(result.isOk()).toBe(true);
+		});
+
+		it("should leave a link renamed by letter case alone to be respelt", async () => {
+			const fs = new MemoryFileSystemService();
+			await fs.writeFile(abs("elsewhere/lib/A.luau"), "old");
+			await fs.createSymbolicLink(abs("elsewhere/lib"), oldFolder);
+			const operations = [
+				{
+					kind: "write" as const,
+					file: abs("src/shop/A.luau"),
+					instance: "A",
+					bytes: new TextEncoder().encode("new"),
+				},
+				{
+					kind: "remove" as const,
+					file: abs("src/Shop/A.luau"),
+					instance: "A",
+				},
+				{
+					kind: "prune" as const,
+					file: oldFolder,
+					instance: "Shop",
+				},
+			];
+
+			const plan = await new LinkedFolders(fs).through(
+				new MirrorPlan(
+					configOf(),
+					[],
+					[],
+					operations,
+					new Map(),
+					[],
+					[],
+					[],
+					[oldFolder]
+				)
+			);
+
+			expect(plan.operations).toEqual(operations);
 		});
 
 		it("should go on when the folder is already gone", async () => {

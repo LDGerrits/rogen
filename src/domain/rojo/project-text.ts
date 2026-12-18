@@ -1,5 +1,6 @@
 import { compareByCodePoint } from "../../base/collections.js";
 import { IpAddress } from "../../base/ip-address.js";
+import { stringifyJson } from "../../base/json.js";
 import { JsoncSpan, parseJsoncSpans } from "../../base/jsonc.js";
 import {
 	JsoncComments,
@@ -533,7 +534,7 @@ export class ProjectText {
 				out,
 				open
 			);
-		out.push(JSON.stringify(value));
+		out.push(stringifyJson(value));
 	}
 
 	private static endItem(block: OpenBlock, out: string[]): void {

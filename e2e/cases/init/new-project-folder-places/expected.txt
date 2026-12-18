@@ -6,12 +6,13 @@ stdout:
   Defaults: luau, the Greeter sample, agent rules. See 'rogen init --help' to change them.
   Wrote game/lobby.project.json.
   Next steps
-    In each terminal, start in the project folder:
+    Start in the project folder:
       cd game
     Run:
-      rogen serve lobby
+      rogen serve lobby --json
     In Studio, press Connect in the Rojo plugin.
     See README.md for routes, the tree and adding a place.
+    'rogen serve' keeps running, so start it in the background.
   Wrote 8 files.
 
 written:
@@ -40,25 +41,10 @@ game/lobby.rogen.json:
   },
   "tree": {
     "$className": "DataModel",
-    "Lighting": {
-      "$properties": {
-        "Ambient": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "Brightness": 2.0,
-        "GlobalShadows": true,
-        "Outlines": false,
-        "Technology": "Voxel"
-      }
-    },
-    "SoundService": {
-      "$properties": {
-        "RespectFilteringEnabled": true
-      }
-    },
     "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      },
       "Baseplate": {
         "$className": "Part",
         "$properties": {
@@ -72,19 +58,34 @@ game/lobby.rogen.json:
           },
           "Locked": true,
           "Position": [
-            0.0,
-            -10.0,
-            0.0
+            0,
+            -10,
+            0
           ],
           "Size": [
-            512.0,
-            20.0,
-            512.0
+            512,
+            20,
+            512
           ]
         }
-      },
+      }
+    },
+    "Lighting": {
       "$properties": {
-        "FilteringEnabled": true
+        "Ambient": [
+          0,
+          0,
+          0
+        ],
+        "Brightness": 2,
+        "GlobalShadows": true,
+        "Outlines": false,
+        "Technology": "Voxel"
+      }
+    },
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
       }
     }
   }

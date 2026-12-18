@@ -340,6 +340,22 @@ describe("write command", () => {
 		]);
 	});
 
+	it("should refuse a folder with a Rogen 1 config beside its project file", async () => {
+		await fs.writeFile(abs(".rogen.json"), '{"source":["src"]}');
+		await fs.writeFile(
+			abs("default.project.json"),
+			'{"name":"P","tree":{}}'
+		);
+		const { run } = commandHarness({ fs });
+
+		const result = await run("write");
+
+		expect(result.isErr()).toBe(true);
+		expect(JSON.stringify(result.isErr() && result.error)).toContain(
+			"legacy.config"
+		);
+	});
+
 	it("should say a named plain project is not written", async () => {
 		await fs.writeFile(
 			abs("default.project.json"),

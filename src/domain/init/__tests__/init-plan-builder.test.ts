@@ -80,6 +80,25 @@ describe("domain/init/init-plan-builder", () => {
 			});
 		});
 
+		it("should give a serve command --json and say to start it in the background when plain", () => {
+			const builder = new InitPlanBuilder(
+				directoryOf(),
+				false,
+				[],
+				directory,
+				true
+			);
+			builder.addServe("rogen serve lobby");
+
+			expect(builder.build().unwrap().nextSteps).toEqual({
+				setup: [],
+				run: ["rogen serve lobby --json"],
+				edits: [
+					"'rogen serve' keeps running, so start it in the background.",
+				],
+			});
+		});
+
 		it("should say which directory the files go into", () => {
 			expect(builderFor().build().unwrap().directory).toBe(directory);
 		});

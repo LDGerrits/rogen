@@ -42,7 +42,7 @@ describe("MountClashes", () => {
 		).toEqual([
 			[
 				abs("src/Combat/Hit.luau"),
-				'makes a "Combat" next to the "Combat" that the mount of vendor/Lib at "ReplicatedStorage/Lib" holds',
+				'makes a "Combat" next to the "Combat" that the mount of vendor/Lib at "ReplicatedStorage/Lib" holds, so Rojo builds two of it. Rename one of them, or route outside the mounted folder.',
 			],
 			[abs("src/Combat/Miss.luau"), expect.stringContaining('"Combat"')],
 			[abs("src/Util.luau"), expect.stringContaining('makes a "Util"')],

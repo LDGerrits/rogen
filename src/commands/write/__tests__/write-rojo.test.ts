@@ -16,6 +16,7 @@ import {
 import { CoreCommandService } from "../../../platform/commands/core-command-service.js";
 import { Registry } from "../../../platform/registry/registry.js";
 import { NativeEnvironmentService } from "../../../platform/environment/native-environment-service.js";
+import { cleanProcess } from "../../../platform/environment/__tests__/clean-process.js";
 import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
 import { DiskFileSystemService } from "../../../platform/file-system/disk-file-system-service.js";
 import { FileSystemService } from "../../../platform/file-system/file-system-service.js";
@@ -41,7 +42,11 @@ describeWithRojo("write command against Rojo", () => {
 
 	const runWrite = async (names: string[]) => {
 		const line = { positionals: names, options: {} };
-		const environment = new NativeEnvironmentService(line.options, dir);
+		const environment = new NativeEnvironmentService(
+			line.options,
+			dir,
+			cleanProcess
+		);
 		const fileSystem = new DiskFileSystemService();
 		const logService = new NullLogService();
 		const configService = configServiceOf(fileSystem, environment);

@@ -6,29 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-13
+## [2.0.0] - 2026-12-18
 
-Notable changes since v1.x.
+The core of 2.0 against 1.4.4. The beta and release candidate entries below list every step on the way, and [Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1) says what replaces each 1.x key.
 
 ### Added
 
 - `default.rogen.json`, a Rojo project file with three keys of Rogen's own: `routes`, `sourcePaths` and `compiledPath`. Rogen writes `default.project.json` from it.
 - Routes by folder (`server/`), by name (`save@server.luau`), by file-name pattern (`*Controller`) or by marker file, and `*` for the files no other route covers.
-- Rojo's commands through Rogen, such as `serve`, `build` and `syncback`. They write the project file first, and `serve` keeps it current as you work.
-- `rogen syncback` puts what you change in Studio back in the files that route it.
-- `rogen check` reports each problem with a code and its fix, and `rogen where` says where a file lands in the game and how to require it.
-- `rogen init` starts a Luau or roblox-ts project, adopts a Rojo project, or migrates a Rogen 1 project.
+- Rojo's commands through Rogen, such as `serve`, `build`, `upload` and `syncback`. They write the project file first, and `serve` keeps it current as you work. `rogen upload` takes Rojo 7.8.0's flags, and older Rojo keeps working.
+- `rogen syncback` puts what you change in Studio back in the files that route it, all or nothing.
+- `rogen check` reports each problem with a code and its fix, and `rogen where` says where a file lands in the game and how to require it. Both warn about a `tree` mount that doesn't exist.
+- `rogen init` starts a Luau or roblox-ts project, adopts a Rojo project, or migrates a Rogen 1 project. It pins Rojo 7.8.0 and opens with the Rogen logo in a terminal.
 - Rules for coding agents in `AGENTS.md`, a hook that checks what an agent changed, and `--json` on every command.
 
 ### Changed
 
-- **Breaking:** A new config. Every command stops while a v1 `.rogen.json` is in the folder; `rogen init` migrates it, and [Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1) says what replaces each key.
+- **Breaking:** A new config. Every command stops while a v1 `.rogen.json` is in the folder; `rogen init` migrates it.
 - **Breaking:** Only the routes you declare exist, the outermost one wins, and each matches only its exact spelling. Prefixes and suffixes such as `server_Combat.luau` no longer route, and a file no route covers is left out with a warning.
-- **Breaking:** Rogen needs Rojo 7.5.0 or newer.
+- **Breaking:** Rogen needs Rojo 7.5.0 or newer, and Node 20.12 or newer.
+- **Breaking:** `rogen build -o` builds a place, as Rojo's does, and command names are lower case only.
 
 ### Removed
 
 - **Breaking:** `rogen watch`. Use `rogen serve`, or `rogen write --watch`.
+- **Breaking:** The 1.x keys and flags, the `.structure`, `.sync`, `.verbatim` and `.unwrap` marker files, and several places from one config. Each place has a config of its own.
+
+### Fixed
+
+- The update notice names the right command for how Rogen was installed: `npx`, `pnpm dlx`, `bunx` or `yarn dlx` with the new version for a one-off run, pnpm, Yarn or Bun for their global installs, and for a project install the package manager it uses (by `packageManager`, else its lockfile), with the dev flag when the package that lists Rogen has it as a dev dependency. It used to say `npm i` for all of these, which under npx would have added Rogen to the project.
+- Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.
+- `rogen init` in a Wally package leaves `*.project.json` out of `.gitignore`. Wally leaves out what `.gitignore` lists, so the published package had no project file.
+- `rogen init` stops over places in subfolders, such as `places/lobby/default.project.json`, and says to run it in each. Before, it mounted each place inside the new one.
+- When Studio deletes or renames a linked folder, `rogen syncback` removes the link, as Rojo does, instead of emptying the folder it points at. It also refuses a script with no name, and refuses deleting a `tree` node with no `$path`, as Rojo does.
+- A Rogen 1 project is told to run `rogen init`, also once Rogen 1 has built it. Before, `write`, `build` and `serve` read the built `default.project.json` as a plain Rojo project.
+- A project in another config's source paths that would put a DataModel inside the game gets a warning (`scan.nestedDataModel`) instead of advice to write it, and `rogen init` refuses to create one there. `rogen init` also refuses a project file Rojo can't parse instead of replacing it.
+- An `Int64` beyond 2^53 keeps its exact value, as in Rojo, and a property of `1e400` is an error. Before, the first was rounded and the second written as `null`.
+- `rogen write --watch` starts with the configs that load and picks up the others once they're fixed. Watch and serve no longer stop when a `.json` copy of a `.jsonc` config appears, or print an empty header when only a folder changes.
+- A failed Rojo run is reported against the `.rogen.json`, not the project file Rogen wrote, and Rojo's reason reaches the `details` of `rogen serve --json` and the GitHub Actions annotation.
+- `rogen check` given an instance path checks the file behind it instead of passing, and `rogen where` given one lists the files of that name before it suggests a folder for a new file. `where` is also much faster on large projects.
+- Agent setup: `rogen init --agent-hook` sets up the coding agent that runs it, `init` under an agent or in a pipe suggests `rogen serve --json` in the background, `init --dry-run` shows the routes and the project it lifts, `--json` included, `write` removes a second Rogen block from `AGENTS.md`, and the hook checks the whole project after a turn that only deleted files.
+- Diagnostics name their real cause: `route.unrouted` lists the route keys and spots a routing folder that nearly spells one, `tree.nodeClash` names the routing folder it leaves out, and `tree.runContextTarget` and `tree.mountClash` give their fix under each file.
+- The update check never holds a command more than two seconds, even when DNS doesn't answer, and shows no notice under Azure, Jenkins, TeamCity or Bamboo.
+- Smaller fixes to messages and help: a misspelled config name or `--no-` flag gets a better suggestion, commands and ports in messages can be pasted as they are, and the help examples run as written.
 
 ## [2.0.0-rc.3] - 2026-12-07
 

@@ -4,6 +4,7 @@ import { PathSet, toNative } from "../../base/path.js";
 import { Result, err, ok } from "../../base/result.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
+import { instanceKey } from "../roblox/roblox.js";
 import { PlacedLocation } from "../write/write-service.js";
 import { RojoCommandService } from "../runner/rojo-command-service.js";
 import { ServerMessage } from "../runner/rojo-server.js";
@@ -53,6 +54,7 @@ const TOO_LONG = /failed to create file `(?<file>[^`]+)`/;
 export interface RefusedNode {
 	readonly parent: string;
 	readonly child: string;
+	readonly path?: readonly string[];
 }
 
 const unsyncable = (kind: string): string =>
@@ -89,10 +91,6 @@ export class RojoSyncback {
 		});
 	}
 
-	/**
-	 * What Rojo's warning says about the children of `instance` that it
-	 * can't write as files, where it names them.
-	 */
 	static unwritableIn(
 		messages: readonly ServerMessage[],
 		instance: string
@@ -288,7 +286,10 @@ export class RojoSyncback {
 		const unwritable = this.unwritable(failure);
 		if (unwritable) return unwritable;
 		const refused = RojoSyncback.refusedNode(failure);
-		if (!refused) return failure;
+		return refused ? this.refusal(refused, layout) : failure;
+	}
+
+	refusal(refused: RefusedNode, layout: SyncbackLayout): Error {
 		const holds = ({ instancePath }: PlacedLocation, at: number) =>
 			instancePath[at] === refused.child &&
 			(at === 0 || instancePath[at - 1] === refused.parent);
@@ -304,7 +305,17 @@ export class RojoSyncback {
 					.map(({ source }) => toNative(source))
 			),
 		];
-		const gone = `${refused.parent}/${refused.child} is gone from the place`;
+		const instance = refused.path ??
+			layout.placed.flatMap((file) =>
+				file.instancePath
+					.map((_, at) =>
+						holds(file, at)
+							? file.instancePath.slice(0, at + 1)
+							: []
+					)
+					.filter((found) => found.length > 0)
+			)[0] ?? [refused.parent, refused.child];
+		const gone = `${instanceKey(instance)} is gone from the place`;
 		const advice =
 			files.length === 1
 				? `${gone}, but the tree of the config defines it. Delete ${toNative(files[0].source)}, then run syncback again.`

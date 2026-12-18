@@ -23,7 +23,7 @@ export interface AffectedChecks {
 
 const SHARED_SETUP =
 	/^(package(-lock)?\.json|tsconfig\.json|jest[\w.]*\.js|eslint\.config\.js|rokit\.toml)$/;
-const LINTED = /\.(ts|js|mjs|cjs)$/;
+const LINTED = /^(?!docs\/).*\.(ts|js|mjs|cjs)$/;
 const UNIT_INPUT = /^(src|scripts|bin)\/.*\.ts$/;
 const SNAPSHOT = /^(.*\/)__snapshots__\/(.+\.test\.ts)\.snap$/;
 const MODULE = /^src\/(?:commands|domain)\/([^/]+)\//;

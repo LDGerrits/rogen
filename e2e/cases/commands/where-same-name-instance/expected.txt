@@ -1,0 +1,34 @@
+$ rogen where ServerScriptService.Shop.Sever.Prices
+exit 0
+stdout:
+  ServerScriptService.Shop.Sever.Prices -> no file places it · a file has that name: src/Shop/Sever/Prices.luau places ReplicatedStorage/Shared/Shop/Sever/Prices · a new file goes in src/Shop/Sever/server/
+
+$ rogen where --json ServerScriptService.Shop.Sever.Prices
+exit 0
+stdout:
+  {
+    "locations": [
+      {
+        "config": "default.rogen.json",
+        "instance": "ServerScriptService.Shop.Sever.Prices",
+        "status": "noFile",
+        "folders": [
+          "<dir>/src/Shop/Sever/server"
+        ],
+        "sameName": [
+          {
+            "source": "<dir>/src/Shop/Sever/Prices.luau",
+            "instancePath": [
+              "ReplicatedStorage",
+              "Shared",
+              "Shop",
+              "Sever",
+              "Prices"
+            ]
+          }
+        ],
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": []
+  }

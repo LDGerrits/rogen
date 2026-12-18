@@ -1,0 +1,4 @@
+{
+	"steps": [["write"], ["write", "--json"], ["write", "--watch"], ["check"]],
+	"rojo": false
+}

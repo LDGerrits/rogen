@@ -62,13 +62,11 @@ export interface Copied {
 
 type CopySource = Pick<Copied, "mirror" | "target">;
 
-/** The scripts the place holds, with their source, by instance path. */
 export interface PlaceLayout {
 	readonly instances: readonly {
 		readonly names: readonly string[];
 		readonly bytes: Uint8Array;
 	}[];
-	/** The instances Rojo writes as a folder with an init script. */
 	readonly scripts: ReadonlySet<string>;
 }
 
@@ -154,6 +152,8 @@ export class MirrorWorkspace {
 			if (again.isErr())
 				return err(rojo.explain(again.error, this.layout));
 		}
+		const gone = this.goneTreeNode(said);
+		if (gone) return err(rojo.refusal(gone, this.layout));
 		await this.foldInitFiles(copied);
 		return ok({
 			copied,
@@ -161,6 +161,30 @@ export class MirrorWorkspace {
 			said,
 			skipped: [...refused, ...RojoSyncback.skipped(said)],
 		});
+	}
+
+	/**
+	 * A node of the config's own `tree` with no `$path`, whose folder in the
+	 * mirror Rojo removes: Rojo takes the folder for any other and removes it
+	 * without a word, where it refuses the node of a project file.
+	 */
+	private goneTreeNode(
+		said: readonly ServerMessage[]
+	): RefusedNode | undefined {
+		const { projectDir } = this.request.project;
+		const removed = RojoSyncback.listed(said, projectDir)
+			.filter(({ kind }) => kind === "remove")
+			.map(({ file }) => toPosix(file));
+		for (const [folder, instancePath] of this.mirror.treeFolders) {
+			const at = toPosix(path.resolve(projectDir, MIRROR, folder));
+			if (removed.includes(at))
+				return {
+					parent: instancePath[instancePath.length - 2],
+					child: instancePath[instancePath.length - 1],
+					path: instancePath,
+				};
+		}
+		return undefined;
 	}
 
 	/**
@@ -308,12 +332,6 @@ export class MirrorWorkspace {
 		);
 	}
 
-	/**
-	 * Whether Rogen leaves a file alone: Rojo reads no instance from it, or a
-	 * `globIgnorePaths` glob matches it. A route marker is Rogen's own, and so
-	 * is a file in `mounted`. A file that Rojo read anyway, because the plan
-	 * removes it by itself, is not left alone for its glob.
-	 */
 	isForeign(
 		file: string,
 		{
@@ -337,7 +355,6 @@ export class MirrorWorkspace {
 		);
 	}
 
-	/** A file Rojo would make an instance of, were no ignore glob to match it. */
 	isUnreadInstance(target: string): boolean {
 		const name = path.posix.basename(target);
 		return (
@@ -397,11 +414,6 @@ export class MirrorWorkspace {
 		}
 	}
 
-	/**
-	 * Takes a node Rojo refuses out of the project: one a route added that
-	 * the place lacks, or one for an instance that the project compiles, which
-	 * the plan then lists as removed.
-	 */
 	private async dropRefused({
 		parent,
 		child,
@@ -418,10 +430,18 @@ export class MirrorWorkspace {
 	}
 
 	/**
-	 * A name with a backslash, or one Rojo writes after a `.` or `..` that
-	 * is itself listed as written. A `$path` of a nested project may climb
-	 * out of the mirror too, but it leads to folders that already exist.
+	 * A file with a suffix and no name, which Rojo writes for an instance
+	 * named `""` and reads back as an instance named for the suffix.
 	 */
+	private static isNameless(file: string, rules: SyncRules): boolean {
+		const dir = path.dirname(file);
+		const probe = RojoFile.at(
+			path.join(dir, `x${path.basename(file)}`),
+			rules
+		);
+		return probe.kind !== undefined && probe.instanceName === "x";
+	}
+
 	private static isMisnamed(file: string, listed: ReadonlySet<string>) {
 		const names = file.split("/");
 		const climbs = Math.max(
@@ -455,13 +475,18 @@ export class MirrorWorkspace {
 		const listed = new Set(written);
 		for (const file of written) {
 			const parent = path.dirname(path.resolve(projectDir, file));
+			const at = path.resolve(projectDir, file);
 			if (
 				MirrorWorkspace.isMisnamed(file, listed) ||
+				MirrorWorkspace.isNameless(
+					at,
+					this.request.project.syncRules
+				) ||
 				!(
 					made.has(parent) ||
 					(await this.fileSystemService.isDirectory(parent))
 				) ||
-				(await this.replacesFolder(path.resolve(projectDir, file)))
+				(await this.replacesFolder(at))
 			)
 				return err(this.unwritable(file, dry.value));
 		}
@@ -493,12 +518,6 @@ export class MirrorWorkspace {
 			: `${folder} holds instances that share a name, or one with a name no file can have. Rename them`;
 	}
 
-	/**
-	 * Whether a model file stands for a folder of the project's files. Rojo
-	 * does that for any folder whose children share a name, and a plain
-	 * project follows it, but a routed project would lose its files, and a
-	 * route's own folder holds none.
-	 */
 	private async replacesFolder(file: string): Promise<boolean> {
 		const { project } = this.request;
 		const folder = file.replace(MODEL, "");

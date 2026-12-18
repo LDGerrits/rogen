@@ -5,6 +5,7 @@ import {
 	INSTALLS,
 	PLACES,
 	QUOTES,
+	QUOTES_HEAD,
 	ROUTES,
 	ROUTING,
 	WHY,
@@ -14,7 +15,7 @@ import {
 import { siteDescription, siteUrl, socials } from "./shared";
 
 const url = (href: string) => (href.startsWith("/") ? siteUrl + href : href);
-const heading = (head: Head) => `## ${head.title} ${head.muted}`;
+const heading = (head: Head) => `## ${head.title}`;
 const item = ({ title, text, href }: Item) =>
 	`### ${title}\n\n${text} [Learn more](${url(href)})`;
 
@@ -30,15 +31,15 @@ const CONFIG = JSON.stringify(
 
 // One feature laid out by side, then where each file lands under the routes above.
 const LAYOUT = `src/
-  inventory/
+  Inventory/
     client/
-      inventory-controller.luau
+      InventoryController.luau
     server/
-      inventory-service.luau
-    item-catalog.luau`;
-const TARGETS = `StarterPlayer/StarterPlayerScripts/inventory/inventory-controller
-ServerScriptService/inventory/inventory-service
-ReplicatedStorage/shared/inventory/item-catalog`;
+      InventoryService.luau
+    ItemCatalog.luau`;
+const TARGETS = `StarterPlayer/StarterPlayerScripts/Inventory/InventoryController
+ServerScriptService/Inventory/InventoryService
+ReplicatedStorage/Shared/Inventory/ItemCatalog`;
 
 /** The home page as Markdown, for agents and crawlers that read text. */
 export function homeMarkdown() {
@@ -84,11 +85,11 @@ ${heading(AGENTS)}
 
 ${AGENTS.items.map(item).join("\n\n")}
 
-## What developers say
+${heading(QUOTES_HEAD)}
 
-${QUOTES.map((q) => `> ${q.quote}\n>\n> ${q.author}, ${q.role}`).join("\n\n")}
+${QUOTES.map((q) => `> ${q.quote}\n>\n> ${q.author}, [${q.studio}](${q.url})`).join("\n\n")}
 
-## ${FAQ.title} ${FAQ.muted}
+${heading(FAQ)}
 
 ${FAQ.items.map(([question, answer]) => `### ${question}\n\n${answer}`).join("\n\n")}
 
@@ -107,6 +108,6 @@ With npm: \`${INSTALLS.npm.command}\`, then \`npx rogen init\`. [Installation gu
 - [Every docs page as one text file](${url("/llms-full.txt")})
 - [GitHub](${socials.github})
 - [Roblox DevForum thread](${socials.devforum})
-- [Discord](${socials.discord})
+- [Discord](${socials.discord}), where Rogen has a [thread](${socials.discordThread})
 `;
 }

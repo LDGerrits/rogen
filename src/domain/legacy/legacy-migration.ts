@@ -1,4 +1,5 @@
 import path from "path";
+import { stringifyJson } from "../../base/json.js";
 import { parse } from "../../base/jsonc.js";
 import { containsPosix } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
@@ -86,8 +87,6 @@ export class LegacyMigration implements ProjectMigration {
 		return ok(await new Migration(folder, files, found).run());
 	}
 
-	// A migration that stopped early sets the v1 config aside before it
-	// writes the v2 one.
 	private static async unfinished(
 		folder: string,
 		files: FileReader,
@@ -522,8 +521,7 @@ class Migration {
 		const same = this.configs
 			.slice(written)
 			.find(
-				(other) =>
-					JSON.stringify(other.config) === JSON.stringify(config)
+				(other) => stringifyJson(other.config) === stringifyJson(config)
 			);
 		if (same) {
 			this.warnings.push(

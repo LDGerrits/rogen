@@ -52,6 +52,20 @@ stdout:
         "diagnostics": []
       }
     ],
+    "routes": [
+      {
+        "config": "default.rogen.json",
+        "sourcePaths": [
+          "<dir>/src"
+        ],
+        "routes": {
+          "server": "ServerScriptService",
+          "client": "StarterPlayer/StarterPlayerScripts",
+          "shared": "ReplicatedStorage/Shared",
+          "*": "ReplicatedStorage/Shared"
+        }
+      }
+    ],
     "notes": [],
     "nextSteps": {
       "setup": [
@@ -59,10 +73,11 @@ stdout:
         "Run 'rogen plugin install' to install Rojo's Studio plugin."
       ],
       "run": [
-        "rogen serve"
+        "rogen serve --json"
       ],
       "edits": [
-        "Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing"
+        "Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
+        "'rogen serve' keeps running, so start it in the background."
       ]
     }
   }
