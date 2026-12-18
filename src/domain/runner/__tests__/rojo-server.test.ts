@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { LogLevel } from "../../../platform/log/log-service.js";
 import { RojoServer } from "../rojo-server.js";
 
@@ -99,6 +101,17 @@ describe("domain/runner/rojo-server", () => {
 			expect(RojoServer.logEnv(LogLevel.Trace).RUST_LOG("warn")).toBe(
 				"warn,librojo::web=debug"
 			);
+		});
+	});
+
+	describe("PINNED", () => {
+		it("should be the Rojo this repository's own rokit.toml pins, which CI tests against", () => {
+			const rokit = fs.readFileSync(
+				path.resolve(import.meta.dirname, "../../../../rokit.toml"),
+				"utf8"
+			);
+
+			expect(rokit).toContain(`"rojo-rbx/rojo@${RojoServer.PINNED}"`);
 		});
 	});
 });
