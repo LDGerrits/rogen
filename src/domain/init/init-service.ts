@@ -2,6 +2,7 @@ import { Disposable } from "../../base/disposable.js";
 import { Result } from "../../base/result.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { createDecorator } from "../../platform/instantiation/instantiation.js";
+import { PromptService } from "../../platform/prompt/prompt-service.js";
 import { PlannedFile } from "../toolchain/toolchain.js";
 import { PlannedMove, ProjectMigration } from "./project-migration.js";
 
@@ -103,6 +104,7 @@ export interface InitOptions {
 	readonly ask?: boolean;
 	readonly place?: string;
 	readonly choices?: InitChoices;
+	readonly prompts?: PromptService;
 }
 
 export interface InitService {

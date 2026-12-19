@@ -44,7 +44,7 @@ export const questionsOf = (
 	);
 
 export const reviewOf = (prompt: PromptService): ReviewPrompts =>
-	instantiationOf([PromptService, prompt]).createInstance(ReviewPrompts);
+	new ReviewPrompts(prompt);
 
 export const setupOf = (
 	directory: InitDirectory,
