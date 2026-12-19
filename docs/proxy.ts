@@ -17,15 +17,18 @@ export default function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL(result, request.nextUrl));
   }
 
+  // The same URL answers with Markdown by the Accept header, so a cache must
+  // keep the two apart.
+  const vary = { headers: { Vary: 'Accept' } };
   if (isMarkdownPreferred(request)) {
     if (request.nextUrl.pathname === '/') {
-      return NextResponse.rewrite(new URL('/index.md', request.nextUrl));
+      return NextResponse.rewrite(new URL('/index.md', request.nextUrl), vary);
     }
 
     const result = rewriteDocs(request.nextUrl.pathname);
 
     if (result) {
-      return NextResponse.rewrite(new URL(result, request.nextUrl));
+      return NextResponse.rewrite(new URL(result, request.nextUrl), vary);
     }
   }
 
