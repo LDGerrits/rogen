@@ -119,7 +119,7 @@ stdout:
         "rogen serve lobby --json"
       ],
       "edits": [
-        "See README.md for routes, the tree and adding a place.",
+        "README.md says where code goes and how to add a place.",
         "'rogen serve' keeps running, so start it in the background."
       ]
     }

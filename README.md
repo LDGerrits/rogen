@@ -8,10 +8,10 @@
 </p>
 <h1 align="center">Rogen</h1>
 <p align="center">
-	<strong>A Rojo superset that keeps each feature's server and client code in one folder.</strong>
+	<strong>Organize your game by feature.</strong>
 </p>
 <p align="center">
-	Rogen generates the Rojo project file from your file system, and sends each file to the right place in Studio.
+	A Rojo superset where each feature's code lives in one folder, from server to client. Rogen generates the Rojo project file from your file system, and sends each file to the right place in Studio.
 </p>
 <p align="center">
 	<a href="https://www.npmjs.com/package/@ldgerrits/rogen"><img alt="npm version" src="https://img.shields.io/npm/v/@ldgerrits/rogen/latest?style=flat-square&label=npm" /></a>
@@ -32,20 +32,13 @@
 
 ## Why Rogen?
 
-- **Organize by feature** — Everything a feature needs sits in one folder, from server to client, so you change or delete a feature in one place.
-- **Enforce boundaries** — Keep coupling low with a linter. Every path names its feature, so a [lint rule](https://rogen-roblox.vercel.app/docs/v2/linting) can stop one feature from requiring another.
-- **Multi-place games** — Write shared code once and use it in every place. When one place needs something different, add a file at the same path in that place's folder, and it replaces the shared one there.
-- **Still Rojo** — Rogen runs the Rojo commands you use, with the same flags. One tool, and nothing to relearn.
-
-## Made for coding agents
-
-When an agent works on a feature, everything it needs is in one folder, from server to client. It spends its context on your task instead of searching the codebase.
-
-Running several agents? Give each one a feature. A lint rule catches any agent that makes one feature require another, and there's no shared project file to conflict on. See [Working with agents](https://rogen-roblox.vercel.app/docs/v2/agents) to set them up.
+- **Organize by feature** — Everything a feature needs sits in one folder, so your game stays easy to read and change as it grows.
+- **Better multi-place workflow** — One shared folder for every place, and any place can override a file of it.
+- **Still Rojo** — Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.
 
 ## How it works
 
-`default.rogen.json` is a Rojo project file with `routes`. Its `tree` holds what folder names can't say, such as your packages:
+`default.rogen.json` is a Rojo project file with `routes`. It names a place in Studio for each route, and code that no route names goes to `*`. Its `tree` holds what folder names can't say, such as your packages:
 
 <!-- prettier-ignore -->
 ```json
@@ -66,7 +59,15 @@ Running several agents? Give each one a feature. A lint rule catches any agent t
 }
 ```
 
-A file goes where its [folder or `@` suffix](https://rogen-roblox.vercel.app/docs/v2/routing) says: `server/` and `@server` both mean ServerScriptService. Everything else goes to `*`, and a route you add, such as `"gui": "StarterGui"`, works the same way.
+Keep a feature's code in one folder. Split it into `client/`, `server/` and `shared/`, or [route single files by name](https://rogen-roblox.vercel.app/docs/v2/routing), as `@server` does. `rogen serve` writes `default.project.json` and starts Rojo, with the same flags as `rojo serve`. Press Connect in the Rojo plugin, and every script lands in its service, in a folder named after its feature.
+
+## Made for coding agents
+
+- **One feature, one folder** — An agent finds everything a feature needs in one folder, so it spends its context on your task, not on searching.
+- **Several agents at once** — Give each agent its own feature. They never edit the same project file, and a [lint rule](https://rogen-roblox.vercel.app/docs/v2/linting) stops one from reaching into another's feature.
+- **Rules in AGENTS.md** — `rogen init` adds a few rules to `AGENTS.md`, so an agent knows how to check its own changes.
+
+See [Working with agents](https://rogen-roblox.vercel.app/docs/v2/agents) to set them up.
 
 ## Installation
 
@@ -90,17 +91,17 @@ rogen check                # Print warnings and errors, and exit 1 on any
 
 ## FAQ
 
-#### Does Rogen replace Rojo?
+#### Can I use Argon or another sync tool?
 
-Yes and no. You run `rogen` instead of `rojo`, but Rojo still does the syncing and building underneath. Its Studio plugin stays installed too.
+Yes. `rogen write --watch` keeps `default.project.json` up to date as you work, so any tool that reads Rojo project files can serve it. [Other Tools](https://rogen-roblox.vercel.app/docs/v2/other-tools) covers Argon and the other tools around Rojo.
 
-#### Does Rogen work with Argon?
+#### Do I have to move my files?
 
-Yes, for syncing your files into Studio. Run `rogen write --watch` and serve with Argon. To bring Studio changes back, save the place and run `rogen syncback --input game.rbxl`. With Rojo, it's one command: `rogen serve` keeps the project file current and serves it. [Other Tools](https://rogen-roblox.vercel.app/docs/v2/other-tools) covers Argon and the other tools around Rojo.
+No. In a Rojo project, `rogen init` turns `default.project.json` into `default.rogen.json` and moves no files. Every script lands where Rojo put it, and you can move code into feature folders one feature at a time. See [Coming from Rojo](https://rogen-roblox.vercel.app/docs/v2/coming-from-rojo).
 
-#### Can I use Rogen in an existing Rojo project?
+#### Does it work with roblox-ts?
 
-Yes. Run `rogen init` to move it to Rogen. See [Coming from Rojo](https://rogen-roblox.vercel.app/docs/v2/coming-from-rojo).
+Yes. `rogen init --language roblox-ts` sets it up. Rogen routes by the files in `src`, and Rojo syncs the compiled files in `out`.
 
 ## Contributing
 

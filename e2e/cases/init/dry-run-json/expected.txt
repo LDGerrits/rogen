@@ -95,7 +95,7 @@ stdout:
         "rogen serve --json"
       ],
       "edits": [
-        "See README.md for routes and the tree.",
+        "README.md says where code goes.",
         "'rogen serve' keeps running, so start it in the background."
       ]
     }

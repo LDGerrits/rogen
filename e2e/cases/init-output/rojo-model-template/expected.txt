@@ -8,7 +8,7 @@ stdout:
   Next steps
     Run:
       rogen build -o "project.rbxmx"
-    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces.
+    Edit default.rogen.json; Rogen generates default.project.json from it.
   Wrote 3 files.
 
 written:

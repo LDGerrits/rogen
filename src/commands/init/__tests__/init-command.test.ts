@@ -187,7 +187,8 @@ describe("init command", () => {
 					setup: [],
 					run: ["npx rbxtsc -w", "rogen serve --json"],
 					edits: [
-						"Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing",
+						"Edit default.rogen.json; Rogen generates default.project.json from it.",
+						"How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
 						"'rogen serve' keeps running, so start it in the background.",
 					],
 				},
@@ -344,7 +345,7 @@ describe("init command", () => {
 				"info: Run:",
 				"info:   rogen serve --json",
 				"info: In Studio, press Connect in the Rojo plugin.",
-				"info: See README.md for routes and the tree.",
+				"info: README.md says where code goes.",
 				"info: 'rogen serve' keeps running, so start it in the background.",
 				"outro: Wrote 7 files.",
 			]);
@@ -1064,7 +1065,7 @@ describe("init command", () => {
 			await runInit(new MockPromptService({}), logService);
 
 			expect(logService.splashes).toHaveLength(1);
-			expect(logService.splashes[0]).toContain("▄███████████▄");
+			expect(logService.splashes[0]).toContain("▄████████████▄");
 			expect(logService.lines[0]).toBe("intro: rogen init");
 		});
 
@@ -1230,8 +1231,11 @@ describe("init command", () => {
 			expect((await readJson("default.project.json")).name).toBe(
 				"hand-written"
 			);
-			expect(logService.lines).toContain(
-				"info: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing"
+			expect(logService.lines).toEqual(
+				expect.arrayContaining([
+					"info: Edit default.rogen.json; Rogen generates default.project.json from it.",
+					"info: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+				])
 			);
 		});
 
