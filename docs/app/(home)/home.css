@@ -484,33 +484,6 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 		display: flex;
 	}
 }
-.home .hs-pause {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	height: 28px;
-	padding: 0 12px 0 10px;
-	border-radius: 99px;
-	font: 400 12px/1 var(--sans);
-	color: var(--ink-3);
-	box-shadow: inset 0 0 0 1px var(--line-2);
-	cursor: pointer;
-	transition:
-		color 0.2s var(--snap),
-		box-shadow 0.2s var(--snap);
-}
-.home .hs-pause svg {
-	width: 10px;
-	height: 10px;
-	fill: currentColor;
-}
-@media (hover: hover) and (pointer: fine) {
-	.home .hs-pause:hover {
-		color: var(--ink);
-		box-shadow: inset 0 0 0 1px var(--ink-3);
-	}
-}
-
 /* Roblox Studio, built as a real 1000×840 window and shrunk to fit */
 .home .hs-studio {
 	width: 1000px;
@@ -1301,10 +1274,8 @@ html:not([data-lang="ts"]) .home [data-only="ts"] {
 	display: flex;
 	gap: 16px;
 }
-@media (prefers-reduced-motion: no-preference) {
-	.home .hs {
-		animation: hs-rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
-	}
+.home .hs {
+	animation: hs-rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
 }
 @keyframes hs-rise {
 	from {
@@ -2777,44 +2748,6 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 	}
 	.home .cmd code {
 		font-size: 13.5px;
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.home *,
-	.home *::before,
-	.home *::after {
-		animation-duration: 0.01ms !important;
-		animation-delay: 0ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.01ms !important;
-		transition-delay: 0ms !important;
-	}
-	.home .rv {
-		transition: opacity 0.4s linear !important;
-	}
-	.home .rv.pending {
-		transform: none;
-	}
-	/* a step opening and closing is a small change that stays, as on Docker */
-	.home .sa-item .sa-body {
-		transition-duration: 0.4s, 0.15s !important;
-	}
-	.home .sa-item[data-open] .sa-body {
-		transition-duration: 0.4s, 0.3s !important;
-		transition-delay: 0s, 0.15s !important;
-	}
-	.home .sa-item button {
-		transition-duration: 0.3s !important;
-	}
-	.home .faq-mark::before,
-	.home .faq-mark::after {
-		transition-duration: 0.3s !important;
-	}
-	.home .sc-card {
-		transition-duration: 0.7s !important;
-	}
-	.home .sa-body > div {
-		transform: none;
 	}
 }
 @media (max-width: 999px) {

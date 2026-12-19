@@ -52,10 +52,6 @@ export function InstallCommand({ className = "" }: { className?: string }) {
 	const select = (next: Manager) => {
 		setManager(next);
 		clearTimeout(swapTimer.current);
-		if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setShown(next);
-			return;
-		}
 		swapTimer.current = setTimeout(() => setShown(next), 150);
 	};
 

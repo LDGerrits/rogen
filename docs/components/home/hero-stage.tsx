@@ -6,7 +6,6 @@ import {
 	useEffect,
 	useRef,
 	useState,
-	useSyncExternalStore,
 	type CSSProperties,
 	type ReactNode,
 	type RefObject,
@@ -36,21 +35,11 @@ const START: Scene = {
 	moved: false,
 	hit: false,
 };
-const END: Scene = {
-	typed: SUFFIX,
-	shown: SUFFIX,
-	rename: "",
-	focus: false,
-	moved: true,
-	hit: true,
-};
 
 const Stage = createContext<{
 	scene: Scene;
 	tree: RefObject<HTMLUListElement | null>;
 }>({ scene: START, tree: { current: null } });
-
-const noop = () => () => {};
 
 const depth = (d: number) => ({ "--d": d }) as CSSProperties;
 
@@ -515,28 +504,12 @@ export function HeroStage({
 	studio: ReactNode;
 }) {
 	const [scene, setScene] = useState(START);
-	const reduced = useSyncExternalStore(
-		noop,
-		() => matchMedia("(prefers-reduced-motion: reduce)").matches,
-		() => false
-	);
-	const hydrated = useSyncExternalStore(
-		noop,
-		() => true,
-		() => false
-	);
-	const [paused, setPaused] = useState(false);
 	const tree = useRef<HTMLUListElement>(null);
 	const stage = useRef<HTMLDivElement>(null);
-	const hold = useRef({ paused: false, hidden: false });
-
-	useEffect(() => {
-		hold.current.paused = paused;
-	}, [paused]);
+	const hold = useRef({ hidden: false });
 
 	useEffect(() => {
 		const root = stage.current!;
-		if (reduced) return;
 		let stopped = false;
 		const io = new IntersectionObserver(([e]) => {
 			hold.current.hidden = !e.isIntersecting;
@@ -552,8 +525,7 @@ export function HeroStage({
 			);
 		const wait = async (ms: number) => {
 			for (let t = 0; t < ms; t += 50) {
-				while (hold.current.paused || hold.current.hidden)
-					await sleep(100);
+				while (hold.current.hidden) await sleep(100);
 				await sleep(50);
 			}
 		};
@@ -637,9 +609,9 @@ export function HeroStage({
 			stopped = true;
 			io.disconnect();
 		};
-	}, [reduced]);
+	}, []);
 
-	const shown = reduced ? END : scene;
+	const shown = scene;
 
 	return (
 		<Stage.Provider value={{ scene: shown, tree }}>
@@ -648,42 +620,6 @@ export function HeroStage({
 					{children}
 					<div className="hs-ctl in-3">
 						<LangSwitch className="langs-hero" />
-						{hydrated && !reduced && (
-							<button
-								type="button"
-								className="hs-pause"
-								aria-label={
-									paused
-										? "Play the animation"
-										: "Pause the animation"
-								}
-								onClick={() => setPaused((p) => !p)}
-							>
-								<svg viewBox="0 0 10 10" aria-hidden="true">
-									{paused ? (
-										<path d="M2 1l7 4-7 4z" />
-									) : (
-										<>
-											<rect
-												x="1.5"
-												y="1"
-												width="2.4"
-												height="8"
-												rx=".6"
-											/>
-											<rect
-												x="6.1"
-												y="1"
-												width="2.4"
-												height="8"
-												rx=".6"
-											/>
-										</>
-									)}
-								</svg>
-								{paused ? "Play" : "Pause"}
-							</button>
-						)}
 					</div>
 				</div>
 				<div className="hs">

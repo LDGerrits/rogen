@@ -94,14 +94,13 @@ export function Routing() {
 	// The step whose card crosses the middle of the screen opens, and its
 	// scene plays the first time it does.
 	useEffect(() => {
-		const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 		const io = new IntersectionObserver(
 			(entries) =>
 				entries.forEach((e) => {
 					if (!e.isIntersecting) return;
 					const i = cards.current.indexOf(e.target as HTMLElement);
 					setActive(i);
-					if (reduce.matches || played.current.has(i)) return;
+					if (played.current.has(i)) return;
 					played.current.add(i);
 					scenes.current[i]?.play();
 				}),
@@ -112,10 +111,9 @@ export function Routing() {
 	}, []);
 
 	const go = (i: number) => {
-		const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 		cards.current[i]?.scrollIntoView({
 			block: "center",
-			behavior: reduce ? "auto" : "smooth",
+			behavior: "smooth",
 		});
 	};
 
