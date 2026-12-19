@@ -3626,9 +3626,12 @@ describe("CoreInitService", () => {
 
 			const result = await serviceFor().write(await planned(), onWritten);
 
-			expect((result as ResultError<Error>).error.message).toBe(
-				"Failed to write src/.gitkeep: disk full"
-			);
+			expect(
+				(result as ResultError<Error>).error.message.replaceAll(
+					"\\",
+					"/"
+				)
+			).toBe("Failed to write src/.gitkeep: disk full");
 			expect(onWritten).not.toHaveBeenCalled();
 		});
 

@@ -1556,7 +1556,7 @@ describe("where command", () => {
 			const result = await pipe("ReplicatedStorage.Lib:3: boom");
 
 			expect(result.isOk()).toBe(true);
-			expect(text()).toBe("lib/init.luau:3: boom");
+			expect(text().replaceAll("\\", "/")).toBe("lib/init.luau:3: boom");
 			expect(logService.texts("warn")).toEqual([]);
 		});
 
@@ -1572,7 +1572,7 @@ describe("where command", () => {
 			);
 
 			expect(result.isOk()).toBe(true);
-			expect(text()).toBe(
+			expect(text().replaceAll("\\", "/")).toBe(
 				"ServerScriptService.Inventory:2: x\nsrc/Inventory/Server/Save.luau:3: y"
 			);
 			expect(logService.texts("warn")).toEqual([]);

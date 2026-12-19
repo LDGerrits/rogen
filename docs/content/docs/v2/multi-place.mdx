@@ -78,7 +78,7 @@ mkdir src/match && touch src/match/.gitkeep
 
 ## Move Rojo Places
 
-A Rojo game with places has a project file for each, such as `lobby.project.json`. With no `default.project.json` beside them, `rogen init` lifts each place into its own config, `lobby.rogen.json` from `lobby.project.json`, and checks that each builds what Rojo builds.
+A Rojo game with places has a project file for each, such as `lobby.project.json`. With no `default.project.json` beside them, `rogen init` lifts each place into its own config, `lobby.rogen.json` from `lobby.project.json`.
 
 Beside a `default.project.json`, `init` lifts only that one and leaves the others alone. To move one of them, copy its project file to `lobby.rogen.json`, add `sourcePaths` and `routes` as above, and remove the tree nodes that mount those source paths. `rogen write lobby` then writes `lobby.project.json`.
 
@@ -105,7 +105,7 @@ With `--language roblox-ts`, each place also gets a tsconfig that compiles the s
 }
 ```
 
-Keep `rootDir` at `src`, which holds both source paths, so the compiled files keep their folders. The root `tsconfig.json` holds the shared options and lists each place under `references`, so the editor checks a file against its own place. Rogen also reads each place's tsconfig, the one whose `outDir` is the place's `compiledPath`. A shared file that its `include` and `exclude` leave out, such as a test for another place, is left out of that place's project too.
+Keep `rootDir` at `src` so the compiled files keep their folders. The root `tsconfig.json` holds the shared options and lists each place under `references`, so the editor checks a file against its own place.
 
 To add a place, after copying the config as above:
 
@@ -113,4 +113,4 @@ To add a place, after copying the config as above:
 2. Copy `tsconfig.lobby.json` to `tsconfig.match.json` and change each `lobby` in it to `match`.
 3. Add `{ "path": "./tsconfig.match.json" }` to the `references` in `tsconfig.json`.
 4. Run `rogen write match` to write `match.project.json`, which `rbxtsc` reads.
-5. Add ` && rbxtsc -p tsconfig.match.json` to the `build` script in `package.json`. `rbxtsc -w` runs until you stop it, so watch the new place from a terminal of its own with `npx rbxtsc -w -p tsconfig.match.json`.
+5. Add ` && rbxtsc -p tsconfig.match.json` to the `build` script in `package.json`, and watch the place from a terminal of its own with `npx rbxtsc -w -p tsconfig.match.json`.

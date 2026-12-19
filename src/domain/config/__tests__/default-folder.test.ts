@@ -60,16 +60,17 @@ describe("DefaultFolder", () => {
 	describe("when a copy with the other extension appears", () => {
 		it("should keep listing the config it started with", async () => {
 			await fs.writeFile("/repo/default.rogen.jsonc", "{}");
+			const [started] = await discovery.defaultConfigs("/repo");
 			const folder = new DefaultFolder(
 				"/repo",
 				discovery,
 				"configured",
-				"/repo/default.rogen.jsonc"
+				started
 			);
 
 			await fs.writeFile("/repo/default.rogen.json", "{}");
 
-			expect(await folder.list()).toEqual(["/repo/default.rogen.jsonc"]);
+			expect(await folder.list()).toEqual([started]);
 		});
 
 		it("should list the copy once the config it had is gone", async () => {
