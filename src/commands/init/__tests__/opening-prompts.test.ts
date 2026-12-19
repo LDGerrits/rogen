@@ -57,6 +57,22 @@ describe("OpeningPrompts", () => {
 		}
 	);
 
+	it("should cut the opening short on any other key, and still ask", async () => {
+		const real = new MockPromptService([true]);
+		let signalled: boolean | undefined;
+		const prompts = new OpeningPrompts(
+			async (signal) => {
+				real.keyPress.abort();
+				signalled = signal.aborted;
+			},
+			real,
+			new MockLifecycleService()
+		);
+
+		expect(await prompts.view.confirm({ message: "Go?" })).toBe(true);
+		expect(signalled).toBe(true);
+	});
+
 	it("should hold the keys and report the terminal as the real prompts do", () => {
 		const real = new MockPromptService([], false);
 		const prompts = new OpeningPrompts(

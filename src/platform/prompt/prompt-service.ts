@@ -26,10 +26,12 @@ export interface SelectPromptOptions<T extends string> extends PromptDetails {
 
 export interface KeyHold extends Disposable {
 	readonly cancelled: AbortSignal;
+	readonly pressed: AbortSignal;
 }
 
 export const NullKeyHold: KeyHold = Object.freeze({
 	cancelled: new AbortController().signal,
+	pressed: new AbortController().signal,
 	[Symbol.dispose]: () => {},
 });
 
