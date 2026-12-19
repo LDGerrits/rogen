@@ -195,11 +195,11 @@ export class CarriedProject implements SetupProject {
 			builder.addEdit(
 				`${tree.from} built ${this.processedPath} before, and now builds ${joinedWithAnd(this.code.sourcePaths)}, which Darklua hasn't processed. Build releases with 'rogen build ${PROCESSED_OUTPUT}'.`
 			);
-		builder.addEdit(
-			this.takesRoutes
-				? `${code.configEdit} Routes and the tree: ${DOCS_URL}/routing`
-				: code.configEdit
-		);
+		builder.addEdit(code.configEdit);
+		if (this.takesRoutes)
+			builder.addEdit(
+				`How folders decide where code goes: ${DOCS_URL}/routing`
+			);
 		if (tree.kind === "lift" && !this.takesRoutes) {
 			builder.addRun(
 				BUILD_COMMANDS[this.kind === "plugin" ? "plugin" : "model"](

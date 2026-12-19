@@ -9,7 +9,8 @@ stdout:
       rogen serve --json
     In Studio, press Connect in the Rojo plugin.
     Add *.project.json to .gitignore: Rogen writes those files, and they change with the tree. A clone runs 'rogen write' to make them.
-    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
+    Edit default.rogen.json; Rogen generates default.project.json from it.
+    How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
     'rogen serve' keeps running, so start it in the background.
   Wrote 3 files.
 

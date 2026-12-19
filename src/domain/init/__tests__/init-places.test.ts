@@ -119,7 +119,8 @@ describe("init for a multi-place game", () => {
 
 			expect(fileOf(planned, "README.md")).toBeUndefined();
 			expect(planned.nextSteps.edits).toEqual([
-				"Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/multi-place",
+				"Edit lobby.rogen.json; Rogen generates lobby.project.json from it.",
+				"How places share code: https://rogen-roblox.vercel.app/docs/v2/multi-place",
 			]);
 		});
 
@@ -137,7 +138,7 @@ describe("init for a multi-place game", () => {
 
 			expect(planned.nextSteps.run).toEqual(["rogen serve lobby"]);
 			expect(planned.nextSteps.edits).toEqual([
-				"See README.md for routes, the tree and adding a place.",
+				"README.md says where code goes and how to add a place.",
 			]);
 		});
 
@@ -388,7 +389,7 @@ describe("init for a multi-place game", () => {
 			const result = await planned();
 
 			expect(result.nextSteps.edits).toEqual([
-				"See README.md for routes, the tree and adding a place.",
+				"README.md says where code goes and how to add a place.",
 			]);
 		});
 

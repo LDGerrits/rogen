@@ -69,9 +69,12 @@ export class MigrationSetup implements Setup<MigrationChoices> {
 		builder.addEdit(...migrated.edits);
 		if (choices.projectFilesHint) builder.addEdit(choices.projectFilesHint);
 		const files = migrated.configs.map(({ fileName }) => fileName);
-		builder.addEdit(
-			`Edit ${joinedWithAnd(files)}, not ${joinedWithAnd(files.map(MigrationSetup.projectFileOf))}, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.`
-		);
+		if (files.length > 0)
+			builder.addEdit(
+				files.length > 1
+					? `Edit ${joinedWithAnd(files)}; Rogen generates their project files from them.`
+					: `Edit ${files[0]}; Rogen generates ${MigrationSetup.projectFileOf(files[0])} from it.`
+			);
 		const tracked = files
 			.map(MigrationSetup.projectFileOf)
 			.filter((file) => this.directory.tracks(file));

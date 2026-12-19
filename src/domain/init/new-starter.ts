@@ -105,11 +105,17 @@ export class NewStarter implements SetupProject {
 		const wroteReadme = writes.files.some(
 			({ fileName }) => fileName === "README.md"
 		);
-		builder.addEdit(
-			wroteReadme
-				? `See README.md for ${places ? "routes, the tree and adding a place" : "routes and the tree"}.`
-				: `${code.configEdit} Routes and the tree: ${DOCS_URL}/${places ? "multi-place" : "routing"}`
-		);
+		if (wroteReadme)
+			builder.addEdit(
+				`README.md says where code goes${places ? " and how to add a place" : ""}.`
+			);
+		else
+			builder.addEdit(
+				code.configEdit,
+				places
+					? `How places share code: ${DOCS_URL}/multi-place`
+					: `How folders decide where code goes: ${DOCS_URL}/routing`
+			);
 		builder.addRun(...(compiler ? [compiler.compileCommand] : []));
 		builder.addServe(NewStarter.serveCommand(places));
 	}

@@ -12,7 +12,7 @@ stdout:
     Run:
       rogen serve --json
     In Studio, press Connect in the Rojo plugin.
-    See README.md for routes and the tree.
+    README.md says where code goes.
     'rogen serve' keeps running, so start it in the background.
   Wrote 7 files.
 

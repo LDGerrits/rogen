@@ -10,7 +10,8 @@ exports[`CoreInitService plans init/agent-claude-md-linked-to-agents-md should p
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 6 lines
 + file AGENTS.md (added to the file there) -> 76220b37
@@ -30,7 +31,8 @@ exports[`CoreInitService plans init/agent-claude-md-only should plan 1`] = `
 +   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 6 lines
 + file CLAUDE.md (added to the file there) -> 76220b37
@@ -50,7 +52,8 @@ exports[`CoreInitService plans init/agent-file-append should plan 1`] = `
 +   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 6 lines
 + file AGENTS.md (added to the file there) -> 76220b37
@@ -71,7 +74,8 @@ exports[`CoreInitService plans init/agent-file-not-utf8 should plan 1`] = `
 +   Left AGENTS.md alone: it isn't valid UTF-8, and init would replace what it can't read. Convert it to UTF-8, then run 'rogen init --agent-rules'.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 6 lines
 + file default.rogen.json -> 8a71c581"
@@ -103,7 +107,8 @@ exports[`CoreInitService plans init/agent-hook-no-coding-agent should plan 1`] =
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -132,7 +137,8 @@ exports[`CoreInitService plans init/agent-hook-opt-in should plan 1`] = `
 +   Claude Code and Codex are in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when they end their turn.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -152,7 +158,8 @@ exports[`CoreInitService plans init/agent-hook-settings-not-json should plan 1`]
 +   .claude/settings.json isn't plain JSON, so it was left alone. Fix it, then run 'rogen init --agent-hook' to add the hook: https://rogen-roblox.vercel.app/docs/v2/agents
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -171,7 +178,8 @@ exports[`CoreInitService plans init/agent-link-broken should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -194,7 +202,8 @@ exports[`CoreInitService plans init/code-errors-stop-the-project-file should pla
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -220,7 +229,8 @@ exports[`CoreInitService plans init/code-outside-source-path should plan 1`] = `
 +     game and lib hold code outside the source paths and mounts, so it is not placed. Move it into src, or add its folder to "sourcePaths".
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
 @@ after file .gitignore -> 76805639
 - 4 lines
@@ -272,7 +282,8 @@ exports[`CoreInitService plans init/git-init-fails should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -297,7 +308,8 @@ exports[`CoreInitService plans init/hand-written-project should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -371,7 +383,8 @@ exports[`CoreInitService plans init/lift-asset-folder-not-processed-output shoul
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -405,7 +418,8 @@ exports[`CoreInitService plans init/lift-code-folder should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -439,7 +453,8 @@ exports[`CoreInitService plans init/lift-dot-mount should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -479,7 +494,8 @@ exports[`CoreInitService plans init/lift-feature-folders should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -510,7 +526,8 @@ exports[`CoreInitService plans init/lift-flags-places-kind-sample should plan 1`
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -544,7 +561,8 @@ exports[`CoreInitService plans init/lift-mount-settings should plan 1`] = `
 +     Workspace/Map mounted all of src, which holds src/props too. Rogen routes it only to Workspace/Level/Props, so a require through Workspace/Map breaks. Check with 'rogen where src/props'.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -575,7 +593,8 @@ exports[`CoreInitService plans init/lift-nested-route-named-folder should plan 1
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -606,7 +625,8 @@ exports[`CoreInitService plans init/lift-one-side-folder should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -637,7 +657,8 @@ exports[`CoreInitService plans init/lift-package-mount-already-in-tree should pl
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -672,7 +693,8 @@ exports[`CoreInitService plans init/lift-refuses-nested-project-file-mount shoul
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> cec16d48
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -702,7 +724,8 @@ exports[`CoreInitService plans init/lift-refuses-remounted-folder should plan 1`
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 3f7f4fd2
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -740,7 +763,8 @@ exports[`CoreInitService plans init/lift-roblox-ts-root-dir should plan 1`] = `
 +   run: npx rbxtsc -w
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -771,7 +795,8 @@ exports[`CoreInitService plans init/lift-settings-dropped should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -804,7 +829,8 @@ exports[`CoreInitService plans init/lift-single-init-folder-mount should plan 1`
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -836,7 +862,8 @@ exports[`CoreInitService plans init/lift-top-folders should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
 @@ after file .gitignore -> 76805639
 - 4 lines
@@ -868,7 +895,8 @@ exports[`CoreInitService plans init/lift-unmounted-and-unroutable-mounts should 
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 3f7f4fd2
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -901,7 +929,8 @@ exports[`CoreInitService plans init/lift-unmounted-skips-ignored-and-syncback sh
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -941,7 +970,8 @@ exports[`CoreInitService plans init/lifted-project-packages should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -980,7 +1010,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 3237364a
 == check
@@ -1017,7 +1047,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 78761138
 == check
@@ -1055,7 +1085,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json and dist.rogen.json, not default.project.json and dist.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json and dist.rogen.json; Rogen generates their project files from them.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> b45204ef
 file dist.rogen.json -> 697d4697
@@ -1116,7 +1146,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 7d16fff4
 == check
@@ -1159,7 +1189,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 994ae1ac
 == check
@@ -1200,7 +1230,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 5e8ed5ec
 == check
@@ -1248,7 +1278,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> a28a2707
 == check
@@ -1286,7 +1316,7 @@ next steps:
   run: rogen serve a
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit a.rogen.json, not a.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit a.rogen.json; Rogen generates a.project.json from it.
 file AGENTS.md -> fe6eea75
 file a.rogen.json -> 994ae1ac
 == check
@@ -1338,7 +1368,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 994ae1ac
 == check
@@ -1379,7 +1409,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1 and other.rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 994ae1ac
 == check
@@ -1428,7 +1458,8 @@ exports[`CoreInitService plans init/non-interactive should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1454,7 +1485,8 @@ exports[`CoreInitService plans init/other-project-files-left-alone should plan 1
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 40f6d6b2
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -1494,7 +1526,8 @@ exports[`CoreInitService plans init/places-flag-refused-beside-a-place should pl
 @@ after   directory: (here)
 - 2 lines
 +   run: rogen serve lobby
-+   edit: Edit lobby.rogen.json, not lobby.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit lobby.rogen.json; Rogen generates lobby.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
 @@ after file .gitignore -> 76805639
 - 4 lines
@@ -1526,7 +1559,8 @@ exports[`CoreInitService plans init/places-flag-refused-with-rojo-template shoul
 +   src is laid out as Rojo's place template, so default.rogen.json places its folders where the project file of 'rojo init' does.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1557,7 +1591,8 @@ exports[`CoreInitService plans init/roblox-ts-compiler-in-dev-dependencies shoul
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1580,7 +1615,8 @@ exports[`CoreInitService plans init/roblox-ts-default-out-dir should plan 1`] = 
 +   run: npx rbxtsc -w
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -1626,7 +1662,8 @@ exports[`CoreInitService plans init/roblox-ts-starter-existing-project should pl
 +   run: npx rbxtsc -w
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
@@ -1665,7 +1702,8 @@ exports[`CoreInitService plans init/rojo-deeper-mount should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1758,7 +1796,8 @@ exports[`CoreInitService plans init/rojo-places-lifted should plan 1`] = `
 - 2 lines
 +   run: rogen serve arena
 +   edit: Serve another place from a second terminal, with its own --port: 'rogen serve lobby --port 34873'.
-+   edit: Edit arena.rogen.json and lobby.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit arena.rogen.json and lobby.rogen.json; Rogen generates their project files from them.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1793,7 +1832,8 @@ exports[`CoreInitService plans init/rojo-root-dir-mount should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1828,7 +1868,8 @@ exports[`CoreInitService plans init/routing-luau should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1856,7 +1897,8 @@ exports[`CoreInitService plans init/routing-roblox-ts should plan 1`] = `
 +   run: npx rbxtsc -w
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -1877,7 +1919,8 @@ exports[`CoreInitService plans init/sample-flag-refused-with-code should plan 1`
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -1911,7 +1954,7 @@ notes:
 next steps:
   directory: (here)
   run: rogen serve
-  edit: See README.md for routes and the tree.
+  edit: README.md says where code goes.
 file .gitignore -> 76805639
 file src/Greeter/shared/Greeting.luau -> 945470c8
 file src/Greeter/server/Greeter.server.luau -> d969f06a
@@ -1958,7 +2001,8 @@ exports[`CoreInitService plans init/service-folders-at-root should plan 1`] = `
 +   Added Packages at ReplicatedStorage/Packages to default.rogen.json.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
@@ -1981,7 +2025,8 @@ exports[`CoreInitService plans init/service-folders-in-src should plan 1`] = `
 +   src/ReplicatedStorage, src/ServerScriptService, src/ServerStorage and src/StarterPlayer/StarterPlayerScripts are named after the services they go in, so default.rogen.json places each there.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2012,7 +2057,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 994ae1ac
 == check
@@ -2047,7 +2092,8 @@ exports[`CoreInitService plans init/tool-probes-lift should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2070,7 +2116,8 @@ exports[`CoreInitService plans init/tool-probes-new-project should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2093,7 +2140,8 @@ exports[`CoreInitService plans init/tsconfig-extends-and-files should plan 1`] =
 +   run: npx rbxtsc -w
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2117,7 +2165,8 @@ exports[`CoreInitService plans init/tsconfig-not-json should plan 1`] = `
 +   run: npx rbxtsc -w
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> d320679a
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2134,7 +2183,8 @@ exports[`CoreInitService plans init/wally should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2155,7 +2205,8 @@ exports[`CoreInitService plans init/wally-dev-packages should plan 1`] = `
 +   game
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2187,7 +2238,8 @@ exports[`CoreInitService plans init-output/case-rename-note should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2208,7 +2260,8 @@ exports[`CoreInitService plans init-output/gitignore-keeps-hand-written-project-
 +   Left alone: test.project.json. Rojo runs a plain project file as it is.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> fbccf885
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2250,7 +2303,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 994ae1ac
 == check
@@ -2293,7 +2346,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 994ae1ac
 == check
@@ -2334,7 +2387,8 @@ exports[`CoreInitService plans init-output/left-out-routes should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2368,7 +2422,8 @@ exports[`CoreInitService plans init-output/lift-comments-dropped should plan 1`]
 +     default.rogen.json keeps 0 of the 3 comments of default.project.json, and init writes default.project.json over it, so the others are lost. 'rogen init --dry-run' shows this first.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2400,7 +2455,8 @@ exports[`CoreInitService plans init-output/lift-gitignore-without-project-files 
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
 + file .gitignore (added to the file there) -> c4b3000b
 @@ after file AGENTS.md -> fe6eea75
@@ -2431,7 +2487,8 @@ exports[`CoreInitService plans init-output/lift-package-folders-not-installed sh
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2462,7 +2519,8 @@ exports[`CoreInitService plans init-output/lift-tracked-project-file should plan
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file src/.gitkeep -> e9823a76
 @@ after file .gitignore -> 76805639
 - 4 lines
@@ -2498,7 +2556,8 @@ exports[`CoreInitService plans init-output/lifted-darklua should plan 1`] = `
 - 2 lines
 +   run: rogen serve dist
 +   edit: default.project.json built build before, and now builds src, which Darklua hasn't processed. Build releases with 'rogen build dist'.
-+   edit: Edit default.rogen.json and dist.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json and dist.rogen.json; Rogen generates their project files from them.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2530,7 +2589,8 @@ exports[`CoreInitService plans init-output/lifted-project should plan 1`] = `
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2553,7 +2613,8 @@ exports[`CoreInitService plans init-output/luau should plan 1`] = `
 - 2 lines
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2589,7 +2650,7 @@ next steps:
   run: rogen serve
   edit: Run 'rogen check' and fix what it reports.
   edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-  edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+  edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 file AGENTS.md -> fe6eea75
 file default.rogen.json -> 79d966dc
 == check
@@ -2614,7 +2675,8 @@ exports[`CoreInitService plans init-output/release-config-with-test-runner shoul
 +   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json and release.rogen.json, not their project files, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json and release.rogen.json; Rogen generates their project files from them.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2637,7 +2699,8 @@ exports[`CoreInitService plans init-output/roblox-ts should plan 1`] = `
 +   run: npx rbxtsc -w
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 01dbfca3
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2669,7 +2732,7 @@ exports[`CoreInitService plans init-output/rojo-model-template should plan 1`] =
 @@ after   directory: (here)
 - 7 lines
 +   run: rogen build -o "project.rbxmx"
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces.
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 + file .gitignore -> e5988e21
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2699,7 +2762,8 @@ exports[`CoreInitService plans init-output/rojo-place-template should plan 1`] =
 +   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2735,7 +2799,7 @@ exports[`CoreInitService plans init-output/rojo-plugin-template should plan 1`] 
 @@ after   directory: (here)
 - 7 lines
 +   run: rogen build -p "project.rbxm"
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces.
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
 + file .gitignore -> b25fbc28
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2760,7 +2824,8 @@ exports[`CoreInitService plans init-output/rojo-template-folders-without-project
 +   src is laid out as Rojo's place template, so default.rogen.json places its folders where the project file of 'rojo init' does.
 @@ after   run: rogen serve
 - 1 line
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 @@ after file .gitignore -> 76805639
 - 4 lines
 @@ after file AGENTS.md -> fe6eea75
@@ -2778,7 +2843,8 @@ exports[`CoreInitService plans init-output/tracked-folders-not-ignored should pl
 - 2 lines
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
@@ -2798,7 +2864,8 @@ exports[`CoreInitService plans init-output/wally-not-installed should plan 1`] =
 +   Didn't mount Packages, since it isn't installed. Once you run wally install, mount it at ReplicatedStorage/Packages.
 @@ after   run: rogen serve
 - 6 lines
-+   edit: Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Routes and the tree: https://rogen-roblox.vercel.app/docs/v2/routing
++   edit: Edit default.rogen.json; Rogen generates default.project.json from it.
++   edit: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
 + file .gitignore -> 059ae02f
 @@ after file AGENTS.md -> fe6eea75
 - 1 line
