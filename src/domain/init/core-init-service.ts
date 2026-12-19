@@ -179,10 +179,14 @@ export class CoreInitService implements InitService {
 	async plan(
 		options: InitOptions = {}
 	): Promise<Result<InitPlan | undefined, Error>> {
-		const { ask = true, choices = {} } = options;
+		const {
+			ask = true,
+			choices = {},
+			prompts = this.promptService,
+		} = options;
 		const read = await this.read(options);
 		if (read.isErr()) return read;
-		if (!(ask && this.promptService.isInteractive))
+		if (!(ask && prompts.isInteractive))
 			return this.planWithin(
 				read.value,
 				this.instantiationService.createInstance(
@@ -192,31 +196,35 @@ export class CoreInitService implements InitService {
 					undefined
 				)
 			);
-		const prompts = this.instantiationService.createInstance(ReviewPrompts);
+		const review = new ReviewPrompts(prompts);
 		let shown: { plan: InitPlan; customizable: boolean } | undefined;
 		let mode: ReviewMode = "quick";
 		for (;;) {
-			prompts.begin(mode);
+			review.begin(mode);
 			const planned = await this.planWithin(
 				read.value,
 				this.instantiationService.createInstance(
 					InitQuestions,
 					true,
 					choices,
-					prompts
+					review
 				)
 			);
 			if (planned.isErr()) return planned;
 			if (planned.value) {
-				if (prompts.asked === 0 && planned.value.moves.length === 0)
+				if (review.asked === 0 && planned.value.moves.length === 0)
 					return planned;
 				shown = {
 					plan: planned.value,
-					customizable: prompts.customizable > 0,
+					customizable: review.customizable > 0,
 				};
-			} else if (shown) prompts.undo();
+			} else if (shown) review.undo();
 			else return planned;
-			const verdict = await this.accepted(shown.plan, shown.customizable);
+			const verdict = await this.accepted(
+				prompts,
+				shown.plan,
+				shown.customizable
+			);
 			if (verdict === "yes") return ok({ ...shown.plan, reviewed: true });
 			if (verdict === "cancel") return ok(undefined);
 			mode = "customize";
@@ -224,17 +232,18 @@ export class CoreInitService implements InitService {
 	}
 
 	private accepted(
+		prompts: PromptService,
 		plan: InitPlan,
 		customizable: boolean
 	): Promise<"yes" | "customize" | "cancel" | undefined> {
-		return this.promptService
+		return prompts
 			.select<"yes" | "customize" | "cancel">({
 				message: QUESTIONS[plan.action],
 				description: InitSummary.lines(
 					plan,
 					Math.min(
 						SUMMARY_WIDTH,
-						this.promptService.detailWidth ?? SUMMARY_WIDTH
+						prompts.detailWidth ?? SUMMARY_WIDTH
 					)
 				).join("\n"),
 				choices: [

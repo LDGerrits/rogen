@@ -16,9 +16,6 @@ import {
 import { CommandLine, JsonOption } from "../../platform/environment/args.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
-import { PromptService } from "../../platform/prompt/prompt-service.js";
-import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
-import { DisposableStore } from "../../base/disposable.js";
 import { ServicesAccessor } from "../../platform/instantiation/instantiation.js";
 import {
 	InitJsonLog,
@@ -26,6 +23,7 @@ import {
 	InitReporter,
 	initDocumentShape,
 } from "./init-log.js";
+import { OpeningPrompts } from "./opening-prompts.js";
 
 const InitOptions = [
 	{
@@ -172,31 +170,19 @@ registerCommand(
 			);
 			const ask = !line.options["non-interactive"] && !line.options.json;
 
-			const promptService = accessor.get(PromptService);
-			const asking = ask && promptService.isInteractive;
-			if (asking) {
-				const store = new DisposableStore();
-				const keys = store.add(promptService.holdKeys());
-				const shutdown = this.untilShutdown(
-					accessor.get(LifecycleService),
-					store
-				);
-				try {
-					await log.welcome(
-						AbortSignal.any([keys.cancelled, shutdown])
-					);
-				} finally {
-					store[Symbol.dispose]();
-				}
-				if (keys.cancelled.aborted || shutdown.aborted)
-					return err(new CancelledError("init cancelled."));
-			}
+			const opening = ask
+				? instantiationService.createInstance(
+						OpeningPrompts,
+						(signal: AbortSignal) => log.welcome(signal)
+					)
+				: undefined;
 			const planned = await initService.plan({
 				ask,
 				place: line.positionals[0],
 				choices: choicesOf(line.options),
+				prompts: opening?.view,
 			});
-			if (!asking) {
+			if (!opening?.opened) {
 				if (planned.isErr() && planned.error instanceof UsageError)
 					return planned;
 				log.intro();

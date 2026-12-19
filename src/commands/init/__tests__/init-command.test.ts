@@ -1124,6 +1124,79 @@ describe("init command", () => {
 		});
 
 		it.each([
+			["the folder is a file", ["game"], {}, () => write("game")],
+			[
+				"an earlier migration stopped half way",
+				[],
+				{},
+				() => write(".rogen.json.v1", "{}"),
+			],
+			[
+				"a config is already there",
+				[],
+				{},
+				() => write("default.rogen.json", "{}"),
+			],
+			[
+				"a flag shapes a config that is already there",
+				[],
+				{ "agent-rules": true, language: "luau" },
+				() => write("default.rogen.json", "{}"),
+			],
+			[
+				"a subfolder is a place of its own",
+				[],
+				{},
+				() =>
+					write(
+						"places/game/default.project.json",
+						JSON.stringify({
+							name: "game",
+							tree: { $className: "DataModel" },
+						})
+					),
+			],
+		])(
+			"should show no logo when init fails before it asks, as when %s",
+			async (
+				_case,
+				positionals,
+				options: CommandLine["options"],
+				setUp
+			) => {
+				await setUp();
+				const prompts = new MockPromptService({});
+				const logService = new MockLogService();
+
+				const result = await runInit(
+					prompts,
+					logService,
+					options,
+					positionals
+				);
+
+				expect(result.isErr()).toBe(true);
+				expect(prompts.asked).toEqual([]);
+				expect(logService.splashes).toEqual([]);
+			}
+		);
+
+		it("should open with the header and no logo when it has nothing to ask", async () => {
+			await write("default.rogen.json", "{}");
+			const prompts = new MockPromptService({});
+			const logService = new MockLogService();
+
+			const result = await runInit(prompts, logService, {
+				"agent-rules": true,
+			});
+
+			expect(result.isOk()).toBe(true);
+			expect(prompts.asked).toEqual([]);
+			expect(logService.splashes).toEqual([]);
+			expect(logService.lines[0]).toBe("intro: rogen init");
+		});
+
+		it.each([
 			["without a terminal", new MockPromptService([], false), {}],
 			["under --non-interactive", undefined, { "non-interactive": true }],
 			["under --json", undefined, { json: true }],
