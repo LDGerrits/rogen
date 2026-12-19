@@ -14,7 +14,7 @@ export interface Item {
 
 export const HERO = {
 	title: "Organize your game by feature.",
-	text: "A Rojo superset that keeps each feature’s client and server code side by side.",
+	text: "A Rojo superset where each feature’s code lives in one folder, from server to client.",
 };
 
 export const WHY: Head & { items: Item[] } = {
@@ -23,17 +23,17 @@ export const WHY: Head & { items: Item[] } = {
 	items: [
 		{
 			title: "Organize by feature",
-			text: "Everything a feature needs sits in one folder, from server to client, so you read, change and review it in one place.",
+			text: "Everything a feature needs sits in one folder, so your game stays easy to read and change as it grows.",
 			href: "/docs/v2/routing",
 		},
 		{
-			title: "Multi-place games",
-			text: "Shared code goes to every place, and a place can replace any shared file with its own.",
+			title: "Better multi-place workflow",
+			text: "One shared folder for every place, and any place can override a file of it.",
 			href: "/docs/v2/multi-place",
 		},
 		{
 			title: "Still Rojo",
-			text: "The same commands and flags, the same Studio plugin and the same CI. Rogen writes a Rojo project file, so the tools that read it keep working.",
+			text: "Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.",
 			href: "/docs/v2/coming-from-rojo",
 		},
 	],
@@ -101,16 +101,16 @@ export const PLACES: Head & { points: Omit<Item, "href">[] } = {
 	title: "One codebase for every place in your game.",
 	points: [
 		{
-			title: "One line per place",
-			text: "List the shared folder and the place's own in `sourcePaths`. That's the whole setup.",
+			title: "Shared by default",
+			text: "Every place lists `src/common` in its `sourcePaths`, so shared code goes into each of them.",
 		},
 		{
-			title: "The same requires everywhere",
-			text: "Shared code lands in the same Studio folders as the place's own, so a require never has to know where a file came from.",
+			title: "Override a file per place",
+			text: "Put a file at the same path in a place's folder, and that place uses it instead of the shared one, as the match does with its item catalog.",
 		},
 		{
-			title: "Swap a file per place",
-			text: "Put a file at the same path in a place's folder, and that place uses it instead.",
+			title: "Same requires everywhere",
+			text: "Shared code and a place's own land in the same Studio folders, so a require never changes from place to place.",
 		},
 	],
 };
