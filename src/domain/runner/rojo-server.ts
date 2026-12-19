@@ -48,7 +48,7 @@ export class RojoServer {
 
 	static readonly REPOSITORY = "rojo-rbx/rojo";
 
-	static readonly PINNED = RojoVersion.of("7.8.0");
+	static readonly PINNED = RojoVersion.of("7.8.1");
 
 	static readonly DEFAULT_HOST = "127.0.0.1";
 
