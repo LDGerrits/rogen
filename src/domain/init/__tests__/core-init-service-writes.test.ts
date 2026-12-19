@@ -117,9 +117,9 @@ describe("CoreInitService write", () => {
 		expect(after).toEqual(before);
 		expect(
 			scrubbed(
-				errorLines(result.isErr() ? result.error : new Error("")).join(
-					"\n"
-				)
+				errorLines(result.isErr() ? result.error : new Error(""))
+					.join("\n")
+					.replaceAll("\\", "/")
 			)
 		).toMatchSnapshot();
 	});
