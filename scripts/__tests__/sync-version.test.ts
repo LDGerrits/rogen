@@ -127,12 +127,18 @@ describe("scripts/sync-version", () => {
 	});
 
 	describe("VERSIONED_FILES", () => {
-		it("should each still hold what a stable release rewrites", () => {
-			for (const file of VERSIONED_FILES)
-				for (const [from] of file.stableOnly ?? [])
-					expect(
-						fs.readFileSync(path.join(REPO_ROOT, file.path), "utf8")
-					).toMatch(from);
+		it("should each still hold what a stable release rewrites while it names a pre-release", () => {
+			for (const file of VERSIONED_FILES) {
+				const text = fs.readFileSync(
+					path.join(REPO_ROOT, file.path),
+					"utf8"
+				);
+				const prerelease = [...text.matchAll(file.pattern)].some(
+					(match) => match[2].includes("-")
+				);
+				for (const [from] of prerelease ? (file.stableOnly ?? []) : [])
+					expect(text).toMatch(from);
+			}
 		});
 
 		it("should each still name a version in the repo", () => {

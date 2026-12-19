@@ -6,19 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-18
+
+The core of 2.0 against 1.4.4. The beta and release candidate entries below list every step on the way, and [Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1) says what replaces each 1.x key.
+
 ### Added
 
-- `rogen init` opens with the Rogen logo and name, lit by a short sweep, when it asks its questions in a terminal.
-- Warnings for a `tree` mount that doesn't exist, such as `Packages` before `wally install`, which Rojo refuses (`tree.mountMissing`), and for an empty `sourcePaths` when the tree mounts nothing (`config.emptySourcePaths`).
+- `default.rogen.json`, a Rojo project file with three keys of Rogen's own: `routes`, `sourcePaths` and `compiledPath`. Rogen writes `default.project.json` from it.
+- Routes by folder (`server/`), by name (`save@server.luau`), by file-name pattern (`*Controller`) or by marker file, and `*` for the files no other route covers.
+- Rojo's commands through Rogen, such as `serve`, `build`, `upload` and `syncback`. They write the project file first, and `serve` keeps it current as you work. `rogen upload` takes Rojo 7.8.0's flags, and older Rojo keeps working.
+- `rogen syncback` puts what you change in Studio back in the files that route it, all or nothing.
+- `rogen check` reports each problem with a code and its fix, and `rogen where` says where a file lands in the game and how to require it. Both warn about a `tree` mount that doesn't exist.
+- `rogen init` starts a Luau or roblox-ts project, adopts a Rojo project, or migrates a Rogen 1 project. It pins Rojo 7.8.0 and opens with the Rogen logo in a terminal.
+- Rules for coding agents in `AGENTS.md`, a hook that checks what an agent changed, and `--json` on every command.
 
 ### Changed
 
-- The update notice shows once per version, not once a day, and the first run after an update says once which version it came from, with a link to what's new and a note when the new major version has breaking changes.
-- The project file Rogen writes leaves out `$className` where Rojo knows the class from the name, such as `ReplicatedStorage` or `StarterPlayer/StarterPlayerScripts`, as `rojo init`'s project does.
-- `rogen init` writes its sample world (the baseplate, lighting and sound settings) as `rojo init` does, in the same order and with whole numbers.
-- `rogen init` pins Rojo 7.8.0, which no longer crashes when a folder with files in it is deleted during `rogen serve`.
-- `rogen upload` takes Rojo 7.8.0's flags: `--asset-id`, `--api-key` and `--universe-id` as Rojo now spells them, and `--skip-publish`. The underscore spellings still work, and Rogen passes them on with underscores, so older Rojo keeps working. Its help says that from Rojo 7.8.0 an API key also uploads models and needs no `--universe-id`.
-- `rogen init` for roblox-ts sends shared code to `ReplicatedStorage/Shared`, as it does for Luau and as Rojo's own starter does. Projects that already have a config keep their routes.
+- **Breaking:** A new config. Every command stops while a v1 `.rogen.json` is in the folder; `rogen init` migrates it.
+- **Breaking:** Only the routes you declare exist, the outermost one wins, and each matches only its exact spelling. Prefixes and suffixes such as `server_Combat.luau` no longer route, and a file no route covers is left out with a warning.
+- **Breaking:** Rogen needs Rojo 7.5.0 or newer, and Node 20.12 or newer.
+- **Breaking:** `rogen build -o` builds a place, as Rojo's does, and command names are lower case only.
+
+### Removed
+
+- **Breaking:** `rogen watch`. Use `rogen serve`, or `rogen write --watch`.
+- **Breaking:** The 1.x keys and flags, the `.structure`, `.sync`, `.verbatim` and `.unwrap` marker files, and several places from one config. Each place has a config of its own.
 
 ### Fixed
 
@@ -335,7 +347,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Routing files to Roblox services by folder name (`server`, `client`, `shared` or a service name) or by file-name suffix, and generating the Rojo project file from them.
 - Support for Luau, roblox-ts and Darklua.
 
-[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...HEAD
+[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...v2.0.0
 [2.0.0-rc.3]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.2...v2.0.0-rc.3
 [2.0.0-rc.2]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.1...v2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/LDGerrits/rogen/compare/v2.0.0-beta.4...v2.0.0-rc.1
