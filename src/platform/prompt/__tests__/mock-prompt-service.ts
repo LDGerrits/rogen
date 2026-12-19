@@ -66,12 +66,14 @@ export class MockPromptService implements PromptService {
 	}
 
 	readonly ctrlC = new AbortController();
+	readonly keyPress = new AbortController();
 	keysHeld = false;
 
 	holdKeys(): KeyHold {
 		this.keysHeld = true;
 		return {
 			cancelled: this.ctrlC.signal,
+			pressed: this.keyPress.signal,
 			[Symbol.dispose]: () => (this.keysHeld = false),
 		};
 	}

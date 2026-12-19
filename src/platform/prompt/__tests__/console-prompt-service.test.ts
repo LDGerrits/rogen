@@ -54,6 +54,15 @@ describe("ConsolePromptService", () => {
 			await terminal.press(KEY.ctrlC);
 
 			expect(keys.cancelled.aborted).toBe(true);
+			expect(keys.pressed.aborted).toBe(false);
+		});
+
+		it("should tell any other key from Ctrl+C", async () => {
+			using keys = service.holdKeys();
+			await terminal.press(KEY.enter);
+
+			expect(keys.pressed.aborted).toBe(true);
+			expect(keys.cancelled.aborted).toBe(false);
 		});
 
 		it.each([

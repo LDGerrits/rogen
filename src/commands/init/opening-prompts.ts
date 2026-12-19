@@ -43,7 +43,9 @@ export class OpeningPrompts {
 		const keys = store.add(this.real.holdKeys());
 		const shutdown = untilShutdown(this.lifecycleService, store);
 		try {
-			await this.open(AbortSignal.any([keys.cancelled, shutdown]));
+			await this.open(
+				AbortSignal.any([keys.cancelled, keys.pressed, shutdown])
+			);
 		} finally {
 			store[Symbol.dispose]();
 		}

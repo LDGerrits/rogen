@@ -139,13 +139,16 @@ export class ConsolePromptService implements PromptService {
 		if (!this.isInteractive || !input.isTTY || input.isRaw || !setRawMode)
 			return NullKeyHold;
 		const cancelled = new AbortController();
+		const pressed = new AbortController();
 		const onData = (data: Buffer) => {
 			if (data.includes(CTRL_C)) cancelled.abort();
+			else pressed.abort();
 		};
 		setRawMode.call(input, true);
 		input.on("data", onData);
 		return {
 			cancelled: cancelled.signal,
+			pressed: pressed.signal,
 			[Symbol.dispose]: () => {
 				input.off("data", onData);
 				setRawMode.call(input, false);
