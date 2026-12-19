@@ -11,7 +11,7 @@ stdout:
     Run:
       rogen serve lobby --json
     In Studio, press Connect in the Rojo plugin.
-    See README.md for routes, the tree and adding a place.
+    README.md says where code goes and how to add a place.
     'rogen serve' keeps running, so start it in the background.
   Wrote 8 files.
 

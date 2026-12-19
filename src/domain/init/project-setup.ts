@@ -452,8 +452,8 @@ export class ProjectSetup implements Setup<readonly SetupProject[]> {
 			edits: tree.edits,
 			configEdit:
 				configs.length > 1
-					? `Edit ${joinedWithAnd(configs)}, not their project files, which 'rogen write' replaces.`
-					: `Edit ${configs[0]}, not ${project.projectFile}, which 'rogen write' replaces.`,
+					? `Edit ${joinedWithAnd(configs)}; Rogen generates their project files from them.`
+					: `Edit ${configs[0]}; Rogen generates ${project.projectFile} from it.`,
 			folderName: path.basename(this.directory.path),
 			trackedProjectFiles: lifted.filter((file) =>
 				this.directory.tracks(file)

@@ -15,7 +15,7 @@ stdout:
     In Studio, press Connect in the Rojo plugin.
     Run 'rogen check' and fix what it reports.
     Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
-    Edit default.rogen.json, not default.project.json, which 'rogen write' replaces. Run 'rogen write' after you add a feature folder.
+    Edit default.rogen.json; Rogen generates default.project.json from it.
     'rogen serve' keeps running, so start it in the background.
   Wrote 2 files.
 stderr:
