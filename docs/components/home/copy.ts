@@ -27,8 +27,8 @@ export const WHY: Head & { items: Item[] } = {
 			href: "/docs/v2/routing",
 		},
 		{
-			title: "Multi-place games",
-			text: "Shared code goes to every place, and a place can replace any shared file with its own.",
+			title: "Better multi-place workflow",
+			text: "One shared folder for every place, and any place can override a file of it.",
 			href: "/docs/v2/multi-place",
 		},
 		{
@@ -101,16 +101,16 @@ export const PLACES: Head & { points: Omit<Item, "href">[] } = {
 	title: "One codebase for every place in your game.",
 	points: [
 		{
-			title: "One line per place",
-			text: "List the shared folder and the place's own in `sourcePaths`. That's the whole setup.",
+			title: "Shared by default",
+			text: "Every place lists `src/common` in its `sourcePaths`, so shared code goes into each of them.",
 		},
 		{
-			title: "The same requires everywhere",
-			text: "Shared code lands in the same Studio folders as the place's own, so a require never has to know where a file came from.",
+			title: "Override a file per place",
+			text: "Put a file at the same path in a place's folder, and that place uses it instead of the shared one, as the match does with its item catalog.",
 		},
 		{
-			title: "Swap a file per place",
-			text: "Put a file at the same path in a place's folder, and that place uses it instead.",
+			title: "Same requires everywhere",
+			text: "Shared code and a place's own land in the same Studio folders, so a require never changes from place to place.",
 		},
 	],
 };
