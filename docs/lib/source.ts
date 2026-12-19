@@ -1,7 +1,8 @@
 import { docs } from 'collections/server';
 import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
-import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
+import { agentMarkdown } from './agent-markdown';
+import { docsContentRoute, docsImageRoute, docsRoute, siteUrl } from './shared';
 
 export const source = loader({
   baseUrl: docsRoute,
@@ -30,7 +31,10 @@ export function getPageMarkdownUrl(page: (typeof source)['$inferPage']) {
 export async function getLLMText(page: (typeof source)['$inferPage']) {
   const processed = await page.data.getText('processed');
 
-  return `# ${page.data.title} (${page.url})
+  const description = page.data.description ? `\n\n> ${page.data.description}` : '';
+  return `# ${page.data.title}${description}
 
-${processed}`;
+Source: ${siteUrl}${page.url}
+
+${agentMarkdown(processed).trim()}`;
 }
