@@ -32,6 +32,17 @@ jobs:
                       echo "newer=true" >> "$GITHUB_OUTPUT"
                   fi
 
+            - name: Setup Node.js
+              if: steps.release.outputs.newer == 'true'
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: "npm"
+
+            - name: Install Dependencies
+              if: steps.release.outputs.newer == 'true'
+              run: npm ci
+
             - name: Open the pull request
               if: steps.release.outputs.newer == 'true'
               env:
@@ -46,15 +57,18 @@ jobs:
                   fi
                   sed -i "s/rojo-rbx\/rojo@$PINNED/rojo-rbx\/rojo@$LATEST/" rokit.toml
                   sed -i "s/PINNED = RojoVersion.of(\"$PINNED\")/PINNED = RojoVersion.of(\"$LATEST\")/" src/domain/runner/rojo-server.ts
+                  npx tsx scripts/vendor-rojo-tests.ts
+                  npm run generate:services
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   git switch -c "$branch"
+                  git add -A e2e src
                   git commit -am "Pin Rojo $LATEST"
                   git push origin "$branch"
                   gh pr create --base main --head "$branch" \
                       --title "Pin Rojo $LATEST" \
                       --body "Rojo $LATEST is out: https://github.com/rojo-rbx/rojo/releases/tag/v$LATEST
 
-                  This pins it for \`rogen init\` and for CI, which runs the tests against it.
+                  This pins it for \`rogen init\` and for CI, which runs the tests against it, and takes Rojo's build and syncback tests and the services of its reflection database from that release.
 
                   Before merging, read the release notes and add a line to the changelog."

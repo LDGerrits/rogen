@@ -43,4 +43,4 @@ default.rogen.json:
 rokit.toml:
 [tools]
 wally = "UpliftGames/wally@0.3.2"
-rojo = "rojo-rbx/rojo@7.8.0"
+rojo = "rojo-rbx/rojo@<pinned>"
