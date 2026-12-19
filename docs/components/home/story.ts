@@ -275,9 +275,8 @@ function makeScene(C: SceneSpec): Scene {
 }
 
 // A scene waits at its first frame until its card first opens, then plays
-// once; with reduced motion it shows its last frame and never plays.
-export const restingFrame = () =>
-	matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0;
+// once.
+export const restingFrame = () => 0;
 
 export interface SceneControl {
 	/** Plays the step from its start. */

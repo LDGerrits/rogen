@@ -23,17 +23,17 @@ export const WHY: Head & { items: Item[] } = {
 	items: [
 		{
 			title: "Organize by feature",
-			text: "Everything a feature needs sits in one folder, so your game stays easy to read and change as it grows.",
+			text: "Everything a feature needs sits in one folder, so your game stays easy to update as it grows.",
 			href: "/docs/v2/routing",
 		},
 		{
 			title: "Better multi-place workflow",
-			text: "One shared folder for every place, and any place can override a file of it.",
+			text: "Every place uses one shared folder, and can override any file in it.",
 			href: "/docs/v2/multi-place",
 		},
 		{
 			title: "Built on Rojo",
-			text: "Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.",
+			text: "Rojo's commands and Studio plugin work as before, and so does every tool that reads project files.",
 			href: "/docs/v2/coming-from-rojo",
 		},
 	],
@@ -52,22 +52,22 @@ export const ROUTING: Head & { steps: Item[] } = {
 	steps: [
 		{
 			title: "Configure your routes",
-			text: "`default.rogen.json` names a place in Studio for each route. Code that no route names goes to `*`.",
+			text: "The `routes` in `default.rogen.json` say where each kind of code goes in Studio. Code no route matches goes to `*`.",
 			href: "/docs/v2/routing",
 		},
 		{
 			title: "Write a feature",
-			text: "Keep a feature's code in one folder. Split it into `client/`, `server/` and `shared/`, or route single files by name, as `@server` does.",
+			text: "Inside a feature folder, split code into `client/`, `server/` and `shared/`, or route single files by name, like `Save@server.luau`.",
 			href: "/docs/v2/routing#routing-folders",
 		},
 		{
 			title: "Serve the project",
-			text: "`rogen serve` writes `default.project.json` and starts Rojo, with the same flags as `rojo serve`.",
+			text: "`rogen serve` writes `default.project.json` and starts Rojo.",
 			href: "/docs/v2/commands",
 		},
 		{
 			title: "Sync to Studio",
-			text: "Press Connect in the Rojo plugin, and every script lands in its service, in a folder named after its feature.",
+			text: "Connect from the Rojo plugin, and each script lands in its service, in a folder named after its feature.",
 			href: "/docs/v2/new-game#sync-into-studio",
 		},
 	],
@@ -80,17 +80,17 @@ export const AGENTS: Head & { items: Item[] } = {
 	items: [
 		{
 			title: "One feature, one folder",
-			text: "An agent finds everything a feature needs in one folder, so it spends its context on your task, not on searching.",
+			text: "An agent finds everything a feature needs in one folder, so it spends less context searching.",
 			href: AGENTS_DOCS,
 		},
 		{
 			title: "Several agents at once",
-			text: "Give each agent its own feature. Each works in its own folder, so their changes rarely collide.",
+			text: "Give each agent its own feature folder, and their changes rarely collide.",
 			href: AGENTS_DOCS,
 		},
 		{
-			title: "Easy to follow",
-			text: "An agent's changes stay in the folder of the feature it worked on, so you always know what it touched and keep a clear picture of your game.",
+			title: "Stay in the loop",
+			text: "You always know where everything is, and a change outside an agent's feature stands out.",
 			href: AGENTS_DOCS,
 		},
 	],
@@ -143,11 +143,11 @@ export const FAQ: Head & { items: [question: string, answer: string][] } = {
 	items: [
 		[
 			"Can I use Argon or another sync tool?",
-			"Yes. `rogen write --watch` keeps `default.project.json` up to date as you work, so any tool that reads Rojo project files can serve it.",
+			"Yes. `rogen write --watch` keeps `default.project.json` up to date as you work, so any tool that reads project files can serve it.",
 		],
 		[
 			"Do I have to move my files?",
-			"No. In a Rojo project, `rogen init` turns `default.project.json` into `default.rogen.json` and moves no files. Every script lands where Rojo put it, and you can move code into feature folders one feature at a time.",
+			"No. In a Rojo project, `rogen init` turns `default.project.json` into `default.rogen.json`, and every script stays where Rojo put it. Move code into feature folders one feature at a time.",
 		],
 		[
 			"Does it work with roblox-ts?",
