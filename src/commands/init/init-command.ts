@@ -170,7 +170,7 @@ registerCommand(
 			);
 			const ask = !line.options["non-interactive"] && !line.options.json;
 
-			const prompts = ask
+			const opening = ask
 				? instantiationService.createInstance(
 						OpeningPrompts,
 						(signal: AbortSignal) => log.welcome(signal)
@@ -180,9 +180,9 @@ registerCommand(
 				ask,
 				place: line.positionals[0],
 				choices: choicesOf(line.options),
-				prompts,
+				prompts: opening?.view,
 			});
-			if (!prompts?.opened) {
+			if (!opening?.opened) {
 				if (planned.isErr() && planned.error instanceof UsageError)
 					return planned;
 				log.intro();

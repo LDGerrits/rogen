@@ -3,49 +3,35 @@ import { untilShutdown } from "../../platform/commands/commands.js";
 import { LifecycleService } from "../../platform/lifecycle/lifecycle-service.js";
 import {
 	ConfirmPromptOptions,
-	KeyHold,
 	PromptService,
 	SelectPromptOptions,
 } from "../../platform/prompt/prompt-service.js";
 
-export class OpeningPrompts implements PromptService {
-	declare readonly _serviceBrand: undefined;
+export class OpeningPrompts {
+	readonly view: PromptService;
 	private opening: Promise<boolean> | undefined;
 
 	constructor(
 		private readonly open: (signal: AbortSignal) => Promise<void>,
 		@PromptService private readonly real: PromptService,
 		@LifecycleService private readonly lifecycleService: LifecycleService
-	) {}
+	) {
+		this.view = {
+			_serviceBrand: undefined,
+			isInteractive: real.isInteractive,
+			detailWidth: real.detailWidth,
+			holdKeys: () => real.holdKeys(),
+			confirm: async (options: ConfirmPromptOptions) =>
+				(await this.afterOpening()) ? real.confirm(options) : undefined,
+			select: async <T extends string>(
+				options: SelectPromptOptions<T>
+			) =>
+				(await this.afterOpening()) ? real.select(options) : undefined,
+		};
+	}
 
 	get opened(): boolean {
 		return this.opening !== undefined;
-	}
-
-	get isInteractive(): boolean {
-		return this.real.isInteractive;
-	}
-
-	get detailWidth(): number | undefined {
-		return this.real.detailWidth;
-	}
-
-	holdKeys(): KeyHold {
-		return this.real.holdKeys();
-	}
-
-	async confirm(options: ConfirmPromptOptions): Promise<boolean | undefined> {
-		return (await this.afterOpening())
-			? this.real.confirm(options)
-			: undefined;
-	}
-
-	async select<T extends string>(
-		options: SelectPromptOptions<T>
-	): Promise<T | undefined> {
-		return (await this.afterOpening())
-			? this.real.select(options)
-			: undefined;
 	}
 
 	private afterOpening(): Promise<boolean> {

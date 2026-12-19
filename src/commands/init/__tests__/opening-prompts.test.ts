@@ -20,8 +20,10 @@ describe("OpeningPrompts", () => {
 		);
 
 		expect(prompts.opened).toBe(false);
-		expect(await prompts.confirm({ message: "Go?" })).toBe(true);
-		expect(await prompts.select({ message: "Which?", choices })).toBe("b");
+		expect(await prompts.view.confirm({ message: "Go?" })).toBe(true);
+		expect(await prompts.view.select({ message: "Which?", choices })).toBe(
+			"b"
+		);
 		expect(held).toEqual([true]);
 		expect(real.keysHeld).toBe(false);
 		expect(prompts.opened).toBe(true);
@@ -45,10 +47,12 @@ describe("OpeningPrompts", () => {
 				lifecycle
 			);
 
-			expect(await prompts.select({ message: "Which?", choices })).toBe(
+			expect(
+				await prompts.view.select({ message: "Which?", choices })
+			).toBe(undefined);
+			expect(await prompts.view.confirm({ message: "Go?" })).toBe(
 				undefined
 			);
-			expect(await prompts.confirm({ message: "Go?" })).toBe(undefined);
 			expect(real.asked).toEqual([]);
 		}
 	);
@@ -61,10 +65,10 @@ describe("OpeningPrompts", () => {
 			new MockLifecycleService()
 		);
 
-		prompts.holdKeys();
+		prompts.view.holdKeys();
 
 		expect(real.keysHeld).toBe(true);
-		expect(prompts.isInteractive).toBe(false);
-		expect(prompts.detailWidth).toBe(undefined);
+		expect(prompts.view.isInteractive).toBe(false);
+		expect(prompts.view.detailWidth).toBe(undefined);
 	});
 });
