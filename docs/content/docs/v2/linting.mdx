@@ -1,13 +1,13 @@
 ---
-title: Enforcing Boundaries
+title: Linting Boundaries
 description: A lint rule that stops one feature from requiring another
 ---
 
-Every path names its side and feature, so a linter can catch a require that crosses a boundary before the game runs.
+Every path names its side and feature, so a linter can catch a require that crosses either before the game runs.
 
 ## Luau
 
-The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](https://github.com/LDGerrits/rogen/blob/main/docs/public/lint/require_boundaries.luau) reads the sourcemap and reports two kinds of crossing. Server code may require server and shared code, client code client and shared code, and shared code only shared code. A feature may require only itself and the features in `sharedFeatures`. The rule also reports a `require` that no file answers.
+The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](https://github.com/LDGerrits/rogen/blob/main/docs/public/lint/require_boundaries.luau) reads the sourcemap and reports a require that crosses a boundary: server and client code may require only their own side and shared code, shared code only shared code, and a feature only itself and the features in `sharedFeatures`, such as `Util`. It also reports a require that no file answers.
 
 1. Install Lute with `rokit add luau-lang/lute`, and save the rule:
 
@@ -15,7 +15,7 @@ The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](htt
 	curl -o lints/require_boundaries.luau --create-dirs https://rogen-roblox.vercel.app/lint/require_boundaries.luau
 	```
 
-2. Add a `.config.luau`. `featureRoots` are the folders whose children are features: the targets of your routes, or with [layers](/docs/v2/architectures), the `Features` folders inside them. `sharedFeatures` names the features every other feature may require, such as `Util`:
+2. Add a `.config.luau`. `featureRoots` are the folders whose children are features: your route targets, or with [layers](/docs/v2/architectures), the `Features` folders inside them:
 
 	```luau title=".config.luau"
 	return {
