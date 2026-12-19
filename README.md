@@ -11,7 +11,7 @@
 	<strong>Organize your game by feature.</strong>
 </p>
 <p align="center">
-	A Rojo superset that keeps each feature's client and server code side by side. Rogen generates the Rojo project file from your file system, and sends each file to the right place in Studio.
+	A Rojo superset where each feature's code lives in one folder, from server to client. Rogen generates the Rojo project file from your file system, and sends each file to the right place in Studio.
 </p>
 <p align="center">
 	<a href="https://www.npmjs.com/package/@ldgerrits/rogen"><img alt="Release candidate" src="https://img.shields.io/npm/v/@ldgerrits/rogen/next?style=flat-square&label=rc" /></a>
@@ -32,9 +32,9 @@
 
 ## Why Rogen?
 
-- **Organize by feature** — Everything a feature needs sits in one folder, from server to client, so you read, change and review it in one place.
+- **Organize by feature** — Everything a feature needs sits in one folder, so your game stays easy to read and change as it grows.
 - **Better multi-place workflow** — One shared folder for every place, and any place can override a file of it.
-- **Still Rojo** — The same commands and flags, the same Studio plugin and the same CI. Rogen writes a Rojo project file, so the tools that read it keep working.
+- **Still Rojo** — Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.
 
 ## How it works
 

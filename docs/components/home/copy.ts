@@ -14,7 +14,7 @@ export interface Item {
 
 export const HERO = {
 	title: "Organize your game by feature.",
-	text: "A Rojo superset that keeps each feature’s client and server code side by side.",
+	text: "A Rojo superset where each feature’s code lives in one folder, from server to client.",
 };
 
 export const WHY: Head & { items: Item[] } = {
@@ -23,7 +23,7 @@ export const WHY: Head & { items: Item[] } = {
 	items: [
 		{
 			title: "Organize by feature",
-			text: "Everything a feature needs sits in one folder, from server to client, so you read, change and review it in one place.",
+			text: "Everything a feature needs sits in one folder, so your game stays easy to read and change as it grows.",
 			href: "/docs/v2/routing",
 		},
 		{
@@ -33,7 +33,7 @@ export const WHY: Head & { items: Item[] } = {
 		},
 		{
 			title: "Still Rojo",
-			text: "The same commands and flags, the same Studio plugin and the same CI. Rogen writes a Rojo project file, so the tools that read it keep working.",
+			text: "Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.",
 			href: "/docs/v2/coming-from-rojo",
 		},
 	],
