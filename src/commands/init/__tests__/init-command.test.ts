@@ -1064,7 +1064,7 @@ describe("init command", () => {
 			await runInit(new MockPromptService({}), logService);
 
 			expect(logService.splashes).toHaveLength(1);
-			expect(logService.splashes[0]).toContain("▄███████████▄");
+			expect(logService.splashes[0]).toContain("▄████████████▄");
 			expect(logService.lines[0]).toBe("intro: rogen init");
 		});
 
