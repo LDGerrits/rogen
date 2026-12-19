@@ -21,6 +21,7 @@ import { outputJsonSchema } from "../src/platform/output/__tests__/output-json-s
 import { OutputShape } from "../src/platform/output/output-shape.js";
 import { failureShape } from "../src/platform/diagnostics/diagnostic-json.js";
 import { Registry } from "../src/platform/registry/registry.js";
+import { RojoServer } from "../src/domain/runner/rojo-server.js";
 import "../src/commands/build/build-command.js";
 import "../src/commands/check/check-command.js";
 import "../src/commands/fmt-project/fmt-project-command.js";
@@ -651,7 +652,14 @@ function normalize(text: string, dir: string): string {
 	return result
 		.replace(/\r\n/g, "\n")
 		.replace(/^(\s*"version": )"[^"]*"/gm, '$1"<version>"')
-		.replace(/^(\s*rogen )(?:unknown|\d+\.\d+\.\d+\S*)$/gm, "$1<version>");
+		.replace(/^(\s*rogen )(?:unknown|\d+\.\d+\.\d+\S*)$/gm, "$1<version>")
+		.split("\n")
+		.map((line) =>
+			line.includes(RojoServer.REPOSITORY)
+				? line.replace(`${RojoServer.PINNED}"`, '<pinned>"')
+				: line
+		)
+		.join("\n");
 }
 
 const WINDOWS_NOT_FOUND =

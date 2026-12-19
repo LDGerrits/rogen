@@ -41,4 +41,4 @@ default.rogen.json:
 
 rokit.toml:
 [tools]
-rojo = "rojo-rbx/rojo@7.8.0"
+rojo = "rojo-rbx/rojo@<pinned>"

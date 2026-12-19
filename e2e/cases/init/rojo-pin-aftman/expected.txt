@@ -11,7 +11,7 @@ written:
 
 aftman.toml:
 [tools]
-rojo = "rojo-rbx/rojo@7.8.0"
+rojo = "rojo-rbx/rojo@<pinned>"
 
 default.rogen.json:
 {
