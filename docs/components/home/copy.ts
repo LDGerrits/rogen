@@ -32,7 +32,7 @@ export const WHY: Head & { items: Item[] } = {
 			href: "/docs/v2/multi-place",
 		},
 		{
-			title: "Still Rojo",
+			title: "Built on Rojo",
 			text: "Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.",
 			href: "/docs/v2/coming-from-rojo",
 		},
@@ -85,12 +85,12 @@ export const AGENTS: Head & { items: Item[] } = {
 		},
 		{
 			title: "Several agents at once",
-			text: "Give each agent its own feature. They never edit the same project file, and a lint rule stops one from reaching into another's feature.",
+			text: "Give each agent its own feature. Each works in its own folder, so their changes rarely collide.",
 			href: AGENTS_DOCS,
 		},
 		{
-			title: "Rules in AGENTS.md",
-			text: "`rogen init` adds a few rules to `AGENTS.md`, so an agent knows how to check its own changes.",
+			title: "Easy to follow",
+			text: "An agent's changes stay in the folder of the feature it worked on, so you always know what it touched and keep a clear picture of your game.",
 			href: AGENTS_DOCS,
 		},
 	],

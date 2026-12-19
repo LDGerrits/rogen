@@ -12,7 +12,9 @@ import { Cards, type Card } from "./cards";
 import { AGENTS } from "./copy";
 import { SectionHead } from "./section-head";
 
-const FOLDER: [name: string, depth: number, open?: boolean][] = [
+type Row = [name: string, depth: number, open?: boolean, git?: "M" | "A"];
+
+const FOLDER: Row[] = [
 	["src", 0, true],
 	["combat", 1],
 	["inventory", 1, true],
@@ -23,12 +25,35 @@ const FOLDER: [name: string, depth: number, open?: boolean][] = [
 	["shop", 1],
 ];
 
-function FolderVisual() {
-	const depths = FOLDER.map(([, depth]) => ({ depth }));
+// What an agent changed for one task: every file in one feature's folder.
+const CHANGED: Row[] = [
+	["src", 0, true],
+	["combat", 1],
+	["inventory", 1, true],
+	["inventory-hud@client.$", 2, false, "M"],
+	["inventory-service@server.$", 2, false, "M"],
+	["inventory-store@server.$", 2],
+	["item-catalog.$", 2, false, "M"],
+	["item-sorting.$", 2, false, "A"],
+	["shop", 1],
+];
+
+function TreeVisual({ rows, agent }: { rows: Row[]; agent?: boolean }) {
+	const depths = rows.map(([, depth]) => ({ depth }));
+	const changed = new Set(
+		rows.flatMap(([, depth, , git], i) =>
+			git
+				? rows
+						.slice(0, i)
+						.filter(([, d]) => d < depth)
+						.map(([n]) => n)
+				: []
+		)
+	);
 	return (
 		<VsCodeWindow title="my-game" crop="explorer">
 			<ul className="ide-tree">
-				{FOLDER.map(([name, depth, open], i) => {
+				{rows.map(([name, depth, open, git], i) => {
 					const file = name.includes(".");
 					const both = (ext: string) => name.replace("$", ext);
 					const luau = pascal(both("luau"));
@@ -37,7 +62,9 @@ function FolderVisual() {
 						<li
 							key={name}
 							className={
-								name === "inventory" ? "ag-feat" : undefined
+								agent && name === "inventory"
+									? "ag-feat"
+									: undefined
 							}
 							style={{ "--d": depth } as CSSProperties}
 						>
@@ -70,8 +97,14 @@ function FolderVisual() {
 									</span>
 								</>
 							)}
-							{name === "inventory" && (
+							{agent && name === "inventory" && (
 								<b className="ag-cursor">Agent</b>
+							)}
+							{git && (
+								<b className={`ag-git ag-git-${git}`}>{git}</b>
+							)}
+							{!file && changed.has(name) && (
+								<b className="ag-git ag-git-dot" />
 							)}
 						</li>
 					);
@@ -81,56 +114,10 @@ function FolderVisual() {
 	);
 }
 
-const RULES = [
-	["c", "<!-- rogen -->"],
-	["h", "## Rogen"],
-	["", ""],
-	[
-		"",
-		"- Run `rogen where <path>` to see where a file lands and how to require it.",
-	],
-	[
-		"",
-		"- After you add, move or delete files, run `rogen check <paths>` and fix what it prints.",
-	],
-	["c", "<!-- /rogen -->"],
-];
-
-function RulesVisual() {
-	return (
-		<VsCodeWindow title="my-game" crop="editor">
-			<div className="ide-tabbar">
-				<span className="ide-tab">
-					<FileIcon name="AGENTS.md" />
-					AGENTS.md
-				</span>
-			</div>
-			<ol className="ide-code ag-md">
-				{RULES.map(([kind, text], i) => (
-					<li key={i}>
-						<i>{i + 1}</i>
-						<span className={kind ? `md-${kind}` : undefined}>
-							{text.split(/(`[^`]+`)/).map((part, j) =>
-								part.startsWith("`") ? (
-									<span key={j} className="md-code">
-										{part}
-									</span>
-								) : (
-									part
-								)
-							)}
-						</span>
-					</li>
-				))}
-			</ol>
-		</VsCodeWindow>
-	);
-}
-
 const visuals = [
-	<FolderVisual key="folder" />,
+	<TreeVisual key="folder" rows={FOLDER} agent />,
 	<AgentStack key="stack" />,
-	<RulesVisual key="rules" />,
+	<TreeVisual key="changes" rows={CHANGED} />,
 ];
 const cards: Card[] = AGENTS.items.map((item, i) => ({
 	...item,
