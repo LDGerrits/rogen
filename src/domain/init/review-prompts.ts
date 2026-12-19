@@ -17,7 +17,7 @@ export class ReviewPrompts {
 
 	readonly essential: PromptService;
 
-	constructor(@PromptService private readonly real: PromptService) {
+	constructor(private readonly real: PromptService) {
 		this.quick = this.view(false);
 		this.essential = this.view(true);
 	}
