@@ -103,5 +103,8 @@ export async function generateMetadata(
 			siteName: appName,
 			images: getPageImageUrl(page).url,
 		},
+		alternates: {
+			types: { "text/markdown": `${page.url}.md` },
+		},
 	};
 }

@@ -23,6 +23,8 @@
 	--agent-1: #3d63c9;
 	--agent-2: #a46f00;
 	--agent-3: #10262b;
+	--git-m: #895503;
+	--git-a: #587c0c;
 	--field: var(--bg);
 	/* a macOS segmented control: a sunken track, the chosen segment raised on it */
 	--seg: rgba(16, 38, 43, 0.075);
@@ -94,6 +96,8 @@
 	--agent-1: #8fb3ff;
 	--agent-2: #ffcc4d;
 	--agent-3: #f0f6f2;
+	--git-m: #e2c08d;
+	--git-a: #73c991;
 	--field: #133238;
 	--seg: rgba(240, 246, 242, 0.07);
 	--seg-on: #2a3f43;
@@ -2394,16 +2398,26 @@ html[data-lang="ts"] .home .seg [data-v="ts"],
 		600 10px/1.3 system-ui,
 		sans-serif;
 }
-.home .ag-md {
-	padding-top: 6px;
-	font-size: 11.5px;
-	line-height: 18px;
+.home .ag-git {
+	margin-left: auto;
+	padding-right: 10px;
+	font:
+		600 11px/1 system-ui,
+		sans-serif;
 }
-.home .ag-md li {
-	white-space: pre-wrap;
+.home .ag-git-M {
+	color: var(--git-m);
 }
-.home .md-code {
-	color: var(--json-str);
+.home .ag-git-A {
+	color: var(--git-a);
+}
+.home .ag-git-dot::after {
+	content: "";
+	display: block;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--git-m);
 }
 /* three agents' editors, stacked back to front */
 .home .agw {

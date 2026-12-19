@@ -28,7 +28,9 @@ export function GET() {
 
 > ${siteDescription}
 
-${HERO.title} ${HERO.text} ${WHY.items.map((item) => `**${item.title}:** ${item.text.replace(/`/g, "")}`).join(" ")}
+${HERO.title} ${HERO.text}
+
+${WHY.items.map((item) => `- **${item.title}:** ${item.text}`).join("\n")}
 
 Rogen 2 is the current version; read its docs. Rogen 1 is legacy.
 

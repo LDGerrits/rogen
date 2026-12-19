@@ -34,7 +34,7 @@
 
 - **Organize by feature** — Everything a feature needs sits in one folder, so your game stays easy to read and change as it grows.
 - **Better multi-place workflow** — One shared folder for every place, and any place can override a file of it.
-- **Still Rojo** — Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.
+- **Built on Rojo** — Rojo's commands and Studio plugin work as before, and so does every tool that reads the project file Rogen writes.
 
 ## How it works
 
@@ -64,8 +64,8 @@ Keep a feature's code in one folder. Split it into `client/`, `server/` and `sha
 ## Made for coding agents
 
 - **One feature, one folder** — An agent finds everything a feature needs in one folder, so it spends its context on your task, not on searching.
-- **Several agents at once** — Give each agent its own feature. They never edit the same project file, and a [lint rule](https://rogen-roblox.vercel.app/docs/v2/linting) stops one from reaching into another's feature.
-- **Rules in AGENTS.md** — `rogen init` adds a few rules to `AGENTS.md`, so an agent knows how to check its own changes.
+- **Several agents at once** — Give each agent its own feature. Each works in its own folder, so their changes rarely collide.
+- **Easy to follow** — An agent's changes stay in the folder of the feature it worked on, so you always know what it touched and keep a clear picture of your game.
 
 See [Working with agents](https://rogen-roblox.vercel.app/docs/v2/agents) to set them up.
 
