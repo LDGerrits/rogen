@@ -8,10 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2.0.0] - 2026-12-20
 
-Rogen v2 is finally here! It's now a superset of Rojo to make the workflow
-feel seamless and familiar.
+Rogen v2 is finally here! It's now a superset of Rojo, so the workflow feels
+seamless and familiar.
 
-v2 has been in the works for about 6 months. Thanks to everyone who tried
+v2 has been in the works for about six months. Thanks to everyone who tried
 the betas and release candidates!
 
 Coming from v1? Run `rogen init`, and see
@@ -35,12 +35,13 @@ Coming from v1? Run `rogen init`, and see
   for each place.
 - **Breaking:** Only the routes you declare exist, and a file no route covers
   is left out with a warning.
-- **Breaking:** Only `@` routes a name. `CombatServer.luau` no longer routes.
-- **Breaking:** The outermost route wins, not the deepest.
+- **Breaking:** Only an `@` suffix routes a file by name, so
+  `CombatServer.luau` no longer goes to the server.
+- **Breaking:** When routes nest, the outermost one wins, not the deepest.
 - **Breaking:** Rogen needs Rojo 7.5.0 and Node 20.12, or newer.
 
 ### Removed
-- **Breaking:** `rogen watch`. Use `rogen serve`.
+- **Breaking:** `rogen watch`. Use `rogen serve` instead.
 
 ## [2.0.0-rc.3] - 2026-12-07
 
