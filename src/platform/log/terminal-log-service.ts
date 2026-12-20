@@ -2,6 +2,7 @@ import * as clack from "@clack/prompts";
 import { Writable } from "stream";
 import { stripVTControlCharacters } from "util";
 import { defanged, wrappedWords } from "../../base/strings.js";
+import { Styler } from "../../base/style.js";
 import {
 	AbstractLogService,
 	LogKind,
@@ -9,7 +10,6 @@ import {
 } from "./abstract-log-service.js";
 import { LogWait, OutputStream } from "./log-service.js";
 import { TerminalSplash } from "./terminal-splash.js";
-import { styledMarkdown } from "./styled-markdown.js";
 
 export const TERMINAL_WAIT_MS = 300;
 
@@ -57,6 +57,24 @@ class Uncoloured extends Writable {
 		done();
 	}
 }
+
+const inlineStyled = (text: string, style: Styler) =>
+	text.replace(
+		/`([^`]+)`|\*\*([^*`]+)\*\*/g,
+		(_, code?: string, strong?: string) =>
+			code !== undefined ? style("cyan", code) : style("bold", strong!)
+	);
+
+const styledMarkdown = (markdown: string, style: Styler) =>
+	markdown
+		.split("\n")
+		.map((line) => {
+			const heading = /^#{1,6} (.*)$/.exec(line);
+			return heading
+				? style("bold", inlineStyled(heading[1], style))
+				: inlineStyled(line, style);
+		})
+		.join("\n");
 
 export class TerminalLogService extends AbstractLogService {
 	declare readonly _serviceBrand: undefined;
