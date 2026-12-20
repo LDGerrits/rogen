@@ -21,9 +21,9 @@ stdout:
   src/lib/pkg -> ReplicatedStorage/Pkg · mounted, which Rojo reads
   src/my-lib -> ReplicatedStorage/MyLib · mounted, which Rojo reads
   src/scratch -> ignored · matches src/scratch
-  src/server/Admin/A.server.luau -> ServerScriptService/Server/Admin/A · route server (folder)
-  src/server/Main.server.luau -> ServerScriptService/Server/Main · route server (folder)
-  src/shared/S.luau -> ReplicatedStorage/Shared/S · route shared (folder)
+  src/server/Admin/A.server.luau -> ServerScriptService/Server/Admin/A · route server by folder
+  src/server/Main.server.luau -> ServerScriptService/Server/Main · route server by folder
+  src/shared/S.luau -> ReplicatedStorage/Shared/S · route shared by folder
 
 written:
   .git/

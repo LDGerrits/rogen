@@ -19,7 +19,7 @@ A key routes a file in four ways, and a key with a wildcard by pattern (below):
 - Marker file: an empty `@server` routes its directory and everything below, and the directory keeps its name. A dot-file like `.server` routes nothing and is an error.
 - Rojo's `.server` and `.client` at the end of a script name set its class (Script, LocalScript), and also route when a key of that name is declared. A sync rule does the same when its `suffix` spells the class its `use` gives, such as `.server.lang` with `serverScript`; with a `compiledPath`, so does any script rule that reads the extension. No other key routes through a dot, and nothing but a script does: `config.server.json` would be named `config.server`, so it is an error, as `main.Server.luau` is; write `config@server.json` and `Main.server.luau`. Another key after a dot is a name of its own, so `Types.shared.luau` is a module named `Types.shared`.
 
-A name that only contains a key, such as `combat-server` or `CombatServer`, doesn't route by it. Such a file goes to a pattern route its name matches, then to `*`, or is unrouted in a config without `*`; `rogen where` says `route * (fallback)`.
+A name that only contains a key, such as `combat-server` or `CombatServer`, doesn't route by it. Such a file goes to a pattern route its name matches, then to `*`, or is unrouted in a config without `*`; `rogen where` says `route * as fallback`.
 
 ## Patterns
 

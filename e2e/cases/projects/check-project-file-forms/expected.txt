@@ -28,7 +28,7 @@ stdout:
 $ rogen where dist.project.json
 exit 0
 stdout:
-  src/A.luau -> ReplicatedStorage/A · route * (fallback)
+  src/A.luau -> ReplicatedStorage/A · route * as fallback
 
 written:
   default.project.json

@@ -72,12 +72,12 @@ stdout:
 $ rogen where src
 exit 0
 stdout:
-  src/Bad?Name.luau -> ReplicatedStorage/shared/Bad?Name · route * (fallback)
+  src/Bad?Name.luau -> ReplicatedStorage/shared/Bad?Name · route * as fallback
     warning: its name has "?", which Windows file names cannot hold. Rename it so a checkout works on every system. (scan.portableName)
-  src/Dir./Inner.luau -> ReplicatedStorage/shared/Dir./Inner · route * (fallback)
-  src/Fine.luau -> ReplicatedStorage/shared/Fine · route * (fallback)
-  src/Tail .luau -> ReplicatedStorage/shared/Tail  · route * (fallback)
-  src/aux.luau -> ReplicatedStorage/shared/aux · route * (fallback)
+  src/Dir./Inner.luau -> ReplicatedStorage/shared/Dir./Inner · route * as fallback
+  src/Fine.luau -> ReplicatedStorage/shared/Fine · route * as fallback
+  src/Tail .luau -> ReplicatedStorage/shared/Tail  · route * as fallback
+  src/aux.luau -> ReplicatedStorage/shared/aux · route * as fallback
     warning: its name is the name of a Windows device, which Windows cannot create. Rename it so a checkout works on every system. (scan.portableName)
 
 written:

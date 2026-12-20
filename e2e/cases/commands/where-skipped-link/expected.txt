@@ -3,7 +3,7 @@ exit 0
 stdout:
   src/Real/Back -> skipped · the link loops or points at nothing
     warning: this link points at nothing, or back at a directory that contains it, so it contributes nothing. (scan.unresolvedLink)
-  src/Real/Thing.luau -> ReplicatedStorage/shared/Real/Thing · route * (fallback)
+  src/Real/Thing.luau -> ReplicatedStorage/shared/Real/Thing · route * as fallback
     require(game:GetService("ReplicatedStorage").shared.Real.Thing)
 
 $ rogen where src/Real/Back --json

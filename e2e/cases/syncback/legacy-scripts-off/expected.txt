@@ -14,10 +14,10 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Fresh.client.luau -> StarterPlayer/StarterPlayerScripts/Fresh · route client (suffix)
+  src/Fresh.client.luau -> StarterPlayer/StarterPlayerScripts/Fresh · route client by suffix
     warning: lands in StarterPlayerScripts, where emitLegacyScripts: false makes it a Script with RunContext Client, which runs twice. Route it to ReplicatedStorage, or remove emitLegacyScripts from the config. (tree.runContextTarget)
-  src/Hud.client.luau -> StarterPlayer/StarterPlayerScripts/Hud · route client (suffix)
-  src/Save.server.luau -> ServerScriptService/Save · route server (suffix)
+  src/Hud.client.luau -> StarterPlayer/StarterPlayerScripts/Hud · route client by suffix
+  src/Save.server.luau -> ServerScriptService/Save · route server by suffix
 
 written:
   default.project.json

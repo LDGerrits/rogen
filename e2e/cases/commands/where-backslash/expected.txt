@@ -6,10 +6,10 @@ stdout:
 $ rogen where src\Combat\Hit.luau
 exit 0
 stdout:
-  src/Combat/Hit.luau -> ReplicatedStorage/shared/Combat/Hit · route * (fallback) · the file does not exist yet
+  src/Combat/Hit.luau -> ReplicatedStorage/shared/Combat/Hit · route * as fallback · the file does not exist yet
     require(game:GetService("ReplicatedStorage").shared.Combat.Hit)
 
 $ rogen where src\
 exit 0
 stdout:
-  src/Other.luau -> ReplicatedStorage/shared/Other · route * (fallback)
+  src/Other.luau -> ReplicatedStorage/shared/Other · route * as fallback

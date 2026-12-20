@@ -58,7 +58,7 @@ function unknownCommand(
 	return new UsageError(
 		reason,
 		offering
-			? `${offering.metadata.unknownWordOffer}, run 'rogen ${offering.id} ${commandId}'; run 'rogen ${HELP_COMMAND}' to see the commands.`
+			? `${offering.metadata.unknownWordOffer} ${commandId}, run 'rogen ${offering.id} ${commandId}'. Run 'rogen ${HELP_COMMAND}' to see the commands.`
 			: `Run 'rogen ${HELP_COMMAND}' to see the commands.`
 	);
 }

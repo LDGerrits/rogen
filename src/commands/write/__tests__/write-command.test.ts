@@ -296,6 +296,21 @@ describe("write command", () => {
 		]);
 	});
 
+	it("should close with only the word that the line above doesn't say for one project file", async () => {
+		await fs.writeFile(abs("game.rogen.json"), config);
+		const { run, log } = commandHarness({ fs });
+		await run("write");
+		log.clear();
+
+		await run("write");
+
+		expect(log.lines).toEqual([
+			"intro: rogen write",
+			"success: game.project.json · unchanged",
+			"outro: Up to date.",
+		]);
+	});
+
 	it("should list a project file with no config in the --json document", async () => {
 		await fs.writeFile(abs("game.rogen.json"), config);
 		await fs.writeFile(abs("plain.project.json"), '{"name":"P","tree":{}}');

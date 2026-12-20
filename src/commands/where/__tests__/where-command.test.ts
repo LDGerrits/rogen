@@ -95,10 +95,10 @@ describe("where command", () => {
 
 		expect(result.isOk()).toBe(true);
 		expect(printed()).toEqual([
-			"src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client (suffix)",
+			"src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client by suffix",
 			"src/Net/Http.spec.luau -> ignored · matches **/*.spec.luau",
-			"src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
-			"src/Combat/Server/Hit.luau -> ServerScriptService/Combat/Hit · route Server (folder) · the file does not exist yet",
+			"src/Util.luau -> ReplicatedStorage/Shared/Util · route * as fallback",
+			"src/Combat/Server/Hit.luau -> ServerScriptService/Combat/Hit · route Server by folder · the file does not exist yet",
 		]);
 	});
 
@@ -187,7 +187,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
+				"src/Util.luau -> ReplicatedStorage/Shared/Util · route * as fallback",
 			]);
 			expect(logService.texts("diagnosticWarning")).toEqual([]);
 		});
@@ -230,7 +230,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/F/Shared/Good.luau -> ReplicatedStorage/Shared/F/Good · route Shared (folder)",
+				"src/F/Shared/Good.luau -> ReplicatedStorage/Shared/F/Good · route Shared by folder",
 			]);
 			expect(logService.texts("diagnosticError")).toEqual([
 				expect.stringContaining("(route.ignoredAt)"),
@@ -272,9 +272,9 @@ describe("where command", () => {
 			await run({ _: ["src/F"] });
 
 			expect(printed()).toEqual([
-				"src/F/Shared/Bad@Server.luau -> ReplicatedStorage/Shared/F/Bad@Server · route Shared (folder)",
+				"src/F/Shared/Bad@Server.luau -> ReplicatedStorage/Shared/F/Bad@Server · route Shared by folder",
 				expect.stringMatching(/^ {2}error: .*\(route\.ignoredAt\)$/),
-				"src/F/Shared/Good.luau -> ReplicatedStorage/Shared/F/Good · route Shared (folder)",
+				"src/F/Shared/Good.luau -> ReplicatedStorage/Shared/F/Good · route Shared by folder",
 			]);
 		});
 
@@ -323,7 +323,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/B.luau -> ReplicatedStorage/Shared/B · route * (fallback)",
+				"src/B.luau -> ReplicatedStorage/Shared/B · route * as fallback",
 			]);
 		});
 
@@ -360,7 +360,7 @@ describe("where command", () => {
 		await run({ _: ["ReplicatedFirst/Boot.client.luau"] });
 
 		expect(printed()).toEqual([
-			"ReplicatedFirst/Boot.client.luau -> ReplicatedFirst/Boot · route ReplicatedFirst (folder)",
+			"ReplicatedFirst/Boot.client.luau -> ReplicatedFirst/Boot · route ReplicatedFirst by folder",
 		]);
 	});
 
@@ -371,8 +371,8 @@ describe("where command", () => {
 		await run({});
 
 		expect(printed()).toEqual([
-			"src/A/Server/C.luau -> ServerScriptService/A/C · route Server (folder)",
-			"src/B.luau -> ReplicatedStorage/Shared/B · route * (fallback)",
+			"src/A/Server/C.luau -> ServerScriptService/A/C · route Server by folder",
+			"src/B.luau -> ReplicatedStorage/Shared/B · route * as fallback",
 		]);
 	});
 
@@ -568,7 +568,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 			]);
 		});
 
@@ -582,8 +582,8 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"places/arena/default.rogen.json: places/arena/src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
-				"places/lobby/default.rogen.json: places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"places/arena/default.rogen.json: places/arena/src/Server/Main.luau -> ServerScriptService/Main · route Server by folder",
+				"places/lobby/default.rogen.json: places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 			]);
 		});
 
@@ -594,7 +594,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * (fallback)",
+				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * as fallback",
 			]);
 			expect(logService.texts("notice")).toEqual([]);
 		});
@@ -615,7 +615,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Arena/Common/Util · route * (fallback)",
+				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Arena/Common/Util · route * as fallback",
 			]);
 			expect(logService.texts("note")).toEqual([
 				'  require(game:GetService("ReplicatedStorage").Arena.Common.Util)',
@@ -652,7 +652,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 			]);
 			expect(logService.texts("notice")).toHaveLength(1);
 		});
@@ -664,8 +664,8 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
-				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * (fallback)",
+				"places/lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
+				"places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * as fallback",
 			]);
 		});
 
@@ -693,7 +693,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(harness.log.texts("result")).toEqual([
-				"src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+				"src/Server/Main.luau -> ServerScriptService/Main · route Server by folder",
 			]);
 		});
 
@@ -736,8 +736,8 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(harness.log.texts("result")).toEqual([
-				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
-				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server by folder",
+				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 			]);
 		});
 
@@ -754,8 +754,8 @@ describe("where command", () => {
 			});
 
 			expect(harness.log.texts("result")).toEqual([
-				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
-				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"default.rogen.json: src/Server/Main.luau -> ServerScriptService/Main · route Server by folder",
+				"../lobby/default.rogen.json: ../lobby/src/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 			]);
 		});
 
@@ -769,7 +769,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(harness.log.texts("result")).toEqual([
-				"src/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"src/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 			]);
 		});
 	});
@@ -794,7 +794,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/game/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+				"src/game/Server/Main.luau -> ServerScriptService/Main · route Server by folder",
 			]);
 		});
 
@@ -825,7 +825,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/game/Server/Main.luau -> ServerScriptService/Main · route Server (folder)",
+				"src/game/Server/Main.luau -> ServerScriptService/Main · route Server by folder",
 			]);
 		});
 
@@ -836,7 +836,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"src/game/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 			]);
 		});
 
@@ -858,7 +858,7 @@ describe("where command", () => {
 			await run({ _: ["game", "lobby", "ServerScriptService.Only"] });
 
 			expect(printed()).toEqual([
-				"game.rogen.json: src/game/Server/Only.luau -> ServerScriptService/Only · route Server (folder)",
+				"game.rogen.json: src/game/Server/Only.luau -> ServerScriptService/Only · route Server by folder",
 				"lobby.rogen.json: ServerScriptService.Only -> no file places it · a new file goes in src/lobby/Server/",
 			]);
 		});
@@ -888,7 +888,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/game/Server/New.luau -> ServerScriptService/New · route Server (folder) · the file does not exist yet",
+				"src/game/Server/New.luau -> ServerScriptService/New · route Server by folder · the file does not exist yet",
 			]);
 		});
 
@@ -897,7 +897,7 @@ describe("where command", () => {
 
 			expect(result.isOk()).toBe(true);
 			expect(printed()).toEqual([
-				"src/common/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
+				"src/common/Util.luau -> ReplicatedStorage/Shared/Util · route * as fallback",
 			]);
 		});
 
@@ -911,8 +911,8 @@ describe("where command", () => {
 			await run({ _: ["src/common/Util.luau"] });
 
 			expect(printed()).toEqual([
-				"game.rogen.json: src/common/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)",
-				"lobby.rogen.json: src/common/Util.luau -> ReplicatedFirst/Util · route * (fallback)",
+				"game.rogen.json: src/common/Util.luau -> ReplicatedStorage/Shared/Util · route * as fallback",
+				"lobby.rogen.json: src/common/Util.luau -> ReplicatedFirst/Util · route * as fallback",
 			]);
 		});
 
@@ -1177,7 +1177,7 @@ describe("where command", () => {
 			await run({ _: ["ServerScriptService.Inventory.Save:12"] });
 
 			expect(printed()).toEqual([
-				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server by folder`,
 			]);
 		});
 
@@ -1191,8 +1191,8 @@ describe("where command", () => {
 			});
 
 			expect(printed()).toEqual([
-				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server (folder)`,
-				`${toNative("src/Inventory/Server/Save.luau")}:30 -> ServerScriptService/Inventory/Save · route Server (folder)`,
+				`${toNative("src/Inventory/Server/Save.luau")}:12 -> ServerScriptService/Inventory/Save · route Server by folder`,
+				`${toNative("src/Inventory/Server/Save.luau")}:30 -> ServerScriptService/Inventory/Save · route Server by folder`,
 			]);
 		});
 
@@ -1212,7 +1212,7 @@ describe("where command", () => {
 			await run({ _: ["ServerScriptService.Inventory:4"] });
 
 			expect(printed()).toEqual([
-				`${toNative("src/Inventory/Server/Save.luau")} -> ServerScriptService/Inventory/Save · route Server (folder)`,
+				`${toNative("src/Inventory/Server/Save.luau")} -> ServerScriptService/Inventory/Save · route Server by folder`,
 			]);
 			expect(logService.texts("notice")).toEqual([
 				"ServerScriptService.Inventory is not a script, so it has no line 4. Name a script inside it to place a line.",
@@ -1298,7 +1298,7 @@ describe("where command", () => {
 			await run({ _: ["ServerScriptService.Inventory.Cart:3"] });
 
 			expect(printed()).toEqual([
-				`${toNative("src/Inventory/Server/Cart.lang")} -> ServerScriptService/Inventory/Cart · route Server (folder) · line 3 is in ${toNative("out/Inventory/Server/Cart.luau")}`,
+				`${toNative("src/Inventory/Server/Cart.lang")} -> ServerScriptService/Inventory/Cart · route Server by folder · line 3 is in ${toNative("out/Inventory/Server/Cart.luau")}`,
 			]);
 		});
 	});

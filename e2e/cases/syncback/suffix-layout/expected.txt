@@ -13,13 +13,13 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Boot.server.luau -> ServerScriptService/Boot · route server (suffix)
-  src/Inventory/Bag@server.luau -> ServerScriptService/Inventory/Bag · route server (suffix)
-  src/Inventory/ItemTypes@shared.luau -> ReplicatedStorage/Shared/Inventory/ItemTypes · route shared (suffix)
-  src/Inventory/Mail@server.luau -> ServerScriptService/Inventory/Mail · route server (suffix)
-  src/Inventory/Save@server.luau -> ServerScriptService/Inventory/Save · route server (suffix)
-  src/Inventory/Types@shared.luau -> ReplicatedStorage/Shared/Inventory/Types · route shared (suffix)
-  src/Quest/Main@server.luau -> ServerScriptService/Quest/Main · route server (suffix)
+  src/Boot.server.luau -> ServerScriptService/Boot · route server by suffix
+  src/Inventory/Bag@server.luau -> ServerScriptService/Inventory/Bag · route server by suffix
+  src/Inventory/ItemTypes@shared.luau -> ReplicatedStorage/Shared/Inventory/ItemTypes · route shared by suffix
+  src/Inventory/Mail@server.luau -> ServerScriptService/Inventory/Mail · route server by suffix
+  src/Inventory/Save@server.luau -> ServerScriptService/Inventory/Save · route server by suffix
+  src/Inventory/Types@shared.luau -> ReplicatedStorage/Shared/Inventory/Types · route shared by suffix
+  src/Quest/Main@server.luau -> ServerScriptService/Quest/Main · route server by suffix
 
 written:
   default.project.json

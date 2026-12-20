@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen write
   Wrote lobby/default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 stderr:
   [debug] src: 5 files
   [debug] route server -> ServerScriptService: 2 files
@@ -15,7 +15,7 @@ exit 0
 stdout:
   rogen write
   Wrote match/default.project.json.
-  Wrote 1 of 1 project file with 4 warnings.
+  Done with 4 warnings.
 stderr:
   [debug] src: 5 files
   [debug] match/lib: 1 file

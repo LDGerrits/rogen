@@ -2,7 +2,7 @@ $ rogen where out/server/inventory.luau src/server/inventory.ts
 exit 0
 stdout:
   out/server/inventory.luau -> ServerScriptService/inventory · compiled from src/server/inventory.ts
-  src/server/inventory.ts -> ServerScriptService/inventory · route server (folder)
+  src/server/inventory.ts -> ServerScriptService/inventory · route server by folder
 
 $ rogen where out/server/inventory.luau --json
 exit 0
@@ -28,7 +28,7 @@ stdout:
 $ rogen where ServerScriptService.inventory ReplicatedStorage.Vendor.Lib
 exit 0
 stdout:
-  src/server/inventory.ts -> ServerScriptService/inventory · route server (folder)
+  src/server/inventory.ts -> ServerScriptService/inventory · route server by folder
   vendor/Lib.luau -> ReplicatedStorage/Vendor/Lib · inside the mount at ReplicatedStorage/Vendor, which Rojo reads
 
 $ rogen where ServerScriptService.inventory --json

@@ -1,7 +1,6 @@
 $ rogen help build
 exit 0
 stdout:
-  rogen-build
   Writes the project file, then builds a place, model or plugin from it with Rojo, as 'rojo build'
   does. Give -o or -p. To write only the project file, run 'rogen write'.
   
@@ -51,7 +50,6 @@ stderr:
 $ rogen help init
 exit 0
 stdout:
-  rogen-init
   Starts a project with a default.rogen.json, as 'rojo init' does. It reads what the folder holds and,
   in a terminal, shows the plan and asks before it writes.
   - Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as
@@ -135,7 +133,6 @@ stdout:
 $ rogen help where
 exit 0
 stdout:
-  rogen-where
   Prints where each file lands and why, with its warnings, as write would but writing nothing.
   
   USAGE:
@@ -183,7 +180,6 @@ stdout:
 $ rogen build --help
 exit 0
 stdout:
-  rogen-build
   Writes the project file, then builds a place, model or plugin from it with Rojo, as 'rojo build'
   does. Give -o or -p. To write only the project file, run 'rogen write'.
   

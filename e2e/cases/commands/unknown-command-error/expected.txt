@@ -1,7 +1,7 @@
 $ rogen prod
 exit 2
 stderr:
-  error: Unknown command "prod". If it names a config, to write its project file, run 'rogen write prod'; run 'rogen help' to see the commands.
+  error: Unknown command "prod". To write the project file of a config named prod, run 'rogen write prod'. Run 'rogen help' to see the commands.
 
 $ rogen deploy --json
 exit 2
@@ -10,7 +10,7 @@ stdout:
     "error": {
       "kind": "usage",
       "message": "Unknown command \"deploy\".",
-      "hint": "If it names a config, to write its project file, run 'rogen write deploy'; run 'rogen help' to see the commands."
+      "hint": "To write the project file of a config named deploy, run 'rogen write deploy'. Run 'rogen help' to see the commands."
     }
   }
 
@@ -31,6 +31,6 @@ stdout:
     "error": {
       "kind": "usage",
       "message": "Unknown command \"prod\".",
-      "hint": "If it names a config, to write its project file, run 'rogen write prod'; run 'rogen help' to see the commands."
+      "hint": "To write the project file of a config named prod, run 'rogen write prod'. Run 'rogen help' to see the commands."
     }
   }

@@ -72,7 +72,7 @@ stdout:
 $ rogen where src/server/Util@client.luau
 exit 1
 stdout:
-  src/server/Util@client.luau -> ServerScriptService/Util@client · route server (folder)
+  src/server/Util@client.luau -> ServerScriptService/Util@client · route server by folder
     error: "@client" does nothing here: the "server" route already governs this file. Move the file out of that route, or drop the @ to leave it in "server". (route.ignoredAt)
 stderr:
   src/Net@client@server - error: "@client" does nothing here: a name takes one @, and "@server" routes this folder. Remove "@client", or remove "@server" to route it by "@client". (route.ignoredAt)
