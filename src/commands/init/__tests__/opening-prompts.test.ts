@@ -29,6 +29,22 @@ describe("OpeningPrompts", () => {
 		expect(prompts.opened).toBe(true);
 	});
 
+	it("should have the real prompts load while it opens", async () => {
+		const order: string[] = [];
+		const real = Object.assign(new MockPromptService([true]), {
+			warm: () => void order.push("warm"),
+		});
+		const prompts = new OpeningPrompts(
+			async () => void order.push("open"),
+			real,
+			new MockLifecycleService()
+		);
+
+		await prompts.view.confirm({ message: "Go?" });
+
+		expect(order).toEqual(["warm", "open"]);
+	});
+
 	it.each([
 		["Ctrl+C", (real: MockPromptService) => real.ctrlC.abort()],
 		[

@@ -39,6 +39,7 @@ export class OpeningPrompts {
 	}
 
 	private async play(): Promise<boolean> {
+		this.real.warm?.();
 		const store = new DisposableStore();
 		const keys = store.add(this.real.holdKeys());
 		const shutdown = untilShutdown(this.lifecycleService, store);
