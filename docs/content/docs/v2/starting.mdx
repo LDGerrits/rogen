@@ -1,0 +1,115 @@
+---
+title: Starting the Game
+description: Where start-up code goes when your code is split by feature
+---
+
+With code split by feature, there's no single server folder for start-up code to live in. Each feature can start itself, or one script can start them all, either with a small loader or through a framework such as Flamework.
+
+## One Script per Feature
+
+Each feature runs its own script, which is what the sample from `rogen init` does: `Greeter/server/Greeter.server.luau` starts the server side of the greeter. Nothing else is needed, and deleting a feature deletes its start-up with it. The order features start in isn't fixed, though, so once one feature needs another to be set up first, start them from one script instead.
+
+## One Script and a Loader
+
+Give the start-up code a feature folder of its own, such as `App`, with a `Main` script for each side. The server's `Main` requires and starts every module whose name ends in `Service`, and the client's does the same for `Controller`. With the [pattern routes](/docs/v2/routing/patterns) `*Service` and `*Controller`, that name also sends each module to its side, so a feature needs no routing folders:
+
+<RouteFigure
+	disk={`
+  src/
+    App/
+      client/
+        Main.client.luau
+      server/
+        Main.server.luau
+    Inventory/
+      InventoryController.luau
+      InventoryService.luau
+`}
+	studio={`
+  ServerScriptService
+    App/
+      Main
+    Inventory/
+      InventoryService
+  StarterPlayer
+    StarterPlayerScripts
+      App/
+        Main
+      Inventory/
+        InventoryController
+`}
+/>
+
+The loader takes only a few lines, and it requires every service before it starts any, so a service can use another in its `Start`:
+
+```luau title="src/App/server/Main.server.luau"
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local services = {}
+for _, module in ServerScriptService:GetDescendants() do
+	if module:IsA("ModuleScript") and module.Name:match("Service$") then
+		table.insert(services, require(module))
+	end
+end
+
+for _, service in services do
+	if service.Start then
+		task.spawn(service.Start, service)
+	end
+end
+```
+
+The client's `Main` is the same loop over the player's `PlayerScripts`, matching `Controller$`. If you'd rather use a package, RbxUtil's [Loader](https://sleitnick.github.io/RbxUtil/api/Loader) does both steps in two calls.
+
+## Flamework
+
+In roblox-ts, [Flamework](https://flamework.fireboltofdeath.dev/) finds controllers and services by their path on disk, and `addPathsGlob` matches them in every feature folder at once, so each side's entry script needs just one line:
+
+<RouteFigure
+	disk={`
+  src/
+    app/
+      client/
+        main.client.ts
+      server/
+        main.server.ts
+    inventory/
+      inventory-controller.ts
+      inventory-service.ts
+`}
+	studio={`
+  ServerScriptService
+    app/
+      main
+    inventory/
+      inventory-service
+  StarterPlayer
+    StarterPlayerScripts
+      app/
+        main
+      inventory/
+        inventory-controller
+`}
+/>
+
+```ts title="src/app/client/main.client.ts"
+import { Flamework } from "@flamework/core";
+
+Flamework.addPathsGlob("src/**/*[cC]ontroller*");
+Flamework.ignite();
+```
+
+The server's script is the same with `*[sS]ervice*`. The `[cC]` lets one glob match both `InventoryController` and `inventory-controller`, while the pattern routes `*-controller` and `*-service` send each file to its side. A controller stays an ordinary Flamework class:
+
+```ts title="src/inventory/inventory-controller.ts"
+import { Controller, OnStart } from "@flamework/core";
+
+@Controller()
+export class InventoryController implements OnStart {
+	onStart() {
+		print("Inventory ready");
+	}
+}
+```
+
+Flamework's compiler reads the project file to find where each path lands, so on a fresh clone run `rogen write` before the first compile, as [Using roblox-ts](/docs/v2/roblox-ts#compile-and-serve) says.
