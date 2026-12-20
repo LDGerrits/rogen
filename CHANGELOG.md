@@ -6,42 +6,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
+## [2.0.0] - 2026-12-20
 
-- `rogen init` opens with the Rogen logo and name, lit by a short sweep, when it asks its questions in a terminal.
-- Warnings for a `tree` mount that doesn't exist, such as `Packages` before `wally install`, which Rojo refuses (`tree.mountMissing`), and for an empty `sourcePaths` when the tree mounts nothing (`config.emptySourcePaths`).
+Rogen v2 is finally here! It's now a superset of Rojo to make the workflow
+feel seamless and familiar.
+
+v2 has been in the works for about 6 months. Thanks to everyone who tried
+the betas and release candidates!
+
+Coming from v1? Run `rogen init`, and see
+[Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1).
+
+### Added
+- Route a file by folder (`server/`), by name (`Save@server.luau`) or by
+  pattern (`*Controller`).
+- Every Rojo command works through Rogen, including `serve` and `syncback`.
+- Support for tools that turn your source into Luau, such as roblox-ts or
+  Darklua, through `compiledPath`.
+- `rogen init` starts a Luau or roblox-ts project, or adopts a Rojo project.
+- `rogen check` explains each problem and how to fix it, and `rogen where`
+  shows where a file lands and how to require it.
+- `AGENTS.md` tells coding agents where code goes, and a hook checks what
+  they changed.
+- A new docs site at [rogen-roblox.vercel.app](https://rogen-roblox.vercel.app).
 
 ### Changed
+- **Breaking:** `default.rogen.json` replaces `.rogen.json`, with one config
+  for each place.
+- **Breaking:** Only the routes you declare exist, and a file no route covers
+  is left out with a warning.
+- **Breaking:** Only `@` routes a name. `CombatServer.luau` no longer routes.
+- **Breaking:** The outermost route wins, not the deepest.
+- **Breaking:** Rogen needs Rojo 7.5.0 and Node 20.12, or newer.
 
-- `rogen doc <topic>` in a terminal with colours shows headings in bold and code in colour, without the Markdown marks. Piped, it prints the Markdown as written.
-- `rogen init` ends by naming the files it created, such as `Wrote AGENTS.md and default.rogen.json.`, when there are three or fewer, and its count of more, like a dry run's, takes in the project file. It says `Done.` when the lines above already name everything it wrote, and `Nothing to write.` when it wrote nothing. It used to say `Wrote 1 file.` beside `default.project.json · unchanged` without saying which file.
-- Output says each thing once: `rogen --help` opens with what Rogen is and lists commands in the order a project uses them, `rogen write` for one config ends with `Done.` or `Up to date.`, a second `rogen serve` says `Nothing to start.`, and `rogen where` says `route client by folder` or `route * as fallback`.
-- The update notice shows once per version, not once a day, and the first run after an update says once which version it came from, with a link to what's new and a note when the new major version has breaking changes.
-- The project file Rogen writes leaves out `$className` where Rojo knows the class from the name, such as `ReplicatedStorage` or `StarterPlayer/StarterPlayerScripts`, as `rojo init`'s project does.
-- `rogen init` writes its sample world (the baseplate, lighting and sound settings) as `rojo init` does, in the same order and with whole numbers.
-- `rogen init` pins Rojo 7.8.0, which no longer crashes when a folder with files in it is deleted during `rogen serve`.
-- `rogen upload` takes Rojo 7.8.0's flags: `--asset-id`, `--api-key` and `--universe-id` as Rojo now spells them, and `--skip-publish`. The underscore spellings still work, and Rogen passes them on with underscores, so older Rojo keeps working. Its help says that from Rojo 7.8.0 an API key also uploads models and needs no `--universe-id`.
-- `rogen init` for roblox-ts sends shared code to `ReplicatedStorage/Shared`, as it does for Luau and as Rojo's own starter does. Projects that already have a config keep their routes.
-- In a terminal, `rogen check` ends with `No problems found.` or a count such as `Found 1 error and 2 warnings.`. In pipes, CI and under an agent it still prints nothing when it passes.
-
-### Fixed
-
-- The update notice names the right command for how Rogen was installed: `npx`, `pnpm dlx`, `bunx` or `yarn dlx` with the new version for a one-off run, pnpm, Yarn or Bun for their global installs, and for a project install the package manager it uses (by `packageManager`, else its lockfile), with the dev flag when the package that lists Rogen has it as a dev dependency. It used to say `npm i` for all of these, which under npx would have added Rogen to the project.
-- Rojo now stops when Rogen is killed. Before, `rogen serve` run through Rokit left Rojo running on its port after Ctrl+C, because Rokit kills Rogen at once.
-- `rogen init` in a Wally package leaves `*.project.json` out of `.gitignore`. Wally leaves out what `.gitignore` lists, so the published package had no project file.
-- `rogen init` stops over places in subfolders, such as `places/lobby/default.project.json`, and says to run it in each. Before, it mounted each place inside the new one.
-- When Studio deletes or renames a linked folder, `rogen syncback` removes the link, as Rojo does, instead of emptying the folder it points at. It also refuses a script with no name, and refuses deleting a `tree` node with no `$path`, as Rojo does.
-- A Rogen 1 project is told to run `rogen init`, also once Rogen 1 has built it. Before, `write`, `build` and `serve` read the built `default.project.json` as a plain Rojo project.
-- A project in another config's source paths that would put a DataModel inside the game gets a warning (`scan.nestedDataModel`) instead of advice to write it, and `rogen init` refuses to create one there. `rogen init` also refuses a project file Rojo can't parse instead of replacing it.
-- An `Int64` beyond 2^53 keeps its exact value, as in Rojo, and a property of `1e400` is an error. Before, the first was rounded and the second written as `null`.
-- `rogen write --watch` starts with the configs that load and picks up the others once they're fixed. Watch and serve no longer stop when a `.json` copy of a `.jsonc` config appears, or print an empty header when only a folder changes.
-- A failed Rojo run is reported against the `.rogen.json`, not the project file Rogen wrote, and Rojo's reason reaches the `details` of `rogen serve --json` and the GitHub Actions annotation.
-- `rogen check` given an instance path checks the file behind it instead of passing, and `rogen where` given one lists the files of that name before it suggests a folder for a new file. `where` is also much faster on large projects.
-- Agent setup: `rogen init --agent-hook` sets up the coding agent that runs it, `init` under an agent or in a pipe suggests `rogen serve --json` in the background, `init --dry-run` shows the routes and the project it lifts, `--json` included, `write` removes a second Rogen block from `AGENTS.md`, and the hook checks the whole project after a turn that only deleted files.
-- Diagnostics name their real cause: `route.unrouted` lists the route keys and spots a routing folder that nearly spells one, `tree.nodeClash` names the routing folder it leaves out, and `tree.runContextTarget` and `tree.mountClash` give their fix under each file.
-- The update check never holds a command more than two seconds, even when DNS doesn't answer, and shows no notice under Azure, Jenkins, TeamCity or Bamboo.
-- Smaller fixes to messages and help: a misspelled config name or `--no-` flag gets a better suggestion, commands and ports in messages can be pasted as they are, and the help examples run as written.
-- Pressing Ctrl+C in a terminal no longer leaves `^C` on the line where Rogen closes its output, as in `rogen serve`.
+### Removed
+- **Breaking:** `rogen watch`. Use `rogen serve`.
 
 ## [2.0.0-rc.3] - 2026-12-07
 
@@ -340,7 +339,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Routing files to Roblox services by folder name (`server`, `client`, `shared` or a service name) or by file-name suffix, and generating the Rojo project file from them.
 - Support for Luau, roblox-ts and Darklua.
 
-[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...HEAD
+[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...v2.0.0
 [2.0.0-rc.3]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.2...v2.0.0-rc.3
 [2.0.0-rc.2]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.1...v2.0.0-rc.2
 [2.0.0-rc.1]: https://github.com/LDGerrits/rogen/compare/v2.0.0-beta.4...v2.0.0-rc.1
