@@ -615,7 +615,7 @@ describe("serve command", () => {
 				},
 				code: 0,
 				text: [
-					"info: default.rogen.json is already served by another rogen serve: Rojo 7.7.1 serves a project named repo at localhost:34872 (session s1).",
+					"info: default.rogen.json is already served at localhost:34872 by another rogen serve (Rojo 7.7.1).",
 					"outro: Another rogen serve started serving this project first, so this one stops.",
 				],
 				json: [
@@ -720,8 +720,8 @@ describe("serve command", () => {
 		expect(await memFs.readFile("/repo/AGENTS.md")).toBe(old);
 		expect(logService.lines).toEqual([
 			"intro: rogen serve · default.rogen.json",
-			"info: default.rogen.json is already served by another rogen serve: Rojo 7.7.1 serves a project named repo at localhost:34872 (session s1).",
-			"outro: Nothing to start: another rogen serve already serves this project, so nothing is written or watched here.",
+			"info: default.rogen.json is already served at localhost:34872 by another rogen serve (Rojo 7.7.1).",
+			"outro: Nothing to start.",
 		]);
 	});
 
@@ -779,7 +779,7 @@ describe("serve command", () => {
 
 		expect((await result).isOk()).toBe(true);
 		expect(logService.lines.slice(-2)).toEqual([
-			"info: default.rogen.json is already served by another rogen serve: Rojo 7.7.1 serves a project named repo at localhost:34872 (session s1).",
+			"info: default.rogen.json is already served at localhost:34872 by another rogen serve (Rojo 7.7.1).",
 			"outro: Another rogen serve started serving this project first, so this one stops.",
 		]);
 	});

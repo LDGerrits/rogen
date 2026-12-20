@@ -5,8 +5,8 @@ stdout: (not shown)
 $ rogen where src
 exit 0
 stdout:
-  src/Shop/Boot/Step.ts -> ReplicatedStorage/shared/Shop/Boot/Step · route * (fallback)
-  src/Shop/Boot/index.server.ts -> ServerScriptService/Shop/Boot · route server (suffix)
+  src/Shop/Boot/Step.ts -> ReplicatedStorage/shared/Shop/Boot/Step · route * as fallback
+  src/Shop/Boot/index.server.ts -> ServerScriptService/Shop/Boot · route server by suffix
 
 written:
   default.project.json

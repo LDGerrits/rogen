@@ -5,13 +5,13 @@ stdout: (not shown)
 $ rogen where src
 exit 0
 stdout:
-  src/Bank/bankservice.luau -> ServerScriptService/Bank/bankservice · route *[Ss]ervice (pattern)
-  src/Shop/Prices.luau -> ReplicatedStorage/Shared/Shop/Prices · route * (fallback)
-  src/Shop/ShopComponent.luau -> StarterPlayer/StarterPlayerScripts/Shop/ShopComponent · route *{Controller,Component} (pattern)
-  src/Shop/ShopController.luau -> StarterPlayer/StarterPlayerScripts/Shop/ShopController · route *{Controller,Component} (pattern)
-  src/Shop/ShopService.luau -> ServerScriptService/Shop/ShopService · route *[Ss]ervice (pattern)
-  src/Shop/Test1.luau -> ReplicatedStorage/Tests/Shop/Test1 · route Test? (pattern)
-  src/Shop/Test12.luau -> ReplicatedStorage/Shared/Shop/Test12 · route * (fallback)
+  src/Bank/bankservice.luau -> ServerScriptService/Bank/bankservice · route *[Ss]ervice by pattern
+  src/Shop/Prices.luau -> ReplicatedStorage/Shared/Shop/Prices · route * as fallback
+  src/Shop/ShopComponent.luau -> StarterPlayer/StarterPlayerScripts/Shop/ShopComponent · route *{Controller,Component} by pattern
+  src/Shop/ShopController.luau -> StarterPlayer/StarterPlayerScripts/Shop/ShopController · route *{Controller,Component} by pattern
+  src/Shop/ShopService.luau -> ServerScriptService/Shop/ShopService · route *[Ss]ervice by pattern
+  src/Shop/Test1.luau -> ReplicatedStorage/Tests/Shop/Test1 · route Test? by pattern
+  src/Shop/Test12.luau -> ReplicatedStorage/Shared/Shop/Test12 · route * as fallback
 
 written:
   default.project.json

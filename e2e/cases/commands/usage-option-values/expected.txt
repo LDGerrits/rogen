@@ -116,7 +116,6 @@ stderr:
 $ rogen write -h -h
 exit 0
 stdout:
-  rogen-write
   Writes the project file of every .rogen.json of the working directory, or of the configs you name,
   beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop
   the others; the run then exits 1. With --watch, the configs that load are written and watched, and
@@ -158,7 +157,6 @@ stdout:
 $ rogen write --help --help
 exit 0
 stdout:
-  rogen-write
   Writes the project file of every .rogen.json of the working directory, or of the configs you name,
   beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop
   the others; the run then exits 1. With --watch, the configs that load are written and watched, and

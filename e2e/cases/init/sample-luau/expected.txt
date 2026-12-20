@@ -5,7 +5,7 @@ stdout: (not shown)
 $ rogen where src/Greeter/shared/Greeting.luau
 exit 0
 stdout:
-  src/Greeter/shared/Greeting.luau -> ReplicatedStorage/Shared/Greeter/Greeting · route shared (folder)
+  src/Greeter/shared/Greeting.luau -> ReplicatedStorage/Shared/Greeter/Greeting · route shared by folder
     require(game:GetService("ReplicatedStorage").Shared.Greeter.Greeting)
 
 written:

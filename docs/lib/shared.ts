@@ -1,7 +1,7 @@
 export const appName = "Rogen";
 export const siteUrl = "https://rogen-roblox.vercel.app";
 export const siteDescription =
-	"Rogen is a superset of Rojo that generates Rojo project files from your file system. You organize your game by feature, and Rogen puts each file in the right place.";
+	"A Rojo superset where each feature's code lives in one folder, from server to client. Rogen generates the Rojo project file from your file system, and sends each file to the right place in Studio.";
 export const docsRoute = "/docs";
 export const docsImageRoute = "/og/docs";
 export const docsContentRoute = "/llms.mdx/docs";

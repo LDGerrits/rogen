@@ -35,7 +35,7 @@ stderr:
 $ rogen where src/shared/Hud.client.luau
 exit 0
 stdout:
-  src/shared/Hud.client.luau -> ReplicatedStorage/shared/Hud · route shared (folder)
+  src/shared/Hud.client.luau -> ReplicatedStorage/shared/Hud · route shared by folder
     no require by this path: a script runs on its own and is not a module
 stderr:
   src/Net/init.meta.json - error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)

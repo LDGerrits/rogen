@@ -420,8 +420,8 @@ describe("ProjectSetup plan", () => {
 				expect(nextSteps.run).toEqual(["rogen serve lobby"]);
 				expect(nextSteps.edits).toEqual([
 					"Serve another place from a second terminal, with its own --port: 'rogen serve match --port 34873'.",
-					"Edit lobby.rogen.json and match.rogen.json; Rogen generates their project files from them.",
-					"How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+					"The project files are generated, so edit lobby.rogen.json and match.rogen.json.",
+					"Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 				]);
 			});
 
@@ -740,8 +740,8 @@ describe("ProjectSetup plan", () => {
 				setup: [],
 				run: ["rogen serve"],
 				edits: [
-					"Edit default.rogen.json; Rogen generates default.project.json from it.",
-					"How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+					"default.project.json is generated, so edit default.rogen.json.",
+					"Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 				],
 			});
 		});
@@ -1077,8 +1077,8 @@ describe("ProjectSetup plan, second config files", () => {
 	it("should say to edit the config and not the project file, and link the routing docs", async () => {
 		expect((await plan()).nextSteps.edits).toEqual(
 			expect.arrayContaining([
-				"Edit default.rogen.json; Rogen generates default.project.json from it.",
-				"How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+				"default.project.json is generated, so edit default.rogen.json.",
+				"Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 			])
 		);
 	});
@@ -1089,7 +1089,7 @@ describe("ProjectSetup plan, second config files", () => {
 		});
 
 		expect(planned.nextSteps.edits).toContainEqual(
-			"Edit default.rogen.json and release.rogen.json; Rogen generates their project files from them."
+			"The project files are generated, so edit default.rogen.json and release.rogen.json."
 		);
 	});
 
@@ -1111,7 +1111,7 @@ describe("ProjectSetup plan, second config files", () => {
 		).nextSteps;
 
 		expect(edits).toEqual([
-			"Edit default.rogen.json; Rogen generates default.project.json from it.",
+			"default.project.json is generated, so edit default.rogen.json.",
 		]);
 	});
 });

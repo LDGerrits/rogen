@@ -7,7 +7,7 @@ exit 0
 stdout:
   src/a/b/X.tmp.luau -> ignored · matches *.tmp.luau
   src/Deep/n/Y.skip.luau -> ignored · matches src/Deep/*.skip.luau
-  src/Named/N.luau -> ReplicatedStorage/shared/Named/N · route * (fallback)
+  src/Named/N.luau -> ReplicatedStorage/shared/Named/N · route * as fallback
     require(game:GetService("ReplicatedStorage").shared.Named.N)
 
 written:

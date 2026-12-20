@@ -7,6 +7,7 @@ import {
 	AbstractCommand,
 	registerCommand,
 } from "../../platform/commands/commands.js";
+import { Diagnostic, countOf } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { CommandLine, JsonOption } from "../../platform/environment/args.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
@@ -75,7 +76,7 @@ registerCommand(
 			accessor: ServicesAccessor,
 			line: CommandLine<typeof CheckOptions>
 		): Promise<Result<void, Error>> {
-			const cwd = accessor.get(EnvironmentService).cwd;
+			const { cwd, isPlain } = accessor.get(EnvironmentService);
 			const logService = accessor.get(LogService);
 			const found = await accessor
 				.get(WriteService)
@@ -108,7 +109,18 @@ registerCommand(
 				logService.warn(
 					`The write stops on the ${stoppedBy.length === 1 ? "error" : "errors"} above, so the paths were checked only as far as it gets; fix ${stoppedBy.length === 1 ? "it" : "them"} and check again.`
 				);
+			if (!isPlain)
+				this.summarize(logService, failsCheck?.diagnostics ?? []);
 			return failsCheck ? this.reported(failsCheck) : ok(undefined);
+		}
+
+		private summarize(
+			logService: LogService,
+			diagnostics: readonly Diagnostic[]
+		): void {
+			const count = countOf(diagnostics);
+			if (count) logService.info(`Found ${count}.`);
+			else logService.success("No problems found.");
 		}
 	}
 );

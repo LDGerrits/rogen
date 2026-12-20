@@ -2,7 +2,7 @@
 
 ## What Rogen prints
 
-Diagnostics print as `file:line:col - severity: message (code)` on stderr, without `file - ` for one about the folder you ran in, and `rogen help <code>` explains each code; `check` prints them on stdout, since they are its result, and `where` under each file's line. An error stops the config from being written, while a warning doesn't, though it still names something to fix. A write that an error about a name stops still reports every warning, and `where` still places each file as routing reads it.
+Diagnostics print as `file:line:col - severity: message (code)` on stderr, without `file - ` for one about the folder you ran in, and `rogen help <code>` explains each code; `check` prints them on stdout, since they are its result, and in a terminal closes with `No problems found.` or a count such as `Found 1 error and 2 warnings.`; `where` prints them under each file's line. An error stops the config from being written, while a warning doesn't, though it still names something to fix. A write that an error about a name stops still reports every warning, and `where` still places each file as routing reads it.
 
 Plain lines, in pipes, CI and under an agent, put results on stdout, and warnings, errors, diagnostics and `--verbose` debug lines on stderr. `--color`, `NO_COLOR` and `FORCE_COLOR` decide only whether the output is colored, never its layout or its streams.
 

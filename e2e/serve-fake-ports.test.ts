@@ -154,7 +154,7 @@ describeOnPosix("end to end serve and the port it needs", () => {
 
 			expect(await serving.exited).toBe(0);
 			expect(serving.output).toContain(
-				`default.rogen.json is already served by another rogen serve: Rojo 7.7.1 serves a project named Game at localhost:${serve.port} (session winner).`
+				`default.rogen.json is already served at localhost:${serve.port} by another rogen serve (Rojo 7.7.1).`
 			);
 			expect(serving.output).toContain(
 				"Another rogen serve started serving this project first, so this one stops."
@@ -245,7 +245,7 @@ describeOnPosix("end to end serve and the port it needs", () => {
 
 			await serving.waitFor(() => {
 				expect(serving.output).toContain(
-					`default.rogen.json is already served by another rogen serve: Rojo 7.7.1 serves a project named Game at localhost:${serve.port + 1} (session there).`
+					`default.rogen.json is already served at localhost:${serve.port + 1} by another rogen serve (Rojo 7.7.1).`
 				);
 			}, 20_000);
 			expect(serving.output).toContain(

@@ -5,7 +5,7 @@ $ rogen where default.project.json Loose.luau
 exit 0
 stdout:
   default.project.json -> ignored · matches default.project.json
-  Loose.luau -> ReplicatedStorage/shared/Loose · route * (fallback)
+  Loose.luau -> ReplicatedStorage/shared/Loose · route * as fallback
     require(game:GetService("ReplicatedStorage").shared.Loose)
 
 $ rogen write

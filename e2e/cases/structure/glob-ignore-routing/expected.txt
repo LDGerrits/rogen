@@ -5,7 +5,7 @@ stdout: (not shown)
 $ rogen where src/A.luau src/A.spec.luau
 exit 0
 stdout:
-  src/A.luau -> ReplicatedStorage/shared/A · route * (fallback)
+  src/A.luau -> ReplicatedStorage/shared/A · route * as fallback
     require(game:GetService("ReplicatedStorage").shared.A)
   src/A.spec.luau -> ignored · matches **/*.spec.luau
 

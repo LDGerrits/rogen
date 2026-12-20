@@ -1,26 +1,26 @@
 $ rogen where places/lobby/src/Main.server.luau
 exit 0
 stdout:
-  places/lobby/src/Main.server.luau -> ServerScriptService/Main · route server (suffix)
+  places/lobby/src/Main.server.luau -> ServerScriptService/Main · route server by suffix
     no require by this path: a script runs on its own and is not a module
 
 $ rogen where places/arena/src/Rules.luau places/lobby/src/Main.server.luau
 exit 0
 stdout:
-  places/arena/default.rogen.json: places/arena/src/Rules.luau -> ReplicatedStorage/Shared/Rules · route * (fallback)
+  places/arena/default.rogen.json: places/arena/src/Rules.luau -> ReplicatedStorage/Shared/Rules · route * as fallback
     places/arena/default.rogen.json: require(game:GetService("ReplicatedStorage").Shared.Rules)
-  places/lobby/default.rogen.json: places/lobby/src/Main.server.luau -> ServerScriptService/Main · route server (suffix)
+  places/lobby/default.rogen.json: places/lobby/src/Main.server.luau -> ServerScriptService/Main · route server by suffix
     places/lobby/default.rogen.json: no require by this path: a script runs on its own and is not a module
 
 $ rogen where places/shared/src/Common/Util.luau
 exit 0
 stdout:
-  places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * (fallback)
+  places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * as fallback
     require(game:GetService("ReplicatedStorage").Shared.Common.Util)
 
 $ rogen where places/arena/default.rogen.json
 exit 0
 stdout:
-  places/arena/src/Main.server.luau -> ServerScriptService/Main · route server (suffix)
-  places/arena/src/Rules.luau -> ReplicatedStorage/Shared/Rules · route * (fallback)
-  places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * (fallback)
+  places/arena/src/Main.server.luau -> ServerScriptService/Main · route server by suffix
+  places/arena/src/Rules.luau -> ReplicatedStorage/Shared/Rules · route * as fallback
+  places/shared/src/Common/Util.luau -> ReplicatedStorage/Shared/Common/Util · route * as fallback

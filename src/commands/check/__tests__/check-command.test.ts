@@ -12,6 +12,7 @@ import { CommandLine } from "../../../platform/environment/args.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { MockLogService } from "../../../platform/log/__tests__/mock-log-service.js";
 import { LogLevel } from "../../../platform/log/log-service.js";
+import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { ReportedError } from "../../../base/errors.js";
 
 const ROUTES = {
@@ -541,6 +542,45 @@ describe("check command", () => {
 			expect(
 				new Set(failureOf(result).diagnostics.map(({ code }) => code))
 			).toEqual(new Set(["config.invalidSyntax"]));
+		});
+	});
+
+	describe("in a terminal", () => {
+		beforeEach(async () => {
+			harness = commandHarness({
+				fs,
+				environment: new MockEnvironmentService(
+					"/repo",
+					LogLevel.Info,
+					true
+				),
+			});
+			logService = harness.log;
+			await writeConfig("default.rogen.json", { routes: ROUTES });
+		});
+
+		it("should say it found no problems", async () => {
+			await write("src/Clean.luau");
+
+			await run({});
+
+			expect(logService.lines).toEqual(["success: No problems found."]);
+		});
+
+		it("should count what it found after listing it", async () => {
+			await write("src/Save.client.luau", "src/Load.client.luau");
+
+			await run({});
+
+			expect(logService.lines.at(-1)).toBe("info: Found 2 warnings.");
+		});
+
+		it("should count errors apart from warnings", async () => {
+			await write("src/Save@Sever.luau");
+
+			await run({});
+
+			expect(logService.lines.at(-1)).toBe("info: Found 1 error.");
 		});
 	});
 

@@ -67,14 +67,14 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Combat/Client/Ui.luau -> StarterPlayer/StarterPlayerScripts/Combat/Ui · route Client (folder)
-  src/Combat/Server/Combat.luau -> ServerScriptService/Combat/Combat · route Server (folder)
-  src/Combat/Server/Loot.luau -> ServerScriptService/Combat/Loot · route Server (folder)
-  src/Combat/Shared/Types.luau -> ReplicatedStorage/Shared/Combat/Types · route Shared (folder)
-  src/Inventory/Server/Bag.luau -> ServerScriptService/Inventory/Bag · route Server (folder)
-  src/Inventory/Server/Mail.luau -> ServerScriptService/Inventory/Mail · route Server (folder)
-  src/Inventory/Shared/ItemTypes.luau -> ReplicatedStorage/Shared/Inventory/ItemTypes · route Shared (folder)
-  src/Quest/Server/Main.luau -> ServerScriptService/Quest/Main · route Server (folder)
+  src/Combat/Client/Ui.luau -> StarterPlayer/StarterPlayerScripts/Combat/Ui · route Client by folder
+  src/Combat/Server/Combat.luau -> ServerScriptService/Combat/Combat · route Server by folder
+  src/Combat/Server/Loot.luau -> ServerScriptService/Combat/Loot · route Server by folder
+  src/Combat/Shared/Types.luau -> ReplicatedStorage/Shared/Combat/Types · route Shared by folder
+  src/Inventory/Server/Bag.luau -> ServerScriptService/Inventory/Bag · route Server by folder
+  src/Inventory/Server/Mail.luau -> ServerScriptService/Inventory/Mail · route Server by folder
+  src/Inventory/Shared/ItemTypes.luau -> ReplicatedStorage/Shared/Inventory/ItemTypes · route Shared by folder
+  src/Quest/Server/Main.luau -> ServerScriptService/Quest/Main · route Server by folder
 
 written:
   default.project.json
