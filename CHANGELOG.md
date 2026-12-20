@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `rogen init` ends by naming the files it wrote, such as `Wrote AGENTS.md and default.rogen.json.`, when there are three or fewer, and its count of more takes in the project file. It used to say `Wrote 1 file.` beside `default.project.json · unchanged` without saying which file.
 - The update notice shows once per version, not once a day, and the first run after an update says once which version it came from, with a link to what's new and a note when the new major version has breaking changes.
 - The project file Rogen writes leaves out `$className` where Rojo knows the class from the name, such as `ReplicatedStorage` or `StarterPlayer/StarterPlayerScripts`, as `rojo init`'s project does.
 - `rogen init` writes its sample world (the baseplate, lighting and sound settings) as `rojo init` does, in the same order and with whole numbers.

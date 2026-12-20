@@ -16,7 +16,7 @@ stdout:
     In Studio, press Connect in the Rojo plugin.
     README.md says where code goes and how to add a place.
     'rogen serve' keeps running, so start it in the background.
-  Wrote 10 files.
+  Wrote 11 files.
 stderr:
   warning: npm pkg set "scripts.build=rbxtsc -p tsconfig.lobby.json" "scripts.watch=rbxtsc -w -p tsconfig.lobby.json" failed (npm error pkg). Run it yourself: npm pkg set "scripts.build=rbxtsc -p tsconfig.lobby.json" "scripts.watch=rbxtsc -w -p tsconfig.lobby.json".
   lobby.rogen.json - warning: the tree mounts node_modules/@rbxts, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)

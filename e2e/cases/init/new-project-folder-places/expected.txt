@@ -13,7 +13,7 @@ stdout:
     In Studio, press Connect in the Rojo plugin.
     README.md says where code goes and how to add a place.
     'rogen serve' keeps running, so start it in the background.
-  Wrote 8 files.
+  Wrote 9 files.
 
 written:
   game/.vscode/settings.json

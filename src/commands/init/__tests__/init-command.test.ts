@@ -347,7 +347,7 @@ describe("init command", () => {
 				"info: In Studio, press Connect in the Rojo plugin.",
 				"info: README.md says where code goes.",
 				"info: 'rogen serve' keeps running, so start it in the background.",
-				"outro: Wrote 7 files.",
+				"outro: Wrote 8 files.",
 			]);
 		});
 	});

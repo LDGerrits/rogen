@@ -381,6 +381,36 @@ describe("InitLog", () => {
 		]);
 	});
 
+	it("should name up to three files it wrote that no line above names", () => {
+		const fileOf = (fileName: string) => ({ fileName, content: "" });
+		const { logService, log } = textLog();
+		log.begin(planOf({ directory: path.join(cwd, "game") }));
+
+		log.done(
+			planOf({
+				files: [fileOf("default.rogen.json"), fileOf("AGENTS.md")],
+			}),
+			new WriteRun([wroteConfig()]),
+			false
+		);
+
+		expect(logService.texts("outro")).toEqual([
+			`Wrote ${path.join("game", "default.rogen.json")} and ${path.join("game", "AGENTS.md")}.`,
+		]);
+	});
+
+	it("should count the files it wrote, its project file too, past three", () => {
+		const { logService, log } = textLog();
+		const files = ["a", "b", "c", "d"].map((fileName) => ({
+			fileName,
+			content: "",
+		}));
+
+		log.done(planOf({ files }), new WriteRun([wroteConfig()]), false);
+
+		expect(logService.texts("outro")).toEqual(["Wrote 5 files."]);
+	});
+
 	it("should leave out the next steps when there are none", () => {
 		const { logService, log } = textLog();
 

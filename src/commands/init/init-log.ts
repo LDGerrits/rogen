@@ -4,7 +4,12 @@ import { Result, err, ok } from "../../base/result.js";
 import { toNative, toPosix, toShellWord } from "../../base/path.js";
 import { joinedWithAnd, plural } from "../../base/strings.js";
 import { projectFileOf } from "../../domain/config/config.js";
-import { WriteRun, ConfigOutcome, isFailed } from "../../domain/write/write.js";
+import {
+	WriteRun,
+	ConfigOutcome,
+	didWrite,
+	isFailed,
+} from "../../domain/write/write.js";
 import {
 	InitDecision,
 	InitPlan,
@@ -305,7 +310,7 @@ export class InitLog implements InitReporter {
 	done(plan: InitPlan, run: WriteRun, inCode: boolean): Result<void, Error> {
 		for (const outcome of run.outcomes)
 			this.outcomeLog.outcome(outcome, foundBy(outcome));
-		const files = plural(plan.files.length, "file");
+		const files = this.wroteFiles(plan, run);
 		if (run.errors.length > 0) {
 			const unwritable = run.errors.some(
 				({ code }) => code === "output.writeFailed"
@@ -324,6 +329,18 @@ export class InitLog implements InitReporter {
 		for (const line of steps) this.logService.info(line);
 		this.logService.outro(`Wrote ${files}.`);
 		return ok(undefined);
+	}
+
+	private wroteFiles(plan: InitPlan, run: WriteRun): string {
+		const unlisted = plan.files.filter(
+			({ addition }) => addition === undefined
+		);
+		if (unlisted.length > 0 && unlisted.length <= 3)
+			return joinedWithAnd(
+				unlisted.map(({ fileName }) => this.shown(fileName))
+			);
+		const projects = run.outcomes.filter(didWrite).length;
+		return plural(plan.files.length + projects, "file");
 	}
 }
 

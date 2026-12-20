@@ -9,7 +9,7 @@ stdout:
   Next steps
     Run:
       rogen build -p "project.rbxm"
-  Wrote 5 files.
+  Wrote 6 files.
 
 written:
   .git/

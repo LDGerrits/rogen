@@ -13,7 +13,7 @@ stdout:
     Edit default.rogen.json; Rogen generates default.project.json from it.
     How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
     'rogen serve' keeps running, so start it in the background.
-  Wrote 3 files.
+  Wrote .gitignore, AGENTS.md and default.rogen.json.
 
 $ rogen write test
 exit 0

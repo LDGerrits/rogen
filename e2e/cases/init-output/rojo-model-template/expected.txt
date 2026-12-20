@@ -9,7 +9,7 @@ stdout:
     Run:
       rogen build -o "project.rbxmx"
     Edit default.rogen.json; Rogen generates default.project.json from it.
-  Wrote 3 files.
+  Wrote .gitignore, AGENTS.md and default.rogen.json.
 
 written:
   .git/

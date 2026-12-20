@@ -5,7 +5,7 @@ stdout:
   The Rogen hook is registered for Claude Code already.
   Defaults: agent rules. See 'rogen init --help' to change them.
   Added Rogen's rules to AGENTS.md.
-  Wrote 2 files.
+  Wrote CLAUDE.md.
 
 written:
   AGENTS.md
