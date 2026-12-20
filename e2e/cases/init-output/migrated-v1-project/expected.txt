@@ -17,7 +17,7 @@ stdout:
     Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
     default.project.json is generated, so edit default.rogen.json.
     'rogen serve' keeps running, so start it in the background.
-  Wrote 2 files.
+  Wrote AGENTS.md and default.rogen.json.
 stderr:
   .rogen.json - warning: v1's tags (dev) aren't carried over. Move each tag's files into a folder, and list it last in "sourcePaths". (legacy.tags)
 

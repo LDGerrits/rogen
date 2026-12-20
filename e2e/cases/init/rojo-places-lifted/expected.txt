@@ -14,7 +14,7 @@ stdout:
     The project files are generated, so edit arena.rogen.json and lobby.rogen.json.
     Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing
     'rogen serve' keeps running, so start it in the background.
-  Wrote 4 files.
+  Wrote 6 files.
 
 $ rogen write
 exit 0

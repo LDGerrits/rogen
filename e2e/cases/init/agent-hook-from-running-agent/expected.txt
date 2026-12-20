@@ -12,7 +12,7 @@ stdout:
     default.project.json is generated, so edit default.rogen.json.
     Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing
     'rogen serve' keeps running, so start it in the background.
-  Wrote 6 files.
+  Wrote 7 files.
 
 written:
   .agents/hooks/rogen-check.mjs

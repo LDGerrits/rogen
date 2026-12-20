@@ -99,6 +99,9 @@ interface PlannedAdditionToExistingFile extends PlannedFileFields {
 
 export type PlannedFile = PlannedNewFile | PlannedAdditionToExistingFile;
 
+export const isNewFile = (file: PlannedFile): file is PlannedNewFile =>
+	file.addition === undefined;
+
 export interface Mount {
 	readonly path: string;
 	readonly landing: string;

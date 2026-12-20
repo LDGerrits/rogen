@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `rogen init` ends by naming the files it created, such as `Wrote AGENTS.md and default.rogen.json.`, when there are three or fewer, and its count of more, like a dry run's, takes in the project file. It says `Done.` when the lines above already name everything it wrote, and `Nothing to write.` when it wrote nothing. It used to say `Wrote 1 file.` beside `default.project.json · unchanged` without saying which file.
 - Output says each thing once: `rogen --help` opens with what Rogen is and lists commands in the order a project uses them, `rogen write` for one config ends with `Done.` or `Up to date.`, a second `rogen serve` says `Nothing to start.`, and `rogen where` says `route client by folder` or `route * as fallback`.
 - The update notice shows once per version, not once a day, and the first run after an update says once which version it came from, with a link to what's new and a note when the new major version has breaking changes.
 - The project file Rogen writes leaves out `$className` where Rojo knows the class from the name, such as `ReplicatedStorage` or `StarterPlayer/StarterPlayerScripts`, as `rojo init`'s project does.
