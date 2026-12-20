@@ -52,12 +52,12 @@ export const ROUTING: Head & { steps: Item[] } = {
 	steps: [
 		{
 			title: "Configure your routes",
-			text: "The `routes` in `default.rogen.json` say where each kind of code goes in Studio. Code no route matches goes to `*`.",
+			text: "The `routes` in `default.rogen.json` say where each kind of code goes in Studio. Code that no route names goes to `*`.",
 			href: "/docs/v2/routing",
 		},
 		{
 			title: "Write a feature",
-			text: "Inside a feature folder, split code into `client/`, `server/` and `shared/`, or route single files by name, like `Save@server.luau`.",
+			text: "Give each feature its own folder, and inside it put server code in `server/` and client code in `client/`. A single file can also pick its side by name, like `Save@server.luau`.",
 			href: "/docs/v2/routing#routing-folders",
 		},
 		{
@@ -67,7 +67,7 @@ export const ROUTING: Head & { steps: Item[] } = {
 		},
 		{
 			title: "Sync to Studio",
-			text: "Connect from the Rojo plugin, and each script lands in its service, in a folder named after its feature.",
+			text: "Connect from the Rojo plugin, and your `Inventory` feature shows up as an `Inventory` folder in each service it uses.",
 			href: "/docs/v2/new-game#sync-into-studio",
 		},
 	],
@@ -102,15 +102,15 @@ export const PLACES: Head & { points: Omit<Item, "href">[] } = {
 	points: [
 		{
 			title: "Shared by default",
-			text: "Every place lists `src/common` in its `sourcePaths`, so shared code goes into each of them.",
+			text: "Code in `src/common` goes into every place, since each one lists it in its `sourcePaths`.",
 		},
 		{
 			title: "Override a file per place",
-			text: "Put a file at the same path in a place's folder, and that place uses it instead of the shared one, as the match does with its item catalog.",
+			text: "Put a file at the same path in a place's folder, and that place uses it instead of the shared one. Here the match brings its own item catalog.",
 		},
 		{
 			title: "Same requires everywhere",
-			text: "Shared code and a place's own land in the same Studio folders, so a require never changes from place to place.",
+			text: "Shared code and a place's own code land in the same Studio folders, so a require reads the same in every place.",
 		},
 	],
 };
@@ -147,11 +147,11 @@ export const FAQ: Head & { items: [question: string, answer: string][] } = {
 		],
 		[
 			"Do I have to move my files?",
-			"No. In a Rojo project, `rogen init` turns `default.project.json` into `default.rogen.json`, and every script stays where Rojo put it. Move code into feature folders one feature at a time.",
+			"No. In a Rojo project, `rogen init` turns `default.project.json` into `default.rogen.json`, and every script stays where Rojo put it. From there you can move code into feature folders one feature at a time, whenever it suits you.",
 		],
 		[
 			"Does it work with roblox-ts?",
-			"Yes. `rogen init --language roblox-ts` sets it up. Rogen routes by the files in `src`, and Rojo syncs the compiled files in `out`.",
+			"Yes. `rogen init --language roblox-ts` sets it up. Rogen looks at your files in `src` to decide where each one goes, and Rojo syncs the compiled ones in `out`.",
 		],
 		[
 			"Which Rojo do I need?",
@@ -159,7 +159,7 @@ export const FAQ: Head & { items: [question: string, answer: string][] } = {
 		],
 		[
 			"Can I go back to Rojo?",
-			"Yes. `rogen serve` writes `default.project.json`, a plain Rojo project file, and so do `rogen write` and every other command that runs Rojo. Keep it and run Rojo as before.",
+			"Yes. Rogen keeps `default.project.json` up to date as a plain Rojo project file, so you can keep that file and run Rojo as before.",
 		],
 	],
 };

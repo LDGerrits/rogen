@@ -16,7 +16,7 @@ In an empty folder, run:
 rogen init
 ```
 
-It asks for the language, Luau or roblox-ts, and whether the game has one place or several, then writes the config, a sample game, and a Rojo pin in your tool manager's file, such as `rokit.toml`.
+It asks whether you write Luau or roblox-ts, and whether the game has one place or several. Then it writes the config and a sample game, and pins Rojo in your tool manager's file, such as `rokit.toml`.
 
 </Step>
 
@@ -42,13 +42,13 @@ In a Luau game, open the folder in VS Code with the luau-lsp extension, as [Usin
 <Step>
 ### Sync Into Studio
 
-In a roblox-ts game, first run `npm run watch` in a terminal of its own, so the TypeScript compiles as you edit. See [Using roblox-ts](/docs/v2/roblox-ts).
+In a roblox-ts game, first run `npm run watch` in a terminal of its own so your TypeScript compiles as you edit, as [Using roblox-ts](/docs/v2/roblox-ts) explains. Then serve the game:
 
 ```bash
 rogen serve
 ```
 
-In Studio, open the Rojo plugin and press **Connect**. The sample's scripts print their greeting.
+In Studio, open the Rojo plugin and press **Connect**, and the sample's scripts print their greeting.
 
 </Step>
 

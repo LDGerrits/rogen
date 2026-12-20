@@ -38,7 +38,7 @@
 
 ## How it works
 
-`default.rogen.json` is a Rojo project file with `routes`, which say where each kind of code goes in Studio. Code no route matches goes to `*`. Packages and anything else go in `tree`:
+`default.rogen.json` is a Rojo project file with `routes` added, which say where each kind of code goes in Studio. Code that no route names goes to `*`, while packages and everything else stay in `tree` like in any Rojo project:
 
 <!-- prettier-ignore -->
 ```json
@@ -59,7 +59,7 @@
 }
 ```
 
-Inside a feature folder, split code into `client/`, `server/` and `shared/`, or [route single files by name](https://rogen-roblox.vercel.app/docs/v2/routing), like `Save@server.luau`. `rogen serve` writes `default.project.json` and starts Rojo. Connect from the Rojo plugin, and each script lands in its service, in a folder named after its feature.
+Give each feature its own folder, and inside it put server code in `server/` and client code in `client/`. A single file can also [pick its side by name](https://rogen-roblox.vercel.app/docs/v2/routing), like `Save@server.luau`. `rogen serve` writes `default.project.json` and starts Rojo, so you connect from the Rojo plugin as usual. An `Inventory` feature's server code then ends up in `ServerScriptService/Inventory`, and its client code in `StarterPlayerScripts/Inventory`.
 
 ## Made for coding agents
 
@@ -89,7 +89,7 @@ rogen build -o game.rbxl  # Update the project file, then build a place with Roj
 rogen check  # Print warnings and errors, and exit 1 on any
 ```
 
-`sourcemap`, `upload`, `syncback` and `plugin` take Rojo's flags too. See the [command reference](https://rogen-roblox.vercel.app/docs/v2/commands) for the rest.
+Rojo's other commands, such as `sourcemap` and `syncback`, work through Rogen with the same flags. The [command reference](https://rogen-roblox.vercel.app/docs/v2/commands) lists them all.
 
 ## FAQ
 
@@ -101,7 +101,7 @@ Yes. `rogen write --watch` keeps `default.project.json` up to date as you work, 
 
 #### Do I have to move my files?
 
-No. In a Rojo project, `rogen init` turns `default.project.json` into `default.rogen.json`, and every script stays where Rojo put it. Move code into feature folders one feature at a time. See [Coming from Rojo](https://rogen-roblox.vercel.app/docs/v2/coming-from-rojo).
+No. In a Rojo project, `rogen init` turns `default.project.json` into `default.rogen.json`, and every script stays where Rojo put it. From there you can move code into feature folders one feature at a time, whenever it suits you. See [Coming from Rojo](https://rogen-roblox.vercel.app/docs/v2/coming-from-rojo).
 
 #### Does it work with roblox-ts?
 

@@ -129,7 +129,7 @@ Studio gets the same tree as the hand-written project file, and you remove the i
 
 ## How Rogen Does It
 
-You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/config): each names a folder and where its files go. The [`tree`](/docs/v2/routing/tree) holds what folder names can't place, such as your packages:
+You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/config) added. Each route pairs a folder name with the place its files go, and the [`tree`](/docs/v2/routing/tree) holds whatever folder names can't place, such as your packages:
 
 ```json title="default.rogen.json"
 {
@@ -143,7 +143,7 @@ You write `default.rogen.json`, a Rojo project file with [`routes`](/docs/v2/con
 }
 ```
 
-`rogen serve` and `rogen build` write `default.project.json` from it, then run `rojo serve` and `rojo build` with Rojo's flags. To try it, [install Rogen](/docs/v2/installation), then start a new game or [move a Rojo project](/docs/v2/coming-from-rojo).
+`rogen serve` and `rogen build` write `default.project.json` from it, then hand off to `rojo serve` and `rojo build`, passing along any of Rojo's flags. To try it, [install Rogen](/docs/v2/installation), then start a new game or [move a Rojo project](/docs/v2/coming-from-rojo).
 
 ## Next Steps
 

@@ -5,11 +5,11 @@ description: The editor, requires and Darklua in a Luau game
 
 ## The Editor
 
-luau-lsp builds its sourcemap from `default.project.json`, which git ignores. After you clone, run `rogen write`, then **Luau: Regenerate Sourcemap**. A new feature folder reaches the sourcemap when `rogen serve` or `rogen write` updates the project file.
+luau-lsp builds its sourcemap from `default.project.json`, which git ignores, so after you clone, run `rogen write` and then **Luau: Regenerate Sourcemap**. From then on `rogen serve` and `rogen write` keep the project file current, so new feature folders show up in the sourcemap.
 
 ## Requires
 
-A Luau `require` names where the module is in the game, not where the file is on disk, and `rogen where <file>` prints it. A string require such as `require("./Prices")` resolves in the game too, so it reaches only the files routed into the same folder.
+A Luau `require` names where the module sits in the game, not where its file is on disk, and `rogen where <file>` prints that path. A string require such as `require("./Prices")` also resolves in the game, so it only reaches files routed into the same folder.
 
 ## Darklua
 
@@ -31,7 +31,7 @@ A Luau `require` names where the module is in the game, not where the file is on
 }
 ```
 
-The sourcemap comes from `default.rogen.json`, which routes `src`. Rojo serves from a second config, `dist.rogen.json`, with the same routes and tree and one more key, so Rojo syncs Darklua's output instead of `src`:
+The sourcemap comes from `default.rogen.json`, which routes `src`. Rojo then serves a second config, `dist.rogen.json`, which has the same routes and tree plus `compiledPath`, so it syncs Darklua's output instead of `src`:
 
 ```json title="dist.rogen.json"
 {
@@ -49,7 +49,7 @@ The sourcemap comes from `default.rogen.json`, which routes `src`. Rojo serves f
 
 Keep the two configs in step when you change routes or the tree. On a Rojo project that already uses Darklua, `rogen init` writes both.
 
-Run each command in its own terminal, the sourcemap first so Darklua can find it. For a release, run the sourcemap and Darklua once without `--watch`, then `rogen build dist -o game.rbxl` instead of serving:
+Run each command in its own terminal, starting with the sourcemap so Darklua can find it. For a release, run the sourcemap and Darklua once without `--watch`, then `rogen build dist -o game.rbxl` instead of serving:
 
 ```bash
 rogen sourcemap --watch -o sourcemap.json

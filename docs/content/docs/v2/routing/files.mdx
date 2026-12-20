@@ -3,18 +3,18 @@ title: Init Scripts and Other Files
 description: How init scripts, meta files, data files and nested projects are placed
 ---
 
-Routing decides where a file goes, and this page what it becomes, which mostly follows Rojo. `rogen help layout` lists every rule.
+Routing decides where a file goes; this page covers what it becomes, which mostly follows Rojo. `rogen help layout` lists every rule.
 
 ## Init Scripts
 
-A folder with an `init` script, or `index.ts` in roblox-ts, is one script with the folder's other files as its children, each routed on its own. So is a script beside a folder of its name, `Dup.luau` and `Dup/`, which Rojo would build as two siblings.
+A folder with an `init` script, or `index.ts` in roblox-ts, becomes one script with the folder's other files as its children, each routed on its own. The same goes for a script next to a folder of the same name, such as `Dup.luau` and `Dup/`, which Rojo would build as two siblings.
 
 In a routing or invisible folder, an init script becomes the folder above it, so `src/Shop/server/init.luau` is `ServerScriptService/Shop`. A route in its own name moves only the script, as [Routing by Name](/docs/v2/routing/names#init-scripts) shows.
 
 ## Meta Files
 
-A `.meta.json` takes the file's name without Rojo's script suffix, but with its `@` route: `Save.server.luau` takes `Save.meta.json`, and `TradeService@server.luau` takes `TradeService@server.meta.json`. A folder's `init.meta.json` applies wherever the folder lands.
+A `.meta.json` is named after its file, without Rojo's script suffix but with the `@` route: `Save.server.luau` takes `Save.meta.json`, and `TradeService@server.luau` takes `TradeService@server.meta.json`. A folder's `init.meta.json` applies wherever the folder lands.
 
 ## Other Files
 
-Data files and models route like scripts, with the route before the extension, as in `Prices@shared.json`, and become what Rojo makes of them. A folder with a `default.project.json` is that nested project, as in Rojo, so Rogen routes nothing inside it. Symlinks are read as the folder they point at.
+Data files and models route like scripts, with the route before the extension, as in `Prices@shared.json`, and Rojo turns them into what it normally would. A folder with a `default.project.json` is a nested project, just as in Rojo, so Rogen routes nothing inside it, and a symlink is read as the folder it points at.

@@ -9,7 +9,7 @@ A coding agent doesn't know that Rogen writes the Rojo project file, so a short 
 
 ## Add the Rules
 
-`rogen init` adds the block to `AGENTS.md` and imports it into an existing `CLAUDE.md` or `GEMINI.md`, unless you pass `--no-agent-rules`. In a project that already has a config, run `rogen init --agent-rules`. `rogen write` and `rogen serve` keep the block current; delete its marker lines to keep it as your own.
+`rogen init` adds the block to `AGENTS.md` and imports it into an existing `CLAUDE.md` or `GEMINI.md`, unless you pass `--no-agent-rules`. In a project that already has a config, run `rogen init --agent-rules` to add it. From then on `rogen write` and `rogen serve` keep the block current, unless you delete its marker lines to make it your own.
 
 <Accordions>
 <Accordion title="The rules block">
@@ -34,7 +34,7 @@ This repo uses Rogen: each `*.rogen.json` generates the `*.project.json` beside 
 
 ## Check Changed Files Automatically
 
-An agent can forget to run `rogen check`, so `rogen init --agent-hook` adds a hook that runs it on the files changed in git when the agent ends its turn, and sends new warnings and errors back. It registers with Claude Code, Codex, Gemini CLI, Cursor or Copilot, whichever the project uses, and `rogen write` keeps the script current; delete its first line to keep it as your own.
+An agent can forget to run `rogen check`, so `rogen init --agent-hook` adds a hook that runs it for them. When the agent ends its turn, the hook checks the files changed in git and sends any new warnings and errors back. It registers with whichever of Claude Code, Codex, Gemini CLI, Cursor or Copilot the project uses, and `rogen write` keeps the script current unless you delete its first line to make it your own.
 
 <Accordions>
 <Accordion title="Register it by hand">
@@ -49,7 +49,7 @@ Put the script at `.agents/hooks/rogen-check.mjs`, and add its entry under the a
 | Cursor | `.cursor/hooks.json` | `stop` | `node .agents/hooks/rogen-check.mjs cursor` |
 | Copilot | `.github/hooks/rogen.json` | `agentStop` | `node "$(git rev-parse --show-toplevel)/.agents/hooks/rogen-check.mjs"`, as both `bash` and `powershell` |
 
-Each entry also works in PowerShell, so the hook runs on Windows without Git Bash. Claude Code's needs version 2.1.139 or later.
+Each entry also works in PowerShell, so the hook runs on Windows without Git Bash. Claude Code's entry needs version 2.1.139 or later.
 
 
 ```js title=".agents/hooks/rogen-check.mjs"
@@ -186,7 +186,7 @@ console.log(
 
 ## Install the Skill
 
-The `rogen` skill sets a project up: it runs `rogen init` and can sort a Rojo layout into feature folders. The rules stay in `AGENTS.md`, since an agent loads a skill only when a task seems to need it.
+The `rogen` skill sets a project up: it runs `rogen init` and can sort a Rojo layout into feature folders. The rules themselves stay in `AGENTS.md`, because an agent only loads a skill when a task seems to need it.
 
 ```bash
 npx skills add LDGerrits/rogen

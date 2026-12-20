@@ -3,11 +3,11 @@ title: Packages and the Tree
 description: Mount packages and the other things that folder names can't place
 ---
 
-The `tree` in your config is a Rojo project tree, and Rogen adds your routed files to it. Routes place only the code in your source paths, so the rest goes in the `tree`: packages, the map, and anything else a Rojo tree holds, such as a service's `$properties`.
+The `tree` in your config is a Rojo project tree, and Rogen adds your routed files to it. Routes only place the code in your source paths, so everything else goes in the tree, from packages and the map to a service's `$properties`.
 
 ## Packages
 
-Mount a package folder with `$path` where your code requires it from, as in `require(ReplicatedStorage.Packages.Promise)`. Wally installs into `Packages`:
+Mount a package folder with `$path` at the spot your code requires it from, as in `require(ReplicatedStorage.Packages.Promise)`. Wally installs into `Packages`:
 
 ```json title="default.rogen.json"
 {
@@ -24,11 +24,11 @@ Mount a package folder with `$path` where your code requires it from, as in `req
 }
 ```
 
-`rogen init` mounts the package folders it finds, so install your packages first. Wally makes `ServerPackages` only once you add a server dependency; mount it in ServerScriptService then. In roblox-ts, init mounts `node_modules/@rbxts`.
+`rogen init` mounts the package folders it finds, so install your packages before you run it; in roblox-ts it mounts `node_modules/@rbxts`. Wally only makes `ServerPackages` once you add a server dependency, so mount that one in ServerScriptService yourself when it appears.
 
 ## The Map
 
-In an empty folder, unless you pass `--no-sample`, `rogen init` writes the starting map, a baseplate and Rojo's lighting, into the tree:
+In an empty folder, `rogen init` writes a starting map into the tree, with a baseplate and Rojo's lighting, unless you pass `--no-sample`:
 
 ```json title="default.rogen.json"
 {

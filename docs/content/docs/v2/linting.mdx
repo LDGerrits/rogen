@@ -7,7 +7,7 @@ Every path names its side and feature, so a linter can catch a require that cros
 
 ## Luau
 
-The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](https://github.com/LDGerrits/rogen/blob/main/docs/public/lint/require_boundaries.luau) reads the sourcemap and reports a require that crosses a boundary: server and client code may require only their own side and shared code, shared code only shared code, and a feature only itself and the features in `sharedFeatures`, such as `Util`. It also reports a require that no file answers.
+The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](https://github.com/LDGerrits/rogen/blob/main/docs/public/lint/require_boundaries.luau) reads the sourcemap and reports a require that crosses a boundary: server and client code may require only their own side and shared code, shared code only shared code, and a feature only itself and the features in `sharedFeatures`, such as `Util`. It also reports a require that doesn't lead to any file.
 
 1. Install Lute with `rokit add luau-lang/lute`, and save the rule:
 
@@ -15,7 +15,7 @@ The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](htt
 	curl -o lints/require_boundaries.luau --create-dirs https://rogen-roblox.vercel.app/lint/require_boundaries.luau
 	```
 
-2. Add a `.config.luau`. `featureRoots` are the folders whose children are features: your route targets, or with [layers](/docs/v2/architectures), the `Features` folders inside them:
+2. Add a `.config.luau`. Its `featureRoots` are the folders whose children are features, which means your route targets, or with [layers](/docs/v2/architectures), the `Features` folders inside them:
 
 	```luau title=".config.luau"
 	return {
@@ -49,7 +49,7 @@ The [Lute](https://lute.luau.org/cli/lint/) rule [`require_boundaries.luau`](htt
 
 Each crossed boundary is an error, such as `feature Inventory requires feature Shop: ServerScriptService.Shop.ShopService`, and fails the run. To check every pull request, add both commands after `rogen check` in the [CI workflow](/docs/v2/commands#running-in-ci).
 
-The rule follows a require through instance paths such as `script.Parent` and `game:GetService(...)`. It skips a string require such as `require("./Prices")`, and a require whose path is built at runtime.
+The rule follows a require through instance paths such as `script.Parent` and `game:GetService(...)`. It skips string requires such as `require("./Prices")`, and requires whose path is built at runtime.
 
 ## roblox-ts
 
@@ -96,4 +96,4 @@ export default [
 ];
 ```
 
-The second block covers every file outside a side, so a file that `*` takes counts as shared code. Then run `npx eslint src`.
+The second block covers every file that isn't on a side, so a file that `*` takes counts as shared code. Run `npx eslint src` to check them all.
