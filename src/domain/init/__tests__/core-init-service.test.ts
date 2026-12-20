@@ -1456,8 +1456,8 @@ describe("CoreInitService", () => {
 				]);
 				expect(plan?.nextSteps.edits).toEqual([
 					"Serve another place from a second terminal, with its own --port: 'rogen serve match --json --port 34873'.",
-					expect.stringContaining("Edit lobby.rogen.json"),
-					"How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+					expect.stringContaining("so edit lobby.rogen.json"),
+					"Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 					"'rogen serve' keeps running, so start it in the background.",
 				]);
 			});

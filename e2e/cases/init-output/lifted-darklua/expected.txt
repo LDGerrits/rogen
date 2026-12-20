@@ -11,8 +11,8 @@ stdout:
       rogen serve dist --json
     In Studio, press Connect in the Rojo plugin.
     default.project.json built build before, and now builds src, which Darklua hasn't processed. Build releases with 'rogen build dist'.
-    Edit default.rogen.json and dist.rogen.json; Rogen generates their project files from them.
-    How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
+    The project files are generated, so edit default.rogen.json and dist.rogen.json.
+    Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing
     'rogen serve' keeps running, so start it in the background.
   Wrote 4 files.
 
