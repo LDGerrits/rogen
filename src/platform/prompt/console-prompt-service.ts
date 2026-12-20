@@ -24,14 +24,17 @@ type KeyboardInput = Readable &
  * Loaded when a prompt is shown: the library styles text as it loads, and Node
  * warns about `NO_COLOR` beside `FORCE_COLOR` the first time anything is styled.
  */
-async function loadClack() {
+async function importClack() {
 	return {
 		...(await import("@clack/core")),
 		...(await import("@clack/prompts")),
 	};
 }
 
-type Clack = Awaited<ReturnType<typeof loadClack>>;
+type Clack = Awaited<ReturnType<typeof importClack>>;
+
+let loading: Promise<Clack> | undefined;
+const loadClack = () => (loading ??= importClack());
 
 const choiceText = <T extends string>(
 	{ label, hint }: PromptChoice<T>,
@@ -130,6 +133,10 @@ export class ConsolePromptService implements PromptService {
 	get detailWidth(): number | undefined {
 		const { columns } = this.streams.output as { columns?: number };
 		return columns ? columns - GUTTER : undefined;
+	}
+
+	warm(): void {
+		void loadClack();
 	}
 
 	// A terminal in raw mode neither echoes keys nor turns Ctrl+C into SIGINT.
