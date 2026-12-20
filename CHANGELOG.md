@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `rogen init` pins Rojo 7.8.0, which no longer crashes when a folder with files in it is deleted during `rogen serve`.
 - `rogen upload` takes Rojo 7.8.0's flags: `--asset-id`, `--api-key` and `--universe-id` as Rojo now spells them, and `--skip-publish`. The underscore spellings still work, and Rogen passes them on with underscores, so older Rojo keeps working. Its help says that from Rojo 7.8.0 an API key also uploads models and needs no `--universe-id`.
 - `rogen init` for roblox-ts sends shared code to `ReplicatedStorage/Shared`, as it does for Luau and as Rojo's own starter does. Projects that already have a config keep their routes.
+- In a terminal, `rogen check` ends with `No problems found.` or a count such as `Found 1 error and 2 warnings.`. In pipes, CI and under an agent it still prints nothing when it passes.
 
 ### Fixed
 
@@ -38,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Diagnostics name their real cause: `route.unrouted` lists the route keys and spots a routing folder that nearly spells one, `tree.nodeClash` names the routing folder it leaves out, and `tree.runContextTarget` and `tree.mountClash` give their fix under each file.
 - The update check never holds a command more than two seconds, even when DNS doesn't answer, and shows no notice under Azure, Jenkins, TeamCity or Bamboo.
 - Smaller fixes to messages and help: a misspelled config name or `--no-` flag gets a better suggestion, commands and ports in messages can be pasted as they are, and the help examples run as written.
+- Pressing Ctrl+C in a terminal no longer leaves `^C` on the line where Rogen closes its output, as in `rogen serve`.
 
 ## [2.0.0-rc.3] - 2026-12-07
 

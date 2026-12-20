@@ -178,6 +178,8 @@ export class TerminalLogService extends AbstractLogService {
 			});
 		switch (kind) {
 			case "outro":
+				// A terminal echoes Ctrl+C as ^C on the line the frame closes on.
+				if (process[stream].isTTY) process[stream].write(ERASE_LINE);
 				clack.outro(text, { output });
 				break;
 			case "success":
