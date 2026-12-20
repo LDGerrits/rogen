@@ -6,7 +6,11 @@ import {
 	WatchCause,
 	WatchUpdate,
 } from "../../domain/watch/watch-service.js";
-import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
+import {
+	Diagnostic,
+	countOf,
+	isError,
+} from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import {
 	FileChange,
@@ -114,13 +118,8 @@ function counted(
 	diagnostics: readonly Diagnostic[],
 	what: string
 ): string | undefined {
-	const errors = diagnostics.filter(isError).length;
-	const warnings = diagnostics.length - errors;
-	const parts = [
-		...(errors > 0 ? [plural(errors, "error")] : []),
-		...(warnings > 0 ? [plural(warnings, "warning")] : []),
-	];
-	return parts.length > 0 ? `${parts.join(" and ")} ${what}` : undefined;
+	const count = countOf(diagnostics);
+	return count && `${count} ${what}`;
 }
 
 export interface WatchReporter {
