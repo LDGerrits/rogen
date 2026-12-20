@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen write
   Wrote default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write --json
 exit 0

@@ -5,7 +5,7 @@ stdout: (not shown)
 $ rogen where src
 exit 0
 stdout:
-  src/Shop.luau -> ReplicatedStorage/shared/Shop · route * (fallback)
+  src/Shop.luau -> ReplicatedStorage/shared/Shop · route * as fallback
   src/_Draft.luau -> ignored · matches **/_*
   src/_Drafts -> ignored · matches **/_*
 

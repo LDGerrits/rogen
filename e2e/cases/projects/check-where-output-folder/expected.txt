@@ -6,10 +6,10 @@ stdout:
 $ rogen where dist
 exit 1
 stdout:
-  src/Inventory/Save.server.luau -> ServerScriptService/Inventory/Save · route server (suffix)
-  src/Inventory/Stray.Server.luau -> ReplicatedStorage/shared/Inventory/Stray.Server · route * (fallback)
+  src/Inventory/Save.server.luau -> ServerScriptService/Inventory/Save · route server by suffix
+  src/Inventory/Stray.Server.luau -> ReplicatedStorage/shared/Inventory/Stray.Server · route * as fallback
     error: write "Stray@server.luau", or "Stray.server.luau" for a Script (route.dotRoute)
-  src/Inventory/Types.luau -> ReplicatedStorage/shared/Inventory/Types · route * (fallback)
+  src/Inventory/Types.luau -> ReplicatedStorage/shared/Inventory/Types · route * as fallback
 
 $ rogen check dist --json
 exit 1

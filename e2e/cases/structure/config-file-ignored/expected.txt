@@ -7,7 +7,7 @@ stderr:
 $ rogen where
 exit 0
 stdout:
-  src/Inventory/A.luau -> ReplicatedStorage/shared/Inventory/A · route * (fallback)
+  src/Inventory/A.luau -> ReplicatedStorage/shared/Inventory/A · route * as fallback
   src/Inventory/default.rogen.json -> ignored · matches default.rogen.json
     warning: this config writes a project whose root is a DataModel, which would nest a DataModel inside this game. Move the config out of the source paths. (scan.unwrittenNestedConfig)
 

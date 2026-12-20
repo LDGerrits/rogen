@@ -10,12 +10,12 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Feat/Load@server.luau -> ServerScriptService/Feat/Load · route server (suffix)
-  src/Feat/Save@server.luau -> ServerScriptService/Feat/Save · route server (suffix)
-  src/Feat/init@client.luau -> StarterPlayer/StarterPlayerScripts/Feat · route client (suffix)
-  src/Feat/init@server.luau -> ServerScriptService/Feat · route server (suffix)
-  src/Store/Row@server.luau -> ServerScriptService/Store/Row · route server (suffix)
-  src/Store/init.server.luau -> ServerScriptService/Store · route server (suffix)
+  src/Feat/Load@server.luau -> ServerScriptService/Feat/Load · route server by suffix
+  src/Feat/Save@server.luau -> ServerScriptService/Feat/Save · route server by suffix
+  src/Feat/init@client.luau -> StarterPlayer/StarterPlayerScripts/Feat · route client by suffix
+  src/Feat/init@server.luau -> ServerScriptService/Feat · route server by suffix
+  src/Store/Row@server.luau -> ServerScriptService/Store/Row · route server by suffix
+  src/Store/init.server.luau -> ServerScriptService/Store · route server by suffix
 
 written:
   default.project.json

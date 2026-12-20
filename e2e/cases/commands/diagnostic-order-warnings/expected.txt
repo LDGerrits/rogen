@@ -82,7 +82,7 @@ stderr:
 $ rogen where src/shared/Hud.client.luau
 exit 0
 stdout:
-  src/shared/Hud.client.luau -> ReplicatedStorage/shared/Hud · route shared (folder)
+  src/shared/Hud.client.luau -> ReplicatedStorage/shared/Hud · route shared by folder
     warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
     no require by this path: a script runs on its own and is not a module
 

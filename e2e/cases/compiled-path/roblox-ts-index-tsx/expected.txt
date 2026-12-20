@@ -5,8 +5,8 @@ stdout: (not shown)
 $ rogen where src
 exit 0
 stdout:
-  src/Shop/client/Hud/Item.tsx -> StarterPlayer/StarterPlayerScripts/Shop/Hud/Item · route client (folder)
-  src/Shop/client/Hud/index.tsx -> StarterPlayer/StarterPlayerScripts/Shop/Hud · route client (folder)
+  src/Shop/client/Hud/Item.tsx -> StarterPlayer/StarterPlayerScripts/Shop/Hud/Item · route client by folder
+  src/Shop/client/Hud/index.tsx -> StarterPlayer/StarterPlayerScripts/Shop/Hud · route client by folder
 
 written:
   default.project.json

@@ -28,7 +28,7 @@ stdout:
 $ rogen where src
 exit 1
 stdout:
-  src/Combat/Aim.client.luau -> StarterPlayer/StarterPlayerScripts/Combat/Aim · route client (suffix)
-  src/Combat/Hit.server.luau -> ServerScriptService/Combat/Hit · route server (suffix)
+  src/Combat/Aim.client.luau -> StarterPlayer/StarterPlayerScripts/Combat/Aim · route client by suffix
+  src/Combat/Hit.server.luau -> ServerScriptService/Combat/Hit · route server by suffix
 stderr:
   src/Combat/init.meta.json - error: id "combat" would be copied onto 2 instances (StarterPlayer/StarterPlayerScripts/Combat, ServerScriptService/Combat). Remove the id, or keep the folder's files in one service. (meta.idOnSeveralNodes)

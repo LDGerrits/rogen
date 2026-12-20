@@ -53,6 +53,8 @@ export class WriteLog {
 			return "Wrote 0 of 0 project files. 'rogen init' turns a plain project into a config";
 		const wrote = configs.filter(didWrite).length;
 		const unchanged = configs.filter(isUnchanged).length;
+		if (configs.length === 1 && wrote + unchanged === 1)
+			return wrote === 1 ? "Done" : "Up to date";
 		if (unchanged > 0 && unchanged === configs.length)
 			return `${plural(unchanged, "project file")} unchanged`;
 		const count = `Wrote ${wrote} of ${plural(configs.length, "project file")}`;

@@ -27,8 +27,8 @@ stdout:
 $ rogen where src
 exit 0
 stdout:
-  src/server/Net.server.luau -> ServerScriptService/Net · route server (folder)
-  src/server/Net/Send.luau -> ServerScriptService/Net/Send · route server (folder)
+  src/server/Net.server.luau -> ServerScriptService/Net · route server by folder
+  src/server/Net/Send.luau -> ServerScriptService/Net/Send · route server by folder
 
 written:
   default.project.json

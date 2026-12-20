@@ -5,10 +5,10 @@ stdout: (not shown)
 $ rogen where src/Loc src/Strings
 exit 0
 stdout:
-  src/Loc/Format.luau -> ReplicatedStorage/shared/Loc/Format · route * (fallback)
-  src/Loc/init.csv -> ReplicatedStorage/shared/Loc · route * (fallback)
-  src/Loc/server/Lookup.luau -> ServerScriptService/Loc/Lookup · route server (folder)
-  src/Strings/init.csv -> ReplicatedStorage/shared/Strings · route * (fallback)
+  src/Loc/Format.luau -> ReplicatedStorage/shared/Loc/Format · route * as fallback
+  src/Loc/init.csv -> ReplicatedStorage/shared/Loc · route * as fallback
+  src/Loc/server/Lookup.luau -> ServerScriptService/Loc/Lookup · route server by folder
+  src/Strings/init.csv -> ReplicatedStorage/shared/Strings · route * as fallback
 
 written:
   default.project.json

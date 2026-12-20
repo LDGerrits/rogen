@@ -1,27 +1,27 @@
 $ rogen where
 exit 1
 stdout:
-  src/Combat/Server/Moves/Punch.luau -> ServerScriptService/Combat/Moves/Punch · route Server (folder)
-  src/Combat/Server/Moves/init.luau -> ServerScriptService/Combat/Moves · route Server (folder)
-  src/Inventory/Server/Save.luau -> ServerScriptService/Inventory/Save · route Server (folder)
-  src/Net/Http.mock@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http.mock · route Client (suffix)
-  src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client (suffix)
+  src/Combat/Server/Moves/Punch.luau -> ServerScriptService/Combat/Moves/Punch · route Server by folder
+  src/Combat/Server/Moves/init.luau -> ServerScriptService/Combat/Moves · route Server by folder
+  src/Inventory/Server/Save.luau -> ServerScriptService/Inventory/Save · route Server by folder
+  src/Net/Http.mock@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http.mock · route Client by suffix
+  src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client by suffix
   src/Net/Types.lua -> replaced by src/Net/Types.luau
     error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
-  src/Net/Types.luau -> ReplicatedStorage/Shared/Net/Types · route * (fallback)
+  src/Net/Types.luau -> ReplicatedStorage/Shared/Net/Types · route * as fallback
     src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
   src/Specs -> ignored · matches src/Specs
 
 $ rogen where src/Net src/Combat/Server/Moves/Sweep.luau src/Empty README.md
 exit 1
 stdout:
-  src/Net/Http.mock@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http.mock · route Client (suffix)
-  src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client (suffix)
+  src/Net/Http.mock@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http.mock · route Client by suffix
+  src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client by suffix
   src/Net/Types.lua -> replaced by src/Net/Types.luau
     error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
-  src/Net/Types.luau -> ReplicatedStorage/Shared/Net/Types · route * (fallback)
+  src/Net/Types.luau -> ReplicatedStorage/Shared/Net/Types · route * as fallback
     src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
-  src/Combat/Server/Moves/Sweep.luau -> ServerScriptService/Combat/Moves/Sweep · route Server (folder) · the file does not exist yet
+  src/Combat/Server/Moves/Sweep.luau -> ServerScriptService/Combat/Moves/Sweep · route Server by folder · the file does not exist yet
     require(game:GetService("ServerScriptService").Combat.Moves.Sweep)
   src/Empty -> empty · no file in it places
   README.md -> outside the source paths
@@ -29,7 +29,7 @@ stdout:
 $ rogen where src/Net/Http.mock@Client.luau
 exit 0
 stdout:
-  src/Net/Http.mock@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http.mock · route Client (suffix)
+  src/Net/Http.mock@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http.mock · route Client by suffix
     no require by this path: StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.Net["Http.mock"]
 stderr:
   src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
@@ -38,7 +38,7 @@ stderr:
 $ rogen where ServerScriptService.Combat.Moves:4: attempt to index nil ReplicatedStorage/Shared/Nope
 exit 0
 stdout:
-  src/Combat/Server/Moves/init.luau:4 -> ServerScriptService/Combat/Moves · route Server (folder)
+  src/Combat/Server/Moves/init.luau:4 -> ServerScriptService/Combat/Moves · route Server by folder
   ReplicatedStorage/Shared/Nope -> no file places it · a new file goes in src/Shared/
 stderr:
   src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)
@@ -47,9 +47,9 @@ stderr:
 $ rogen where src/Combat/Server/Moves/Sweep.luau:12 src/Net/Http@Client.luau:3:9: unexpected symbol
 exit 0
 stdout:
-  src/Combat/Server/Moves/Sweep.luau -> ServerScriptService/Combat/Moves/Sweep · route Server (folder) · the file does not exist yet
+  src/Combat/Server/Moves/Sweep.luau -> ServerScriptService/Combat/Moves/Sweep · route Server by folder · the file does not exist yet
     require(game:GetService("ServerScriptService").Combat.Moves.Sweep)
-  src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client (suffix)
+  src/Net/Http@Client.luau -> StarterPlayer/StarterPlayerScripts/Net/Http · route Client by suffix
     no require by this path: StarterPlayerScripts is cloned into each player; on a client it is at game:GetService("Players").LocalPlayer.PlayerScripts.Net.Http
 stderr:
   src/Net/Types.lua - error: becomes "ReplicatedStorage/Shared/Net/Types", like src/Net/Types.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)

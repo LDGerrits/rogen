@@ -1,7 +1,7 @@
 $ rogen where
 exit 0
 stdout:
-  src/A.luau -> ReplicatedStorage/shared/A · route * (fallback)
+  src/A.luau -> ReplicatedStorage/shared/A · route * as fallback
 
 $ rogen check
 exit 1
@@ -15,7 +15,7 @@ stdout: (not shown)
 $ rogen where
 exit 0
 stdout:
-  src/A.luau -> ReplicatedStorage/shared/A · route * (fallback)
+  src/A.luau -> ReplicatedStorage/shared/A · route * as fallback
 
 written:
   default.project.json

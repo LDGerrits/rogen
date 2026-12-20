@@ -167,7 +167,7 @@ describe("CoreCommandService", () => {
 					metadata: {
 						summary: "Does a thing",
 						description: "build",
-						unknownWordOffer: "To build a config",
+						unknownWordOffer: "To build a config named",
 					},
 					handler: async () => ok(undefined),
 				})
@@ -179,7 +179,7 @@ describe("CoreCommandService", () => {
 			});
 
 			expect((result as ResultError<Error>).error.message).toBe(
-				"Unknown command \"prod\". To build a config, run 'rogen build prod'; run 'rogen help' to see the commands."
+				"Unknown command \"prod\". To build a config named prod, run 'rogen build prod'. Run 'rogen help' to see the commands."
 			);
 		});
 

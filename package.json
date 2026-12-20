@@ -1,7 +1,7 @@
 {
 	"name": "@ldgerrits/rogen",
 	"version": "2.0.0-rc.3",
-	"description": "A Rojo superset that keeps each feature's server and client code in one folder.",
+	"description": "A Rojo superset where each feature's code lives in one folder, from server to client.",
 	"publishConfig": {
 		"access": "public"
 	},

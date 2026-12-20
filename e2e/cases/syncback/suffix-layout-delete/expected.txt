@@ -9,8 +9,8 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Inventory/Save@server.luau -> ServerScriptService/Inventory/Save · route server (suffix)
-  src/Inventory/Types@shared.luau -> ReplicatedStorage/Shared/Inventory/Types · route shared (suffix)
+  src/Inventory/Save@server.luau -> ServerScriptService/Inventory/Save · route server by suffix
+  src/Inventory/Types@shared.luau -> ReplicatedStorage/Shared/Inventory/Types · route shared by suffix
 
 written:
   default.project.json

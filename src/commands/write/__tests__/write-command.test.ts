@@ -292,7 +292,22 @@ describe("write command", () => {
 			"intro: rogen write",
 			"success: Wrote game.project.json.",
 			"info: plain.project.json · plain project, not written",
-			"outro: Wrote 1 of 1 project file.",
+			"outro: Done.",
+		]);
+	});
+
+	it("should close with only the word that the line above doesn't say for one project file", async () => {
+		await fs.writeFile(abs("game.rogen.json"), config);
+		const { run, log } = commandHarness({ fs });
+		await run("write");
+		log.clear();
+
+		await run("write");
+
+		expect(log.lines).toEqual([
+			"intro: rogen write",
+			"success: game.project.json · unchanged",
+			"outro: Up to date.",
 		]);
 	});
 

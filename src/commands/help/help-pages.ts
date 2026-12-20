@@ -124,16 +124,36 @@ function formatColumns(rows: [string, string][]): string[] {
 	);
 }
 
+/** The commands in the order a project meets them; any other follows by name. */
+const COMMAND_ORDER = [
+	"init",
+	"serve",
+	"build",
+	"write",
+	"check",
+	"where",
+	"sourcemap",
+	"syncback",
+	"upload",
+	"plugin",
+	"fmt-project",
+	"doc",
+	"help",
+];
+
+const rank = (id: string) => {
+	const index = COMMAND_ORDER.indexOf(id);
+	return index === -1 ? COMMAND_ORDER.length : index;
+};
+
 const sortedOptions = (options: readonly OptionDescriptor[]) =>
 	[...options].sort((a, b) => compareByCodePoint(a.name, b.name));
 
 function formatSections(
-	header: string,
 	description: string,
 	sections: readonly (readonly [string, readonly string[]])[]
 ): string {
 	return [
-		header,
 		...wrapped(description, WIDTH),
 		...sections
 			.filter(([, lines]) => lines.length > 0)
@@ -146,15 +166,16 @@ function formatHelp(
 	globalOptions: readonly OptionDescriptor[]
 ): string {
 	const subcommands = [...commands.values()]
-		.sort((a, b) => compareByCodePoint(a.id, b.id))
+		.sort(
+			(a, b) => rank(a.id) - rank(b.id) || compareByCodePoint(a.id, b.id)
+		)
 		.map((command): [string, string] => [
 			command.id,
 			command.metadata.summary,
 		]);
 	return [
 		formatSections(
-			"rogen",
-			"A superset of Rojo that generates Rojo project files from your file system",
+			"A Rojo superset where each feature's code lives in one folder, from server to client.",
 			[
 				["USAGE", [`${INDENT}rogen [OPTIONS] <SUBCOMMAND>`]],
 				[
@@ -193,7 +214,7 @@ function formatCommandHelp(
 		.join(" ");
 	const subcommands = args.flatMap((arg) => arg.subcommands ?? []);
 
-	const text = formatSections(`rogen-${command.id}`, description, [
+	const text = formatSections(description, [
 		["USAGE", [`${INDENT}${usage}`]],
 		[
 			"ARGS",

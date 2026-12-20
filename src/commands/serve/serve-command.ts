@@ -138,9 +138,7 @@ registerCommand(
 					logService.warn(note);
 				log.begin();
 				if (plan.value.isIdle) {
-					log.end(
-						"Nothing to start: another rogen serve already serves this project, so nothing is written or watched here."
-					);
+					log.end("Nothing to start.");
 					return ok(undefined);
 				}
 				const session = serveService.serve(plan.value);

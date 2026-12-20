@@ -1,9 +1,9 @@
 $ rogen where src/F/shared/Good.luau src/F/shared/Bad@server.luau
 exit 1
 stdout:
-  src/F/shared/Good.luau -> ReplicatedStorage/shared/F/Good · route shared (folder)
+  src/F/shared/Good.luau -> ReplicatedStorage/shared/F/Good · route shared by folder
     require(game:GetService("ReplicatedStorage").shared.F.Good)
-  src/F/shared/Bad@server.luau -> ReplicatedStorage/shared/F/Bad@server · route shared (folder)
+  src/F/shared/Bad@server.luau -> ReplicatedStorage/shared/F/Bad@server · route shared by folder
     error: "@server" does nothing here: the "shared" route already governs this file. Move the file out of that route, or drop the @ to leave it in "shared". (route.ignoredAt)
 
 $ rogen where src/F/shared/Good.luau --json

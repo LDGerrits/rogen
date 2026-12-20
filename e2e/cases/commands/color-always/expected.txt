@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen write
   Wrote default.project.json.
-  Wrote 1 of 1 project file with 1 warning.
+  Done with 1 warning.
 stderr:
   default.rogen.json - warning: 1 script will never run where it lands: (tree.deadScript)
     src/Save.client.luau (a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing)
@@ -12,7 +12,7 @@ stderr:
 $ rogen where --color always
 exit 0
 stdout:
-  src/Save.client.luau -> ReplicatedStorage/Shared/Save · route * (fallback)
+  src/Save.client.luau -> ReplicatedStorage/Shared/Save · route * as fallback
     warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
 
 written:

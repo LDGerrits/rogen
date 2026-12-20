@@ -5,11 +5,11 @@ stdout: (not shown)
 $ rogen where src
 exit 0
 stdout:
-  src/Combat/Shared/Hit.luau -> ReplicatedStorage/Combat/Shared/Hit · route * (fallback)
+  src/Combat/Shared/Hit.luau -> ReplicatedStorage/Combat/Shared/Hit · route * as fallback
   src/Combat/Shared/Hit.spec.luau -> ignored · matches **/*.spec.luau
-  src/Combat/Shared/Keep.spec.luau -> ReplicatedStorage/Combat/Shared/Keep.spec · route * (fallback)
+  src/Combat/Shared/Keep.spec.luau -> ReplicatedStorage/Combat/Shared/Keep.spec · route * as fallback
   src/Vendor/Drop.luau -> ignored · matches src/Vendor/**
-  src/Vendor/Keep.luau -> ReplicatedStorage/Vendor/Keep · route * (fallback)
+  src/Vendor/Keep.luau -> ReplicatedStorage/Vendor/Keep · route * as fallback
 
 written:
   default.project.json

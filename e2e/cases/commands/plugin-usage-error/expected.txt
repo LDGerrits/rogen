@@ -16,7 +16,6 @@ stderr:
 $ rogen plugin help
 exit 0
 stdout:
-  rogen-plugin
   Installs or removes Rojo's Studio plugin, with the Rojo your project pins, so the plugin matches the
   server 'rogen serve' starts.
   

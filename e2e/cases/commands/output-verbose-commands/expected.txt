@@ -22,13 +22,13 @@ stderr:
 $ rogen where -v src/A.luau
 exit 0
 stdout:
-  src/A.luau -> ReplicatedStorage/A · route * (fallback)
+  src/A.luau -> ReplicatedStorage/A · route * as fallback
     require(game:GetService("ReplicatedStorage").A)
 
 $ rogen where -vv src/server/B.luau
 exit 0
 stdout:
-  src/server/B.luau -> ServerScriptService/B · route server (folder)
+  src/server/B.luau -> ServerScriptService/B · route server by folder
     require(game:GetService("ServerScriptService").B)
 stderr:
   [trace] CommandService#executeCommand where
@@ -82,7 +82,6 @@ stderr:
 $ rogen help -vv write
 exit 0
 stdout:
-  rogen-write
   Writes the project file of every .rogen.json of the working directory, or of the configs you name,
   beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop
   the others; the run then exits 1. With --watch, the configs that load are written and watched, and
@@ -127,7 +126,7 @@ exit 0
 stdout:
   rogen write
   default.project.json · unchanged
-  1 project file unchanged.
+  Up to date.
 stderr:
   [trace] CommandService#executeCommand write
   [debug] src: 2 files

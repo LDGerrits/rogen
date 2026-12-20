@@ -7,8 +7,8 @@ stderr:
 $ rogen where
 exit 0
 stdout:
-  src/Load.luau -> ReplicatedStorage/shared/Load · route * (fallback)
-  src/default.project.json -> ReplicatedStorage/shared/Arena · route * (fallback)
+  src/Load.luau -> ReplicatedStorage/shared/Load · route * as fallback
+  src/default.project.json -> ReplicatedStorage/shared/Arena · route * as fallback
     warning: this project's root is a DataModel, so ReplicatedStorage/shared/Arena becomes a DataModel inside the game. Move the project and its config out of the source paths. (scan.nestedDataModel)
 
 written:
