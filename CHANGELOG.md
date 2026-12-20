@@ -15,7 +15,7 @@ v2 has been in the works for about 6 months. Thanks to everyone who tried
 the betas and release candidates!
 
 Coming from v1? Run `rogen init`, and see
-[Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1).
+[Migrating from v1](https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2).
 
 ### Added
 - Route a file by folder (`server/`), by name (`Save@server.luau`) or by
@@ -178,11 +178,11 @@ Coming from v1? Run `rogen init`, and see
 - **Breaking:** Only the routes you declare exist. A file that no route covers is left out with a warning, instead of going to `ReplicatedStorage`.
 - **Breaking:** A `^` file goes to the root of its route's target, not of the service.
 - **Breaking:** `rogen build -o` builds a place, as Rojo's does.
-- **Breaking:** Every command stops with `legacy.config` while a v1 `.rogen.json` is in the folder. See [Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1) to move a project.
+- **Breaking:** Every command stops with `legacy.config` while a v1 `.rogen.json` is in the folder. See [Migrating from v1](https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2) to move a project.
 
 ### Removed
 
-- **Breaking:** The 1.x config keys and flags. `source` is now `sourcePaths`, `aliases` and the built-in keywords are now `routes`, a mode's `build` is now `compiledPath`, and `project` is now the config's `tree`. `casing`, `unwrap`, `verbatim`, tags and modes are gone; [Migrating from v1](https://rogen-roblox.vercel.app/docs/v2/migrating-from-v1) says what replaces each.
+- **Breaking:** The 1.x config keys and flags. `source` is now `sourcePaths`, `aliases` and the built-in keywords are now `routes`, a mode's `build` is now `compiledPath`, and `project` is now the config's `tree`. `casing`, `unwrap`, `verbatim`, tags and modes are gone; [Migrating from v1](https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2) says what replaces each.
 - **Breaking:** The `.structure`, `.sync`, `.verbatim` and `.unwrap` marker files.
 - **Breaking:** Several places from one config. Each place has a config of its own.
 - **Breaking:** `rogen watch` and `-w`. Use `rogen write --watch`, or `rogen serve`, which writes the project file on every change.
