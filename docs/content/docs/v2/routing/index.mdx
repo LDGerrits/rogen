@@ -16,7 +16,7 @@ Your config's `routes` name the places your code can go in the game:
 }
 ```
 
-A route's name in a file's path sends the file there. A `client/` folder sends everything in it, `@server` at the end of a name sends one file, and `*` takes the rest:
+Put a route's name in a file's path, and the file goes where that route points. A `client/` folder sends everything inside it, `@server` at the end of a name sends a single file, and `*` takes whatever is left:
 
 <RouteFigure
 	disk={`
@@ -44,11 +44,11 @@ A route's name in a file's path sends the file there. A `client/` folder sends e
 `}
 />
 
-The rest of the path stays, so `Shop` shows up under each service, and code requires a file by that path, as in `require(ReplicatedStorage.Shared.Shop.Prices)`. A route's name must match its key exactly: `Server/` or `Save@sever.luau` is an error, so a typo never sends server code somewhere else.
+The rest of the path comes along, so `Shop` shows up under each service, and you require a file by that path, as in `require(ReplicatedStorage.Shared.Shop.Prices)`. A route's name must match its key exactly, so `Server/` or `Save@sever.luau` is an error rather than server code quietly ending up somewhere else.
 
 ## Routing Folders
 
-A folder named after a route, such as `client/`, sends everything inside it and leaves no folder of its own. Give each feature one for each side it runs on, or route a lone file by [its name](/docs/v2/routing/names). Spell it `@server/` to show at a glance that it routes rather than names a feature.
+A folder named after a route, such as `client/`, sends everything inside it and leaves no folder of its own behind. Give a feature one for each side it runs on, or route a lone file by [its name](/docs/v2/routing/names). You can also spell it `@server/`, which shows at a glance that the folder routes code rather than naming a feature.
 
 ## Files Without a Route
 

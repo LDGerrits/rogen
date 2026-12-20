@@ -20,10 +20,10 @@ Removing src/Greeter/client
 Syncback would change 6 paths (5 to write, 1 to remove).
 ```
 
-Read the list first: syncback also removes the files of instances the place no longer holds, so a place saved from an old copy undoes newer edits. Then run it without `--dry-run`, with `-y` in CI.
+Read the list before you go on, because syncback also removes the files of instances the place no longer has, so a place saved from an old copy undoes your newer edits. Then run it without `--dry-run`, adding `-y` in CI.
 
 ## Where Changes Go
 
-A changed instance goes back to its own file, a new one goes where routing would put it, and a folder renamed in Studio is renamed on disk. A change to a node of the `tree`, such as a Lighting property, goes to `default.rogen.json`, which syncback rewrites as Rojo rewrites its project file: a property the place no longer sets is dropped. As in Rojo, an attribute set on a script that has children is dropped too, so put it in the script's `init.meta.json`.
+A changed instance goes back to its own file, a new one goes where routing would put it, and a folder renamed in Studio is renamed on disk. A change to a `tree` node, such as a Lighting property, goes to `default.rogen.json`, which syncback rewrites the way Rojo rewrites its project file, dropping any property the place no longer sets. As in Rojo, an attribute set on a script that has children is dropped too, so put it in the script's `init.meta.json`.
 
-Syncback warns and skips an instance whose name reads as a route, such as `save@server`. It changes nothing when a name can't be a file name or two instances in one folder share it, so rename them in Studio and run it again. Under a [`compiledPath`](/docs/v2/config), it leaves compiled code alone and warns about each change to copy into the source.
+Syncback skips an instance whose name reads as a route, such as `save@server`, with a warning. If a name can't be a file name, or two instances in one folder share a name, it changes nothing at all; rename them in Studio and run it again. Under a [`compiledPath`](/docs/v2/config), it leaves compiled code alone and warns about each change to copy into the source.

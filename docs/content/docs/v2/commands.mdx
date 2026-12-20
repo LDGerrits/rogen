@@ -19,7 +19,7 @@ Each command that runs Rojo writes the project file first, so Rojo always reads 
 | `rogen fmt-project` | Formats the config |
 | `rogen plugin install` | Installs Rojo's Studio plugin, matching the Rojo your project pins |
 
-Beside a plain `default.project.json` and no config, they run on that file as Rojo would.
+In a folder with a plain `default.project.json` and no config, they run on that file just as Rojo would.
 
 ## Rogen's Commands
 
@@ -34,15 +34,15 @@ Beside a plain `default.project.json` and no config, they run on that file as Ro
 
 ## Exit Codes and JSON
 
-A command exits 0 when it did what it was asked, 1 when the project has errors, and 2 when the command line is wrong. With `--json`, it prints JSON on stdout and nothing else. Scripts and agents that read it will find every exit code and key in [JSON Output](/docs/v2/output), as `rogen doc output` does offline.
+A command exits 0 when it did what it was asked, 1 when the project has errors, and 2 when the command line is wrong. With `--json`, it prints only JSON on stdout. [JSON Output](/docs/v2/output) lists every exit code and key for the scripts and agents that read it, and `rogen doc output` shows the same offline.
 
 ## Update Notice
 
-When a newer stable release is out, Rogen prints one line after a command in a terminal, with the command that updates it for how you installed it. After you update, the first run says so once, with a link to what's new. Each line shows once per version, and never in CI, in a pipe or under an agent. To turn them off, set `ROGEN_NO_UPDATE_CHECK=1`.
+When a newer stable release is out, Rogen prints a line after a command in a terminal, with the update command for the way you installed it. After you update, the first run mentions it once and links to what's new. Each of these lines shows once per version, and never in CI, in a pipe or under an agent. To turn them off, set `ROGEN_NO_UPDATE_CHECK=1`.
 
 ## Running in CI
 
-This workflow installs the tools `rokit.toml` pins, Rogen among them, then installs the packages, and checks and builds the game. `rogen check` shows each diagnostic on its file in the pull request, and fails on a warning as well as an error:
+This workflow installs the tools `rokit.toml` pins, Rogen among them, then installs your packages and checks and builds the game. `rogen check` shows each diagnostic on its file in the pull request, and fails on a warning as well as an error:
 
 ```yaml title=".github/workflows/ci.yml"
 name: CI
@@ -59,4 +59,4 @@ jobs:
       - run: rogen build -o game.rbxl
 ```
 
-Leave out `wally install` when nothing mounts packages. A roblox-ts project runs `npm ci` and compiles there instead, so `rogen check` finds the compiled folder.
+Leave out `wally install` if nothing mounts packages. A roblox-ts project runs `npm ci` and compiles at that step instead, so `rogen check` finds the compiled folder.

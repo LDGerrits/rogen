@@ -3,17 +3,17 @@ title: Config
 description: The keys Rogen adds to a Rojo project file
 ---
 
-A config, `default.rogen.json`, is a Rojo project file with three more keys. Rogen writes `default.project.json` from it, with your routed files added to [the tree](/docs/v2/routing/tree), so edit the config, never the project file. Another config, `X.rogen.json`, writes `X.project.json` and needs its own `name`. Rojo's keys work as [Rojo documents them](https://rojo.space/docs/v7/project-format/).
+A config, `default.rogen.json`, is a Rojo project file with three more keys, and Rojo's own keys work as [Rojo documents them](https://rojo.space/docs/v7/project-format/). Rogen writes `default.project.json` from it with your routed files added to [the tree](/docs/v2/routing/tree), so you edit the config, never the project file. Any other config, `X.rogen.json`, writes `X.project.json` and needs a `name` of its own.
 
 | Key | Default | What it does |
 |---|---|---|
 | `routes` | none | Where each [route](/docs/v2/routing) sends its files. |
-| `sourcePaths` | `["src"]` with `routes` | The folders Rogen reads, which needs `routes`. A later folder's file replaces an earlier one's at the same path. |
+| `sourcePaths` | `["src"]` with `routes` | The folders Rogen reads. Needs `routes`. A later folder's file replaces an earlier one's at the same path. |
 | `compiledPath` | none | The folder a compiler such as [roblox-ts](/docs/v2/roblox-ts) or [Darklua](/docs/v2/luau#darklua) writes to, such as `out`. Rogen routes by the source paths, and Rojo syncs the compiled files. Set the compiler's `rootDir` to the folder that holds the source paths. |
 
 ## Routes
 
-Each route sends the files that carry its name to a place in the game, a service and any folders below it:
+Each route sends the files that carry its name to a place in the game: a service, plus any folders below it:
 
 ```json title="default.rogen.json"
 {
@@ -25,11 +25,11 @@ Each route sends the files that carry its name to a place in the game, a service
 }
 ```
 
-A name is a word such as `server`. `*` takes [every other file](/docs/v2/routing#files-without-a-route), and a name with a wildcard in it is a [pattern](/docs/v2/routing/patterns), such as `*Controller`. Write a target such as `StarterPlayer/StarterPlayerScripts` in full.
+A route's name is usually a plain word such as `server`. `*` takes [every other file](/docs/v2/routing#files-without-a-route), and a name with a wildcard in it, such as `*Controller`, is a [pattern](/docs/v2/routing/patterns). Write each target in full, as in `StarterPlayer/StarterPlayerScripts`.
 
 ## Leaving Files Out
 
-Rojo's `globIgnorePaths` lists the files Rojo ignores, relative to the config. Rogen skips them too:
+Rojo's `globIgnorePaths` lists files for Rojo to ignore, relative to the config, and Rogen skips them too:
 
 ```json title="default.rogen.json"
 {
@@ -41,11 +41,11 @@ Rogen neither routes nor warns about an ignored file, and leaves a `tree` mount 
 
 ## The Compiled Path
 
-`compiledPath` repeats the layout of the source paths under the folder that holds them, so `["src/common", "src/game"]` with `out/game` reads `out/game/common` and `out/game/game`. That folder, here `src`, is the compiler's `rootDir`, which TypeScript 6 no longer works out for you. The compiled path holds only compiler output and may not overlap a source path.
+`compiledPath` repeats the layout of the source paths under the folder that holds them, so `["src/common", "src/game"]` with `out/game` reads `out/game/common` and `out/game/game`. That folder, here `src`, must be the compiler's `rootDir`, which TypeScript 6 no longer works out for you. The compiled path holds only compiler output, and can't overlap a source path.
 
 ## Sync Rules
 
-Rogen reads files by Rojo's `syncRules` and writes them into each project file. With a `compiledPath`, a script rule for an extension other than `.lua` or `.luau` names a compiled language: the project file points at the `.luau` file the compiler writes, and Rojo takes the class from that file's name. Keep the rule's `pattern` to the extension, as in `*.lang`, since a broader one such as `src/**/*` also matches the `.luau` file and overrides its name.
+Rogen reads files by Rojo's `syncRules`, and copies the rules into each project file it writes. With a `compiledPath`, a script rule for an extension other than `.lua` or `.luau` names a compiled language: the project file points at the `.luau` file the compiler writes, and Rojo takes the class from that file's name. Keep the rule's `pattern` to the extension, as in `*.lang`, since a broader one such as `src/**/*` also matches the `.luau` file and overrides its name.
 
 ## Legacy Scripts
 
@@ -53,4 +53,4 @@ Rogen reads files by Rojo's `syncRules` and writes them into each project file. 
 
 ## Who Writes the Project File
 
-Every command that writes a project file overwrites it, so put changes in the config. A bare `rogen write` writes the project file of every config in the folder, and a command that runs Rojo, such as `build` or `serve`, only that of the config it names. `rogen init` ignores `*.project.json` in git, except the project files no config writes; add `!name.project.json` to the `.gitignore` to commit another.
+Every command that writes a project file overwrites it, so put changes in the config. A bare `rogen write` writes the project file for every config in the folder, while a command that runs Rojo, such as `build` or `serve`, writes only the one for the config it names. `rogen init` adds `*.project.json` to `.gitignore`, except for project files no config writes; add `!name.project.json` there to commit another.

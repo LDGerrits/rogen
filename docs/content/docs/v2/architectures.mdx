@@ -63,6 +63,6 @@ description: Put feature folders in layers when a codebase grows
 `}
 />
 
-`Base` knows nothing about Roblox or your game, such as a signal class, and `Platform` knows Roblox but not your game, such as a MarketplaceService wrapper, so both would work in another game. `Core` holds the features others depend on, such as the player. `Features` holds the rest, and a feature requires `Core`, `Platform` and `Base`, never another feature. `App` starts the game and wires the features together, and nothing requires it.
+`Base` holds code that knows nothing about Roblox or your game, such as a signal class, and `Platform` holds code that knows Roblox but not your game, such as a MarketplaceService wrapper, so both would work in another game. `Core` holds the features others depend on, such as the player, and `Features` holds the rest: a feature there requires `Core`, `Platform` and `Base`, never another feature. `App` starts the game and wires the features together, and nothing requires it.
 
-The [lint rule](/docs/v2/linting) keeps the features apart when its `featureRoots` name the `Features` folders, such as `ServerScriptService.Features`. It doesn't check the order of the layers, so keep to it in review.
+The [lint rule](/docs/v2/linting) keeps the features apart when its `featureRoots` name the `Features` folders, such as `ServerScriptService.Features`. It doesn't check the order of the layers, though, so that's up to code review.
