@@ -1,10 +1,10 @@
 # Contributing
 
-Found a bug or have an idea? Open an issue. For a bug, say what you ran, what you expected and what happened, with your `.rogen.json` and folder layout. For an idea, say what problem it solves.
+Found a bug or have an idea? Open an issue. For a bug, say what you ran, what you expected and what happened, with your config and folder layout. For an idea, say what problem it solves.
 
 ## Setup
 
-You need Node.js 22.18 or newer, since the scripts run TypeScript directly, and [Rokit](https://github.com/rojo-rbx/rokit) for the Rojo that `rokit.toml` pins. Without Rokit, the tests that check output against Rojo are skipped.
+You need Node.js 22.18 or newer, since the scripts run TypeScript directly. You also need [Rokit](https://github.com/rojo-rbx/rokit) to install the Rojo that `rokit.toml` pins; without it, the tests that compare output against Rojo are skipped.
 
 ```bash
 git clone https://github.com/LDGerrits/rogen.git
@@ -23,9 +23,9 @@ node <path to rogen>/dist/bundle.cjs serve
 ## Making a change
 
 1. Fork the repository and branch from `main`.
-2. Make the change with its tests. While you work, `npm run check:changed` lints and type-checks, and runs the unit and end-to-end tests that your branch's changes reach, with full coverage of the source files you changed.
-3. Open the pull request. CI runs every check: the linter, the type checks, the unit tests with coverage and all end-to-end tests against Rojo. `npm run check` runs the same locally.
-4. If users will notice the change, add a line under "Unreleased" in `CHANGELOG.md`. Leave the version alone.
+2. Make the change with its tests. While you work, run `npm run check:changed`. It lints, type-checks and runs the unit and end-to-end tests your changes reach, and checks that the source files you changed are fully covered.
+3. Open the pull request, and CI runs every check, from the linter to all end-to-end tests against Rojo. `npm run check` runs the same checks locally.
+4. If users will notice the change, add a line under "Unreleased" in `CHANGELOG.md`, but leave the version alone.
 
 ## Where tests go
 
