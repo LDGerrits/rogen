@@ -72,8 +72,8 @@ export class MigrationSetup implements Setup<MigrationChoices> {
 		if (files.length > 0)
 			builder.addEdit(
 				files.length > 1
-					? `Edit ${joinedWithAnd(files)}; Rogen generates their project files from them.`
-					: `Edit ${files[0]}; Rogen generates ${MigrationSetup.projectFileOf(files[0])} from it.`
+					? `The project files are generated, so edit ${joinedWithAnd(files)}.`
+					: `${MigrationSetup.projectFileOf(files[0])} is generated, so edit ${files[0]}.`
 			);
 		const tracked = files
 			.map(MigrationSetup.projectFileOf)
