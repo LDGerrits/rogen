@@ -1,4 +1,5 @@
 import { Result, ok } from "../../base/result.js";
+import { joinedWithAnd, plural } from "../../base/strings.js";
 import {
 	WriteService,
 	skippedNotes,
@@ -7,6 +8,7 @@ import {
 	AbstractCommand,
 	registerCommand,
 } from "../../platform/commands/commands.js";
+import { Diagnostic, isError } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { CommandLine, JsonOption } from "../../platform/environment/args.js";
 import { EnvironmentService } from "../../platform/environment/environment-service.js";
@@ -24,6 +26,23 @@ import {
 import { OutputShape } from "../../platform/output/output-shape.js";
 
 const CheckOptions = [JsonOption] as const;
+
+function summarize(
+	logService: LogService,
+	diagnostics: readonly Diagnostic[]
+): void {
+	if (diagnostics.length === 0) {
+		logService.success("No problems found.");
+		return;
+	}
+	const errors = diagnostics.filter(isError).length;
+	const warnings = diagnostics.length - errors;
+	const counts = [
+		errors > 0 ? plural(errors, "error") : undefined,
+		warnings > 0 ? plural(warnings, "warning") : undefined,
+	].filter((count): count is string => count !== undefined);
+	logService.info(`Found ${joinedWithAnd(counts)}.`);
+}
 
 const CheckOutput = OutputShape.object({
 	diagnostics: OutputShape.array(diagnosticShape),
@@ -75,7 +94,7 @@ registerCommand(
 			accessor: ServicesAccessor,
 			line: CommandLine<typeof CheckOptions>
 		): Promise<Result<void, Error>> {
-			const cwd = accessor.get(EnvironmentService).cwd;
+			const { cwd, isPlain } = accessor.get(EnvironmentService);
 			const logService = accessor.get(LogService);
 			const found = await accessor
 				.get(WriteService)
@@ -108,6 +127,7 @@ registerCommand(
 				logService.warn(
 					`The write stops on the ${stoppedBy.length === 1 ? "error" : "errors"} above, so the paths were checked only as far as it gets; fix ${stoppedBy.length === 1 ? "it" : "them"} and check again.`
 				);
+			if (!isPlain) summarize(logService, failsCheck?.diagnostics ?? []);
 			return failsCheck ? this.reported(failsCheck) : ok(undefined);
 		}
 	}

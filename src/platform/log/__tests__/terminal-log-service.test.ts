@@ -84,6 +84,36 @@ describe("TerminalLogService", () => {
 		]);
 	});
 
+	describe("closing the frame", () => {
+		const ERASE_LINE = "\r\u001b[2K";
+		const tty = Object.getOwnPropertyDescriptor(process.stdout, "isTTY");
+
+		afterEach(() => {
+			if (tty) Object.defineProperty(process.stdout, "isTTY", tty);
+			else delete (process.stdout as { isTTY?: boolean }).isTTY;
+		});
+
+		const closed = (isTTY: boolean) => {
+			Object.defineProperty(process.stdout, "isTTY", {
+				value: isTTY,
+				configurable: true,
+			});
+			const logService = new TerminalLogService();
+			logService.intro("rogen serve · default.rogen.json");
+			written = "";
+			logService.outro("Stopped serving.");
+			return written;
+		};
+
+		it("should first clear the line a terminal echoed ^C on", () => {
+			expect(closed(true).startsWith(ERASE_LINE)).toBe(true);
+		});
+
+		it("should write nothing more when the output is no terminal", () => {
+			expect(closed(false)).not.toContain(ERASE_LINE);
+		});
+	});
+
 	it("should write plain lines, with no frame, when none is open", () => {
 		const lines: string[] = [];
 		const keep = (text: unknown) => {
