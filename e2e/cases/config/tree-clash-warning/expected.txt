@@ -13,7 +13,7 @@ stderr:
 $ rogen where
 exit 0
 stdout:
-  src/Load.server.luau -> ServerScriptService/Load · route server (suffix)
+  src/Load.server.luau -> ServerScriptService/Load · route server by suffix
   src/Save.server.luau -> displaced · the tree defines ServerScriptService/Save
     warning: the tree defines "ServerScriptService/Save" too, so its node is kept and this file is left out. Rename one of them to keep both. (tree.nodeClash)
 

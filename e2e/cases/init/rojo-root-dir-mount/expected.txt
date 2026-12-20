@@ -9,7 +9,7 @@ stdout: (not shown)
 $ rogen where src/Inventory/Types.luau
 exit 0
 stdout:
-  src/Inventory/Types.luau -> ReplicatedStorage/Common/Inventory/Types · route * (fallback)
+  src/Inventory/Types.luau -> ReplicatedStorage/Common/Inventory/Types · route * as fallback
     require(game:GetService("ReplicatedStorage").Common.Inventory.Types)
 
 written:

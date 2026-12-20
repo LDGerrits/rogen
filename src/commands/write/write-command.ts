@@ -86,7 +86,7 @@ registerCommand(
 					},
 					effects: ["writesFiles"],
 					unknownWordOffer:
-						"If it names a config, to write its project file",
+						"To write the project file of a config named",
 					longRunningWith: "watch",
 					exitCodes: {
 						"1": "a config has errors, or a file could not be written",

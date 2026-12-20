@@ -1,11 +1,11 @@
 $ rogen where src/Shop/Prices@shared.json src/Shop/Rates@server.toml src/Shop/Greeting@shared.txt
 exit 0
 stdout:
-  src/Shop/Prices@shared.json -> ReplicatedStorage/shared/Shop/Prices · route shared (suffix)
+  src/Shop/Prices@shared.json -> ReplicatedStorage/shared/Shop/Prices · route shared by suffix
     require(game:GetService("ReplicatedStorage").shared.Shop.Prices)
-  src/Shop/Rates@server.toml -> ServerScriptService/Shop/Rates · route server (suffix)
+  src/Shop/Rates@server.toml -> ServerScriptService/Shop/Rates · route server by suffix
     require(game:GetService("ServerScriptService").Shop.Rates)
-  src/Shop/Greeting@shared.txt -> ReplicatedStorage/shared/Shop/Greeting · route shared (suffix)
+  src/Shop/Greeting@shared.txt -> ReplicatedStorage/shared/Shop/Greeting · route shared by suffix
 
 $ rogen where --json src/Shop/Prices@shared.json
 exit 0

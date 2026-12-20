@@ -5,11 +5,11 @@ stdout: (not shown)
 $ rogen where src/Data
 exit 0
 stdout:
-  src/Data/server/Store.luau -> ServerScriptService/Data/Store · route server (folder)
-  src/Data/shared/Lib.project.json -> ReplicatedStorage/Data/Other · route shared (folder)
+  src/Data/server/Store.luau -> ServerScriptService/Data/Store · route server by folder
+  src/Data/shared/Lib.project.json -> ReplicatedStorage/Data/Other · route shared by folder
   src/Data/shared/Nest/code.luau -> in a nested project · src/Data/shared/Nest/default.project.json decides what Rojo reads of its folder
-  src/Data/shared/Nest/default.project.json -> ReplicatedStorage/Data/Nested · route shared (folder)
-  src/Data/shared/lib.luau -> ReplicatedStorage/Data/lib · route shared (folder)
+  src/Data/shared/Nest/default.project.json -> ReplicatedStorage/Data/Nested · route shared by folder
+  src/Data/shared/lib.luau -> ReplicatedStorage/Data/lib · route shared by folder
 
 written:
   default.project.json

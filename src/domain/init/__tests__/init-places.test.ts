@@ -119,8 +119,8 @@ describe("init for a multi-place game", () => {
 
 			expect(fileOf(planned, "README.md")).toBeUndefined();
 			expect(planned.nextSteps.edits).toEqual([
-				"Edit lobby.rogen.json; Rogen generates lobby.project.json from it.",
-				"How places share code: https://rogen-roblox.vercel.app/docs/v2/multi-place",
+				"lobby.project.json is generated, so edit lobby.rogen.json.",
+				"Multi-place guide: https://rogen-roblox.vercel.app/docs/v2/multi-place",
 			]);
 		});
 

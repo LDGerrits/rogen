@@ -5,10 +5,10 @@ stdout: (not shown)
 $ rogen where src
 exit 0
 stdout:
-  src/Shop/Client/Keys.luau -> StarterPlayer/StarterPlayerScripts/Shop/Keys · route Client (folder)
-  src/Shop/Server/Remote.luau -> ServerScriptService/Shop/Remote · route Server (folder)
-  src/Shop/Types.luau -> ReplicatedStorage/Shared/Shop/Types · route * (fallback)
-  src/Shop/init@Client.luau -> StarterPlayer/StarterPlayerScripts/Shop · route Client (suffix)
+  src/Shop/Client/Keys.luau -> StarterPlayer/StarterPlayerScripts/Shop/Keys · route Client by folder
+  src/Shop/Server/Remote.luau -> ServerScriptService/Shop/Remote · route Server by folder
+  src/Shop/Types.luau -> ReplicatedStorage/Shared/Shop/Types · route * as fallback
+  src/Shop/init@Client.luau -> StarterPlayer/StarterPlayerScripts/Shop · route Client by suffix
 
 written:
   default.project.json

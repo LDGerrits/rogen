@@ -1,12 +1,12 @@
 $ rogen where src/Hud.client.luau src/Util.luau docs/readme.txt ServerScriptService.Nothing
 exit 0
 stdout:
-  game.rogen.json: src/Hud.client.luau -> ReplicatedStorage/shared/Hud · route * (fallback)
+  game.rogen.json: src/Hud.client.luau -> ReplicatedStorage/shared/Hud · route * as fallback
     warning: a LocalScript never runs in ReplicatedStorage: no route is named "client", so ".client" routes nothing (tree.deadScript)
-  other.rogen.json: src/Hud.client.luau -> StarterPlayer/StarterPlayerScripts/Hud · route client (suffix)
+  other.rogen.json: src/Hud.client.luau -> StarterPlayer/StarterPlayerScripts/Hud · route client by suffix
     game.rogen.json: no require by this path: a script runs on its own and is not a module
     other.rogen.json: no require by this path: a script runs on its own and is not a module
-  src/Util.luau -> ReplicatedStorage/shared/Util · route * (fallback)
+  src/Util.luau -> ReplicatedStorage/shared/Util · route * as fallback
     require(game:GetService("ReplicatedStorage").shared.Util)
   ServerScriptService.Nothing -> no file places it
 stderr:

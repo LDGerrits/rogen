@@ -3,14 +3,14 @@ exit 0
 stdout:
   rogen write
   Wrote places/lobby/default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write places/arena
 exit 0
 stdout:
   rogen write
   Wrote places/arena/default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write places/arena places/lobby
 exit 0

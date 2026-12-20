@@ -1,7 +1,6 @@
 $ rogen build --output game.rbxl --help
 exit 0
 stdout:
-  rogen-build
   Writes the project file, then builds a place, model or plugin from it with Rojo, as 'rojo build'
   does. Give -o or -p. To write only the project file, run 'rogen write'.
   
@@ -116,7 +115,6 @@ stdout:
 $ rogen help --help
 exit 0
 stdout:
-  rogen-help
   Prints usage, a command's details, or what a diagnostic code means.
   
   USAGE:

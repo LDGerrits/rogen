@@ -5,18 +5,18 @@ stdout: (not shown)
 $ rogen where src
 exit 0
 stdout:
-  src/Combat.module -> ReplicatedStorage/shared/Combat · route * (fallback)
+  src/Combat.module -> ReplicatedStorage/shared/Combat · route * as fallback
   src/Draft.skip -> ignored · matches *.skip
-  src/Greeting.note -> ReplicatedStorage/shared/Greeting · route * (fallback)
-  src/Menu@client.hud -> StarterPlayer/StarterPlayerScripts/Menu · route client (suffix)
-  src/Plain.luau -> ReplicatedStorage/shared/Plain · route * (fallback)
+  src/Greeting.note -> ReplicatedStorage/shared/Greeting · route * as fallback
+  src/Menu@client.hud -> StarterPlayer/StarterPlayerScripts/Menu · route client by suffix
+  src/Plain.luau -> ReplicatedStorage/shared/Plain · route * as fallback
 
 $ rogen where src/Combat.module src/Menu@client.hud
 exit 0
 stdout:
-  src/Combat.module -> ReplicatedStorage/shared/Combat · route * (fallback)
+  src/Combat.module -> ReplicatedStorage/shared/Combat · route * as fallback
     require(game:GetService("ReplicatedStorage").shared.Combat)
-  src/Menu@client.hud -> StarterPlayer/StarterPlayerScripts/Menu · route client (suffix)
+  src/Menu@client.hud -> StarterPlayer/StarterPlayerScripts/Menu · route client by suffix
     no require by this path: a script runs on its own and is not a module
 
 written:

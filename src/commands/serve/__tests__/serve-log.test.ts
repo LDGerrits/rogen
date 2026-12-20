@@ -178,8 +178,9 @@ describe("ServeLog and ServeJsonLog events", () => {
 		log.changed({ kind: "servedElsewhere", target: servedTarget });
 
 		expect(logService.texts("info")).toEqual([
-			"default.rogen.json is already served by another rogen serve: Rojo 7.7.1 serves a project named repo at localhost:34872.",
+			"default.rogen.json is already served at localhost:34872 by another rogen serve (Rojo 7.7.1).",
 		]);
+		expect(logService.texts("debug")).toEqual(["Rojo 7.7.1 serves repo."]);
 	});
 
 	it("should say why it stopped serving a config that is gone", () => {

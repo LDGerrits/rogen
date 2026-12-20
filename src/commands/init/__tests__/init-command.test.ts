@@ -187,8 +187,8 @@ describe("init command", () => {
 					setup: [],
 					run: ["npx rbxtsc -w", "rogen serve --json"],
 					edits: [
-						"Edit default.rogen.json; Rogen generates default.project.json from it.",
-						"How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+						"default.project.json is generated, so edit default.rogen.json.",
+						"Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 						"'rogen serve' keeps running, so start it in the background.",
 					],
 				},
@@ -1306,8 +1306,8 @@ describe("init command", () => {
 			);
 			expect(logService.lines).toEqual(
 				expect.arrayContaining([
-					"info: Edit default.rogen.json; Rogen generates default.project.json from it.",
-					"info: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+					"info: default.project.json is generated, so edit default.rogen.json.",
+					"info: Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 				])
 			);
 		});

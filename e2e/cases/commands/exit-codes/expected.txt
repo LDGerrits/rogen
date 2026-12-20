@@ -46,7 +46,7 @@ stderr:
 $ rogen where ok
 exit 0
 stdout:
-  ok/src/A.luau -> ReplicatedStorage/A · route * (fallback)
+  ok/src/A.luau -> ReplicatedStorage/A · route * as fallback
 
 $ rogen where broken
 exit 1

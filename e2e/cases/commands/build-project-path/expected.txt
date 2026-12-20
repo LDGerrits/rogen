@@ -3,35 +3,35 @@ exit 0
 stdout:
   rogen write
   Wrote default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write default.project.json
 exit 0
 stdout:
   rogen write
   default.project.json · unchanged
-  1 project file unchanged.
+  Up to date.
 
 $ rogen write lobby
 exit 0
 stdout:
   rogen write
   Wrote lobby/default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write lobby/default.project.json
 exit 0
 stdout:
   rogen write
   lobby/default.project.json · unchanged
-  1 project file unchanged.
+  Up to date.
 
 $ rogen write lobby/default.rogen.json
 exit 0
 stdout:
   rogen write
   lobby/default.project.json · unchanged
-  1 project file unchanged.
+  Up to date.
 
 written:
   default.project.json

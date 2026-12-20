@@ -28,6 +28,6 @@ stdout:
 $ rogen where src
 exit 1
 stdout:
-  src/Net/Send.luau -> ReplicatedStorage/shared/Net/Send · route * (fallback)
-  src/Net/init.luau -> ReplicatedStorage/shared/Net · route * (fallback)
+  src/Net/Send.luau -> ReplicatedStorage/shared/Net/Send · route * as fallback
+  src/Net/init.luau -> ReplicatedStorage/shared/Net · route * as fallback
     error: sets a className, but its folder holds an init script, which decides the class. Remove className, or rename the script to change its class. (meta.classNameOnScript)

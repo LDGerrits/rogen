@@ -14,11 +14,11 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Hud/Client/Bar.client.luau -> StarterPlayer/StarterPlayerScripts/Hud/Bar · route Client (folder)
-  src/Inventory/Bag@Server.luau -> ServerScriptService/Inventory/Bag · route Server (suffix)
-  src/Inventory/Save@Server.luau -> ServerScriptService/Inventory/Save · route Server (suffix)
-  src/Shop/Server/Kiosk/New.luau -> ServerScriptService/Shop/Kiosk/New · route Server (folder)
-  src/Shop/Server/Kiosk/init.luau -> ServerScriptService/Shop/Kiosk · route Server (folder)
+  src/Hud/Client/Bar.client.luau -> StarterPlayer/StarterPlayerScripts/Hud/Bar · route Client by folder
+  src/Inventory/Bag@Server.luau -> ServerScriptService/Inventory/Bag · route Server by suffix
+  src/Inventory/Save@Server.luau -> ServerScriptService/Inventory/Save · route Server by suffix
+  src/Shop/Server/Kiosk/New.luau -> ServerScriptService/Shop/Kiosk/New · route Server by folder
+  src/Shop/Server/Kiosk/init.luau -> ServerScriptService/Shop/Kiosk · route Server by folder
 
 written:
   default.project.json

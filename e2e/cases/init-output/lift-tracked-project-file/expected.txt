@@ -15,8 +15,8 @@ stdout:
       rogen serve --json
     In Studio, press Connect in the Rojo plugin.
     Rogen writes default.project.json now, so git can stop tracking it: git rm --cached default.project.json
-    Edit default.rogen.json; Rogen generates default.project.json from it.
-    How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
+    default.project.json is generated, so edit default.rogen.json.
+    Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing
     'rogen serve' keeps running, so start it in the background.
   Wrote 4 files.
 

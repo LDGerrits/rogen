@@ -13,7 +13,7 @@ stdout:
     warning: matched no route, so it is left out. Move it into a routing folder such as src/Nested/server or src/Nested/shared, end its name with @server or @shared, or declare a "*" route. (route.unrouted)
   src/shared/Save.LUAU -> not an instance · its extension is not in lowercase
     warning: Rojo reads an extension only in lowercase, so it ignores this file. Rename it to Save.luau. (scan.extensionCase)
-  src/shared/Gone.luau -> ReplicatedStorage/shared/Gone · route shared (folder) · the file does not exist yet
+  src/shared/Gone.luau -> ReplicatedStorage/shared/Gone · route shared by folder · the file does not exist yet
     require(game:GetService("ReplicatedStorage").shared.Gone)
   src/Empty -> empty · no file in it places
   src/Absent -> does not exist · name a file in it to see where it would land

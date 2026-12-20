@@ -12,8 +12,8 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Util.luau -> ReplicatedStorage/Shared/Util · route * (fallback)
-  src/server/Main.server.luau -> ServerScriptService/Main · route server (folder)
+  src/Util.luau -> ReplicatedStorage/Shared/Util · route * as fallback
+  src/server/Main.server.luau -> ServerScriptService/Main · route server by folder
 stderr:
   default.rogen.json - warning: the tree mounts Packages, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
 

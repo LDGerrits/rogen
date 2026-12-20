@@ -3,7 +3,7 @@ exit 0
 stdout:
   rogen write
   Wrote lobby/default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 stderr:
   warning: "lobby" is a folder with a default config and also lobby.rogen.json: using the folder. To use the file, name it: lobby.rogen.json.
 
@@ -12,7 +12,7 @@ exit 0
 stdout:
   rogen write
   Wrote lobby.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 written:
   lobby.project.json
