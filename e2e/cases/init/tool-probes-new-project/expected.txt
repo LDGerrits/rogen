@@ -18,7 +18,7 @@ stdout:
   Would create default.rogen.json.
   Would initialize a git repository.
   Would write default.project.json from default.rogen.json.
-  Would write 3 files. Nothing was written.
+  Would write 4 files. Nothing was written.
 
 ran:
   rojo --version

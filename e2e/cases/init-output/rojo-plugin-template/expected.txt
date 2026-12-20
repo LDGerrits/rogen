@@ -8,8 +8,8 @@ stdout:
   Next steps
     Run:
       rogen build -p "project.rbxm"
-    Edit default.rogen.json; Rogen generates default.project.json from it.
-  Wrote 3 files.
+    default.project.json is generated, so edit default.rogen.json.
+  Wrote .gitignore, AGENTS.md and default.rogen.json.
 
 written:
   .git/

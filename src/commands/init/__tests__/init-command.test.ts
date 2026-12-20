@@ -187,8 +187,8 @@ describe("init command", () => {
 					setup: [],
 					run: ["npx rbxtsc -w", "rogen serve --json"],
 					edits: [
-						"Edit default.rogen.json; Rogen generates default.project.json from it.",
-						"How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+						"default.project.json is generated, so edit default.rogen.json.",
+						"Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 						"'rogen serve' keeps running, so start it in the background.",
 					],
 				},
@@ -347,7 +347,7 @@ describe("init command", () => {
 				"info: In Studio, press Connect in the Rojo plugin.",
 				"info: README.md says where code goes.",
 				"info: 'rogen serve' keeps running, so start it in the background.",
-				"outro: Wrote 7 files.",
+				"outro: Wrote 8 files.",
 			]);
 		});
 	});
@@ -613,7 +613,7 @@ describe("init command", () => {
 				"success: Would create AGENTS.md.",
 				"success: Would create default.rogen.json.",
 				"success: Would write default.project.json from default.rogen.json.",
-				"outro: Would write 7 files. Nothing was written.",
+				"outro: Would write 8 files. Nothing was written.",
 			]);
 		});
 
@@ -1306,8 +1306,8 @@ describe("init command", () => {
 			);
 			expect(logService.lines).toEqual(
 				expect.arrayContaining([
-					"info: Edit default.rogen.json; Rogen generates default.project.json from it.",
-					"info: How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing",
+					"info: default.project.json is generated, so edit default.rogen.json.",
+					"info: Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing",
 				])
 			);
 		});

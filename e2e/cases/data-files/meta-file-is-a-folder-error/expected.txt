@@ -31,7 +31,7 @@ stdout:
 $ rogen where src
 exit 1
 stdout:
-  src/Net/init.luau -> ReplicatedStorage/shared/Net · route * (fallback)
+  src/Net/init.luau -> ReplicatedStorage/shared/Net · route * as fallback
     error: the meta file could not be read: it is a folder. (meta.unreadable)
-  src/Save.luau -> ReplicatedStorage/shared/Save · route * (fallback)
+  src/Save.luau -> ReplicatedStorage/shared/Save · route * as fallback
     error: the meta file could not be read: it is a folder. (meta.unreadable)

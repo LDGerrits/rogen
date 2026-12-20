@@ -3,21 +3,21 @@ exit 0
 stdout:
   rogen write
   Wrote dist.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write release.project.json
 exit 0
 stdout:
   rogen write
   Wrote release.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write default.project.json
 exit 0
 stdout:
   rogen write
   Wrote default.project.json.
-  Wrote 1 of 1 project file.
+  Done.
 
 $ rogen write dist.rogen.json --json
 exit 0

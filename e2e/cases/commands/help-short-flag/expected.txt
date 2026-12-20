@@ -1,7 +1,6 @@
 $ rogen build -h
 exit 0
 stdout:
-  rogen-build
   Writes the project file, then builds a place, model or plugin from it with Rojo, as 'rojo build'
   does. Give -o or -p. To write only the project file, run 'rogen write'.
   

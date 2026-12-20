@@ -79,7 +79,7 @@ function outcomeOf(
 	switch (location.status) {
 		case "placed": {
 			const hoisted = location.hoisted ? " · hoisted by ^" : "";
-			return `${instanceKey(location.instancePath)} · route ${location.route} (${location.routeMatch})${hoisted}${absentNote(location)}`;
+			return `${instanceKey(location.instancePath)} · route ${location.route} ${location.routeMatch === "fallback" ? "as" : "by"} ${location.routeMatch}${hoisted}${absentNote(location)}`;
 		}
 		case "compiled":
 			return `${instanceKey(location.instancePath)} · compiled from ${relative(location.from)}${absentNote(location)}`;

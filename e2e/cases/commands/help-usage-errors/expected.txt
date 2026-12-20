@@ -146,7 +146,6 @@ stdout:
 $ rogen help --help
 exit 0
 stdout:
-  rogen-help
   Prints usage, a command's details, or what a diagnostic code means.
   
   USAGE:
@@ -183,7 +182,6 @@ stdout:
 $ rogen help -h
 exit 0
 stdout:
-  rogen-help
   Prints usage, a command's details, or what a diagnostic code means.
   
   USAGE:

@@ -28,7 +28,7 @@ stdout:
 $ rogen where src
 exit 1
 stdout:
-  src/Combat/Hit.server.luau -> ServerScriptService/Combat/Hit · route server (suffix)
-  src/server/Combat/Brain.luau -> ServerScriptService/Combat/Brain · route server (folder)
+  src/Combat/Hit.server.luau -> ServerScriptService/Combat/Hit · route server by suffix
+  src/server/Combat/Brain.luau -> ServerScriptService/Combat/Brain · route server by folder
 stderr:
   src/Combat/init.meta.json - error: src/Combat/init.meta.json and src/server/Combat/init.meta.json both apply to "ServerScriptService/Combat" from one source path. Keep one of them. (meta.sameNode)

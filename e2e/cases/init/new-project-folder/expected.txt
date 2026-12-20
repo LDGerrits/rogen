@@ -14,7 +14,7 @@ stdout:
     In Studio, press Connect in the Rojo plugin.
     README.md says where code goes.
     'rogen serve' keeps running, so start it in the background.
-  Wrote 7 files.
+  Wrote 8 files.
 
 $ rogen write newproj
 exit 0

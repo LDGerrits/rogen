@@ -39,10 +39,10 @@ stdout:
 $ rogen where src/shared/Hud.luau src/shared/hud.luau
 exit 0
 stdout:
-  src/shared/Hud.luau -> ReplicatedStorage/shared/Hud · route shared (folder)
+  src/shared/Hud.luau -> ReplicatedStorage/shared/Hud · route shared by folder
     warning: its name differs from hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
     require(game:GetService("ReplicatedStorage").shared.Hud)
-  src/shared/hud.luau -> ReplicatedStorage/shared/hud · route shared (folder)
+  src/shared/hud.luau -> ReplicatedStorage/shared/hud · route shared by folder
     warning: its name differs from Hud.luau only in letter case, so they cannot sit in one folder on Windows or macOS. Rename it so a checkout works on every system. (scan.portableName)
     require(game:GetService("ReplicatedStorage").shared.hud)
 

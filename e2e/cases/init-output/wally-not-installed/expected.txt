@@ -10,10 +10,10 @@ stdout:
     Run:
       rogen serve --json
     In Studio, press Connect in the Rojo plugin.
-    Edit default.rogen.json; Rogen generates default.project.json from it.
-    How folders decide where code goes: https://rogen-roblox.vercel.app/docs/v2/routing
+    default.project.json is generated, so edit default.rogen.json.
+    Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing
     'rogen serve' keeps running, so start it in the background.
-  Wrote 3 files.
+  Wrote .gitignore, AGENTS.md and default.rogen.json.
 
 $ rogen write
 exit 0

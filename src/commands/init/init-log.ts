@@ -4,7 +4,12 @@ import { Result, err, ok } from "../../base/result.js";
 import { toNative, toPosix, toShellWord } from "../../base/path.js";
 import { joinedWithAnd, plural } from "../../base/strings.js";
 import { projectFileOf } from "../../domain/config/config.js";
-import { WriteRun, ConfigOutcome, isFailed } from "../../domain/write/write.js";
+import {
+	WriteRun,
+	ConfigOutcome,
+	didWrite,
+	isFailed,
+} from "../../domain/write/write.js";
 import {
 	InitDecision,
 	InitPlan,
@@ -12,6 +17,7 @@ import {
 	NextSteps,
 } from "../../domain/init/init-service.js";
 import { InitSummary } from "../../domain/init/init-summary.js";
+import { isNewFile } from "../../domain/toolchain/toolchain.js";
 import { Diagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { ReportedError } from "../../base/errors.js";
 import { OutputShape } from "../../platform/output/output-shape.js";
@@ -133,6 +139,8 @@ const asCommand = (
 		: written;
 
 const indent = (line: string) => `  ${line}`;
+
+const NAMED_FILES_AT_MOST = 3;
 
 const STUDIO_STEP = "In Studio, press Connect in the Rojo plugin.";
 
@@ -297,7 +305,7 @@ export class InitLog implements InitReporter {
 				? ` and make ${plural(plan.moves.length, "rename")}`
 				: "";
 		this.logService.outro(
-			`Would write ${plural(plan.files.length, "file")}${renames}. Nothing was written.`
+			`Would write ${plural(plan.files.length + plan.configs.length, "file")}${renames}. Nothing was written.`
 		);
 		return ok(undefined);
 	}
@@ -305,13 +313,13 @@ export class InitLog implements InitReporter {
 	done(plan: InitPlan, run: WriteRun, inCode: boolean): Result<void, Error> {
 		for (const outcome of run.outcomes)
 			this.outcomeLog.outcome(outcome, foundBy(outcome));
-		const files = plural(plan.files.length, "file");
+		const files = this.newFiles(plan, run);
 		if (run.errors.length > 0) {
 			const unwritable = run.errors.some(
 				({ code }) => code === "output.writeFailed"
 			);
 			this.logService.outro(
-				`Wrote ${files}, but ${inCode ? "errors in the code stop the project file" : "writing the project file failed"}.${
+				`Wrote ${files ?? plural(plan.files.length, "file")}, but ${inCode ? "errors in the code stop the project file" : "writing the project file failed"}.${
 					plan.liftedFrom
 						? ` ${joinedWithAnd(plan.liftedFrom)} ${plan.liftedFrom.length === 1 ? "is as it was, so Rojo still reads it" : "are as they were, so Rojo still reads them"}.`
 						: ""
@@ -322,8 +330,25 @@ export class InitLog implements InitReporter {
 		const steps = stepLines(plan.nextSteps);
 		if (steps.length > 0) this.logService.step("Next steps");
 		for (const line of steps) this.logService.info(line);
-		this.logService.outro(`Wrote ${files}.`);
+		this.logService.outro(
+			files !== undefined
+				? `Wrote ${files}.`
+				: plan.files.length > 0 || run.outcomes.some(didWrite)
+					? "Done."
+					: "Nothing to write."
+		);
 		return ok(undefined);
+	}
+
+	private newFiles(plan: InitPlan, run: WriteRun): string | undefined {
+		const unlisted = plan.files.filter(isNewFile);
+		if (unlisted.length === 0) return undefined;
+		if (unlisted.length <= NAMED_FILES_AT_MOST)
+			return joinedWithAnd(
+				unlisted.map(({ fileName }) => this.shown(fileName))
+			);
+		const projects = run.outcomes.filter(didWrite).length;
+		return plural(plan.files.length + projects, "file");
 	}
 }
 

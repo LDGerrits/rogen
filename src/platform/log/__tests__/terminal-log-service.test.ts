@@ -5,7 +5,6 @@ import { LogLevel } from "../log-service.js";
 import {
 	SPLASH_FRAMES,
 	SPLASH_FRAME_MS,
-	SPLASH_HOLD_MS,
 	TERMINAL_WAIT_MS,
 	TerminalLogService,
 } from "../terminal-log-service.js";
@@ -127,6 +126,36 @@ describe("TerminalLogService", () => {
 			"│",
 			"└  Stopped.",
 		]);
+	});
+
+	describe("closing the frame", () => {
+		const ERASE_LINE = "\r\u001b[2K";
+		const tty = Object.getOwnPropertyDescriptor(process.stdout, "isTTY");
+
+		afterEach(() => {
+			if (tty) Object.defineProperty(process.stdout, "isTTY", tty);
+			else delete (process.stdout as { isTTY?: boolean }).isTTY;
+		});
+
+		const closed = (isTTY: boolean) => {
+			Object.defineProperty(process.stdout, "isTTY", {
+				value: isTTY,
+				configurable: true,
+			});
+			const logService = new TerminalLogService();
+			logService.intro("rogen serve · default.rogen.json");
+			written = "";
+			logService.outro("Stopped serving.");
+			return written;
+		};
+
+		it("should first clear the line a terminal echoed ^C on", () => {
+			expect(closed(true).startsWith(ERASE_LINE)).toBe(true);
+		});
+
+		it("should write nothing more when the output is no terminal", () => {
+			expect(closed(false)).not.toContain(ERASE_LINE);
+		});
 	});
 
 	it("should write plain lines, with no frame, when none is open", () => {
@@ -529,7 +558,7 @@ describe("TerminalLogService", () => {
 
 			const splashed = logService.splash(art);
 			await jest.advanceTimersByTimeAsync(
-				SPLASH_FRAMES * SPLASH_FRAME_MS + SPLASH_HOLD_MS
+				SPLASH_FRAMES * SPLASH_FRAME_MS
 			);
 			await splashed;
 
@@ -559,51 +588,11 @@ describe("TerminalLogService", () => {
 			(added[0] as () => void)();
 			expect(written.endsWith("\u001b[?25h")).toBe(true);
 			await jest.advanceTimersByTimeAsync(
-				SPLASH_FRAMES * SPLASH_FRAME_MS + SPLASH_HOLD_MS
+				SPLASH_FRAMES * SPLASH_FRAME_MS
 			);
 			await splashed;
 
 			expect(process.listeners("exit")).toEqual(before);
-		});
-
-		it("should hold the art at rest for a moment before it returns", async () => {
-			jest.useFakeTimers();
-			restore = terminal(process.stdout);
-			let returned = false;
-
-			const splashed = new TerminalLogService({ color: true })
-				.splash(art)
-				.then(() => (returned = true));
-			await jest.advanceTimersByTimeAsync(
-				SPLASH_FRAMES * SPLASH_FRAME_MS + SPLASH_HOLD_MS - 1
-			);
-
-			expect(written.endsWith("\n\n")).toBe(true);
-			expect(returned).toBe(false);
-			await jest.advanceTimersByTimeAsync(1);
-			await splashed;
-			expect(returned).toBe(true);
-			expect(written.endsWith("\n\n\u001b[?25h")).toBe(true);
-		});
-
-		it("should end the hold at once when its signal aborts", async () => {
-			jest.useFakeTimers();
-			restore = terminal(process.stdout);
-			const stop = new AbortController();
-			let returned = false;
-
-			const splashed = new TerminalLogService({ color: true })
-				.splash(art, stop.signal)
-				.then(() => (returned = true));
-			await jest.advanceTimersByTimeAsync(
-				SPLASH_FRAMES * SPLASH_FRAME_MS
-			);
-			stop.abort();
-			await jest.advanceTimersByTimeAsync(0);
-			await splashed;
-
-			expect(returned).toBe(true);
-			expect(jest.getTimerCount()).toBe(0);
 		});
 
 		it("should stop the sweep and leave the art at rest when its signal aborts", async () => {

@@ -28,7 +28,7 @@ stdout:
   rogen init
   Claude Code is in use here. 'rogen init --agent-hook' adds a hook that reports Rogen's warnings when it ends its turn.
   Defaults: no agent hook. See 'rogen init --help' to change them.
-  Wrote 2 files.
+  Wrote AGENTS.md and CLAUDE.md.
 
 $ rogen init --agent-hook --skip-git -n --json
 exit 0

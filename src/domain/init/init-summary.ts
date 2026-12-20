@@ -2,6 +2,7 @@ import path from "path";
 import { wrappedWords } from "../../base/strings.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { InitPlan, PlannedCommand, SummaryRoutes } from "./init-service.js";
+import { isNewFile } from "../toolchain/toolchain.js";
 
 export const SUMMARY_WIDTH = 76;
 const LABEL_WIDTH = 9;
@@ -125,7 +126,7 @@ export class InitSummary {
 
 		const written = new Set(
 			plan.files
-				.filter(({ addition }) => addition === undefined)
+				.filter(isNewFile)
 				.map(({ fileName }) => topLevel(fileName))
 		);
 		const configs = plan.configs.map((config) =>

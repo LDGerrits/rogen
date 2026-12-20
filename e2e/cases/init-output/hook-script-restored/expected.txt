@@ -4,7 +4,7 @@ stdout:
   rogen init
   The Rogen hook of Claude Code runs .agents/hooks/rogen-check.mjs, which is missing, so init writes it back.
   Defaults: agent rules. See 'rogen init --help' to change them.
-  Wrote 3 files.
+  Wrote AGENTS.md, CLAUDE.md and .agents/hooks/rogen-check.mjs.
 
 written:
   .agents/hooks/rogen-check.mjs

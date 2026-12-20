@@ -11,7 +11,7 @@ exit 0
 stdout:
   rogen init
   Rogen's rules are in AGENTS.md already. A 'rogen write' keeps them current.
-  Wrote 0 files.
+  Nothing to write.
 
 $ rogen init --json
 exit 1

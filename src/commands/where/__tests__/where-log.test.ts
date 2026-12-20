@@ -41,7 +41,7 @@ describe("WhereLog", () => {
 					routeMatch: "suffix",
 				})
 			).toEqual(
-				"src/Net/Http@client.luau -> StarterPlayer/StarterPlayerScripts/Http · route Client (suffix)"
+				"src/Net/Http@client.luau -> StarterPlayer/StarterPlayerScripts/Http · route Client by suffix"
 			);
 		});
 
@@ -61,7 +61,7 @@ describe("WhereLog", () => {
 					hoisted: true,
 				})
 			).toEqual(
-				"src/Player/^Animate.client.luau -> StarterPlayer/StarterCharacterScripts/Animate · route character (marker) · hoisted by ^"
+				"src/Player/^Animate.client.luau -> StarterPlayer/StarterCharacterScripts/Animate · route character by marker · hoisted by ^"
 			);
 		});
 
@@ -366,8 +366,8 @@ describe("WhereLog", () => {
 					["lobby", [placed("a", "B")]],
 				]).lines()
 			).toEqual([
-				"default.rogen.json: a -> ReplicatedStorage/A · route * (fallback)",
-				"lobby.rogen.json: a -> ReplicatedStorage/B · route * (fallback)",
+				"default.rogen.json: a -> ReplicatedStorage/A · route * as fallback",
+				"lobby.rogen.json: a -> ReplicatedStorage/B · route * as fallback",
 			]);
 		});
 
@@ -378,7 +378,7 @@ describe("WhereLog", () => {
 					["lobby", [placed("a", "A")]],
 				]).lines()
 			).toEqual([
-				"lobby.rogen.json: a -> ReplicatedStorage/A · route * (fallback)",
+				"lobby.rogen.json: a -> ReplicatedStorage/A · route * as fallback",
 			]);
 		});
 
@@ -390,8 +390,8 @@ describe("WhereLog", () => {
 					["match", [placed("a", "A"), outside("b")]],
 				]).lines()
 			).toEqual([
-				"a -> ReplicatedStorage/A · route * (fallback)",
-				"lobby.rogen.json: b -> ReplicatedStorage/B · route * (fallback)",
+				"a -> ReplicatedStorage/A · route * as fallback",
+				"lobby.rogen.json: b -> ReplicatedStorage/B · route * as fallback",
 			]);
 		});
 
@@ -1017,9 +1017,9 @@ describe("WhereLog", () => {
 			]);
 
 			expect(report.lines()).toEqual([
-				"src/U.luau -> ReplicatedStorage/Save · route * (fallback)",
+				"src/U.luau -> ReplicatedStorage/Save · route * as fallback",
 				"  warning: matched no route. (route.unrouted)",
-				"src/Clean.luau -> ReplicatedStorage/Save · route * (fallback)",
+				"src/Clean.luau -> ReplicatedStorage/Save · route * as fallback",
 			]);
 		});
 
@@ -1057,7 +1057,7 @@ describe("WhereLog", () => {
 			expect(report.lines()).toEqual([
 				"src/Types.lua -> replaced by src/Types.luau",
 				"  warning: becomes the same instance as src/Types.luau. (tree.instanceClash)",
-				"src/Types.luau -> ReplicatedStorage/Save · route * (fallback)",
+				"src/Types.luau -> ReplicatedStorage/Save · route * as fallback",
 				"  src/Types.lua - warning: becomes the same instance as src/Types.luau. (tree.instanceClash)",
 			]);
 		});
@@ -1074,7 +1074,7 @@ describe("WhereLog", () => {
 			]).print(log);
 
 			expect(log.texts("result")).toEqual([
-				"src/U.luau -> ReplicatedStorage/Save · route * (fallback)\n  \u001b[33mwarning:\u001b[39m matched no route. (route.unrouted)",
+				"src/U.luau -> ReplicatedStorage/Save · route * as fallback\n  \u001b[33mwarning:\u001b[39m matched no route. (route.unrouted)",
 			]);
 			expect(log.texts("annotation")).toEqual([
 				"::warning file=src/U.luau,title=route.unrouted::matched no route.",
@@ -1161,11 +1161,11 @@ describe("WhereLog", () => {
 
 			expect(agree.lines()).toHaveLength(2);
 			expect(differ.lines()).toEqual([
-				"src/U.luau -> ReplicatedStorage/Save · route * (fallback)",
+				"src/U.luau -> ReplicatedStorage/Save · route * as fallback",
 				"  default.rogen.json: warning: matched no route. (route.unrouted)",
 			]);
 			expect(apart.lines()).toEqual([
-				"default.rogen.json: src/U.luau -> ReplicatedStorage/Save · route * (fallback)",
+				"default.rogen.json: src/U.luau -> ReplicatedStorage/Save · route * as fallback",
 				"  warning: matched no route. (route.unrouted)",
 				"lobby.rogen.json: src/U.luau -> unrouted · no route matches it",
 				"  warning: matched no route. (route.unrouted)",

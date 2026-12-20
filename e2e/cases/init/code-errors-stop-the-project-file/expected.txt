@@ -3,7 +3,7 @@ exit 1
 stdout:
   rogen init
   Defaults: luau, agent rules. See 'rogen init --help' to change them.
-  Wrote 2 files, but errors in the code stop the project file. Fix the errors above and run 'rogen write'.
+  Wrote AGENTS.md and default.rogen.json, but errors in the code stop the project file. Fix the errors above and run 'rogen write'.
 stderr:
   error: default.project.json · not written
   src/Dup.luau - error: becomes "ReplicatedStorage/Shared/Dup", like src/Dup/init.luau, which takes its place. Rename one of them to keep both. (tree.instanceClash)

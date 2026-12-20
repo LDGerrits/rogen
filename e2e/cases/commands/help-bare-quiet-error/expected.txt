@@ -33,8 +33,7 @@ stdout:
 $ rogen
 exit 2
 stderr:
-  rogen
-  A superset of Rojo that generates Rojo project files from your file system
+  A Rojo superset where each feature's code lives in one folder, from server to client.
   
   USAGE:
       rogen [OPTIONS] <SUBCOMMAND>
@@ -48,19 +47,19 @@ stderr:
       -V, --version          Print the version.
   
   SUBCOMMANDS:
-      build          Writes the project file, then builds with Rojo
-      check          Prints the diagnostics, and exits 1 when there are any
-      doc            Opens the documentation, or prints one topic offline
-      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
-      help           Prints usage, a command's details, or what a code means
       init           Starts a project with a default.rogen.json
-      plugin         Installs or removes Rojo's Studio plugin
       serve          Serves with Rojo, and rewrites the project file on changes
+      build          Writes the project file, then builds with Rojo
+      write          Writes the project file of every config here
+      check          Prints the diagnostics, and exits 1 when there are any
+      where          Prints where each file lands in the game, and why
       sourcemap      Writes the project file, then a sourcemap with Rojo
       syncback       Brings a place file's changes back into the source files
       upload         Writes the project file, then uploads it with Rojo
-      where          Prints where each file lands in the game, and why
-      write          Writes the project file of every config here
+      plugin         Installs or removes Rojo's Studio plugin
+      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
+      doc            Opens the documentation, or prints one topic offline
+      help           Prints usage, a command's details, or what a code means
   
   EXAMPLES:
       rogen init
@@ -75,8 +74,7 @@ stderr:
 $ rogen --color never
 exit 2
 stderr:
-  rogen
-  A superset of Rojo that generates Rojo project files from your file system
+  A Rojo superset where each feature's code lives in one folder, from server to client.
   
   USAGE:
       rogen [OPTIONS] <SUBCOMMAND>
@@ -90,19 +88,19 @@ stderr:
       -V, --version          Print the version.
   
   SUBCOMMANDS:
-      build          Writes the project file, then builds with Rojo
-      check          Prints the diagnostics, and exits 1 when there are any
-      doc            Opens the documentation, or prints one topic offline
-      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
-      help           Prints usage, a command's details, or what a code means
       init           Starts a project with a default.rogen.json
-      plugin         Installs or removes Rojo's Studio plugin
       serve          Serves with Rojo, and rewrites the project file on changes
+      build          Writes the project file, then builds with Rojo
+      write          Writes the project file of every config here
+      check          Prints the diagnostics, and exits 1 when there are any
+      where          Prints where each file lands in the game, and why
       sourcemap      Writes the project file, then a sourcemap with Rojo
       syncback       Brings a place file's changes back into the source files
       upload         Writes the project file, then uploads it with Rojo
-      where          Prints where each file lands in the game, and why
-      write          Writes the project file of every config here
+      plugin         Installs or removes Rojo's Studio plugin
+      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
+      doc            Opens the documentation, or prints one topic offline
+      help           Prints usage, a command's details, or what a code means
   
   EXAMPLES:
       rogen init
@@ -117,8 +115,7 @@ stderr:
 $ rogen --verbose
 exit 2
 stderr:
-  rogen
-  A superset of Rojo that generates Rojo project files from your file system
+  A Rojo superset where each feature's code lives in one folder, from server to client.
   
   USAGE:
       rogen [OPTIONS] <SUBCOMMAND>
@@ -132,19 +129,19 @@ stderr:
       -V, --version          Print the version.
   
   SUBCOMMANDS:
-      build          Writes the project file, then builds with Rojo
-      check          Prints the diagnostics, and exits 1 when there are any
-      doc            Opens the documentation, or prints one topic offline
-      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
-      help           Prints usage, a command's details, or what a code means
       init           Starts a project with a default.rogen.json
-      plugin         Installs or removes Rojo's Studio plugin
       serve          Serves with Rojo, and rewrites the project file on changes
+      build          Writes the project file, then builds with Rojo
+      write          Writes the project file of every config here
+      check          Prints the diagnostics, and exits 1 when there are any
+      where          Prints where each file lands in the game, and why
       sourcemap      Writes the project file, then a sourcemap with Rojo
       syncback       Brings a place file's changes back into the source files
       upload         Writes the project file, then uploads it with Rojo
-      where          Prints where each file lands in the game, and why
-      write          Writes the project file of every config here
+      plugin         Installs or removes Rojo's Studio plugin
+      fmt-project    Formats a .rogen.json the way 'rojo fmt-project' does
+      doc            Opens the documentation, or prints one topic offline
+      help           Prints usage, a command's details, or what a code means
   
   EXAMPLES:
       rogen init

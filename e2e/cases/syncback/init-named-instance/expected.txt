@@ -9,9 +9,9 @@ stderr:
 $ rogen where src
 exit 0
 stdout:
-  src/Inventory/Bag@server.luau -> ServerScriptService/Inventory/Bag · route server (suffix)
-  src/Inventory/Save@server.luau -> ServerScriptService/Inventory/Save · route server (suffix)
-  src/Shop/Buy@server.luau -> ServerScriptService/Shop/Buy · route server (suffix)
+  src/Inventory/Bag@server.luau -> ServerScriptService/Inventory/Bag · route server by suffix
+  src/Inventory/Save@server.luau -> ServerScriptService/Inventory/Save · route server by suffix
+  src/Shop/Buy@server.luau -> ServerScriptService/Shop/Buy · route server by suffix
 
 written:
   default.project.json

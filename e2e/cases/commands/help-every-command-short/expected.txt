@@ -1,7 +1,6 @@
 $ rogen build -h
 exit 0
 stdout:
-  rogen-build
   Writes the project file, then builds a place, model or plugin from it with Rojo, as 'rojo build'
   does. Give -o or -p. To write only the project file, run 'rogen write'.
   
@@ -45,7 +44,6 @@ stdout:
 $ rogen check -h
 exit 0
 stdout:
-  rogen-check
   Prints the diagnostics about the given paths, or about every config of the working directory, and
   exits 1 when there are any.
   
@@ -81,7 +79,6 @@ stdout:
 $ rogen doc -h
 exit 0
 stdout:
-  rogen-doc
   Opens the documentation in a browser, or prints one topic of it offline.
   
   USAGE:
@@ -115,7 +112,6 @@ stdout:
 $ rogen fmt-project -h
 exit 0
 stdout:
-  rogen-fmt-project
   Formats default.rogen.json (else default.project.json), or the configs you name, as 'rojo
   fmt-project' formats a project file, with Rogen's keys before the tree. Comments stay with the entry
   they were written with. A config with errors fails the command and is not written; a warning does
@@ -153,7 +149,6 @@ stdout:
 $ rogen help -h
 exit 0
 stdout:
-  rogen-help
   Prints usage, a command's details, or what a diagnostic code means.
   
   USAGE:
@@ -192,7 +187,6 @@ stdout:
 $ rogen init -h
 exit 0
 stdout:
-  rogen-init
   Starts a project with a default.rogen.json, as 'rojo init' does. It reads what the folder holds and,
   in a terminal, shows the plan and asks before it writes.
   - Beside code and no project file: writes the Server, Client and Shared routes, spelling each key as
@@ -256,7 +250,6 @@ stdout:
 $ rogen plugin -h
 exit 0
 stdout:
-  rogen-plugin
   Installs or removes Rojo's Studio plugin, with the Rojo your project pins, so the plugin matches the
   server 'rogen serve' starts.
   
@@ -291,7 +284,6 @@ stdout:
 $ rogen serve -h
 exit 0
 stdout:
-  rogen-serve
   Writes the project file, serves it with Rojo, and writes it again on every change. A failed write
   keeps it running: fix the error and it writes again. A config that does not load when it starts is
   an error, and it exits 1; one that breaks while it serves keeps the last valid version. With --json,
@@ -336,7 +328,6 @@ stdout:
 $ rogen sourcemap -h
 exit 0
 stdout:
-  rogen-sourcemap
   Writes the project file, then has Rojo write a sourcemap of the project, printed unless -o names a
   file.
   
@@ -381,7 +372,6 @@ stdout:
 $ rogen syncback -h
 exit 0
 stdout:
-  rogen-syncback
   Writes the project file (not in a dry run), then has Rojo's syncback read a place or model file and
   write what changed into your source folders, as 'rojo syncback' does for a project file. A changed
   instance goes back to its own file, and a new one goes where routing would put it, beside the files
@@ -425,7 +415,6 @@ stdout:
 $ rogen upload -h
 exit 0
 stdout:
-  rogen-upload
   Writes the project file, then has Rojo build the project and upload it to Roblox, as 'rojo upload'
   does.
   
@@ -468,7 +457,6 @@ stdout:
 $ rogen where -h
 exit 0
 stdout:
-  rogen-where
   Prints where each file lands and why, with its warnings, as write would but writing nothing.
   
   USAGE:
@@ -503,7 +491,6 @@ stdout:
 $ rogen write -h
 exit 0
 stdout:
-  rogen-write
   Writes the project file of every .rogen.json of the working directory, or of the configs you name,
   beside each (dist.rogen.json writes dist.project.json). A config that does not load does not stop
   the others; the run then exits 1. With --watch, the configs that load are written and watched, and

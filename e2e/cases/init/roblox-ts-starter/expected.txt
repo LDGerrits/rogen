@@ -17,14 +17,14 @@ stdout:
     In Studio, press Connect in the Rojo plugin.
     README.md says where code goes.
     'rogen serve' keeps running, so start it in the background.
-  Wrote 8 files.
+  Wrote 9 files.
 stderr:
   default.rogen.json - warning: the tree mounts node_modules/@rbxts, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
 
 $ rogen where src/greeter/server/greeter.server.ts
 exit 0
 stdout:
-  src/greeter/server/greeter.server.ts -> ServerScriptService/greeter/greeter · route server (folder)
+  src/greeter/server/greeter.server.ts -> ServerScriptService/greeter/greeter · route server by folder
 stderr:
   default.rogen.json - warning: the tree mounts node_modules/@rbxts, which doesn't exist, so Rojo can't build or serve the project until it does. Install or compile what makes it, or remove the mount. (tree.mountMissing)
 

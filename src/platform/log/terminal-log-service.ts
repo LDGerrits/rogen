@@ -18,22 +18,8 @@ const HIDE_CURSOR = "\x1b[?25l";
 const SHOW_CURSOR = "\x1b[?25h";
 const ERASE_DOWN = "\x1b[J";
 
-export const SPLASH_FRAMES = 16;
+export const SPLASH_FRAMES = 20;
 export const SPLASH_FRAME_MS = 40;
-export const SPLASH_HOLD_MS = 250;
-
-function held(ms: number, signal?: AbortSignal): Promise<void> {
-	if (signal?.aborted) return Promise.resolve();
-	return new Promise((resolve) => {
-		const done = () => {
-			clearTimeout(timer);
-			signal?.removeEventListener("abort", done);
-			resolve();
-		};
-		const timer = setTimeout(done, ms);
-		signal?.addEventListener("abort", done, { once: true });
-	});
-}
 
 const FRAME_WIDTH = "│  ".length;
 
@@ -134,11 +120,9 @@ export class TerminalLogService extends AbstractLogService {
 					setTimeout(resolve, SPLASH_FRAME_MS)
 				);
 			}
-			const rests = fits();
 			stream.write(
-				rests ? `${splash.frame(colorDepth)}\n\n` : ERASE_DOWN
+				fits() ? `${splash.frame(colorDepth)}\n\n` : ERASE_DOWN
 			);
-			if (rests) await held(SPLASH_HOLD_MS, signal);
 		} finally {
 			showCursor();
 			process.off("exit", showCursor);
@@ -216,6 +200,8 @@ export class TerminalLogService extends AbstractLogService {
 			});
 		switch (kind) {
 			case "outro":
+				// A terminal echoes Ctrl+C as ^C on the line the frame closes on.
+				if (process[stream].isTTY) process[stream].write(ERASE_LINE);
 				clack.outro(text, { output });
 				break;
 			case "success":

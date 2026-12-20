@@ -8,7 +8,7 @@ stdout:
   Next steps
     Run:
       rogen build -o "project.rbxmx"
-  Wrote 4 files.
+  Wrote 5 files.
 
 written:
   AGENTS.md
