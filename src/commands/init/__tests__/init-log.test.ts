@@ -268,6 +268,21 @@ describe("InitLog", () => {
 		]);
 	});
 
+	it("should count the project files in a dry run's outro", () => {
+		const { logService, log } = textLog(true);
+
+		log.planned(
+			planOf({
+				files: [{ fileName: "default.rogen.json", content: "" }],
+				configs: ["default.rogen.json"],
+			})
+		);
+
+		expect(logService.texts("outro")).toEqual([
+			"Would write 2 files. Nothing was written.",
+		]);
+	});
+
 	it("should name the project files a dry run would write", () => {
 		const { logService, log } = textLog(true);
 
@@ -377,7 +392,7 @@ describe("InitLog", () => {
 			"step: Next steps",
 			"info: npm i",
 			"info: Edit a.",
-			"outro: Wrote 0 files.",
+			"outro: Nothing to write.",
 		]);
 	});
 
@@ -411,12 +426,28 @@ describe("InitLog", () => {
 		expect(logService.texts("outro")).toEqual(["Wrote 5 files."]);
 	});
 
+	it("should end with Done. when the lines above name everything it wrote", () => {
+		const added = {
+			fileName: "AGENTS.md",
+			content: "",
+			addition: "Rogen's rules",
+		};
+		const doneWith = (files: InitPlan["files"], run: WriteRun) => {
+			const { logService, log } = textLog();
+			log.done(planOf({ files }), run, false);
+			return logService.texts("outro");
+		};
+
+		expect(doneWith([added], new WriteRun([]))).toEqual(["Done."]);
+		expect(doneWith([], new WriteRun([wroteConfig()]))).toEqual(["Done."]);
+	});
+
 	it("should leave out the next steps when there are none", () => {
 		const { logService, log } = textLog();
 
 		log.done(planOf(), new WriteRun([]), false);
 
-		expect(logService.lines).toEqual(["outro: Wrote 0 files."]);
+		expect(logService.lines).toEqual(["outro: Nothing to write."]);
 	});
 
 	it("should leave out the Studio step when nothing serves", () => {

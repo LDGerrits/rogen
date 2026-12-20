@@ -613,7 +613,7 @@ describe("init command", () => {
 				"success: Would create AGENTS.md.",
 				"success: Would create default.rogen.json.",
 				"success: Would write default.project.json from default.rogen.json.",
-				"outro: Would write 7 files. Nothing was written.",
+				"outro: Would write 8 files. Nothing was written.",
 			]);
 		});
 
