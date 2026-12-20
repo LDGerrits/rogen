@@ -38,6 +38,51 @@ describe("TerminalLogService", () => {
 		);
 	});
 
+	describe("markdown", () => {
+		const printed = (markdown: string, color = true) => {
+			const info = jest
+				.spyOn(console, "info")
+				.mockImplementation(() => {});
+			new TerminalLogService({ color }).markdown(markdown);
+			return String(info.mock.calls[0][0]);
+		};
+		const bold = (text: string) => `\u001b[1m${text}\u001b[22m`;
+		const cyan = (text: string) => `\u001b[36m${text}\u001b[39m`;
+
+		it("should make headings bold without their hashes, and colour code in them", () => {
+			expect(printed("# Routing\n\n## The `routes` key")).toBe(
+				`${bold("Routing")}\n\n${bold(`The ${cyan("routes")} key`)}`
+			);
+		});
+
+		it("should colour code spans and bolden strong text without their marks, on any line", () => {
+			expect(
+				printed("A **must**: `routes`.\n  - `build` adds `rojo`.")
+			).toBe(
+				`A ${bold("must")}: ${cyan("routes")}.\n  - ${cyan("build")} adds ${cyan("rojo")}.`
+			);
+		});
+
+		it("should keep the stars in code spans", () => {
+			expect(printed("Ignore `src/**` and `**/*.spec.luau`.")).toBe(
+				`Ignore ${cyan("src/**")} and ${cyan("**/*.spec.luau")}.`
+			);
+		});
+
+		it("should leave example lines as they are", () => {
+			const example =
+				"  src/Inventory/server/Save.luau -> ServerScriptService/Inventory/Save";
+
+			expect(printed(example)).toBe(example);
+		});
+
+		it("should write the markdown as it is without colours", () => {
+			expect(printed("# Routing\n`routes`", false)).toBe(
+				"# Routing\n`routes`"
+			);
+		});
+	});
+
 	it("should write a notice on stderr, dimmed where there are colours", () => {
 		const info = jest.spyOn(console, "info").mockImplementation(() => {});
 		const error = jest.spyOn(console, "error").mockImplementation(() => {});

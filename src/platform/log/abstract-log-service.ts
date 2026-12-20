@@ -52,6 +52,7 @@ class LineWait implements LogWait {
 
 export type LogKind =
 	| "result"
+	| "markdown"
 	| "note"
 	| "notice"
 	| "intro"
@@ -82,6 +83,7 @@ export function streamOf(
 ): OutputStream {
 	switch (kind) {
 		case "result":
+		case "markdown":
 		case "note":
 			return "stdout";
 		case "notice":
@@ -178,7 +180,10 @@ export abstract class AbstractLogService implements LogService {
 	): void;
 
 	private emit(kind: LogKind, text: string): void {
-		this.put(kind, kind === "result" ? text : defanged(text));
+		this.put(
+			kind,
+			kind === "result" || kind === "markdown" ? text : defanged(text)
+		);
 	}
 
 	private put(kind: LogKind, text: string): void {
@@ -212,6 +217,10 @@ export abstract class AbstractLogService implements LogService {
 
 	result(text: string): void {
 		if (this.level !== LogLevel.Off) this.emit("result", text);
+	}
+
+	markdown(text: string): void {
+		if (this.level !== LogLevel.Off) this.emit("markdown", text);
 	}
 
 	note(text: string): void {

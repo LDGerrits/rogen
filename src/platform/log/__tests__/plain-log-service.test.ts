@@ -196,9 +196,16 @@ describe("PlainLogService", () => {
 		logService.debug("detail");
 		logService.trace("more detail");
 		logService.step("12:04:31");
+		logService.markdown("# Routing");
 
 		expect(out).toEqual([]);
 		expect(errors).toEqual([]);
+	});
+
+	it("should print markdown as written", () => {
+		new PlainLogService().markdown("# Routing\n`routes`");
+
+		expect(out).toEqual(["# Routing\n`routes`"]);
 	});
 
 	it("should print raw text as is", () => {
