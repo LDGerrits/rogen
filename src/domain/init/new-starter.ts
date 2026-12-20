@@ -113,8 +113,8 @@ export class NewStarter implements SetupProject {
 			builder.addEdit(
 				code.configEdit,
 				places
-					? `How places share code: ${DOCS_URL}/multi-place`
-					: `How folders decide where code goes: ${DOCS_URL}/routing`
+					? `Multi-place guide: ${DOCS_URL}/multi-place`
+					: `Routing guide: ${DOCS_URL}/routing`
 			);
 		builder.addRun(...(compiler ? [compiler.compileCommand] : []));
 		builder.addServe(NewStarter.serveCommand(places));

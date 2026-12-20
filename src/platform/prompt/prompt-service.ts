@@ -40,6 +40,8 @@ export interface PromptService {
 	readonly isInteractive: boolean;
 	readonly detailWidth?: number;
 
+	/** Loads what the first question needs, so that it shows at once. */
+	warm?(): void;
 	holdKeys(): KeyHold;
 	confirm(options: ConfirmPromptOptions): Promise<boolean | undefined>;
 	select<T extends string>(

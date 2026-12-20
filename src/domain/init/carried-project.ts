@@ -197,9 +197,7 @@ export class CarriedProject implements SetupProject {
 			);
 		builder.addEdit(code.configEdit);
 		if (this.takesRoutes)
-			builder.addEdit(
-				`How folders decide where code goes: ${DOCS_URL}/routing`
-			);
+			builder.addEdit(`Routing guide: ${DOCS_URL}/routing`);
 		if (tree.kind === "lift" && !this.takesRoutes) {
 			builder.addRun(
 				BUILD_COMMANDS[this.kind === "plugin" ? "plugin" : "model"](
