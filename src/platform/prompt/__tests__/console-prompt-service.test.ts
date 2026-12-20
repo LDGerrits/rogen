@@ -33,6 +33,18 @@ describe("ConsolePromptService", () => {
 		});
 	});
 
+	describe("warm", () => {
+		it("should load the prompt library once, so that a question shows at once", async () => {
+			service.warm();
+			service.warm();
+
+			const asked = service.confirm({ message: "Go?" });
+			await terminal.press(KEY.enter);
+
+			expect(await asked).toBe(true);
+		});
+	});
+
 	describe("holdKeys", () => {
 		it("should take the keys raw while held, and let them go after", async () => {
 			const modes: boolean[] = [];
