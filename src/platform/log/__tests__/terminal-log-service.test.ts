@@ -39,6 +39,26 @@ describe("TerminalLogService", () => {
 		);
 	});
 
+	describe("markdown", () => {
+		const printed = (color: boolean) => {
+			const info = jest
+				.spyOn(console, "info")
+				.mockImplementation(() => {});
+			new TerminalLogService({ color }).markdown("# Routing\n`routes`");
+			return String(info.mock.calls[0][0]);
+		};
+
+		it("should style headings and code where there are colours", () => {
+			expect(printed(true)).toBe(
+				"\u001b[1mRouting\u001b[22m\n\u001b[36mroutes\u001b[39m"
+			);
+		});
+
+		it("should write the markdown as it is without colours", () => {
+			expect(printed(false)).toBe("# Routing\n`routes`");
+		});
+	});
+
 	it("should write a notice on stderr, dimmed where there are colours", () => {
 		const info = jest.spyOn(console, "info").mockImplementation(() => {});
 		const error = jest.spyOn(console, "error").mockImplementation(() => {});

@@ -9,6 +9,7 @@ import {
 } from "./abstract-log-service.js";
 import { LogWait, OutputStream } from "./log-service.js";
 import { TerminalSplash } from "./terminal-splash.js";
+import { styledMarkdown } from "./styled-markdown.js";
 
 export const TERMINAL_WAIT_MS = 300;
 
@@ -173,6 +174,9 @@ export class TerminalLogService extends AbstractLogService {
 			case "result":
 			case "annotation":
 				line(text);
+				return;
+			case "markdown":
+				line(this.color ? styledMarkdown(text, this.style) : text);
 				return;
 			case "note":
 			case "notice":

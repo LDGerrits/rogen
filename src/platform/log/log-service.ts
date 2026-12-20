@@ -37,6 +37,7 @@ export interface LogService {
 	trace(message: string, ...args: unknown[]): void;
 
 	result(text: string): void;
+	markdown(text: string): void;
 	note(text: string): void;
 	notice(text: string): void;
 	splash(art: string, signal?: AbortSignal): Promise<void>;

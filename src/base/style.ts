@@ -1,4 +1,5 @@
 const CODES = {
+	bold: [1, 22],
 	dim: [2, 22],
 	strikethrough: [9, 29],
 	inverse: [7, 27],

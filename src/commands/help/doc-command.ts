@@ -81,7 +81,7 @@ registerCommand(
 						topic: topic.toLowerCase(),
 						text,
 					});
-				logService.result(text);
+				logService.markdown(text);
 				return ok(undefined);
 			}
 

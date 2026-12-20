@@ -30,6 +30,7 @@ export class JsonLogService implements LogService {
 	info(_message: string, ..._args: unknown[]): void {}
 	debug(_message: string, ..._args: unknown[]): void {}
 	trace(_message: string, ..._args: unknown[]): void {}
+	markdown(_text: string): void {}
 	note(_text: string): void {}
 	notice(_text: string): void {}
 	async splash(_art: string, _signal?: AbortSignal): Promise<void> {}

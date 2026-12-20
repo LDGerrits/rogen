@@ -43,6 +43,7 @@ describe("JsonLogService", () => {
 		logService.closeFrame("Stopped.");
 		logService.wait("Waiting").detail("Installing rojo");
 		logService.note("beside it");
+		logService.markdown("# Routing");
 		logService.notice("note: nope.luau: in no source path");
 		logService.warn("careful");
 		logService.error("Can't watch part of the project");

@@ -19,6 +19,7 @@ const topicsLine =
 describe("doc command", () => {
 	let logService: NullLogService;
 	let print: ReturnType<typeof jest.spyOn>;
+	let printTopic: ReturnType<typeof jest.spyOn>;
 	let browser: MockBrowserService;
 
 	const harnessFor = (
@@ -38,6 +39,7 @@ describe("doc command", () => {
 	beforeEach(() => {
 		logService = new NullLogService();
 		print = jest.spyOn(logService, "result");
+		printTopic = jest.spyOn(logService, "markdown");
 		browser = new MockBrowserService();
 	});
 
@@ -92,7 +94,7 @@ describe("doc command", () => {
 			const result = await doc(true, topic);
 
 			expect(result.isOk()).toBe(true);
-			expect(print).toHaveBeenCalledWith(helpTexts.topics[topic]);
+			expect(printTopic).toHaveBeenCalledWith(helpTexts.topics[topic]);
 			expect(browser.opened).toEqual([]);
 		}
 	);
@@ -126,7 +128,7 @@ describe("doc command", () => {
 	it("should read a topic in any case", async () => {
 		await doc(false, "Routing");
 
-		expect(print).toHaveBeenCalledWith(helpTexts.topics.routing);
+		expect(printTopic).toHaveBeenCalledWith(helpTexts.topics.routing);
 	});
 
 	it("should suggest the topic a misspelled one is closest to, as a usage error", async () => {
