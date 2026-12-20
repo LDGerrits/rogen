@@ -292,7 +292,7 @@ describe("write command", () => {
 			"intro: rogen write",
 			"success: Wrote game.project.json.",
 			"info: plain.project.json · plain project, not written",
-			"outro: Done.",
+			"outro: Wrote 1 of 1 project file.",
 		]);
 	});
 

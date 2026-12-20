@@ -43,17 +43,23 @@ export class WriteLog {
 		}
 		for (const file of plainProjects) this.plain(file);
 		const configs = run.outcomes.filter((outcome) => !isPlain(outcome));
-		const count = WriteLog.count(configs);
+		const lastLineNamesIt =
+			configs.length === run.outcomes.length &&
+			plainProjects.length === 0;
+		const count = WriteLog.count(configs, lastLineNamesIt);
 		if (run.failed) this.logService.closeFrame(`${count}.`);
 		else this.outcomeLog.end(count, run.warningCount);
 	}
 
-	private static count(configs: readonly ConfigOutcome[]): string {
+	private static count(
+		configs: readonly ConfigOutcome[],
+		lastLineNamesIt: boolean
+	): string {
 		if (configs.length === 0)
 			return "Wrote 0 of 0 project files. 'rogen init' turns a plain project into a config";
 		const wrote = configs.filter(didWrite).length;
 		const unchanged = configs.filter(isUnchanged).length;
-		if (configs.length === 1 && wrote + unchanged === 1)
+		if (lastLineNamesIt && configs.length === 1 && wrote + unchanged === 1)
 			return wrote === 1 ? "Done" : "Up to date";
 		if (unchanged > 0 && unchanged === configs.length)
 			return `${plural(unchanged, "project file")} unchanged`;

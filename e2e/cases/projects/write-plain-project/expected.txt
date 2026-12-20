@@ -4,7 +4,7 @@ stdout:
   rogen write
   Wrote game.project.json.
   legacy.project.json · plain project, not written
-  Done.
+  Wrote 1 of 1 project file.
 
 written:
   game.project.json

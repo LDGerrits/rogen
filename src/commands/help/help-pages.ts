@@ -124,7 +124,6 @@ function formatColumns(rows: [string, string][]): string[] {
 	);
 }
 
-/** The commands in the order a project meets them; any other follows by name. */
 const COMMAND_ORDER = [
 	"init",
 	"serve",
