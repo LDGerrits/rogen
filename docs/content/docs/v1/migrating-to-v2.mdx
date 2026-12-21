@@ -5,9 +5,9 @@ description: Move a v1 project to v2, the recommended version
 
 [Install v2](/docs/v2/installation) and run `rogen init` in the folder that holds `.rogen.json`. Add `--dry-run` to see the plan first.
 
-`init` writes a config for each v1 mode, with routes that put every script where v1 did, and takes the tree from your `project`. It renames the files that v1 routed by a word in their name to the `@` form, such as `Combat_Server.luau` to `Combat@Server.luau`, and renames `.rogen.json` to `.rogen.json.v1`.
+`init` writes a config for each v1 mode, with routes that put every script where v1 did, and takes the tree from your `project`. It renames the files that v1 routed by a word in their name to the `@` form, such as `Combat_Server.luau` to `Combat@Server.luau`. A folder that v1 kept together because it holds an init script becomes `Shop@Server` when v2 would route its files apart. `.rogen.json` becomes `.rogen.json.v1`.
 
-It warns about what it can't carry over: tags, v1's marker files that don't route, and files that v1 placed by the deepest rule. Each warning says what to do. Run `rogen check` until it prints nothing, then `rogen serve` and compare Studio's Explorer with your v1 build. When every script sits where it did, delete `.rogen.json.v1`.
+It warns about what it can't carry over: tags, v1's marker files that don't route, files that v1 placed by the deepest rule, and folders with an init script that `init` can't rename safely. Each warning says what to do. Run `rogen check` until it prints nothing, then `rogen serve` and compare Studio's Explorer with your v1 build. When every script sits where it did, delete `.rogen.json.v1`.
 
 ## What Replaces Each v1 Feature
 

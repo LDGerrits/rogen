@@ -1,0 +1,43 @@
+$ rogen init
+exit 0
+stdout: (not shown)
+stderr:
+  src/Shop - warning: v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau. v2 routes each file by its own path, and puts Prices.luau in ReplicatedStorage/shared. To keep it together, rename it to Shop@Server. Then update the paths that go through it. (legacy.initFolder)
+
+$ rogen check
+exit 0
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    shared: Folder
+      Hud: Folder
+        Hud: ModuleScript  <- src/Hud/Hud.luau
+      Shop: Folder
+        Prices: ModuleScript  <- src/Shop/Prices.luau
+  ServerScriptService: ServerScriptService
+    server: Folder
+      Shop: Script  <- src/Shop/init.server.luau

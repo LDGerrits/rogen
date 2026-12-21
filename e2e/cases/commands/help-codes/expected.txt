@@ -63,6 +63,8 @@ stdout:
   legacy.aliasKey                        warning       An alias of the v1 config can't become a route.
   legacy.config                          error         A `.rogen.json` has keys from Rogen 1, such as
                                          `source`, `aliases` or a mode.
+  legacy.initFolder                      warning       Files that v1 kept beside an init script land
+                                         somewhere else.
   legacy.marker                          warning       A folder has a v1 marker file that v2 has no
                                          use for: `.structure`, `.unwrap` or `.sync`.
   legacy.migrationUnfinished             error         A `<name>.v1` copy of a v1 config is in the
@@ -762,6 +764,15 @@ stdout:
         ],
         "summary": "A `.rogen.json` has keys from Rogen 1, such as `source`, `aliases` or a mode.",
         "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-config"
+      },
+      {
+        "code": "legacy.initFolder",
+        "severity": "warning",
+        "severities": [
+          "warning"
+        ],
+        "summary": "Files that v1 kept beside an init script land somewhere else.",
+        "url": "https://rogen-roblox.vercel.app/docs/v2/diagnostics#legacy-initfolder"
       },
       {
         "code": "legacy.marker",

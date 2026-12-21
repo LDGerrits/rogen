@@ -57,7 +57,8 @@ interface Keyword {
 	readonly service: string;
 }
 
-const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const escaped = (text: string) =>
+	text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export class LegacyKeywords {
 	private readonly byLower = new Map<string, Keyword>();

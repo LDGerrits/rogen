@@ -33,7 +33,7 @@ Create a config for the lobby, and list both folders in `source`:
 
 ```json title="lobby.rogen.json"
 {
-	"source": ["core", "lobby"],
+	"source": ["src/core", "src/lobby"],
 	"luau": {
 		"output": "lobby.project.json",
 		"build": "src"
@@ -58,7 +58,7 @@ Then do the same for the match:
 
 ```json title="match.rogen.json"
 {
-	"source": ["core", "match"],
+	"source": ["src/core", "src/match"],
 	"luau": {
 		"output": "match.project.json",
 		"build": "src"

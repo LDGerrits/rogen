@@ -4533,6 +4533,89 @@ describe("CoreInitService", () => {
 			).toBe(true);
 		});
 
+		const shopRenamed = migrated({
+			configs: [
+				{
+					fileName: "old.rogen.json",
+					config: {
+						name: "old",
+						sourcePaths: ["src"],
+						routes: { Server: "ServerScriptService/server" },
+						tree: { $className: "DataModel" },
+					},
+				},
+			],
+			moves: [
+				{ from: "old.rogen.json", to: "old.rogen.json.v1" },
+				{
+					from: "src/Shop/server/Shop_Server.luau",
+					to: "src/Shop/server/Shop@Server.luau",
+				},
+			],
+		});
+
+		it("should respell a folder after it moves the files inside, and set the old config aside last", async () => {
+			for (const file of [
+				"src/Shop/server/Shop_Server.luau",
+				"src/Shop/server/sub/server/Deep.luau",
+				"src/Bag/Server/B.luau",
+			])
+				await write(file, "return {}");
+			const { service } = migrating(shopRenamed);
+
+			const plan = (await service.plan({ ask: false })).unwrap()!;
+
+			expect(plan.moves.map(({ from, to }) => [from, to])).toEqual([
+				[
+					"src/Shop/server/Shop_Server.luau",
+					"src/Shop/server/Shop@Server.luau",
+				],
+				["src/Shop/server/sub/server", "src/Shop/server/sub/Server"],
+				["src/Shop/server", "src/Shop/Server"],
+				["old.rogen.json", "old.rogen.json.v1"],
+			]);
+			expect((await service.check(plan)).isOk()).toBe(true);
+			(await service.write(plan, () => {})).unwrap();
+			for (const file of [
+				"src/Shop/Server/Shop@Server.luau",
+				"src/Shop/Server/sub/Server/Deep.luau",
+			])
+				expect(
+					await fileSystem.exists(path.join(directory, file))
+				).toBe(true);
+		});
+
+		it("should put a respelled folder and the files it moved inside back when it stops", async () => {
+			for (const file of [
+				"src/Shop/server/Shop_Server.luau",
+				"src/Bag/Server/B.luau",
+			])
+				await write(file, "return {}");
+			const { service } = migrating(shopRenamed);
+			const plan = (await service.plan({ ask: false })).unwrap()!;
+			expect(plan.moves).toHaveLength(3);
+			const rename = fileSystem.rename.bind(fileSystem);
+			jest.spyOn(fileSystem, "rename").mockImplementation((from, to) =>
+				to.endsWith(".v1")
+					? Promise.reject(new Error("busy"))
+					: rename(from, to)
+			);
+
+			const written = await service.write(plan, () => {});
+
+			expect(written.isErr() && written.error.message).toBe(
+				"Failed to rename old.rogen.json to old.rogen.json.v1: busy"
+			);
+			expect(
+				await fileSystem.exists(
+					path.join(directory, "src/Shop/server/Shop_Server.luau")
+				)
+			).toBe(true);
+			expect(
+				await fileSystem.exists(path.join(directory, "src/Shop/Server"))
+			).toBe(false);
+		});
+
 		it("should fail with what the migration finds wrong with the old config", async () => {
 			const service = serviceFor();
 			service.registerMigration({
