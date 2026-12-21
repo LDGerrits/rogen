@@ -73,7 +73,7 @@ registerCommand(
 						"rogen where src/Inventory/server/Save.luau",
 						"rogen where ServerScriptService.Inventory.Save:12",
 						"rogen where src --json",
-						"rogen where - < error.txt",
+						"cat error.txt | rogen where -",
 					],
 				},
 			});
@@ -163,7 +163,7 @@ registerCommand(
 				return err(
 					new UsageError(
 						"'-' reads text on stdin, and stdin is a terminal.",
-						"Pipe the text in, as 'rogen where - < error.txt'."
+						"Pipe the text in, as 'cat error.txt | rogen where -'."
 					)
 				);
 			const text = await input.readAll();
