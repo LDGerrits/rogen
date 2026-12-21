@@ -368,7 +368,8 @@ class MirrorWalk {
 					await this.addEmpty(here, at);
 					if (
 						!this.made.has(here.join("\0")) &&
-						!this.emptyAt.has(here.join("\0"))
+						!this.emptyAt.has(here.join("\0")) &&
+						this.inOwnTree(here)
 					)
 						this.treeFolders.set(at, here);
 					break;

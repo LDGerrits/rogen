@@ -364,6 +364,27 @@ describe("MirrorWorkspace", () => {
 			});
 		});
 
+		it.each([
+			["a folder of empty folders", "ReplicatedStorage/Shared/Shop"],
+			["one inside it", "ReplicatedStorage/Shared/Shop/Models"],
+		])(
+			"should plan the run when Rojo removes %s, which no node of the tree makes",
+			async (_, removed) => {
+				const config = await prepared([
+					"src/Combat/Server/Combat.luau",
+				]);
+				await fs.writeFile(
+					abs("src/Shop/Shared/Models/Trees/.gitkeep"),
+					""
+				);
+				rojo.say = async () => [
+					`Removing .rogen-syncback/mirror/${removed}`,
+				];
+
+				expect((await syncback(config)).kind).toBe("planned");
+			}
+		);
+
 		it("should plan the run when Rojo leaves the folder", async () => {
 			const config = await treeOf({ $className: "Folder" });
 			rojo.say = async () => [];
