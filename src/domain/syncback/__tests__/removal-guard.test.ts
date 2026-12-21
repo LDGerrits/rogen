@@ -1,4 +1,4 @@
-import { err, ok } from "../../../base/result.js";
+import { Result, err, ok } from "../../../base/result.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { abs, configOf } from "../../write/__tests__/fixtures.js";
 import { MirrorPlan, Operation } from "../mirror-plan.js";
@@ -32,6 +32,7 @@ describe("RemovalGuard", () => {
 	let walkFails: boolean;
 	let globbed: string[];
 	let layout: PlaceLayout | undefined;
+	let unlisted: Error | undefined;
 
 	const workspace = (): MirrorWorkspace =>
 		({
@@ -46,7 +47,9 @@ describe("RemovalGuard", () => {
 							}))
 						),
 			read: async (at: string) => bytes(place[at]),
-			placeLayout: async () => layout,
+			placeLayout: async (): Promise<
+				Result<PlaceLayout | undefined, Error>
+			> => (unlisted ? err(unlisted) : ok(layout)),
 			instanceAt: (at: string) =>
 				at
 					.replace(/^src\//, "ReplicatedStorage/")
@@ -85,6 +88,7 @@ describe("RemovalGuard", () => {
 		walkFails = false;
 		globbed = [];
 		layout = undefined;
+		unlisted = undefined;
 		await fs.writeFile(abs("src/Pets/Alpha.luau"), SCRIPT);
 	});
 
@@ -542,6 +546,33 @@ describe("RemovalGuard", () => {
 			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
 
 			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should keep the code it can't account for when Rojo can't list the place, and say why", async () => {
+			unlisted = new Error("no");
+			const file = abs("src/Pets/Alpha.luau");
+			await fs.writeFile(abs("src/Pets/Data.json"), "[1]");
+			await fs.writeFile(abs("src/Pets/Note.txt"), "a note");
+			await fs.writeFile(abs("src/Pets/Moved.luau"), "return 3\n");
+
+			const plan = await kept([
+				remove(file, "ReplicatedStorage/Pets/Alpha"),
+				remove(abs("src/Pets/Data.json")),
+				remove(abs("src/Pets/Note.txt")),
+				remove(abs("src/Pets/Moved.luau")),
+				write(abs("src/Other/Moved.luau"), "return 3\n"),
+			]);
+
+			expect(
+				plan.operations
+					.filter(({ kind }) => kind === "remove")
+					.map(({ file: gone }) => gone)
+			).toEqual([abs("src/Pets/Note.txt"), abs("src/Pets/Moved.luau")]);
+			expect(plan.unplaced).toHaveLength(2);
+			expect(plan.unplaced[0]).toEqual({
+				instance: "ReplicatedStorage/Pets/Alpha",
+				reason: `Rojo couldn't list the scripts of the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${file} was kept. If you deleted it in Studio, delete the file too`,
+			});
 		});
 	});
 

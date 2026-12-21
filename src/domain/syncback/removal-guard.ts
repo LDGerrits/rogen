@@ -1,7 +1,7 @@
 import path from "path";
 import { compareByCodePoint } from "../../base/collections.js";
 import { contains, isInside, toNative, toPosix } from "../../base/path.js";
-import { Result, tryWithAsync } from "../../base/result.js";
+import { Result, ok, tryWithAsync } from "../../base/result.js";
 import { joinedWithAnd } from "../../base/strings.js";
 import {
 	FileSystemService,
@@ -35,6 +35,7 @@ interface Kept {
 	readonly instance: string;
 	readonly foreign: boolean;
 	readonly inPlace?: InPlace;
+	readonly unsure?: boolean;
 }
 
 interface InPlace {
@@ -182,6 +183,13 @@ export class RemovalGuard {
 			.map((text) => names.get(text)!);
 		const { syncRules } = workspace.request.project;
 		const nameOf = (file: string) => instanceNameOfFile(file, syncRules);
+		const isCode = (file: string) => {
+			const { kind, isDataModule } = RojoFile.at(
+				toPosix(file),
+				syncRules
+			);
+			return kind === "script" || isDataModule;
+		};
 		const alike = (file: string) =>
 			unwritten.some((held) => held.has(nameOf(file)));
 		const formedLike = (file: string) =>
@@ -225,7 +233,7 @@ export class RemovalGuard {
 			return movedFolders.get(folder)!;
 		};
 		let spare: Map<string, number> | undefined;
-		let scriptFiles: ScriptFiles | undefined | null;
+		let scriptFiles: Result<ScriptFiles | undefined, Error> | undefined;
 		const kept = new Map<string, Kept>();
 		const changed: Entry[] = [];
 		for (const { removal, entry } of found) {
@@ -250,6 +258,7 @@ export class RemovalGuard {
 				spare.set(text, left - 1);
 			} else stays = alike(file);
 			let inPlace: InPlace | undefined;
+			let unsure = false;
 			if (
 				!stays &&
 				!foreign &&
@@ -258,27 +267,34 @@ export class RemovalGuard {
 				!written.has(text) &&
 				!place.has(text)
 			) {
-				if (scriptFiles === undefined)
-					scriptFiles = await this.scriptFiles(
-						plan,
-						workspace,
-						await copiesOf(),
-						walked,
-						signal
-					);
-				inPlace = scriptFiles?.holding(nameOf(file), text);
-				stays = inPlace !== undefined;
-				if (!stays && scriptFiles) changed.push(entry);
+				scriptFiles ??= await this.scriptFiles(
+					plan,
+					workspace,
+					await copiesOf(),
+					walked,
+					signal
+				);
+				if (scriptFiles.isErr()) {
+					stays = isCode(file);
+					unsure = stays;
+				} else {
+					inPlace = scriptFiles.value?.holding(nameOf(file), text);
+					stays = inPlace !== undefined;
+					if (!stays) changed.push(entry);
+				}
 			}
 			if (stays && !kept.has(file))
 				kept.set(file, {
 					instance: inPlace?.instance ?? removal.instance,
 					foreign,
 					inPlace,
+					unsure,
 				});
 		}
 		for (const { file, text } of changed) {
-			const inPlace = scriptFiles?.changed(nameOf(file), text!);
+			const inPlace = scriptFiles
+				?.unwrapOr(undefined)
+				?.changed(nameOf(file), text!);
 			if (inPlace && !kept.has(file))
 				kept.set(file, {
 					instance: inPlace.instance,
@@ -314,8 +330,10 @@ export class RemovalGuard {
 				operations.push(operation);
 		}
 		const owned = [...kept].filter(
-			([, { foreign, inPlace }]) => !foreign && !inPlace?.parent
+			([, { foreign, inPlace, unsure }]) =>
+				!foreign && !inPlace?.parent && !unsure
 		);
+		const unread = [...kept].filter(([, { unsure }]) => unsure);
 		const left = [...kept].filter(([, { foreign }]) => foreign);
 		const inScripts = [...kept].filter(
 			([, { inPlace }]) => inPlace?.parent
@@ -331,6 +349,10 @@ export class RemovalGuard {
 				).map(([instance, files]) => ({
 					instance,
 					reason: `syncback couldn't place it, so its old ${files.length === 1 ? "file" : "files"} ${joinedWithAnd(files)} ${files.length === 1 ? "was" : "were"} kept`,
+				})),
+				...unread.map(([file, { instance }]) => ({
+					instance,
+					reason: `Rojo couldn't list the scripts of the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${toNative(file)} was kept. If you deleted it in Studio, delete the file too`,
 				})),
 				...inScripts.map(([file, { instance, inPlace }]) => ({
 					instance,
@@ -355,9 +377,11 @@ export class RemovalGuard {
 		surviving: readonly SurvivingCopy[],
 		walked: Result<AddedPath[], Error>,
 		signal: AbortSignal
-	): Promise<ScriptFiles | null> {
-		const layout = await workspace.placeLayout(signal);
-		if (!layout) return null;
+	): Promise<Result<ScriptFiles | undefined, Error>> {
+		const read = await workspace.placeLayout(signal);
+		if (read.isErr()) return read;
+		const layout = read.value;
+		if (!layout) return ok(undefined);
 		const { syncRules } = workspace.request.project;
 		const unaccounted = new Map<string, number>();
 		const count = (key: string, by: number) =>
@@ -386,7 +410,7 @@ export class RemovalGuard {
 				)
 					modules.add(workspace.instanceAt(at));
 			}
-		return new ScriptFiles(layout, modules, unaccounted);
+		return ok(new ScriptFiles(layout, modules, unaccounted));
 	}
 
 	private async placeContent(

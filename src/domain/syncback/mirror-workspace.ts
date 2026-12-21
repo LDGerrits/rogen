@@ -14,9 +14,15 @@ import {
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { isSyncbackFileName } from "../config/config.js";
-import { instanceKey } from "../roblox/roblox.js";
+import { instanceKey, rojoInfersClassName } from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
-import { RojoNode, RojoProjectFile, childNodes } from "../rojo/rojo-project.js";
+import {
+	RojoNode,
+	RojoPath,
+	RojoProjectFile,
+	childNodes,
+	rojoPathTarget,
+} from "../rojo/rojo-project.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { ProjectText } from "../rojo/project-text.js";
 import { ServerMessage } from "../runner/rojo-server.js";
@@ -216,40 +222,58 @@ export class MirrorWorkspace {
 	 * Rojo can't write there, such as the children of a script that is one
 	 * file, or a module it writes as a meta file without its source.
 	 */
-	async placeLayout(signal: AbortSignal): Promise<PlaceLayout | undefined> {
+	async placeLayout(
+		signal: AbortSignal
+	): Promise<Result<PlaceLayout | undefined, Error>> {
 		const { tree } = this.mirror.file;
+		const dir = path.join(path.dirname(this.root), PROBE);
 		const mounts: (readonly string[])[] = [];
-		const probed = (node: RojoNode, names: readonly string[]): RojoNode => {
-			const className = node.$className ?? names[names.length - 1];
-			if (node.$path !== undefined)
-				return {
-					$className: className,
-					$path: `${mounts.push(names) - 1}`,
-				};
-			return {
-				$className: className,
-				...Object.fromEntries(
-					childNodes(node).map(([name, child]) => [
-						name,
-						probed(child, [...names, name]),
-					])
-				),
+		const scripts = new Set<string>();
+		const probed = async (
+			node: RojoNode,
+			names: readonly string[]
+		): Promise<RojoNode | undefined> => {
+			const className =
+				node.$className ??
+				(rojoInfersClassName(names)
+					? names[names.length - 1]
+					: undefined);
+			const made: RojoNode = {
+				...(className !== undefined && { $className: className }),
 			};
+			if (node.$path === undefined) {
+				for (const [name, child] of childNodes(node)) {
+					const below = await probed(child, [...names, name]);
+					if (below) made[name] = below;
+				}
+				return made;
+			}
+			const files = await this.standInFor(node.$path, className);
+			if (!files) return undefined;
+			const at = `${mounts.push(names) - 1}`;
+			await this.fileSystemService.createDirectory(path.join(dir, at));
+			for (const [name, text] of files) {
+				await this.fileSystemService.writeFile(
+					path.join(dir, at, name),
+					text
+				);
+				if (RojoFile.INIT_FILES.has(name))
+					scripts.add(instanceKey(names));
+			}
+			return { ...made, $path: at };
 		};
+		if (tree.$path !== undefined) return ok(undefined);
+		const { name, emitLegacyScripts } = this.mirror.file;
 		const probe = {
-			name: this.mirror.file.name,
+			name,
+			...(emitLegacyScripts !== undefined && { emitLegacyScripts }),
 			tree: {
-				...probed(tree, []),
+				...(await probed(tree, [])),
 				$className: tree.$className,
 			},
 		};
-		if (tree.$path !== undefined || mounts.length === 0) return undefined;
-		const dir = path.join(path.dirname(this.root), PROBE);
+		if (mounts.length === 0) return ok(undefined);
 		const file = path.join(dir, "probe.project.json");
-		for (const [at] of mounts.entries())
-			await this.fileSystemService.createDirectory(
-				path.join(dir, `${at}`)
-			);
 		await this.fileSystemService.writeFile(file, ProjectText.of(probe));
 		const rojo = this.instantiationService.createInstance(
 			RojoSyncback,
@@ -257,7 +281,6 @@ export class MirrorWorkspace {
 		);
 		const ran = await rojo.listOn(file, signal);
 		const instances: { names: string[]; bytes: Uint8Array }[] = [];
-		const scripts = new Set<string>();
 		for (const written of ran.isOk()
 			? RojoSyncback.written(ran.value)
 			: []) {
@@ -281,7 +304,54 @@ export class MirrorWorkspace {
 				});
 		}
 		await this.fileSystemService.delete(dir, true);
-		return ran.isOk() ? { instances, scripts } : undefined;
+		return ran.map(() => ({ instances, scripts }));
+	}
+
+	/**
+	 * The files that make an empty folder stand for what a node mounts. Rojo
+	 * refuses to change the class of a node, so without a `$className` a script
+	 * needs an init file, and a mount whose class only Rojo can tell has none.
+	 */
+	private async standInFor(
+		mount: RojoPath,
+		className: string | undefined
+	): Promise<ReadonlyMap<string, string> | undefined> {
+		const { fileSystemService, root } = this;
+		const { projectDir, syncRules } = this.request.project;
+		const target = path.resolve(projectDir, rojoPathTarget(mount));
+		if (className !== undefined)
+			return typeof mount === "string" ||
+				(await fileSystemService.exists(target))
+				? new Map()
+				: undefined;
+		if (await fileSystemService.isDirectory(target)) {
+			const names = (await fileSystemService.readDirectory(target)).map(
+				([name]) => name
+			);
+			if (RojoFile.DEFAULT_PROJECTS.some((name) => names.includes(name)))
+				return undefined;
+			const files = new Map<string, string>();
+			for (const name of names)
+				if (RojoFile.INIT_FILES.has(name)) files.set(name, "");
+				else if (RojoFile.isInitMeta(name))
+					files.set(
+						name,
+						await fileSystemService.readFile(
+							path.join(target, name)
+						)
+					);
+			return files;
+		}
+		if (!(await fileSystemService.isFile(target))) return undefined;
+		const source = this.mirror.targetOf(
+			toPosix(path.relative(root, target))
+		)!;
+		const file = RojoFile.at(source, syncRules);
+		if (file.codeKind === undefined) return undefined;
+		const run = file.scriptSuffix;
+		return new Map([
+			[`${RojoFile.INIT_NAME}${run ? `.${run}` : ""}.luau`, ""],
+		]);
 	}
 
 	walk(): Promise<Result<AddedPath[], Error>> {

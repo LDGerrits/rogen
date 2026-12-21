@@ -672,9 +672,9 @@ describe("MirrorWorkspace", () => {
 				];
 			};
 
-			const layout = await workspace.placeLayout(
-				new AbortController().signal
-			);
+			const layout = (
+				await workspace.placeLayout(new AbortController().signal)
+			).unwrap();
 
 			expect(layout?.scripts).toEqual(
 				new Set(["ReplicatedStorage/Shared/Holder"])
@@ -702,20 +702,131 @@ describe("MirrorWorkspace", () => {
 			});
 
 			expect(
-				await workspace.placeLayout(new AbortController().signal)
+				(
+					await workspace.placeLayout(new AbortController().signal)
+				).unwrap()
 			).toBeUndefined();
 		});
 
-		it("should know nothing when Rojo can't list the place", async () => {
+		it("should give each mount of the tree the class it has, and leave out those whose class it can't tell", async () => {
+			await writeFiles(
+				fs,
+				"Packages/Promise.luau",
+				"vendor/Lib/init.luau",
+				"vendor/Lib/Deep.luau",
+				"vendor/Nested/default.project.json",
+				"vendor/Run.client.luau",
+				"vendor/Data.json",
+				"vendor/Tool.rbxm"
+			);
+			await fs.writeFile(
+				abs("vendor/Settings/init.meta.json"),
+				'{"className":"Configuration"}'
+			);
+			const workspace = await opened({
+				project: {
+					emitLegacyScripts: false,
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: {
+							Packages: { $path: "Packages" },
+							Lib: { $path: "vendor/Lib" },
+							Settings: { $path: "vendor/Settings" },
+							Nested: { $path: "vendor/Nested" },
+							Run: { $path: "vendor/Run.client.luau" },
+							Data: { $path: "vendor/Data.json" },
+							Tool: { $path: "vendor/Tool.rbxm" },
+							Late: { $path: { optional: "vendor/Late.luau" } },
+							Never: {
+								$className: "Folder",
+								$path: { optional: "vendor/Never" },
+							},
+							Given: { $className: "Tool", $path: "Packages" },
+						},
+					},
+				},
+			});
+			const { signal } = new AbortController();
+			(await workspace.syncback(signal)).unwrap();
+			const probe = abs(".rogen-syncback/probe");
+			const held = new Map<string, unknown>();
+			let project: Record<string, unknown> = {};
+			rojo.say = async () => {
+				project = JSON.parse(
+					await fs.readFile(`${probe}/probe.project.json`)
+				);
+				const { ReplicatedStorage } = project.tree as Record<
+					string,
+					Record<string, { $className?: string; $path: string }>
+				>;
+				for (const [name, node] of Object.entries(ReplicatedStorage)) {
+					if (name.startsWith("$") || name === "Shared") continue;
+					const files: Record<string, string> = {};
+					const dir = `${probe}/${node.$path}`;
+					for (const [file] of await fs.readDirectory(dir))
+						files[file] = await fs.readFile(`${dir}/${file}`);
+					held.set(name, [node.$className, files]);
+				}
+				return [];
+			};
+
+			const layout = (await workspace.placeLayout(signal)).unwrap();
+
+			expect(project.emitLegacyScripts).toBe(false);
+			expect(Object.fromEntries(held)).toEqual({
+				Packages: [undefined, {}],
+				Lib: [undefined, { "init.luau": "" }],
+				Settings: [
+					undefined,
+					{ "init.meta.json": '{"className":"Configuration"}' },
+				],
+				Run: [undefined, { "init.client.luau": "" }],
+				Data: [undefined, { "init.luau": "" }],
+				Given: ["Tool", {}],
+			});
+			expect(layout?.scripts).toEqual(
+				new Set([
+					"ReplicatedStorage/Lib",
+					"ReplicatedStorage/Run",
+					"ReplicatedStorage/Data",
+				])
+			);
+		});
+
+		it("should know nothing of a project whose only mount has a class it can't tell", async () => {
+			await fs.writeFile(abs("vendor/Tool.rbxm"), "tool");
+			const workspace = await opened({
+				routes: {},
+				sourcePaths: [],
+				project: {
+					tree: {
+						$className: "DataModel",
+						ReplicatedStorage: {
+							Tool: { $path: "vendor/Tool.rbxm" },
+						},
+					},
+				},
+			});
+			const { signal } = new AbortController();
+			(await workspace.syncback(signal)).unwrap();
+
+			expect(
+				(await workspace.placeLayout(signal)).unwrap()
+			).toBeUndefined();
+		});
+
+		it("should say so when Rojo can't list the place", async () => {
 			const workspace = await opened();
 			rojo.say = async () =>
 				new DiagnosticsError([
 					errorDiagnostic("rojo.failed", { resource: "/repo" }, "no"),
 				]);
 
-			expect(
-				await workspace.placeLayout(new AbortController().signal)
-			).toBeUndefined();
+			const layout = await workspace.placeLayout(
+				new AbortController().signal
+			);
+
+			expect(layout.isErr()).toBe(true);
 		});
 	});
 });
