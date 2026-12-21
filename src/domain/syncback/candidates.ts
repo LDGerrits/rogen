@@ -24,6 +24,7 @@ import {
 	NO_ROUTE,
 	NewHome,
 	ReverseRouter,
+	instanceNameOf,
 	instancePathIn,
 } from "./reverse-router.js";
 import { UnplacedInstance } from "./syncback.js";
@@ -275,6 +276,17 @@ export class Candidates {
 					.map(({ file }) => file),
 			].map(toPosix)
 		);
+		const emptyFolders = new Set(
+			this.workspace.layout.emptyFolders.map((empty) => empty.folder)
+		);
+		const asFiles = new Set(
+			[...written].map((file) =>
+				path.posix.join(
+					path.posix.dirname(file),
+					instanceNameOf(path.posix.basename(file))
+				)
+			)
+		);
 		const carried = new Set(
 			[...this.renames.values()]
 				.filter((other) => other.folder === folder)
@@ -307,6 +319,12 @@ export class Candidates {
 					path.posix.relative(folder, at)
 				);
 				if (carried.has(to)) continue;
+				if (
+					RojoFile.isInitMeta(entry) &&
+					emptyFolders.has(dir) &&
+					asFiles.has(path.posix.dirname(to))
+				)
+					continue;
 				operations.push({
 					kind: "write",
 					file: toNative(to),

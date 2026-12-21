@@ -237,6 +237,13 @@ export class SyncbackMirror {
 		return rules;
 	}
 
+	holdsNode(instancePath: readonly string[]): boolean {
+		let node: RojoNode | undefined = this.file.tree;
+		for (const name of instancePath)
+			node = node && childNodes(node).find(([key]) => key === name)?.[1];
+		return node !== undefined;
+	}
+
 	instancePathOf(mirror: string): string[] {
 		const names = mirror.split("/");
 		for (let depth = names.length; depth > 0; depth--) {
@@ -413,9 +420,34 @@ class MirrorWalk {
 			return this.readsAlike(target, name) && !this.isInitFile(target)
 				? { kind: "moved", target }
 				: KEPT_NODE;
+		const folder = await this.madeByItsMeta(child, here);
+		if (folder !== undefined) return { kind: "moved", target: folder };
 		return instancePath.length > 0 && (await this.madeWhole(child, here))
 			? { kind: "nested" }
 			: KEPT_NODE;
+	}
+
+	/** The folder whose init meta alone makes an instance, such as a RemoteEvent. */
+	private async madeByItsMeta(
+		node: RojoNode,
+		instancePath: readonly string[]
+	): Promise<string | undefined> {
+		const folder = this.emptyAt.get(instancePath.join("\0"));
+		if (
+			folder === undefined ||
+			path.posix.basename(folder) !==
+				instancePath[instancePath.length - 1] ||
+			node.$path !== undefined ||
+			isPlainFolder(node) ||
+			childNodes(node).length > 0 ||
+			this.inOwnTree(instancePath) ||
+			!(await this.inputs.isFolder(folder))
+		)
+			return undefined;
+		const meta = await this.inputs.readText(
+			path.posix.join(folder, RojoFile.INIT_META)
+		);
+		return meta === undefined ? undefined : folder;
 	}
 
 	private readsAlike(target: string, name: string): boolean {

@@ -156,10 +156,10 @@ export class MirrorWorkspace {
 		if (RojoSyncback.lostToCase(said)) {
 			const again = await rojo.listOn(this.file, signal);
 			if (again.isErr())
-				return err(rojo.explain(again.error, this.layout));
+				return err(rojo.explain(again.error, this.layout, this.mirror));
 		}
 		const gone = this.goneTreeNode(said);
-		if (gone) return err(rojo.refusal(gone, this.layout));
+		if (gone) return err(rojo.refusal(gone, this.layout, this.mirror));
 		await this.foldInitFiles(copied);
 		return ok({
 			copied,
@@ -480,7 +480,8 @@ export class MirrorWorkspace {
 				skippedYaml.push(file);
 				refused.push(yaml);
 				await this.writeProject(copied, skippedYaml);
-			} else return err(rojo.explain(ran.error, this.layout));
+			} else
+				return err(rojo.explain(ran.error, this.layout, this.mirror));
 		}
 	}
 
