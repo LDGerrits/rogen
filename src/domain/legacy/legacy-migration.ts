@@ -27,6 +27,7 @@ import {
 	ProjectMigration,
 } from "../init/project-migration.js";
 import { LegacyConfig } from "./legacy-config.js";
+import { LegacyInitFolder, foldersInPaths } from "./legacy-init-folder.js";
 import { LayoutSettings, LegacyKeywords } from "./legacy-keywords.js";
 import { LegacyMode, LegacySettings } from "./legacy-settings.js";
 import { LegacyMarker, LegacySourceTree } from "./legacy-source-tree.js";
@@ -262,6 +263,12 @@ interface SourceRead {
 	readonly aliasWarnings: readonly Diagnostic[];
 	readonly keywords: LegacyKeywords;
 	readonly names: LegacySourceTree["names"];
+	readonly initFolders: readonly LegacyInitFolder[];
+}
+
+interface KeyedInitFolder {
+	readonly at: LegacyInitFolder;
+	readonly key: string | undefined;
 }
 
 const MARKER_ADVICE: Readonly<Record<LegacyMarker, string>> = {
@@ -275,6 +282,8 @@ class Migration {
 	private readonly warnings: Diagnostic[] = [];
 	private readonly configs: MigratedConfig[] = [];
 	private readonly renames = new Map<string, PlannedMove>();
+	private readonly folderRenames: PlannedMove[] = [];
+	private readonly initFolders: KeyedInitFolder[] = [];
 
 	constructor(
 		private readonly folder: string,
@@ -286,6 +295,7 @@ class Migration {
 		const reads: SourceRead[] = [];
 		for (const config of this.found) reads.push(await this.read(config));
 		for (const read of reads) await this.migrate(read, reads);
+		await this.keepInitFoldersTogether();
 		const from = this.found.map(({ file }) => file);
 		const outputs = await this.outputsThere();
 		const written = outputs.filter(
@@ -307,6 +317,7 @@ class Migration {
 					to: `${file}${SET_ASIDE}`,
 				})),
 				...this.renames.values(),
+				...this.folderRenames,
 			],
 			notes: [
 				...this.found.map(Migration.treeNote),
@@ -319,6 +330,11 @@ class Migration {
 				...(this.renames.size > 0
 					? [
 							`Renames ${plural(this.renames.size, "file")} that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.`,
+						]
+					: []),
+				...(this.folderRenames.length > 0
+					? [
+							`Renames ${plural(this.folderRenames.length, "folder")} with an init script to v2's @ form, which keeps the files beside the script together.`,
 						]
 					: []),
 			],
@@ -393,14 +409,73 @@ class Migration {
 		);
 		const keywords = new LegacyKeywords(aliases);
 		const read = { found, layout, aliases, aliasWarnings, keywords };
-		const { names } = await this.sourceTree(read, (word) =>
+		const tree = await this.sourceTree(read, (word) =>
 			keywords.keyOf(word)
 		);
-		return { ...read, names };
+		const routes = Migration.routesOf(
+			Object.keys(aliases),
+			(word) => word,
+			keywords,
+			layout,
+			tree.used
+		);
+		const initFolders = tree.initFolders.map(
+			(found) => new LegacyInitFolder(found, routes)
+		);
+		for (const { folder, key, strays } of initFolders)
+			if (key !== undefined && strays.length > 0)
+				tree.noteName(key, folder);
+		return { ...read, names: tree.names, initFolders };
+	}
+
+	private async keepInitFoldersTogether(): Promise<void> {
+		const apart = new Map(
+			this.initFolders
+				.filter(({ at }) => at.strays.length > 0)
+				.map((found) => [found.at.folder, found])
+		);
+		if (apart.size === 0) return;
+		const compiled = this.configs.some(
+			({ config }) => config.compiledPath !== undefined
+		);
+		const inPaths = await foldersInPaths(
+			this.files,
+			this.folder,
+			[...apart.keys()],
+			new Set([
+				"sourcemap.json",
+				...this.found.flatMap(({ settings }) =>
+					settings.modes.map(({ output }) =>
+						posix(path.normalize(output))
+					)
+				),
+			])
+		);
+		for (const [folder, { at, key }] of apart) {
+			const to = `${folder}@${key}`;
+			const agreed = this.initFolders.every(
+				(other) => other.at.folder !== folder || other.key === key
+			);
+			const taken = await this.files.exists(path.join(this.folder, to));
+			if (
+				key !== undefined &&
+				agreed &&
+				!taken &&
+				!compiled &&
+				at.isLuau &&
+				!inPaths.has(folder)
+			)
+				this.folderRenames.push({ from: folder, to });
+			else this.warnings.push(at.warning(this.resource(folder), key));
+		}
 	}
 
 	private sourceTree(
-		{ found: { settings }, keywords, layout }: Omit<SourceRead, "names">,
+		{
+			found: { settings },
+			keywords,
+			layout,
+		}: Pick<SourceRead, "found" | "keywords" | "layout">,
 		keyOf: (word: string) => string
 	): Promise<LegacySourceTree> {
 		return new LegacySourceTree(
@@ -466,6 +541,8 @@ class Migration {
 		);
 		const keyOf = (word: string) =>
 			keys.get(word.toLowerCase()) ?? keywords.keyOf(word);
+		for (const at of read.initFolders)
+			this.initFolders.push({ at, key: at.key && keyOf(at.key) });
 		const tree = await this.sourceTree(read, keyOf);
 		const routes = Migration.routesOf(
 			Object.keys(aliases),
@@ -647,12 +724,12 @@ class Migration {
 					`v1 routed this file by a word in its name. init leaves it: rename it to ${name} and update its imports.`
 				)
 			);
-		for (const { file: moved, before, after } of tree.outranked)
+		for (const { at, kind, before, after } of tree.outranked)
 			this.warnings.push(
 				warningDiagnostic(
 					"legacy.outrankedRoute",
-					{ resource: this.resource(moved) },
-					`v1 put this file in ${before}, v2 puts it in ${after}. To keep it in ${before}, move it out of the folder that routes to ${after}.`
+					{ resource: this.resource(at) },
+					`v1 put this ${kind} in ${before}, v2 puts it in ${after}. To keep it in ${before}, move it out of the folder that routes to ${after}.`
 				)
 			);
 		for (const { file: kept, name } of tree.clashes)

@@ -1106,6 +1106,84 @@ git ls-files --error-unmatch -- node_modules
 rojo --version"
 `;
 
+exports[`CoreInitService plans init/migrate-v1-init-folder should plan 1`] = `
+"whole plan
+action: migrate
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: From a Rogen 1 config
+  Code: {"config":"default.rogen.json","sourcePaths":["src"],"routes":{"server":"ServerScriptService/server","Client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+configs:
+  default.rogen.json
+moves:
+  src/Comm -> src/Comm@Shared
+  src/Shop -> src/Shop@server
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree v1 made for .rogen.json, which has no "project".
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+  Renames 2 folders with an init script to v2's @ form, which keeps the files beside the script together.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: default.project.json is generated, so edit default.rogen.json.
+file AGENTS.md -> fe6eea75
+file default.rogen.json -> 7d16fff4
+== check
+clean
+== written (dry run)
+move src/Comm -> src/Comm@Shared
+move src/Shop -> src/Shop@server
+move .rogen.json -> .rogen.json.v1
+file items: as planned
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/migrate-v1-init-folder-in-a-path should plan 1`] = `
+"whole plan
+action: migrate
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: From a Rogen 1 config
+  Code: {"config":"default.rogen.json","sourcePaths":["src"],"routes":{"Server":"ServerScriptService/server","Client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+configs:
+  default.rogen.json
+moves:
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree v1 made for .rogen.json, which has no "project".
+  The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.
+warnings:
+  warning legacy.initFolder at <dir>/src/Shop
+    v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau. v2 routes each file by its own path, and puts Prices.luau in ReplicatedStorage/shared. To keep it together, rename it to Shop@Server. Then update the paths that go through it.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: default.project.json is generated, so edit default.rogen.json.
+file AGENTS.md -> fe6eea75
+file default.rogen.json -> 994ae1ac
+== check
+clean
+== written (dry run)
+move .rogen.json -> .rogen.json.v1
+file items: as planned
+== ran
+rojo --version"
+`;
+
 exports[`CoreInitService plans init/migrate-v1-markers-and-name-clashes should plan 1`] = `
 "whole plan
 action: migrate
