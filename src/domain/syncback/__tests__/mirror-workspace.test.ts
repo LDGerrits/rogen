@@ -688,6 +688,11 @@ describe("MirrorWorkspace", () => {
 					`Writing ${mount}/Holder/Deep/Beta.server.luau`,
 					`Writing ${mount}/Holder/init.meta.json`,
 					`Writing ${mount}/Holder/Gone.luau`,
+					`Writing ${mount}/Holder/Deep/Note.txt`,
+					`Writing ${mount}/Holder/Deep/Buy.model.json`,
+					`Writing ${mount}/Holder/Deep/Buy.meta.json`,
+					`Writing ${mount}/Gun/init.meta.json`,
+					`Writing ${mount}/Words/init.csv`,
 					"Writing elsewhere/Stray.luau",
 					"Writing to the file system...",
 				];
@@ -709,6 +714,13 @@ describe("MirrorWorkspace", () => {
 				["ReplicatedStorage/Shared/Holder", "-- holder\n"],
 				["ReplicatedStorage/Shared/Holder/Alpha", "-- alpha\n"],
 				["ReplicatedStorage/Shared/Holder/Deep/Beta", "-- beta\n"],
+			]);
+			expect(layout?.others.map(({ names }) => names.join("/"))).toEqual([
+				"ReplicatedStorage/Shared/Holder",
+				"ReplicatedStorage/Shared/Holder/Deep/Note",
+				"ReplicatedStorage/Shared/Holder/Deep/Buy",
+				"ReplicatedStorage/Shared/Gun",
+				"ReplicatedStorage/Shared/Words",
 			]);
 			expect(run.mock.calls[0][1].projectFile).toContain(
 				"probe.project.json"

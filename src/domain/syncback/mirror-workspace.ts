@@ -73,6 +73,10 @@ export interface PlaceLayout {
 		readonly names: readonly string[];
 		readonly bytes: Uint8Array;
 	}[];
+	readonly others: readonly {
+		readonly names: readonly string[];
+		readonly file: string;
+	}[];
 	readonly scripts: ReadonlySet<string>;
 }
 
@@ -217,8 +221,8 @@ export class MirrorWorkspace {
 	}
 
 	/**
-	 * The scripts the place holds, found by having Rojo write them into empty
-	 * folders for each service of the project. The mirror lacks the scripts
+	 * What the place holds, found by having Rojo write it into empty folders
+	 * for each service of the project. The mirror lacks the scripts
 	 * Rojo can't write there, such as the children of a script that is one
 	 * file, or a module it writes as a meta file without its source.
 	 */
@@ -281,17 +285,23 @@ export class MirrorWorkspace {
 		);
 		const ran = await rojo.listOn(file, signal);
 		const instances: { names: string[]; bytes: Uint8Array }[] = [];
+		const others: { names: string[]; file: string }[] = [];
 		for (const written of ran.isOk()
 			? RojoSyncback.written(ran.value)
 			: []) {
 			const [mount, ...below] = written.split("/");
 			const name = below[below.length - 1];
-			if (
-				mounts[Number(mount)] === undefined ||
-				RojoFile.at(written, SyncRules.DEFAULT).kind !== "script"
-			)
-				continue;
+			if (mounts[Number(mount)] === undefined) continue;
 			const folder = [...mounts[Number(mount)], ...below.slice(0, -1)];
+			const { kind } = RojoFile.at(written, SyncRules.DEFAULT);
+			if (kind !== "script") {
+				if (kind || RojoFile.isInitMeta(name))
+					others.push({
+						names: instancePathIn(folder, name),
+						file: name,
+					});
+				continue;
+			}
 			const isInit = RojoFile.INIT_FILES.has(name);
 			if (isInit) scripts.add(instanceKey(folder));
 			const read = await tryWithAsync(() =>
@@ -304,7 +314,7 @@ export class MirrorWorkspace {
 				});
 		}
 		await this.fileSystemService.delete(dir, true);
-		return ran.map(() => ({ instances, scripts }));
+		return ran.map(() => ({ instances, others, scripts }));
 	}
 
 	/**

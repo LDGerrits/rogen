@@ -1,0 +1,23 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Removing src/Shop/Server/Data/Farewell.txt
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerScriptService/Shop/ShopService/Bought was left out: its new parent ServerScriptService/Shop/ShopService is a module stored as a file, which Rojo can't give children, so its old file src/Shop/Server/Bought/init.meta.json was kept. Make ServerScriptService/Shop/ShopService a folder module (a folder holding init.luau) in the source, then run syncback again. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Shop/ShopService/Data/Counter was left out: its new parent ServerScriptService/Shop/ShopService is a module stored as a file, which Rojo can't give children, so its old file src/Shop/Server/Data/Counter.model.json was kept. Make ServerScriptService/Shop/ShopService a folder module (a folder holding init.luau) in the source, then run syncback again. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Shop/ShopService/Data/Greeting was left out: its new parent ServerScriptService/Shop/ShopService is a module stored as a file, which Rojo can't give children, so its old file src/Shop/Server/Data/Greeting.txt was kept. Make ServerScriptService/Shop/ShopService a folder module (a folder holding init.luau) in the source, then run syncback again. (syncback.unplaced)
+  Syncback wrote 1 change.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Shop: Folder
+      Bought: RemoteEvent
+      Data: Folder
+        Counter: Part  <- src/Shop/Server/Data/Counter.model.json
+        Greeting: StringValue  <- src/Shop/Server/Data/Greeting.txt
+      ShopService: ModuleScript  <- src/Shop/Server/ShopService.luau

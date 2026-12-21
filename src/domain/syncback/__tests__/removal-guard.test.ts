@@ -336,6 +336,147 @@ describe("RemovalGuard", () => {
 		expect(plan.operations).toHaveLength(2);
 	});
 
+	describe("an instance other than a script, below a module stored as a file", () => {
+		const below = (file: string, ...names: string[]) => ({
+			names: ["ReplicatedStorage", "Holder", ...names],
+			file,
+		});
+		const reason = (file: string) =>
+			`its new parent ReplicatedStorage/Holder is a module stored as a file, which Rojo can't give children, so its old file ${file} was kept. Make ReplicatedStorage/Holder a folder module (a folder holding init.luau) in the source, then run syncback again`;
+
+		beforeEach(async () => {
+			place["src/Holder.luau"] = "return {}\n";
+			layout = {
+				instances: [],
+				others: [
+					below("Note.txt", "Note"),
+					below("Part.rbxm", "Data", "Part"),
+					below("Buy.model.json", "Buy"),
+					below("init.csv", "Words"),
+				],
+				scripts: new Set(["ReplicatedStorage/Holder"]),
+			};
+			await fs.writeFile(abs("src/Pets/Note.txt"), "hello");
+			await fs.writeFile(abs("src/Pets/Part.rbxm"), "part");
+			await fs.writeFile(abs("src/Pets/Buy/init.meta.json"), "{}");
+			await fs.writeFile(abs("src/Pets/Words.csv"), "Key,Source");
+		});
+
+		it.each([
+			["src/Pets/Note.txt", "Note"],
+			["src/Pets/Part.rbxm", "Data/Part"],
+			["src/Pets/Buy/init.meta.json", "Buy"],
+			["src/Pets/Words.csv", "Words"],
+		])("should keep the old file %s", async (source, name) => {
+			const plan = await kept([remove(abs(source))]);
+
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced).toEqual([
+				{
+					instance: `ReplicatedStorage/Holder/${name}`,
+					reason: reason(abs(source)),
+				},
+			]);
+		});
+
+		it.each([
+			["src/Pets/Words.csv", "Words.txt"],
+			["src/Pets/Words.csv", "Words.rbxm"],
+			["src/Pets/Words.txt", "Words.csv"],
+		])(
+			"should remove %s when Rojo writes the instance of its name as %s",
+			async (source, file) => {
+				await fs.writeFile(abs(source), "words");
+				layout = { ...layout!, others: [below(file, "Words")] };
+
+				const plan = await kept([remove(abs(source))]);
+
+				expect(plan.operations).toHaveLength(1);
+				expect(plan.unplaced).toEqual([]);
+			}
+		);
+
+		it("should keep a model too large to compare", async () => {
+			await fs.writeFile(
+				abs("src/Pets/Part.rbxm"),
+				"x".repeat((1 << 20) + 1)
+			);
+
+			const plan = await kept([remove(abs("src/Pets/Part.rbxm"))]);
+
+			expect(plan.operations).toEqual([]);
+		});
+
+		it("should keep every file it could be, each named for an instance of its own", async () => {
+			layout = {
+				instances: [],
+				others: [
+					below("Note.txt", "Note"),
+					below("Note.txt", "Data", "Note"),
+				],
+				scripts: new Set(["ReplicatedStorage/Holder"]),
+			};
+			const files = ["A", "B", "C"].map((name) =>
+				abs(`src/${name}/Note.txt`)
+			);
+			for (const file of files) await fs.writeFile(file, file);
+
+			const plan = await kept(files.map((file) => remove(file)));
+
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced.map(({ instance }) => instance)).toEqual([
+				"ReplicatedStorage/Holder/Note",
+				"ReplicatedStorage/Holder/Data/Note",
+				"ReplicatedStorage/Holder/Note",
+			]);
+		});
+
+		it("should remove a file the plan writes elsewhere", async () => {
+			const plan = await kept([
+				remove(abs("src/Pets/Note.txt")),
+				write(abs("src/Other/Note.txt"), "hello"),
+			]);
+
+			expect(plan.operations).toHaveLength(2);
+		});
+
+		it.each([
+			["src/Pets/Alpha.luau", ["ReplicatedStorage", "Holder", "Alpha"]],
+			["src/Pets/Note.txt", ["ReplicatedStorage", "Pets", "Note"]],
+			["src/Pets/Note.txt", ["ReplicatedStorage", "Holder", "Memo"]],
+		])(
+			"should remove %s when the place holds only %j",
+			async (source, names) => {
+				layout = {
+					instances: [],
+					others: [{ names, file: "Any.rbxm" }],
+					scripts: new Set(["ReplicatedStorage/Holder"]),
+				};
+
+				const plan = await kept([remove(abs(source))]);
+
+				expect(plan.operations).toHaveLength(1);
+				expect(plan.unplaced).toEqual([]);
+			}
+		);
+
+		it("should leave the meta file of a module out, for its source names it", async () => {
+			layout = {
+				...layout!,
+				scripts: new Set([
+					"ReplicatedStorage/Holder",
+					"ReplicatedStorage/Holder/Buy",
+				]),
+			};
+
+			const plan = await kept([
+				remove(abs("src/Pets/Buy/init.meta.json")),
+			]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+	});
+
 	describe("a script the place holds that Rojo wrote nothing for", () => {
 		const held = (
 			text: string,
@@ -351,6 +492,7 @@ describe("RemovalGuard", () => {
 				instances: [
 					held(SCRIPT, "ReplicatedStorage", "Holder", "Alpha"),
 				],
+				others: [],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
 			};
 		});
@@ -389,6 +531,7 @@ describe("RemovalGuard", () => {
 			await fs.writeFile(file, "return 1\n");
 			layout = {
 				instances: [held("return 1\n", "ReplicatedStorage", "Alpha")],
+				others: [],
 				scripts: new Set(),
 			};
 
@@ -422,6 +565,7 @@ describe("RemovalGuard", () => {
 				() => {
 					layout = {
 						instances: layout!.instances,
+						others: [],
 						scripts: new Set(),
 					};
 				},
@@ -501,6 +645,7 @@ describe("RemovalGuard", () => {
 				instances: [
 					held(SCRIPT, "ReplicatedStorage", "Other", "Alpha"),
 				],
+				others: [],
 				scripts: new Set(),
 			};
 
@@ -601,6 +746,7 @@ describe("RemovalGuard", () => {
 				instances: [
 					held(SCRIPT, "ServerScriptService", "Hud", "Alpha"),
 				],
+				others: [],
 				scripts: new Set(),
 			};
 
