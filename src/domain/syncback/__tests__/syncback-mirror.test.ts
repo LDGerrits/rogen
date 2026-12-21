@@ -624,6 +624,60 @@ describe("SyncbackMirror", () => {
 		});
 	});
 
+	describe("an instance's name", () => {
+		const named = (name: string) =>
+			mirrorOf(
+				{
+					tree: {
+						$className: "DataModel",
+						ServerScriptService: {
+							Shop: {
+								$className: "Folder",
+								[name]: {
+									$path: optional("src/Shop/Item.luau"),
+								},
+							},
+						},
+					},
+				},
+				[
+					placed(
+						"src/Shop/Item.luau",
+						"ServerScriptService",
+						"Shop",
+						name
+					),
+				]
+			);
+		const isMirrored = async (name: string) =>
+			!(await named(name)).holdsNode([
+				"ServerScriptService",
+				"Shop",
+				name,
+			]);
+
+		it.each(["Größe", "日本", "Tom's", "Rock & Roll", "A+B", "ไทย"])(
+			"should name a file of the mirror when it is %s",
+			async (name) => {
+				expect(await isMirrored(name)).toBe(true);
+			}
+		);
+
+		it.each([
+			"[game]",
+			"{a}",
+			"a*",
+			"what?",
+			"!a",
+			"Car (1)",
+			"a,b",
+			"'quoted'",
+			"Größe".normalize("NFD"),
+		])("should keep its node when it is %s", async (name) => {
+			expect(await isMirrored(name)).toBe(false);
+		});
+	});
+
 	describe("with an instance only a folder's init meta makes", () => {
 		const remote = ["ReplicatedStorage", "Shop", "Buy"];
 		const written = (node: object): RojoProjectFile => ({

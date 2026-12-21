@@ -18,7 +18,16 @@ import {
 import { SyncRule } from "../rojo/sync-rules.js";
 import { SyncbackLayout } from "./syncback-layout.js";
 
-const SAFE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_ .-]*$/;
+const PLAIN_NAME = /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_ .'&+-]*$/u;
+
+/**
+ * Whether a folder of the mirror can have the name. The name goes into glob
+ * patterns, so it holds no character of theirs. macOS takes a letter and its
+ * accent for the same name as the one letter with it, so only that one form is
+ * safe.
+ */
+const isSafeName = (name: string): boolean =>
+	PLAIN_NAME.test(name) && name === name.normalize("NFC");
 
 /**
  * The sync rule Rojo's syncback stops on: it can't write a script it reads as a
@@ -356,7 +365,7 @@ class MirrorWalk {
 		for (const [name, child, placement] of children) {
 			const here = [...instancePath, name];
 			const at =
-				folder !== undefined && SAFE_NAME.test(name)
+				folder !== undefined && isSafeName(name)
 					? folder === ""
 						? name
 						: `${folder}/${name}`
@@ -413,7 +422,7 @@ class MirrorWalk {
 		child: RojoNode,
 		instancePath: readonly string[]
 	): Promise<Placement> {
-		if (!SAFE_NAME.test(name) || this.added.has(child)) return KEPT_NODE;
+		if (!isSafeName(name) || this.added.has(child)) return KEPT_NODE;
 		const here = [...instancePath, name];
 		const target = this.madeFrom(child, here);
 		if (target !== undefined)
