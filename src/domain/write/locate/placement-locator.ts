@@ -220,6 +220,19 @@ export class PlacementLocator {
 
 		for (const dir of ancestors(target)) {
 			const enclosing = this.scanned.get(dir);
+			const pattern =
+				enclosing?.status === "mounted"
+					? this.patternIgnoring(target)
+					: undefined;
+			if (pattern !== undefined)
+				return [
+					{
+						status: "ignored",
+						source: target,
+						exists: this.exists(target),
+						pattern,
+					},
+				];
 			if (enclosing)
 				return [
 					{
@@ -274,10 +287,7 @@ export class PlacementLocator {
 		const { mounts } = this.placement.tree;
 		const exists = this.exists(target);
 		const mount = mounts.covering(target);
-		const pattern = mounts.at(target)
-			? undefined
-			: (ignoringGlob(toPosix(target), this.placement.config.ignored) ??
-				ignoringAllOf(toPosix(target), this.placement.config.ignored));
+		const pattern = this.patternIgnoring(target);
 		if (pattern !== undefined)
 			return [{ status: "ignored", source: target, exists, pattern }];
 		if (mount)
@@ -288,6 +298,15 @@ export class PlacementLocator {
 		return compiled.length > 0
 			? compiled
 			: [{ status: "outside", source: target, exists }];
+	}
+
+	private patternIgnoring(target: string): string | undefined {
+		if (this.mounts.at(target)) return undefined;
+		const { ignored } = this.placement.config;
+		return (
+			ignoringGlob(toPosix(target), ignored) ??
+			ignoringAllOf(toPosix(target), ignored)
+		);
 	}
 
 	private compiledIn(target: string): CompiledLocation[] {
