@@ -1427,6 +1427,52 @@ describe("where command", () => {
 			]);
 		});
 
+		it("should write a script several configs compile as the first one's file, never a compiled line on the source", async () => {
+			for (const place of ["lobby", "match"]) {
+				await writeConfig(`${place}.rogen.json`, {
+					name: place,
+					routes: ROUTES,
+					compiledPath: `out/${place}`,
+				});
+				await write(`out/${place}/Inventory/Server/Save.luau`);
+			}
+			await write("src/Inventory/Server/Save.ts");
+
+			const result = await pipe(
+				"ServerScriptService.Inventory.Save:3: x"
+			);
+
+			expect(result.isOk()).toBe(true);
+			expect(text()).toBe(
+				toNative("out/lobby/Inventory/Server/Save.luau:3: x")
+			);
+			expect(logService.texts("notice")).toEqual([
+				`note: ${toNative("out/lobby/Inventory/Server/Save.luau")} is compiled from ${toNative("src/Inventory/Server/Save.ts")}, which has the code to change.`,
+			]);
+		});
+
+		it("should keep the source where a config reads it as it is", async () => {
+			await writeConfig("game.rogen.json", {
+				name: "game",
+				routes: ROUTES,
+			});
+			await writeConfig("release.rogen.json", {
+				name: "release",
+				routes: ROUTES,
+				compiledPath: "dist",
+			});
+			await write(
+				"src/Inventory/Server/Save.luau",
+				"dist/Inventory/Server/Save.luau"
+			);
+
+			await pipe("ServerScriptService.Inventory.Save:3: x");
+
+			expect(text()).toBe(
+				toNative("src/Inventory/Server/Save.luau:3: x")
+			);
+		});
+
 		it("should give the compiled file of an instance a config compiles in the JSON document", async () => {
 			await writeConfig("default.rogen.json", {
 				routes: ROUTES,

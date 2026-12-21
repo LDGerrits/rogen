@@ -545,6 +545,38 @@ exports[`CoreInitService plans init/lift-flags-places-kind-sample should plan 1`
 + rojo sourcemap --include-non-scripts default.project.json"
 `;
 
+exports[`CoreInitService plans init/lift-index-modules should plan 1`] = `
+"changes from the plan of init/sample-luau
+@@ after (start)
+- 1 line
++ action: lift
+@@ after gitInit: true
++ liftedFrom: default.project.json
+@@ after   language = "luau" (--language)
+- 2 lines
+@@ after summary:
+- 3 lines
++   Project: Luau, single place, from default.project.json
++   Code: {"sourcePaths":["src"],"routes":{"server":"ServerScriptService/Server","client":"StarterPlayer/StarterPlayerScripts/Client","shared":"ReplicatedStorage/Shared","*":"ReplicatedStorage/Shared"}}
+@@ after notes:
+- 1 line
++   Rojo couldn't read default.project.json, so init couldn't check that the lifted config builds what Rojo builds from it.
+@@ after   run: rogen serve
+- 1 line
++   edit: default.project.json is generated, so edit default.rogen.json.
++   edit: Routing guide: https://rogen-roblox.vercel.app/docs/v2/routing
+@@ after file .gitignore -> 76805639
+- 4 lines
+@@ after file AGENTS.md -> fe6eea75
+- 1 line
++ file default.rogen.json -> 64671422
+@@ after == ran
++ git ls-files --error-unmatch -- default.project.json
+@@ after rojo --version
++ rojo --version
++ rojo sourcemap --include-non-scripts default.project.json"
+`;
+
 exports[`CoreInitService plans init/lift-mount-settings should plan 1`] = `
 "changes from the plan of init/sample-luau
 @@ after (start)
@@ -3694,6 +3726,23 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |         "$path": "Packages"
   |       }
   |     }
+  |   }
+  | }
+
+== 64671422
+  | {
+  |   "name": "game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/Server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/Client",
+  |     "shared": "ReplicatedStorage/Shared",
+  |     "*": "ReplicatedStorage/Shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
   |   }
   | }
 

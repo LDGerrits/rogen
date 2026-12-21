@@ -8,7 +8,7 @@ import { PACKAGE_NAME } from "../../platform/product/product-service.js";
 const RUNNERS: readonly (readonly [RegExp, string])[] = [
 	[/[\\/]_npx[\\/]/, "npx"],
 	[/[\\/]pnpm(?:-cache)?[\\/]dlx[\\/]/i, "pnpm dlx"],
-	[/[\\/]bunx-\d+-/, "bunx"],
+	[/[\\/](?:bunx-\d+-|\.bunx-\d+[\\/])/, "bunx"],
 	[/[\\/]xfs-[^\\/]+[\\/]dlx-\d+[\\/]/, "yarn dlx"],
 ];
 
@@ -17,6 +17,14 @@ const GLOBAL_INSTALLS: readonly (readonly [RegExp, string])[] = [
 	[/[\\/]yarn[\\/](?:data[\\/])?global[\\/]/i, "yarn global add"],
 	[/[\\/]\.bun[\\/]install[\\/]global[\\/]/, "bun add -g"],
 ];
+
+// Since pnpm 11 a global install is a link into the store, and with
+// enableGlobalVirtualStore a project's is too.
+const PNPM_STORE = /[\\/]v\d+[\\/]links[\\/]@ldgerrits[\\/]rogen[\\/]/i;
+
+// Yarn Plug'n'Play runs packages from the archives in this cache, which every
+// project shares, unless enableGlobalCache is off.
+const YARN_CACHE = /[\\/]\.?yarn[\\/]berry[\\/]cache[\\/]/i;
 
 // Yarn Plug'n'Play runs packages from .yarn instead of node_modules.
 const PROJECT_ROOT =
@@ -61,13 +69,37 @@ export class PackageInstall {
 			folder.test(this.installDir)
 		);
 		if (global) return `Update with: ${global[1]} ${spec}`;
+		const above = foldersUpTo(this.cwd, path.parse(this.cwd).root);
+		if (PNPM_STORE.test(this.installDir)) {
+			const project = await this.linkingFrom(above);
+			return project
+				? this.addingTo(project, "pnpm", spec)
+				: `Update with: pnpm add -g ${spec}`;
+		}
+		if (YARN_CACHE.test(this.installDir)) {
+			const project = await this.dependentIn(above);
+			return project && this.addingTo(project, "yarn", spec);
+		}
 		const match = PROJECT_ROOT.exec(this.installDir);
 		if (!match) return undefined;
 		const root = path.dirname(path.join(match[1], "package.json"));
 		const rootManifest = await this.manifestIn(root);
 		if (!rootManifest) return `Update with: npm i -g ${spec}`;
-		const dependent = (await this.dependentWithin(root)) ?? rootManifest;
-		const manager = await this.managerWithin(dependent.folder, root);
+		const dependent =
+			(await this.dependentIn(foldersUpTo(this.cwd, root))) ??
+			rootManifest;
+		return this.addingTo(
+			dependent,
+			await this.managerWithin(dependent.folder, root),
+			spec
+		);
+	}
+
+	private async addingTo(
+		dependent: Manifest,
+		manager: ManagerName,
+		spec: string
+	): Promise<string> {
 		const [add, dev] = ADD[manager];
 		const command = [
 			add,
@@ -82,8 +114,31 @@ export class PackageInstall {
 		return `Update with: ${command}`;
 	}
 
-	private async dependentWithin(root: string): Promise<Manifest | undefined> {
-		for (const folder of foldersUpTo(this.cwd, root)) {
+	private async linkingFrom(
+		folders: readonly string[]
+	): Promise<Manifest | undefined> {
+		for (const folder of folders) {
+			const manifest = await this.manifestIn(folder);
+			if (manifest && (await this.linksHere(folder))) return manifest;
+		}
+		return undefined;
+	}
+
+	private async linksHere(folder: string): Promise<boolean> {
+		const link = path.join(folder, "node_modules", PACKAGE_NAME);
+		return (
+			(await this.fileSystemService.exists(link)) &&
+			samePath(
+				await this.fileSystemService.realPath(link),
+				path.dirname(this.installDir)
+			)
+		);
+	}
+
+	private async dependentIn(
+		folders: readonly string[]
+	): Promise<Manifest | undefined> {
+		for (const folder of folders) {
 			const manifest = await this.manifestIn(folder);
 			if (manifest && dependsOn(manifest)) return manifest;
 		}

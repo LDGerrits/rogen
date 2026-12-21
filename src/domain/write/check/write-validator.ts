@@ -13,6 +13,7 @@ import {
 	capitalized,
 	closestMatch,
 	commandWith,
+	editDistanceWithSwaps,
 	joinedBriefly,
 	joinedWithOr,
 	quotedCommand,
@@ -488,7 +489,14 @@ export class WriteValidator {
 			.slice(0, -1);
 		for (const folder of folders) {
 			const key = closestMatch(folder, this.config.keys.routeKeys);
-			if (key !== undefined) return { folder, key };
+			if (
+				key !== undefined &&
+				editDistanceWithSwaps(
+					folder.toLowerCase(),
+					key.toLowerCase()
+				) <= 1
+			)
+				return { folder, key };
 		}
 		return undefined;
 	}

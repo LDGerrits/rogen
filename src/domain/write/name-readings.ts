@@ -1,6 +1,7 @@
 import path from "path";
 import { joinPosix } from "../../base/path.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
+import { CompiledLayout } from "./compiled-layout.js";
 import { RojoFile, RojoFileKind, RojoScriptSuffix } from "../rojo/rojo.js";
 import {
 	Misspelling,
@@ -53,7 +54,7 @@ export class NameReadings {
 
 	constructor(
 		private readonly keys: DeclaredKeys,
-		private readonly initNames: ReadonlySet<string>,
+		private readonly layout: CompiledLayout,
 		roots: readonly ScannedRoot[],
 		private readonly projectNames: ReadonlyMap<string, string>
 	) {
@@ -122,7 +123,7 @@ export class NameReadings {
 			nameCutByRule,
 			match,
 			isInit:
-				(kind === "script" && this.initNames.has(leaf)) ||
+				(kind === "script" && this.layout.isInitName(leaf, file)) ||
 				(file.isCsv && leaf === RojoFile.INIT_NAME) ||
 				isProjectFolder,
 			...(projectName !== undefined && { projectName }),

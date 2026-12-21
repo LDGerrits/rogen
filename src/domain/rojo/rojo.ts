@@ -225,8 +225,7 @@ export class RojoFile {
 	get kind(): RojoFileKind | undefined {
 		if (this.name.endsWith(".d.ts") || this.isMeta) return undefined;
 
-		if (COMPILER_EXTENSIONS.includes(path.extname(this.name)))
-			return "script";
+		if (this.isTypeScript) return "script";
 		return this.match && KIND_OF_USE[this.match.rule.use];
 	}
 
@@ -235,8 +234,12 @@ export class RojoFile {
 			this.reading === "rojo" &&
 			this.match?.own !== true &&
 			this.kind === "script" &&
-			COMPILER_EXTENSIONS.includes(path.extname(this.name))
+			this.isTypeScript
 		);
+	}
+
+	get isTypeScript(): boolean {
+		return COMPILER_EXTENSIONS.includes(path.extname(this.name));
 	}
 
 	get isSyncedByRojo(): boolean {

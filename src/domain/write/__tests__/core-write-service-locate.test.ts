@@ -608,6 +608,38 @@ describe("CoreWriteService.locate", () => {
 		});
 	});
 
+	it("should say a file is ignored when a glob matches it in a mount inside a source path", async () => {
+		await write("src/Vendor/Promise.luau", "src/Vendor/Promise.spec.luau");
+		const pattern = abs("**/*.spec.luau");
+
+		expect(
+			await locate(
+				["src/Vendor/Promise.luau", "src/Vendor/Promise.spec.luau"],
+				{
+					project: {
+						tree: {
+							ReplicatedStorage: {
+								Vendor: { $path: "src/Vendor" },
+							},
+						},
+					},
+					ignored: [pattern],
+				}
+			)
+		).toMatchObject([
+			{
+				status: "mounted",
+				source: abs("src/Vendor/Promise.luau"),
+				instancePath: ["ReplicatedStorage", "Vendor", "Promise"],
+			},
+			{
+				status: "ignored",
+				source: abs("src/Vendor/Promise.spec.luau"),
+				pattern,
+			},
+		]);
+	});
+
 	it("should say a path outside the source paths is ignored when a glob matches it and no mount is there", async () => {
 		await write("DevPackages/B.luau");
 		const pattern = `${toPosix(abs("DevPackages"))}/**`;
