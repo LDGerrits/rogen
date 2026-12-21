@@ -1,6 +1,14 @@
+import path from "path";
 import { DeferredPromise } from "../../../base/async.js";
+import { toPosix } from "../../../base/path.js";
 import { warningDiagnostic } from "../../../platform/diagnostics/diagnostic.js";
-import { SyncWarnings, WrittenConfig } from "../../write/write.js";
+import { FileChangeType } from "../../../platform/file-system/file-changes.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
+import {
+	SyncWarnings,
+	WrittenConfig,
+	WrittenMount,
+} from "../../write/write.js";
 import { configOf } from "../../write/__tests__/fixtures.js";
 import { WatchedConfig } from "../watched-config.js";
 
@@ -12,13 +20,15 @@ describe("WatchedConfig", () => {
 		replaced: 0,
 		displaced: 0,
 	};
-	const written = (readFiles: string[]) =>
+	const written = (readFiles: string[], mounts: WrittenMount[] = []) =>
 		new WrittenConfig(
 			configOf(),
 			"wrote",
 			{ warnings: [], sync: SyncWarnings.unknown },
 			summary,
-			readFiles
+			readFiles,
+			[],
+			mounts
 		);
 
 	it("should know what its latest write read, whatever the form of a path", () => {
@@ -27,6 +37,31 @@ describe("WatchedConfig", () => {
 
 		expect(watched.reads("C:/repo/src/init.meta.json")).toBe(true);
 		expect(watched.reads("C:/repo/src/other.meta.json")).toBe(false);
+	});
+
+	it("should find a mount back when the folder that holds it is", () => {
+		const watched = new WatchedConfig();
+		const folder = path.resolve("/repo/src/Shop");
+		const saw = (type: FileChangeType) =>
+			watched.saw({
+				type,
+				path: toPosix(folder),
+				fileType: FileType.Directory,
+			});
+		watched.finished(
+			written(
+				[],
+				[{ path: path.join(folder, "server"), placeheld: false }]
+			)
+		);
+
+		saw(FileChangeType.ADDED);
+		expect(watched.beginWrite(true)).toBe(false);
+		saw(FileChangeType.DELETED);
+		expect(watched.beginWrite(true)).toBe(false);
+		saw(FileChangeType.ADDED);
+		expect(watched.beginWrite(true)).toBe(true);
+		expect(watched.beginWrite(true)).toBe(false);
 	});
 
 	it("should not know what it reads before its first write", () => {

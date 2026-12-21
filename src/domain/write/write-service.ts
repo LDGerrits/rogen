@@ -377,6 +377,12 @@ export interface WriteDraft extends Disposable {
 	readonly writeService: WriteService;
 }
 
+export interface RewriteOptions {
+	readonly force?: boolean;
+	/** Makes no placeholders, which a compiler still writing could trip over. */
+	readonly leavesCompiledPath?: boolean;
+}
+
 export interface WriteService {
 	readonly _serviceBrand: undefined;
 
@@ -392,7 +398,7 @@ export interface WriteService {
 		projectFile: string,
 		listing: IndexReader,
 		previous?: LoadedConfig,
-		force?: boolean
+		options?: RewriteOptions
 	): Promise<LoadedConfig>;
 
 	recheck(

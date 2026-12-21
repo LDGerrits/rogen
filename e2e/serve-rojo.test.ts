@@ -179,6 +179,41 @@ describeWithRojo("end to end serve", () => {
 		}, 20_000);
 	}, 40_000);
 
+	it("should serve the compiled folder again after a clean build", async () => {
+		fs.writeFileSync(
+			path.join(serve.dir, "default.rogen.json"),
+			config(serve.port, { compiledPath: "dist" })
+		);
+		const compile = () => {
+			for (const file of ["Shop/Buy.luau", "Shop/Sell.luau"])
+				for (const root of ["src", "dist"])
+					writeProjectFile(serve.dir, `${root}/${file}`, "return 1");
+			writeProjectFile(serve.dir, "dist/A.server.luau", "");
+		};
+		compile();
+		const serving = serve.start();
+		const names = async () =>
+			Object.values(await served(serve.port)).map(
+				(instance) => (instance as { Name: string }).Name
+			);
+		await serving.waitFor(() => {
+			expect(serving.output).toContain("Serving ");
+		}, 20_000);
+		expect(await names()).toContain("Buy");
+
+		fs.rmSync(path.join(serve.dir, "dist"), { recursive: true });
+		await eventually(async () => {
+			expect(await names()).not.toContain("Buy");
+		}, 10_000);
+		compile();
+
+		await eventually(async () => {
+			expect(await names()).toEqual(
+				expect.arrayContaining(["A", "Buy", "Sell"])
+			);
+		}, 10_000);
+	}, 60_000);
+
 	it("should keep writing while it serves", async () => {
 		const serving = serve.start();
 		await serving.waitFor(() => {
