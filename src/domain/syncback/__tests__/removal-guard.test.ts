@@ -33,10 +33,17 @@ describe("RemovalGuard", () => {
 	let globbed: string[];
 	let layout: PlaceLayout | undefined;
 	let unlisted: Error | undefined;
+	let routed: Record<string, string>;
 
 	const workspace = (): MirrorWorkspace =>
 		({
 			request: { project: configOf() },
+			layout: {
+				placed: Object.entries(routed).map(([source, instance]) => ({
+					source: abs(source),
+					instancePath: instance.split("/"),
+				})),
+			},
 			walk: async () =>
 				walkFails
 					? err(new Error("unreadable"))
@@ -89,6 +96,7 @@ describe("RemovalGuard", () => {
 		globbed = [];
 		layout = undefined;
 		unlisted = undefined;
+		routed = {};
 		await fs.writeFile(abs("src/Pets/Alpha.luau"), SCRIPT);
 	});
 
@@ -538,6 +546,83 @@ describe("RemovalGuard", () => {
 			]);
 
 			expect(plan.operations).toHaveLength(2);
+		});
+
+		it.each([
+			["a route in its name", "src/Pets/Alpha@server.luau"],
+			["a folder script's name", "src/Alpha/init@server.luau"],
+			["a routing folder's name", "src/Alpha/server/init.luau"],
+		])(
+			"should keep a script Studio edited below the module whose file has %s",
+			async (_, file) => {
+				routed = { [file]: "ServerScriptService/Pets/Alpha" };
+				await fs.writeFile(abs(file), "-- other\nreturn 5\n");
+
+				const plan = await kept([remove(abs(file))]);
+
+				expect(plan.operations).toEqual([]);
+				expect(plan.unplaced).toEqual([
+					expect.objectContaining({
+						instance: "ReplicatedStorage/Holder/Alpha",
+					}),
+				]);
+			}
+		);
+
+		it("should give the script to the file with its source, not to a deleted one of its name", async () => {
+			const moved = "src/Hud/Alpha@server.luau";
+			routed = { [moved]: "ServerScriptService/Hud/Alpha" };
+			await fs.writeFile(abs(moved), SCRIPT);
+			await fs.writeFile(
+				abs("src/Gone/Alpha.luau"),
+				"-- deleted\nreturn 0\n"
+			);
+
+			const plan = await kept([
+				remove(abs("src/Gone/Alpha.luau")),
+				remove(abs(moved)),
+			]);
+
+			expect(plan.operations).toEqual([
+				remove(abs("src/Gone/Alpha.luau")),
+			]);
+		});
+
+		it("should remove a copy whose twin stays under a name that has a route", async () => {
+			const stays = "src/Hud/Alpha@server.luau";
+			const gone = "src/Pets/Alpha@server.luau";
+			routed = {
+				[stays]: "ServerScriptService/Hud/Alpha",
+				[gone]: "ServerScriptService/Pets/Alpha",
+			};
+			await fs.writeFile(abs(stays), SCRIPT);
+			await fs.writeFile(abs(gone), SCRIPT);
+			layout = {
+				instances: [
+					held(SCRIPT, "ServerScriptService", "Hud", "Alpha"),
+				],
+				scripts: new Set(),
+			};
+
+			const plan = await kept([remove(abs(gone))], [abs(stays)]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should keep every file an edited script may have been, when they share its name", async () => {
+			for (const folder of ["Pets", "Gone"])
+				await fs.writeFile(
+					abs(`src/${folder}/Alpha.luau`),
+					`-- ${folder}\nreturn 5\n`
+				);
+
+			const plan = await kept([
+				remove(abs("src/Gone/Alpha.luau")),
+				remove(abs("src/Pets/Alpha.luau")),
+			]);
+
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced).toHaveLength(2);
 		});
 
 		it("should remove the file when the layout is unknown", async () => {

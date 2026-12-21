@@ -60,6 +60,7 @@ type PlaceScript = PlaceLayout["instances"][number];
 
 class ScriptFiles {
 	private readonly used = new Set<PlaceScript>();
+	private readonly named = new Set<PlaceScript>();
 
 	constructor(
 		private readonly layout: PlaceLayout,
@@ -105,11 +106,13 @@ class ScriptFiles {
 				!this.used.has(script) &&
 				this.parentOf(script.names) !== undefined
 		);
-		const found =
-			unfiled.find(({ names }) => names[names.length - 1] === name) ??
-			unfiled.find(({ bytes }) => textOf(bytes) === text);
-		if (found) this.used.add(found);
-		return found;
+		const alike = [
+			...unfiled.filter(({ names }) => names[names.length - 1] === name),
+			...unfiled.filter(({ bytes }) => textOf(bytes) === text),
+		];
+		const found = alike.find((script) => !this.named.has(script));
+		if (found) this.named.add(found);
+		return found ?? alike[0];
 	}
 
 	private parentOf(names: readonly string[]): string | undefined {
@@ -127,6 +130,22 @@ function instanceNameOfFile(file: string, rules: SyncRules): string {
 	return made.isInit
 		? path.posix.basename(path.posix.dirname(toPosix(file)))
 		: made.instanceName;
+}
+
+/** The name routing gives each file, which its own name may mark with a route. */
+function namesOf({
+	layout,
+	request,
+}: MirrorWorkspace): (file: string) => string {
+	const routed = new Map(
+		layout.placed.map(({ source, instancePath }) => [
+			toPosix(source),
+			instancePath[instancePath.length - 1],
+		])
+	);
+	return (file) =>
+		routed.get(toPosix(file)) ??
+		instanceNameOfFile(file, request.project.syncRules);
 }
 
 function formOfFile(file: string, rules: SyncRules): string {
@@ -182,7 +201,7 @@ export class RemovalGuard {
 			.filter((text) => !written.has(text))
 			.map((text) => names.get(text)!);
 		const { syncRules } = workspace.request.project;
-		const nameOf = (file: string) => instanceNameOfFile(file, syncRules);
+		const nameOf = namesOf(workspace);
 		const isCode = (file: string) => {
 			const { kind, isDataModule } = RojoFile.at(
 				toPosix(file),
@@ -193,7 +212,7 @@ export class RemovalGuard {
 		const alike = (file: string) =>
 			unwritten.some((held) => held.has(nameOf(file)));
 		const formedLike = (file: string) =>
-			`${nameOf(file)}\0${formOfFile(file, syncRules)}`;
+			`${instanceNameOfFile(file, syncRules)}\0${formOfFile(file, syncRules)}`;
 		const created = new Set<string>();
 		const createdNames = new Set<string>();
 		for (const operation of plan.operations)
@@ -202,7 +221,7 @@ export class RemovalGuard {
 				!(await this.fileSystemService.isFile(operation.file))
 			) {
 				created.add(formedLike(operation.file));
-				createdNames.add(nameOf(operation.file));
+				createdNames.add(instanceNameOfFile(operation.file, syncRules));
 			}
 		const found: { removal: Operation; entry: Entry }[] = [];
 		for (const removal of removals)
@@ -219,7 +238,7 @@ export class RemovalGuard {
 				alike(file) ||
 				created.has(formedLike(file)) ||
 				(RojoFile.at(toPosix(file), syncRules).isDataModule &&
-					createdNames.has(nameOf(file))));
+					createdNames.has(instanceNameOfFile(file, syncRules))));
 		const movedFolders = new Map<string, boolean>();
 		const hasMoved = (folder: string) => {
 			if (!movedFolders.has(folder))
@@ -383,6 +402,7 @@ export class RemovalGuard {
 		const layout = read.value;
 		if (!layout) return ok(undefined);
 		const { syncRules } = workspace.request.project;
+		const nameOf = namesOf(workspace);
 		const unaccounted = new Map<string, number>();
 		const count = (key: string, by: number) =>
 			unaccounted.set(key, (unaccounted.get(key) ?? 0) + by);
@@ -391,14 +411,11 @@ export class RemovalGuard {
 		for (const operation of plan.operations)
 			if (operation.kind === "write")
 				count(
-					scriptKey(
-						instanceNameOfFile(operation.file, syncRules),
-						textOf(operation.bytes)
-					),
+					scriptKey(nameOf(operation.file), textOf(operation.bytes)),
 					-1
 				);
 		for (const { file, text } of surviving)
-			count(scriptKey(instanceNameOfFile(file, syncRules), text), -1);
+			count(scriptKey(nameOf(file), text), -1);
 		const modules = new Set<string>();
 		if (walked.isOk())
 			for (const { path: at, folder } of walked.value) {
