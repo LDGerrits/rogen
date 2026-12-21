@@ -1,11 +1,17 @@
 import { ScannedRoot } from "../root-scanner.js";
 import { RootClaims } from "../dir-claims.js";
+import { CompiledLayout } from "../compiled-layout.js";
 import { NameReadings } from "../name-readings.js";
 import { abs, configOf } from "./fixtures.js";
 
 describe("RootClaims", () => {
 	const readings = () =>
-		new NameReadings(configOf().keys, new Set(), [], new Map());
+		new NameReadings(
+			configOf().keys,
+			new CompiledLayout(configOf().compiled, []),
+			[],
+			new Map()
+		);
 
 	it("should refuse a root it was not given to scan", () => {
 		expect(() =>

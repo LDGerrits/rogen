@@ -1,0 +1,25 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 0
+
+$ rogen where
+exit 0
+stdout:
+  src/Net/Http.luau -> ReplicatedStorage/Net/Http · route * as fallback
+  src/Net/index.luau -> ReplicatedStorage/Net/index · route * as fallback
+  src/server/index.server.luau -> ServerScriptService/index · route server by folder
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Net: Folder
+      Http: ModuleScript  <- src/Net/Http.luau
+      index: ModuleScript  <- src/Net/index.luau
+  ServerScriptService: ServerScriptService
+    index: Script  <- src/server/index.server.luau
