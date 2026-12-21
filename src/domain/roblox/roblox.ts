@@ -170,6 +170,21 @@ export class Target {
 				replacement,
 			};
 		}
+		if (service.includes("\\")) {
+			const [named = "", ...below] = service
+				.split("\\")
+				.filter((name) => name !== "");
+			const meant = isSupportedService(named)
+				? named
+				: Target.serviceFor(named);
+			if (meant) {
+				const replacement = [meant, ...below, ...folders].join("/");
+				return {
+					message: `"${service}" is not a supported service; separate folders with "/", as in "${replacement}".`,
+					replacement,
+				};
+			}
+		}
 		if (text.startsWith("/")) {
 			const rest = text.replace(/^\/+/, "");
 			const replacement = isSupportedService(rest.split("/")[0])

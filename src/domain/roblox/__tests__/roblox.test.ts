@@ -134,6 +134,48 @@ describe("domain/roblox/roblox", () => {
 			});
 		});
 
+		it.each([
+			["ServerScriptService\\Game", "ServerScriptService/Game"],
+			[
+				"serverscriptservice\\Game\\v1.2/Ui",
+				"ServerScriptService/Game/v1.2/Ui",
+			],
+			[
+				"StarterPlayerScripts\\Ui",
+				"StarterPlayer/StarterPlayerScripts/Ui",
+			],
+			["ServerScriptService\\", "ServerScriptService"],
+		])(
+			"should keep every folder of %j, which a backslash joins",
+			(target, replacement) => {
+				const result = Target.parse(target, location);
+
+				expect(result.isErr() && result.error[0]).toMatchObject({
+					code: "roblox.unsupportedService",
+					message: `"${target.split("/")[0]}" is not a supported service; separate folders with "/", as in "${replacement}".`,
+					fixes: [
+						{
+							replace: {
+								from: JSON.stringify(target),
+								to: JSON.stringify(replacement),
+							},
+						},
+					],
+				});
+			}
+		);
+
+		it.each(["Nowhere\\Game", "\\"])(
+			"should suggest nothing for %j, whose backslash follows no service",
+			(target) => {
+				const result = Target.parse(target, location);
+
+				expect(result.isErr() && result.error[0].message).toBe(
+					`"${target}" is not a supported service. Start the target with one such as ServerScriptService or ReplicatedStorage.`
+				);
+			}
+		);
+
 		it("should name the target, not an empty service, when it starts with a slash", () => {
 			const result = Target.parse("/ReplicatedStorage", location);
 
