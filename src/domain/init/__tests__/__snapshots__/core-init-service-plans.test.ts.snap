@@ -1171,6 +1171,46 @@ file items: as planned
 rojo --version"
 `;
 
+exports[`CoreInitService plans init/migrate-v1-mixed-folder-case should plan 1`] = `
+"whole plan
+action: migrate
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: From a Rogen 1 config
+  Code: {"config":"default.rogen.json","sourcePaths":["src"],"routes":{"Server":"ServerScriptService/server","Client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+configs:
+  default.rogen.json
+moves:
+  src/Shop/server/ShopServer.luau -> src/Shop/server/Shop@Server.luau
+  src/Shop/server -> src/Shop/Server (to match the route "Server")
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree v1 made for .rogen.json, which has no "project".
+  The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.
+  Renames 1 file that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: default.project.json is generated, so edit default.rogen.json.
+file AGENTS.md -> fe6eea75
+file default.rogen.json -> 994ae1ac
+== check
+clean
+== written (dry run)
+move src/Shop/server/ShopServer.luau -> src/Shop/server/Shop@Server.luau
+move src/Shop/server -> src/Shop/Server
+move .rogen.json -> .rogen.json.v1
+file items: as planned
+== ran
+rojo --version"
+`;
+
 exports[`CoreInitService plans init/migrate-v1-mode-only-config should plan 1`] = `
 "whole plan
 action: migrate
@@ -1201,6 +1241,50 @@ file default.rogen.json -> 994ae1ac
 clean
 == written (dry run)
 move .rogen.json -> .rogen.json.v1
+file items: as planned
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/migrate-v1-places-spelled-apart should plan 1`] = `
+"whole plan
+action: migrate
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: From 2 Rogen 1 configs
+  Code: {"config":"lobby.rogen.json","sourcePaths":["src/core","src/lobby"],"routes":{"server":"ServerScriptService/server","client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+  Code: {"config":"match.rogen.json","sourcePaths":["src/core","src/match"],"routes":{"Server":"ServerScriptService/server","client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+configs:
+  lobby.rogen.json
+  match.rogen.json
+moves:
+  src/core/Net/NetClient.luau -> src/core/Net/Net@client.luau
+  lobby.rogen.json -> lobby.rogen.json.v1
+  match.rogen.json -> match.rogen.json.v1
+notes:
+  Took the tree from the "project" of lobby.rogen.json.
+  Took the tree from the "project" of match.rogen.json.
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+  Renames 1 file that v1 routed by a word in the name or by a marker file to v2's @ form, which keeps each instance's name.
+next steps:
+  directory: (here)
+  run: rogen serve lobby
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete lobby.rogen.json.v1 and match.rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: The project files are generated, so edit lobby.rogen.json and match.rogen.json.
+file AGENTS.md -> fe6eea75
+file lobby.rogen.json -> 8894fd5e
+file match.rogen.json -> a1b09aac
+== check
+clean
+== written (dry run)
+move src/core/Net/NetClient.luau -> src/core/Net/Net@client.luau
+move lobby.rogen.json -> lobby.rogen.json.v1
+move match.rogen.json -> match.rogen.json.v1
 file items: as planned
 == ran
 rojo --version"
@@ -3797,6 +3881,24 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |   }
   | }
 
+== 8894fd5e
+  | {
+  |   "name": "lobby",
+  |   "sourcePaths": [
+  |     "src/core",
+  |     "src/lobby"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/client",
+  |     "Shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
+  | }
+
 == 8a71c581
   | {
   |   "name": "my-game",
@@ -3961,6 +4063,24 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |     "src/Loose.luau",
   |     "src/scratch"
   |   ]
+  | }
+
+== a1b09aac
+  | {
+  |   "name": "match",
+  |   "sourcePaths": [
+  |     "src/core",
+  |     "src/match"
+  |   ],
+  |   "routes": {
+  |     "Server": "ServerScriptService/server",
+  |     "client": "StarterPlayer/StarterPlayerScripts/client",
+  |     "Shared": "ReplicatedStorage/shared",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
+  |   }
   | }
 
 == a28a2707

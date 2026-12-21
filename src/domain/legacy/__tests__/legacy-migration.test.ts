@@ -711,6 +711,102 @@ describe("LegacyMigration", () => {
 		});
 	});
 
+	describe("two configs that share a source folder", () => {
+		const place = (name: string, changes: object = {}) =>
+			writeConfig(
+				{
+					source: ["src/core", `src/${name}`],
+					luau: { output: `${name}.project.json` },
+					...changes,
+				},
+				`${name}.rogen.json`
+			);
+
+		const keysOf = async (name: string) =>
+			Object.keys((await configOf(`${name}.rogen.json`))?.routes ?? {});
+
+		it("should spell a key alike in both when a file in it is routed by name", async () => {
+			await place("lobby");
+			await place("match");
+			await write("src/core/Net/NetClient.luau");
+			await write("src/lobby/Shop/server/Shop.luau");
+			await write("src/match/Gun/client/Gun.luau");
+
+			expect(await keysOf("lobby")).toEqual([
+				"server",
+				"client",
+				"Shared",
+				"*",
+			]);
+			expect(await keysOf("match")).toEqual([
+				"Server",
+				"client",
+				"Shared",
+				"*",
+			]);
+			expect(
+				(await renamesOf()).filter(({ from }) =>
+					from.startsWith("src/")
+				)
+			).toEqual([
+				{
+					from: "src/core/Net/NetClient.luau",
+					to: "src/core/Net/Net@client.luau",
+				},
+			]);
+			expect(await codesOf()).toEqual([]);
+		});
+
+		it("should spell a key as most folders of both do, counting a shared folder once", async () => {
+			await place("lobby");
+			await place("match");
+			await write("src/core/Net/client/A.luau");
+			await write("src/core/Hud/client/A.luau");
+			for (const feature of ["A", "B", "C"])
+				await write(`src/lobby/${feature}/Client/X.luau`);
+
+			expect(await keysOf("lobby")).toContain("Client");
+			expect(await keysOf("match")).toContain("Client");
+		});
+
+		it("should spell a key alike through a config that shares files with both", async () => {
+			await place("lobby");
+			await place("match", { source: ["src/arena"] });
+			await place("hub", { source: ["src/core", "src/arena"] });
+			await write("src/core/Net/NetClient.luau");
+			await write("src/arena/Gun/GunClient.luau");
+			await write("src/arena/Gun/client/Bar.luau");
+
+			for (const name of ["lobby", "match", "hub"])
+				expect(await keysOf(name)).toContain("client");
+		});
+
+		it("should spell an alias as the first config does when no folder uses it", async () => {
+			await place("lobby", {
+				aliases: { service: "ServerScriptService" },
+			});
+			await place("match", {
+				aliases: { Service: "ServerScriptService" },
+			});
+			await write("src/core/Net_Service.luau");
+
+			expect(await keysOf("lobby")).toContain("service");
+			expect(await keysOf("match")).toContain("service");
+			expect(await codesOf()).toEqual([]);
+		});
+
+		it("should leave each its own spelling when no shared file or folder needs the key", async () => {
+			await place("lobby");
+			await place("match");
+			await write("src/core/Net/Boot.client.luau");
+			await write("src/lobby/Shop/Client/Shop.luau");
+			await write("src/match/Gun/client/Gun.luau");
+
+			expect(await keysOf("lobby")).toContain("Client");
+			expect(await keysOf("match")).toContain("client");
+		});
+	});
+
 	describe("what it can't carry over", () => {
 		it("should warn about tags and the files they pick", async () => {
 			await writeConfig({ source: "src", tags: { dev: false } });

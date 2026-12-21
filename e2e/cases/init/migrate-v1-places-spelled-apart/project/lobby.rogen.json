@@ -1,0 +1,16 @@
+{
+	"source": [
+		"src/core",
+		"src/lobby"
+	],
+	"luau": {
+		"output": "lobby.project.json",
+		"build": "src"
+	},
+	"project": {
+		"name": "lobby",
+		"tree": {
+			"$className": "DataModel"
+		}
+	}
+}

@@ -78,7 +78,7 @@ export class LegacySourceTree {
 	readonly typeScript: KeptName[] = [];
 	readonly clashes: KeptName[] = [];
 	readonly outranked: OutrankedFile[] = [];
-	private readonly folderSpellings = new Map<string, Map<string, number>>();
+	readonly names = new Map<string, Map<string, string | undefined>>();
 
 	constructor(
 		private readonly files: FileReader,
@@ -90,19 +90,11 @@ export class LegacySourceTree {
 		private readonly targetOf: (keyword: string) => string
 	) {}
 
-	folderSpelling(keyword: string): string | undefined {
-		const spellings = this.folderSpellings.get(keyword);
-		if (!spellings) return undefined;
-		return [...spellings].reduce((most, entry) =>
-			entry[1] > most[1] ? entry : most
-		)[0];
-	}
-
-	private noteFolderSpelling(keyword: string, spelled: string): void {
-		const spellings =
-			this.folderSpellings.get(keyword) ?? new Map<string, number>();
-		spellings.set(spelled, (spellings.get(spelled) ?? 0) + 1);
-		this.folderSpellings.set(keyword, spellings);
+	private noteName(keyword: string, file: string, folderName?: string): void {
+		const names =
+			this.names.get(keyword) ?? new Map<string, string | undefined>();
+		names.set(file, folderName);
+		this.names.set(keyword, names);
 	}
 
 	async scan(sourcePaths: readonly string[]): Promise<this> {
@@ -156,7 +148,11 @@ export class LegacySourceTree {
 			const routes = !flags.structure && this.keywords.has(word);
 			if (routes) {
 				this.used.add(word);
-				this.noteFolderSpelling(word, spelled);
+				this.noteName(
+					word,
+					this.relative(path.join(folder, name)),
+					spelled
+				);
 			}
 			await this.walk(path.join(folder, name), {
 				...(routes ? routedBy(flags, word) : flags),
@@ -197,8 +193,10 @@ export class LegacySourceTree {
 				continue;
 			this.used.add(word.toLowerCase());
 			routed = routedBy(routed, word.toLowerCase());
+			const marker = this.relative(path.join(folder, name));
+			this.noteName(word.toLowerCase(), marker);
 			this.moves.push({
-				from: this.relative(path.join(folder, name)),
+				from: marker,
 				to: this.relative(
 					path.join(folder, `@${this.keyOf(word.toLowerCase())}`)
 				),
@@ -252,6 +250,7 @@ export class LegacySourceTree {
 			this.targetOf(flags.outer!) !== this.targetOf(affix.keyword)
 		)
 			return;
+		this.noteName(affix.keyword, file);
 		const renamed = `${hoisted ? "^" : ""}${flags.verbatim ? bare : affix.stripped}${governed ? "" : `@${key}`}`;
 		const to = `${renamed}${extension}`;
 		if (isTypeScript(name)) {
