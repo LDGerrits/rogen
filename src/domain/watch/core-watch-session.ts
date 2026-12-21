@@ -198,7 +198,11 @@ export class CoreWatchSession
 				(change.type !== FileChangeType.UPDATED ||
 					this.plan.isCompiled(change.path) ||
 					this.selection.reads(change.path) ||
-					watched.some((config) => config.reads(change.path)))
+					watched.some(
+						(config) =>
+							config.reads(change.path) ||
+							(change.replaced && config.mountsAt(change.path))
+					))
 		);
 	}
 
@@ -214,7 +218,7 @@ export class CoreWatchSession
 	}
 
 	private noteMounts(change: FileChange): void {
-		if (change.type === FileChangeType.UPDATED) return;
+		if (change.type === FileChangeType.UPDATED && !change.replaced) return;
 		for (const projectFile of [
 			...this.plan.projectsFor(change.path),
 			...this.plan.compiledFor(change.path),

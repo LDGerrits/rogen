@@ -1,5 +1,5 @@
 import { Sequencer } from "../../base/async.js";
-import { PathSet, selfAndAncestors } from "../../base/path.js";
+import { PathSet, samePath, selfAndAncestors } from "../../base/path.js";
 import {
 	isError,
 	newDiagnostics,
@@ -70,13 +70,18 @@ export class WatchedConfig {
 		return this.latest !== undefined && this.pending === 0 && !this.failing;
 	}
 
-	saw({ type, path }: FileChange): void {
-		if (type === FileChangeType.DELETED) this.gone.add(path);
-		if (type === FileChangeType.ADDED) this.back.add(path);
+	saw({ type, path, replaced }: FileChange): void {
+		if (type === FileChangeType.DELETED || replaced) this.gone.add(path);
+		if (type === FileChangeType.ADDED || replaced) this.back.add(path);
 	}
 
-	// Rojo reads a mounted path that vanished and came back only when the
-	// project file is written again, even with the same content.
+	mountsAt(file: string): boolean {
+		return this.mounts.some(({ path }) => samePath(path, file));
+	}
+
+	// Rojo reads a mounted path that vanished and came back, or a mounted file
+	// that another file replaced, only when the project file is written again,
+	// even with the same content.
 	private get lostMounts(): LostMount[] {
 		if (this.gone.size === 0) return [];
 		const gone = new PathSet(this.gone);

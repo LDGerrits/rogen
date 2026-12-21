@@ -5,6 +5,11 @@ import { DisposableStore } from "../../../base/disposable.js";
 import { toPosix } from "../../../base/path.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../../platform/file-system/file-changes.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
 import { MemoryWatcher } from "../../../platform/watcher/memory-watcher.js";
@@ -795,6 +800,32 @@ describe("CoreWatchSession", () => {
 				await settle();
 
 				expect(kinds()).toEqual(["burst wrote", "burst unchanged"]);
+			});
+
+			it("should be written again when another file replaces a mounted one, and not for one inside a mount", async () => {
+				await fs.writeFile("/repo/src/Cash.luau", "");
+				await start();
+				const replace = (file: string) =>
+					(
+						watcher as unknown as {
+							fireChange(change: FileChange): void;
+						}
+					).fireChange({
+						type: FileChangeType.UPDATED,
+						path: toPosix(path.resolve(file)),
+						fileType: FileType.File,
+						replaced: true,
+					});
+
+				replace("/repo/src/Shop/Buy.luau");
+				await settle();
+				expect(kinds()).toEqual([]);
+				replace("/repo/src/Cash.luau");
+				await settle();
+				await fs.writeFile("/repo/src/Cash.luau", "return 1");
+				await settle();
+
+				expect(kinds()).toEqual(["change wrote"]);
 			});
 
 			it("should not be written again for files that come and go inside it", async () => {
