@@ -5,6 +5,7 @@ import { isUnfollowableLink } from "../file-system/disk-file-system-service.js";
 import { FileType } from "../file-system/file-system-service.js";
 import { ErrorUtils } from "../../base/errors.js";
 import { containsPath, toPosix } from "../../base/path.js";
+import { isLinux } from "../../base/platform.js";
 import { FileChange, FileChangeType } from "../file-system/file-changes.js";
 import { LogService } from "../log/log-service.js";
 import { AbstractWatcher } from "./abstract-watcher.js";
@@ -12,6 +13,10 @@ import { WatchFilter, WatchOptions } from "./watcher.js";
 import { InstantiationService } from "../instantiation/instantiation-service.js";
 
 const REVIVAL_INTERVAL_MS = 500;
+
+interface RawDetails {
+	readonly watchedPath?: string;
+}
 
 const CHOKIDAR_EVENTS = [
 	["add", FileChangeType.ADDED, FileType.File],
@@ -78,9 +83,20 @@ class WatchSession {
 	 * becomes readable, so that is reported here.
 	 */
 	private readonly refused = new Set<string>();
+	/**
+	 * The folder chokidar found at each path, to tell when another replaced it.
+	 * Kept on Linux only.
+	 */
+	private readonly folders = new Map<string, string>();
+	/**
+	 * Folders deleted since the last look. On Linux a watch follows the folder,
+	 * not its path, and chokidar keeps the old one when the path is there again
+	 * before it looks.
+	 */
+	private readonly deleted = new Set<string>();
 	private readonly unreportedUntilWatched = new Map<
 		string,
-		{ fileType: FileType; handedBackAt: number }
+		{ fileType: FileType; handedBackAt: number; replaced: boolean }
 	>();
 	private tick = 0;
 	private revival: NodeJS.Timeout | undefined;
@@ -101,14 +117,29 @@ class WatchSession {
 			ignoreInitial: true,
 			persistent: true,
 			followSymlinks: true,
-			ignored: (target: string) =>
-				this.skips(target, () => filter.skips(target)),
+			disableGlobbing: true,
+			ignored: (target: string, stats?: fs.Stats) => {
+				if (
+					isLinux &&
+					stats?.isDirectory() &&
+					!this.folders.has(target)
+				)
+					this.folders.set(target, identityIn(stats));
+				return this.skips(target, () => filter.skips(target));
+			},
 		});
 
 		for (const [event, type, fileType] of CHOKIDAR_EVENTS)
 			this.watcher.on(event, (p) => this.fireEvent(type, p, fileType));
+		this.watcher.on("unlinkDir", (p) => this.folders.delete(toPosix(p)));
 
-		this.watcher.on("raw", () => this.dropRemovedLinks());
+		this.watcher.on(
+			"raw",
+			(event: string, name: string, details?: RawDetails) => {
+				this.dropRemovedLinks();
+				this.recordDeleted(event, name, details?.watchedPath);
+			}
+		);
 
 		this.watcher.on("error", (error) => {
 			this.recordRefused(error);
@@ -158,8 +189,9 @@ class WatchSession {
 	}
 
 	/**
-	 * Rewatches roots that came back or began as a new place, and folders that
-	 * became readable: chokidar sees none of them.
+	 * Rewatches roots that came back or began as a new place, folders that
+	 * became readable, and folders replaced at once: chokidar sees none of
+	 * them.
 	 */
 	private watchForReturns(): void {
 		for (const root of this.roots) this.seen.set(root, identityOf(root));
@@ -167,6 +199,7 @@ class WatchSession {
 			this.tick++;
 			this.reviveRoots();
 			this.reviveRefused();
+			this.reviveDeleted();
 			this.reportNowWatched();
 		}, REVIVAL_INTERVAL_MS);
 		this.revival.unref();
@@ -178,10 +211,13 @@ class WatchSession {
 			if (now === this.seen.get(root)) continue;
 			this.seen.set(root, now);
 			if (now === undefined) continue;
-			this.rewatch(
-				root,
-				statOf(root)?.isDirectory() ? FileType.Directory : FileType.File
-			);
+			if (statOf(root)?.isDirectory())
+				this.rewatch(
+					root,
+					FileType.Directory,
+					this.folders.has(toPosix(root))
+				);
+			else this.rewatch(root, FileType.File);
 		}
 	}
 
@@ -199,23 +235,65 @@ class WatchSession {
 		}
 	}
 
-	private rewatch(target: string, fileType: FileType): void {
+	private recordDeleted(
+		event: string,
+		name: string,
+		watchedPath: string | undefined
+	): void {
+		if (
+			event === "rename" &&
+			watchedPath !== undefined &&
+			name === path.basename(watchedPath) &&
+			this.folders.has(toPosix(watchedPath)) &&
+			!this.roots.includes(watchedPath)
+		)
+			this.deleted.add(watchedPath);
+	}
+
+	private reviveDeleted(): void {
+		if (this.deleted.size === 0) return;
+		const watched = this.watcher.getWatched();
+		for (const dir of this.deleted) {
+			const now = identityOf(dir);
+			if (watched[dir] && now === undefined) continue;
+			this.deleted.delete(dir);
+			if (watched[dir] && now !== this.folders.get(toPosix(dir)))
+				this.rewatch(dir, FileType.Directory, true);
+		}
+	}
+
+	private rewatch(
+		target: string,
+		fileType: FileType,
+		replaced = false
+	): void {
+		if (replaced) {
+			this.folders.delete(toPosix(target));
+			this.watcher.unwatch(target);
+		}
 		this.watcher.add(target);
 		this.unreportedUntilWatched.set(target, {
 			fileType,
 			handedBackAt: this.tick,
+			replaced,
 		});
 	}
 
 	private reportNowWatched(): void {
 		if (this.unreportedUntilWatched.size === 0) return;
 		const watched = this.watcher.getWatched();
-		for (const [target, { fileType, handedBackAt }] of this
+		for (const [target, { fileType, handedBackAt, replaced }] of this
 			.unreportedUntilWatched) {
 			const handedBackThisTick = handedBackAt === this.tick;
-			if (handedBackThisTick || !isWatched(watched, target, fileType))
+			if (
+				handedBackThisTick ||
+				!isWatched(watched, target, fileType) ||
+				(replaced && !isOpen(this.watcher, target))
+			)
 				continue;
 			this.unreportedUntilWatched.delete(target);
+			if (replaced)
+				this.fireEvent(FileChangeType.DELETED, target, fileType);
 			this.fireEvent(FileChangeType.ADDED, target, fileType);
 		}
 	}
@@ -276,6 +354,17 @@ function clearThrottles(watcher: chokidar.FSWatcher): void {
 		for (const { clear } of [...actions.values()]) clear();
 }
 
+/**
+ * Whether chokidar opened a watch on `target`; while it adds one again, it
+ * already lists it as watched.
+ */
+function isOpen(watcher: chokidar.FSWatcher, target: string): boolean {
+	const { _closers: closers } = watcher as unknown as {
+		readonly _closers: ReadonlyMap<string, unknown>;
+	};
+	return closers.has(toPosix(target));
+}
+
 function isWatched(
 	watched: Record<string, string[]>,
 	target: string,
@@ -297,7 +386,11 @@ function isUnder(error: Error, dirs: readonly string[]): boolean {
 
 function identityOf(target: string): string | undefined {
 	const stats = statOf(target);
-	return stats && `${stats.ino}:${stats.birthtimeMs}`;
+	return stats && identityIn(stats);
+}
+
+function identityIn({ ino, birthtimeMs }: fs.Stats): string {
+	return `${ino}:${birthtimeMs}`;
 }
 
 // Windows refuses a stat on a file it is deleting, and a folder made

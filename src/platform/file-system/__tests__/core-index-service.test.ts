@@ -419,6 +419,24 @@ describe("CoreIndexService", () => {
 			expect(listing).toEqual(await indexService.list(["src"]));
 		});
 
+		it("should read a listed folder again that is reported added, once per update", async () => {
+			await memoryFs.writeFile("src/Shop/Old.luau", "");
+			listing = await indexService.list(["src"]);
+			await memoryFs.delete("src/Shop", true);
+			await memoryFs.writeFile("src/Shop/New.luau", "");
+			const readDirectory = jest.spyOn(memoryFs, "readDirectory");
+
+			listing = await indexService.update(listing, [
+				added("src/Shop", FileType.Directory),
+				added("src/Shop", FileType.Directory),
+			]);
+
+			expect(
+				readDirectory.mock.calls.filter(([dir]) => dir === "src/Shop")
+			).toHaveLength(1);
+			expect(listing).toEqual(await indexService.list(["src"]));
+		});
+
 		it("should drop a file whose name changed only in case", async () => {
 			await memoryFs.rename("src/a.luau", "src/A.luau");
 

@@ -11,10 +11,12 @@ import { MockLogService } from "../../log/__tests__/mock-log-service.js";
 
 class FakeChokidar extends EventEmitter {
 	watched: Record<string, string[]> = {};
+	readonly _closers = new Map<string, unknown>();
 	readonly add = jest.fn();
+	readonly unwatch = jest.fn();
 	readonly close = jest.fn(async () => {});
 	readonly getWatched = jest.fn(() => this.watched);
-	ignored: (target: string) => boolean = () => false;
+	ignored: (target: string, stats?: fs.Stats) => boolean = () => false;
 }
 
 let chokidar: FakeChokidar;
@@ -24,7 +26,9 @@ jest.unstable_mockModule("chokidar", () => ({
 	default: {
 		watch: (
 			_paths: string[],
-			options: { ignored: (target: string) => boolean }
+			options: {
+				ignored: (target: string, stats?: fs.Stats) => boolean;
+			}
 		) => {
 			chokidar = new FakeChokidar();
 			chokidar.ignored = options.ignored;
@@ -38,6 +42,8 @@ const { diskWatcherOf } = await import("./disk-watcher-of.js");
 
 const failure = (code: string, failedPath?: string) =>
 	Object.assign(new Error(`${code}: failed`), { code, path: failedPath });
+
+const describeOnLinux = process.platform === "linux" ? describe : describe.skip;
 
 describe("DiskWatcher, with chokidar's events made up", () => {
 	let dir: string;
@@ -107,6 +113,63 @@ describe("DiskWatcher, with chokidar's events made up", () => {
 				fileType: FileType.File,
 			},
 		]);
+	});
+
+	describeOnLinux("a folder that says it was deleted", () => {
+		let folder: string;
+
+		const replace = () => {
+			fs.renameSync(folder, `${folder}-old`);
+			fs.mkdirSync(folder);
+		};
+		const tick = () => jest.advanceTimersByTimeAsync(500);
+
+		beforeEach(async () => {
+			jest.useFakeTimers({ doNotFake: ["queueMicrotask"] });
+			folder = path.join(dir, "Shop");
+			fs.mkdirSync(folder);
+			await watcher.watch([dir]);
+			chokidar.ignored(toPosix(folder), fs.statSync(folder));
+			chokidar.watched = { [folder]: [] };
+			chokidar.emit("raw", "rename", "Shop", { watchedPath: folder });
+		});
+
+		it("should be watched again once another folder is there, and reported once that watch is open", async () => {
+			fs.renameSync(folder, `${folder}-old`);
+			await tick();
+			expect(chokidar.add).not.toHaveBeenCalled();
+			fs.mkdirSync(folder);
+			await tick();
+			await tick();
+
+			expect(chokidar.unwatch.mock.calls).toEqual([[folder]]);
+			expect(chokidar.add.mock.calls).toEqual([[folder]]);
+			expect(changes).toEqual([]);
+
+			chokidar._closers.set(toPosix(folder), []);
+			await tick();
+			await tick();
+			expect(changes.map(({ type }) => type)).toEqual([
+				FileChangeType.DELETED,
+				FileChangeType.ADDED,
+			]);
+		});
+
+		it("should be left alone when it is still the same folder", async () => {
+			await tick();
+
+			expect(chokidar.unwatch).not.toHaveBeenCalled();
+			expect(chokidar.add).not.toHaveBeenCalled();
+		});
+
+		it("should be left to chokidar when it saw the deletion", async () => {
+			chokidar.emit("unlinkDir", folder);
+			chokidar.watched = {};
+			replace();
+			await tick();
+
+			expect(chokidar.add).not.toHaveBeenCalled();
+		});
 	});
 
 	it("should stop waiting for a refused folder that is gone, and keep waiting for one still refused", async () => {

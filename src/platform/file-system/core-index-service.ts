@@ -15,6 +15,7 @@ class ListingDraft {
 	readonly directories: Directories;
 	readonly unreadable: Set<string>;
 	private readonly edited = new Map<string, Map<string, FileType>>();
+	private readonly read = new Set<string>();
 
 	constructor(base: Listing) {
 		this.directories = new Map(base.directories);
@@ -38,6 +39,11 @@ class ListingDraft {
 	set(dir: string, entries: Map<string, FileType>): void {
 		this.directories.set(dir, entries);
 		this.edited.set(dir, entries);
+		this.read.add(dir);
+	}
+
+	hasRead(dir: string): boolean {
+		return this.directories.has(dir) && this.read.has(dir);
 	}
 
 	remove(dir: string): void {
@@ -191,7 +197,7 @@ export class CoreIndexService implements IndexService {
 		entries.set(name, type);
 
 		const fullPosixPath = joinPosix(posixDir, name);
-		if (previous === type && draft.get(fullPosixPath)) return;
+		if (previous === type && draft.hasRead(fullPosixPath)) return;
 		if (previous !== undefined && isDirectoryType(previous))
 			draft.remove(fullPosixPath);
 		if (isDirectoryType(type)) await this.traverse(fullPosixPath, draft);
