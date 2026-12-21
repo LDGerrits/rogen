@@ -1044,6 +1044,54 @@ describe("LegacyMigration", () => {
 		});
 	});
 
+	describe("a routing folder inside another route to the same place", () => {
+		beforeEach(() =>
+			writeConfig({
+				source: "src",
+				aliases: { Services: "ServerScriptService" },
+			})
+		);
+
+		it("should warn that v2 keeps the inner folder in the path", async () => {
+			await write("src/Shop/server/Services/Shop.luau");
+			await write("src/Shop/server/Services/Prices.luau");
+			await write("src/Pets/.server", "");
+			await write("src/Pets/server/Pets.luau");
+
+			const { warnings } = await migrate();
+
+			expect(warnings).toMatchObject([
+				{
+					code: "legacy.outrankedRoute",
+					resource: path.join(ROOT, "src/Pets/server"),
+				},
+				{
+					code: "legacy.outrankedRoute",
+					resource: path.join(ROOT, "src/Shop/server/Services"),
+					message: exampleMessage(
+						"legacy.outrankedRoute",
+						"(Services)"
+					),
+				},
+			]);
+		});
+
+		it("should say to move the files up when the inner folder holds an init script", async () => {
+			await write("src/Shop/server/Services/init.luau");
+
+			expect((await migrate()).warnings[0].message).toContain(
+				"To leave it out, move its files up into the folder that holds it."
+			);
+		});
+
+		it("should not warn about a folder that v2 leaves out too", async () => {
+			await write("src/Shop/server/(Services)/Shop.luau");
+			await write("src/Shop/server/Services/^Hoisted.luau");
+
+			expect(await codesOf()).toEqual([]);
+		});
+	});
+
 	describe("what it can't carry over", () => {
 		it("should warn about tags and the files they pick", async () => {
 			await writeConfig({ source: "src", tags: { dev: false } });
@@ -1150,7 +1198,7 @@ describe("LegacyMigration", () => {
 			const { warnings } = await migrate();
 
 			expect(warnings[1].message).toBe(
-				exampleMessage("legacy.outrankedRoute")
+				exampleMessage("legacy.outrankedRoute", "v1 put this file")
 			);
 			expect(warnings).toMatchObject([
 				{

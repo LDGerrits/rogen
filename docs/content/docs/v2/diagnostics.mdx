@@ -1547,6 +1547,14 @@ warning: v1 put this file in ReplicatedStorage/shared, v2 puts it in ServerScrip
 
 Move the file out of the routing folder, so that its own route places it. Or keep it where v2 puts it.
 
+A routing folder inside another one also changes the path when both go to the same place. v1 left out the names of both folders, and v2 leaves out only the outer one:
+
+```
+warning: v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, rename it to (Services). (legacy.outrankedRoute)
+```
+
+Put the folder's name in parentheses, as the message says, and v2 leaves it out too.
+
 ### `legacy.initFolder` [#legacy-initfolder]
 
 Warning. Files that v1 kept beside an init script land somewhere else. v1 put a folder with an init script in one place, with everything inside it. In v2 an init script's route places only the script, and each other file goes by its own path. So `Prices.luau` beside `init.server.luau` went to `ServerScriptService` in v1, and goes to `ReplicatedStorage` in v2.

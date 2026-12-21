@@ -1457,6 +1457,44 @@ file items: as planned
 rojo --version"
 `;
 
+exports[`CoreInitService plans init/migrate-v1-route-inside-its-own-route should plan 1`] = `
+"whole plan
+action: migrate
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: From a Rogen 1 config
+  Code: {"config":"default.rogen.json","sourcePaths":["src"],"routes":{"server":"ServerScriptService/server","Client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","Services":"ServerScriptService/server","*":"ReplicatedStorage/shared"}}
+configs:
+  default.rogen.json
+moves:
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree v1 made for .rogen.json, which has no "project".
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+warnings:
+  warning legacy.outrankedRoute at <dir>/src/Shop/server/Services
+    v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, rename it to (Services).
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: default.project.json is generated, so edit default.rogen.json.
+file AGENTS.md -> fe6eea75
+file default.rogen.json -> ef615b06
+== check
+clean
+== written (dry run)
+move .rogen.json -> .rogen.json.v1
+file items: as planned
+== ran
+rojo --version"
+`;
+
 exports[`CoreInitService plans init/migrate-v1-same-output-twice should plan 1`] = `
 "whole plan
 action: migrate
@@ -4582,6 +4620,24 @@ exports[`CoreInitService plans should keep each distinct file content once 1`] =
   |         "$path": "Packages"
   |       }
   |     }
+  |   }
+  | }
+
+== ef615b06
+  | {
+  |   "name": "my-game",
+  |   "sourcePaths": [
+  |     "src"
+  |   ],
+  |   "routes": {
+  |     "server": "ServerScriptService/server",
+  |     "Client": "StarterPlayer/StarterPlayerScripts/client",
+  |     "Shared": "ReplicatedStorage/shared",
+  |     "Services": "ServerScriptService/server",
+  |     "*": "ReplicatedStorage/shared"
+  |   },
+  |   "tree": {
+  |     "$className": "DataModel"
   |   }
   | }
 

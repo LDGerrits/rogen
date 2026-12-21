@@ -1,0 +1,40 @@
+$ rogen init
+exit 0
+stdout: (not shown)
+stderr:
+  src/Shop/server/Services - warning: v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, rename it to (Services). (legacy.outrankedRoute)
+
+$ rogen check
+exit 0
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "Services": "ServerScriptService/server",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    server: Folder
+      Shop: Folder
+        Services: Folder
+          Shop: ModuleScript  <- src/Shop/server/Services/Shop.luau

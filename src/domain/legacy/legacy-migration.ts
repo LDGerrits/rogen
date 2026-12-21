@@ -732,6 +732,14 @@ class Migration {
 					`v1 put this ${kind} in ${before}, v2 puts it in ${after}. To keep it in ${before}, move it out of the folder that routes to ${after}.`
 				)
 			);
+		for (const { folder, holdsInit } of tree.innerFolders.values())
+			this.warnings.push(
+				warningDiagnostic(
+					"legacy.outrankedRoute",
+					{ resource: this.resource(folder) },
+					`v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, ${holdsInit ? "move its files up into the folder that holds it" : `rename it to (${path.posix.basename(folder)})`}.`
+				)
+			);
 		for (const { file: kept, name } of tree.clashes)
 			this.warnings.push(
 				warningDiagnostic(
