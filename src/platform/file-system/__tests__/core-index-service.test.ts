@@ -287,6 +287,7 @@ describe("CoreIndexService", () => {
 			await memoryFs.writeFile("shared/a.luau", "");
 			await memoryFs.createSymbolicLink("shared", "src/Shared");
 			listing = await indexService.list(["src"]);
+			await memoryFs.delete("src/Shared");
 
 			listing = await indexService.update(listing, [
 				{
@@ -389,6 +390,49 @@ describe("CoreIndexService", () => {
 			expect(listing.hasEntry("src", "gone")).toBe(false);
 		});
 
+		it("should keep a file reported deleted that is there again", async () => {
+			const updated = await indexService.update(listing, [
+				{
+					type: FileChangeType.DELETED,
+					path: "src/a.luau",
+					fileType: FileType.File,
+				},
+			]);
+
+			expect(updated).toEqual(listing);
+		});
+
+		it("should read a folder again that is reported deleted and is there again", async () => {
+			await memoryFs.writeFile("src/Shop/Old.luau", "");
+			listing = await indexService.list(["src"]);
+			await memoryFs.delete("src/Shop", true);
+			await memoryFs.writeFile("src/Shop/New.luau", "");
+
+			listing = await indexService.update(listing, [
+				{
+					type: FileChangeType.DELETED,
+					path: "src/Shop",
+					fileType: FileType.Directory,
+				},
+			]);
+
+			expect(listing).toEqual(await indexService.list(["src"]));
+		});
+
+		it("should drop a file whose name changed only in case", async () => {
+			await memoryFs.rename("src/a.luau", "src/A.luau");
+
+			listing = await indexService.update(listing, [
+				{
+					type: FileChangeType.DELETED,
+					path: "src/a.luau",
+					fileType: FileType.File,
+				},
+			]);
+
+			expect(listing.hasEntry("src", "a.luau")).toBe(false);
+		});
+
 		it("should record an added link to its own parent as only a link, as a rescan does", async () => {
 			await memoryFs.createSymbolicLink("src", "src/Loop");
 
@@ -480,6 +524,7 @@ describe("CoreIndexService", () => {
 
 		it("should leave the listing it updates as it was", async () => {
 			await memoryFs.writeFile("src/new.luau", "");
+			await memoryFs.delete("src/a.luau");
 			const before = listing;
 
 			listing = await indexService.update(listing, [
@@ -544,6 +589,7 @@ describe("CoreIndexService", () => {
 
 		it("should remove deleted files from the topology", async () => {
 			expect(listing.hasEntry("src/core", "math.ts")).toBe(true);
+			await memoryFs.delete("src/core/math.ts");
 
 			listing = await indexService.update(listing, [
 				{
@@ -563,6 +609,7 @@ describe("CoreIndexService", () => {
 			expect(
 				listing.hasEntry("src/features/inventory/client", "ui.ts")
 			).toBe(true);
+			await memoryFs.delete("src/features", true);
 
 			listing = await indexService.update(listing, [
 				{

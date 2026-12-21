@@ -163,7 +163,18 @@ export class CoreIndexService implements IndexService {
 				const pathUnreadable = isDirectoryType(change.fileType)
 					? await isUnreadableNow(posixPath)
 					: draft.unreadable.has(posixPath);
-				if (!dirUnreadable && !pathUnreadable) draft.delete(dir, name);
+				if (dirUnreadable || pathUnreadable) continue;
+				if (listings.get(dir)?.has(name)) {
+					listings.delete(dir);
+					await listingOf(dir);
+				}
+				const listed = listings.get(dir)?.get(name);
+				if (listed === undefined || draft.liesUnderLink(posixPath)) {
+					draft.delete(dir, name);
+					continue;
+				}
+				draft.remove(posixPath);
+				await this.addEntry(draft, dir, name, listed);
 			}
 		}
 		return draft.toListing();
