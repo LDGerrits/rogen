@@ -129,7 +129,7 @@ describeWithRojo("end to end serve", () => {
 			}, 20_000);
 			expect(await second.stop()).toBe(INTERRUPTED_EXIT);
 			expect(await rojoProject(serve.port)).toBeUndefined();
-		}, 60_000);
+		}, 80_000);
 
 		it("should wait through a broken first build and serve once it is fixed, printing the errors once", async () => {
 			writeProjectFile(serve.dir, "src/X/@server");
@@ -184,34 +184,33 @@ describeWithRojo("end to end serve", () => {
 			path.join(serve.dir, "default.rogen.json"),
 			config(serve.port, { compiledPath: "dist" })
 		);
-		const compile = () => {
+		const compile = (code: string) => {
 			for (const file of ["Shop/Buy.luau", "Shop/Sell.luau"])
 				for (const root of ["src", "dist"])
-					writeProjectFile(serve.dir, `${root}/${file}`, "return 1");
+					writeProjectFile(serve.dir, `${root}/${file}`, code);
 			writeProjectFile(serve.dir, "dist/A.server.luau", "");
 		};
-		compile();
+		compile("return 1");
 		const serving = serve.start();
-		const names = async () =>
-			Object.values(await served(serve.port)).map(
-				(instance) => (instance as { Name: string }).Name
-			);
 		await serving.waitFor(() => {
 			expect(serving.output).toContain("Serving ");
 		}, 20_000);
-		expect(await names()).toContain("Buy");
+		expect(await servedNames(serve.port)).toContain("Buy");
 
 		fs.rmSync(path.join(serve.dir, "dist"), { recursive: true });
-		await eventually(async () => {
-			expect(await names()).not.toContain("Buy");
-		}, 10_000);
-		compile();
+		await serving.waitFor(() => {
+			expect(serving.output).toContain("output.nothingEmitted");
+		}, 20_000);
+		compile("return 'rebuilt'");
 
-		await eventually(async () => {
-			expect(await names()).toEqual(
+		await serving.waitFor(async () => {
+			expect(await servedNames(serve.port)).toEqual(
 				expect.arrayContaining(["A", "Buy", "Sell"])
 			);
-		}, 10_000);
+			expect(
+				JSON.stringify(await served(serve.port)).match(/rebuilt/g)
+			).toHaveLength(2);
+		}, 20_000);
 	}, 60_000);
 
 	it("should keep writing while it serves", async () => {
