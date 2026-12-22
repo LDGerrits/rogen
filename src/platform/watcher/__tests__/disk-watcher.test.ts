@@ -30,6 +30,8 @@ const canDenyAccess = process.platform !== "win32";
 const describeLocking = canDenyAccess ? describe : describe.skip;
 const watchReportsRefusal = process.platform !== "darwin";
 const describeOnLinux = process.platform === "linux" ? describe : describe.skip;
+const describeOnWindows =
+	process.platform === "win32" ? describe : describe.skip;
 const describeRefusing = watchReportsRefusal ? describe : describe.skip;
 
 describe("DiskWatcher", () => {
@@ -365,6 +367,70 @@ describe("DiskWatcher", () => {
 
 				expect(replaced()).toEqual([]);
 			});
+		});
+
+		describeOnWindows("a watched folder deleted", () => {
+			// The test runner has work of its own now and then; an endless watch
+			// never leaves a quiet moment.
+			const isQuiet = async () => {
+				for (let i = 0; i < 10; i++) {
+					const start = process.cpuUsage();
+					await new Promise((resolve) => setTimeout(resolve, 300));
+					const { user, system } = process.cpuUsage(start);
+					if ((user + system) / 1000 < 300 * 0.4) return true;
+				}
+				return false;
+			};
+			const fill = (folder: string) => {
+				fsSync.mkdirSync(path.join(folder, "client"), {
+					recursive: true,
+				});
+				fsSync.writeFileSync(path.join(folder, "client", "A.luau"), "");
+			};
+			const remove = (folder: string) =>
+				fsSync.rmSync(folder, { recursive: true });
+
+			it.each(["root", "src/Shop"])(
+				"should cost nothing while it is gone or once it is back, and be reported with what is made in it (%s)",
+				async (name) => {
+					const changes: FileChange[] = [];
+					store.add(
+						watcher.onDidChangeFile((c) => changes.push(...c))
+					);
+					const root = path.join(dir, "root");
+					const folder = path.join(dir, name);
+					[root, folder].forEach(fill);
+					await watcher.watch([root, path.join(dir, "src")]);
+
+					for (const round of [1, 2]) {
+						remove(folder);
+						fill(folder);
+						await new Promise((resolve) =>
+							setTimeout(resolve, 1500)
+						);
+						expect(await isQuiet()).toBe(true);
+
+						const file = path.join(
+							folder,
+							"client",
+							`${round}.luau`
+						);
+						changes.length = 0;
+						await fs.writeFile(file, "");
+						await waitFor(() =>
+							changes.some(
+								(c) =>
+									c.type === FileChangeType.ADDED &&
+									c.path === toPosix(file)
+							)
+						);
+					}
+
+					remove(folder);
+					expect(await isQuiet()).toBe(true);
+				},
+				30000
+			);
 		});
 
 		it("should report nothing of a root made after a watch stopped before it was ready", async () => {

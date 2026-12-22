@@ -94,6 +94,9 @@ class WatchSession {
 	 * before it looks.
 	 */
 	private readonly deleted = new Set<string>();
+	private readonly revived = new Set<string>();
+	/** Roots whose watch was closed here, and whether each is known to be gone. */
+	private readonly deadRoots = new Map<string, boolean>();
 	private readonly renamed = new Map<string, number>();
 	private readonly unreportedUntilWatched = new Map<
 		string,
@@ -132,14 +135,25 @@ class WatchSession {
 
 		for (const [event, type, fileType] of CHOKIDAR_EVENTS)
 			this.watcher.on(event, (p) => this.fireEvent(type, p, fileType));
-		this.watcher.on("unlinkDir", (p) => this.folders.delete(toPosix(p)));
+		this.watcher.on("unlinkDir", (p) => {
+			this.folders.delete(toPosix(p));
+			if (this.revived.delete(toPosix(p))) closeWatches(this.watcher, p);
+		});
 
 		this.watcher.on(
 			"raw",
-			(event: string, name: string, details?: RawDetails) => {
+			(event: string, name: string | null, details?: RawDetails) => {
 				this.dropRemovedLinks();
-				if (event !== "rename" || details?.watchedPath === undefined)
+				if (
+					event !== "rename" ||
+					name === null ||
+					details?.watchedPath === undefined
+				)
 					return;
+				if (path.isAbsolute(name)) {
+					this.dropDead(details.watchedPath);
+					return;
+				}
 				this.recordDeleted(name, details.watchedPath);
 				this.reportReplaced(name, details.watchedPath);
 			}
@@ -198,9 +212,11 @@ class WatchSession {
 	 * them.
 	 */
 	private watchForReturns(): void {
-		for (const root of this.roots) this.seen.set(root, identityOf(root));
+		for (const root of this.roots)
+			if (!this.seen.has(root)) this.seen.set(root, identityOf(root));
 		this.revival = setInterval(() => {
 			this.tick++;
+			this.reportDeadRoots();
 			this.reviveRoots();
 			this.reviveRefused();
 			this.reviveDeleted();
@@ -237,6 +253,41 @@ class WatchSession {
 			}
 			this.refused.delete(dir);
 			this.rewatch(dir, FileType.Directory);
+		}
+	}
+
+	/**
+	 * On Windows a deleted folder is named by its full path, and Node 22.12 and
+	 * later say so without end until its watch is closed. chokidar leaves that
+	 * watch open for a root, and for a folder that is there again before it
+	 * looks.
+	 */
+	private dropDead(watchedPath: string): void {
+		closeWatches(this.watcher, watchedPath);
+		const root = this.roots.find(
+			(each) => toPosix(each) === toPosix(watchedPath)
+		);
+		if (root === undefined) this.deleted.add(path.normalize(watchedPath));
+		else {
+			this.seen.set(root, undefined);
+			this.deadRoots.set(root, false);
+		}
+	}
+
+	/**
+	 * A root can go before chokidar looked again, or while it opens a new watch,
+	 * and then nothing tells chokidar that what was in it is gone.
+	 */
+	private reportDeadRoots(): void {
+		for (const [root, wasGone] of this.deadRoots) {
+			const isGone = statOf(root) === undefined;
+			this.deadRoots.set(root, isGone);
+			if (isGone && !wasGone)
+				this.fireEvent(
+					FileChangeType.DELETED,
+					root,
+					FileType.Directory
+				);
 		}
 	}
 
@@ -279,7 +330,10 @@ class WatchSession {
 			const now = identityOf(dir);
 			if (watched[dir] && now === undefined) continue;
 			this.deleted.delete(dir);
-			if (watched[dir] && now !== this.folders.get(toPosix(dir)))
+			const known = this.folders.get(toPosix(dir));
+			const isWatchedAnew =
+				known === undefined ? isOpen(this.watcher, dir) : known === now;
+			if (watched[dir] && !isWatchedAnew)
 				this.rewatch(dir, FileType.Directory, true);
 		}
 	}
@@ -291,6 +345,7 @@ class WatchSession {
 	): void {
 		if (replaced) {
 			this.folders.delete(toPosix(target));
+			this.revived.add(toPosix(target));
 			this.watcher.unwatch(target);
 		}
 		this.watcher.add(target);
@@ -310,7 +365,7 @@ class WatchSession {
 			if (
 				handedBackThisTick ||
 				!isWatched(watched, target, fileType) ||
-				(replaced && !isOpen(this.watcher, target))
+				(replaced && !isOpen(this.watcher, toPosix(target)))
 			)
 				continue;
 			this.unreportedUntilWatched.delete(target);
@@ -383,14 +438,35 @@ function clearThrottles(watcher: chokidar.FSWatcher): void {
 }
 
 /**
+ * chokidar's open watches. It keeps a path it was handed with forward slashes,
+ * and one it found itself as the system writes it; `unwatch` closes only the
+ * first.
+ */
+function closersOf(
+	watcher: chokidar.FSWatcher
+): Map<string, readonly (() => void)[]> {
+	return (
+		watcher as unknown as {
+			readonly _closers: Map<string, readonly (() => void)[]>;
+		}
+	)._closers;
+}
+
+/**
  * Whether chokidar opened a watch on `target`; while it adds one again, it
  * already lists it as watched.
  */
 function isOpen(watcher: chokidar.FSWatcher, target: string): boolean {
-	const { _closers: closers } = watcher as unknown as {
-		readonly _closers: ReadonlyMap<string, unknown>;
-	};
-	return closers.has(toPosix(target));
+	return closersOf(watcher).has(target);
+}
+
+function closeWatches(watcher: chokidar.FSWatcher, target: string): void {
+	const closers = closersOf(watcher);
+	for (const key of [path.normalize(target), toPosix(target)]) {
+		const open = closers.get(key) ?? [];
+		closers.delete(key);
+		for (const close of open) close();
+	}
 }
 
 function isWatched(

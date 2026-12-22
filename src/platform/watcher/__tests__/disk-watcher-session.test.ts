@@ -11,7 +11,7 @@ import { MockLogService } from "../../log/__tests__/mock-log-service.js";
 
 class FakeChokidar extends EventEmitter {
 	watched: Record<string, string[]> = {};
-	readonly _closers = new Map<string, unknown>();
+	readonly _closers = new Map<string, (() => void)[]>();
 	readonly add = jest.fn();
 	readonly unwatch = jest.fn();
 	readonly close = jest.fn(async () => {});
@@ -170,6 +170,119 @@ describe("DiskWatcher, with chokidar's events made up", () => {
 
 			expect(chokidar.add).not.toHaveBeenCalled();
 		});
+	});
+
+	describe("a folder named by its full path once deleted, as on Windows", () => {
+		let folder: string;
+		let closed: string[];
+
+		const tick = () => jest.advanceTimersByTimeAsync(500);
+		const open = (target: string) =>
+			chokidar._closers.set(target, [() => closed.push(target)]);
+		const die = (target: string) =>
+			chokidar.emit("raw", "rename", target, { watchedPath: target });
+
+		beforeEach(async () => {
+			jest.useFakeTimers({ doNotFake: ["queueMicrotask"] });
+			closed = [];
+			folder = path.join(dir, "Shop");
+			fs.mkdirSync(folder);
+			await watcher.watch([dir]);
+			chokidar.watched = { [folder]: [] };
+			[dir, folder].forEach(open);
+		});
+
+		it("should have its watch closed at once, and be watched again and reported once it is back", async () => {
+			fs.rmdirSync(folder);
+			die(folder);
+			expect(closed).toEqual([folder]);
+			await tick();
+			expect(chokidar.add).not.toHaveBeenCalled();
+
+			fs.mkdirSync(folder);
+			await tick();
+			expect(chokidar.add.mock.calls).toEqual([[folder]]);
+			open(toPosix(folder));
+			await tick();
+			await tick();
+
+			expect(changes.map(({ type }) => type)).toEqual([
+				FileChangeType.DELETED,
+				FileChangeType.ADDED,
+			]);
+		});
+
+		it("should be left to chokidar when it watches it again itself", async () => {
+			die(folder);
+			open(folder);
+			await tick();
+
+			expect(chokidar.add).not.toHaveBeenCalled();
+		});
+
+		it("should be watched again when it is a root, though it is the same folder", async () => {
+			die(dir);
+			expect(closed).toEqual([dir]);
+			await tick();
+
+			expect(chokidar.add.mock.calls).toEqual([[dir]]);
+		});
+
+		it("should be reported gone once when it is a root that went again before it was watched", async () => {
+			const away = `${dir}-away`;
+			die(dir);
+			await tick();
+			fs.renameSync(dir, away);
+			try {
+				await tick();
+				await tick();
+			} finally {
+				fs.renameSync(away, dir);
+			}
+
+			expect(
+				changes.filter(({ type }) => type === FileChangeType.DELETED)
+			).toEqual([
+				{
+					type: FileChangeType.DELETED,
+					path: toPosix(dir),
+					fileType: FileType.Directory,
+				},
+			]);
+		});
+
+		it("should have the watch it was given back closed when it moves away", async () => {
+			die(folder);
+			await tick();
+			open(toPosix(folder));
+			chokidar.emit("unlinkDir", folder);
+
+			expect(closed).toEqual([folder, folder]);
+		});
+
+		it("should be left alone when the event names nothing", async () => {
+			chokidar.emit("raw", "rename", null, { watchedPath: folder });
+			await tick();
+
+			expect(closed).toEqual([]);
+		});
+	});
+
+	it("should watch a root again that was deleted while chokidar scanned", async () => {
+		jest.useFakeTimers({ doNotFake: ["queueMicrotask"] });
+		holdReady = true;
+		try {
+			const started = watcher.watch([dir]);
+			await jest.advanceTimersByTimeAsync(0);
+			chokidar.emit("raw", "rename", dir, { watchedPath: dir });
+			chokidar.emit("ready");
+			await started;
+		} finally {
+			holdReady = false;
+		}
+		await jest.advanceTimersByTimeAsync(500);
+
+		expect(chokidar.add.mock.calls).toEqual([[dir]]);
 	});
 
 	it("should stop waiting for a refused folder that is gone, and keep waiting for one still refused", async () => {
