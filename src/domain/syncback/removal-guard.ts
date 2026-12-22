@@ -207,7 +207,12 @@ export class RemovalGuard {
 		);
 		let surviving: Promise<SurvivingCopy[]> | undefined;
 		const copiesOf = () =>
-			(surviving ??= this.survivingCopies(removals, copied));
+			(surviving ??= this.survivingCopies(
+				plan.operations.filter(
+					({ kind }) => kind === "remove" || kind === "write"
+				),
+				copied
+			));
 		const written = new Set<string | undefined>();
 		const writtenFiles = new Set<string>();
 		for (const operation of plan.operations)
@@ -516,13 +521,13 @@ export class RemovalGuard {
 	}
 
 	private async survivingCopies(
-		removals: readonly Operation[],
+		changed: readonly Operation[],
 		copied: readonly Copied[]
 	): Promise<SurvivingCopy[]> {
 		const surviving: SurvivingCopy[] = [];
 		for (const { target } of copied) {
 			const file = toNative(target);
-			if (removals.some((removal) => contains(removal.file, file)))
+			if (changed.some((operation) => contains(operation.file, file)))
 				continue;
 			const bytes = await tryWithAsync(() =>
 				this.fileSystemService.readFileBytes(file)

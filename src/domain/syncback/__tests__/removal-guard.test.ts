@@ -755,6 +755,22 @@ describe("RemovalGuard", () => {
 			expect(plan.operations).toHaveLength(1);
 		});
 
+		it("should keep a copy whose twin the plan writes over", async () => {
+			const twin = "src/Hud/Alpha@server.luau";
+			const moved = "src/Pets/Alpha.luau";
+			routed = { [twin]: "ServerScriptService/Hud/Alpha" };
+			await fs.writeFile(abs(twin), SCRIPT);
+			await fs.writeFile(abs(moved), SCRIPT);
+
+			const plan = await kept(
+				[remove(abs(moved)), write(abs(twin), "return 22\n")],
+				[abs(twin)]
+			);
+
+			expect(plan.operations.map(({ kind }) => kind)).toEqual(["write"]);
+			expect(plan.unplaced).toHaveLength(1);
+		});
+
 		it("should keep every file an edited script may have been, when they share its name", async () => {
 			for (const folder of ["Pets", "Gone"])
 				await fs.writeFile(
