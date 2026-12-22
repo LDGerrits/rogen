@@ -1560,7 +1560,7 @@ Put the folder's name in parentheses, as the message says, and v2 leaves it out 
 Warning. Files that v1 kept beside an init script land somewhere else. v1 put a folder with an init script in one place, with everything inside it. In v2 an init script's route places only the script, and each other file goes by its own path. So `Prices.luau` beside `init.server.luau` went to `ServerScriptService` in v1, and goes to `ReplicatedStorage` in v2.
 
 ```
-warning: v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau. v2 routes each file by its own path, and puts Prices.luau in ReplicatedStorage/shared. To keep it together, rename it to Shop@Server. Then update the paths that go through it. (legacy.initFolder)
+warning: v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau, but v2 puts Prices.luau in ReplicatedStorage/shared. To keep it whole, rename it to Shop@Server, and update paths through it. (legacy.initFolder)
 ```
 
 Rename the folder as the message says. The route in a folder's name covers everything inside it, and the instance keeps its name. `init` makes this rename itself, unless the project is compiled or one of its files names a path through the folder, since the rename would break an import or a string require.

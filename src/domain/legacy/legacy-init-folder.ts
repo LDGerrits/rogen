@@ -99,12 +99,12 @@ export class LegacyInitFolder {
 		const name = path.posix.basename(this.folder);
 		const advice =
 			key === undefined
-				? `add a route to ${this.target}, and rename the folder to ${name}@ and the key of that route`
+				? `add a route to ${this.target}, rename the folder to ${name}@<key> with the key of that route`
 				: `rename it to ${name}@${key}`;
 		return warningDiagnostic(
 			"legacy.initFolder",
 			{ resource },
-			`v1 kept this folder together in ${this.target}, since it holds ${this.found.init}. v2 routes each file by its own path, and puts ${stray.file} in ${stray.target}${lost}. To keep it together, ${advice}. Then update the paths that go through it.`
+			`v1 kept this folder together in ${this.target}, since it holds ${this.found.init}, but v2 puts ${stray.file} in ${stray.target}${lost}. To keep it whole, ${advice}, and update paths through it.`
 		);
 	}
 }

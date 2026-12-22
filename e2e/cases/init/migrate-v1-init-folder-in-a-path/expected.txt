@@ -2,7 +2,7 @@ $ rogen init
 exit 0
 stdout: (not shown)
 stderr:
-  src/Shop - warning: v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau. v2 routes each file by its own path, and puts Prices.luau in ReplicatedStorage/shared. To keep it together, rename it to Shop@Server. Then update the paths that go through it. (legacy.initFolder)
+  src/Shop - warning: v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau, but v2 puts Prices.luau in ReplicatedStorage/shared. To keep it whole, rename it to Shop@Server, and update paths through it. (legacy.initFolder)
 
 $ rogen check
 exit 0

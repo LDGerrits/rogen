@@ -994,7 +994,7 @@ describe("LegacyMigration", () => {
 
 			expect(await renamesOf()).toEqual([]);
 			expect((await warningsOf())[0].message).toContain(
-				"To keep it together, add a route to ReplicatedStorage/shared, and rename the folder to Comm@ and the key of that route."
+				"To keep it whole, add a route to ReplicatedStorage/shared, rename the folder to Comm@<key> with the key of that route,"
 			);
 		});
 

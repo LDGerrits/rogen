@@ -1198,7 +1198,7 @@ notes:
   The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.
 warnings:
   warning legacy.initFolder at <dir>/src/Shop
-    v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau. v2 routes each file by its own path, and puts Prices.luau in ReplicatedStorage/shared. To keep it together, rename it to Shop@Server. Then update the paths that go through it.
+    v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau, but v2 puts Prices.luau in ReplicatedStorage/shared. To keep it whole, rename it to Shop@Server, and update paths through it.
 next steps:
   directory: (here)
   run: rogen serve
