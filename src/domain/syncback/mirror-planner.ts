@@ -938,9 +938,21 @@ class MirrorPlanRun {
 				moved: await this.movedOf(choice.made),
 				reason,
 			});
+		const made = new PathSet(
+			placed.flatMap(({ candidate }) =>
+				candidate.operations
+					.filter(({ kind }) => kind === "write")
+					.map(({ file }) => file)
+			)
+		);
 		for (const { candidate } of placed) {
 			for (const operation of candidate.operations)
-				this.record(operation);
+				if (
+					operation.kind !== "write" ||
+					!RojoFile.isInitMeta(path.basename(operation.file)) ||
+					!made.has(`${path.dirname(operation.file)}.model.json`)
+				)
+					this.record(operation);
 			this.expected.push(
 				...candidate.landings.filter(({ folder }) => !folder)
 			);
