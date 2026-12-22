@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `rogen syncback` keeps a script you moved into a module stored as a file, also when the project mounts a folder such as `Packages` or the file is named like `Save@server.luau`. Models, values and tables are kept too.
+- `rogen syncback` renames, moves and deletes a feature that has only an empty folder on one side, and an instance made only by an `init.meta.json`.
+- `rogen syncback` handles names in any alphabet, and names with an apostrophe.
+- `serve` and the watch modes serve a mounted or compiled folder again after it is deleted and comes back, such as `out` or `dist` in a clean build.
+- On Linux, `serve` picks up saves from editors that move the old file away, such as Vim, and sees new files after a folder is deleted and made again.
+- `rogen init` keeps a v1 folder with an init script together, by renaming it to the `@` form, or warns when it can't.
+- `rogen init` migrates v1 projects whose places or folders spell a route differently, such as `Server` and `server`.
+- A Luau file named `index` is a module named `index`, as in Rojo. Projects with a `compiledPath`, such as roblox-ts, are unchanged.
+- `rogen where` says when a file in a mounted folder is ignored, and `rogen where -` no longer gives a source file the line number of its compiled file.
+- The update notice names the right command for pnpm 11 and later, Yarn Plug'n'Play and `bunx`.
+
 ## [2.0.0] - 2026-12-20
 
 Rogen v2 is finally here! It's now a superset of Rojo, so the workflow feels
