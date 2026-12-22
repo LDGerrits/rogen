@@ -56,6 +56,12 @@ const namedText = (file: string, text: string | undefined) =>
 const scriptKey = (name: string, text: string | undefined) =>
 	`${name}\0${text}`;
 
+const linesOf = (text: string) =>
+	text
+		.split("\n")
+		.map((line) => line.trim())
+		.filter((line) => line !== "");
+
 type PlaceScript = PlaceLayout["instances"][number];
 
 class ScriptFiles {
@@ -75,6 +81,17 @@ class ScriptFiles {
 
 	changed(name: string, text: string): InPlace | undefined {
 		return this.placed(this.below(name, text));
+	}
+
+	/** Where a service outside the project holds a script of this name and code. */
+	outside(name: string, text: string): readonly string[] | undefined {
+		const lines = linesOf(text);
+		return this.layout.outside.find(({ names, bytes }) => {
+			if (names[names.length - 1] !== name) return false;
+			const held = new Set(linesOf(textOf(bytes) ?? ""));
+			const shared = lines.filter((line) => held.has(line));
+			return shared.length * 2 >= lines.length;
+		})?.names;
 	}
 
 	/** Rojo writes a table as `.csv` and nothing else as one. */
@@ -372,7 +389,27 @@ export class RemovalGuard {
 					foreign: false,
 					inPlace,
 				});
-		if (kept.size === 0) return plan;
+		const movedOut = changed.flatMap(({ file, text }) => {
+			if (
+				kept.has(file) ||
+				RojoFile.at(toPosix(file), syncRules).kind !== "script" ||
+				createdNames.has(instanceNameOfFile(file, syncRules))
+			)
+				return [];
+			const names = known?.outside(nameOf(file), text!);
+			return names
+				? [
+						{
+							instance: instanceKey(names),
+							reason: `the project has nothing in ${names[0]}, so its old file ${toNative(file)} is removed and its code stays only in the place. To keep it, move it back in Studio or give ${names[0]} a route, then run syncback again`,
+						},
+					]
+				: [];
+		});
+		if (kept.size === 0)
+			return movedOut.length === 0
+				? plan
+				: plan.withOperations(plan.operations, movedOut, [], []);
 		const within = (folder: string) =>
 			[...kept.keys()].some((file) => isInside(file, folder));
 		const operations: Operation[] = [];
@@ -411,6 +448,7 @@ export class RemovalGuard {
 		return plan.withOperations(
 			operations,
 			[
+				...movedOut,
 				...grouped(
 					owned.map(([file, { instance }]) => [
 						instance,

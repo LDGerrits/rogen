@@ -1,0 +1,17 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Removing src/Combat/Server/Hit.luau
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: StarterPack/Hit was left out: the project has nothing in StarterPack, so its old file src/Combat/Server/Hit.luau is removed and its code stays only in the place. To keep it, move it back in Studio or give StarterPack a route, then run syncback again. (syncback.unplaced)
+  Syncback wrote 1 change.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Stay: ModuleScript  <- src/Combat/Server/Stay.luau

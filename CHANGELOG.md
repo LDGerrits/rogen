@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `rogen syncback` keeps a script you moved into a module stored as a file, also when the project mounts a folder such as `Packages` or the file is named like `Save@server.luau`. Models, values and tables are kept too.
 - `rogen syncback` renames, moves and deletes a feature that has only an empty folder on one side, and an instance made only by an `init.meta.json`.
+- `rogen syncback` warns when you moved a script to a service the project has nothing in, such as `ServerStorage`, before it removes the script's file.
 - `rogen syncback` handles names in any alphabet, and names with an apostrophe.
 - `serve` and the watch modes serve a mounted or compiled folder again after it is deleted and comes back, such as `out` or `dist` in a clean build.
 - On Windows, `serve` and the watch modes no longer keep a CPU core busy after a watched folder is deleted, such as by a clean build, `git clean` or a branch switch.

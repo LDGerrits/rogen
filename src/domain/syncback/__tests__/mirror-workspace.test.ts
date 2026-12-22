@@ -848,6 +848,161 @@ describe("MirrorWorkspace", () => {
 			).toBeUndefined();
 		});
 
+		describe("of the services the project lacks", () => {
+			type Tree = Record<string, Record<string, unknown>>;
+			let trees: Tree[];
+
+			const probed = async () => {
+				const { tree } = JSON.parse(
+					await fs.readFile(
+						abs(".rogen-syncback/probe/probe.project.json")
+					)
+				);
+				trees.push(tree);
+				return tree;
+			};
+			const failing = (...details: string[]) =>
+				new DiagnosticsError([
+					{
+						...errorDiagnostic(
+							"rojo.commandFailed",
+							{ resource: "/repo" },
+							"no"
+						),
+						details,
+					},
+				]);
+			const duplicated = (parent: string) =>
+				failing(
+					`The child 'Crate' of '${parent}' is duplicated in the place file.`
+				);
+			const layoutOf = async () =>
+				(
+					await opened({ routes: { Server: "ServerScriptService" } })
+				).placeLayout(new AbortController().signal);
+
+			beforeEach(() => {
+				trees = [];
+			});
+
+			it("should list their scripts apart, without the models", async () => {
+				rojo.say = async () => {
+					const { ServerStorage, StarterPlayer } = await probed();
+					const store = ServerStorage.$path;
+					const player = StarterPlayer.StarterPlayerScripts.$path;
+					const probe = ".rogen-syncback/probe";
+					await fs.writeFile(
+						abs(`${probe}/${store}/Old/init.luau`),
+						"-- old\n"
+					);
+					await fs.writeFile(
+						abs(`${probe}/${player}/Input.client.luau`),
+						"-- input\n"
+					);
+					return [
+						`Writing ${store}/Old/init.luau`,
+						`Writing ${store}/Old/init.meta.json`,
+						`Writing ${player}/Input.client.luau`,
+					];
+				};
+
+				const layout = (await layoutOf()).unwrap();
+
+				expect(
+					layout?.outside.map(({ names, bytes }) => [
+						names.join("/"),
+						Buffer.from(bytes).toString(),
+					])
+				).toEqual([
+					["ServerStorage/Old", "-- old\n"],
+					["StarterPlayer/StarterPlayerScripts/Input", "-- input\n"],
+				]);
+				expect(layout?.instances).toEqual([]);
+				expect(layout?.others).toEqual([]);
+				expect(layout?.scripts).toEqual(new Set());
+				expect(trees[0].Workspace).toBeUndefined();
+			});
+
+			it("should go on without one the place lacks, and one whose children share a name", async () => {
+				rojo.say = async () => {
+					const tree = await probed();
+					if (tree.StarterPack)
+						return failing(
+							"The child 'StarterPack' of Instance 'Game' is present only in a project file,"
+						);
+					return tree.ServerStorage
+						? duplicated("ServerStorage")
+						: [];
+				};
+
+				const layout = await layoutOf();
+
+				expect(layout.isOk()).toBe(true);
+				expect(trees).toHaveLength(3);
+				expect(trees[2].StarterGui).toBeDefined();
+			});
+
+			it("should list only the project's own after a few of them fail", async () => {
+				rojo.say = async () => {
+					const tree = await probed();
+					const service = [
+						"ServerStorage",
+						"StarterGui",
+						"StarterPack",
+					].find((name) => tree[name]);
+					return service ? duplicated(service) : [];
+				};
+
+				const layout = await layoutOf();
+
+				expect(layout.isOk()).toBe(true);
+				expect(trees).toHaveLength(4);
+				expect(trees[3].StarterPlayer).toBeUndefined();
+			});
+
+			it("should list only the project's own when Rojo fails on something else", async () => {
+				rojo.say = async () =>
+					(await probed()).ServerStorage ? failing("Odd") : [];
+
+				expect((await layoutOf()).isOk()).toBe(true);
+				expect(trees).toHaveLength(2);
+			});
+
+			it("should list only the project's own when Rojo can't run", async () => {
+				rojo.say = async () => {
+					await probed();
+					return [];
+				};
+				jest.spyOn(rojo, "runOn").mockResolvedValueOnce(
+					err(new Error("no rojo"))
+				);
+
+				expect((await layoutOf()).isOk()).toBe(true);
+				expect(trees.map((tree) => tree.ServerStorage)).toEqual([
+					undefined,
+				]);
+			});
+
+			it("should list none for a project that isn't a game", async () => {
+				await fs.writeFile(abs("lib/A.luau"), "return 1");
+				rojo.say = async () => {
+					await probed();
+					return [];
+				};
+				const workspace = await opened({
+					routes: {},
+					sourcePaths: [],
+					project: {
+						tree: { $className: "Folder", Lib: { $path: "lib" } },
+					},
+				});
+
+				await workspace.placeLayout(new AbortController().signal);
+
+				expect(Object.keys(trees[0])).toEqual(["$className", "Lib"]);
+			});
+		});
+
 		it("should say so when Rojo can't list the place", async () => {
 			const workspace = await opened();
 			rojo.say = async () =>

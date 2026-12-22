@@ -14,7 +14,11 @@ import {
 	isMissingPath,
 } from "../../platform/file-system/file-system-service.js";
 import { isSyncbackFileName } from "../config/config.js";
-import { instanceKey, rojoInfersClassName } from "../roblox/roblox.js";
+import {
+	LISTABLE_CONTAINERS,
+	instanceKey,
+	rojoInfersClassName,
+} from "../roblox/roblox.js";
 import { RojoFile } from "../rojo/rojo.js";
 import {
 	RojoNode,
@@ -78,9 +82,16 @@ export interface PlaceLayout {
 		readonly file: string;
 	}[];
 	readonly scripts: ReadonlySet<string>;
+	/** The scripts Rojo can list in services the project doesn't have. */
+	readonly outside: readonly {
+		readonly names: readonly string[];
+		readonly bytes: Uint8Array;
+	}[];
 }
 
 const PROBE = "probe";
+
+const NARROWED_PROBES = 2;
 
 export interface MirrorRun {
 	readonly copied: readonly Copied[];
@@ -267,24 +278,15 @@ export class MirrorWorkspace {
 			return { ...made, $path: at };
 		};
 		if (tree.$path !== undefined) return ok(undefined);
-		const { name, emitLegacyScripts } = this.mirror.file;
-		const probe = {
-			name,
-			...(emitLegacyScripts !== undefined && { emitLegacyScripts }),
-			tree: {
-				...(await probed(tree, [])),
-				$className: tree.$className,
-			},
+		const own: RojoNode = {
+			...(await probed(tree, [])),
+			$className: tree.$className,
 		};
 		if (mounts.length === 0) return ok(undefined);
-		const file = path.join(dir, "probe.project.json");
-		await this.fileSystemService.writeFile(file, ProjectText.of(probe));
-		const rojo = this.instantiationService.createInstance(
-			RojoSyncback,
-			this.request
-		);
-		const ran = await rojo.listOn(file, signal);
+		const reached = mounts.length;
+		const ran = await this.listProbe(dir, own, mounts, signal);
 		const instances: { names: string[]; bytes: Uint8Array }[] = [];
+		const outside: { names: string[]; bytes: Uint8Array }[] = [];
 		const others: { names: string[]; file: string }[] = [];
 		for (const written of ran.isOk()
 			? RojoSyncback.written(ran.value)
@@ -294,7 +296,9 @@ export class MirrorWorkspace {
 			if (mounts[Number(mount)] === undefined) continue;
 			const folder = [...mounts[Number(mount)], ...below.slice(0, -1)];
 			const { kind } = RojoFile.at(written, SyncRules.DEFAULT);
+			const isOutside = Number(mount) >= reached;
 			if (kind !== "script") {
+				if (isOutside) continue;
 				if (kind || RojoFile.isInitMeta(name))
 					others.push({
 						names: instancePathIn(folder, name),
@@ -303,18 +307,87 @@ export class MirrorWorkspace {
 				continue;
 			}
 			const isInit = RojoFile.INIT_FILES.has(name);
-			if (isInit) scripts.add(instanceKey(folder));
+			if (isInit && !isOutside) scripts.add(instanceKey(folder));
 			const read = await tryWithAsync(() =>
 				this.fileSystemService.readFileBytes(path.join(dir, written))
 			);
 			if (read.isOk())
-				instances.push({
+				(isOutside ? outside : instances).push({
 					names: isInit ? folder : [...folder, instanceNameOf(name)],
 					bytes: read.value,
 				});
 		}
 		await this.fileSystemService.delete(dir, true);
-		return ran.map(() => ({ instances, others, scripts }));
+		return ran.map(() => ({ instances, others, scripts, outside }));
+	}
+
+	/**
+	 * Lists the project's own mounts, and the services it lacks where Rojo can.
+	 * Rojo fails on a service the place lacks or whose children share a name, so
+	 * such a service goes, and after a few of them all do.
+	 */
+	private async listProbe(
+		dir: string,
+		own: RojoNode,
+		mounts: (readonly string[])[],
+		signal: AbortSignal
+	): Promise<Result<readonly ServerMessage[], Error>> {
+		const { name, emitLegacyScripts } = this.mirror.file;
+		const file = path.join(dir, "probe.project.json");
+		const rojo = this.instantiationService.createInstance(
+			RojoSyncback,
+			this.request
+		);
+		let added =
+			own.$className === "DataModel"
+				? LISTABLE_CONTAINERS.filter(
+						([service]) => own[service] === undefined
+					).map((names) => ({
+						names,
+						at: `${mounts.push(names) - 1}`,
+					}))
+				: [];
+		for (const { at } of added)
+			await this.fileSystemService.createDirectory(path.join(dir, at));
+		for (let narrowed = 0; ; narrowed++) {
+			const tree: RojoNode = { ...own };
+			for (const { names, at } of added) {
+				const [service, child] = names;
+				tree[service] =
+					child === undefined
+						? { $path: at }
+						: {
+								...(tree[service] as RojoNode | undefined),
+								[child]: { $path: at },
+							};
+			}
+			await this.fileSystemService.writeFile(
+				file,
+				ProjectText.of({
+					name,
+					...(emitLegacyScripts !== undefined && {
+						emitLegacyScripts,
+					}),
+					// A map in ServerStorage would be thousands of files.
+					...(added.length > 0 && {
+						syncbackRules: {
+							ignorePaths: added.flatMap(({ at }) => [
+								`${at}/**/*.rbxm`,
+								`${at}/**/*.model.json`,
+							]),
+						},
+					}),
+					tree,
+				})
+			);
+			const ran = await rojo.listOn(file, signal);
+			if (ran.isOk() || added.length === 0 || signal.aborted) return ran;
+			const failed = RojoSyncback.failedNode(ran.error);
+			added =
+				failed === undefined || narrowed === NARROWED_PROBES
+					? []
+					: added.filter(({ names }) => !names.includes(failed));
+		}
 	}
 
 	/**

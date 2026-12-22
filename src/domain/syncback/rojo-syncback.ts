@@ -258,6 +258,15 @@ export class RojoSyncback {
 		return found && { parent: found.parent, child: found.child };
 	}
 
+	/** The node Rojo fails on: one the place lacks, or whose children share a name. */
+	static failedNode(error: Error): string | undefined {
+		if (!(error instanceof DiagnosticsError)) return undefined;
+		return (
+			DUPLICATED.exec(linesOf(error).join("\n"))?.groups?.parent ??
+			RojoSyncback.refusedNode(error)?.child
+		);
+	}
+
 	private unwritable(failure: Error): Error | undefined {
 		if (!(failure instanceof DiagnosticsError)) return undefined;
 		const lines = linesOf(failure);

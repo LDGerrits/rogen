@@ -354,6 +354,7 @@ describe("RemovalGuard", () => {
 					below("Buy.model.json", "Buy"),
 					below("init.csv", "Words"),
 				],
+				outside: [],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
 			};
 			await fs.writeFile(abs("src/Pets/Note.txt"), "hello");
@@ -414,6 +415,7 @@ describe("RemovalGuard", () => {
 					below("Note.txt", "Note"),
 					below("Note.txt", "Data", "Note"),
 				],
+				outside: [],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
 			};
 			const files = ["A", "B", "C"].map((name) =>
@@ -450,6 +452,7 @@ describe("RemovalGuard", () => {
 				layout = {
 					instances: [],
 					others: [{ names, file: "Any.rbxm" }],
+					outside: [],
 					scripts: new Set(["ReplicatedStorage/Holder"]),
 				};
 
@@ -463,6 +466,7 @@ describe("RemovalGuard", () => {
 		it("should leave the meta file of a module out, for its source names it", async () => {
 			layout = {
 				...layout!,
+				outside: [],
 				scripts: new Set([
 					"ReplicatedStorage/Holder",
 					"ReplicatedStorage/Holder/Buy",
@@ -493,6 +497,7 @@ describe("RemovalGuard", () => {
 					held(SCRIPT, "ReplicatedStorage", "Holder", "Alpha"),
 				],
 				others: [],
+				outside: [],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
 			};
 		});
@@ -532,6 +537,7 @@ describe("RemovalGuard", () => {
 			layout = {
 				instances: [held("return 1\n", "ReplicatedStorage", "Alpha")],
 				others: [],
+				outside: [],
 				scripts: new Set(),
 			};
 
@@ -566,6 +572,7 @@ describe("RemovalGuard", () => {
 					layout = {
 						instances: layout!.instances,
 						others: [],
+						outside: [],
 						scripts: new Set(),
 					};
 				},
@@ -646,6 +653,7 @@ describe("RemovalGuard", () => {
 					held(SCRIPT, "ReplicatedStorage", "Other", "Alpha"),
 				],
 				others: [],
+				outside: [],
 				scripts: new Set(),
 			};
 
@@ -747,6 +755,7 @@ describe("RemovalGuard", () => {
 					held(SCRIPT, "ServerScriptService", "Hud", "Alpha"),
 				],
 				others: [],
+				outside: [],
 				scripts: new Set(),
 			};
 
@@ -820,6 +829,95 @@ describe("RemovalGuard", () => {
 				instance: "ReplicatedStorage/Pets/Alpha",
 				reason: `Rojo couldn't list the scripts of the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${file} was kept. If you deleted it in Studio, delete the file too`,
 			});
+		});
+	});
+
+	describe("a script moved to a service outside the project", () => {
+		const file = abs("src/Pets/Alpha.luau");
+		const holding = (text: string, ...names: string[]) => {
+			layout = {
+				instances: [],
+				others: [],
+				outside: [{ names, bytes: bytes(text) }],
+				scripts: new Set(),
+			};
+		};
+
+		it("should say where its code went, and remove its file", async () => {
+			holding(SCRIPT, "ServerStorage", "Old", "Alpha");
+
+			const plan = await kept([remove(file)]);
+
+			expect(plan.operations).toEqual([remove(file)]);
+			expect(plan.unplaced).toEqual([
+				{
+					instance: "ServerStorage/Old/Alpha",
+					reason: `the project has nothing in ServerStorage, so its old file ${file} is removed and its code stays only in the place. To keep it, move it back in Studio or give ServerStorage a route, then run syncback again`,
+				},
+			]);
+		});
+
+		it("should say so of one edited there too", async () => {
+			holding(
+				"-- a module\nreturn { name = 'Beta' }\n",
+				"ServerStorage",
+				"Alpha"
+			);
+
+			expect((await kept([remove(file)])).unplaced).toHaveLength(1);
+		});
+
+		it("should say so beside a file it keeps", async () => {
+			holding(SCRIPT, "ServerStorage", "Alpha");
+			const beta = abs("src/Pets/Beta.luau");
+			await fs.writeFile(beta, "-- beta\nreturn 2\n");
+			place["src/PetsX/Beta.luau"] = "-- beta\nreturn 2\n";
+
+			const plan = await kept([remove(file), remove(beta)]);
+
+			expect(plan.operations).toEqual([remove(file)]);
+			expect(plan.unplaced).toHaveLength(2);
+		});
+
+		it.each([
+			[
+				"has another name",
+				() => holding(SCRIPT, "ServerStorage", "Beta"),
+				[],
+			],
+			[
+				"only shares the name",
+				() => holding("return 1\n", "ServerStorage", "Alpha"),
+				[],
+			],
+			[
+				"is too large to compare",
+				() => holding("x".repeat(1 << 21), "ServerStorage", "Alpha"),
+				[],
+			],
+			[
+				"is a copy of one written elsewhere",
+				() => holding(SCRIPT, "ServerStorage", "Alpha"),
+				[write(abs("src/Zoo/Alpha.server.luau"), "-- new\n")],
+			],
+		])(
+			"should say nothing when the script there %s",
+			async (_, given, writes) => {
+				given();
+
+				const plan = await kept([remove(file), ...writes]);
+
+				expect(plan.operations).toEqual([remove(file), ...writes]);
+				expect(plan.unplaced).toEqual([]);
+			}
+		);
+
+		it("should say nothing of a file that isn't a script", async () => {
+			const note = abs("src/Pets/Note.txt");
+			await fs.writeFile(note, "note\n");
+			holding("note\n", "ServerStorage", "Note");
+
+			expect((await kept([remove(note)])).unplaced).toEqual([]);
 		});
 	});
 

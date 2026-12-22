@@ -32,6 +32,18 @@ const ROUTED_SERVICES: readonly string[] = [
 	"Workspace",
 ];
 
+/**
+ * Where a script can be moved, by service. Not `Workspace`: its children often
+ * share a name, and Rojo then lists nothing.
+ */
+export const LISTABLE_CONTAINERS: readonly (readonly string[])[] =
+	ROUTED_SERVICES.filter((service) => service !== "Workspace").flatMap(
+		(service) =>
+			service === "StarterPlayer"
+				? PLAYER_SCRIPT_CONTAINERS.map((child) => [service, child])
+				: [[service]]
+	);
+
 export function isRoutedService(name: string): boolean {
 	return ROUTED_SERVICES.includes(name);
 }
