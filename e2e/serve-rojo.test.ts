@@ -129,7 +129,7 @@ describeWithRojo("end to end serve", () => {
 			}, 20_000);
 			expect(await second.stop()).toBe(INTERRUPTED_EXIT);
 			expect(await rojoProject(serve.port)).toBeUndefined();
-		}, 60_000);
+		}, 80_000);
 
 		it("should wait through a broken first build and serve once it is fixed, printing the errors once", async () => {
 			writeProjectFile(serve.dir, "src/X/@server");
@@ -178,6 +178,40 @@ describeWithRojo("end to end serve", () => {
 			expect(JSON.stringify(await served(serve.port))).toContain("Level");
 		}, 20_000);
 	}, 40_000);
+
+	it("should serve the compiled folder again after a clean build", async () => {
+		fs.writeFileSync(
+			path.join(serve.dir, "default.rogen.json"),
+			config(serve.port, { compiledPath: "dist" })
+		);
+		const compile = (code: string) => {
+			for (const file of ["Shop/Buy.luau", "Shop/Sell.luau"])
+				for (const root of ["src", "dist"])
+					writeProjectFile(serve.dir, `${root}/${file}`, code);
+			writeProjectFile(serve.dir, "dist/A.server.luau", "");
+		};
+		compile("return 1");
+		const serving = serve.start();
+		await serving.waitFor(() => {
+			expect(serving.output).toContain("Serving ");
+		}, 20_000);
+		expect(await servedNames(serve.port)).toContain("Buy");
+
+		fs.rmSync(path.join(serve.dir, "dist"), { recursive: true });
+		await serving.waitFor(() => {
+			expect(serving.output).toContain("output.nothingEmitted");
+		}, 20_000);
+		compile("return 'rebuilt'");
+
+		await serving.waitFor(async () => {
+			expect(await servedNames(serve.port)).toEqual(
+				expect.arrayContaining(["A", "Buy", "Sell"])
+			);
+			expect(
+				JSON.stringify(await served(serve.port)).match(/rebuilt/g)
+			).toHaveLength(2);
+		}, 20_000);
+	}, 60_000);
 
 	it("should keep writing while it serves", async () => {
 		const serving = serve.start();

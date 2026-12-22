@@ -1,4 +1,4 @@
-import { err, ok } from "../../../base/result.js";
+import { Result, err, ok } from "../../../base/result.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { abs, configOf } from "../../write/__tests__/fixtures.js";
 import { MirrorPlan, Operation } from "../mirror-plan.js";
@@ -32,10 +32,18 @@ describe("RemovalGuard", () => {
 	let walkFails: boolean;
 	let globbed: string[];
 	let layout: PlaceLayout | undefined;
+	let unlisted: Error | undefined;
+	let routed: Record<string, string>;
 
 	const workspace = (): MirrorWorkspace =>
 		({
 			request: { project: configOf() },
+			layout: {
+				placed: Object.entries(routed).map(([source, instance]) => ({
+					source: abs(source),
+					instancePath: instance.split("/"),
+				})),
+			},
 			walk: async () =>
 				walkFails
 					? err(new Error("unreadable"))
@@ -46,7 +54,9 @@ describe("RemovalGuard", () => {
 							}))
 						),
 			read: async (at: string) => bytes(place[at]),
-			placeLayout: async () => layout,
+			placeLayout: async (): Promise<
+				Result<PlaceLayout | undefined, Error>
+			> => (unlisted ? err(unlisted) : ok(layout)),
 			instanceAt: (at: string) =>
 				at
 					.replace(/^src\//, "ReplicatedStorage/")
@@ -85,6 +95,8 @@ describe("RemovalGuard", () => {
 		walkFails = false;
 		globbed = [];
 		layout = undefined;
+		unlisted = undefined;
+		routed = {};
 		await fs.writeFile(abs("src/Pets/Alpha.luau"), SCRIPT);
 	});
 
@@ -324,6 +336,151 @@ describe("RemovalGuard", () => {
 		expect(plan.operations).toHaveLength(2);
 	});
 
+	describe("an instance other than a script, below a module stored as a file", () => {
+		const below = (file: string, ...names: string[]) => ({
+			names: ["ReplicatedStorage", "Holder", ...names],
+			file,
+		});
+		const reason = (file: string) =>
+			`its new parent ReplicatedStorage/Holder is a module stored as a file, which Rojo can't give children, so its old file ${file} was kept. Make ReplicatedStorage/Holder a folder module (a folder holding init.luau) in the source, then run syncback again`;
+
+		beforeEach(async () => {
+			place["src/Holder.luau"] = "return {}\n";
+			layout = {
+				instances: [],
+				others: [
+					below("Note.txt", "Note"),
+					below("Part.rbxm", "Data", "Part"),
+					below("Buy.model.json", "Buy"),
+					below("init.csv", "Words"),
+				],
+				outside: [],
+				scripts: new Set(["ReplicatedStorage/Holder"]),
+			};
+			await fs.writeFile(abs("src/Pets/Note.txt"), "hello");
+			await fs.writeFile(abs("src/Pets/Part.rbxm"), "part");
+			await fs.writeFile(abs("src/Pets/Buy/init.meta.json"), "{}");
+			await fs.writeFile(abs("src/Pets/Words.csv"), "Key,Source");
+		});
+
+		it.each([
+			["src/Pets/Note.txt", "Note"],
+			["src/Pets/Part.rbxm", "Data/Part"],
+			["src/Pets/Buy/init.meta.json", "Buy"],
+			["src/Pets/Words.csv", "Words"],
+		])("should keep the old file %s", async (source, name) => {
+			const plan = await kept([remove(abs(source))]);
+
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced).toEqual([
+				{
+					instance: `ReplicatedStorage/Holder/${name}`,
+					reason: reason(abs(source)),
+				},
+			]);
+		});
+
+		it.each([
+			["src/Pets/Words.csv", "Words.txt"],
+			["src/Pets/Words.csv", "Words.rbxm"],
+			["src/Pets/Words.txt", "Words.csv"],
+		])(
+			"should remove %s when Rojo writes the instance of its name as %s",
+			async (source, file) => {
+				await fs.writeFile(abs(source), "words");
+				layout = { ...layout!, others: [below(file, "Words")] };
+
+				const plan = await kept([remove(abs(source))]);
+
+				expect(plan.operations).toHaveLength(1);
+				expect(plan.unplaced).toEqual([]);
+			}
+		);
+
+		it("should keep a model too large to compare", async () => {
+			await fs.writeFile(
+				abs("src/Pets/Part.rbxm"),
+				"x".repeat((1 << 20) + 1)
+			);
+
+			const plan = await kept([remove(abs("src/Pets/Part.rbxm"))]);
+
+			expect(plan.operations).toEqual([]);
+		});
+
+		it("should keep every file it could be, each named for an instance of its own", async () => {
+			layout = {
+				instances: [],
+				others: [
+					below("Note.txt", "Note"),
+					below("Note.txt", "Data", "Note"),
+				],
+				outside: [],
+				scripts: new Set(["ReplicatedStorage/Holder"]),
+			};
+			const files = ["A", "B", "C"].map((name) =>
+				abs(`src/${name}/Note.txt`)
+			);
+			for (const file of files) await fs.writeFile(file, file);
+
+			const plan = await kept(files.map((file) => remove(file)));
+
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced.map(({ instance }) => instance)).toEqual([
+				"ReplicatedStorage/Holder/Note",
+				"ReplicatedStorage/Holder/Data/Note",
+				"ReplicatedStorage/Holder/Note",
+			]);
+		});
+
+		it("should remove a file the plan writes elsewhere", async () => {
+			const plan = await kept([
+				remove(abs("src/Pets/Note.txt")),
+				write(abs("src/Other/Note.txt"), "hello"),
+			]);
+
+			expect(plan.operations).toHaveLength(2);
+		});
+
+		it.each([
+			["src/Pets/Alpha.luau", ["ReplicatedStorage", "Holder", "Alpha"]],
+			["src/Pets/Note.txt", ["ReplicatedStorage", "Pets", "Note"]],
+			["src/Pets/Note.txt", ["ReplicatedStorage", "Holder", "Memo"]],
+		])(
+			"should remove %s when the place holds only %j",
+			async (source, names) => {
+				layout = {
+					instances: [],
+					others: [{ names, file: "Any.rbxm" }],
+					outside: [],
+					scripts: new Set(["ReplicatedStorage/Holder"]),
+				};
+
+				const plan = await kept([remove(abs(source))]);
+
+				expect(plan.operations).toHaveLength(1);
+				expect(plan.unplaced).toEqual([]);
+			}
+		);
+
+		it("should leave the meta file of a module out, for its source names it", async () => {
+			layout = {
+				...layout!,
+				outside: [],
+				scripts: new Set([
+					"ReplicatedStorage/Holder",
+					"ReplicatedStorage/Holder/Buy",
+				]),
+			};
+
+			const plan = await kept([
+				remove(abs("src/Pets/Buy/init.meta.json")),
+			]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+	});
+
 	describe("a script the place holds that Rojo wrote nothing for", () => {
 		const held = (
 			text: string,
@@ -339,6 +496,8 @@ describe("RemovalGuard", () => {
 				instances: [
 					held(SCRIPT, "ReplicatedStorage", "Holder", "Alpha"),
 				],
+				others: [],
+				outside: [],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
 			};
 		});
@@ -377,6 +536,8 @@ describe("RemovalGuard", () => {
 			await fs.writeFile(file, "return 1\n");
 			layout = {
 				instances: [held("return 1\n", "ReplicatedStorage", "Alpha")],
+				others: [],
+				outside: [],
 				scripts: new Set(),
 			};
 
@@ -410,6 +571,8 @@ describe("RemovalGuard", () => {
 				() => {
 					layout = {
 						instances: layout!.instances,
+						others: [],
+						outside: [],
 						scripts: new Set(),
 					};
 				},
@@ -489,6 +652,8 @@ describe("RemovalGuard", () => {
 				instances: [
 					held(SCRIPT, "ReplicatedStorage", "Other", "Alpha"),
 				],
+				others: [],
+				outside: [],
 				scripts: new Set(),
 			};
 
@@ -536,12 +701,223 @@ describe("RemovalGuard", () => {
 			expect(plan.operations).toHaveLength(2);
 		});
 
+		it.each([
+			["a route in its name", "src/Pets/Alpha@server.luau"],
+			["a folder script's name", "src/Alpha/init@server.luau"],
+			["a routing folder's name", "src/Alpha/server/init.luau"],
+		])(
+			"should keep a script Studio edited below the module whose file has %s",
+			async (_, file) => {
+				routed = { [file]: "ServerScriptService/Pets/Alpha" };
+				await fs.writeFile(abs(file), "-- other\nreturn 5\n");
+
+				const plan = await kept([remove(abs(file))]);
+
+				expect(plan.operations).toEqual([]);
+				expect(plan.unplaced).toEqual([
+					expect.objectContaining({
+						instance: "ReplicatedStorage/Holder/Alpha",
+					}),
+				]);
+			}
+		);
+
+		it("should give the script to the file with its source, not to a deleted one of its name", async () => {
+			const moved = "src/Hud/Alpha@server.luau";
+			routed = { [moved]: "ServerScriptService/Hud/Alpha" };
+			await fs.writeFile(abs(moved), SCRIPT);
+			await fs.writeFile(
+				abs("src/Gone/Alpha.luau"),
+				"-- deleted\nreturn 0\n"
+			);
+
+			const plan = await kept([
+				remove(abs("src/Gone/Alpha.luau")),
+				remove(abs(moved)),
+			]);
+
+			expect(plan.operations).toEqual([
+				remove(abs("src/Gone/Alpha.luau")),
+			]);
+		});
+
+		it("should remove a copy whose twin stays under a name that has a route", async () => {
+			const stays = "src/Hud/Alpha@server.luau";
+			const gone = "src/Pets/Alpha@server.luau";
+			routed = {
+				[stays]: "ServerScriptService/Hud/Alpha",
+				[gone]: "ServerScriptService/Pets/Alpha",
+			};
+			await fs.writeFile(abs(stays), SCRIPT);
+			await fs.writeFile(abs(gone), SCRIPT);
+			layout = {
+				instances: [
+					held(SCRIPT, "ServerScriptService", "Hud", "Alpha"),
+				],
+				others: [],
+				outside: [],
+				scripts: new Set(),
+			};
+
+			const plan = await kept([remove(abs(gone))], [abs(stays)]);
+
+			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should keep a copy whose twin the plan writes over", async () => {
+			const twin = "src/Hud/Alpha@server.luau";
+			const moved = "src/Pets/Alpha.luau";
+			routed = { [twin]: "ServerScriptService/Hud/Alpha" };
+			await fs.writeFile(abs(twin), SCRIPT);
+			await fs.writeFile(abs(moved), SCRIPT);
+
+			const plan = await kept(
+				[remove(abs(moved)), write(abs(twin), "return 22\n")],
+				[abs(twin)]
+			);
+
+			expect(plan.operations.map(({ kind }) => kind)).toEqual(["write"]);
+			expect(plan.unplaced).toHaveLength(1);
+		});
+
+		it("should keep every file an edited script may have been, when they share its name", async () => {
+			for (const folder of ["Pets", "Gone"])
+				await fs.writeFile(
+					abs(`src/${folder}/Alpha.luau`),
+					`-- ${folder}\nreturn 5\n`
+				);
+
+			const plan = await kept([
+				remove(abs("src/Gone/Alpha.luau")),
+				remove(abs("src/Pets/Alpha.luau")),
+			]);
+
+			expect(plan.operations).toEqual([]);
+			expect(plan.unplaced).toHaveLength(2);
+		});
+
 		it("should remove the file when the layout is unknown", async () => {
 			layout = undefined;
 
 			const plan = await kept([remove(abs("src/Pets/Alpha.luau"))]);
 
 			expect(plan.operations).toHaveLength(1);
+		});
+
+		it("should keep the code it can't account for when Rojo can't list the place, and say why", async () => {
+			unlisted = new Error("no");
+			const file = abs("src/Pets/Alpha.luau");
+			await fs.writeFile(abs("src/Pets/Data.json"), "[1]");
+			await fs.writeFile(abs("src/Pets/Note.txt"), "a note");
+			await fs.writeFile(abs("src/Pets/Moved.luau"), "return 3\n");
+
+			const plan = await kept([
+				remove(file, "ReplicatedStorage/Pets/Alpha"),
+				remove(abs("src/Pets/Data.json")),
+				remove(abs("src/Pets/Note.txt")),
+				remove(abs("src/Pets/Moved.luau")),
+				write(abs("src/Other/Moved.luau"), "return 3\n"),
+			]);
+
+			expect(
+				plan.operations
+					.filter(({ kind }) => kind === "remove")
+					.map(({ file: gone }) => gone)
+			).toEqual([abs("src/Pets/Note.txt"), abs("src/Pets/Moved.luau")]);
+			expect(plan.unplaced).toHaveLength(2);
+			expect(plan.unplaced[0]).toEqual({
+				instance: "ReplicatedStorage/Pets/Alpha",
+				reason: `Rojo couldn't list the scripts of the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${file} was kept. If you deleted it in Studio, delete the file too`,
+			});
+		});
+	});
+
+	describe("a script moved to a service outside the project", () => {
+		const file = abs("src/Pets/Alpha.luau");
+		const holding = (text: string, ...names: string[]) => {
+			layout = {
+				instances: [],
+				others: [],
+				outside: [{ names, bytes: bytes(text) }],
+				scripts: new Set(),
+			};
+		};
+
+		it("should say where its code went, and remove its file", async () => {
+			holding(SCRIPT, "ServerStorage", "Old", "Alpha");
+
+			const plan = await kept([remove(file)]);
+
+			expect(plan.operations).toEqual([remove(file)]);
+			expect(plan.unplaced).toEqual([
+				{
+					instance: "ServerStorage/Old/Alpha",
+					reason: `the project has nothing there, so ${file} is removed and the code is only in the place. To keep it, move it back or give ServerStorage a route, then run syncback again`,
+				},
+			]);
+		});
+
+		it("should say so of one edited there too", async () => {
+			holding(
+				"-- a module\nreturn { name = 'Beta' }\n",
+				"ServerStorage",
+				"Alpha"
+			);
+
+			expect((await kept([remove(file)])).unplaced).toHaveLength(1);
+		});
+
+		it("should say so beside a file it keeps", async () => {
+			holding(SCRIPT, "ServerStorage", "Alpha");
+			const beta = abs("src/Pets/Beta.luau");
+			await fs.writeFile(beta, "-- beta\nreturn 2\n");
+			place["src/PetsX/Beta.luau"] = "-- beta\nreturn 2\n";
+
+			const plan = await kept([remove(file), remove(beta)]);
+
+			expect(plan.operations).toEqual([remove(file)]);
+			expect(plan.unplaced).toHaveLength(2);
+		});
+
+		it.each([
+			[
+				"has another name",
+				() => holding(SCRIPT, "ServerStorage", "Beta"),
+				[],
+			],
+			[
+				"only shares the name",
+				() => holding("return 1\n", "ServerStorage", "Alpha"),
+				[],
+			],
+			[
+				"is too large to compare",
+				() => holding("x".repeat(1 << 21), "ServerStorage", "Alpha"),
+				[],
+			],
+			[
+				"is a copy of one written elsewhere",
+				() => holding(SCRIPT, "ServerStorage", "Alpha"),
+				[write(abs("src/Zoo/Alpha.server.luau"), "-- new\n")],
+			],
+		])(
+			"should say nothing when the script there %s",
+			async (_, given, writes) => {
+				given();
+
+				const plan = await kept([remove(file), ...writes]);
+
+				expect(plan.operations).toEqual([remove(file), ...writes]);
+				expect(plan.unplaced).toEqual([]);
+			}
+		);
+
+		it("should say nothing of a file that isn't a script", async () => {
+			const note = abs("src/Pets/Note.txt");
+			await fs.writeFile(note, "note\n");
+			holding("note\n", "ServerStorage", "Note");
+
+			expect((await kept([remove(note)])).unplaced).toEqual([]);
 		});
 	});
 

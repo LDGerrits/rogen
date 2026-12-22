@@ -1929,6 +1929,66 @@ describe("MirrorPlanner", () => {
 			);
 		});
 
+		it("should leave the init meta of a renamed feature's folder behind when Rojo writes its instance as a file", async () => {
+			const meta = '{"className":"RemoteEvent"}';
+			await fs.writeFile(abs("src/Shop/Server/Buy/init.meta.json"), meta);
+			await prepare(["src/Shop/Server/ShopService.luau"]);
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ServerScriptService/Store/ShopService.luau",
+					".rogen-syncback/mirror/ServerScriptService/Store/Buy.model.json"
+				);
+				return [];
+			};
+
+			const plan = await planned();
+
+			expect(plan.changes).toEqual(
+				expect.arrayContaining([
+					{
+						kind: "write",
+						file: abs("src/Store/Server/Buy.model.json"),
+					},
+					{ kind: "remove", file: abs("src/Shop") },
+				])
+			);
+			expect(plan.changes).toHaveLength(3);
+		});
+
+		it("should leave that init meta behind when the other side of the feature carries it", async () => {
+			const meta = '{"className":"RemoteEvent"}';
+			await fs.writeFile(abs("src/Shop/Client/Buy/init.meta.json"), meta);
+			await prepare([
+				"src/Shop/Server/ShopService.luau",
+				"src/Shop/Client/Hud.luau",
+			]);
+			const client =
+				".rogen-syncback/mirror/StarterPlayer/StarterPlayerScripts";
+			rojo.say = async () => {
+				await fs.delete(mirror("ServerScriptService", "Shop"), true);
+				await fs.delete(
+					mirror("StarterPlayer", "StarterPlayerScripts", "Shop"),
+					true
+				);
+				await writeFiles(
+					fs,
+					".rogen-syncback/mirror/ServerScriptService/Store/ShopService.luau",
+					`${client}/Store/Hud.luau`,
+					`${client}/Store/Buy.model.json`
+				);
+				return [];
+			};
+
+			const files = (await planned()).changes.map(({ file }) => file);
+
+			expect(files).toContain(abs("src/Store/Client/Buy.model.json"));
+			expect(files).not.toContain(
+				abs("src/Store/Client/Buy/init.meta.json")
+			);
+		});
+
 		it("should place a renamed feature by routing when an ignore glob names its new folder", async () => {
 			await prepare(["src/Shop/Server/ShopService.luau"], {
 				project: {

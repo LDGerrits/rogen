@@ -1,0 +1,41 @@
+$ rogen init
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 0
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  src/Shop/Server/Shop@Server.luau
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    server: Folder
+      Combat: Folder
+        Combat: ModuleScript  <- src/Combat/Server/Combat.luau
+      Pets: Folder
+        Pets: ModuleScript  <- src/Pets/Server/Pets.luau
+      Shop: Folder
+        Shop: ModuleScript  <- src/Shop/Server/Shop@Server.luau

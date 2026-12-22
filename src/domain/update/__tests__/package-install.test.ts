@@ -45,6 +45,11 @@ describe("PackageInstall", () => {
 				"Run bunx @ldgerrits/rogen@2.0.3 to use it.",
 			],
 			[
+				"bunx in Bun's cache",
+				"/home/me/.cache/.bun/install/cache/.bunx-1000/@ldgerrits/rogen@2.0.0/node_modules/@ldgerrits/rogen/dist",
+				"Run bunx @ldgerrits/rogen@2.0.3 to use it.",
+			],
+			[
 				"yarn dlx",
 				"/tmp/xfs-1a2b3c4d/dlx-4242/node_modules/@ldgerrits/rogen/dist",
 				"Run yarn dlx @ldgerrits/rogen@2.0.3 to use it.",
@@ -57,6 +62,16 @@ describe("PackageInstall", () => {
 			[
 				"a global pnpm install on Windows",
 				"C:\\Users\\me\\AppData\\Local\\pnpm\\global\\5\\node_modules\\@ldgerrits\\rogen\\dist",
+				"Update with: pnpm add -g @ldgerrits/rogen@2.0.3",
+			],
+			[
+				"a global pnpm install in pnpm's store",
+				"/home/me/.local/share/pnpm/store/v11/links/@ldgerrits/rogen/2.0.0/ea7b/node_modules/@ldgerrits/rogen/dist",
+				"Update with: pnpm add -g @ldgerrits/rogen@2.0.3",
+			],
+			[
+				"a global pnpm install in pnpm's store on Windows",
+				"C:\\Users\\me\\AppData\\Local\\pnpm\\store\\v11\\links\\@ldgerrits\\rogen\\2.0.0\\ea7b\\node_modules\\@ldgerrits\\rogen\\dist",
 				"Update with: pnpm add -g @ldgerrits/rogen@2.0.3",
 			],
 			[
@@ -231,15 +246,79 @@ describe("PackageInstall", () => {
 			).toBe("Update with: yarn add -D @ldgerrits/rogen@2.0.3");
 		});
 
-		it("should not take a project folder named like a runner's for one", async () => {
-			await writeManifest("/home/me/code/bunx-demo", devDependent);
+		it.each(["bunx-demo", "bunx-2"])(
+			"should not take a project folder named %s for a runner's",
+			async (name) => {
+				await writeManifest(`/home/me/code/${name}`, devDependent);
 
-			expect(
-				await adviceFor(
-					"/home/me/code/bunx-demo/node_modules/@ldgerrits/rogen/dist",
-					"/home/me/code/bunx-demo"
-				)
-			).toBe("Update with: npm i -D @ldgerrits/rogen@2.0.3");
+				expect(
+					await adviceFor(
+						`/home/me/code/${name}/node_modules/@ldgerrits/rogen/dist`,
+						`/home/me/code/${name}`
+					)
+				).toBe("Update with: npm i -D @ldgerrits/rogen@2.0.3");
+			}
+		);
+
+		describe("in pnpm's store", () => {
+			const STORED =
+				"/home/me/.local/share/pnpm/store/v11/links/@ldgerrits/rogen/2.0.0/ea7b/node_modules/@ldgerrits/rogen";
+
+			beforeEach(async () => {
+				await fs.writeFile(`${STORED}/dist/bundle.cjs`, "");
+				await writeManifest("/repo", {});
+				await fs.writeFile("/repo/pnpm-lock.yaml", "");
+				await fs.writeFile("/repo/pnpm-workspace.yaml", "");
+				await writeManifest("/repo/packages/game", devDependent);
+			});
+
+			it("should update the project that links to it", async () => {
+				await fs.createSymbolicLink(
+					STORED,
+					"/repo/packages/game/node_modules/@ldgerrits/rogen"
+				);
+
+				expect(
+					await adviceFor(`${STORED}/dist`, "/repo/packages/game/src")
+				).toBe("Update with: pnpm add -D @ldgerrits/rogen@2.0.3");
+			});
+
+			it("should update the global install when the project has another copy", async () => {
+				await fs.writeFile(
+					"/repo/packages/game/node_modules/@ldgerrits/rogen/package.json",
+					"{}"
+				);
+
+				expect(
+					await adviceFor(`${STORED}/dist`, "/repo/packages/game")
+				).toBe("Update with: pnpm add -g @ldgerrits/rogen@2.0.3");
+			});
+		});
+
+		describe("in Yarn's global cache", () => {
+			const CACHES = [
+				"/home/me/.yarn/berry/cache/@ldgerrits-rogen-npm-2.0.0-abc.zip/node_modules/@ldgerrits/rogen/dist",
+				"C:\\Users\\me\\AppData\\Local\\Yarn\\Berry\\cache\\@ldgerrits-rogen-npm-2.0.0-abc.zip\\node_modules\\@ldgerrits\\rogen\\dist",
+			];
+
+			it.each(CACHES)(
+				"should update the project it was run in, from %s",
+				async (cached) => {
+					await writeManifest("/repo/game", devDependent);
+
+					expect(await adviceFor(cached, "/repo/game/src")).toBe(
+						"Update with: yarn add -D @ldgerrits/rogen@2.0.3"
+					);
+				}
+			);
+
+			it("should leave a run outside any project that lists Rogen to the caller", async () => {
+				await writeManifest("/repo/game", {});
+
+				expect(
+					await adviceFor(CACHES[0], "/repo/game")
+				).toBeUndefined();
+			});
 		});
 
 		it.each([

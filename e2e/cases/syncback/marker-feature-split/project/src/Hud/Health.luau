@@ -1,0 +1,1 @@
+return { health = 100 }

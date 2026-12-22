@@ -1400,11 +1400,13 @@ Syncback also uses this warning for changes that it can't write:
 - a property set on a node that only routing made and no feature folder makes, because the `tree` has no node for it
 - a file the tree mounts at more than one node that was edited differently at two of them, or deleted at one while edited at another (Rogen writes the edit)
 - an instance that syncback couldn't place again, such as one Studio renamed or moved and that no folder of the project can take, whose old files syncback kept: the message names them, so check that the files still say what the place says, and delete them once you have placed the instance by hand
+- a script moved in Studio to a service the project has nothing in, such as `ServerStorage`: its file is removed, as in Rojo, and the message says where its code is in the place. Syncback can't see one moved to `Workspace`, into a model or a ScreenGui, or to a service whose children share a name
 - a change that Rojo itself can't sync back, such as a `.json` or `.toml` module, which Rojo skips, or a changed `.yaml` or `.yml` module, which makes Rojo's syncback fail
 
 ```
 warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: src/Inventory/server, lib/Inventory/server. (syncback.unplaced)
 warning: ServerScriptService/Inventory/Types was left out: the write would stop on src/Inventory/server/Types.lua (tree.instanceClash, like src/Inventory/server/Types.luau); rename it in Studio. (syncback.unplaced)
+warning: ServerStorage/Hit was left out: the project has nothing there, so src/Combat/server/Hit.luau is removed and the code is only in the place. To keep it, move it back or give ServerStorage a route, then run syncback again. (syncback.unplaced)
 ```
 
 Create the file where you want it, by hand, and run `rogen syncback` again. The other changes from the same run were written.
@@ -1546,3 +1548,21 @@ warning: v1 put this file in ReplicatedStorage/shared, v2 puts it in ServerScrip
 ```
 
 Move the file out of the routing folder, so that its own route places it. Or keep it where v2 puts it.
+
+A routing folder inside another one also changes the path when both go to the same place. v1 left out the names of both folders, and v2 leaves out only the outer one:
+
+```
+warning: v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, rename it to (Services). (legacy.outrankedRoute)
+```
+
+Put the folder's name in parentheses, as the message says, and v2 leaves it out too.
+
+### `legacy.initFolder` [#legacy-initfolder]
+
+Warning. Files that v1 kept beside an init script land somewhere else. v1 put a folder with an init script in one place, with everything inside it. In v2 an init script's route places only the script, and each other file goes by its own path. So `Prices.luau` beside `init.server.luau` went to `ServerScriptService` in v1, and goes to `ReplicatedStorage` in v2.
+
+```
+warning: v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau, but v2 puts Prices.luau in ReplicatedStorage/shared. To keep it whole, rename it to Shop@Server, and update paths through it. (legacy.initFolder)
+```
+
+Rename the folder as the message says. The route in a folder's name covers everything inside it, and the instance keeps its name. `init` makes this rename itself, unless the project is compiled or one of its files names a path through the folder, since the rename would break an import or a string require.

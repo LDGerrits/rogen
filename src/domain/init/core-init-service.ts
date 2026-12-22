@@ -621,7 +621,10 @@ export class CoreInitService implements InitService {
 		if (plan.isErr()) return err(new DiagnosticsError(plan.error));
 		const nested = await this.nestsDataModel(plan.value);
 		if (nested.isErr()) return nested;
-		const renamed = await this.withRouteSpellings(plan.value);
+		const renamed = await this.withRouteSpellings(
+			plan.value,
+			read.migrated?.from ?? []
+		);
 		const lifted = await this.withLiftChecked(renamed, read.lift);
 		if (lifted.isErr()) return lifted;
 		return ok(
@@ -656,7 +659,10 @@ export class CoreInitService implements InitService {
 		}
 	}
 
-	private async withRouteSpellings(plan: InitPlan): Promise<InitPlan> {
+	private async withRouteSpellings(
+		plan: InitPlan,
+		setAside: readonly string[]
+	): Promise<InitPlan> {
 		const failure = await this.writeCheckOf(plan);
 		if (failure.isErr() || !(failure.value instanceof DiagnosticsError))
 			return plan;
@@ -677,11 +683,13 @@ export class CoreInitService implements InitService {
 				});
 		if (renames.size === 0) return plan;
 		const depth = ({ from }: PlannedMove) => from.split("/").length;
+		const isSetAside = ({ from }: PlannedMove) => setAside.includes(from);
 		return {
 			...plan,
 			moves: [
+				...plan.moves.filter((move) => !isSetAside(move)),
 				...[...renames.values()].sort((a, b) => depth(b) - depth(a)),
-				...plan.moves,
+				...plan.moves.filter(isSetAside),
 			],
 		};
 	}

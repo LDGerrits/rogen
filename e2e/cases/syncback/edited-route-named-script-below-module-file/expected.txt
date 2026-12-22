@@ -1,0 +1,18 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerScriptService/Shop/ShopService/Prices was left out: its new parent ServerScriptService/Shop/ShopService is a module stored as a file, which Rojo can't give children, so its old file src/Prices/init@server.luau was kept. Make ServerScriptService/Shop/ShopService a folder module (a folder holding init.luau) in the source, then run syncback again. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Shop/ShopService/Sales was left out: its new parent ServerScriptService/Shop/ShopService is a module stored as a file, which Rojo can't give children, so its old file src/Shop/Sales@server.luau was kept. Make ServerScriptService/Shop/ShopService a folder module (a folder holding init.luau) in the source, then run syncback again. (syncback.unplaced)
+  Syncback changed nothing.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Prices: ModuleScript  <- src/Prices/init@server.luau
+    Shop: Folder
+      Sales: ModuleScript  <- src/Shop/Sales@server.luau
+      ShopService: ModuleScript  <- src/Shop/ShopService@server.luau

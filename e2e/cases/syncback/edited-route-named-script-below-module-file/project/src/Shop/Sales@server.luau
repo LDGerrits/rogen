@@ -1,0 +1,1 @@
+return { sales = 2 }

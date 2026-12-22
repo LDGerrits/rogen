@@ -16,6 +16,6 @@ Game: DataModel
     Bag: Folder
       Item: ModuleScript  <- src/Bag/Item@Server.luau
     Shop: Folder
-      Café: ModuleScript  <- src/Shop/Café@Server.luau
+      Café (old): ModuleScript  <- src/Shop/Café (old)@Server.luau
       Cart: ModuleScript  <- src/Shop/Cart@Server.luau
       Note: StringValue  <- src/Shop/Note@Server.txt

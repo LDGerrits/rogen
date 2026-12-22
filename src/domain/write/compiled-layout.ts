@@ -53,11 +53,12 @@ export class CompiledLayout {
 		private readonly scope: CompilerScope = CompilerScope.ALL
 	) {}
 
-	get initNames(): ReadonlySet<string> {
-		return new Set([
-			RojoFile.INIT_NAME,
-			...this.tools.flatMap(({ initName }) => initName ?? []),
-		]);
+	isInitName(name: string, file: RojoFile): boolean {
+		return (
+			name === RojoFile.INIT_NAME ||
+			((this.compiled.folder !== undefined || file.isTypeScript) &&
+				this.tools.some(({ initName }) => initName === name))
+		);
 	}
 
 	get metaReplacements(): MetaReplacement[] {

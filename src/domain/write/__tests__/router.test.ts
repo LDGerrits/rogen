@@ -937,6 +937,46 @@ describe("Router", () => {
 				]);
 			});
 
+			it("should name a plain Luau index as Rojo does, and read it as init only where a compiler writes it", async () => {
+				await write(
+					"src/Lib/index.lua",
+					"src/Net/index.server.luau",
+					"src/Net/Util.luau",
+					"src/server/index.luau"
+				);
+
+				expect(await placed()).toEqual([
+					"Lib/index.lua -> ReplicatedStorage/shared/Lib/index",
+					"Net/Util.luau -> ReplicatedStorage/shared/Net/Util",
+					"Net/index.server.luau -> ServerScriptService/Net/index",
+					"server/index.luau -> ServerScriptService/index",
+				]);
+
+				await fs.delete(abs("src/server/index.luau"));
+				expect(await placed({ compiledPath: abs("out") })).toEqual([
+					"Lib/index.lua -> ReplicatedStorage/shared/Lib",
+					"Net/Util.luau -> ReplicatedStorage/shared/Net/Util",
+					"Net/index.server.luau -> ServerScriptService/Net",
+				]);
+			});
+
+			it("should read index as init where a sync rule reads TypeScript without a compiled path", async () => {
+				await write("src/Lib/index.ts", "src/Lib/Util.ts");
+
+				expect(
+					await placed({
+						project: {
+							syncRules: [
+								{ pattern: "*.ts", use: "moduleScript" },
+							],
+						},
+					})
+				).toEqual([
+					"Lib/Util.ts -> ReplicatedStorage/shared/Lib/Util",
+					"Lib/index.ts -> ReplicatedStorage/shared/Lib",
+				]);
+			});
+
 			it("should not read a data file named init, or a name that starts with init, as an init script", async () => {
 				await write(
 					"src/Config/init.json",

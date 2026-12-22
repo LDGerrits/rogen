@@ -105,6 +105,24 @@ describe("PlanWriter", () => {
 		expect(await fs.isDirectory(at)).toBe(true);
 	});
 
+	it("should remove a file before it writes into a folder of its name, and put it back when that fails", async () => {
+		const marker = abs("src/Hud/@Server");
+		const inside = abs("src/Hud/@Server/.gitkeep");
+		await fs.writeFile(marker, "");
+		refuseWritesTo(inside);
+
+		await written(write(inside, ""), remove(marker));
+
+		expect(await fs.isFile(marker)).toBe(true);
+
+		fs = new MemoryFileSystemService();
+		await fs.writeFile(marker, "");
+
+		await written(write(inside, ""), remove(marker));
+
+		expect(await fs.isFile(inside)).toBe(true);
+	});
+
 	it("should write new files before it removes old ones", async () => {
 		const old = abs("src/Old.luau");
 		await fs.writeFile(old, "");
