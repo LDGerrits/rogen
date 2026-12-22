@@ -10,8 +10,6 @@ export interface FileChange {
 	readonly type: FileChangeType;
 	readonly path: string;
 	readonly fileType: FileType;
-	/** Whether an update put another file at the path. */
-	readonly replaced?: boolean;
 }
 
 export function normalizeFileChanges(

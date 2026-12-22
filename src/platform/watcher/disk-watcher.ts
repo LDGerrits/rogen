@@ -97,7 +97,6 @@ class WatchSession {
 	private readonly revived = new Set<string>();
 	/** Roots whose watch was closed here, and whether each is known to be gone. */
 	private readonly deadRoots = new Map<string, boolean>();
-	private readonly renamed = new Map<string, number>();
 	private readonly unreportedUntilWatched = new Map<
 		string,
 		{ fileType: FileType; handedBackAt: number; replaced: boolean }
@@ -112,7 +111,7 @@ class WatchSession {
 
 	constructor(
 		private readonly roots: readonly string[],
-		private readonly filter: WatchFilter,
+		filter: WatchFilter,
 		reportsUnreadable: readonly string[],
 		private readonly fire: (change: FileChange) => void,
 		@LogService private readonly logService: LogService
@@ -155,7 +154,6 @@ class WatchSession {
 					return;
 				}
 				this.recordDeleted(name, details.watchedPath);
-				this.reportReplaced(name, details.watchedPath);
 			}
 		);
 
@@ -220,7 +218,6 @@ class WatchSession {
 			this.reviveRoots();
 			this.reviveRefused();
 			this.reviveDeleted();
-			this.forgetRenamed();
 			this.reportNowWatched();
 		}, REVIVAL_INTERVAL_MS);
 		this.revival.unref();
@@ -298,29 +295,6 @@ class WatchSession {
 			!this.roots.includes(watchedPath)
 		)
 			this.deleted.add(watchedPath);
-	}
-
-	/**
-	 * inotify names a file twice in its folder when it is moved away or deleted
-	 * and then made anew, and once when another file is renamed over it.
-	 */
-	private reportReplaced(name: string, watchedPath: string): void {
-		if (!this.folders.has(toPosix(watchedPath))) return;
-		const target = path.join(watchedPath, name);
-		const now = Date.now();
-		if (!this.renamed.has(target)) {
-			this.renamed.set(target, now);
-			return;
-		}
-		this.renamed.delete(target);
-		if (this.filter.skips(target) || !statOf(target)?.isFile()) return;
-		this.fireEvent(FileChangeType.UPDATED, target, FileType.File, true);
-	}
-
-	private forgetRenamed(): void {
-		const oldest = Date.now() - REVIVAL_INTERVAL_MS;
-		for (const [target, at] of this.renamed)
-			if (at < oldest) this.renamed.delete(target);
 	}
 
 	private reviveDeleted(): void {
@@ -409,16 +383,10 @@ class WatchSession {
 	private fireEvent(
 		type: FileChangeType,
 		rawPath: string,
-		fileType: FileType,
-		replaced?: boolean
+		fileType: FileType
 	): void {
 		if (this.closed) return;
-		this.fire({
-			type,
-			path: toPosix(rawPath),
-			fileType,
-			...(replaced && { replaced }),
-		});
+		this.fire({ type, path: toPosix(rawPath), fileType });
 	}
 }
 

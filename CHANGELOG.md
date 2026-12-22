@@ -14,7 +14,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `serve` and the watch modes serve a mounted or compiled folder again after it is deleted and comes back, such as `out` or `dist` in a clean build.
 - On Windows, `serve` and the watch modes no longer keep a CPU core busy after a watched folder is deleted, such as by a clean build, `git clean` or a branch switch.
 - `serve` and the watch modes keep seeing new files after a folder is deleted and made again at once.
-- On Linux, `serve` picks up saves from editors that move the old file away, such as Vim.
 - `rogen init` keeps a v1 folder with an init script together, by renaming it to the `@` form, or warns when it can't.
 - `rogen init` migrates v1 projects whose places or folders spell a route differently, such as `Server` and `server`.
 - A Luau file named `index` is a module named `index`, as in Rojo. Projects with a `compiledPath`, such as roblox-ts, are unchanged.

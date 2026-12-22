@@ -309,66 +309,6 @@ describe("DiskWatcher", () => {
 			});
 		});
 
-		describeOnLinux("a file saved", () => {
-			let file: string;
-			let changes: FileChange[];
-			const replaced = () => changes.filter((c) => c.replaced);
-			const save = async (write: () => void) => {
-				write();
-				await waitFor(() =>
-					changes.some((c) => c.path === toPosix(file))
-				);
-				await new Promise((resolve) => setTimeout(resolve, 300));
-			};
-
-			beforeEach(async () => {
-				file = path.join(dir, "Cash@server.luau");
-				await fs.writeFile(file, "");
-				changes = [];
-				store.add(watcher.onDidChangeFile((c) => changes.push(...c)));
-				await watcher.watch([dir], { ignored: [/skipped/] });
-			});
-
-			it("should be reported replaced when the old one was moved away first", async () => {
-				await save(() => {
-					fsSync.renameSync(file, `${file}~`);
-					fsSync.writeFileSync(file, "return 1");
-					fsSync.rmSync(`${file}~`);
-				});
-
-				expect(replaced()).toEqual([
-					{
-						type: FileChangeType.UPDATED,
-						path: toPosix(file),
-						fileType: FileType.File,
-						replaced: true,
-					},
-				]);
-			});
-
-			it("should not be reported replaced when it is written in place or renamed over", async () => {
-				await save(() => fsSync.writeFileSync(file, "return 1"));
-				await save(() => {
-					fsSync.writeFileSync(`${file}.tmp`, "return 2");
-					fsSync.renameSync(`${file}.tmp`, file);
-				});
-
-				expect(replaced()).toEqual([]);
-			});
-
-			it("should not be reported replaced when it is ignored", async () => {
-				const skipped = path.join(dir, "skipped.luau");
-				await save(() => {
-					fsSync.writeFileSync(skipped, "");
-					fsSync.renameSync(skipped, `${skipped}~`);
-					fsSync.writeFileSync(skipped, "");
-					fsSync.writeFileSync(file, "return 1");
-				});
-
-				expect(replaced()).toEqual([]);
-			});
-		});
-
 		describeOnWindows("a watched folder deleted", () => {
 			// The test runner has work of its own now and then; an endless watch
 			// never leaves a quiet moment.
