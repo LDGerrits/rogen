@@ -1,12 +1,27 @@
 import { Sequencer } from "../../base/async.js";
-import { PathSet } from "../../base/path.js";
+import { PathSet, samePath, selfAndAncestors } from "../../base/path.js";
 import {
 	isError,
 	newDiagnostics,
 } from "../../platform/diagnostics/diagnostic.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../platform/file-system/file-changes.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
-import { LoadedConfig, isFailed, isWritten } from "../write/write.js";
+import {
+	LoadedConfig,
+	WrittenMount,
+	isFailed,
+	isWritten,
+} from "../write/write.js";
 import { RewriteReport } from "./watch-service.js";
+
+interface LostMount extends WrittenMount {
+	readonly isBack: boolean;
+	/** Whether a folder that holds it is back, which may be all that is said. */
+	readonly mayBeBack: boolean;
+}
 
 export class WatchedConfig {
 	private readonly rewrites = new Sequencer();
@@ -14,6 +29,9 @@ export class WatchedConfig {
 	private _latest: LoadedConfig | undefined;
 	private readFiles = new PathSet([]);
 	private readPaths: readonly string[] = [];
+	private mounts: readonly WrittenMount[] = [];
+	private gone = new Set<string>();
+	private back = new Set<string>();
 
 	reads(file: string): boolean {
 		return this.readFiles.has(file);
@@ -52,6 +70,55 @@ export class WatchedConfig {
 		return this.latest !== undefined && this.pending === 0 && !this.failing;
 	}
 
+	saw({ type, path, replaced }: FileChange): void {
+		if (type === FileChangeType.DELETED || replaced) this.gone.add(path);
+		if (type === FileChangeType.ADDED || replaced) this.back.add(path);
+	}
+
+	mountsAt(file: string): boolean {
+		return this.mounts.some(({ path }) => samePath(path, file));
+	}
+
+	// Rojo reads a mounted path that vanished and came back, or a mounted file
+	// that another file replaced, only when the project file is written again,
+	// even with the same content.
+	private get lostMounts(): LostMount[] {
+		if (this.gone.size === 0) return [];
+		const gone = new PathSet(this.gone);
+		const back = new PathSet(this.back);
+		const reaches = (paths: PathSet, mounted: string) =>
+			[...selfAndAncestors(mounted)].some((path) => paths.has(path));
+		return this.mounts
+			.filter(({ path }) => reaches(gone, path))
+			.map((mount) => ({
+				...mount,
+				isBack: back.has(mount.path),
+				mayBeBack: reaches(back, mount.path),
+			}));
+	}
+
+	mountReturned(): boolean {
+		if (this.stopped) return false;
+		const returned = this.lostMounts.some(({ mayBeBack }) => mayBeBack);
+		if (!returned) this.back.clear();
+		return returned;
+	}
+
+	/** Whether the write that begins puts back a mount that vanished. */
+	beginWrite(makesPlaceholders: boolean): boolean {
+		const lost = this.lostMounts.map((mount) => ({
+			...mount,
+			isMade: makesPlaceholders && mount.placeheld,
+		}));
+		this.gone = new Set(
+			lost
+				.filter(({ isBack, isMade }) => !isBack && !isMade)
+				.map(({ path }) => path)
+		);
+		this.back = new Set();
+		return lost.some(({ mayBeBack, isMade }) => mayBeBack || isMade);
+	}
+
 	rebase(config: ResolvedConfig): void {
 		if (this._latest && this._latest.config !== config)
 			this._latest = this._latest.withConfig(config);
@@ -74,6 +141,7 @@ export class WatchedConfig {
 			this.readFiles = new PathSet(outcome.readFiles);
 			this.readPaths = outcome.readFiles;
 		}
+		if (isWritten(outcome)) this.mounts = outcome.mounts;
 		return {
 			outcome,
 			unreported,

@@ -108,6 +108,7 @@ export class CoreWatchSession
 			this.watcher.onDidChangeFile((changes) => {
 				const compiled: FileChange[] = [];
 				const others: FileChange[] = [];
+				for (const change of changes) this.noteMounts(change);
 				for (const change of this.dropSourceUpdates(changes))
 					(this.plan.isCompiled(change.path)
 						? compiled
@@ -197,7 +198,11 @@ export class CoreWatchSession
 				(change.type !== FileChangeType.UPDATED ||
 					this.plan.isCompiled(change.path) ||
 					this.selection.reads(change.path) ||
-					watched.some((config) => config.reads(change.path)))
+					watched.some(
+						(config) =>
+							config.reads(change.path) ||
+							(change.replaced && config.mountsAt(change.path))
+					))
 		);
 	}
 
@@ -212,19 +217,33 @@ export class CoreWatchSession
 		);
 	}
 
+	private noteMounts(change: FileChange): void {
+		if (change.type === FileChangeType.UPDATED && !change.replaced) return;
+		for (const projectFile of [
+			...this.plan.projectsFor(change.path),
+			...this.plan.compiledFor(change.path),
+		])
+			this.watched.get(projectFile)?.saw(change);
+	}
+
 	private async rewrite(
 		watched: WatchedConfig,
 		projectFile: string,
-		force: boolean
+		force: boolean,
+		compiledPathChanged = false
 	): Promise<RewriteReport | undefined> {
 		if (!this.writeSet.configOf(projectFile)) return undefined;
+		const remounts = watched.beginWrite(!compiledPathChanged);
 		const report = watched.finished(
 			await this.writeService.rewrite(
 				this.writeSet,
 				projectFile,
 				this.listing,
-				watched.latest,
-				force || watched.stopped
+				compiledPathChanged ? undefined : watched.latest,
+				{
+					force: force || remounts || watched.stopped,
+					leavesCompiledPath: compiledPathChanged,
+				}
 			)
 		);
 		if (this.watchKey() !== this.activeWatch)
@@ -239,6 +258,8 @@ export class CoreWatchSession
 	): Promise<RewriteReport | undefined> {
 		const { latest } = watched;
 		if (!latest || !this.writeSet.configOf(projectFile)) return undefined;
+		if (watched.mountReturned())
+			return this.rewrite(watched, projectFile, false, true);
 		const outcome = await this.writeService.recheck(
 			this.writeSet,
 			projectFile,
