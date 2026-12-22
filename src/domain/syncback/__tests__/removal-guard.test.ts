@@ -852,7 +852,7 @@ describe("RemovalGuard", () => {
 			expect(plan.unplaced).toEqual([
 				{
 					instance: "ServerStorage/Old/Alpha",
-					reason: `the project has nothing in ServerStorage, so its old file ${file} is removed and its code stays only in the place. To keep it, move it back in Studio or give ServerStorage a route, then run syncback again`,
+					reason: `the project has nothing there, so ${file} is removed and the code is only in the place. To keep it, move it back or give ServerStorage a route, then run syncback again`,
 				},
 			]);
 		});

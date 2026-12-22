@@ -401,7 +401,7 @@ export class RemovalGuard {
 				? [
 						{
 							instance: instanceKey(names),
-							reason: `the project has nothing in ${names[0]}, so its old file ${toNative(file)} is removed and its code stays only in the place. To keep it, move it back in Studio or give ${names[0]} a route, then run syncback again`,
+							reason: `the project has nothing there, so ${toNative(file)} is removed and the code is only in the place. To keep it, move it back or give ${names[0]} a route, then run syncback again`,
 						},
 					]
 				: [];
