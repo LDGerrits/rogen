@@ -608,7 +608,7 @@ describe("MirrorWorkspace", () => {
 				["nothing where the disk does too", true, "failed"],
 				["it where the disk doesn't", false, "planned"],
 			])(
-				"should write %s, when the project has the other",
+				"should write %s, when it replaces the other",
 				async (_, isOnDisk, kind) => {
 					const config = await prepared([
 						"src/Inventory/Maß@Server.luau",
@@ -620,11 +620,28 @@ describe("MirrorWorkspace", () => {
 							(isOnDisk && file.endsWith("Mass.luau")) ||
 							exists(file)
 					);
-					rojo.say = async () => [`Writing ${root}/Mass.luau`];
+					rojo.say = async () => [
+						`Writing ${root}/Mass.luau`,
+						`Removing ${root}/Maß.luau`,
+					];
 
 					expect((await syncback(config)).kind).toBe(kind);
 				}
 			);
+
+			it("should write nothing when the project keeps the other, also where the disk tells them apart", async () => {
+				const config = await prepared([
+					"src/Inventory/Maß@Server.luau",
+					"src/Inventory/Bag@Server.luau",
+				]);
+				rojo.say = async () => [`Writing ${root}/Mass.luau`];
+
+				expect(failureOf(await syncback(config))).toMatchObject({
+					diagnostics: [
+						{ code: "syncback.unwritableName", message: reason },
+					],
+				});
+			});
 		});
 
 		it("should write nothing when Rojo would write a service of a route as a model", async () => {

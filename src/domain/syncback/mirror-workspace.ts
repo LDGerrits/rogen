@@ -5,7 +5,7 @@ import { ignoringGlob, literalGlob } from "../../base/glob.js";
 import { failureReason } from "../../base/errors.js";
 import { parse } from "../../base/jsonc.js";
 import { isObject, isSameJson } from "../../base/objects.js";
-import { toNative, toPosix } from "../../base/path.js";
+import { contains, toNative, toPosix } from "../../base/path.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
@@ -802,8 +802,10 @@ export class MirrorWorkspace {
 			spelled.set(foldedName(at), at);
 			if (other.toLowerCase() === at.toLowerCase()) continue;
 			const old = path.resolve(this.root, other);
+			const goes = [...removed].some((file) => contains(old, file));
 			if (
 				!made.has(old) &&
+				goes &&
 				!(await this.fileSystemService.exists(path.join(this.root, at)))
 			)
 				continue;
