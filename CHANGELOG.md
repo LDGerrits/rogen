@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- `rogen syncback` keeps a script you moved into a module stored as a file, also when the project mounts a folder such as `Packages` or the file is named like `Save@server.luau`. Models, values and tables are kept too, also when Rojo can't list the place.
+- `rogen syncback` keeps a script you moved into a module stored as a file, also when the project mounts a folder such as `Packages` or the file is named like `Save@server.luau`. Models, values and tables are kept too, also when Rojo can't list the place. An edited script below a value or table stored as a file keeps its file as well.
 - `rogen syncback` renames, moves and deletes a feature that has only an empty folder on one side, and an instance made only by an `init.meta.json`.
 - `rogen syncback` warns when you moved a script to where the project has nothing, such as `ServerStorage` or `StarterCharacterScripts`, before it removes the script's file, also when you renamed or edited the script.
 - `rogen syncback` handles names in any alphabet, and names with an apostrophe. It refuses two names that macOS takes for one, such as `Maß` and `Mass`, instead of losing a file.

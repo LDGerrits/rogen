@@ -583,6 +583,38 @@ describe("RemovalGuard", () => {
 			]);
 		});
 
+		it.each(["src/Holder.txt", "src/Holder.csv"])(
+			"should keep the file of an edited script below %s, and not speak of a module",
+			async (parent) => {
+				const file = abs("src/Pets/Alpha.luau");
+				delete place["src/Holder.luau"];
+				place[parent] = "Key,en\n";
+				layout = {
+					instances: [
+						held(
+							"edited\n",
+							"ReplicatedStorage",
+							"Holder",
+							"Alpha"
+						),
+					],
+					others: [],
+					outside: [],
+					scripts: new Set(),
+				};
+
+				const plan = await kept([remove(file)]);
+
+				expect(plan.operations).toEqual([]);
+				expect(plan.unplaced).toEqual([
+					{
+						instance: "ReplicatedStorage/Holder/Alpha",
+						reason: `its new parent ReplicatedStorage/Holder is a value or table stored as a file, which Rojo can't give children, so its old file ${file} was kept. Move it somewhere else in Studio, then run syncback again`,
+					},
+				]);
+			}
+		);
+
 		it("should keep the file of a folder module by its folder", async () => {
 			const file = abs("src/Pets/Alpha/init.luau");
 			await fs.writeFile(file, "return 1\n");

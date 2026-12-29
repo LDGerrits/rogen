@@ -52,6 +52,7 @@ interface Kept {
 interface InPlace {
 	readonly instance: string;
 	readonly parent?: string;
+	readonly isBelowValue?: boolean;
 	readonly isUncertain?: boolean;
 }
 
@@ -110,14 +111,19 @@ const scriptOf = ({ names, bytes }: PlaceLayout["instances"][number]) => ({
 	text: textOf(bytes),
 });
 
-function moduleAbove(
+/** What a file makes that Rojo can't give children, by instance. */
+type SingleFiles = ReadonlyMap<string, "module" | "value">;
+
+function singleFileAbove(
 	names: readonly string[],
 	scripts: ReadonlySet<string>,
-	modules: ReadonlySet<string>
+	singleFiles: SingleFiles
 ): string | undefined {
 	for (let depth = names.length - 1; depth > 0; depth--) {
 		const above = instanceKey(names.slice(0, depth));
-		if (scripts.has(above) && modules.has(above)) return above;
+		const kind = singleFiles.get(above);
+		if (kind === "value" || (kind === "module" && scripts.has(above)))
+			return above;
 	}
 	return undefined;
 }
@@ -132,7 +138,7 @@ class ScriptFiles {
 
 	constructor(
 		private readonly layout: PlaceLayout,
-		private readonly modules: ReadonlySet<string>,
+		private readonly singleFiles: SingleFiles,
 		private readonly unaccounted: Map<string, number>
 	) {
 		const scripts = layout.instances.map(scriptOf);
@@ -231,12 +237,15 @@ class ScriptFiles {
 	private placed(
 		found: Pick<Script, "names"> | undefined
 	): InPlace | undefined {
-		return (
-			found && {
-				instance: instanceKey(found.names),
-				parent: this.parentOf(found.names),
-			}
-		);
+		if (!found) return undefined;
+		const parent = this.parentOf(found.names);
+		return {
+			instance: instanceKey(found.names),
+			parent,
+			isBelowValue:
+				parent !== undefined &&
+				this.singleFiles.get(parent) === "value",
+		};
 	}
 
 	private exact(name: string, text: string): Script | undefined {
@@ -263,7 +272,7 @@ class ScriptFiles {
 	}
 
 	private parentOf(names: readonly string[]): string | undefined {
-		return moduleAbove(names, this.layout.scripts, this.modules);
+		return singleFileAbove(names, this.layout.scripts, this.singleFiles);
 	}
 }
 
@@ -597,12 +606,24 @@ export class RemovalGuard {
 					instance,
 					reason: `Rojo couldn't list the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${toNative(file)} was kept. If you deleted it in Studio, delete the file too`,
 				})),
-				...inScripts.map(([file, { instance, inPlace }]) => ({
-					instance,
-					reason: inPlace!.isUncertain
-						? `it may be the instance of ${toNative(file)}, moved: its parent ${inPlace!.parent} is a module stored as a file, which Rojo can't give children, so the file was kept. If it moved, make ${inPlace!.parent} a folder module (a folder holding init.luau) in the source, then run syncback again. If you deleted it in Studio, delete the file too`
-						: `its new parent ${inPlace!.parent} is a module stored as a file, which Rojo can't give children, so its old file ${toNative(file)} was kept. Make ${inPlace!.parent} a folder module (a folder holding init.luau) in the source, then run syncback again`,
-				})),
+				...inScripts.map(([file, { instance, inPlace }]) => {
+					const parent = inPlace!.parent;
+					const [what, advice] = inPlace!.isBelowValue
+						? [
+								"a value or table",
+								"move it somewhere else in Studio",
+							]
+						: [
+								"a module",
+								`make ${parent} a folder module (a folder holding init.luau) in the source`,
+							];
+					return {
+						instance,
+						reason: inPlace!.isUncertain
+							? `it may be the instance of ${toNative(file)}, moved: its parent ${parent} is ${what} stored as a file, which Rojo can't give children, so the file was kept. If it moved, ${advice}, then run syncback again. If you deleted it in Studio, delete the file too`
+							: `its new parent ${parent} is ${what} stored as a file, which Rojo can't give children, so its old file ${toNative(file)} was kept. ${advice[0].toUpperCase()}${advice.slice(1)}, then run syncback again`,
+					};
+				}),
 			],
 			grouped(
 				left
@@ -625,22 +646,21 @@ export class RemovalGuard {
 		signal: AbortSignal
 	): Promise<Result<ScriptFiles | undefined, Error>> {
 		const { syncRules } = workspace.request.project;
-		const modules = new Set<string>();
+		const singleFiles = new Map<string, "module" | "value">();
 		if (walked.isOk())
 			for (const { path: at, folder } of walked.value) {
 				const file = RojoFile.at(at, syncRules);
-				if (
-					!folder &&
-					!file.isInit &&
-					(file.kind === "script" || file.isDataModule)
-				)
-					modules.add(workspace.instanceAt(at));
+				if (folder || file.isInit) continue;
+				if (file.kind === "script" || file.isDataModule)
+					singleFiles.set(workspace.instanceAt(at), "module");
+				else if (file.isText || file.isCsv)
+					singleFiles.set(workspace.instanceAt(at), "value");
 			}
 		const read = await workspace.placeLayout(
 			signal,
 			(names, scripts) =>
 				removed.has(lastOf(names)) ||
-				moduleAbove(names, scripts, modules) !== undefined
+				singleFileAbove(names, scripts, singleFiles) !== undefined
 		);
 		if (read.isErr()) return read;
 		const layout = read.value;
@@ -659,7 +679,7 @@ export class RemovalGuard {
 				);
 		for (const { file, text } of surviving)
 			count(scriptKey(nameOf(file), text), -1);
-		return ok(new ScriptFiles(layout, modules, unaccounted));
+		return ok(new ScriptFiles(layout, singleFiles, unaccounted));
 	}
 
 	private async placeContent(
