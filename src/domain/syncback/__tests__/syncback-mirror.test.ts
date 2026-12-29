@@ -781,6 +781,54 @@ describe("SyncbackMirror", () => {
 			expect(mirror.holdsNode(["ReplicatedStorage"])).toBe(true);
 		});
 
+		it("should mount a node of the tree elsewhere when the service that holds it is mounted for the feature beside it", async () => {
+			const packages = { Packages: { $path: "Packages" } };
+			const mirror = await mirrorOf(
+				{
+					tree: {
+						...own,
+						ReplicatedStorage: {
+							...packages,
+							Shop: {
+								Buy: event,
+								$path: optional("src/Shop/Shared"),
+							},
+						},
+					},
+				},
+				[
+					placed(
+						"src/Shop/Shared/Prices.luau",
+						"ReplicatedStorage",
+						"Shop",
+						"Prices"
+					),
+				],
+				[
+					"/repo/src/Shop/Buy",
+					"/repo/src/Shop/Shared",
+					"/repo/Packages",
+				],
+				meta,
+				{ ...own, ReplicatedStorage: packages },
+				[],
+				[
+					{
+						folder: onDisk("/repo/src/Shop/Buy"),
+						instancePath: remote,
+					},
+				]
+			);
+
+			expect(mirror.file.tree.ReplicatedStorage).toMatchObject({
+				$path: `${ROOT}/ReplicatedStorage`,
+				Packages: { $path: `${ROOT}/~kept/0` },
+			});
+			expect(mirror.entries.map((entry) => entry.mirror)).not.toContain(
+				"ReplicatedStorage/Packages"
+			);
+		});
+
 		it.each<[string, object, Parameters<typeof mirrored>[1]]>([
 			[
 				"the folder routes it",

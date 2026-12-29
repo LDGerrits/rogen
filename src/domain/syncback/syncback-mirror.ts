@@ -368,22 +368,27 @@ class MirrorWalk {
 	): Promise<boolean> {
 		let moved = false;
 		const children = await Promise.all(
-			childNodes(node).map(
-				async ([name, child]) =>
-					[
-						name,
-						child,
-						folder === undefined
-							? KEPT_NODE
-							: await this.classify(name, child, instancePath),
-					] as const
-			)
+			childNodes(node).map(async ([name, child]) => {
+				const placement =
+					folder === undefined
+						? KEPT_NODE
+						: await this.classify(name, child, instancePath);
+				const dissolves =
+					folder !== undefined &&
+					placement.kind === "kept" &&
+					isSafeName(name) &&
+					(await this.dissolves(child, [...instancePath, name]));
+				return [name, child, placement, dissolves] as const;
+			})
 		);
 		const mounts =
 			folder !== undefined &&
 			(mounted ||
-				children.some(([, , placement]) => placement.kind !== "kept"));
-		for (const [name, child, placement] of children) {
+				children.some(
+					([, , placement, dissolves]) =>
+						placement.kind !== "kept" || dissolves
+				));
+		for (const [name, child, placement, dissolves] of children) {
 			const here = [...instancePath, name];
 			const at =
 				folder !== undefined && isSafeName(name)
@@ -411,7 +416,7 @@ class MirrorWalk {
 						this.treeFolders.set(at, here);
 					break;
 				case "kept":
-					if (await this.dissolves(child, here)) {
+					if (dissolves) {
 						await this.keep(child, here, at);
 						break;
 					}
