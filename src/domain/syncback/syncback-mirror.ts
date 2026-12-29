@@ -30,6 +30,16 @@ const isSafeName = (name: string): boolean =>
 	PLAIN_NAME.test(name) && name === name.normalize("NFC");
 
 /**
+ * The same for each name that macOS takes for one, such as `Maß` and `Mass`.
+ * Upper case alone would join `ı` with `i`, which it tells apart.
+ */
+export const foldedName = (name: string): string =>
+	name
+		.split("ı")
+		.map((part) => part.toLowerCase().toUpperCase().normalize("NFC"))
+		.join("ı");
+
+/**
  * The sync rule Rojo's syncback stops on: it can't write a script it reads as a
  * legacy LocalScript.
  */
@@ -286,15 +296,26 @@ export class SyncbackMirror {
 			: undefined;
 	}
 
+	/** The files that the mirror, or a folder of it, would hold under one name. */
 	get clashes(): string[][] {
-		const byPath = new Map<string, MirrorEntry[]>();
-		for (const entry of this.entries) {
-			const key = entry.mirror.toLowerCase();
-			byPath.set(key, [...(byPath.get(key) ?? []), entry]);
-		}
-		return [...byPath.values()]
-			.filter((entries) => entries.length > 1)
-			.map((entries) => entries.map(({ target }) => target));
+		const spelled = new Map<
+			string,
+			MirrorEntry & { readonly at: string }
+		>();
+		const clashes: string[][] = [];
+		for (const entry of this.entries)
+			for (
+				let at = entry.mirror;
+				at !== ".";
+				at = path.posix.dirname(at)
+			) {
+				const key = foldedName(at);
+				const other = spelled.get(key);
+				if (!other) spelled.set(key, { ...entry, at });
+				else if (other.at !== at || other.mirror === entry.mirror)
+					clashes.push([other.target, entry.target]);
+			}
+		return clashes;
 	}
 }
 

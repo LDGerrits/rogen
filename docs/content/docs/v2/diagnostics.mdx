@@ -1369,7 +1369,7 @@ Rogen syncs the files it placed through a mirror, so it can remove them, except 
 
 ### `syncback.unwritableName` [#syncback-unwritablename]
 
-Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (an empty name, `CON`, `a:b`, a trailing dot, a name too long for the file system). Syncback stops before it changes anything.
+Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (an empty name, `CON`, `a:b`, a trailing dot, a name too long for the file system). Names that differ only in letter case count as shared, and so do names that macOS takes for one, such as `Maß` and `Mass`. Syncback stops before it changes anything.
 
 ```
 error: ServerScriptService holds two instances named Bag, which Rojo can't write as files. Rename one in Studio, then run syncback again. (syncback.unwritableName)

@@ -139,18 +139,31 @@ describe("MirrorWorkspace", () => {
 		expect(failureOf(await syncback(config))).toBe(failure);
 	});
 
-	it("should refuse files whose instances differ only in letter case", async () => {
-		const config = await prepared([
+	it.each([
+		[
 			"src/Inventory/Bag@Server.luau",
 			"src/Inventory/bag@Server.luau",
-		]);
+			"differ only in letter case",
+		],
+		[
+			"src/Inventory/Mass@Server.luau",
+			"src/Inventory/Maß@Server.luau",
+			"macOS takes for one name",
+		],
+	])(
+		"should refuse %s beside %s, whose instances %s",
+		async (first, second) => {
+			const config = await prepared([first, second]);
 
-		const opened = await workspaceOpenerOf(fakes()).open(requestOf(config));
+			const opened = await workspaceOpenerOf(fakes()).open(
+				requestOf(config)
+			);
 
-		expect((opened as ResultError<Error>).error.message).toBe(
-			`${abs("src/Inventory/Bag@Server.luau")} and ${abs("src/Inventory/bag@Server.luau")} make instances whose names differ only in letter case, which syncback can't tell apart on every system. Rename one of them, then run syncback again.`
-		);
-	});
+			expect((opened as ResultError<Error>).error.message).toBe(
+				`${abs(first)} and ${abs(second)} make instances whose names are the same on a system that ignores letter case, so syncback can't tell them apart there. Rename one of them, then run syncback again.`
+			);
+		}
+	);
 
 	it("should take its own source path as the one no other config of the folder reads, skipping a config that never loaded", async () => {
 		const config = await prepared(
@@ -542,6 +555,51 @@ describe("MirrorWorkspace", () => {
 				);
 			}
 		);
+
+		describe("that macOS takes for the name of another", () => {
+			const reason =
+				"macOS takes ServerScriptService/Inventory/Mass and ServerScriptService/Inventory/Maß for one name, so they can't both have a file. Rename one in Studio, then run syncback again.";
+
+			it("should write nothing when the place holds both", async () => {
+				const config = await prepared([
+					"src/Inventory/Bag@Server.luau",
+				]);
+				rojo.say = async () => [
+					`Writing ${root}/Maß/Bag.luau`,
+					`Writing ${root}/Maß`,
+					`Writing ${root}/Mass/Bag.luau`,
+					`Writing ${root}/Mass`,
+				];
+
+				expect(failureOf(await syncback(config))).toMatchObject({
+					diagnostics: [
+						{ code: "syncback.unwritableName", message: reason },
+					],
+				});
+			});
+
+			it.each([
+				["nothing where the disk does too", true, "failed"],
+				["it where the disk doesn't", false, "planned"],
+			])(
+				"should write %s, when the project has the other",
+				async (_, isOnDisk, kind) => {
+					const config = await prepared([
+						"src/Inventory/Maß@Server.luau",
+						"src/Inventory/Bag@Server.luau",
+					]);
+					const exists = fs.exists.bind(fs);
+					jest.spyOn(fs, "exists").mockImplementation(
+						async (file) =>
+							(isOnDisk && file.endsWith("Mass.luau")) ||
+							exists(file)
+					);
+					rojo.say = async () => [`Writing ${root}/Mass.luau`];
+
+					expect((await syncback(config)).kind).toBe(kind);
+				}
+			);
+		});
 
 		it("should let a model through that stands for the folder of a route", async () => {
 			const config = await prepared([
