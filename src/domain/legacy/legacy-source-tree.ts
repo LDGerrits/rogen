@@ -63,20 +63,26 @@ export interface OutrankedPath {
 	readonly after: string;
 }
 
+interface Route {
+	readonly outer: string;
+	readonly deepest: string;
+}
+
 interface Flags {
 	readonly structure: boolean;
 	readonly verbatim: boolean;
 	readonly tagged: boolean;
-	readonly outer?: string;
-	readonly deepest?: string;
+	readonly inFeature: boolean;
+	readonly route?: Route;
 	readonly inner: readonly string[];
 }
 
 const routedBy = (flags: Flags, word: string): Flags => ({
 	...flags,
-	outer: flags.outer ?? word,
-	deepest: word,
+	route: { outer: flags.route?.outer ?? word, deepest: word },
 });
+
+const unwrapped = (name: string) => name.replace(/^\((.*)\)$/, "$1");
 
 export class LegacySourceTree {
 	readonly used = new Set<string>();
@@ -99,7 +105,8 @@ export class LegacySourceTree {
 		private readonly knownTags: ReadonlySet<string>,
 		private readonly verbatim: boolean,
 		private readonly keyOf: (keyword: string) => string,
-		private readonly targetOf: (keyword: string) => string
+		private readonly targetOf: (keyword: string) => string,
+		private readonly contentsOf: (folder: string) => Promise<string[]>
 	) {}
 
 	noteName(keyword: string, file: string, folderName?: string): void {
@@ -119,6 +126,7 @@ export class LegacySourceTree {
 				structure: false,
 				verbatim: this.verbatim,
 				tagged: false,
+				inFeature: false,
 				inner: [],
 			});
 		return this;
@@ -164,7 +172,7 @@ export class LegacySourceTree {
 		}
 		for (const [name, type] of entries) {
 			if (!isDirectoryType(type)) continue;
-			const spelled = name.replace(/^\((.*)\)$/, "$1");
+			const spelled = unwrapped(name);
 			const word = spelled.toLowerCase();
 			const routes = !flags.structure && this.keywords.has(word);
 			const within = this.relative(path.join(folder, name));
@@ -173,10 +181,11 @@ export class LegacySourceTree {
 				this.noteName(word, within, spelled);
 			}
 			const staysNamed =
-				routes && flags.outer !== undefined && spelled === name;
+				routes && flags.route !== undefined && spelled === name;
 			await this.walk(path.join(folder, name), {
 				...(routes ? routedBy(flags, word) : flags),
 				tagged: flags.tagged || this.knownTags.has(word),
+				inFeature: flags.inFeature || (!routes && spelled === name),
 				inner: staysNamed ? [...flags.inner, within] : flags.inner,
 			});
 		}
@@ -199,35 +208,26 @@ export class LegacySourceTree {
 		);
 		if (others.length > 0) return;
 		const at = this.relative(folder);
-		const governed = flags.outer !== undefined;
-		if (governed) this.compare(at, "folder", flags, keyword);
-		else if (this.sourceRoots.has(at) || /^[(^]|@/.test(path.basename(at)))
+		const name = path.posix.basename(at);
+		const { route, inFeature } = flags;
+		const isInvisible = unwrapped(name) !== name;
+		if (route) {
+			this.compare(at, "folder", flags, keyword);
+		} else if (
+			this.sourceRoots.has(at) ||
+			name.includes("@") ||
+			(isInvisible && !inFeature)
+		)
 			return;
-		else if (keyword !== undefined) this.used.add(keyword);
+		if (keyword !== undefined) this.used.add(keyword);
+		const decides = keyword ?? route?.deepest;
 		this.initFolders.push({
 			folder: at,
 			init: inits[0],
-			...(keyword !== undefined && { keyword }),
-			governed,
-			files: governed ? [] : await this.sourcesIn(folder),
+			...(decides !== undefined && { keyword: decides }),
+			...(route && { outer: route.outer }),
+			contents: await this.contentsOf(folder),
 		});
-	}
-
-	private async sourcesIn(folder: string, within = ""): Promise<string[]> {
-		const listing = await tryWithAsync(() =>
-			this.files.readDirectory(path.join(folder, within))
-		);
-		const found: string[] = [];
-		for (const [name, type] of [...listing.unwrapOr([])].sort(([a], [b]) =>
-			a.localeCompare(b)
-		)) {
-			const at = path.posix.join(within, name);
-			if (isDirectoryType(type))
-				found.push(...(await this.sourcesIn(folder, at)));
-			else if (isSource(name) && !name.endsWith(META_SUFFIX))
-				found.push(at);
-		}
-		return found;
 	}
 
 	private isTagged(stem: string): boolean {
@@ -283,19 +283,18 @@ export class LegacySourceTree {
 	private compare(
 		at: string,
 		kind: OutrankedPath["kind"],
-		flags: Flags,
+		{ route, inner }: Flags,
 		named?: string
 	): void {
-		const before = named ?? flags.deepest;
-		const after = flags.outer ?? named;
-		if (before === undefined || after === undefined) return;
-		const [v1, v2] = [this.targetOf(before), this.targetOf(after)];
+		if (!route) return;
+		const before = named ?? route.deepest;
+		const [v1, v2] = [this.targetOf(before), this.targetOf(route.outer)];
 		if (v1 !== v2) {
 			this.outranked.push({ at, kind, before: v1, after: v2 });
 			return;
 		}
 		if (kind === "file" && path.posix.basename(at).startsWith("^")) return;
-		for (const folder of flags.inner)
+		for (const folder of inner)
 			this.innerFolders.set(folder, { folder, holdsInit: folder === at });
 	}
 
@@ -323,13 +322,10 @@ export class LegacySourceTree {
 		this.used.add(affix.keyword);
 		if (ROJO_SUFFIXES.has(affix.written.toLowerCase()) && isScript(name))
 			return;
+		const outer = flags.route?.outer;
 		const key = this.keyOf(affix.keyword);
-		const governed =
-			flags.outer !== undefined && this.keyOf(flags.outer) !== key;
-		if (
-			governed &&
-			this.targetOf(flags.outer!) !== this.targetOf(affix.keyword)
-		)
+		const governed = outer !== undefined && this.keyOf(outer) !== key;
+		if (governed && this.targetOf(outer) !== this.targetOf(affix.keyword))
 			return;
 		this.noteName(affix.keyword, file);
 		const renamed = `${hoisted ? "^" : ""}${flags.verbatim ? bare : affix.stripped}${governed ? "" : `@${key}`}`;

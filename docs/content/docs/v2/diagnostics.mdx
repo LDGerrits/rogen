@@ -1566,3 +1566,26 @@ warning: v1 kept this folder together in ServerScriptService/server, since it ho
 ```
 
 Rename the folder as the message says. The route in a folder's name covers everything inside it, and the instance keeps its name. `init` makes this rename itself, unless the project is compiled or one of its files names a path through the folder, since the rename would break an import or a string require.
+
+Some names change in any folder with an init script, also in one with a route. v1 left them alone there. v2 leaves a folder in parentheses out of the path, puts a name that starts with `^` straight at its route's target, and reads `@Server` in a name as a route:
+
+```
+warning: v1 kept this folder together in ReplicatedStorage/shared, since it holds init.luau, but v2 leaves (ui) out of the path of (ui)/Button.luau. To keep it whole, mount it with a $path node in the tree. (legacy.initFolder)
+```
+
+Rojo reads a mounted folder as it is, so mount it where v1 had it:
+
+```json title="default.rogen.json"
+{
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"shared": {
+				"Menu": { "$path": "src/Menu" }
+			}
+		}
+	}
+}
+```
+
+A feature folder on the way there needs `"$className": "Folder"` when no route puts a file in it. In a project with a `compiledPath`, mount the compiled folder, such as `dist/Menu`, and add `src/Menu` to `globIgnorePaths`. Or take the parentheses, the `^` or the `@` part out of the name, and update the paths to it.

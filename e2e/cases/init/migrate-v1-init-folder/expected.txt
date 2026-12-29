@@ -15,6 +15,9 @@ written:
   src/Comm@Shared/init.luau
   src/Shop@server/Prices.luau
   src/Shop@server/init.server.luau
+  src/Trade@server/Buy/init.meta.json
+  src/Trade@server/Items/.gitkeep
+  src/Trade@server/init.server.luau
 
 default.rogen.json:
 {
@@ -47,3 +50,6 @@ project: DataModel
         Combat: ModuleScript  <- src/Combat/server/Combat.luau
       Shop: Script  <- src/Shop@server/init.server.luau
         Prices: ModuleScript  <- src/Shop@server/Prices.luau
+      Trade: Script  <- src/Trade@server/init.server.luau
+        Buy: RemoteEvent
+        Items: Folder

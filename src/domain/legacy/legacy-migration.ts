@@ -1,7 +1,8 @@
 import path from "path";
+import { escapedGlobPrefix, withGlobBody } from "../../base/glob.js";
 import { stringifyJson } from "../../base/json.js";
 import { parse } from "../../base/jsonc.js";
-import { containsPosix } from "../../base/path.js";
+import { containsPosix, outermostDirs, toPosix } from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import { joinedBriefly, joinedWithAnd, plural } from "../../base/strings.js";
 import {
@@ -20,6 +21,7 @@ import {
 } from "../config/config.js";
 import { DeclaredKeys } from "../config/declared-keys.js";
 import { isSupportedService } from "../roblox/supported-services.js";
+import { SyncRules } from "../rojo/sync-rules.js";
 import {
 	MigratedConfig,
 	MigratedProject,
@@ -27,7 +29,12 @@ import {
 	ProjectMigration,
 } from "../init/project-migration.js";
 import { LegacyConfig } from "./legacy-config.js";
-import { LegacyInitFolder, foldersInPaths } from "./legacy-init-folder.js";
+import {
+	LegacyInitFolder,
+	contentsOf,
+	foldersInPaths,
+	withRoute,
+} from "./legacy-init-folder.js";
 import { LayoutSettings, LegacyKeywords } from "./legacy-keywords.js";
 import { LegacyMode, LegacySettings } from "./legacy-settings.js";
 import { LegacyMarker, LegacySourceTree } from "./legacy-source-tree.js";
@@ -42,10 +49,24 @@ const LISTED_SHOWN = 5;
 
 const ALWAYS_ROUTED = ["server", "client", "shared"];
 
+const TOOL_MADE = [
+	"sourcemap.json",
+	"Packages",
+	"ServerPackages",
+	"DevPackages",
+	"roblox_packages",
+	"roblox_server_packages",
+];
+
 const isObject = (value: unknown): value is Fields =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
 const posix = (file: string) => file.split(path.sep).join("/");
+
+const strings = (value: unknown): string[] =>
+	Array.isArray(value)
+		? value.filter((item): item is string => typeof item === "string")
+		: [];
 
 interface FoundConfig {
 	readonly file: string;
@@ -380,14 +401,18 @@ class Migration {
 		return path.join(this.folder, file);
 	}
 
-	private async outputsThere(): Promise<string[]> {
-		const outputs = [
+	private get outputs(): string[] {
+		return [
 			...new Set(
 				this.found.flatMap(({ modes }) =>
 					modes.map(({ output }) => posix(path.normalize(output)))
 				)
 			),
 		];
+	}
+
+	private async outputsThere(): Promise<string[]> {
+		const { outputs } = this;
 		const there = await Promise.all(
 			outputs.map((output) =>
 				this.files.exists(path.join(this.folder, output))
@@ -422,62 +447,83 @@ class Migration {
 		const initFolders = tree.initFolders.map(
 			(found) => new LegacyInitFolder(found, routes)
 		);
-		for (const { folder, key, strays } of initFolders)
-			if (key !== undefined && strays.length > 0)
-				tree.noteName(key, folder);
+		for (const { folder, key, isSplit } of initFolders)
+			if (key !== undefined && isSplit) tree.noteName(key, folder);
 		return { ...read, names: tree.names, initFolders };
 	}
 
 	private async keepInitFoldersTogether(): Promise<void> {
 		const apart = new Map(
 			this.initFolders
-				.filter(({ at }) => at.strays.length > 0)
+				.filter(({ at }) => at.isSplit || at.losesNames)
 				.map((found) => [found.at.folder, found])
 		);
 		if (apart.size === 0) return;
 		const compiled = this.configs.some(
 			({ config }) => config.compiledPath !== undefined
 		);
-		const inPaths = await foldersInPaths(
-			this.files,
-			this.folder,
-			[...apart.keys()],
-			new Set([
-				"sourcemap.json",
+		const absolute = (file: string) => path.resolve(this.folder, file);
+		const inPaths = await foldersInPaths(this.files, [...apart.keys()], {
+			texts: this.configs.map(({ config }) =>
+				stringifyJson({ ...config, routes: undefined })
+			),
+			dirs: outermostDirs([
+				this.folder,
 				...this.found.flatMap(({ settings }) =>
-					settings.modes.map(({ output }) =>
-						posix(path.normalize(output))
-					)
+					settings.source.map(absolute)
 				),
-			])
-		);
+			]),
+			skipped: new Set([...TOOL_MADE, ...this.outputs].map(absolute)),
+		});
 		for (const [folder, { at, key }] of apart) {
-			const to = `${folder}@${key}`;
+			const to = withRoute(folder, `${key}`);
 			const agreed = this.initFolders.every(
 				(other) => other.at.folder !== folder || other.key === key
 			);
 			const taken = await this.files.exists(path.join(this.folder, to));
-			if (
+			const renamed =
+				at.isSplit &&
 				key !== undefined &&
 				agreed &&
 				!taken &&
 				!compiled &&
 				at.isLuau &&
-				!inPaths.has(folder)
-			)
-				this.folderRenames.push({ from: folder, to });
-			else this.warnings.push(at.warning(this.resource(folder), key));
+				!inPaths.has(folder);
+			if (renamed) this.folderRenames.push({ from: folder, to });
+			if (!renamed || at.losesNames)
+				this.warnings.push(
+					at.warning(
+						this.resource(renamed ? to : folder),
+						key,
+						renamed
+					)
+				);
 		}
 	}
 
 	private sourceTree(
 		{
-			found: { settings },
+			found: { settings, project },
 			keywords,
 			layout,
 		}: Pick<SourceRead, "found" | "keywords" | "layout">,
 		keyOf: (word: string) => string
 	): Promise<LegacySourceTree> {
+		const root = toPosix(this.folder);
+		const syncRules = SyncRules.following(
+			SyncRules.read(
+				Array.isArray(project.syncRules) ? project.syncRules : []
+			).rules,
+			root
+		);
+		const ignored = [
+			...strings(project.globIgnorePaths),
+			...settings.globIgnorePaths,
+		].map((glob) =>
+			withGlobBody(glob, (body) =>
+				path.posix.join(escapedGlobPrefix(root), body)
+			)
+		);
 		return new LegacySourceTree(
 			this.files,
 			this.folder,
@@ -485,7 +531,8 @@ class Migration {
 			settings.knownTags,
 			settings.verbatim,
 			keyOf,
-			(word) => keywords.targetOf(word, layout)
+			(word) => keywords.targetOf(word, layout),
+			(folder) => contentsOf(this.files, folder, syncRules, ignored)
 		).scan(settings.source);
 	}
 
@@ -656,11 +703,7 @@ class Migration {
 		} = project as Fields & { globIgnorePaths?: unknown };
 		const globIgnorePaths = [
 			...new Set([
-				...(Array.isArray(projectIgnores)
-					? projectIgnores.filter(
-							(glob): glob is string => typeof glob === "string"
-						)
-					: []),
+				...strings(projectIgnores),
 				...settings.globIgnorePaths,
 				...mode.globIgnorePaths,
 			]),

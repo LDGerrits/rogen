@@ -1,0 +1,43 @@
+$ rogen init
+exit 0
+stdout: (not shown)
+stderr:
+  src/Menu@Client - warning: v1 kept this folder together in StarterPlayer/StarterPlayerScripts/client, since it holds init.client.luau, but v2 leaves (ui) out of the path of (ui)/Button.luau. To keep it whole, mount it with a $path node in the tree. (legacy.initFolder)
+
+$ rogen check
+exit 0
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  src/Menu@Client/(ui)/Button.luau
+  src/Menu@Client/^Open.luau
+  src/Menu@Client/init.client.luau
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "Server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      client: Folder
+        Menu: LocalScript  <- src/Menu@Client/init.client.luau
+          Button: ModuleScript  <- src/Menu@Client/(ui)/Button.luau
+        Open: ModuleScript  <- src/Menu@Client/^Open.luau

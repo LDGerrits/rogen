@@ -1,0 +1,1 @@
+local buy = script.Buy
