@@ -19,7 +19,12 @@ import { RojoFile } from "../rojo/rojo.js";
 import { SyncRules } from "../rojo/sync-rules.js";
 import { AddedPath } from "./added-instances.js";
 import { MirrorPlan, Operation } from "./mirror-plan.js";
-import { Copied, MirrorWorkspace, PlaceLayout } from "./mirror-workspace.js";
+import {
+	Copied,
+	MirrorWorkspace,
+	PlaceLayout,
+	classNameOf,
+} from "./mirror-workspace.js";
 import { GITKEEP } from "./syncback-layout.js";
 
 const CR = 13;
@@ -47,6 +52,7 @@ interface Kept {
 interface InPlace {
 	readonly instance: string;
 	readonly parent?: string;
+	readonly isUncertain?: boolean;
 }
 
 /** What a file holds, however its lines end; Rojo writes a script's as `\n`. */
@@ -69,6 +75,20 @@ const linesOf = (text: string) =>
 		.filter((line) => line !== "");
 
 type PlaceScript = PlaceLayout["instances"][number];
+
+const lastOf = (names: readonly string[]) => names[names.length - 1];
+
+function moduleAbove(
+	names: readonly string[],
+	scripts: ReadonlySet<string>,
+	modules: ReadonlySet<string>
+): string | undefined {
+	for (let depth = names.length - 1; depth > 0; depth--) {
+		const above = instanceKey(names.slice(0, depth));
+		if (scripts.has(above) && modules.has(above)) return above;
+	}
+	return undefined;
+}
 
 class ScriptFiles {
 	private readonly used = new Set<PlaceScript>();
@@ -93,27 +113,37 @@ class ScriptFiles {
 	outside(name: string, text: string): readonly string[] | undefined {
 		const lines = linesOf(text);
 		return this.layout.outside.find(({ names, bytes }) => {
-			if (names[names.length - 1] !== name) return false;
+			if (lastOf(names) !== name) return false;
 			const held = new Set(linesOf(textOf(bytes) ?? ""));
 			const shared = lines.filter((line) => held.has(line));
 			return shared.length * 2 >= lines.length;
 		})?.names;
 	}
 
-	/** Rojo writes a table as `.csv` and nothing else as one. */
-	other(name: string, { isCsv, isText }: RojoFile): InPlace | undefined {
-		const alike = this.layout.others.filter(({ names, file }) => {
-			const written = new RojoFile(file, SyncRules.DEFAULT);
-			return (
-				names[names.length - 1] === name &&
-				(isCsv ? written.isCsv : !isText || !written.isCsv) &&
-				!this.layout.scripts.has(instanceKey(names)) &&
-				this.parentOf(names) !== undefined
-			);
-		});
-		const found = alike.find((other) => !this.namedOthers.has(other));
-		if (found) this.namedOthers.add(found);
-		return this.placed(found ?? alike[0]);
+	/**
+	 * Rojo writes a table as `.csv`, a StringValue as `.txt`, and most other
+	 * classes as an `.rbxm`, which doesn't say which.
+	 */
+	other(name: string, source: RojoFile, bytes: Uint8Array) {
+		const className = classNameOf(source, bytes);
+		const alike = this.layout.others.filter(
+			(other) =>
+				lastOf(other.names) === name &&
+				(other.className === undefined
+					? !source.isCsv && !source.isText
+					: className === undefined ||
+						className === other.className) &&
+				!this.layout.scripts.has(instanceKey(other.names)) &&
+				this.parentOf(other.names) !== undefined
+		);
+		const free = alike.filter((other) => !this.namedOthers.has(other));
+		const found = free[0] ?? alike[0];
+		if (!found) return undefined;
+		this.namedOthers.add(found);
+		return {
+			...this.placed(found)!,
+			isUncertain: className === undefined || !found.className,
+		};
 	}
 
 	private placed(
@@ -133,7 +163,7 @@ class ScriptFiles {
 		const found = this.layout.instances.find(
 			(script) =>
 				!this.used.has(script) &&
-				script.names[script.names.length - 1] === name &&
+				lastOf(script.names) === name &&
 				textOf(script.bytes) === text
 		);
 		if (left <= 0 || !found) return undefined;
@@ -149,7 +179,7 @@ class ScriptFiles {
 				this.parentOf(script.names) !== undefined
 		);
 		const alike = [
-			...unfiled.filter(({ names }) => names[names.length - 1] === name),
+			...unfiled.filter(({ names }) => lastOf(names) === name),
 			...unfiled.filter(({ bytes }) => textOf(bytes) === text),
 		];
 		const found = alike.find((script) => !this.named.has(script));
@@ -158,12 +188,7 @@ class ScriptFiles {
 	}
 
 	private parentOf(names: readonly string[]): string | undefined {
-		for (let depth = names.length - 1; depth > 0; depth--) {
-			const above = instanceKey(names.slice(0, depth));
-			if (this.layout.scripts.has(above) && this.modules.has(above))
-				return above;
-		}
-		return undefined;
+		return moduleAbove(names, this.layout.scripts, this.modules);
 	}
 }
 
@@ -298,6 +323,10 @@ export class RemovalGuard {
 				);
 			return movedFolders.get(folder)!;
 		};
+		const removedName = (file: string) =>
+			RojoFile.isInitMeta(path.basename(file))
+				? path.basename(path.dirname(file))
+				: nameOf(file);
 		let spare: Map<string, number> | undefined;
 		let scriptFiles: Result<ScriptFiles | undefined, Error> | undefined;
 		const listed = async () =>
@@ -306,6 +335,7 @@ export class RemovalGuard {
 				workspace,
 				await copiesOf(),
 				walked,
+				new Set(found.map(({ entry }) => removedName(entry.file))),
 				signal
 			));
 		const kept = new Map<string, Kept>();
@@ -355,7 +385,7 @@ export class RemovalGuard {
 				} else {
 					inPlace = files.value?.holding(nameOf(file), text);
 					stays = inPlace !== undefined;
-					if (!stays) changed.push(entry);
+					if (!stays && isCode(file)) changed.push(entry);
 				}
 			}
 			if (!stays && isOther(entry)) {
@@ -377,14 +407,13 @@ export class RemovalGuard {
 					[file, known?.changed(nameOf(file), text!)] as const
 			),
 			...others.map(
-				({ file }) =>
+				({ file, text = "" }) =>
 					[
 						file,
 						known?.other(
-							RojoFile.isInitMeta(path.basename(file))
-								? path.basename(path.dirname(file))
-								: nameOf(file),
-							RojoFile.at(toPosix(file), syncRules)
+							removedName(file),
+							RojoFile.at(toPosix(file), syncRules),
+							Buffer.from(text, "latin1")
 						),
 					] as const
 			),
@@ -470,7 +499,9 @@ export class RemovalGuard {
 				})),
 				...inScripts.map(([file, { instance, inPlace }]) => ({
 					instance,
-					reason: `its new parent ${inPlace!.parent} is a module stored as a file, which Rojo can't give children, so its old file ${toNative(file)} was kept. Make ${inPlace!.parent} a folder module (a folder holding init.luau) in the source, then run syncback again`,
+					reason: inPlace!.isUncertain
+						? `it may be the instance of ${toNative(file)}, moved: its parent ${inPlace!.parent} is a module stored as a file, which Rojo can't give children, so the file was kept. If it moved, make ${inPlace!.parent} a folder module (a folder holding init.luau) in the source, then run syncback again. If you deleted it in Studio, delete the file too`
+						: `its new parent ${inPlace!.parent} is a module stored as a file, which Rojo can't give children, so its old file ${toNative(file)} was kept. Make ${inPlace!.parent} a folder module (a folder holding init.luau) in the source, then run syncback again`,
 				})),
 			],
 			grouped(
@@ -490,27 +521,10 @@ export class RemovalGuard {
 		workspace: MirrorWorkspace,
 		surviving: readonly SurvivingCopy[],
 		walked: Result<AddedPath[], Error>,
+		removed: ReadonlySet<string>,
 		signal: AbortSignal
 	): Promise<Result<ScriptFiles | undefined, Error>> {
-		const read = await workspace.placeLayout(signal);
-		if (read.isErr()) return read;
-		const layout = read.value;
-		if (!layout) return ok(undefined);
 		const { syncRules } = workspace.request.project;
-		const nameOf = namesOf(workspace);
-		const unaccounted = new Map<string, number>();
-		const count = (key: string, by: number) =>
-			unaccounted.set(key, (unaccounted.get(key) ?? 0) + by);
-		for (const { names, bytes } of layout.instances)
-			count(scriptKey(names[names.length - 1], textOf(bytes)), 1);
-		for (const operation of plan.operations)
-			if (operation.kind === "write")
-				count(
-					scriptKey(nameOf(operation.file), textOf(operation.bytes)),
-					-1
-				);
-		for (const { file, text } of surviving)
-			count(scriptKey(nameOf(file), text), -1);
 		const modules = new Set<string>();
 		if (walked.isOk())
 			for (const { path: at, folder } of walked.value) {
@@ -522,6 +536,29 @@ export class RemovalGuard {
 				)
 					modules.add(workspace.instanceAt(at));
 			}
+		const read = await workspace.placeLayout(
+			signal,
+			(names, scripts) =>
+				removed.has(lastOf(names)) ||
+				moduleAbove(names, scripts, modules) !== undefined
+		);
+		if (read.isErr()) return read;
+		const layout = read.value;
+		if (!layout) return ok(undefined);
+		const nameOf = namesOf(workspace);
+		const unaccounted = new Map<string, number>();
+		const count = (key: string, by: number) =>
+			unaccounted.set(key, (unaccounted.get(key) ?? 0) + by);
+		for (const { names, bytes } of layout.instances)
+			count(scriptKey(lastOf(names), textOf(bytes)), 1);
+		for (const operation of plan.operations)
+			if (operation.kind === "write")
+				count(
+					scriptKey(nameOf(operation.file), textOf(operation.bytes)),
+					-1
+				);
+		for (const { file, text } of surviving)
+			count(scriptKey(nameOf(file), text), -1);
 		return ok(new ScriptFiles(layout, modules, unaccounted));
 	}
 

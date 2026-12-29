@@ -217,6 +217,36 @@ describe("RojoSyncback", () => {
 			).toEqual({ parent: "Mike's", child: "Tom's Stuff" });
 		});
 
+		it.each([
+			[
+				"The child 'Bag' of 'Tom's Stuff' is duplicated in the place file.",
+				["Tom's Stuff"],
+			],
+			[
+				"The child 'StarterPack' of Instance 'Game' is present only in a project file,",
+				["StarterPack"],
+			],
+			[
+				"Failed to syncback ServerStorage/Kit because Instance has children with duplicate name (case may not exactly match):",
+				["ServerStorage", "Kit"],
+			],
+			["Failed to syncback ServerStorage/a:b", ["ServerStorage", "a:b"]],
+			[
+				"Failed to syncback  because name 'Tree 1/2' is not legal to write to the file system",
+				[],
+			],
+		])("should find where Rojo failed in: %s", (said, at) => {
+			expect(RojoSyncback.failedAt(saying(said))).toEqual(at);
+		});
+
+		it("should find no place in an error that isn't Rojo's", () => {
+			expect(
+				RojoSyncback.failedAt(
+					new Error("Failed to syncback ServerStorage/a:b")
+				)
+			).toEqual([]);
+		});
+
 		it("should name the two instances of one name Rojo can't write", async () => {
 			const failure = new DiagnosticsError([
 				{

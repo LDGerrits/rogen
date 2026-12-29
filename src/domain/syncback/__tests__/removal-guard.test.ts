@@ -54,9 +54,28 @@ describe("RemovalGuard", () => {
 							}))
 						),
 			read: async (at: string) => bytes(place[at]),
-			placeLayout: async (): Promise<
-				Result<PlaceLayout | undefined, Error>
-			> => (unlisted ? err(unlisted) : ok(layout)),
+			placeLayout: async (
+				_signal: AbortSignal,
+				isWanted: Parameters<MirrorWorkspace["placeLayout"]>[1]
+			): Promise<Result<PlaceLayout | undefined, Error>> => {
+				if (unlisted) return err(unlisted);
+				if (!layout) return ok(undefined);
+				const { instances, others, scripts, outside } = layout;
+				const isRead =
+					outside.length > 0 ||
+					[...instances, ...others].some(({ names }) =>
+						isWanted(names, scripts)
+					);
+				return ok(
+					isRead
+						? layout
+						: {
+								...layout,
+								instances: [],
+								others: others.map(({ names }) => ({ names })),
+							}
+				);
+			},
 			instanceAt: (at: string) =>
 				at
 					.replace(/^src\//, "ReplicatedStorage/")
@@ -337,22 +356,25 @@ describe("RemovalGuard", () => {
 	});
 
 	describe("an instance other than a script, below a module stored as a file", () => {
-		const below = (file: string, ...names: string[]) => ({
+		const below = (className: string | undefined, ...names: string[]) => ({
 			names: ["ReplicatedStorage", "Holder", ...names],
-			file,
+			className,
 		});
 		const reason = (file: string) =>
 			`its new parent ReplicatedStorage/Holder is a module stored as a file, which Rojo can't give children, so its old file ${file} was kept. Make ReplicatedStorage/Holder a folder module (a folder holding init.luau) in the source, then run syncback again`;
+		const unsureReason = (file: string) =>
+			`it may be the instance of ${file}, moved: its parent ReplicatedStorage/Holder is a module stored as a file, which Rojo can't give children, so the file was kept. If it moved, make ReplicatedStorage/Holder a folder module (a folder holding init.luau) in the source, then run syncback again. If you deleted it in Studio, delete the file too`;
 
 		beforeEach(async () => {
 			place["src/Holder.luau"] = "return {}\n";
 			layout = {
 				instances: [],
 				others: [
-					below("Note.txt", "Note"),
-					below("Part.rbxm", "Data", "Part"),
-					below("Buy.model.json", "Buy"),
-					below("init.csv", "Words"),
+					below("StringValue", "Note"),
+					below(undefined, "Data", "Part"),
+					below("Sound", "Buy"),
+					below("Sound", "Click"),
+					below("LocalizationTable", "Words"),
 				],
 				outside: [],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
@@ -360,13 +382,16 @@ describe("RemovalGuard", () => {
 			await fs.writeFile(abs("src/Pets/Note.txt"), "hello");
 			await fs.writeFile(abs("src/Pets/Part.rbxm"), "part");
 			await fs.writeFile(abs("src/Pets/Buy/init.meta.json"), "{}");
+			await fs.writeFile(
+				abs("src/Pets/Click.model.json"),
+				'{"className":"Sound"}'
+			);
 			await fs.writeFile(abs("src/Pets/Words.csv"), "Key,Source");
 		});
 
 		it.each([
 			["src/Pets/Note.txt", "Note"],
-			["src/Pets/Part.rbxm", "Data/Part"],
-			["src/Pets/Buy/init.meta.json", "Buy"],
+			["src/Pets/Click.model.json", "Click"],
 			["src/Pets/Words.csv", "Words"],
 		])("should keep the old file %s", async (source, name) => {
 			const plan = await kept([remove(abs(source))]);
@@ -381,14 +406,41 @@ describe("RemovalGuard", () => {
 		});
 
 		it.each([
-			["src/Pets/Words.csv", "Words.txt"],
-			["src/Pets/Words.csv", "Words.rbxm"],
-			["src/Pets/Words.txt", "Words.csv"],
+			["src/Pets/Part.rbxm", "Data/Part"],
+			["src/Pets/Buy/init.meta.json", "Buy"],
+			["src/Pets/Part.model.json", "Data/Part"],
 		])(
-			"should remove %s when Rojo writes the instance of its name as %s",
-			async (source, file) => {
-				await fs.writeFile(abs(source), "words");
-				layout = { ...layout!, others: [below(file, "Words")] };
+			"should keep %s too, and say that it may have moved, when a file doesn't tell the class",
+			async (source, name) => {
+				await fs.writeFile(
+					abs("src/Pets/Part.model.json"),
+					'{"ClassName":"Part"}'
+				);
+
+				const plan = await kept([remove(abs(source))]);
+
+				expect(plan.operations).toEqual([]);
+				expect(plan.unplaced).toEqual([
+					{
+						instance: `ReplicatedStorage/Holder/${name}`,
+						reason: unsureReason(abs(source)),
+					},
+				]);
+			}
+		);
+
+		it.each([
+			["src/Pets/Words.csv", "StringValue"],
+			["src/Pets/Words.csv", undefined],
+			["src/Pets/Words.txt", "LocalizationTable"],
+			["src/Pets/Words.txt", undefined],
+			["src/Pets/Words.model.json", "Sound"],
+			["src/Pets/Words/init.meta.json", "Sound"],
+		])(
+			"should remove %s when the instance of its name is another, with the class %s",
+			async (source, className) => {
+				await fs.writeFile(abs(source), '{"className":"Part"}');
+				layout = { ...layout!, others: [below(className, "Words")] };
 
 				const plan = await kept([remove(abs(source))]);
 
@@ -412,8 +464,8 @@ describe("RemovalGuard", () => {
 			layout = {
 				instances: [],
 				others: [
-					below("Note.txt", "Note"),
-					below("Note.txt", "Data", "Note"),
+					below("StringValue", "Note"),
+					below("StringValue", "Data", "Note"),
 				],
 				outside: [],
 				scripts: new Set(["ReplicatedStorage/Holder"]),
@@ -451,7 +503,7 @@ describe("RemovalGuard", () => {
 			async (source, names) => {
 				layout = {
 					instances: [],
-					others: [{ names, file: "Any.rbxm" }],
+					others: [{ names, className: "StringValue" }],
 					outside: [],
 					scripts: new Set(["ReplicatedStorage/Holder"]),
 				};
@@ -604,6 +656,16 @@ describe("RemovalGuard", () => {
 				]);
 			}
 		);
+
+		it("should remove a file that isn't a script when only its name is the same", async () => {
+			const file = abs("src/Pets/Alpha.model.json");
+			await fs.writeFile(file, '{"className":"Part"}');
+
+			const plan = await kept([remove(file)]);
+
+			expect(plan.operations).toHaveLength(1);
+			expect(plan.unplaced).toEqual([]);
+		});
 
 		it("should remove the file of another name", async () => {
 			const plan = await kept([remove(abs("src/Pets/Beta.luau"))]);
