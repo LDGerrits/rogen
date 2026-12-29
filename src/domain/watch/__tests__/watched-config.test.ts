@@ -10,9 +10,14 @@ import {
 	WrittenMount,
 } from "../../write/write.js";
 import { configOf } from "../../write/__tests__/fixtures.js";
+import { MountPlaces } from "../mount-places.js";
 import { WatchedConfig } from "../watched-config.js";
 
 describe("WatchedConfig", () => {
+	const watchedConfig = () =>
+		new WatchedConfig(
+			new MountPlaces({ identityOf: () => undefined }, () => true)
+		);
 	const summary = {
 		roots: [],
 		routes: [],
@@ -32,7 +37,7 @@ describe("WatchedConfig", () => {
 		);
 
 	it("should know what its latest write read, whatever the form of a path", () => {
-		const watched = new WatchedConfig();
+		const watched = watchedConfig();
 		watched.finished(written(["C:\\repo\\src\\init.meta.json"]));
 
 		expect(watched.reads("C:/repo/src/init.meta.json")).toBe(true);
@@ -40,7 +45,7 @@ describe("WatchedConfig", () => {
 	});
 
 	it("should find a mount back when the folder that holds it is", () => {
-		const watched = new WatchedConfig();
+		const watched = watchedConfig();
 		const folder = path.resolve("/repo/src/Shop");
 		const saw = (type: FileChangeType) =>
 			watched.saw({
@@ -65,11 +70,11 @@ describe("WatchedConfig", () => {
 	});
 
 	it("should not know what it reads before its first write", () => {
-		expect(new WatchedConfig().readsKnown).toBe(false);
+		expect(watchedConfig().readsKnown).toBe(false);
 	});
 
 	it("should know what it reads only when no rewrite is queued and the latest did not fail", async () => {
-		const watched = new WatchedConfig();
+		const watched = watchedConfig();
 		const gate = new DeferredPromise<void>();
 		const queued = watched.queue(async () => {
 			await gate.p;
@@ -85,7 +90,7 @@ describe("WatchedConfig", () => {
 	});
 
 	it("should run queued rewrites one at a time, in order", async () => {
-		const watched = new WatchedConfig();
+		const watched = watchedConfig();
 		const order: number[] = [];
 
 		await Promise.all([
@@ -102,7 +107,7 @@ describe("WatchedConfig", () => {
 	});
 
 	it("should call a warning fixed when one of its code now names another file", () => {
-		const watched = new WatchedConfig();
+		const watched = watchedConfig();
 		const warned = (resource: string) =>
 			new WrittenConfig(
 				configOf(),
