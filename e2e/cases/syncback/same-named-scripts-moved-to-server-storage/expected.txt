@@ -1,0 +1,24 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Shop/Server/.gitkeep
+  Removing src/Combat/Server/Config.luau
+  Removing src/Combat/Server/Hit.luau
+  Removing src/Shop/Server/Config.luau
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerStorage/B/Config was left out: the project has nothing there, so src/Combat/Server/Config.luau is removed and the code is only in the place. To keep it, move it back or give ServerStorage a route, then run syncback again. (syncback.unplaced)
+  default.rogen.json - warning: ServerStorage/HitOld was left out: the project has nothing there, so src/Combat/Server/Hit.luau is removed and the code is only in the place. To keep it, move it back or give ServerStorage a route, then run syncback again. (syncback.unplaced)
+  default.rogen.json - warning: ServerStorage/A/Config was left out: the project has nothing there, so src/Shop/Server/Config.luau is removed and the code is only in the place. To keep it, move it back or give ServerStorage a route, then run syncback again. (syncback.unplaced)
+  Syncback wrote 4 changes.
+
+written:
+  default.project.json
+  src/Shop/Server/.gitkeep
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Stay: ModuleScript  <- src/Combat/Server/Stay.luau
+    Shop: Folder

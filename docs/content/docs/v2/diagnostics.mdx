@@ -1400,7 +1400,7 @@ Syncback also uses this warning for changes that it can't write:
 - a property set on a node that only routing made and no feature folder makes, because the `tree` has no node for it
 - a file the tree mounts at more than one node that was edited differently at two of them, or deleted at one while edited at another (Rogen writes the edit)
 - an instance that syncback couldn't place again, such as one Studio renamed or moved and that no folder of the project can take, whose old files syncback kept: the message names them, so check that the files still say what the place says, and delete them once you have placed the instance by hand
-- a script moved in Studio to a service the project has nothing in, such as `ServerStorage`: its file is removed, as in Rojo, and the message says where its code is in the place. Syncback can't see one moved to `Workspace`, into a model or a ScreenGui, or to a service whose children share a name
+- a script moved in Studio to where the project has nothing, such as `ServerStorage`: its file is removed, as in Rojo, and the message says where its code is in the place, or which script there looks like it when the code changed too. Syncback can't see one moved to `Workspace`, into a model or a ScreenGui, or beside instances that share a name or have one no file can have
 - a change that Rojo itself can't sync back, such as a `.json` or `.toml` module, which Rojo skips, or a changed `.yaml` or `.yml` module, which makes Rojo's syncback fail
 
 ```
