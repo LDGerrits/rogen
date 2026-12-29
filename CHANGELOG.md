@@ -6,22 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Changed
-- A Luau file named `index` is an ordinary module, as in Rojo. Only
-  roblox-ts's `index.ts` and `index.tsx` still become their folder.
-
 ### Fixed
-- `rogen syncback` keeps the file of a script you moved into a module, and
-  warns when a script leaves the project.
-- `rogen syncback` works with names in any alphabet, and with features that
-  have an empty folder on one side.
-- `rogen serve` picks up a folder that was deleted and came back, such as
-  `dist` or `Packages`.
-- `rogen serve` no longer keeps a CPU core busy on Windows after a folder is
-  deleted.
-- `rogen init` keeps a v1 folder with an init script together, or says how to.
-- `rogen where` recognizes ignored files in mounted folders.
-- The update notice names the right command for pnpm 11, Yarn and `bunx`.
+- `rogen syncback` keeps scripts you moved into a module, warns when one
+  leaves the project, and works with names in any alphabet.
+- `rogen serve` picks up a deleted folder when it comes back, and no longer
+  keeps a CPU core busy on Windows.
+- `rogen init` keeps a v1 folder with an init script together.
+- A Luau file named `index` is an ordinary module, as in Rojo.
+- `rogen where` recognizes ignored files in mounted folders, and the update
+  notice names the right command for pnpm 11, Yarn and `bunx`.
 
 ## [2.0.0] - 2026-12-20
 
