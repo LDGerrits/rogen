@@ -26,6 +26,7 @@ export class CoreUpdateService implements UpdateService {
 
 	constructor(
 		private readonly installDir: string,
+		script: string,
 		now: () => number = Date.now,
 		@InstantiationService instantiationService: InstantiationService,
 		@ProductService private readonly productService: ProductService,
@@ -47,6 +48,7 @@ export class CoreUpdateService implements UpdateService {
 		this.packageInstall = instantiationService.createInstance(
 			PackageInstall,
 			installDir,
+			script,
 			environmentService.cwd
 		);
 	}

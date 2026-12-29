@@ -13,13 +13,14 @@ const RUNNERS: readonly (readonly [RegExp, string])[] = [
 ];
 
 const GLOBAL_INSTALLS: readonly (readonly [RegExp, string])[] = [
-	[/[\\/]pnpm[\\/]global[\\/]\d+[\\/]/i, "pnpm add -g"],
+	[/[\\/]pnpm[\\/]global[\\/]v?\d+[\\/]/i, "pnpm add -g"],
 	[/[\\/]yarn[\\/](?:data[\\/])?global[\\/]/i, "yarn global add"],
 	[/[\\/]\.bun[\\/]install[\\/]global[\\/]/, "bun add -g"],
 ];
 
 // Since pnpm 11 a global install is a link into the store, and with
-// enableGlobalVirtualStore a project's is too.
+// enableGlobalVirtualStore a project's is too. Only pnpm 11's dlx runs the
+// script in the store itself.
 const PNPM_STORE = /[\\/]v\d+[\\/]links[\\/]@ldgerrits[\\/]rogen[\\/]/i;
 
 // Yarn Plug'n'Play runs packages from the archives in this cache, which every
@@ -56,6 +57,7 @@ interface Manifest {
 export class PackageInstall {
 	constructor(
 		private readonly installDir: string,
+		private readonly script: string,
 		private readonly cwd: string,
 		@FileSystemService
 		private readonly fileSystemService: FileSystemService
@@ -64,7 +66,7 @@ export class PackageInstall {
 	async advice(version: string): Promise<string | undefined> {
 		const spec = `${PACKAGE_NAME}@${version}`;
 		const runner = RUNNERS.find(([folder]) => folder.test(this.installDir));
-		if (runner) return `Run ${runner[1]} ${spec} to use it.`;
+		if (runner) return runningWith(runner[1], spec);
 		const global = GLOBAL_INSTALLS.find(([folder]) =>
 			folder.test(this.installDir)
 		);
@@ -72,8 +74,9 @@ export class PackageInstall {
 		const above = foldersUpTo(this.cwd, path.parse(this.cwd).root);
 		if (PNPM_STORE.test(this.installDir)) {
 			const project = await this.linkingFrom(above);
-			return project
-				? this.addingTo(project, "pnpm", spec)
+			if (project) return this.addingTo(project, "pnpm", spec);
+			return PNPM_STORE.test(this.script)
+				? runningWith("pnpm dlx", spec)
 				: `Update with: pnpm add -g ${spec}`;
 		}
 		if (YARN_CACHE.test(this.installDir)) {
@@ -189,6 +192,10 @@ export class PackageInstall {
 			return { folder, fields: {} };
 		}
 	}
+}
+
+function runningWith(runner: string, spec: string): string {
+	return `Run ${runner} ${spec} to use it.`;
 }
 
 function samePath(a: string, b: string): boolean {

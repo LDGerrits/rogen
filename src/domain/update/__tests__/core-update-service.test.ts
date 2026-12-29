@@ -67,6 +67,7 @@ describe("CoreUpdateService", () => {
 		).createInstance(
 			CoreUpdateService,
 			options.installDir ?? "/home/me/.rokit/tool-storage/rogen/dist",
+			"/home/me/.rokit/bin/rogen",
 			() => clock
 		);
 	};

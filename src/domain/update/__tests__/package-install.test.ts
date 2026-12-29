@@ -12,9 +12,13 @@ describe("PackageInstall", () => {
 		fs = new MemoryFileSystemService();
 	});
 
-	const adviceFor = (installDir: string, cwd = "/repo/game") =>
+	const adviceFor = (
+		installDir: string,
+		cwd = "/repo/game",
+		script = "/home/me/bin/rogen"
+	) =>
 		instantiationOf([FileSystemService, fs])
-			.createInstance(PackageInstall, installDir, cwd)
+			.createInstance(PackageInstall, installDir, script, cwd)
 			.advice("2.0.3");
 
 	const writeManifest = (folder: string, fields: object) =>
@@ -65,6 +69,11 @@ describe("PackageInstall", () => {
 				"Update with: pnpm add -g @ldgerrits/rogen@2.0.3",
 			],
 			[
+				"a global pnpm 11 install outside pnpm's store",
+				"/home/me/.local/share/pnpm/global/v11/2fb8/node_modules/.pnpm/@ldgerrits+rogen@2.0.0/node_modules/@ldgerrits/rogen/dist",
+				"Update with: pnpm add -g @ldgerrits/rogen@2.0.3",
+			],
+			[
 				"a global pnpm install in pnpm's store",
 				"/home/me/.local/share/pnpm/store/v11/links/@ldgerrits/rogen/2.0.0/ea7b/node_modules/@ldgerrits/rogen/dist",
 				"Update with: pnpm add -g @ldgerrits/rogen@2.0.3",
@@ -103,6 +112,10 @@ describe("PackageInstall", () => {
 				);
 				await fs.writeFile(
 					"/home/me/.local/share/pnpm/global/5/package.json",
+					"{}"
+				);
+				await fs.writeFile(
+					"/home/me/.local/share/pnpm/global/v11/2fb8/package.json",
 					"{}"
 				);
 				await fs.writeFile(
@@ -293,6 +306,30 @@ describe("PackageInstall", () => {
 					await adviceFor(`${STORED}/dist`, "/repo/packages/game")
 				).toBe("Update with: pnpm add -g @ldgerrits/rogen@2.0.3");
 			});
+
+			it.each([
+				[
+					"pnpm dlx, which runs the store's copy itself",
+					`${STORED}/dist/bundle.cjs`,
+					"Run pnpm dlx @ldgerrits/rogen@2.0.3 to use it.",
+				],
+				[
+					"a global install, which runs through its link",
+					"/home/me/.local/share/pnpm/global/v11/cc52/node_modules/@ldgerrits/rogen/dist/bundle.cjs",
+					"Update with: pnpm add -g @ldgerrits/rogen@2.0.3",
+				],
+			])(
+				"should name the command for %s",
+				async (_case, script, advice) => {
+					expect(
+						await adviceFor(
+							`${STORED}/dist`,
+							"/repo/packages/game",
+							script
+						)
+					).toBe(advice);
+				}
+			);
 		});
 
 		describe("in Yarn's global cache", () => {
