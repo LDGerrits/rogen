@@ -34,10 +34,10 @@ const REFUSED_YAML =
 	/Failed to syncback (?<instance>.+) because cannot syncback Yaml middleware/;
 
 const ONLY_IN_PROJECT =
-	/The child '(?<child>[^']+)' of Instance '(?<parent>[^']+)' is present only in a project file/;
+	/The child '(?<child>.+)' of Instance '(?<parent>.+)' is present only in a project file/;
 
 const DUPLICATED =
-	/The child '(?<child>[^']+)' of '(?<parent>[^']+)' is duplicated in the place file/;
+	/The child '(?<child>.+)' of '(?<parent>.+)' is duplicated in the place file/;
 
 const DUPLICATE_CHILDREN =
 	/Failed to syncback (?<parent>.+) because Instance has children with duplicate name \(case may not exactly match\):\s+(?<child>\S.*)/;

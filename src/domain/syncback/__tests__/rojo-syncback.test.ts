@@ -185,6 +185,18 @@ describe("RojoSyncback", () => {
 			),
 		]);
 
+		const saying = (...details: string[]) =>
+			new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: "/repo" },
+						"Rojo couldn't sync back into this project:"
+					),
+					details,
+				},
+			]);
+
 		it("should find the node Rojo would not remove", () => {
 			expect(RojoSyncback.refusedNode(refusal)).toEqual({
 				parent: "Workspace",
@@ -193,6 +205,16 @@ describe("RojoSyncback", () => {
 			expect(
 				RojoSyncback.refusedNode(new Error(refusal.message))
 			).toBeUndefined();
+		});
+
+		it("should find a node whose name has an apostrophe", () => {
+			expect(
+				RojoSyncback.refusedNode(
+					saying(
+						"The child 'Tom's Stuff' of Instance 'Mike's' is present only in a project file,"
+					)
+				)
+			).toEqual({ parent: "Mike's", child: "Tom's Stuff" });
 		});
 
 		it("should name the two instances of one name Rojo can't write", async () => {
