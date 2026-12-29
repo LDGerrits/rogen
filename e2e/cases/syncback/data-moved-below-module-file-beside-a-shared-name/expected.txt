@@ -1,0 +1,20 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerScriptService/Combat/Click was left out: Rojo couldn't list the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file src/Combat/Server/Click.model.json was kept. If you deleted it in Studio, delete the file too. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Combat/Note was left out: Rojo couldn't list the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file src/Combat/Server/Note.txt was kept. If you deleted it in Studio, delete the file too. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Combat/Words was left out: Rojo couldn't list the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file src/Combat/Server/Words.csv was kept. If you deleted it in Studio, delete the file too. (syncback.unplaced)
+  Syncback changed nothing.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Click: Sound  <- src/Combat/Server/Click.model.json
+      Config: ModuleScript  <- src/Combat/Server/Config.luau
+      Note: StringValue  <- src/Combat/Server/Note.txt
+      Words: LocalizationTable  <- src/Combat/Server/Words.csv

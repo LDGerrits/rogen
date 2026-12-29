@@ -872,24 +872,27 @@ describe("RemovalGuard", () => {
 			await fs.writeFile(abs("src/Pets/Data.json"), "[1]");
 			await fs.writeFile(abs("src/Pets/Note.txt"), "a note");
 			await fs.writeFile(abs("src/Pets/Moved.luau"), "return 3\n");
+			await fs.writeFile(abs("src/Pets/Same.txt"), "the same");
 
 			const plan = await kept([
 				remove(file, "ReplicatedStorage/Pets/Alpha"),
 				remove(abs("src/Pets/Data.json")),
 				remove(abs("src/Pets/Note.txt")),
 				remove(abs("src/Pets/Moved.luau")),
+				remove(abs("src/Pets/Same.txt")),
 				write(abs("src/Other/Moved.luau"), "return 3\n"),
+				write(abs("src/Other/Same.txt"), "the same"),
 			]);
 
 			expect(
 				plan.operations
 					.filter(({ kind }) => kind === "remove")
 					.map(({ file: gone }) => gone)
-			).toEqual([abs("src/Pets/Note.txt"), abs("src/Pets/Moved.luau")]);
-			expect(plan.unplaced).toHaveLength(2);
+			).toEqual([abs("src/Pets/Moved.luau"), abs("src/Pets/Same.txt")]);
+			expect(plan.unplaced).toHaveLength(3);
 			expect(plan.unplaced[0]).toEqual({
 				instance: "ReplicatedStorage/Pets/Alpha",
-				reason: `Rojo couldn't list the scripts of the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${file} was kept. If you deleted it in Studio, delete the file too`,
+				reason: `Rojo couldn't list the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${file} was kept. If you deleted it in Studio, delete the file too`,
 			});
 		});
 	});

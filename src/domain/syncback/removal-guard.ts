@@ -469,8 +469,9 @@ export class RemovalGuard {
 				}
 			}
 			if (!stays && isOther(entry)) {
-				await listed();
-				others.push(entry);
+				unsure = (await listed()).isErr();
+				stays = unsure;
+				if (!stays) others.push(entry);
 			}
 			if (stays && !kept.has(file))
 				kept.set(file, {
@@ -594,7 +595,7 @@ export class RemovalGuard {
 				})),
 				...unread.map(([file, { instance }]) => ({
 					instance,
-					reason: `Rojo couldn't list the scripts of the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${toNative(file)} was kept. If you deleted it in Studio, delete the file too`,
+					reason: `Rojo couldn't list the place, so syncback can't tell whether it was deleted or moved to where Rojo can't write it, and its file ${toNative(file)} was kept. If you deleted it in Studio, delete the file too`,
 				})),
 				...inScripts.map(([file, { instance, inPlace }]) => ({
 					instance,
