@@ -730,8 +730,11 @@ export class MirrorWorkspace {
 		const instance = this.mirror.instancePathOf(
 			toPosix(path.relative(this.root, folder))
 		);
-		return ![...project.routes.values()].some((route) =>
-			isSameJson(route.instancePath, instance)
+		return !(
+			instance.length > 1 &&
+			[...project.routes.values()].some((route) =>
+				isSameJson(route.instancePath, instance)
+			)
 		);
 	}
 

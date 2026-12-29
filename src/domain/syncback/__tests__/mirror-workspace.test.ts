@@ -601,6 +601,20 @@ describe("MirrorWorkspace", () => {
 			);
 		});
 
+		it("should write nothing when Rojo would write a service of a route as a model", async () => {
+			const config = await prepared(["src/Inventory/Bag@Server.luau"], {
+				routes: { Server: "ServerScriptService" },
+			});
+			rojo.say = async () => [
+				"Writing .rogen-syncback/mirror/ServerScriptService.rbxm",
+				"Removing .rogen-syncback/mirror/ServerScriptService",
+			];
+
+			expect(failureOf(await syncback(config))).toMatchObject({
+				diagnostics: [{ code: "syncback.unwritableName" }],
+			});
+		});
+
 		it("should let a model through that stands for the folder of a route", async () => {
 			const config = await prepared([
 				"src/Inventory/Bag@Server.luau",
