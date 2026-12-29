@@ -30,8 +30,11 @@ class FileNode {
 	}
 }
 
+let foldersMade = 0;
+
 class DirectoryNode {
 	readonly type = FileType.Directory;
+	readonly id = ++foldersMade;
 	readonly entries = new Map<string, Node>();
 	refusal: ListingRefusal | undefined;
 }
@@ -234,6 +237,12 @@ export class MemoryFileSystemService
 					? FileType.SymbolicLink
 					: this.typeOf(child),
 			]);
+	}
+
+	/** The number of the folder at `filePath`, or 0 for a file. */
+	folderId(filePath: string): number | undefined {
+		const node = this.lookup(filePath);
+		return node && (node instanceof DirectoryNode ? node.id : 0);
 	}
 
 	refuseListing(dirPath: string, code: ListingRefusal | undefined): void {

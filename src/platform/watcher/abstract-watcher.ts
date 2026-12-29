@@ -40,6 +40,8 @@ export abstract class AbstractWatcher
 		return this.operations.queue(() => this.stopWatching());
 	}
 
+	abstract identityOf(target: string): string | undefined;
+
 	protected abstract startWatching(
 		paths: readonly string[],
 		options: WatchOptions
