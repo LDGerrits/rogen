@@ -1544,10 +1544,16 @@ Rename one of the two files. When two configs route a file apart, check where it
 Warning. A file lands somewhere other than where v1 put it. v1 went by the last routing word in a file's path, and v2 goes by the outermost route. So `src/Server/Shared/Types.luau` went to `ReplicatedStorage/shared` in v1, and goes to `ServerScriptService/server` in v2.
 
 ```
-warning: v1 put this file in ReplicatedStorage/shared, v2 puts it in ServerScriptService/server. To keep it in ReplicatedStorage/shared, move it out of the folder that routes to ServerScriptService/server. (legacy.outrankedRoute)
+warning: v1 put this file in ReplicatedStorage/shared, v2 puts it in ServerScriptService/server. To keep it in ReplicatedStorage/shared, move it to src/Types@Shared.luau. (legacy.outrankedRoute)
 ```
 
-Move the file out of the routing folder, so that its own route places it. Or keep it where v2 puts it.
+Do what the message says, so that the file's own route places it. Or keep it where v2 puts it. The message is about a folder when it holds an init script, since v1 put the script and everything beside it in one place. Move such a folder as a whole, to the name in the message:
+
+```
+warning: v1 put this folder in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it to src/Combat/Hit@Client. (legacy.outrankedRoute)
+```
+
+When a marker file in the folder itself routes it, such as `@Client` beside `init.server.luau`, the message says what to rename the marker to. No folder is outside the route of a marker file at the top of a source path, so there the message says to mount the file or folder, as [`legacy.initFolder`](#legacy-initfolder) shows.
 
 A routing folder inside another one also changes the path when both go to the same place. v1 left out the names of both folders, and v2 leaves out only the outer one:
 
@@ -1555,7 +1561,11 @@ A routing folder inside another one also changes the path when both go to the sa
 warning: v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, rename it to (Services). (legacy.outrankedRoute)
 ```
 
-Put the folder's name in parentheses, as the message says, and v2 leaves it out too.
+Put the folder's name in parentheses, as the message says, and v2 leaves it out too. When the folder holds an init script, move its files up instead, and the script becomes the feature folder, as in v1. With no feature folder above it, v1 named the folder after its route, in lower case:
+
+```
+warning: v1 named this folder services, after its route. v2 goes by the route around it, so it keeps the name Services. To keep v1's name, rename it to services. (legacy.outrankedRoute)
+```
 
 ### `legacy.initFolder` [#legacy-initfolder]
 
@@ -1566,3 +1576,26 @@ warning: v1 kept this folder together in ServerScriptService/server, since it ho
 ```
 
 Rename the folder as the message says. The route in a folder's name covers everything inside it, and the instance keeps its name. `init` makes this rename itself, unless the project is compiled or one of its files names a path through the folder, since the rename would break an import or a string require.
+
+Some names change in any folder with an init script, also in one with a route. v1 left them alone there. v2 leaves a folder in parentheses out of the path, puts a name that starts with `^` straight at its route's target, and reads `@Server` in a name as a route:
+
+```
+warning: v1 kept this folder together in ReplicatedStorage/shared, since it holds init.luau, but v2 leaves (ui) out of the path of (ui)/Button.luau. To keep it whole, mount it with a $path node in the tree. (legacy.initFolder)
+```
+
+Rojo reads a mounted folder as it is, so mount it where v1 had it:
+
+```json title="default.rogen.json"
+{
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"shared": {
+				"Menu": { "$path": "src/Menu" }
+			}
+		}
+	}
+}
+```
+
+A feature folder on the way there needs `"$className": "Folder"` when no route puts a file in it. In a project with a `compiledPath`, mount the compiled folder, such as `dist/Menu`, and add `src/Menu` to `globIgnorePaths`. Or take the parentheses, the `^` or the `@` part out of the name, and update the paths to it.

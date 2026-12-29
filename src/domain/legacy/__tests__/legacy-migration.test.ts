@@ -2,7 +2,13 @@ import { jest } from "@jest/globals";
 import { exampleMessage } from "../../../__tests__/diagnostic-examples.js";
 import path from "path";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
+import { selectionOf } from "../../config/__tests__/mock-config-service.js";
 import { MigratedProject } from "../../init/project-migration.js";
+import {
+	abs,
+	configOf as resolvedOf,
+	writeServiceOf,
+} from "../../write/__tests__/fixtures.js";
 import { LegacyMigration } from "../legacy-migration.js";
 
 const ROOT = path.resolve("/repo");
@@ -38,6 +44,35 @@ describe("LegacyMigration", () => {
 
 	const codesOf = async () =>
 		(await migrate()).warnings.map(({ code }) => code);
+
+	const move = (from: string, to: string) =>
+		fs.rename(path.join(ROOT, from), path.join(ROOT, to));
+
+	const landingsAfter = async (
+		{ configs: [{ config }], moves }: MigratedProject,
+		followed: () => Promise<void> = async () => {}
+	): Promise<string[]> => {
+		for (const { from, to } of moves) await move(from, to);
+		await followed();
+		const located = await writeServiceOf(fs).locate(
+			selectionOf(
+				resolvedOf({
+					sourcePaths: config.sourcePaths!.map((each) => abs(each)),
+					routes: config.routes,
+				})
+			)
+		);
+		return located
+			.unwrap()
+			.configs.flatMap(({ files }) =>
+				files.flatMap((file) =>
+					"instancePath" in file && file.instancePath
+						? [file.instancePath.join("/")]
+						: []
+				)
+			)
+			.sort();
+	};
 
 	describe("find", () => {
 		it("should find nothing in a folder without a v1 config", async () => {
@@ -839,11 +874,196 @@ describe("LegacyMigration", () => {
 
 		it("should rename it when a folder in it is a route to the same place, whose name v2 leaves out", async () => {
 			await write("src/Comm/init.luau");
+			await write("src/Comm/Shared/Types.luau");
+
+			const migrated = await migrate();
+
+			expect(migrated.moves).toContainEqual({
+				from: "src/Comm",
+				to: "src/Comm@Shared",
+			});
+			expect(migrated.warnings).toEqual([]);
+			expect(await landingsAfter(migrated)).toEqual([
+				"ReplicatedStorage/shared/Comm",
+				"ReplicatedStorage/shared/Comm/Shared/Types",
+			]);
+		});
+
+		it("should warn when it holds a folder in parentheses, whose name v2 leaves out", async () => {
+			await write("src/Comm/init.luau");
 			await write("src/Comm/(shared)/Types.luau");
 
-			expect(await renamesOf()).toEqual([
-				{ from: "src/Comm", to: "src/Comm@Shared" },
+			const migrated = await migrate();
+
+			expect(migrated.moves).toContainEqual({
+				from: "src/Comm",
+				to: "src/Comm@Shared",
+			});
+			expect(migrated.warnings).toMatchObject([
+				{
+					code: "legacy.initFolder",
+					resource: path.join(ROOT, "src/Comm@Shared"),
+					message:
+						"v1 kept this folder together in ReplicatedStorage/shared, since it holds init.luau, but v2 leaves (shared) out of the path of (shared)/Types.luau. To keep it whole, mount it with a $path node in the tree.",
+				},
 			]);
+			expect(await landingsAfter(migrated)).toEqual([
+				"ReplicatedStorage/shared/Comm",
+				"ReplicatedStorage/shared/Comm/Types",
+			]);
+		});
+
+		it("should warn when it holds a name with a ^, which v2 hoists", async () => {
+			await write("src/Menu/init.client.luau");
+			await write("src/Menu/^Hoist.luau");
+
+			const migrated = await migrate();
+
+			expect(migrated.warnings).toMatchObject([
+				{
+					code: "legacy.initFolder",
+					resource: path.join(ROOT, "src/Menu@Client"),
+					message: expect.stringContaining(
+						"but v2 puts ^Hoist.luau directly in StarterPlayer/StarterPlayerScripts/client."
+					),
+				},
+			]);
+			expect(await landingsAfter(migrated)).toEqual([
+				"StarterPlayer/StarterPlayerScripts/client/Hoist",
+				"StarterPlayer/StarterPlayerScripts/client/Menu",
+			]);
+		});
+
+		it.each([
+			["src/Menu", "src/Menu"],
+			["src/Shop/server/Hit", "src/Shop/server/Hit"],
+			["src/^Up", "src/^Up"],
+		])("should warn about such a name in %s", async (folder, resource) => {
+			await write(`${folder}/init.luau`);
+			await write(`${folder}/(ui)/Button.luau`);
+
+			expect(await warningsOf()).toMatchObject([
+				{
+					code: "legacy.initFolder",
+					resource: path.join(ROOT, resource),
+					message: expect.stringMatching(
+						/To keep it whole, mount it with a \$path node in the tree\.$/
+					),
+				},
+			]);
+		});
+
+		it.each([
+			["src/Comm", "A@Server.luau", "puts A@Server.luau in ServerScript"],
+			["src/Comm", "X@Client/B.luau", "puts X@Client/B.luau in Starter"],
+			[
+				"src/Comm",
+				"A@Shared.luau",
+				"leaves @Shared out of the path of A",
+			],
+			[
+				"src/Shop/server/Hit",
+				"(B@Server)/C.luau",
+				"leaves (B@Server) out",
+			],
+			["src/Shop/server/Hit", "A@Server.luau", "leaves @Server out of"],
+		])(
+			"should warn in %s about %s, whose @ is a route in v2",
+			async (folder, file, change) => {
+				await write(`${folder}/init.luau`);
+				await write(`${folder}/Other@Tag.luau`);
+				await write(`${folder}/${file}`);
+
+				const { moves, warnings } = await migrate();
+
+				expect(moves.filter(({ from }) => from === folder)).toEqual([]);
+				expect(warnings).toMatchObject([
+					{
+						code: "legacy.initFolder",
+						resource: path.join(ROOT, folder),
+						message: expect.stringContaining(`but v2 ${change}`),
+					},
+				]);
+				expect(warnings[0].message).toContain("mount it with");
+			}
+		);
+
+		it("should show the file v2 puts in another service, and say to mount it, when it can't rename it", async () => {
+			await write("src/Use.luau", 'require("./Menu")');
+			await write("src/Menu/init.server.luau");
+			await write("src/Menu/(ui)/server/Button.luau");
+			await write("src/Menu/Prices.luau");
+
+			expect((await warningsOf())[0].message).toContain(
+				"but v2 puts Prices.luau in ReplicatedStorage/shared. To keep it whole, mount it with a $path node in the tree."
+			);
+		});
+
+		it("should rename one in parentheses, whose init script is the folder above it", async () => {
+			await write("src/Shop/(Hit)/init.server.luau");
+			await write("src/Shop/(Hit)/Damage.luau");
+
+			const migrated = await migrate();
+
+			expect(migrated.moves).toContainEqual({
+				from: "src/Shop/(Hit)",
+				to: "src/Shop/(Hit@Server)",
+			});
+			expect(migrated.warnings).toEqual([]);
+			expect(await landingsAfter(migrated)).toEqual([
+				"ServerScriptService/server/Shop",
+				"ServerScriptService/server/Shop/Damage",
+			]);
+		});
+
+		it.each([
+			["src/Shop/Buy/init.meta.json", '{ "className": "RemoteEvent" }'],
+			["src/Shop/Config.jsonc", "{}"],
+			["src/Shop/Page.html", ""],
+		])(
+			"should rename it when v2 would place %s elsewhere",
+			async (...file) => {
+				await writeConfig({
+					source: "src",
+					project: {
+						name: "game",
+						syncRules: [{ pattern: "*.html", use: "text" }],
+						tree: { $className: "DataModel" },
+					},
+				});
+				await write("src/Shop/init.server.luau");
+				await write(...file);
+
+				expect(await renamesOf()).toEqual([
+					{ from: "src/Shop", to: "src/Shop@Server" },
+				]);
+			}
+		);
+
+		it("should rename it when v2 would place an empty folder in it elsewhere", async () => {
+			await write("src/Shop/init.server.luau");
+			await fs.createDirectory(path.join(ROOT, "src/Shop/Items"));
+			await write("src/Use.luau", 'require("./Shop")');
+
+			expect((await warningsOf())[0].message).toContain(
+				"but v2 puts Items/ in ReplicatedStorage/shared. To keep it whole, rename it to Shop@Server,"
+			);
+		});
+
+		it("should leave it when v2 places nothing in it by itself", async () => {
+			await writeConfig({
+				source: "src",
+				globIgnorePaths: ["**/*.spec.luau"],
+			});
+			await write("src/Shop/init.server.luau");
+			await write("src/Shop/README.md");
+			await write("src/Shop/Shop.spec.luau");
+			await write("src/Comm/init.luau");
+			await write("src/Comm/Kit/default.project.json", "{}");
+			await write("src/Comm/Kit/src/Main.server.luau");
+
+			expect(await renamesOf()).toEqual([]);
+			expect(await warningsOf()).toEqual([]);
 		});
 
 		it("should leave it when every file lands where v1 put it", async () => {
@@ -870,7 +1090,7 @@ describe("LegacyMigration", () => {
 			for (const folder of [
 				"lib",
 				"src/(Shop)",
-				"src/^Shop",
+				"src/Shop@Shared",
 				"src/dev/Shop",
 				"src/Free",
 			])
@@ -891,10 +1111,110 @@ describe("LegacyMigration", () => {
 				{
 					code: "legacy.outrankedRoute",
 					resource: path.join(ROOT, "src/Combat/server/Hit"),
-					message:
-						"v1 put this folder in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it out of the folder that routes to ServerScriptService/server.",
+					message: exampleMessage(
+						"legacy.outrankedRoute",
+						"v1 put this folder"
+					),
 				},
 			]);
+		});
+
+		it.each([
+			["src/Combat/server/Hit", "src/Combat/Hit@Client", "Combat/Hit"],
+			[
+				"src/(core)/server/Sub/Hit",
+				"src/(core)/Sub/Hit@Client",
+				"Sub/Hit",
+			],
+			["src/Combat/server", "src/Combat/@Client", "Combat"],
+			["src/Combat/server/Shared", "src/Combat/@Client", "Combat"],
+			["src/Combat/server/(Hit)", "src/Combat/@Client", "Combat"],
+			["src/server/Shared", "src/shared@Client", "shared"],
+		])(
+			"should say to move %s to %s, which puts it where v1 did",
+			async (folder, to, instance) => {
+				await write(`${folder}/init.client.luau`);
+				await write(`${folder}/Damage.luau`);
+
+				const migrated = await migrate();
+
+				expect(migrated.warnings[0].message).toMatch(
+					`, move it to ${to}.`
+				);
+				const within = `StarterPlayer/StarterPlayerScripts/client/${instance}`;
+				expect(
+					await landingsAfter(migrated, () => move(folder, to))
+				).toEqual([within, `${within}/Damage`]);
+			}
+		);
+
+		it("should add a route for the word in the init script's name to move it to", async () => {
+			await write("src/server/Hit/init.ReplicatedFirst.luau");
+
+			const { configs, warnings } = await migrate();
+
+			expect(warnings[0].message).toContain(
+				"move it to src/Hit@ReplicatedFirst."
+			);
+			expect(configs[0].config.routes).toHaveProperty("ReplicatedFirst");
+		});
+
+		it("should say to change its own marker when that outranks its init script", async () => {
+			await write("src/Shop/.client", "");
+			await write("src/Shop/init.server.luau");
+			await write("src/Shop/Prices.luau");
+
+			const migrated = await migrate();
+
+			expect(migrated.warnings).toMatchObject([
+				{
+					code: "legacy.outrankedRoute",
+					resource: path.join(ROOT, "src/Shop"),
+					message: expect.stringMatching(
+						/To keep it in ServerScriptService\/server, rename its @Client marker to @Server\.$/
+					),
+				},
+			]);
+			expect(
+				await landingsAfter(migrated, () =>
+					move("src/Shop/@Client", "src/Shop/@Server")
+				)
+			).toEqual([
+				"ServerScriptService/server/Shop",
+				"ServerScriptService/server/Shop/Prices",
+			]);
+		});
+
+		it("should say to move it beside a folder whose marker routes it", async () => {
+			await write("src/Shop/.client", "");
+			await write("src/Shop/Hit/init.server.luau");
+			await write("src/Shop/Hit/Damage.luau");
+
+			const migrated = await migrate();
+
+			expect(migrated.warnings[0].message).toContain(
+				"move it to src/Shop@Server/Hit."
+			);
+			expect(
+				await landingsAfter(migrated, async () => {
+					await fs.createDirectory(
+						path.join(ROOT, "src/Shop@Server")
+					);
+					await move("src/Shop/Hit", "src/Shop@Server/Hit");
+				})
+			).toEqual([
+				"ServerScriptService/server/Shop/Hit",
+				"ServerScriptService/server/Shop/Hit/Damage",
+			]);
+		});
+
+		it("should say to mount it when a marker at the top of the source path routes it", async () => {
+			await write("src/.client", "");
+			await write("src/Hit/init.server.luau");
+
+			expect((await warningsOf())[0].message).toMatch(
+				/To keep it in ServerScriptService\/server, mount it with a \$path node in the tree\.$/
+			);
 		});
 
 		describe("when a rename could break a path", () => {
@@ -911,13 +1231,17 @@ describe("LegacyMigration", () => {
 					{
 						code: "legacy.initFolder",
 						resource: path.join(ROOT, "src/Shop"),
-						message: exampleMessage("legacy.initFolder"),
+						message: exampleMessage(
+							"legacy.initFolder",
+							"Shop@Server"
+						),
 					},
 				]);
 			};
 
 			it.each([
 				["src/Use.luau", 'require("./Shop/Prices")'],
+				["src/Packages/Use.luau", 'require("../Shop/Prices")'],
 				["tests/run.luau", 'require("../src/shop")'],
 				[".luaurc", '{ "aliases": { "shop": "src/Shop" } }'],
 				["test.project.json", '{ "tree": { "$path": "src/Shop" } }'],
@@ -925,6 +1249,49 @@ describe("LegacyMigration", () => {
 				"should warn when %s names a path through it",
 				async (...file) => {
 					await write(...file);
+
+					await expectWarning();
+				}
+			);
+
+			it("should warn when a file in a source path outside the project names it", async () => {
+				await write(".rogen.json", "{}");
+				await writeConfig(
+					{
+						source: "../src",
+						luau: {
+							output: "default.project.json",
+							build: "../src",
+						},
+					},
+					"game/.rogen.json"
+				);
+				await write("src/Use.luau", 'require("./Shop/Prices")');
+
+				const found = await new LegacyMigration().find(
+					path.join(ROOT, "game"),
+					fs
+				);
+
+				const { moves, warnings } = found.unwrap()!;
+				expect(moves).toEqual([
+					{ from: ".rogen.json", to: ".rogen.json.v1" },
+				]);
+				expect(warnings).toMatchObject([{ code: "legacy.initFolder" }]);
+			});
+
+			it.each(["default.project.json", "../base.project.json"])(
+				"should warn when the project the config takes from %s mounts a folder in it",
+				async (project) => {
+					await writeConfig({
+						source: "src",
+						project,
+						luau: { output: "game.project.json", build: "src" },
+					});
+					await write(
+						project,
+						'{ "tree": { "Assets": { "$path": "src/Shop/Assets" } } }'
+					);
 
 					await expectWarning();
 				}
@@ -980,7 +1347,7 @@ describe("LegacyMigration", () => {
 			await write("src/Comm/Shared/Types.luau");
 
 			expect((await warningsOf())[0].message).toContain(
-				"puts Shared/Types.luau in ReplicatedStorage/shared without its Shared folder."
+				"but v2 leaves Shared out of the path of Shared/Types.luau."
 			);
 		});
 
@@ -1082,6 +1449,38 @@ describe("LegacyMigration", () => {
 			expect((await migrate()).warnings[0].message).toContain(
 				"To leave it out, move its files up into the folder that holds it."
 			);
+		});
+
+		it("should say what v1 named such a folder with an init script when no feature folder is above it", async () => {
+			await write("src/server/Services/init.luau");
+			await write("src/server/Services/Shop.luau");
+
+			const migrated = await migrate();
+
+			expect(migrated.warnings).toMatchObject([
+				{
+					code: "legacy.outrankedRoute",
+					resource: path.join(ROOT, "src/server/Services"),
+					message: exampleMessage(
+						"legacy.outrankedRoute",
+						"v1 named this folder"
+					),
+				},
+			]);
+			expect(
+				await landingsAfter(migrated, () =>
+					move("src/server/Services", "src/server/services")
+				)
+			).toEqual([
+				"ServerScriptService/server/services",
+				"ServerScriptService/server/services/Shop",
+			]);
+		});
+
+		it("should not warn about one that v1 and v2 name alike", async () => {
+			await write("src/server/services/init.luau");
+
+			expect(await codesOf()).toEqual([]);
 		});
 
 		it("should not warn about a folder that v2 leaves out too", async () => {

@@ -1041,7 +1041,7 @@ notes:
   The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.
 warnings:
   warning legacy.outrankedRoute at <dir>/src/Shop/client/Shop_Server.luau
-    v1 put this file in ServerScriptService/server, v2 puts it in StarterPlayer/StarterPlayerScripts/client. To keep it in ServerScriptService/server, move it out of the folder that routes to StarterPlayer/StarterPlayerScripts/client.
+    v1 put this file in ServerScriptService/server, v2 puts it in StarterPlayer/StarterPlayerScripts/client. To keep it in ServerScriptService/server, move it to src/Shop/Shop@Server.luau.
 next steps:
   directory: (here)
   run: rogen serve
@@ -1154,11 +1154,12 @@ configs:
 moves:
   src/Comm -> src/Comm@Shared
   src/Shop -> src/Shop@server
+  src/Trade -> src/Trade@server
   .rogen.json -> .rogen.json.v1
 notes:
   Took the tree v1 made for .rogen.json, which has no "project".
   The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
-  Renames 2 folders with an init script to v2's @ form, which keeps the files beside the script together.
+  Renames 3 folders with an init script to v2's @ form, which keeps the files beside the script together.
 next steps:
   directory: (here)
   run: rogen serve
@@ -1172,6 +1173,7 @@ clean
 == written (dry run)
 move src/Comm -> src/Comm@Shared
 move src/Shop -> src/Shop@server
+move src/Trade -> src/Trade@server
 move .rogen.json -> .rogen.json.v1
 file items: as planned
 == ran
@@ -1216,6 +1218,85 @@ file items: as planned
 rojo --version"
 `;
 
+exports[`CoreInitService plans init/migrate-v1-init-folder-in-another-route should plan 1`] = `
+"whole plan
+action: migrate
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: From a Rogen 1 config
+  Code: {"config":"default.rogen.json","sourcePaths":["src"],"routes":{"server":"ServerScriptService/server","Client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+configs:
+  default.rogen.json
+moves:
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree v1 made for .rogen.json, which has no "project".
+  The routes send each file where v1 did, such as server files to ServerScriptService/server, so requires keep working.
+warnings:
+  warning legacy.outrankedRoute at <dir>/src/Combat/server/Hit
+    v1 put this folder in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it to src/Combat/Hit@Client.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: default.project.json is generated, so edit default.rogen.json.
+file AGENTS.md -> fe6eea75
+file default.rogen.json -> 7d16fff4
+== check
+clean
+== written (dry run)
+move .rogen.json -> .rogen.json.v1
+file items: as planned
+== ran
+rojo --version"
+`;
+
+exports[`CoreInitService plans init/migrate-v1-init-folder-with-dropped-names should plan 1`] = `
+"whole plan
+action: migrate
+directory: <dir>
+asked: false
+gitInit: false
+decided:
+  agentRules = true (--no-agent-rules)
+summary:
+  Project: From a Rogen 1 config
+  Code: {"config":"default.rogen.json","sourcePaths":["src"],"routes":{"Server":"ServerScriptService/server","Client":"StarterPlayer/StarterPlayerScripts/client","Shared":"ReplicatedStorage/shared","*":"ReplicatedStorage/shared"}}
+configs:
+  default.rogen.json
+moves:
+  src/Menu -> src/Menu@Client
+  .rogen.json -> .rogen.json.v1
+notes:
+  Took the tree v1 made for .rogen.json, which has no "project".
+  The routes send each file where v1 did, such as Server files to ServerScriptService/server, so requires keep working.
+  Renames 1 folder with an init script to v2's @ form, which keeps the files beside the script together.
+warnings:
+  warning legacy.initFolder at <dir>/src/Menu@Client
+    v1 kept this folder together in StarterPlayer/StarterPlayerScripts/client, since it holds init.client.luau, but v2 leaves (ui) out of the path of (ui)/Button.luau. To keep it whole, mount it with a $path node in the tree.
+next steps:
+  directory: (here)
+  run: rogen serve
+  edit: Run 'rogen check' and fix what it reports.
+  edit: Serve the project and compare Studio's Explorer with your v1 build. When every script sits where it did, delete .rogen.json.v1. See https://rogen-roblox.vercel.app/docs/v1/migrating-to-v2.
+  edit: default.project.json is generated, so edit default.rogen.json.
+file AGENTS.md -> fe6eea75
+file default.rogen.json -> 994ae1ac
+== check
+clean
+== written (dry run)
+move src/Menu -> src/Menu@Client
+move .rogen.json -> .rogen.json.v1
+file items: as planned
+== ran
+rojo --version"
+`;
+
 exports[`CoreInitService plans init/migrate-v1-markers-and-name-clashes should plan 1`] = `
 "whole plan
 action: migrate
@@ -1253,7 +1334,7 @@ warnings:
   warning legacy.typeScriptName at <dir>/src/Combat/HudClient.ts
     v1 routed this file by a word in its name. init leaves it: rename it to Hud@Client.ts and update its imports.
   warning legacy.outrankedRoute at <dir>/src/Combat/server/Panel_Client.luau
-    v1 put this file in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it out of the folder that routes to ServerScriptService/server.
+    v1 put this file in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it to src/Combat/Panel@Client.luau.
   warning legacy.renameClash at <dir>/src/Combat/Combat_Server.luau
     v1 routed this file by a word in its name, and Combat@server.luau, which keeps it there in v2, is taken. init leaves it: rename one of them. .rogen.json is the config that routed it.
 next steps:
