@@ -759,6 +759,11 @@ export class MirrorWorkspace {
 			written.map((file) => path.resolve(projectDir, file))
 		);
 		const listed = new Set(written);
+		const removed = new Set(
+			RojoSyncback.listed(dry.value, projectDir)
+				.filter(({ kind }) => kind === "remove")
+				.map(({ file }) => file)
+		);
 		const spelled = new Map(
 			copied.flatMap(({ mirror }) =>
 				withFolders(mirror).map((at) => [foldedName(at), at] as const)
@@ -767,7 +772,7 @@ export class MirrorWorkspace {
 		for (const file of written) {
 			const parent = path.dirname(path.resolve(projectDir, file));
 			const at = path.resolve(projectDir, file);
-			const oneOnMac = await this.oneOnMac(at, spelled, made);
+			const oneOnMac = await this.oneOnMac(at, spelled, made, removed);
 			if (oneOnMac) return err(this.unwritableName(oneOnMac));
 			if (
 				MirrorWorkspace.isMisnamed(file, listed) ||
@@ -789,19 +794,22 @@ export class MirrorWorkspace {
 	private async oneOnMac(
 		file: string,
 		spelled: Map<string, string>,
-		made: ReadonlySet<string>
+		made: ReadonlySet<string>,
+		removed: ReadonlySet<string>
 	): Promise<string | undefined> {
 		for (const at of withFolders(toPosix(path.relative(this.root, file)))) {
 			const other = spelled.get(foldedName(at)) ?? at;
 			spelled.set(foldedName(at), at);
+			if (other.toLowerCase() === at.toLowerCase()) continue;
+			const old = path.resolve(this.root, other);
 			if (
-				other.toLowerCase() !== at.toLowerCase() &&
-				(made.has(path.resolve(this.root, other)) ||
-					(await this.fileSystemService.exists(
-						path.join(this.root, at)
-					)))
+				!made.has(old) &&
+				!(await this.fileSystemService.exists(path.join(this.root, at)))
 			)
-				return `macOS takes ${this.instanceAt(at)} and ${this.instanceAt(other)} for one name, so they can't both have a file. Rename one`;
+				continue;
+			return removed.has(old) && !made.has(old)
+				? `macOS takes ${this.instanceAt(at)} for ${this.instanceAt(other)}, whose file this would remove, so it can't have a file of its own. Give it another name`
+				: `macOS takes ${this.instanceAt(at)} and ${this.instanceAt(other)} for one name, so they can't both have a file. Rename one`;
 		}
 		return undefined;
 	}

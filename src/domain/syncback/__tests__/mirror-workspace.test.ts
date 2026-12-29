@@ -579,6 +579,31 @@ describe("MirrorWorkspace", () => {
 				});
 			});
 
+			it("should not speak of two instances when the other is gone from the place", async () => {
+				const config = await prepared([
+					"src/Inventory/Maß@Server.luau",
+					"src/Inventory/Bag@Server.luau",
+				]);
+				const exists = fs.exists.bind(fs);
+				jest.spyOn(fs, "exists").mockImplementation(
+					async (file) => file.endsWith("Mass.luau") || exists(file)
+				);
+				rojo.say = async () => [
+					`Writing ${root}/Mass.luau`,
+					`Removing ${root}/Maß.luau`,
+				];
+
+				expect(failureOf(await syncback(config))).toMatchObject({
+					diagnostics: [
+						{
+							code: "syncback.unwritableName",
+							message:
+								"macOS takes ServerScriptService/Inventory/Mass for ServerScriptService/Inventory/Maß, whose file this would remove, so it can't have a file of its own. Give it another name in Studio, then run syncback again.",
+						},
+					],
+				});
+			});
+
 			it.each([
 				["nothing where the disk does too", true, "failed"],
 				["it where the disk doesn't", false, "planned"],
