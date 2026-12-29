@@ -27,7 +27,7 @@ const UNREAD_FOLDERS = new Set([".git", "node_modules"]);
 
 const FALLBACK = "shared";
 
-const MOUNT_ADVICE = "mount it with a $path node in the tree";
+export const MOUNT_ADVICE = "mount it with a $path node in the tree";
 
 /** Gives `Shop@Server` for `Shop`, and `(Shop@Server)` for `(Shop)`. */
 export function withRoute(folder: string, key: string): string {

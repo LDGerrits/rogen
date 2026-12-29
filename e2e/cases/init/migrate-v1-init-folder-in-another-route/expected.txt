@@ -1,0 +1,53 @@
+$ rogen init
+exit 0
+stdout: (not shown)
+stderr:
+  src/Combat/server/Hit - warning: v1 put this folder in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it to src/Combat/Hit@Client. (legacy.outrankedRoute)
+  default.rogen.json - warning: 1 script will never run where it lands: (tree.deadScript)
+    src/Combat/server/Hit/init.client.luau (a LocalScript never runs in ServerScriptService: the "server" route governs this file, so ".client" routes nothing here)
+  A Script runs in ServerScriptService or Workspace, and a LocalScript in StarterPlayerScripts, StarterCharacterScripts, StarterGui, StarterPack or ReplicatedFirst. A Script with RunContext Client never runs in ServerScriptService, which clients can't see.
+
+$ mv src/Combat/server/Hit src/Combat/Hit@Client
+exit 0
+
+$ rogen write
+exit 0
+stdout: (not shown)
+
+written:
+  .rogen.json.v1
+  AGENTS.md
+  default.project.json
+  default.rogen.json
+  src/Combat/Hit@Client/Damage.luau
+  src/Combat/Hit@Client/init.client.luau
+
+default.rogen.json:
+{
+  "name": "project",
+  "sourcePaths": [
+    "src"
+  ],
+  "routes": {
+    "server": "ServerScriptService/server",
+    "Client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap default.project.json
+project: DataModel
+  ServerScriptService: ServerScriptService
+    server: Folder
+      Combat: Folder
+        Combat: Script  <- src/Combat/server/Combat.server.luau
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      client: Folder
+        Combat: Folder
+          Hit: LocalScript  <- src/Combat/Hit@Client/init.client.luau
+            Damage: ModuleScript  <- src/Combat/Hit@Client/Damage.luau

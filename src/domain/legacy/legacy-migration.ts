@@ -31,13 +31,19 @@ import {
 import { LegacyConfig } from "./legacy-config.js";
 import {
 	LegacyInitFolder,
+	MOUNT_ADVICE,
 	contentsOf,
 	foldersInPaths,
 	withRoute,
 } from "./legacy-init-folder.js";
 import { LayoutSettings, LegacyKeywords } from "./legacy-keywords.js";
 import { LegacyMode, LegacySettings } from "./legacy-settings.js";
-import { LegacyMarker, LegacySourceTree } from "./legacy-source-tree.js";
+import {
+	InnerFolder,
+	LegacyMarker,
+	LegacySourceTree,
+	Remedy,
+} from "./legacy-source-tree.js";
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -767,20 +773,20 @@ class Migration {
 					`v1 routed this file by a word in its name. init leaves it: rename it to ${name} and update its imports.`
 				)
 			);
-		for (const { at, kind, before, after } of tree.outranked)
+		for (const { at, kind, before, after, remedy } of tree.outranked)
 			this.warnings.push(
 				warningDiagnostic(
 					"legacy.outrankedRoute",
 					{ resource: this.resource(at) },
-					`v1 put this ${kind} in ${before}, v2 puts it in ${after}. To keep it in ${before}, move it out of the folder that routes to ${after}.`
+					`v1 put this ${kind} in ${before}, v2 puts it in ${after}. To keep it in ${before}, ${Migration.adviceFor(remedy)}.`
 				)
 			);
-		for (const { folder, holdsInit } of tree.innerFolders.values())
+		for (const inner of tree.innerFolders.values())
 			this.warnings.push(
 				warningDiagnostic(
 					"legacy.outrankedRoute",
-					{ resource: this.resource(folder) },
-					`v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, ${holdsInit ? "move its files up into the folder that holds it" : `rename it to (${path.posix.basename(folder)})`}.`
+					{ resource: this.resource(inner.folder) },
+					Migration.innerFolderMessage(inner)
 				)
 			);
 		for (const { file: kept, name } of tree.clashes)
@@ -791,6 +797,28 @@ class Migration {
 					`v1 routed this file by a word in its name, and ${name}, which keeps it there in v2, is taken. init leaves it: rename one of them. ${file} is the config that routed it.`
 				)
 			);
+	}
+
+	private static adviceFor(remedy: Remedy): string {
+		switch (remedy.kind) {
+			case "move":
+				return `move it to ${remedy.to}`;
+			case "marker":
+				return `rename its ${remedy.from} marker to ${remedy.to}`;
+			case "mount":
+				return MOUNT_ADVICE;
+		}
+	}
+
+	private static innerFolderMessage({
+		folder,
+		holdsInit,
+		v1Name,
+	}: InnerFolder): string {
+		const name = path.posix.basename(folder);
+		return v1Name === undefined
+			? `v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, ${holdsInit ? "move its files up into the folder that holds it" : `rename it to (${name})`}.`
+			: `v1 named this folder ${v1Name}, after its route. v2 goes by the route around it, so it keeps the name ${name}. To keep v1's name, rename it to ${v1Name}.`;
 	}
 
 	private warnTags(
