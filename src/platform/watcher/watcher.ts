@@ -19,7 +19,15 @@ export interface Watcher {
 
 	watch(paths: readonly string[], options?: WatchOptions): Promise<void>;
 	stop(): Promise<void>;
+
+	/**
+	 * Tells the folder at `target` from another that takes its place, which
+	 * `onDidChangeFile` can miss. Every file is `ANY_FILE`.
+	 */
+	identityOf(target: string): string | undefined;
 }
+
+export const ANY_FILE = "file";
 
 export const Watcher = createDecorator<Watcher>("watcher");
 

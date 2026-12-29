@@ -15,6 +15,7 @@ import {
 	isFailed,
 	isWritten,
 } from "../write/write.js";
+import { MountPlaces } from "./mount-places.js";
 import { RewriteReport } from "./watch-service.js";
 
 interface LostMount extends WrittenMount {
@@ -32,6 +33,8 @@ export class WatchedConfig {
 	private mounts: readonly WrittenMount[] = [];
 	private gone = new Set<string>();
 	private back = new Set<string>();
+
+	constructor(private readonly places: MountPlaces) {}
 
 	reads(file: string): boolean {
 		return this.readFiles.has(file);
@@ -99,8 +102,14 @@ export class WatchedConfig {
 		return returned;
 	}
 
+	/** The mounts that came back unseen, once they have settled. */
+	settleMounts(hadEvents: boolean): FileChange[] {
+		return this.stopped ? [] : this.places.settle(hadEvents);
+	}
+
 	/** Whether the write that begins puts back a mount that vanished. */
 	beginWrite(makesPlaceholders: boolean): boolean {
+		this.places.look(true);
 		const lost = this.lostMounts.map((mount) => ({
 			...mount,
 			isMade: makesPlaceholders && mount.placeheld,
@@ -111,7 +120,10 @@ export class WatchedConfig {
 				.map(({ path }) => path)
 		);
 		this.back = new Set();
-		return lost.some(({ mayBeBack, isMade }) => mayBeBack || isMade);
+		return (
+			this.places.hasUnread ||
+			lost.some(({ mayBeBack, isMade }) => mayBeBack || isMade)
+		);
 	}
 
 	rebase(config: ResolvedConfig): void {
@@ -136,7 +148,10 @@ export class WatchedConfig {
 			this.readFiles = new PathSet(outcome.readFiles);
 			this.readPaths = outcome.readFiles;
 		}
-		if (isWritten(outcome)) this.mounts = outcome.mounts;
+		if (isWritten(outcome)) {
+			this.mounts = outcome.mounts;
+			this.places.written(outcome);
+		}
 		return {
 			outcome,
 			unreported,

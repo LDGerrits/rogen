@@ -332,7 +332,7 @@ describe("DiskWatcher, with chokidar's events made up", () => {
 			const link = unfollowable("loop");
 			expect(chokidar.ignored(link)).toBe(true);
 
-			fs.rmSync(link);
+			fs.unlinkSync(link);
 
 			expect(chokidar.ignored(link)).toBe(true);
 			chokidar.emit("ready");
@@ -347,7 +347,7 @@ describe("DiskWatcher, with chokidar's events made up", () => {
 			chokidar.emit("ready");
 			await watching;
 
-			fs.rmSync(link);
+			fs.unlinkSync(link);
 
 			expect(chokidar.ignored(link)).toBe(false);
 		});

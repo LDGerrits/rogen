@@ -9,7 +9,7 @@ import { isLinux } from "../../base/platform.js";
 import { FileChange, FileChangeType } from "../file-system/file-changes.js";
 import { LogService } from "../log/log-service.js";
 import { AbstractWatcher } from "./abstract-watcher.js";
-import { WatchFilter, WatchOptions } from "./watcher.js";
+import { ANY_FILE, WatchFilter, WatchOptions } from "./watcher.js";
 import { InstantiationService } from "../instantiation/instantiation-service.js";
 
 const REVIVAL_INTERVAL_MS = 500;
@@ -54,6 +54,11 @@ export class DiskWatcher extends AbstractWatcher {
 	override stop(): Promise<void> {
 		this.session?.cancelStart();
 		return super.stop();
+	}
+
+	identityOf(target: string): string | undefined {
+		const stats = statOf(target);
+		return stats && (stats.isDirectory() ? identityIn(stats) : ANY_FILE);
 	}
 
 	protected async stopWatching(): Promise<void> {

@@ -6,7 +6,7 @@ import {
 	relativeTo,
 	toPosix,
 } from "../../base/path.js";
-import { Sequencer } from "../../base/async.js";
+import { RunOnceScheduler, Sequencer } from "../../base/async.js";
 import { AbstractDisposable } from "../../base/disposable.js";
 import { ErrorUtils, onUnexpectedError } from "../../base/errors.js";
 import { Emitter, Event } from "../../base/event.js";
@@ -14,6 +14,7 @@ import { Result, tryWithAsync } from "../../base/result.js";
 import {
 	FileChange,
 	FileChangeType,
+	normalizeFileChanges,
 } from "../../platform/file-system/file-changes.js";
 import { isDirectoryType } from "../../platform/file-system/file-system-service.js";
 import {
@@ -26,6 +27,7 @@ import { WriteService } from "../write/write-service.js";
 import { ConfigNotice, ReloadableSelection } from "../config/config-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { ChangeBatcher } from "./change-batcher.js";
+import { MountPlaces } from "./mount-places.js";
 import { WatchedConfig } from "./watched-config.js";
 import { WatchPlan } from "./watch-plan.js";
 import {
@@ -35,6 +37,8 @@ import {
 	WatchUpdate,
 	ChangeBurst,
 } from "./watch-service.js";
+
+const MOUNT_CHECK_MS = 500;
 
 export class CoreWatchSession
 	extends AbstractDisposable
@@ -57,6 +61,10 @@ export class CoreWatchSession
 	private plan: WatchPlan;
 	private listing = Listing.EMPTY;
 	private relistNext = false;
+	private hadEvents = false;
+	private readonly mountCheck = this._register(
+		new RunOnceScheduler(() => this.checkMounts(), MOUNT_CHECK_MS)
+	);
 	private activeWatch = "";
 	private stopped: Promise<void> | undefined;
 
@@ -108,6 +116,7 @@ export class CoreWatchSession
 			this.watcher.onDidChangeFile((changes) => {
 				const compiled: FileChange[] = [];
 				const others: FileChange[] = [];
+				this.hadEvents = true;
 				for (const change of changes) this.noteMounts(change);
 				for (const change of this.dropSourceUpdates(changes))
 					(this.plan.isCompiled(change.path)
@@ -144,6 +153,7 @@ export class CoreWatchSession
 						this.queueRewrite(projectFile)
 					)
 				);
+				this.mountCheck.schedule();
 			})
 		);
 		this.track(initialRound);
@@ -171,6 +181,7 @@ export class CoreWatchSession
 
 	stop(): Promise<void> {
 		this.phase = "stopping";
+		this.mountCheck[Symbol.dispose]();
 		this.stopped ??= (async () => {
 			await Promise.allSettled([...this.pending]);
 			await this.watcher.stop();
@@ -220,6 +231,43 @@ export class CoreWatchSession
 			...this.plan.compiledFor(change.path),
 		])
 			this.watched.get(projectFile)?.saw(change);
+	}
+
+	private checkMounts(): void {
+		this.mountCheck.schedule();
+		if (this.pending.size > 0) return;
+		const { hadEvents } = this;
+		this.hadEvents = false;
+		const returned = [...this.watched]
+			.map(([projectFile, config]) => ({
+				projectFile,
+				changes: config.settleMounts(hadEvents),
+			}))
+			.filter(({ changes }) => changes.length > 0);
+		if (returned.length === 0) return;
+		const changes = normalizeFileChanges(
+			returned.flatMap((each) => each.changes)
+		);
+		const folders = changes.filter(({ fileType }) =>
+			isDirectoryType(fileType)
+		).length;
+		this.queueRound(async () => {
+			void this.announce(
+				{
+					kind: "change",
+					sourceFiles: changes.length - folders,
+					folders,
+					configFiles: [],
+					reloaded: false,
+				},
+				returned.map(({ projectFile }) =>
+					this.queueFor(projectFile, (config) =>
+						this.rewrite(config, projectFile, false, true)
+					)
+				),
+				changes
+			);
+		});
 	}
 
 	private async rewrite(
@@ -314,7 +362,13 @@ export class CoreWatchSession
 	): Promise<RewriteReport | undefined> {
 		let watched = this.watched.get(projectFile);
 		if (!watched) {
-			watched = new WatchedConfig();
+			watched = new WatchedConfig(
+				new MountPlaces(
+					this.watcher,
+					(mount) =>
+						this.plan.watches(mount) || this.plan.isCompiled(mount)
+				)
+			);
 			this.watched.set(projectFile, watched);
 		}
 		const config = watched;

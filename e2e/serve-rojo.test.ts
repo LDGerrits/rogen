@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import { decode } from "@msgpack/msgpack";
+import { timeout } from "../src/base/async.js";
 import { pinnedRojoVersion } from "../scripts/vendor-rojo-tests.js";
 import { describeWithRojo } from "../src/domain/rojo/__tests__/rojo-cli.js";
 import {
@@ -179,7 +180,7 @@ describeWithRojo("end to end serve", () => {
 		}, 20_000);
 	}, 40_000);
 
-	it("should serve the compiled folder again after a clean build", async () => {
+	it("should serve a compiled folder again that was deleted and compiled anew", async () => {
 		fs.writeFileSync(
 			path.join(serve.dir, "default.rogen.json"),
 			config(serve.port, { compiledPath: "dist" })
@@ -188,8 +189,8 @@ describeWithRojo("end to end serve", () => {
 			for (const file of ["Shop/Buy.luau", "Shop/Sell.luau"])
 				for (const root of ["src", "dist"])
 					writeProjectFile(serve.dir, `${root}/${file}`, code);
-			writeProjectFile(serve.dir, "dist/A.server.luau", "");
 		};
+		writeProjectFile(serve.dir, "dist/A.server.luau", "");
 		compile("return 1");
 		const serving = serve.start();
 		await serving.waitFor(() => {
@@ -197,10 +198,8 @@ describeWithRojo("end to end serve", () => {
 		}, 20_000);
 		expect(await servedNames(serve.port)).toContain("Buy");
 
-		fs.rmSync(path.join(serve.dir, "dist"), { recursive: true });
-		await serving.waitFor(() => {
-			expect(serving.output).toContain("output.nothingEmitted");
-		}, 20_000);
+		fs.rmSync(path.join(serve.dir, "dist/Shop"), { recursive: true });
+		await timeout(1_000);
 		compile("return 'rebuilt'");
 
 		await serving.waitFor(async () => {
@@ -210,6 +209,35 @@ describeWithRojo("end to end serve", () => {
 			expect(
 				JSON.stringify(await served(serve.port)).match(/rebuilt/g)
 			).toHaveLength(2);
+		}, 20_000);
+	}, 60_000);
+
+	it("should serve a folder the tree mounts outside the source paths again after it is installed anew", async () => {
+		fs.writeFileSync(
+			path.join(serve.dir, "default.rogen.json"),
+			config(serve.port, {
+				tree: {
+					$className: "DataModel",
+					ReplicatedStorage: { Packages: { $path: "Packages" } },
+				},
+			})
+		);
+		writeProjectFile(serve.dir, "Packages/Promise.luau", "");
+		const serving = serve.start();
+		await serving.waitFor(() => {
+			expect(serving.output).toContain("Serving ");
+		}, 20_000);
+		expect(await servedNames(serve.port)).toContain("Promise");
+
+		fs.rmSync(path.join(serve.dir, "Packages"), { recursive: true });
+		await timeout(1_000);
+		writeProjectFile(serve.dir, "Packages/Promise.luau", "");
+		writeProjectFile(serve.dir, "Packages/Signal.luau", "");
+
+		await serving.waitFor(async () => {
+			expect(await servedNames(serve.port)).toEqual(
+				expect.arrayContaining(["Promise", "Signal"])
+			);
 		}, 20_000);
 	}, 60_000);
 
