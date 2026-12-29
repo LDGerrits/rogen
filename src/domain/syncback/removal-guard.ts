@@ -1,6 +1,12 @@
 import path from "path";
 import { compareByCodePoint } from "../../base/collections.js";
-import { contains, isInside, toNative, toPosix } from "../../base/path.js";
+import {
+	PathSet,
+	isInside,
+	selfAndAncestors,
+	toNative,
+	toPosix,
+} from "../../base/path.js";
 import { Result, ok, tryWithAsync } from "../../base/result.js";
 import { joinedWithAnd } from "../../base/strings.js";
 import {
@@ -563,9 +569,10 @@ export class RemovalGuard {
 		copied: readonly Copied[]
 	): Promise<SurvivingCopy[]> {
 		const surviving: SurvivingCopy[] = [];
+		const gone = new PathSet(changed.map(({ file }) => file));
 		for (const { target } of copied) {
 			const file = toNative(target);
-			if (changed.some((operation) => contains(operation.file, file)))
+			if ([...selfAndAncestors(file)].some((at) => gone.has(at)))
 				continue;
 			const bytes = await tryWithAsync(() =>
 				this.fileSystemService.readFileBytes(file)
