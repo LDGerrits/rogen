@@ -34,10 +34,12 @@ const REFUSED_YAML =
 	/Failed to syncback (?<instance>.+) because cannot syncback Yaml middleware/;
 
 const ONLY_IN_PROJECT =
-	/The child '(?<child>[^']+)' of Instance '(?<parent>[^']+)' is present only in a project file/;
+	/The child '(?<child>.+)' of Instance '(?<parent>.+)' is present only in a project file/;
 
 const DUPLICATED =
-	/The child '(?<child>[^']+)' of '(?<parent>[^']+)' is duplicated in the place file/;
+	/The child '(?<child>.+)' of '(?<parent>.+)' is duplicated in the place file/;
+
+const FAILED_AT = /Failed to syncback (?<at>\S.*?)(?: because |$)/m;
 
 const DUPLICATE_CHILDREN =
 	/Failed to syncback (?<parent>.+) because Instance has children with duplicate name \(case may not exactly match\):\s+(?<child>\S.*)/;
@@ -258,13 +260,20 @@ export class RojoSyncback {
 		return found && { parent: found.parent, child: found.child };
 	}
 
-	/** The node Rojo fails on: one the place lacks, or whose children share a name. */
-	static failedNode(error: Error): string | undefined {
-		if (!(error instanceof DiagnosticsError)) return undefined;
-		return (
-			DUPLICATED.exec(linesOf(error).join("\n"))?.groups?.parent ??
-			RojoSyncback.refusedNode(error)?.child
-		);
+	/**
+	 * The path of the instance Rojo fails on, or only the name of a node: one the
+	 * place lacks, or whose children share a name. It is empty when Rojo doesn't
+	 * say, as for a name no file can have just below a node.
+	 */
+	static failedAt(error: Error): readonly string[] {
+		if (!(error instanceof DiagnosticsError)) return [];
+		const text = linesOf(error).join("\n");
+		const node =
+			DUPLICATED.exec(text)?.groups?.parent ??
+			RojoSyncback.refusedNode(error)?.child;
+		return node === undefined
+			? (FAILED_AT.exec(text)?.groups?.at.split("/") ?? [])
+			: [node];
 	}
 
 	private unwritable(failure: Error): Error | undefined {

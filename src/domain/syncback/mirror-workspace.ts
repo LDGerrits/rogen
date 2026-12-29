@@ -3,7 +3,8 @@ import path from "path";
 import { compareByCodePoint } from "../../base/collections.js";
 import { ignoringGlob, literalGlob } from "../../base/glob.js";
 import { failureReason } from "../../base/errors.js";
-import { isSameJson } from "../../base/objects.js";
+import { parse } from "../../base/jsonc.js";
+import { isObject, isSameJson } from "../../base/objects.js";
 import { toNative, toPosix } from "../../base/path.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
@@ -35,7 +36,7 @@ import { instanceNameOf, instancePathIn } from "./reverse-router.js";
 import { RefusedNode, RojoSyncback } from "./rojo-syncback.js";
 import { SyncbackRequest, UnplacedInstance } from "./syncback.js";
 import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
-import { SyncbackMirror } from "./syncback-mirror.js";
+import { SyncbackMirror, foldedName } from "./syncback-mirror.js";
 import { MIRROR, SyncbackStaging } from "./syncback-staging.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 
@@ -79,10 +80,10 @@ export interface PlaceLayout {
 	}[];
 	readonly others: readonly {
 		readonly names: readonly string[];
-		readonly file: string;
+		readonly className?: string;
 	}[];
 	readonly scripts: ReadonlySet<string>;
-	/** The scripts Rojo can list in services the project doesn't have. */
+	/** The scripts Rojo can list in services, where the project has nothing. */
 	readonly outside: readonly {
 		readonly names: readonly string[];
 		readonly bytes: Uint8Array;
@@ -91,7 +92,32 @@ export interface PlaceLayout {
 
 const PROBE = "probe";
 
-const NARROWED_PROBES = 2;
+interface ProbedService {
+	readonly names: readonly string[];
+	readonly at: string;
+}
+
+/** A path in the mirror after each folder it is in, the outermost first. */
+const withFolders = (file: string): string[] =>
+	file
+		.split("/")
+		.map((_, depth, names) => names.slice(0, depth + 1).join("/"));
+
+const isAtOrBelow = (names: readonly string[], above: readonly string[]) =>
+	above.every((name, depth) => names[depth] === name);
+
+/** The class of what a file holds, unless it is a `.rbxm` or doesn't say. */
+export function classNameOf(
+	file: RojoFile,
+	bytes: Uint8Array
+): string | undefined {
+	if (file.isText) return "StringValue";
+	if (file.isCsv) return "LocalizationTable";
+	const read = parse(Buffer.from(bytes).toString()).unwrapOr(undefined);
+	if (!isObject(read)) return undefined;
+	const className = read.className ?? read.ClassName;
+	return typeof className === "string" ? className : undefined;
+}
 
 export interface MirrorRun {
 	readonly copied: readonly Copied[];
@@ -235,14 +261,20 @@ export class MirrorWorkspace {
 	 * What the place holds, found by having Rojo write it into empty folders
 	 * for each service of the project. The mirror lacks the scripts
 	 * Rojo can't write there, such as the children of a script that is one
-	 * file, or a module it writes as a meta file without its source.
+	 * file, or a module it writes as a meta file without its source. Rojo first
+	 * only lists them, and writes them when one is wanted or outside the project.
 	 */
 	async placeLayout(
-		signal: AbortSignal
+		signal: AbortSignal,
+		isWanted: (
+			names: readonly string[],
+			scripts: ReadonlySet<string>
+		) => boolean
 	): Promise<Result<PlaceLayout | undefined, Error>> {
 		const { tree } = this.mirror.file;
 		const dir = path.join(path.dirname(this.root), PROBE);
 		const mounts: (readonly string[])[] = [];
+		const unknown: (readonly string[])[] = [];
 		const scripts = new Set<string>();
 		const probed = async (
 			node: RojoNode,
@@ -264,7 +296,10 @@ export class MirrorWorkspace {
 				return made;
 			}
 			const files = await this.standInFor(node.$path, className);
-			if (!files) return undefined;
+			if (!files) {
+				unknown.push(names);
+				return undefined;
+			}
 			const at = `${mounts.push(names) - 1}`;
 			await this.fileSystemService.createDirectory(path.join(dir, at));
 			for (const [name, text] of files) {
@@ -284,110 +319,202 @@ export class MirrorWorkspace {
 		};
 		if (mounts.length === 0) return ok(undefined);
 		const reached = mounts.length;
-		const ran = await this.listProbe(dir, own, mounts, signal);
-		const instances: { names: string[]; bytes: Uint8Array }[] = [];
-		const outside: { names: string[]; bytes: Uint8Array }[] = [];
-		const others: { names: string[]; file: string }[] = [];
-		for (const written of ran.isOk()
-			? RojoSyncback.written(ran.value)
-			: []) {
-			const [mount, ...below] = written.split("/");
-			const name = below[below.length - 1];
-			if (mounts[Number(mount)] === undefined) continue;
-			const folder = [...mounts[Number(mount)], ...below.slice(0, -1)];
-			const { kind } = RojoFile.at(written, SyncRules.DEFAULT);
-			const isOutside = Number(mount) >= reached;
-			if (kind !== "script") {
-				if (isOutside) continue;
-				if (kind || RojoFile.isInitMeta(name))
-					others.push({
-						names: instancePathIn(folder, name),
-						file: name,
-					});
-				continue;
-			}
-			const isInit = RojoFile.INIT_FILES.has(name);
-			if (isInit && !isOutside) scripts.add(instanceKey(folder));
-			const read = await tryWithAsync(() =>
-				this.fileSystemService.readFileBytes(path.join(dir, written))
-			);
-			if (read.isOk())
-				(isOutside ? outside : instances).push({
-					names: isInit ? folder : [...folder, instanceNameOf(name)],
-					bytes: read.value,
-				});
-		}
-		await this.fileSystemService.delete(dir, true);
-		return ran.map(() => ({ instances, others, scripts, outside }));
-	}
-
-	/**
-	 * Lists the project's own mounts, and the services it lacks where Rojo can.
-	 * Rojo fails on a service the place lacks or whose children share a name, so
-	 * such a service goes, and after a few of them all do.
-	 */
-	private async listProbe(
-		dir: string,
-		own: RojoNode,
-		mounts: (readonly string[])[],
-		signal: AbortSignal
-	): Promise<Result<readonly ServerMessage[], Error>> {
-		const { name, emitLegacyScripts } = this.mirror.file;
 		const file = path.join(dir, "probe.project.json");
 		const rojo = this.instantiationService.createInstance(
 			RojoSyncback,
 			this.request
 		);
-		let added =
-			own.$className === "DataModel"
-				? LISTABLE_CONTAINERS.filter(
-						([service]) => own[service] === undefined
-					).map((names) => ({
-						names,
-						at: `${mounts.push(names) - 1}`,
-					}))
-				: [];
-		for (const { at } of added)
-			await this.fileSystemService.createDirectory(path.join(dir, at));
-		for (let narrowed = 0; ; narrowed++) {
-			const tree: RojoNode = { ...own };
-			for (const { names, at } of added) {
-				const [service, child] = names;
-				tree[service] =
-					child === undefined
-						? { $path: at }
-						: {
-								...(tree[service] as RojoNode | undefined),
-								[child]: { $path: at },
-							};
+		const listed = await this.listProbe(rojo, file, own, mounts, signal);
+		const found = RojoSyncback.written(listed.unwrapOr([])).flatMap(
+			(written) => {
+				const [mount, ...below] = written.split("/");
+				const container = mounts[Number(mount)];
+				const name = below[below.length - 1];
+				const made = RojoFile.at(written, SyncRules.DEFAULT);
+				if (
+					container === undefined ||
+					name === undefined ||
+					(made.kind === undefined && !RojoFile.isInitMeta(name))
+				)
+					return [];
+				const isOutside = Number(mount) >= reached;
+				const isScript = made.kind === "script";
+				const folder = [...container, ...below.slice(0, -1)];
+				const names =
+					isScript && !made.isInit
+						? [...folder, made.instanceName]
+						: instancePathIn(folder, name);
+				if (
+					isOutside &&
+					(!isScript ||
+						unknown.some(
+							(mounted) =>
+								mounted.length > container.length &&
+								isAtOrBelow(names, mounted)
+						))
+				)
+					return [];
+				if (isScript && made.isInit && !isOutside)
+					scripts.add(instanceKey(names));
+				return [{ written, names, made, isScript, isOutside }];
 			}
-			await this.fileSystemService.writeFile(
-				file,
-				ProjectText.of({
-					name,
-					...(emitLegacyScripts !== undefined && {
-						emitLegacyScripts,
-					}),
-					// A map in ServerStorage would be thousands of files.
-					...(added.length > 0 && {
-						syncbackRules: {
-							ignorePaths: added.flatMap(({ at }) => [
-								`${at}/**/*.rbxm`,
-								`${at}/**/*.model.json`,
-							]),
-						},
-					}),
-					tree,
-				})
-			);
-			const ran = await rojo.listOn(file, signal);
-			if (ran.isOk() || added.length === 0 || signal.aborted) return ran;
-			const failed = RojoSyncback.failedNode(ran.error);
-			added =
-				failed === undefined || narrowed === NARROWED_PROBES
-					? []
-					: added.filter(({ names }) => !names.includes(failed));
+		);
+		const wrote = found.some(
+			({ names, isOutside }) => isOutside || isWanted(names, scripts)
+		)
+			? await rojo.listOn(file, signal)
+			: undefined;
+		const instances: { names: string[]; bytes: Uint8Array }[] = [];
+		const outside: { names: string[]; bytes: Uint8Array }[] = [];
+		const others: { names: string[]; className?: string }[] = [];
+		for (const { written, names, made, isScript, isOutside } of found) {
+			const read =
+				wrote &&
+				(await tryWithAsync(() =>
+					this.fileSystemService.readFileBytes(
+						path.join(dir, written)
+					)
+				));
+			const bytes = read?.unwrapOr(undefined);
+			if (!isScript)
+				others.push({
+					names,
+					className: bytes && classNameOf(made, bytes),
+				});
+			else if (bytes)
+				(isOutside ? outside : instances).push({ names, bytes });
 		}
+		await this.fileSystemService.delete(dir, true);
+		return (wrote ?? listed).map(() => ({
+			instances,
+			others,
+			scripts,
+			outside,
+		}));
+	}
+
+	/**
+	 * Lists the project's own mounts, and the services it has nothing in where
+	 * Rojo can. Rojo fails on a service the place lacks or with a child it can't
+	 * write, so such a service goes. When Rojo doesn't say which one it is, it
+	 * lists them by halves, from the last one: the first is ServerStorage, whose
+	 * models most often have such a name.
+	 */
+	private async listProbe(
+		rojo: RojoSyncback,
+		file: string,
+		own: RojoNode,
+		mounts: (readonly string[])[],
+		signal: AbortSignal
+	): Promise<Result<readonly ServerMessage[], Error>> {
+		const added = this.servicesBeside(own).map((names) => ({
+			names,
+			at: `${mounts.push(names) - 1}`,
+		}));
+		for (const { at } of added)
+			await this.fileSystemService.createDirectory(
+				path.join(path.dirname(file), at)
+			);
+		const list = async (services: readonly ProbedService[]) => {
+			await this.writeProbe(file, own, services);
+			const ran = await rojo.dryOn(file, signal);
+			return { services, ran, failed: this.failedIn(ran, mounts) };
+		};
+		let last = await list(added);
+		const listable = async (
+			services: readonly ProbedService[],
+			fails = false
+		): Promise<readonly ProbedService[]> => {
+			if (!fails && last.services !== services)
+				last = await list(services);
+			const failed = fails ? [] : last.failed;
+			if (!failed || services.length === 0 || signal.aborted)
+				return services;
+			const left = services.filter(
+				({ names }) =>
+					!isAtOrBelow(failed, names) &&
+					!(failed.length === 1 && names.includes(failed[0]))
+			);
+			if (left.length < services.length) return listable(left);
+			if (failed.length > 0 || services.length === 1) return [];
+			const half = Math.ceil(services.length / 2);
+			const later = await listable(services.slice(half));
+			const areFine = later.length === services.length - half;
+			return [
+				...(await listable(services.slice(0, half), areFine)),
+				...later,
+			];
+		};
+		const services = await listable(added);
+		if (last.services !== services) last = await list(services);
+		return last.failed && last.ran.isOk()
+			? err(new Error("Rojo can't list what the project mounts."))
+			: last.ran;
+	}
+
+	private servicesBeside(own: RojoNode): (readonly string[])[] {
+		if (own.$className !== "DataModel") return [];
+		return LISTABLE_CONTAINERS.filter((names) => {
+			let node: RojoNode | undefined = own;
+			for (const name of names) {
+				node = node[name] as RojoNode | undefined;
+				if (node === undefined) return true;
+				if (node.$path !== undefined) return false;
+			}
+			return true;
+		});
+	}
+
+	private async writeProbe(
+		file: string,
+		own: RojoNode,
+		services: readonly ProbedService[]
+	): Promise<void> {
+		const { name, emitLegacyScripts } = this.mirror.file;
+		const tree = structuredClone(own);
+		for (const { names, at } of services) {
+			let node = tree;
+			for (const child of names) node = (node[child] ??= {}) as RojoNode;
+			node.$path = at;
+		}
+		await this.fileSystemService.writeFile(
+			file,
+			ProjectText.of({
+				name,
+				...(emitLegacyScripts !== undefined && { emitLegacyScripts }),
+				// A map in ServerStorage would be thousands of files.
+				...(services.length > 0 && {
+					syncbackRules: {
+						ignorePaths: services.flatMap(({ at }) => [
+							`${at}/**/*.rbxm`,
+							`${at}/**/*.model.json`,
+						]),
+					},
+				}),
+				tree,
+			})
+		);
+	}
+
+	/**
+	 * The mount that can't be listed: the one Rojo fails on, one it writes as a
+	 * model, or one with a name such as `..` or `/x`, by which Rojo would write
+	 * outside the probe.
+	 */
+	private failedIn(
+		ran: Result<readonly ServerMessage[], Error>,
+		mounts: readonly (readonly string[])[]
+	): readonly string[] | undefined {
+		if (ran.isErr()) return RojoSyncback.failedAt(ran.error);
+		const file = RojoSyncback.written(ran.value).find(
+			(written) =>
+				path.isAbsolute(written) ||
+				toPosix(written).split("/").includes("..") ||
+				(MODEL.test(written) && !written.includes("/"))
+		);
+		return file === undefined
+			? undefined
+			: (mounts[Number.parseInt(file)] ?? []);
 	}
 
 	/**
@@ -550,7 +677,7 @@ export class MirrorWorkspace {
 		const skippedYaml: string[] = [];
 		const refused: UnplacedInstance[] = [];
 		for (;;) {
-			const ran = await this.listChecked(rojo, signal);
+			const ran = await this.listChecked(rojo, copied, signal);
 			if (ran.isOk()) return ok({ said: ran.value, refused });
 			// Rojo refuses a node of the project that the place doesn't hold,
 			// so a route's target the place lacks goes before the next run.
@@ -615,11 +742,13 @@ export class MirrorWorkspace {
 	 * Rojo writes an instance named `..` or `../x` outside the folder it is
 	 * given, and one named `a/b` as the folders `a` and `b`. A folder with
 	 * such a child, or with children that share a name, it writes as one model
-	 * file in place of the folder, and removes the folder's files. A dry run
-	 * first finds all of these.
+	 * file in place of the folder, and removes the folder's files. It also takes
+	 * `Maß` and `Mass` for two files where macOS has one. A dry run first finds
+	 * all of these.
 	 */
 	private async listChecked(
 		rojo: RojoSyncback,
+		copied: readonly Copied[],
 		signal: AbortSignal
 	): Promise<Result<readonly ServerMessage[], Error>> {
 		const dry = await rojo.dryOn(this.file, signal);
@@ -630,9 +759,16 @@ export class MirrorWorkspace {
 			written.map((file) => path.resolve(projectDir, file))
 		);
 		const listed = new Set(written);
+		const spelled = new Map(
+			copied.flatMap(({ mirror }) =>
+				withFolders(mirror).map((at) => [foldedName(at), at] as const)
+			)
+		);
 		for (const file of written) {
 			const parent = path.dirname(path.resolve(projectDir, file));
 			const at = path.resolve(projectDir, file);
+			const oneOnMac = await this.oneOnMac(at, spelled, made);
+			if (oneOnMac) return err(this.unwritableName(oneOnMac));
 			if (
 				MirrorWorkspace.isMisnamed(file, listed) ||
 				MirrorWorkspace.isNameless(
@@ -650,16 +786,44 @@ export class MirrorWorkspace {
 		return rojo.listOn(this.file, signal);
 	}
 
+	private async oneOnMac(
+		file: string,
+		spelled: Map<string, string>,
+		made: ReadonlySet<string>
+	): Promise<string | undefined> {
+		for (const at of withFolders(toPosix(path.relative(this.root, file)))) {
+			const other = spelled.get(foldedName(at)) ?? at;
+			spelled.set(foldedName(at), at);
+			if (
+				other.toLowerCase() !== at.toLowerCase() &&
+				(made.has(path.resolve(this.root, other)) ||
+					(await this.fileSystemService.exists(
+						path.join(this.root, at)
+					)))
+			)
+				return `macOS takes ${this.instanceAt(at)} and ${this.instanceAt(other)} for one name, so they can't both have a file. Rename one`;
+		}
+		return undefined;
+	}
+
 	private unwritable(
 		file: string,
 		said: readonly ServerMessage[]
 	): DiagnosticsError {
 		const written = file.split("/").slice(MIRROR.split("/").length);
+		return this.unwritableName(
+			MODEL.test(file)
+				? this.holdsUnwritable(written, said)
+				: `an instance has a name no file can have, so Rojo would write ${written.join("/")}. Rename it`
+		);
+	}
+
+	private unwritableName(what: string): DiagnosticsError {
 		return new DiagnosticsError([
 			errorDiagnostic(
 				"syncback.unwritableName",
 				{ resource: this.request.project.file },
-				`${MODEL.test(file) ? this.holdsUnwritable(written, said) : `an instance has a name no file can have, so Rojo would write ${written.join("/")}. Rename it`} in Studio, then run syncback again.`
+				`${what} in Studio, then run syncback again.`
 			),
 		]);
 	}
@@ -687,8 +851,11 @@ export class MirrorWorkspace {
 		const instance = this.mirror.instancePathOf(
 			toPosix(path.relative(this.root, folder))
 		);
-		return ![...project.routes.values()].some((route) =>
-			isSameJson(route.instancePath, instance)
+		return !(
+			instance.length > 1 &&
+			[...project.routes.values()].some((route) =>
+				isSameJson(route.instancePath, instance)
+			)
 		);
 	}
 

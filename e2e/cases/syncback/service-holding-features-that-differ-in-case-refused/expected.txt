@@ -1,0 +1,16 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 1
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - error: ServerScriptService holds two instances named combat. Rename one in Studio, then run syncback again. (syncback.unwritableName)
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Hit: ModuleScript  <- src/Combat/Server/Hit.luau
+    Shop: Folder
+      Prices: ModuleScript  <- src/Shop/Server/Prices.luau

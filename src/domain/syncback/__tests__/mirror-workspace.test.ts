@@ -1,3 +1,4 @@
+import path from "path";
 import { jest } from "@jest/globals";
 import { err, ResultError } from "../../../base/result.js";
 import { toPosix } from "../../../base/path.js";
@@ -139,18 +140,31 @@ describe("MirrorWorkspace", () => {
 		expect(failureOf(await syncback(config))).toBe(failure);
 	});
 
-	it("should refuse files whose instances differ only in letter case", async () => {
-		const config = await prepared([
+	it.each([
+		[
 			"src/Inventory/Bag@Server.luau",
 			"src/Inventory/bag@Server.luau",
-		]);
+			"differ only in letter case",
+		],
+		[
+			"src/Inventory/Mass@Server.luau",
+			"src/Inventory/Maß@Server.luau",
+			"macOS takes for one name",
+		],
+	])(
+		"should refuse %s beside %s, whose instances %s",
+		async (first, second) => {
+			const config = await prepared([first, second]);
 
-		const opened = await workspaceOpenerOf(fakes()).open(requestOf(config));
+			const opened = await workspaceOpenerOf(fakes()).open(
+				requestOf(config)
+			);
 
-		expect((opened as ResultError<Error>).error.message).toBe(
-			`${abs("src/Inventory/Bag@Server.luau")} and ${abs("src/Inventory/bag@Server.luau")} make instances whose names differ only in letter case, which syncback can't tell apart on every system. Rename one of them, then run syncback again.`
-		);
-	});
+			expect((opened as ResultError<Error>).error.message).toBe(
+				`${abs(first)} and ${abs(second)} make instances whose names are the same on a system that ignores letter case, so syncback can't tell them apart there. Rename one of them, then run syncback again.`
+			);
+		}
+	);
 
 	it("should take its own source path as the one no other config of the folder reads, skipping a config that never loaded", async () => {
 		const config = await prepared(
@@ -543,6 +557,65 @@ describe("MirrorWorkspace", () => {
 			}
 		);
 
+		describe("that macOS takes for the name of another", () => {
+			const reason =
+				"macOS takes ServerScriptService/Inventory/Mass and ServerScriptService/Inventory/Maß for one name, so they can't both have a file. Rename one in Studio, then run syncback again.";
+
+			it("should write nothing when the place holds both", async () => {
+				const config = await prepared([
+					"src/Inventory/Bag@Server.luau",
+				]);
+				rojo.say = async () => [
+					`Writing ${root}/Maß/Bag.luau`,
+					`Writing ${root}/Maß`,
+					`Writing ${root}/Mass/Bag.luau`,
+					`Writing ${root}/Mass`,
+				];
+
+				expect(failureOf(await syncback(config))).toMatchObject({
+					diagnostics: [
+						{ code: "syncback.unwritableName", message: reason },
+					],
+				});
+			});
+
+			it.each([
+				["nothing where the disk does too", true, "failed"],
+				["it where the disk doesn't", false, "planned"],
+			])(
+				"should write %s, when the project has the other",
+				async (_, isOnDisk, kind) => {
+					const config = await prepared([
+						"src/Inventory/Maß@Server.luau",
+						"src/Inventory/Bag@Server.luau",
+					]);
+					const exists = fs.exists.bind(fs);
+					jest.spyOn(fs, "exists").mockImplementation(
+						async (file) =>
+							(isOnDisk && file.endsWith("Mass.luau")) ||
+							exists(file)
+					);
+					rojo.say = async () => [`Writing ${root}/Mass.luau`];
+
+					expect((await syncback(config)).kind).toBe(kind);
+				}
+			);
+		});
+
+		it("should write nothing when Rojo would write a service of a route as a model", async () => {
+			const config = await prepared(["src/Inventory/Bag@Server.luau"], {
+				routes: { Server: "ServerScriptService" },
+			});
+			rojo.say = async () => [
+				"Writing .rogen-syncback/mirror/ServerScriptService.rbxm",
+				"Removing .rogen-syncback/mirror/ServerScriptService",
+			];
+
+			expect(failureOf(await syncback(config))).toMatchObject({
+				diagnostics: [{ code: "syncback.unwritableName" }],
+			});
+		});
+
 		it("should let a model through that stands for the folder of a route", async () => {
 			const config = await prepared([
 				"src/Inventory/Bag@Server.luau",
@@ -654,6 +727,8 @@ describe("MirrorWorkspace", () => {
 	});
 
 	describe("the layout of the place", () => {
+		const everything = () => true;
+
 		const opened = async (spec: Parameters<typeof configOf>[0] = {}) => {
 			const config = await prepared(
 				["src/Combat/Server/Combat.luau"],
@@ -681,6 +756,23 @@ describe("MirrorWorkspace", () => {
 					abs(`${probe}/Deep/Beta.server.luau`),
 					"-- beta\n"
 				);
+				await fs.writeFile(
+					abs(`${probe}/Deep/Buy.model.json`),
+					'{"ClassName":"Sound"}'
+				);
+				await fs.writeFile(abs(`${probe}/Deep/Note.txt`), "note");
+				await fs.writeFile(
+					abs(`.rogen-syncback/probe/${mount}/Gun/init.meta.json`),
+					'{"className":"Tool"}'
+				);
+				await fs.writeFile(
+					abs(`.rogen-syncback/probe/${mount}/Words/init.csv`),
+					"Key"
+				);
+				await fs.writeFile(
+					abs(`.rogen-syncback/probe/${mount}/Part.rbxm`),
+					"part"
+				);
 				return [
 					`Writing ${mount}/Holder/init.luau`,
 					`Writing ${mount}/Holder/Alpha.luau`,
@@ -693,13 +785,17 @@ describe("MirrorWorkspace", () => {
 					`Writing ${mount}/Holder/Deep/Buy.meta.json`,
 					`Writing ${mount}/Gun/init.meta.json`,
 					`Writing ${mount}/Words/init.csv`,
+					`Writing ${mount}/Part.rbxm`,
 					"Writing elsewhere/Stray.luau",
 					"Writing to the file system...",
 				];
 			};
 
 			const layout = (
-				await workspace.placeLayout(new AbortController().signal)
+				await workspace.placeLayout(
+					new AbortController().signal,
+					everything
+				)
 			).unwrap();
 
 			expect(layout?.scripts).toEqual(
@@ -715,16 +811,28 @@ describe("MirrorWorkspace", () => {
 				["ReplicatedStorage/Shared/Holder/Alpha", "-- alpha\n"],
 				["ReplicatedStorage/Shared/Holder/Deep/Beta", "-- beta\n"],
 			]);
-			expect(layout?.others.map(({ names }) => names.join("/"))).toEqual([
-				"ReplicatedStorage/Shared/Holder",
-				"ReplicatedStorage/Shared/Holder/Deep/Note",
-				"ReplicatedStorage/Shared/Holder/Deep/Buy",
-				"ReplicatedStorage/Shared/Gun",
-				"ReplicatedStorage/Shared/Words",
+			expect(
+				layout?.others.map(({ names, className }) => [
+					names.join("/"),
+					className,
+				])
+			).toEqual([
+				["ReplicatedStorage/Shared/Holder", undefined],
+				["ReplicatedStorage/Shared/Holder/Deep/Note", "StringValue"],
+				["ReplicatedStorage/Shared/Holder/Deep/Buy", "Sound"],
+				["ReplicatedStorage/Shared/Gun", "Tool"],
+				["ReplicatedStorage/Shared/Words", "LocalizationTable"],
+				["ReplicatedStorage/Shared/Part", undefined],
 			]);
-			expect(run.mock.calls[0][1].projectFile).toContain(
-				"probe.project.json"
-			);
+			expect(
+				run.mock.calls.map(([, { projectFile, flags }]) => [
+					path.basename(projectFile!),
+					flags!.includes("--dry-run"),
+				])
+			).toEqual([
+				["probe.project.json", true],
+				["probe.project.json", false],
+			]);
 			expect(await fs.exists(abs(".rogen-syncback/probe"))).toBe(false);
 		});
 
@@ -736,7 +844,10 @@ describe("MirrorWorkspace", () => {
 
 			expect(
 				(
-					await workspace.placeLayout(new AbortController().signal)
+					await workspace.placeLayout(
+						new AbortController().signal,
+						everything
+					)
 				).unwrap()
 			).toBeUndefined();
 		});
@@ -803,7 +914,9 @@ describe("MirrorWorkspace", () => {
 				return [];
 			};
 
-			const layout = (await workspace.placeLayout(signal)).unwrap();
+			const layout = (
+				await workspace.placeLayout(signal, everything)
+			).unwrap();
 
 			expect(project.emitLegacyScripts).toBe(false);
 			expect(Object.fromEntries(held)).toEqual({
@@ -844,7 +957,7 @@ describe("MirrorWorkspace", () => {
 			(await workspace.syncback(signal)).unwrap();
 
 			expect(
-				(await workspace.placeLayout(signal)).unwrap()
+				(await workspace.placeLayout(signal, everything)).unwrap()
 			).toBeUndefined();
 		});
 
@@ -872,14 +985,10 @@ describe("MirrorWorkspace", () => {
 						details,
 					},
 				]);
-			const duplicated = (parent: string) =>
-				failing(
-					`The child 'Crate' of '${parent}' is duplicated in the place file.`
-				);
 			const layoutOf = async () =>
 				(
 					await opened({ routes: { Server: "ServerScriptService" } })
-				).placeLayout(new AbortController().signal);
+				).placeLayout(new AbortController().signal, everything);
 
 			beforeEach(() => {
 				trees = [];
@@ -923,64 +1032,242 @@ describe("MirrorWorkspace", () => {
 				expect(trees[0].Workspace).toBeUndefined();
 			});
 
-			it("should go on without one the place lacks, and one whose children share a name", async () => {
+			it.each([
+				[
+					"the place lacks",
+					failing(
+						"The child 'StarterPack' of Instance 'Game' is present only in a project file,"
+					),
+				],
+				[
+					"whose children share a name",
+					failing(
+						"The child 'Crate' of 'StarterPack' is duplicated in the place file."
+					),
+				],
+				[
+					"with a module Rojo can't write",
+					failing(
+						"Failed to syncback StarterPack/Gear because name 'a:b' is not legal to write to the file system"
+					),
+				],
+			])("should go on without one %s", async (_, failure) => {
+				rojo.say = async () =>
+					(await probed()).StarterPack ? failure : [];
+
+				const layout = await layoutOf();
+
+				expect(layout.isOk()).toBe(true);
+				expect(trees).toHaveLength(2);
+				expect(trees[1].StarterGui).toBeDefined();
+			});
+
+			it("should list every service that Rojo doesn't fail on", async () => {
+				const failed = ["ServerStorage", "StarterGui", "StarterPack"];
 				rojo.say = async () => {
 					const tree = await probed();
-					if (tree.StarterPack)
-						return failing(
-							"The child 'StarterPack' of Instance 'Game' is present only in a project file,"
-						);
-					return tree.ServerStorage
-						? duplicated("ServerStorage")
+					const service = failed.find((name) => tree[name]);
+					return service
+						? failing(
+								`The child 'Crate' of '${service}' is duplicated in the place file.`
+							)
 						: [];
 				};
 
 				const layout = await layoutOf();
 
 				expect(layout.isOk()).toBe(true);
-				expect(trees).toHaveLength(3);
-				expect(trees[2].StarterGui).toBeDefined();
+				expect(Object.keys(trees[trees.length - 1]).sort()).toEqual([
+					"$className",
+					"ReplicatedFirst",
+					"ReplicatedStorage",
+					"ServerScriptService",
+					"StarterPlayer",
+				]);
 			});
 
-			it("should list only the project's own after a few of them fail", async () => {
-				rojo.say = async () => {
-					const tree = await probed();
-					const service = [
-						"ServerStorage",
-						"StarterGui",
-						"StarterPack",
-					].find((name) => tree[name]);
-					return service ? duplicated(service) : [];
-				};
+			it.each([
+				["ServerStorage", 5],
+				["StarterGui", 7],
+				["StarterPack", 6],
+			])(
+				"should find %s when Rojo doesn't say that it fails there",
+				async (service, runs) => {
+					rojo.say = async () =>
+						(await probed())[service]
+							? failing(
+									"Failed to syncback  because name 'Tree 1/2' is not legal to write to the file system"
+								)
+							: [];
 
-				const layout = await layoutOf();
+					const layout = await layoutOf();
 
-				expect(layout.isOk()).toBe(true);
-				expect(trees).toHaveLength(4);
-				expect(trees[3].StarterPlayer).toBeUndefined();
-			});
+					expect(layout.isOk()).toBe(true);
+					expect(trees).toHaveLength(runs);
+					expect(Object.keys(trees[runs - 1])).toHaveLength(7);
+				}
+			);
 
-			it("should list only the project's own when Rojo fails on something else", async () => {
+			it("should list only the project's own when Rojo can list no service", async () => {
 				rojo.say = async () =>
-					(await probed()).ServerStorage ? failing("Odd") : [];
+					Object.keys(await probed()).length > 2
+						? failing("Odd")
+						: [];
 
 				expect((await layoutOf()).isOk()).toBe(true);
+				expect(Object.keys(trees[trees.length - 1])).toEqual([
+					"$className",
+					"ServerScriptService",
+				]);
+			});
+
+			it.each([
+				["..", (at: string) => `${at}/../../../src/Combat/Stay.luau`],
+				["/tmp/x", () => "/tmp/x/Stay.luau"],
+				["one of another's", (at: string) => `${at}.rbxm`],
+			])(
+				"should never have Rojo write a service that holds a name such as %s",
+				async (_, fileIn) => {
+					const wrote: Tree[] = [];
+					const runOn = rojo.runOn.bind(rojo);
+					jest.spyOn(rojo, "runOn").mockImplementation(
+						async (selection, request) => {
+							const ran = await runOn(selection, request);
+							if (!request.flags!.includes("--dry-run"))
+								wrote.push(trees[trees.length - 1]);
+							return ran;
+						}
+					);
+					rojo.say = async () => {
+						const { ServerStorage, StarterGui } = await probed();
+						return [
+							...(ServerStorage
+								? [`Writing ${fileIn(ServerStorage.$path)}`]
+								: []),
+							`Writing ${StarterGui?.$path}/Menu.client.luau`,
+						];
+					};
+
+					expect((await layoutOf()).isOk()).toBe(true);
+					expect(wrote).toHaveLength(1);
+					expect(wrote[0].ServerStorage).toBeUndefined();
+					expect(wrote[0].StarterGui).toBeDefined();
+				}
+			);
+
+			it("should fail when the project's own folder holds such a name", async () => {
+				rojo.say = async () => {
+					const { ServerScriptService } = await probed();
+					return [
+						`Writing ${ServerScriptService.$path}/Combat/Combat/../../../../x`,
+					];
+				};
+
+				expect((await layoutOf()).isErr()).toBe(true);
 				expect(trees).toHaveLength(2);
 			});
 
-			it("should list only the project's own when Rojo can't run", async () => {
+			it("should stop at once when Rojo fails in the project's own folder", async () => {
 				rojo.say = async () => {
 					await probed();
-					return [];
+					return failing(
+						"Failed to syncback ServerScriptService/Combat/Combat because Instance has children with duplicate name (case may not exactly match):"
+					);
 				};
-				jest.spyOn(rojo, "runOn").mockResolvedValueOnce(
-					err(new Error("no rojo"))
-				);
 
-				expect((await layoutOf()).isOk()).toBe(true);
-				expect(trees.map((tree) => tree.ServerStorage)).toEqual([
-					undefined,
+				expect((await layoutOf()).isErr()).toBe(true);
+				expect(trees).toHaveLength(2);
+			});
+
+			it("should only list the place when it holds nothing that is wanted", async () => {
+				const run = jest.spyOn(rojo, "runOn");
+				rojo.say = async () => {
+					const { ServerScriptService } = await probed();
+					return [
+						`Writing ${ServerScriptService.$path}/Combat/Combat.luau`,
+						`Writing ${ServerScriptService.$path}/Combat/Hit/init.luau`,
+						`Writing ${ServerScriptService.$path}/Combat/Hit/Note.txt`,
+					];
+				};
+				const workspace = await opened({
+					routes: { Server: "ServerScriptService" },
+				});
+				const asked: string[] = [];
+
+				const layout = (
+					await workspace.placeLayout(
+						new AbortController().signal,
+						(names, scripts) => {
+							asked.push(names.join("/"));
+							expect([...scripts]).toEqual([
+								"ServerScriptService/Combat/Hit",
+							]);
+							return false;
+						}
+					)
+				).unwrap();
+
+				expect(asked).toEqual([
+					"ServerScriptService/Combat/Combat",
+					"ServerScriptService/Combat/Hit",
+					"ServerScriptService/Combat/Hit/Note",
 				]);
+				expect(layout?.instances).toEqual([]);
+				expect(run.mock.calls.map(([, { flags }]) => flags)).toEqual([
+					expect.arrayContaining(["--dry-run"]),
+				]);
+			});
+
+			it("should list a service the project reaches only in part, beside what the project has there", async () => {
+				await writeFiles(fs, "vendor/Tool.rbxm");
+				const workspace = await opened({
+					routes: {
+						Server: "ServerScriptService",
+						Client: "StarterPlayer/StarterPlayerScripts",
+						Shared: "ReplicatedStorage/Shared",
+					},
+					project: {
+						tree: {
+							$className: "DataModel",
+							ServerStorage: {
+								$properties: { Archivable: true },
+								Gear: { $path: "vendor/Tool.rbxm" },
+							},
+						},
+					},
+				});
+				rojo.say = async () => {
+					const { ServerStorage, StarterPlayer } = await probed();
+					const files = [
+						`${ServerStorage.$path}/Hit.luau`,
+						`${ServerStorage.$path}/Gear/Hit.luau`,
+						`${StarterPlayer.StarterCharacterScripts.$path}/Cam.client.luau`,
+					];
+					for (const file of files)
+						await fs.writeFile(
+							abs(".rogen-syncback/probe", file),
+							"return 1\n"
+						);
+					return files.map((file) => `Writing ${file}`);
+				};
+
+				const layout = (
+					await workspace.placeLayout(
+						new AbortController().signal,
+						everything
+					)
+				).unwrap();
+
+				expect(
+					layout?.outside.map(({ names }) => names.join("/"))
+				).toEqual([
+					"ServerStorage/Hit",
+					"StarterPlayer/StarterCharacterScripts/Cam",
+				]);
+				expect(trees[0].ReplicatedStorage).toMatchObject({
+					$path: expect.any(String),
+					Shared: { $path: expect.any(String) },
+				});
 			});
 
 			it("should list none for a project that isn't a game", async () => {
@@ -997,7 +1284,10 @@ describe("MirrorWorkspace", () => {
 					},
 				});
 
-				await workspace.placeLayout(new AbortController().signal);
+				await workspace.placeLayout(
+					new AbortController().signal,
+					everything
+				);
 
 				expect(Object.keys(trees[0])).toEqual(["$className", "Lib"]);
 			});
@@ -1011,7 +1301,8 @@ describe("MirrorWorkspace", () => {
 				]);
 
 			const layout = await workspace.placeLayout(
-				new AbortController().signal
+				new AbortController().signal,
+				everything
 			);
 
 			expect(layout.isErr()).toBe(true);

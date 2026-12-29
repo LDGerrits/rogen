@@ -4,7 +4,7 @@ import { EmptyFolder, PlacedLocation } from "../../write/write-service.js";
 import { RojoFile } from "../../rojo/rojo.js";
 import { RojoNode, RojoProjectFile } from "../../rojo/rojo-project.js";
 import { SyncRules } from "../../rojo/sync-rules.js";
-import { SyncbackMirror } from "../syncback-mirror.js";
+import { foldedName, SyncbackMirror } from "../syncback-mirror.js";
 
 const ROOT = ".rogen-syncback/mirror";
 
@@ -522,6 +522,52 @@ describe("SyncbackMirror", () => {
 				"/repo/src/Bag@Server.meta.json",
 			],
 		]);
+	});
+
+	it("should find folders whose names macOS takes for one", async () => {
+		const file = (source: string, feature: string, name: string) =>
+			placed(source, "ServerScriptService", feature, name);
+		const mirror = await mirrorOf(
+			{
+				tree: {
+					ServerScriptService: {
+						Maß: {
+							$className: "Folder",
+							A: { $path: "src/Maß/A@Server.luau" },
+						},
+						Mass: {
+							$className: "Folder",
+							B: { $path: "src/Mass/B@Server.luau" },
+						},
+					},
+				},
+			},
+			[
+				file("src/Maß/A@Server.luau", "Maß", "A"),
+				file("src/Mass/B@Server.luau", "Mass", "B"),
+			]
+		);
+
+		expect(mirror.clashes).toContainEqual([
+			"/repo/src/Maß/A@Server.luau",
+			"/repo/src/Mass/B@Server.luau",
+		]);
+	});
+
+	it.each([
+		["Maß", "MASS"],
+		["Maß", "MAẞ"],
+		["ﬁ", "FI"],
+		["Σας", "ΣΑΣ"],
+		["İ", "i̇"],
+		["ΐ", "Ϊ́"],
+		["K", "\u212a"],
+	])("should fold %s and %s into one name", (name, other) => {
+		expect(foldedName(name)).toBe(foldedName(other));
+	});
+
+	it("should tell a dotless ı from an i, as macOS does", () => {
+		expect(foldedName("Kır")).not.toBe(foldedName("Kir"));
 	});
 
 	it("should move a folder the write mounted whole as one entry", async () => {

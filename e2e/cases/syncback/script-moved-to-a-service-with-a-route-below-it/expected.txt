@@ -1,0 +1,18 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Removing src/Combat/Client/Camera.client.luau
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: StarterPlayer/StarterCharacterScripts/Camera was left out: the project has nothing there, so src/Combat/Client/Camera.client.luau is removed and the code is only in the place. To keep it, move it back or give StarterPlayer/StarterCharacterScripts a route, then run syncback again. (syncback.unplaced)
+  Syncback wrote 1 change.
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      Combat: Folder
+        Stay: ModuleScript  <- src/Combat/Client/Stay.luau
