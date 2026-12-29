@@ -2,7 +2,14 @@ $ rogen write
 exit 0
 stdout: (not shown)
 
+$ rogen write dist
+exit 0
+stdout: (not shown)
+
 $ rogen check
+exit 0
+
+$ rogen check dist
 exit 0
 
 $ rogen where
@@ -14,6 +21,7 @@ stdout:
 
 written:
   default.project.json
+  dist.project.json
 
 $ rojo sourcemap default.project.json
 game: DataModel
@@ -23,3 +31,12 @@ game: DataModel
       index: ModuleScript  <- src/Net/index.luau
   ServerScriptService: ServerScriptService
     index: Script  <- src/server/index.server.luau
+
+$ rojo sourcemap dist.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Net: Folder
+      Http: ModuleScript  <- dist/Net/Http.luau
+      index: ModuleScript  <- dist/Net/index.luau
+  ServerScriptService: ServerScriptService
+    index: Script  <- dist/server/index.server.luau

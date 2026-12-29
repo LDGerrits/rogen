@@ -56,7 +56,7 @@ export class CompiledLayout {
 	isInitName(name: string, file: RojoFile): boolean {
 		return (
 			name === RojoFile.INIT_NAME ||
-			((this.compiled.folder !== undefined || file.isTypeScript) &&
+			(file.isTypeScript &&
 				this.tools.some(({ initName }) => initName === name))
 		);
 	}

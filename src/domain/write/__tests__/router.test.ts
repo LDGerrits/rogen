@@ -937,26 +937,32 @@ describe("Router", () => {
 				]);
 			});
 
-			it("should name a plain Luau index as Rojo does, and read it as init only where a compiler writes it", async () => {
+			it("should name a Luau index as Rojo does, with and without a compiled path", async () => {
 				await write(
 					"src/Lib/index.lua",
 					"src/Net/index.server.luau",
 					"src/Net/Util.luau",
 					"src/server/index.luau"
 				);
-
-				expect(await placed()).toEqual([
+				const expected = [
 					"Lib/index.lua -> ReplicatedStorage/shared/Lib/index",
 					"Net/Util.luau -> ReplicatedStorage/shared/Net/Util",
 					"Net/index.server.luau -> ServerScriptService/Net/index",
 					"server/index.luau -> ServerScriptService/index",
-				]);
+				];
 
-				await fs.delete(abs("src/server/index.luau"));
+				expect(await placed()).toEqual(expected);
+				expect(await placed({ compiledPath: abs("dist") })).toEqual(
+					expected
+				);
+			});
+
+			it("should read only the TypeScript index as init beside a Luau one, which roblox-ts copies under its own name", async () => {
+				await write("src/Net/index.ts", "src/Net/index.luau");
+
 				expect(await placed({ compiledPath: abs("out") })).toEqual([
-					"Lib/index.lua -> ReplicatedStorage/shared/Lib",
-					"Net/Util.luau -> ReplicatedStorage/shared/Net/Util",
-					"Net/index.server.luau -> ServerScriptService/Net",
+					"Net/index.luau -> ReplicatedStorage/shared/Net/index",
+					"Net/index.ts -> ReplicatedStorage/shared/Net",
 				]);
 			});
 
