@@ -598,7 +598,7 @@ describe("MirrorWorkspace", () => {
 						{
 							code: "syncback.unwritableName",
 							message:
-								"macOS takes ServerScriptService/Inventory/Mass for ServerScriptService/Inventory/Maß, whose file this would remove, so it can't have a file of its own. Give it another name in Studio, then run syncback again.",
+								"macOS takes ServerScriptService/Inventory/Mass for ServerScriptService/Inventory/Maß, so syncback can't rename the file. Rename it by hand, or give it another name in Studio, then run syncback again.",
 						},
 					],
 				});

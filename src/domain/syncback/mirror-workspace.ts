@@ -808,7 +808,7 @@ export class MirrorWorkspace {
 			)
 				continue;
 			return removed.has(old) && !made.has(old)
-				? `macOS takes ${this.instanceAt(at)} for ${this.instanceAt(other)}, whose file this would remove, so it can't have a file of its own. Give it another name`
+				? `macOS takes ${this.instanceAt(at)} for ${this.instanceAt(other)}, so syncback can't rename the file. Rename it by hand, or give it another name`
 				: `macOS takes ${this.instanceAt(at)} and ${this.instanceAt(other)} for one name, so they can't both have a file. Rename one`;
 		}
 		return undefined;
