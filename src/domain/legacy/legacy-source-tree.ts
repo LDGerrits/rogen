@@ -6,6 +6,7 @@ import {
 	isFileType,
 } from "../../platform/file-system/file-system-service.js";
 import { PlannedMove } from "../init/project-migration.js";
+import { RojoFile } from "../rojo/rojo.js";
 import { FoundInitFolder, withRoute } from "./legacy-init-folder.js";
 import { LegacyKeywords } from "./legacy-keywords.js";
 
@@ -108,6 +109,8 @@ export class LegacySourceTree {
 	readonly tagged: string[] = [];
 	readonly typeScript: KeptName[] = [];
 	readonly clashes: KeptName[] = [];
+	/** Modules that v1 named `init`, which v2 would read as their folder's script. */
+	readonly initModules: KeptName[] = [];
 	readonly outranked: OutrankedPath[] = [];
 	readonly innerFolders = new Map<string, InnerFolder>();
 	readonly initFolders: FoundInitFolder[] = [];
@@ -419,6 +422,14 @@ export class LegacySourceTree {
 		this.noteName(affix.keyword, file);
 		const renamed = stemWith(governed ? "" : `@${key}`);
 		const to = `${renamed}${extension}`;
+		if (
+			!flags.verbatim &&
+			affix.stripped === RojoFile.INIT_NAME &&
+			isScript(name)
+		) {
+			this.initModules.push({ file, name: to });
+			return;
+		}
 		if (isTypeScript(name)) {
 			this.typeScript.push({ file, name: to });
 			return;

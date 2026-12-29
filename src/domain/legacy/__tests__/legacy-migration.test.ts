@@ -713,6 +713,24 @@ describe("LegacyMigration", () => {
 			);
 		});
 
+		it.each(["initServer", "init_Server"])(
+			"should warn instead of making %s.luau, a module named init in v1, the script of its folder",
+			async (stem) => {
+				await write(`src/Shop/${stem}.luau`);
+				await write("src/Shop/Prices.luau");
+
+				expect(await renamesOf()).toEqual([]);
+				expect((await migrate()).warnings).toMatchObject([
+					{
+						code: "legacy.renameClash",
+						resource: path.join(ROOT, `src/Shop/${stem}.luau`),
+						message:
+							"v1 routed this file by a word in its name, and named its module init. In v2 init@Server.luau would be the script of its folder, so init leaves it: rename it to Setup@Server.luau, or another name, and update paths to it.",
+					},
+				]);
+			}
+		);
+
 		it("should rename a shared file once, without a warning, when two configs route it alike", async () => {
 			await writeConfig(
 				{ source: "src", luau: { output: "lobby.project.json" } },

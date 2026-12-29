@@ -789,6 +789,14 @@ class Migration {
 					Migration.innerFolderMessage(inner)
 				)
 			);
+		for (const { file: kept, name } of tree.initModules)
+			this.warnings.push(
+				warningDiagnostic(
+					"legacy.renameClash",
+					{ resource: this.resource(kept) },
+					`v1 routed this file by a word in its name, and named its module init. In v2 ${name} would be the script of its folder, so init leaves it: rename it to ${name.replace("init", "Setup")}, or another name, and update paths to it.`
+				)
+			);
 		for (const { file: kept, name } of tree.clashes)
 			this.warnings.push(
 				warningDiagnostic(

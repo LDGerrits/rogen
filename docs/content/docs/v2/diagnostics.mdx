@@ -1532,13 +1532,13 @@ Rename the file to the name in the message, and update the imports of it.
 
 ### `legacy.renameClash` [#legacy-renameclash]
 
-Warning. `init` can't rename a file that v1 routed by its name. Another file already has the new name, or two v1 configs route the file to different names.
+Warning. `init` can't rename a file that v1 routed by its name. Another file already has the new name, two v1 configs route the file to different names, or the new name would make it the script of its folder, as `init@Server.luau` for `initServer.luau`.
 
 ```
 warning: v1 routed this file by a word in its name, and Combat@Server.luau, which keeps it there in v2, is taken. init leaves it: rename one of them. .rogen.json is the config that routed it. (legacy.renameClash)
 ```
 
-Rename one of the two files. When two configs route a file apart, check where it lands with `rogen where`.
+Rename one of the two files, or give a module that v1 named `init` another name. When two configs route a file apart, check where it lands with `rogen where`.
 
 ### `legacy.outrankedRoute` [#legacy-outrankedroute]
 
