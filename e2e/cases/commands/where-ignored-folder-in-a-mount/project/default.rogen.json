@@ -1,0 +1,12 @@
+{
+	"name": "game",
+	"routes": { "*": "ReplicatedStorage/Shared" },
+	"globIgnorePaths": ["**/docs"],
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"Vendor": { "$path": "src/Vendor" },
+			"Packages": { "$path": "Packages" }
+		}
+	}
+}

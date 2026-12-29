@@ -640,6 +640,73 @@ describe("CoreWriteService.locate", () => {
 		]);
 	});
 
+	it("should say a file is ignored when a glob names a folder above it in a mount, as Rojo reads nothing of that folder", async () => {
+		await write(
+			"src/Vendor/docs/deep/Page.luau",
+			"Packages/docs/Page.luau"
+		);
+		const paths = [
+			"src/Vendor/docs/deep/Page.luau",
+			"Packages/docs/Page.luau",
+		];
+		const pattern = absPosix("**/docs");
+
+		expect(
+			await locate(paths, {
+				project: {
+					tree: {
+						ReplicatedStorage: {
+							Vendor: { $path: "src/Vendor" },
+							Packages: { $path: "Packages" },
+						},
+					},
+				},
+				ignored: [pattern, `!${absPosix("Packages/docs/Page.luau")}`],
+			})
+		).toMatchObject(
+			paths.map((file) => ({
+				status: "ignored",
+				source: abs(file),
+				pattern,
+			}))
+		);
+	});
+
+	it("should say a file is mounted when a glob names only the mount or a folder above it", async () => {
+		await write("src/Lib/Vendor/Page.luau", "Libs/Packages/Page.luau");
+		const paths = ["src/Lib/Vendor/Page.luau", "Libs/Packages/Page.luau"];
+
+		expect(
+			await locate(paths, {
+				project: {
+					tree: {
+						ReplicatedStorage: {
+							Vendor: { $path: "src/Lib/Vendor" },
+							Packages: { $path: "Libs/Packages" },
+						},
+					},
+				},
+				ignored: [
+					"src/Lib",
+					"src/Lib/Vendor",
+					"Libs",
+					"Libs/Packages",
+				].map((folder) => absPosix(folder)),
+			})
+		).toMatchObject([
+			{
+				status: "mounted",
+				source: abs(paths[0]),
+				instancePath: ["ReplicatedStorage", "Vendor", "Page"],
+			},
+			{
+				status: "mounted",
+				source: abs(paths[1]),
+				instancePath: ["ReplicatedStorage", "Packages", "Page"],
+			},
+		]);
+	});
+
 	it("should say a path outside the source paths is ignored when a glob matches it and no mount is there", async () => {
 		await write("DevPackages/B.luau");
 		const pattern = `${toPosix(abs("DevPackages"))}/**`;

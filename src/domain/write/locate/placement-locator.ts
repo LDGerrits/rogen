@@ -304,8 +304,10 @@ export class PlacementLocator {
 		if (this.mounts.at(target)) return undefined;
 		const { ignored } = this.placement.config;
 		return (
-			ignoringGlob(toPosix(target), ignored) ??
-			ignoringAllOf(toPosix(target), ignored)
+			ignoringGlob(target, ignored) ??
+			ignoringAllOf(target, ignored) ??
+			(this.mounts.covering(target) &&
+				this.patternIgnoring(path.posix.dirname(target)))
 		);
 	}
 

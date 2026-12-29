@@ -1,0 +1,11 @@
+{
+	"steps": [
+		["write"],
+		[
+			"where",
+			"src/Vendor/Promise.luau",
+			"src/Vendor/docs/api/Page.luau",
+			"Packages/docs/Page.luau"
+		]
+	]
+}
