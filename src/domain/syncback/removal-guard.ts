@@ -457,7 +457,7 @@ export class RemovalGuard {
 			return [
 				{
 					instance: instanceKey(names),
-					reason: `the project has nothing there, so ${toNative(file)} is removed, while its code stays in the place. To keep the file, move the script back or give ${service} a route, then run syncback again`,
+					reason: `the project has nothing there, so ${toNative(file)} is removed and its code stays in the place. To keep it, move it back or give ${service} a route, then run syncback again`,
 				},
 			];
 		});

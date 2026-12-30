@@ -946,7 +946,7 @@ describe("RemovalGuard", () => {
 			};
 		};
 		const moved = (old: string, service: string) =>
-			`the project has nothing there, so ${old} is removed, while its code stays in the place. To keep the file, move the script back or give ${service} a route, then run syncback again`;
+			`the project has nothing there, so ${old} is removed and its code stays in the place. To keep it, move it back or give ${service} a route, then run syncback again`;
 
 		it.each([
 			["ServerStorage/Old/Alpha", "ServerStorage"],
