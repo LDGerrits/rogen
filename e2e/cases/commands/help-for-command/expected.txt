@@ -175,7 +175,7 @@ stdout:
       rogen where src/Inventory/server/Save.luau
       rogen where ServerScriptService.Inventory.Save:12
       rogen where src --json
-      rogen where - < error.txt
+      cat error.txt | rogen where -
 
 $ rogen build --help
 exit 0

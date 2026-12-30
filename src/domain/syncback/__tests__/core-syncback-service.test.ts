@@ -3222,7 +3222,7 @@ describe("CoreSyncbackService", () => {
 		expect(error.diagnostics).toMatchObject([
 			{
 				code: "syncback.removedFromProjectFile",
-				message: `ServerScriptService/Inventory/Bag is gone from the place, but the tree of the config defines it. Delete ${abs("src/Inventory/Bag@Server.luau")}, then run syncback again.`,
+				message: `ServerScriptService/Inventory/Bag is gone from the place, but the project file holds it as a node of its own. Delete ${abs("src/Inventory/Bag@Server.luau")}, or put it back in Studio, then run syncback again.`,
 			},
 		]);
 	});

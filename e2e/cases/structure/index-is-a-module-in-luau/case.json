@@ -1,0 +1,9 @@
+{
+	"steps": [
+		["write"],
+		["write", "dist"],
+		["check"],
+		["check", "dist"],
+		["where"]
+	]
+}

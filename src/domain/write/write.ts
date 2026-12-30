@@ -215,6 +215,12 @@ abstract class AbstractConfigOutcome {
 	}
 }
 
+export interface WrittenMount {
+	readonly path: string;
+	/** Whether the write makes a placeholder there when nothing is. */
+	readonly placeheld: boolean;
+}
+
 export class WrittenConfig extends AbstractConfigOutcome {
 	constructor(
 		config: ResolvedConfig,
@@ -222,7 +228,8 @@ export class WrittenConfig extends AbstractConfigOutcome {
 		findings: WriteFindings,
 		readonly summary: WriteSummary,
 		readonly readFiles: readonly string[],
-		readonly ignores: readonly string[] = []
+		readonly ignores: readonly string[] = [],
+		readonly mounts: readonly WrittenMount[] = []
 	) {
 		super(config, findings);
 	}

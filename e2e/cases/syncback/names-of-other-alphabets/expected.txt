@@ -1,0 +1,32 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Hub/Shared/Kit/Tom's/Mike.luau
+  Writing src/Hub/Shared/Kit/Tom's/init.luau
+  Writing src/Länge/Server/Maß.luau
+  Writing src/Hub/Shared/Kit/Tom's
+  Removing src/日本@Server.luau
+  Removing src/Hub/Shared/Tom's
+  Removing src/Größe
+stderr:
+  Wrote default.project.json.
+  Syncback wrote 7 changes.
+
+written:
+  default.project.json
+  src/Hub/Shared/Kit/Tom's/Mike.luau
+  src/Hub/Shared/Kit/Tom's/init.luau
+  src/Länge/Server/Maß.luau
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Hub: Folder
+        Kit: ModuleScript  <- src/Hub/Shared/Kit/init.luau
+          K: ModuleScript  <- src/Hub/Shared/Kit/K.luau
+          Tom's: ModuleScript  <- src/Hub/Shared/Kit/Tom's/init.luau
+            Mike: ModuleScript  <- src/Hub/Shared/Kit/Tom's/Mike.luau
+  ServerScriptService: ServerScriptService
+    Länge: Folder
+      Maß: ModuleScript  <- src/Länge/Server/Maß.luau

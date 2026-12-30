@@ -1,0 +1,1 @@
+return { mana = 50 }

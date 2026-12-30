@@ -524,6 +524,36 @@ describe("SyncbackMirror", () => {
 		]);
 	});
 
+	it("should find folders whose names differ only in letter case", async () => {
+		const file = (source: string, feature: string, name: string) =>
+			placed(source, "ServerScriptService", feature, name);
+		const mirror = await mirrorOf(
+			{
+				tree: {
+					ServerScriptService: {
+						Shop: {
+							$className: "Folder",
+							A: { $path: "src/Shop/A@Server.luau" },
+						},
+						shop: {
+							$className: "Folder",
+							B: { $path: "src/shop/B@Server.luau" },
+						},
+					},
+				},
+			},
+			[
+				file("src/Shop/A@Server.luau", "Shop", "A"),
+				file("src/shop/B@Server.luau", "shop", "B"),
+			]
+		);
+
+		expect(mirror.clashes).toContainEqual([
+			"/repo/src/Shop/A@Server.luau",
+			"/repo/src/shop/B@Server.luau",
+		]);
+	});
+
 	it("should move a folder the write mounted whole as one entry", async () => {
 		const mirror = await mirrorOf(
 			{
@@ -621,6 +651,189 @@ describe("SyncbackMirror", () => {
 			expect(mirror.file.tree.ServerScriptService).toHaveProperty(
 				"Panel"
 			);
+		});
+	});
+
+	describe("an instance's name", () => {
+		const named = (name: string) =>
+			mirrorOf(
+				{
+					tree: {
+						$className: "DataModel",
+						ServerScriptService: {
+							Shop: {
+								$className: "Folder",
+								[name]: {
+									$path: optional("src/Shop/Item.luau"),
+								},
+							},
+						},
+					},
+				},
+				[
+					placed(
+						"src/Shop/Item.luau",
+						"ServerScriptService",
+						"Shop",
+						name
+					),
+				]
+			);
+		const isMirrored = async (name: string) =>
+			!(await named(name)).holdsNode([
+				"ServerScriptService",
+				"Shop",
+				name,
+			]);
+
+		it.each(["Größe", "日本", "Tom's", "Rock & Roll", "A+B", "ไทย"])(
+			"should name a file of the mirror when it is %s",
+			async (name) => {
+				expect(await isMirrored(name)).toBe(true);
+			}
+		);
+
+		it.each([
+			"[game]",
+			"{a}",
+			"a*",
+			"what?",
+			"!a",
+			"Car (1)",
+			"a,b",
+			"'quoted'",
+			"Größe".normalize("NFD"),
+		])("should keep its node when it is %s", async (name) => {
+			expect(await isMirrored(name)).toBe(false);
+		});
+	});
+
+	describe("with an instance only a folder's init meta makes", () => {
+		const remote = ["ReplicatedStorage", "Shop", "Buy"];
+		const written = (node: object): RojoProjectFile => ({
+			tree: {
+				$className: "DataModel",
+				ReplicatedStorage: {
+					Shop: {
+						$className: "Folder",
+						Buy: node as RojoNode,
+					},
+				},
+			},
+		});
+		const event = { $className: "RemoteEvent" };
+		const own = { $className: "DataModel" };
+		const meta = { "/repo/src/Shop/Buy/init.meta.json": "{}" };
+		const mirrored = (
+			node: object,
+			{
+				folder = "/repo/src/Shop/Buy",
+				folders = [folder],
+				texts = meta,
+				tree = own,
+			}: {
+				folder?: string;
+				folders?: string[];
+				texts?: Record<string, string>;
+				tree?: RojoNode;
+			} = {}
+		) =>
+			mirrorOf(
+				written(node),
+				[placed("src/Shop/A.luau", "ReplicatedStorage", "Shop", "A")],
+				folders,
+				texts,
+				tree,
+				[],
+				[{ folder: onDisk(folder), instancePath: remote }]
+			);
+
+		it.each([
+			["a class", event],
+			["attributes", { $className: "Folder", $attributes: { a: 1 } }],
+		])("should mirror the folder when it gives %s", async (_, node) => {
+			const mirror = await mirrored(node);
+
+			expect(mirror.entries).toEqual([
+				{
+					mirror: "ReplicatedStorage/Shop/Buy",
+					target: onDisk("/repo/src/Shop/Buy"),
+					kind: "folder",
+				},
+			]);
+			expect(mirror.holdsNode(remote)).toBe(false);
+			expect(mirror.holdsNode(["ReplicatedStorage"])).toBe(true);
+		});
+
+		it("should mount a node of the tree elsewhere when the service that holds it is mounted for the feature beside it", async () => {
+			const packages = { Packages: { $path: "Packages" } };
+			const mirror = await mirrorOf(
+				{
+					tree: {
+						...own,
+						ReplicatedStorage: {
+							...packages,
+							Shop: {
+								Buy: event,
+								$path: optional("src/Shop/Shared"),
+							},
+						},
+					},
+				},
+				[
+					placed(
+						"src/Shop/Shared/Prices.luau",
+						"ReplicatedStorage",
+						"Shop",
+						"Prices"
+					),
+				],
+				[
+					"/repo/src/Shop/Buy",
+					"/repo/src/Shop/Shared",
+					"/repo/Packages",
+				],
+				meta,
+				{ ...own, ReplicatedStorage: packages },
+				[],
+				[
+					{
+						folder: onDisk("/repo/src/Shop/Buy"),
+						instancePath: remote,
+					},
+				]
+			);
+
+			expect(mirror.file.tree.ReplicatedStorage).toMatchObject({
+				$path: `${ROOT}/ReplicatedStorage`,
+				Packages: { $path: `${ROOT}/~kept/0` },
+			});
+			expect(mirror.entries.map((entry) => entry.mirror)).not.toContain(
+				"ReplicatedStorage/Packages"
+			);
+		});
+
+		it.each<[string, object, Parameters<typeof mirrored>[1]]>([
+			[
+				"the folder routes it",
+				event,
+				{
+					folder: "/repo/src/Shop/Buy@shared",
+					texts: { "/repo/src/Shop/Buy@shared/init.meta.json": "{}" },
+				},
+			],
+			["the meta is of another folder", event, { texts: {} }],
+			["the folder is gone", event, { folders: [] }],
+			[
+				"the config's tree has the node",
+				event,
+				{ tree: written(event).tree },
+			],
+			["the node has children", { ...event, Kid: event }, {}],
+		])("should keep the node when %s", async (_, node, options) => {
+			const mirror = await mirrored(node, options);
+
+			expect(mirror.holdsNode(remote)).toBe(true);
 		});
 	});
 

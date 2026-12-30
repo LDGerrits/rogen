@@ -1,0 +1,25 @@
+$ rogen write
+exit 0
+stdout: (not shown)
+
+$ rogen where src/Vendor/Promise.luau src/Vendor/docs/api/Page.luau Packages/docs/Page.luau
+exit 0
+stdout:
+  src/Vendor/Promise.luau -> ReplicatedStorage/Vendor/Promise · inside the mount at ReplicatedStorage/Vendor, which Rojo reads
+    require(game:GetService("ReplicatedStorage").Vendor.Promise)
+  src/Vendor/docs/api/Page.luau -> ignored · matches **/docs
+  Packages/docs/Page.luau -> ignored · matches **/docs
+
+written:
+  default.project.json
+
+$ rojo sourcemap default.project.json
+game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Packages: Folder
+      Signal: ModuleScript  <- Packages/Signal.luau
+    Shared: Folder
+      Shop: Folder
+        Prices: ModuleScript  <- src/Shop/Prices.luau
+    Vendor: Folder
+      Promise: ModuleScript  <- src/Vendor/Promise.luau

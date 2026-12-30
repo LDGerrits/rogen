@@ -4,6 +4,8 @@ import { AbstractWatcher } from "../abstract-watcher.js";
 class RecordingWatcher extends AbstractWatcher {
 	readonly started: (readonly string[])[] = [];
 
+	identityOf(): undefined {}
+
 	protected async startWatching(paths: readonly string[]): Promise<void> {
 		this.started.push(paths);
 	}

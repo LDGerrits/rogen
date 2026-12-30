@@ -1,0 +1,33 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Bars/Health.luau
+  Writing src/Bars/Mana.luau
+  Writing src/Hud/@Server/.gitkeep
+  Removing src/Hud/Health.luau
+  Removing src/Hud/Mana.luau
+  Writing src/Bars/@Server
+  Removing src/Hud/@Server
+stderr:
+  Wrote default.project.json.
+  Syncback wrote 7 changes.
+
+$ rogen syncback -i place.rbxl --dry-run
+exit 0
+stderr:
+  Syncback would change nothing.
+
+written:
+  default.project.json
+  src/Bars/@Server
+  src/Bars/Health.luau
+  src/Bars/Mana.luau
+  src/Hud/@Server/.gitkeep
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Bars: Folder
+      Health: ModuleScript  <- src/Bars/Health.luau
+      Mana: ModuleScript  <- src/Bars/Mana.luau
+    Hud: Folder

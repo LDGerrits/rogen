@@ -12,6 +12,7 @@ import {
 import { configOf } from "../../write/__tests__/fixtures.js";
 import { RojoSyncback } from "../rojo-syncback.js";
 import { SyncbackRequest } from "../syncback.js";
+import { SyncbackLayout } from "../syncback-layout.js";
 import { abs, layoutOf } from "./layout-fixtures.js";
 
 class FakeRojo implements RojoCommandService {
@@ -175,6 +176,7 @@ describe("RojoSyncback", () => {
 	});
 
 	describe("explain", () => {
+		const noNodes = { holdsNode: () => false };
 		const refusal = new DiagnosticsError([
 			errorDiagnostic(
 				"rojo.failed",
@@ -182,6 +184,18 @@ describe("RojoSyncback", () => {
 				"The child 'Gone' of Instance 'Workspace' is present only in a project file"
 			),
 		]);
+
+		const saying = (...details: string[]) =>
+			new DiagnosticsError([
+				{
+					...errorDiagnostic(
+						"rojo.commandFailed",
+						{ resource: "/repo" },
+						"Rojo couldn't sync back into this project:"
+					),
+					details,
+				},
+			]);
 
 		it("should find the node Rojo would not remove", () => {
 			expect(RojoSyncback.refusedNode(refusal)).toEqual({
@@ -191,6 +205,46 @@ describe("RojoSyncback", () => {
 			expect(
 				RojoSyncback.refusedNode(new Error(refusal.message))
 			).toBeUndefined();
+		});
+
+		it("should find a node whose name has an apostrophe", () => {
+			expect(
+				RojoSyncback.refusedNode(
+					saying(
+						"The child 'Tom's Stuff' of Instance 'Mike's' is present only in a project file,"
+					)
+				)
+			).toEqual({ parent: "Mike's", child: "Tom's Stuff" });
+		});
+
+		it.each([
+			[
+				"The child 'Bag' of 'Tom's Stuff' is duplicated in the place file.",
+				["Tom's Stuff"],
+			],
+			[
+				"The child 'StarterPack' of Instance 'Game' is present only in a project file,",
+				["StarterPack"],
+			],
+			[
+				"Failed to syncback ServerStorage/Kit because Instance has children with duplicate name (case may not exactly match):",
+				["ServerStorage", "Kit"],
+			],
+			["Failed to syncback ServerStorage/a:b", ["ServerStorage", "a:b"]],
+			[
+				"Failed to syncback  because name 'Tree 1/2' is not legal to write to the file system",
+				[],
+			],
+		])("should find where Rojo failed in: %s", (said, at) => {
+			expect(RojoSyncback.failedAt(saying(said))).toEqual(at);
+		});
+
+		it("should find no place in an error that isn't Rojo's", () => {
+			expect(
+				RojoSyncback.failedAt(
+					new Error("Failed to syncback ServerStorage/a:b")
+				)
+			).toEqual([]);
 		});
 
 		it("should name the two instances of one name Rojo can't write", async () => {
@@ -214,7 +268,8 @@ describe("RojoSyncback", () => {
 
 			const explained = rojo.explain(
 				failure,
-				await layoutOf([])
+				await layoutOf([]),
+				noNodes
 			) as DiagnosticsError;
 
 			expect(explained.kind).toBe("project");
@@ -249,7 +304,8 @@ describe("RojoSyncback", () => {
 
 			const explained = rojo.explain(
 				failure,
-				await layoutOf([])
+				await layoutOf([]),
+				noNodes
 			) as DiagnosticsError;
 
 			expect(explained.diagnostics).toMatchObject([
@@ -282,7 +338,8 @@ describe("RojoSyncback", () => {
 
 			const explained = rojo.explain(
 				failure,
-				await layoutOf([])
+				await layoutOf([]),
+				noNodes
 			) as DiagnosticsError;
 
 			expect(explained.diagnostics).toMatchObject([
@@ -300,7 +357,7 @@ describe("RojoSyncback", () => {
 				new RojoSyncback(
 					request,
 					new FakeRojo(failingWith(failure))
-				).explain(failure, await layoutOf([]))
+				).explain(failure, await layoutOf([]), noNodes)
 			).toBe(failure);
 		});
 
@@ -312,7 +369,8 @@ describe("RojoSyncback", () => {
 
 			const explained = rojo.explain(
 				refusal,
-				await layoutOf(["src/Inventory/Server/Bag.luau"])
+				await layoutOf(["src/Inventory/Server/Bag.luau"]),
+				noNodes
 			);
 
 			expect((explained as DiagnosticsError).diagnostics).toMatchObject([
@@ -362,7 +420,8 @@ describe("RojoSyncback", () => {
 
 				const explained = rojo.explain(
 					failure,
-					await layoutOf(files)
+					await layoutOf(files),
+					noNodes
 				) as DiagnosticsError;
 
 				expect(explained.diagnostics[0].message).toBe(advice);
@@ -371,5 +430,98 @@ describe("RojoSyncback", () => {
 				);
 			}
 		);
+
+		const refusing = (parent: string, child: string) =>
+			new DiagnosticsError([
+				errorDiagnostic(
+					"rojo.failed",
+					{ resource: "/repo" },
+					`The child '${child}' of Instance '${parent}' is present only in a project file`
+				),
+			]);
+
+		it("should name only the files that are nodes of the project file", async () => {
+			const failure = refusing("ServerScriptService", "Shop");
+			const rojo = new RojoSyncback(
+				request,
+				new FakeRojo(failingWith(failure))
+			);
+
+			const explained = rojo.explain(
+				failure,
+				await layoutOf([
+					"src/Shop/Server/Lib.luau",
+					"src/Shop/Server/ShopService.luau",
+				]),
+				{ holdsNode: (instancePath) => instancePath.includes("Lib") }
+			) as DiagnosticsError;
+
+			expect(explained.diagnostics[0].message).toBe(
+				`ServerScriptService/Shop is gone from the place, but the project file holds it as a node of its own. Delete ${abs("src/Shop/Server/Lib.luau")}, or put it back in Studio, then run syncback again.`
+			);
+		});
+
+		it("should name the folder that alone makes the instance", async () => {
+			const failure = refusing("Shop", "Buy");
+			const rojo = new RojoSyncback(
+				request,
+				new FakeRojo(failingWith(failure))
+			);
+			const folder = abs("src/Shop/Buy@Shared");
+
+			const explained = rojo.explain(
+				failure,
+				new SyncbackLayout(
+					config,
+					[],
+					[],
+					[
+						{
+							folder,
+							instancePath: [
+								"ReplicatedStorage",
+								"Shared",
+								"Shop",
+								"Buy",
+							],
+						},
+					]
+				),
+				noNodes
+			) as DiagnosticsError;
+
+			expect(explained.diagnostics).toMatchObject([
+				{
+					resource: folder,
+					message: `ReplicatedStorage/Shared/Shop/Buy is gone from the place, but the project file holds it as a node of its own. Delete ${folder}, or put it back in Studio, then run syncback again.`,
+				},
+			]);
+		});
+
+		it("should say to remove the node when the tree defines the instance files are in", async () => {
+			const failure = refusing("ServerScriptService", "Shop");
+			const project = configOf({
+				project: {
+					tree: {
+						$className: "DataModel",
+						ServerScriptService: { Shop: { $className: "Folder" } },
+					},
+				},
+			});
+			const rojo = new RojoSyncback(
+				{ ...request, project },
+				new FakeRojo(failingWith(failure))
+			);
+
+			const explained = rojo.explain(
+				failure,
+				await layoutOf(["src/Shop/Server/ShopService.luau"]),
+				noNodes
+			) as DiagnosticsError;
+
+			expect(explained.diagnostics[0].message).toBe(
+				"ServerScriptService/Shop is gone from the place, but the tree of the config defines it. Remove its node from the tree, then run syncback again."
+			);
+		});
 	});
 });

@@ -61,7 +61,7 @@ export class Placer {
 		if (unreadable.length > 0) return err(unreadable);
 		const readings = new NameReadings(
 			keys,
-			this.layout.initNames,
+			this.layout,
 			roots,
 			this.projectNames
 		);

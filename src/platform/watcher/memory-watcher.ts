@@ -4,7 +4,7 @@ import { toPosix } from "../../base/path.js";
 import { MemoryFileSystemService } from "../file-system/memory-file-system-service.js";
 import { LogService } from "../log/log-service.js";
 import { AbstractWatcher } from "./abstract-watcher.js";
-import { WatchFilter, WatchOptions } from "./watcher.js";
+import { ANY_FILE, WatchFilter, WatchOptions } from "./watcher.js";
 
 /**
  * `filePath` as a disk watcher reports it, with the drive Windows gives
@@ -41,6 +41,11 @@ export class MemoryWatcher extends AbstractWatcher {
 				fileType: change.fileType,
 			});
 		}, this.subscriptions);
+	}
+
+	identityOf(target: string): string | undefined {
+		const id = this.fileSystemService.folderId(target);
+		return id === 0 ? ANY_FILE : id?.toString();
 	}
 
 	protected async stopWatching(): Promise<void> {

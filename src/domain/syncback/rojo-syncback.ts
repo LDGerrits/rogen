@@ -5,7 +5,7 @@ import { Result, err, ok } from "../../base/result.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { instanceKey } from "../roblox/roblox.js";
-import { PlacedLocation } from "../write/write-service.js";
+import { RojoNode, childNodes } from "../rojo/rojo-project.js";
 import { RojoCommandService } from "../runner/rojo-command-service.js";
 import { ServerMessage } from "../runner/rojo-server.js";
 import {
@@ -15,6 +15,7 @@ import {
 	UnplacedInstance,
 } from "./syncback.js";
 import { SyncbackLayout } from "./syncback-layout.js";
+import { SyncbackMirror } from "./syncback-mirror.js";
 import { MIRROR } from "./syncback-staging.js";
 import { SYNCBACK_FILES } from "../config/config.js";
 
@@ -33,10 +34,12 @@ const REFUSED_YAML =
 	/Failed to syncback (?<instance>.+) because cannot syncback Yaml middleware/;
 
 const ONLY_IN_PROJECT =
-	/The child '(?<child>[^']+)' of Instance '(?<parent>[^']+)' is present only in a project file/;
+	/The child '(?<child>.+)' of Instance '(?<parent>.+)' is present only in a project file/;
 
 const DUPLICATED =
-	/The child '(?<child>[^']+)' of '(?<parent>[^']+)' is duplicated in the place file/;
+	/The child '(?<child>.+)' of '(?<parent>.+)' is duplicated in the place file/;
+
+const FAILED_AT = /Failed to syncback (?<at>\S.*?)(?: because |$)/m;
 
 const DUPLICATE_CHILDREN =
 	/Failed to syncback (?<parent>.+) because Instance has children with duplicate name \(case may not exactly match\):\s+(?<child>\S.*)/;
@@ -257,6 +260,22 @@ export class RojoSyncback {
 		return found && { parent: found.parent, child: found.child };
 	}
 
+	/**
+	 * The path of the instance Rojo fails on, or only the name of a node: one the
+	 * place lacks, or whose children share a name. It is empty when Rojo doesn't
+	 * say, as for a name no file can have just below a node.
+	 */
+	static failedAt(error: Error): readonly string[] {
+		if (!(error instanceof DiagnosticsError)) return [];
+		const text = linesOf(error).join("\n");
+		const node =
+			DUPLICATED.exec(text)?.groups?.parent ??
+			RojoSyncback.refusedNode(error)?.child;
+		return node === undefined
+			? (FAILED_AT.exec(text)?.groups?.at.split("/") ?? [])
+			: [node];
+	}
+
 	private unwritable(failure: Error): Error | undefined {
 		if (!(failure instanceof DiagnosticsError)) return undefined;
 		const lines = linesOf(failure);
@@ -282,50 +301,81 @@ export class RojoSyncback {
 		]);
 	}
 
-	explain(failure: Error, layout: SyncbackLayout): Error {
+	explain(
+		failure: Error,
+		layout: SyncbackLayout,
+		mirror: Pick<SyncbackMirror, "holdsNode">
+	): Error {
 		const unwritable = this.unwritable(failure);
 		if (unwritable) return unwritable;
 		const refused = RojoSyncback.refusedNode(failure);
-		return refused ? this.refusal(refused, layout) : failure;
+		return refused ? this.refusal(refused, layout, mirror) : failure;
 	}
 
-	refusal(refused: RefusedNode, layout: SyncbackLayout): Error {
-		const holds = ({ instancePath }: PlacedLocation, at: number) =>
-			instancePath[at] === refused.child &&
-			(at === 0 || instancePath[at - 1] === refused.parent);
-		const files = layout.placed.filter((file) =>
-			holds(file, file.instancePath.length - 1)
-		);
+	private isInTree({ parent, child }: RefusedNode): boolean {
+		const { tree } = this.request.project.project.getFile();
+		const below = (node: RojoNode, name: string): boolean =>
+			childNodes(node).some(
+				([key, inside]) =>
+					(key === child && name === parent) || below(inside, key)
+			);
+		return below(tree, parent);
+	}
+
+	refusal(
+		refused: RefusedNode,
+		layout: SyncbackLayout,
+		mirror: Pick<SyncbackMirror, "holdsNode">
+	): Error {
+		const made = [
+			...layout.placed.map(({ source, instancePath }) => ({
+				source,
+				instancePath,
+			})),
+			...layout.emptyFolders.map(({ folder, instancePath }) => ({
+				source: folder,
+				instancePath,
+			})),
+		].flatMap(({ source, instancePath }) => {
+			const at = instancePath.findIndex(
+				(name, depth) =>
+					name === refused.child &&
+					(depth === 0 || instancePath[depth - 1] === refused.parent)
+			);
+			return at < 0
+				? []
+				: [
+						{
+							source,
+							instance: instancePath.slice(0, at + 1),
+							isWhole: at === instancePath.length - 1,
+							isNode: mirror.holdsNode(instancePath),
+						},
+					];
+		});
+		const nodes = made.filter(({ isNode }) => isNode);
 		const held = [
 			...new Set(
-				layout.placed
-					.filter((file) =>
-						file.instancePath.some((_, at) => holds(file, at))
-					)
-					.map(({ source }) => toNative(source))
+				(nodes.length > 0 ? nodes : made).map(({ source }) =>
+					toNative(source)
+				)
 			),
 		];
 		const instance = refused.path ??
-			layout.placed.flatMap((file) =>
-				file.instancePath
-					.map((_, at) =>
-						holds(file, at)
-							? file.instancePath.slice(0, at + 1)
-							: []
-					)
-					.filter((found) => found.length > 0)
-			)[0] ?? [refused.parent, refused.child];
+			made[0]?.instance ?? [refused.parent, refused.child];
 		const gone = `${instanceKey(instance)} is gone from the place`;
 		const advice =
-			files.length === 1
-				? `${gone}, but the tree of the config defines it. Delete ${toNative(files[0].source)}, then run syncback again.`
-				: held.length === 0
-					? `${gone}, but the tree of the config defines it. Remove its node from the tree, then run syncback again.`
-					: `${gone}, but the project file holds it as a node of its own. Delete ${held.slice(0, SHOWN).join(", ")}${held.length > SHOWN ? ` and ${held.length - SHOWN} more` : ""}, or put it back in Studio, then run syncback again.`;
+			held.length === 0 || this.isInTree(refused)
+				? `${gone}, but the tree of the config defines it. Remove its node from the tree, then run syncback again.`
+				: `${gone}, but the project file holds it as a node of its own. Delete ${held.slice(0, SHOWN).join(", ")}${held.length > SHOWN ? ` and ${held.length - SHOWN} more` : ""}, or put it back in Studio, then run syncback again.`;
 		return new DiagnosticsError([
 			errorDiagnostic(
 				"syncback.removedFromProjectFile",
-				{ resource: files[0]?.source ?? this.request.project.file },
+				{
+					resource:
+						made.find(({ isWhole }) => isWhole)?.source ??
+						this.request.project.file,
+				},
 				advice
 			),
 		]);

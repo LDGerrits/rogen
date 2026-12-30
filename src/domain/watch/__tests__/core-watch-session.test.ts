@@ -5,6 +5,11 @@ import { DisposableStore } from "../../../base/disposable.js";
 import { toPosix } from "../../../base/path.js";
 import { MockEnvironmentService } from "../../../platform/environment/__tests__/mock-environment-service.js";
 import { CoreIndexService } from "../../../platform/file-system/core-index-service.js";
+import {
+	FileChange,
+	FileChangeType,
+} from "../../../platform/file-system/file-changes.js";
+import { FileType } from "../../../platform/file-system/file-system-service.js";
 import { MemoryFileSystemService } from "../../../platform/file-system/memory-file-system-service.js";
 import { NullLogService } from "../../../platform/log/null-log-service.js";
 import { MemoryWatcher } from "../../../platform/watcher/memory-watcher.js";
@@ -743,6 +748,532 @@ describe("CoreWatchSession", () => {
 			},
 		]);
 		expect(changeUpdates()).toEqual([]);
+	});
+
+	describe("a mounted path that vanishes and comes back", () => {
+		const kinds = () =>
+			updates
+				.slice(1)
+				.flatMap(({ cause, reports }) =>
+					reports.map(
+						({ outcome }) => `${cause.kind} ${outcome.kind}`
+					)
+				);
+		const waitLong = () => jest.advanceTimersByTimeAsync(3000);
+		const rewrites = () => {
+			const written: string[] = [];
+			const projectFile = toPosix(
+				path.resolve("/repo/default.project.json")
+			);
+			store.add(
+				fs.onDidMutateFile(({ path: file }) => {
+					if (file === projectFile) written.push(file);
+				})
+			);
+			return written;
+		};
+
+		describe("in a source path", () => {
+			beforeEach(async () => {
+				await fs.writeFile("/repo/src/Shop/Buy.luau", "");
+				await fs.writeFile("/repo/src/Shop/Sell.luau", "");
+			});
+
+			it("should be written again though the project file stays the same", async () => {
+				await start();
+
+				await fs.delete("/repo/src/Shop", true);
+				await fs.writeFile("/repo/src/Shop/Buy.luau", "");
+				await fs.writeFile("/repo/src/Shop/Sell.luau", "");
+				await settle();
+				await settle();
+
+				expect(kinds()).toEqual(["change wrote"]);
+			});
+
+			it("should be written again when more changes than a burst bring it back", async () => {
+				await start();
+
+				await fs.delete("/repo/src/Shop", true);
+				for (let i = 0; i < 300; i++)
+					await fs.writeFile(`/repo/src/Shop/M${i}.luau`, "");
+				await settle();
+				await settle();
+
+				expect(kinds()).toEqual(["burst wrote", "burst unchanged"]);
+			});
+
+			it("should not be written again for files that come and go inside it", async () => {
+				await start();
+
+				await fs.delete("/repo/src/Shop/Buy.luau");
+				await settle();
+				await fs.writeFile("/repo/src/Shop/Buy.luau", "");
+				await fs.writeFile("/repo/src/Shop/New.luau", "");
+				await settle();
+
+				expect(kinds()).toEqual([
+					"change unchanged",
+					"change unchanged",
+				]);
+			});
+
+			it("should be written once when the project file dropped it in between", async () => {
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/src/Shop", true);
+				await settle();
+				await fs.writeFile("/repo/src/Shop/Buy.luau", "");
+				await settle();
+				await fs.writeFile("/repo/src/Shop/Sell.luau", "");
+				await settle();
+
+				expect(kinds()).toEqual([
+					"change wrote",
+					"change wrote",
+					"change unchanged",
+				]);
+				expect(written).toHaveLength(2);
+			});
+		});
+
+		describe("in the compiled path", () => {
+			beforeEach(async () => {
+				await writeConfig("/repo/default.rogen.json", {
+					compiledPath: "dist",
+				});
+				for (const root of ["src", "dist"])
+					for (const file of ["Shop/Buy", "Shop/Sell", "Pets/Cat"])
+						await fs.writeFile(`/repo/${root}/${file}.luau`, "");
+			});
+
+			it("should be written again once it is back, and not before", async () => {
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/dist", true);
+				await settle();
+				expect(written).toEqual([]);
+				expect(await fs.exists("/repo/dist")).toBe(false);
+
+				for (const file of ["Shop/Buy", "Shop/Sell", "Pets/Cat"])
+					await fs.writeFile(`/repo/dist/${file}.luau`, "");
+				await settle();
+				await settle();
+
+				expect(written).toHaveLength(1);
+				expect(kinds()).toEqual([
+					"compiled unchanged",
+					"compiled wrote",
+				]);
+				expect(updates.at(-1)?.reports[0].fixed).toMatchObject([
+					{ code: "output.nothingEmitted" },
+				]);
+			});
+
+			it("should be written again for each part that comes back, with no placeholder a compiler could trip over", async () => {
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/dist", true);
+				await fs.writeFile("/repo/dist/Shop/Buy.luau", "");
+				await settle();
+				await settle();
+				expect(written).toHaveLength(1);
+				expect(await fs.exists("/repo/dist/Pets")).toBe(false);
+
+				await fs.writeFile("/repo/dist/Shop/Sell.luau", "");
+				await settle();
+				expect(written).toHaveLength(1);
+
+				await fs.writeFile("/repo/dist/Pets/Cat.luau", "");
+				await settle();
+				expect(written).toHaveLength(2);
+			});
+
+			it("should be written again when a source change puts a placeholder there", async () => {
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/dist", true);
+				await fs.writeFile("/repo/src/Shop/New.luau", "");
+				await settle();
+				await settle();
+				expect(await fs.isDirectory("/repo/dist/Shop")).toBe(true);
+				await fs.writeFile("/repo/dist/Shop/New.luau", "");
+				await settle();
+
+				expect(written).toHaveLength(1);
+			});
+
+			it("should not be written again when the compiler writes over its files", async () => {
+				await start();
+				const written = rewrites();
+
+				for (const file of ["Shop/Buy", "Shop/Sell", "Pets/Cat"])
+					await fs.writeFile(`/repo/dist/${file}.luau`, "return 1");
+				await fs.writeFile("/repo/dist/Shop/New.luau", "return 1");
+				await settle();
+
+				expect(written).toEqual([]);
+			});
+
+			it("should wait for a config that cannot be written", async () => {
+				await start();
+				await fs.writeFile("/repo/src/init.luau", "");
+				await fs.writeFile("/repo/src/Hud.meta.json", "{}");
+				await settle();
+				expect(kinds()).toEqual(["change failed"]);
+
+				await fs.delete("/repo/dist", true);
+				await fs.writeFile("/repo/dist/Shop/Buy.luau", "");
+				await settle();
+				await waitLong();
+
+				expect(kinds()).toEqual(["change failed"]);
+			});
+		});
+
+		describe("outside the source paths", () => {
+			const tree = (Packages: unknown) => ({
+				$className: "DataModel",
+				ReplicatedStorage: { Packages: { $path: Packages } },
+			});
+
+			beforeEach(async () => {
+				await writeConfig("/repo/default.rogen.json", {
+					tree: tree("Packages"),
+				});
+				await fs.writeFile("/repo/src/Shop/Buy.luau", "");
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+			});
+
+			it("should be written again once it is back, and not before", async () => {
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/Packages", true);
+				await waitLong();
+				expect(written).toEqual([]);
+				expect(await fs.exists("/repo/Packages")).toBe(false);
+
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await waitLong();
+
+				expect(written).toHaveLength(1);
+				expect(kinds()).toEqual(["change wrote"]);
+				expect(updates.at(-1)).toMatchObject({
+					cause: { sourceFiles: 0, folders: 1 },
+					changes: [
+						{
+							type: FileChangeType.ADDED,
+							path: toPosix(path.resolve("/repo/Packages")),
+						},
+					],
+				});
+			});
+
+			it("should be written again when another folder takes its place at once", async () => {
+				await start();
+
+				await fs.delete("/repo/Packages", true);
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await waitLong();
+
+				expect(kinds()).toEqual(["change wrote"]);
+			});
+
+			it("should be written again by a source change that comes first, and then no more", async () => {
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/Packages", true);
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await fs.writeFile("/repo/src/Shop/Sell.luau", "");
+				await settle();
+				expect(written).toHaveLength(1);
+				await waitLong();
+
+				expect(written).toHaveLength(1);
+			});
+
+			it("should not be written again for files that come and go inside it", async () => {
+				await start();
+
+				await fs.delete("/repo/Packages/Promise.luau");
+				await waitLong();
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await fs.writeFile("/repo/Packages/Signal.luau", "");
+				await waitLong();
+
+				expect(kinds()).toEqual([]);
+			});
+
+			it("should be written once for mounts that come back one after the other, or while sources still change", async () => {
+				const vendored = Array.from({ length: 6 }, (_, i) => `V${i}`);
+				await writeConfig("/repo/default.rogen.json", {
+					tree: {
+						$className: "DataModel",
+						Workspace: Object.fromEntries(
+							vendored.map((name) => [
+								name,
+								{ $path: `vendor/${name}` },
+							])
+						),
+					},
+				});
+				for (const name of vendored)
+					await fs.writeFile(`/repo/vendor/${name}/A.luau`, "");
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/vendor", true);
+				for (const name of vendored) {
+					await fs.writeFile(`/repo/vendor/${name}/A.luau`, "");
+					await jest.advanceTimersByTimeAsync(450);
+				}
+				for (let i = 0; i < 10; i++) {
+					await fs.writeFile("/repo/src/Shop/Buy.luau", `${i}`);
+					await jest.advanceTimersByTimeAsync(450);
+				}
+				expect(written).toEqual([]);
+				await waitLong();
+
+				expect(written).toHaveLength(1);
+				expect(updates.at(-1)?.cause).toMatchObject({ folders: 6 });
+			});
+
+			it("should be written again when it is a file that was gone, not one that was replaced", async () => {
+				await writeConfig("/repo/default.rogen.json", {
+					tree: tree("vendor/Thing.luau"),
+				});
+				await fs.writeFile("/repo/vendor/Thing.luau", "");
+				await start();
+
+				await fs.delete("/repo/vendor/Thing.luau");
+				await fs.writeFile("/repo/vendor/Thing.luau", "return 1");
+				await waitLong();
+				expect(kinds()).toEqual([]);
+
+				await fs.delete("/repo/vendor/Thing.luau");
+				await waitLong();
+				await fs.writeFile("/repo/vendor/Thing.luau", "return 1");
+				await waitLong();
+
+				expect(kinds()).toEqual(["change wrote"]);
+				expect(updates.at(-1)?.cause).toMatchObject({
+					sourceFiles: 1,
+					folders: 0,
+				});
+			});
+
+			it("should be written again when an optional one appears", async () => {
+				await writeConfig("/repo/default.rogen.json", {
+					tree: tree({ optional: "Vendor" }),
+				});
+				await start();
+
+				await fs.writeFile("/repo/Vendor/A.luau", "");
+				await waitLong();
+
+				expect(kinds()).toEqual(["change wrote"]);
+			});
+
+			it("should be written again with no placeholder a compiler could trip over", async () => {
+				await writeConfig("/repo/default.rogen.json", {
+					compiledPath: "dist",
+					tree: tree("Packages"),
+				});
+				await fs.writeFile("/repo/dist/Shop/Buy.luau", "");
+				await start();
+
+				await fs.delete("/repo/dist", true);
+				await fs.delete("/repo/Packages", true);
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await waitLong();
+
+				expect(kinds()).toContain("change wrote");
+				expect(await fs.exists("/repo/dist")).toBe(false);
+			});
+
+			it("should be written again for each project file that mounts it", async () => {
+				await writeConfig("/repo/lobby/default.rogen.json", {
+					sourcePaths: ["../src"],
+					tree: tree("../Packages"),
+				});
+				await start([".", "lobby"]);
+
+				await fs.delete("/repo/Packages", true);
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await waitLong();
+
+				expect(kinds()).toEqual(["change wrote", "change wrote"]);
+				expect(updates.at(-1)?.cause).toMatchObject({ folders: 1 });
+			});
+
+			it("should leave a project file written by hand alone", async () => {
+				await fs.delete("/repo/default.rogen.json");
+				await write("/repo/default.project.json", {
+					name: "Game",
+					tree: tree("Packages"),
+				});
+				await start();
+				const written = rewrites();
+
+				await fs.delete("/repo/Packages", true);
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await waitLong();
+
+				expect(kinds()).toEqual([]);
+				expect(written).toEqual([]);
+			});
+
+			it("should not try again and again when the write fails", async () => {
+				const rewrite = jest.spyOn(
+					CoreWriteService.prototype,
+					"rewrite"
+				);
+				await start();
+				rewrite.mockClear();
+				rewrite.mockRejectedValue(new Error("boom"));
+
+				await fs.delete("/repo/Packages", true);
+				await fs.writeFile("/repo/Packages/Promise.luau", "");
+				await waitLong();
+
+				expect(rewrite).toHaveBeenCalledTimes(1);
+				expect(errors).toMatchObject([{ message: "boom" }]);
+			});
+
+			it("should look at no mount and leave no timer once it stops", async () => {
+				const session = await start();
+				const identityOf = jest.spyOn(watcher, "identityOf");
+				await waitLong();
+				expect(identityOf).toHaveBeenCalled();
+
+				await session.stop();
+				identityOf.mockClear();
+				await waitLong();
+
+				expect(identityOf).not.toHaveBeenCalled();
+				expect(jest.getTimerCount()).toBe(0);
+			});
+		});
+
+		describe("unseen by the watcher", () => {
+			// chokidar can report the files of a folder that another replaced
+			// as changed, and nothing about the folder.
+			const reportFilesAsChanged = () => {
+				const reporting = watcher as unknown as {
+					fireChange(change: FileChange): void;
+				};
+				const report = reporting.fireChange.bind(watcher);
+				jest.spyOn(reporting, "fireChange").mockImplementation(
+					(change) => {
+						if (
+							change.type !== FileChangeType.DELETED &&
+							change.fileType === FileType.File
+						)
+							report({ ...change, type: FileChangeType.UPDATED });
+					}
+				);
+				return report;
+			};
+			const replaceShop = async (root: string) => {
+				await fs.delete(`${root}/Shop`, true);
+				for (const file of ["Buy", "Sell"])
+					await fs.writeFile(`${root}/Shop/${file}.luau`, "return 1");
+			};
+
+			beforeEach(async () => {
+				for (const root of ["src", "dist"])
+					for (const file of ["Shop/Buy", "Shop/Sell", "Lone"])
+						await fs.writeFile(`/repo/${root}/${file}.luau`, "");
+			});
+
+			it.each([
+				["a source path", {}, "/repo/src"],
+				["the compiled path", { compiledPath: "dist" }, "/repo/dist"],
+			])(
+				"should be written again, once, in %s",
+				async (_name, fields, root) => {
+					await writeConfig("/repo/default.rogen.json", fields);
+					await start();
+					const written = rewrites();
+					reportFilesAsChanged();
+
+					await replaceShop(root);
+					await waitLong();
+
+					expect(written).toHaveLength(1);
+				}
+			);
+
+			it("should be written again once when the watcher reports the folder late", async () => {
+				await start();
+				const written = rewrites();
+				const report = reportFilesAsChanged();
+
+				await replaceShop("/repo/src");
+				await jest.advanceTimersByTimeAsync(1000);
+				for (const type of [
+					FileChangeType.DELETED,
+					FileChangeType.ADDED,
+				])
+					report({
+						type,
+						path: toPosix(path.resolve("/repo/src/Shop")),
+						fileType: FileType.Directory,
+					});
+				await waitLong();
+
+				expect(written).toHaveLength(1);
+			});
+
+			it("should not be written again for a file that a save replaced", async () => {
+				await start();
+				const written = rewrites();
+				reportFilesAsChanged();
+
+				for (let i = 0; i < 5; i++) {
+					await fs.writeFile("/repo/src/Shop/Buy.luau", `${i}`);
+					await fs.delete("/repo/src/Lone.luau");
+					await jest.advanceTimersByTimeAsync(500);
+					await fs.writeFile("/repo/src/Lone.luau", `return ${i}`);
+					await jest.advanceTimersByTimeAsync(500);
+				}
+				await waitLong();
+
+				expect(written).toEqual([]);
+			});
+
+			it("should not be looked at while nothing happens", async () => {
+				await start();
+				await waitLong();
+				const identityOf = jest.spyOn(watcher, "identityOf");
+
+				await waitLong();
+
+				expect(identityOf).not.toHaveBeenCalled();
+			});
+
+			it("should be written again when it is a link whose target was deleted and made again", async () => {
+				await fs.writeFile("/shared/Util.luau", "");
+				await fs.createSymbolicLink("/shared", "/repo/src/Shared");
+				await start();
+				const written = rewrites();
+				reportFilesAsChanged();
+
+				await fs.writeFile("/shared/New.luau", "");
+				await fs.delete("/shared", true);
+				await waitLong();
+				await fs.writeFile("/shared/Util.luau", "");
+				await waitLong();
+
+				expect(written).toHaveLength(1);
+			});
+		});
 	});
 
 	it("should say nothing when the compiled path changes and its warnings stay the same", async () => {

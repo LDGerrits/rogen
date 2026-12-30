@@ -500,7 +500,7 @@ stdout:
       "rogen where src/Inventory/server/Save.luau",
       "rogen where ServerScriptService.Inventory.Save:12",
       "rogen where src --json",
-      "rogen where - < error.txt"
+      "cat error.txt | rogen where -"
     ],
     "exitCodes": {
       "0": "every path answered, one that no file places included",
@@ -547,7 +547,7 @@ stdout:
       "rogen where src/Inventory/server/Save.luau",
       "rogen where ServerScriptService.Inventory.Save:12",
       "rogen where src --json",
-      "rogen where - < error.txt"
+      "cat error.txt | rogen where -"
     ],
     "exitCodes": {
       "0": "every path answered, one that no file places included",

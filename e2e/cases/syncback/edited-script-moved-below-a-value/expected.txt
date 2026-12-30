@@ -1,0 +1,41 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Combat/Server/Flag.model.json
+  Writing src/Combat/Server/Words.csv
+  Removing src/Combat/Server/Block.luau
+stderr:
+  Wrote default.project.json.
+  default.rogen.json - warning: ServerScriptService/Combat/Score/Hit was left out: its new parent ServerScriptService/Combat/Score is a value or table stored as a file, which Rojo can't give children, so its old file src/Combat/Server/Hit.luau was kept. Move it somewhere else in Studio, then run syncback again. (syncback.unplaced)
+  default.rogen.json - warning: ServerScriptService/Combat/Words/Miss was left out: its new parent ServerScriptService/Combat/Words is a value or table stored as a file, which Rojo can't give children, so its old file src/Combat/Server/Miss.luau was kept. Move it somewhere else in Studio, then run syncback again. (syncback.unplaced)
+  Syncback wrote 3 changes.
+
+written:
+  default.project.json
+  src/Combat/Server/Flag.model.json
+  src/Combat/Server/Words.csv
+
+src/Combat/Server/Flag.model.json:
+{
+  "className": "BoolValue",
+  "children": [
+    {
+      "name": "Block",
+      "className": "ModuleScript",
+      "properties": {
+        "Source": "local Block = {}\nBlock.damage = 1\nBlock.range = 9\nreturn Block\n"
+      }
+    }
+  ]
+}
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ServerScriptService: ServerScriptService
+    Combat: Folder
+      Flag: BoolValue  <- src/Combat/Server/Flag.model.json
+        Block: ModuleScript
+      Hit: ModuleScript  <- src/Combat/Server/Hit.luau
+      Miss: ModuleScript  <- src/Combat/Server/Miss.luau
+      Score: StringValue  <- src/Combat/Server/Score.txt
+      Words: LocalizationTable  <- src/Combat/Server/Words.csv

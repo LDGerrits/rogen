@@ -369,7 +369,7 @@ describeWithRojo("end to end watch of changes", () => {
 			await waitFor(() => {
 				expect(running.output).toContain("1 file changed");
 			}, 20_000);
-			fs.rmSync(path.join(project.dir, "src/Up"));
+			fs.unlinkSync(path.join(project.dir, "src/Up"));
 
 			await waitFor(() => {
 				expect(running.output.split("1 file changed")).toHaveLength(3);

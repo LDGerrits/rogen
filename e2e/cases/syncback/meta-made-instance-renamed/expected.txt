@@ -1,0 +1,50 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Bank/Shared/Deposit.model.json
+  Writing src/Bank/Shared/Sell/init.meta.json
+  Writing src/Store/Shared/Buy.model.json
+  Writing src/Store/Shared/Prices.luau
+  Writing src/Store/Shared/Sell.model.json
+  Writing src/Bank/Shared/Sell
+  Removing src/Bank/Shared/Buy
+  Removing src/Shop
+stderr:
+  Wrote default.project.json.
+  Syncback wrote 8 changes.
+
+written:
+  default.project.json
+  src/Bank/Shared/Deposit.model.json
+  src/Bank/Shared/Sell/init.meta.json
+  src/Store/Shared/Buy.model.json
+  src/Store/Shared/Prices.luau
+  src/Store/Shared/Sell.model.json
+
+src/Bank/Shared/Deposit.model.json:
+{
+  "className": "RemoteEvent"
+}
+
+src/Bank/Shared/Sell/init.meta.json:
+{
+  "attributes": {
+    "Cooldown": {
+      "Float32": 3.0
+    }
+  },
+  "className": "RemoteEvent"
+}
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Bank: Folder
+        Deposit: RemoteEvent  <- src/Bank/Shared/Deposit.model.json
+        Prices: ModuleScript  <- src/Bank/Shared/Prices.luau
+        Sell: RemoteEvent
+      Store: Folder
+        Buy: RemoteEvent  <- src/Store/Shared/Buy.model.json
+        Prices: ModuleScript  <- src/Store/Shared/Prices.luau
+        Sell: RemoteEvent  <- src/Store/Shared/Sell.model.json

@@ -220,7 +220,10 @@ function registerDomainServices(
 	services.set(ServeService, new SyncDescriptor(CoreServeService));
 	services.set(
 		UpdateService,
-		new SyncDescriptor(CoreUpdateService, [import.meta.dirname])
+		new SyncDescriptor(CoreUpdateService, [
+			import.meta.dirname,
+			process.argv[1],
+		])
 	);
 	services.set(
 		CommandService,

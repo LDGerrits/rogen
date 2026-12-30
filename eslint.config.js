@@ -112,7 +112,7 @@ const domainDependencies = {
 	write: ["config", "roblox", "rojo", "toolchain"],
 	config: ["roblox", "rojo"],
 	init: ["write", "config", "roblox", "rojo", "runner", "toolchain"],
-	legacy: ["config", "init", "roblox"],
+	legacy: ["write", "config", "init", "roblox", "rojo"],
 	roblox: [],
 	runner: ["write", "config", "rojo", "toolchain", "watch"],
 	rojo: ["roblox"],

@@ -1,0 +1,74 @@
+$ rogen init
+exit 0
+stdout: (not shown)
+
+$ rogen check
+exit 0
+
+written:
+  AGENTS.md
+  lobby.project.json
+  lobby.rogen.json
+  lobby.rogen.json.v1
+  match.project.json
+  match.rogen.json
+  match.rogen.json.v1
+  src/core/Net/Net@client.luau
+
+lobby.rogen.json:
+{
+  "name": "lobby",
+  "sourcePaths": [
+    "src/core",
+    "src/lobby"
+  ],
+  "routes": {
+    "server": "ServerScriptService/server",
+    "client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+match.rogen.json:
+{
+  "name": "match",
+  "sourcePaths": [
+    "src/core",
+    "src/match"
+  ],
+  "routes": {
+    "Server": "ServerScriptService/server",
+    "client": "StarterPlayer/StarterPlayerScripts/client",
+    "Shared": "ReplicatedStorage/shared",
+    "*": "ReplicatedStorage/shared"
+  },
+  "tree": {
+    "$className": "DataModel"
+  }
+}
+
+$ rojo sourcemap lobby.project.json
+lobby: DataModel
+  ServerScriptService: ServerScriptService
+    server: Folder
+      Shop: Folder
+        Shop: ModuleScript  <- src/lobby/Shop/server/Shop.luau
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      client: Folder
+        Net: Folder
+          Net: ModuleScript  <- src/core/Net/Net@client.luau
+
+$ rojo sourcemap match.project.json
+match: DataModel
+  StarterPlayer: StarterPlayer
+    StarterPlayerScripts: StarterPlayerScripts
+      client: Folder
+        Gun: Folder
+          Gun: ModuleScript  <- src/match/Gun/client/Gun.luau
+        Net: Folder
+          Net: ModuleScript  <- src/core/Net/Net@client.luau

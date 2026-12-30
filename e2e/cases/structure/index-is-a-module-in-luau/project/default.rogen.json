@@ -1,0 +1,7 @@
+{
+	"name": "game",
+	"routes": {
+		"server": "ServerScriptService",
+		"*": "ReplicatedStorage"
+	}
+}

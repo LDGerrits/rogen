@@ -1,0 +1,25 @@
+$ rogen syncback -i place.rbxl -y --list
+exit 0
+stdout:
+  Writing src/Store/Shared/Models/.gitkeep
+  Writing src/Store/Server/ShopService.luau
+  Removing src/Bank
+  Removing src/Shop
+stderr:
+  Wrote default.project.json.
+  Syncback wrote 4 changes.
+
+written:
+  default.project.json
+  src/Store/Server/ShopService.luau
+  src/Store/Shared/Models/.gitkeep
+
+$ rojo sourcemap default.project.json
+Game: DataModel
+  ReplicatedStorage: ReplicatedStorage
+    Shared: Folder
+      Store: Folder
+        Models: Folder
+  ServerScriptService: ServerScriptService
+    Store: Folder
+      ShopService: ModuleScript  <- src/Store/Server/ShopService.luau

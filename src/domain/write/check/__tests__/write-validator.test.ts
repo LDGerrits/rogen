@@ -723,6 +723,24 @@ describe("WriteValidator rules", () => {
 				]);
 			});
 
+			it.each(["Services", "Shader", "Sharks"])(
+				"should not take %s, more than one edit from any key, for a misspelt route",
+				async (folder) => {
+					await write(`src/${folder}/Types.luau`);
+
+					expect(
+						await unrouted({
+							server: "ServerScriptService",
+							shared: "ReplicatedStorage/Shared",
+						})
+					).toEqual([
+						expect.stringContaining(
+							"Move it into a routing folder"
+						),
+					]);
+				}
+			);
+
 			it("should name every route key rather than pick the first", async () => {
 				await write("src/Greeter/Greeter.luau");
 

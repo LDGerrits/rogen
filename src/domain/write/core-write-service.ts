@@ -19,6 +19,7 @@ import {
 } from "../../platform/file-system/index-service.js";
 import { ResolvedConfig } from "../config/resolved-config.js";
 import { ConfigSelection, ConfigService } from "../config/config-service.js";
+import { RojoProject, rojoPathTarget } from "../rojo/rojo-project.js";
 import { SyncTool } from "../toolchain/toolchain.js";
 import { ToolchainService } from "../toolchain/toolchain-service.js";
 import {
@@ -31,11 +32,13 @@ import {
 	SyncWarnings,
 	UnwrittenConfig,
 	WrittenConfig,
+	WrittenMount,
 	isFailed,
 } from "./write.js";
 import {
 	Asked,
 	AskedLocations,
+	RewriteOptions,
 	WriteService,
 	WriteDraft,
 	Diagnosis,
@@ -71,10 +74,6 @@ import {
 	DraftFileReader,
 	FileDraft,
 } from "../../platform/file-system/draft-file-reader.js";
-
-interface WriteOptions {
-	readonly force?: boolean;
-}
 
 const ROGEN_ADVICE: ReadonlySet<string> = new Set(["scan.unmountedSource"]);
 
@@ -193,7 +192,7 @@ export class CoreWriteService implements WriteService {
 		projectFile: string,
 		listing: IndexReader,
 		previous?: LoadedConfig,
-		force = false
+		options: RewriteOptions = {}
 	): Promise<LoadedConfig> {
 		const config = set.configOf(projectFile);
 		if (!config) throw new Error(`${projectFile} is not in the set.`);
@@ -206,7 +205,7 @@ export class CoreWriteService implements WriteService {
 				? previousSync
 				: SyncWarnings.deferred;
 		const attempts = await this.attempt([{ config, sync }], listing);
-		const [outcome] = await this.settle(attempts, [], true, { force });
+		const [outcome] = await this.settle(attempts, [], true, options);
 		return sync.kind === "known"
 			? outcome
 			: this.checkCompiledPathAfterWrite(config, outcome, listing);
@@ -534,7 +533,7 @@ export class CoreWriteService implements WriteService {
 		attempts: readonly Attempt[],
 		unloaded: readonly string[],
 		write: boolean,
-		options: WriteOptions & { readonly independent?: boolean }
+		options: RewriteOptions & { readonly independent?: boolean }
 	): Promise<LoadedConfig[]> {
 		const prepared = attempts.filter(
 			(attempt): attempt is PreparedConfig => !isFailed(attempt)
@@ -548,7 +547,7 @@ export class CoreWriteService implements WriteService {
 				...attempts.filter(isFailed),
 				...(await this.withMountWarnings(
 					await this.writeInOrder(prepared, {
-						force: options.force,
+						...options,
 						stopOnFailure: !options.independent,
 					})
 				)),
@@ -609,8 +608,9 @@ export class CoreWriteService implements WriteService {
 		prepared: readonly PreparedConfig[],
 		{
 			force,
+			leavesCompiledPath,
 			stopOnFailure,
-		}: WriteOptions & { readonly stopOnFailure: boolean }
+		}: RewriteOptions & { readonly stopOnFailure: boolean }
 	): Promise<LoadedConfig[]> {
 		const outcomes: LoadedConfig[] = [];
 		let failed: string | undefined;
@@ -626,7 +626,12 @@ export class CoreWriteService implements WriteService {
 				: await this.writer.write(
 						new OutputFile(config.projectFile),
 						projectFile,
-						{ force, placeholders: attempt.placeholders }
+						{
+							force,
+							placeholders: leavesCompiledPath
+								? []
+								: attempt.placeholders,
+						}
 					);
 			if (written.isErr() && stopOnFailure) failed = config.file;
 			outcomes.push(
@@ -642,7 +647,8 @@ export class CoreWriteService implements WriteService {
 							findings,
 							summary,
 							readFiles,
-							projectFile.globIgnorePaths
+							projectFile.globIgnorePaths,
+							CoreWriteService.mountsOf(attempt)
 						)
 			);
 		}
@@ -717,9 +723,25 @@ export class CoreWriteService implements WriteService {
 					findings,
 					summary,
 					readFiles,
-					outcome.ignores
+					outcome.ignores,
+					outcome.mounts
 				);
 		}
+	}
+
+	private static mountsOf({
+		config,
+		projectFile,
+		placeholders,
+	}: PreparedConfig): WrittenMount[] {
+		const placeheld = new Set(placeholders.map(({ path }) => path));
+		return new RojoProject(projectFile).mountedPaths().map((mount) => {
+			const target = path.resolve(
+				config.projectDir,
+				rojoPathTarget(mount.path)
+			);
+			return { path: target, placeheld: placeheld.has(target) };
+		});
 	}
 
 	private static unwritten(

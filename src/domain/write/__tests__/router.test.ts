@@ -937,6 +937,52 @@ describe("Router", () => {
 				]);
 			});
 
+			it("should name a Luau index as Rojo does, with and without a compiled path", async () => {
+				await write(
+					"src/Lib/index.lua",
+					"src/Net/index.server.luau",
+					"src/Net/Util.luau",
+					"src/server/index.luau"
+				);
+				const expected = [
+					"Lib/index.lua -> ReplicatedStorage/shared/Lib/index",
+					"Net/Util.luau -> ReplicatedStorage/shared/Net/Util",
+					"Net/index.server.luau -> ServerScriptService/Net/index",
+					"server/index.luau -> ServerScriptService/index",
+				];
+
+				expect(await placed()).toEqual(expected);
+				expect(await placed({ compiledPath: abs("dist") })).toEqual(
+					expected
+				);
+			});
+
+			it("should read only the TypeScript index as init beside a Luau one, which roblox-ts copies under its own name", async () => {
+				await write("src/Net/index.ts", "src/Net/index.luau");
+
+				expect(await placed({ compiledPath: abs("out") })).toEqual([
+					"Net/index.luau -> ReplicatedStorage/shared/Net/index",
+					"Net/index.ts -> ReplicatedStorage/shared/Net",
+				]);
+			});
+
+			it("should read index as init where a sync rule reads TypeScript without a compiled path", async () => {
+				await write("src/Lib/index.ts", "src/Lib/Util.ts");
+
+				expect(
+					await placed({
+						project: {
+							syncRules: [
+								{ pattern: "*.ts", use: "moduleScript" },
+							],
+						},
+					})
+				).toEqual([
+					"Lib/Util.ts -> ReplicatedStorage/shared/Lib/Util",
+					"Lib/index.ts -> ReplicatedStorage/shared/Lib",
+				]);
+			});
+
 			it("should not read a data file named init, or a name that starts with init, as an init script", async () => {
 				await write(
 					"src/Config/init.json",

@@ -18,7 +18,16 @@ import {
 import { SyncRule } from "../rojo/sync-rules.js";
 import { SyncbackLayout } from "./syncback-layout.js";
 
-const SAFE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_ .-]*$/;
+const PLAIN_NAME = /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_ .'&+-]*$/u;
+
+/**
+ * Whether a folder of the mirror can have the name. The name goes into glob
+ * patterns, so it holds no character of theirs. macOS takes a letter and its
+ * accent for the same name as the one letter with it, so only that one form is
+ * safe.
+ */
+const isSafeName = (name: string): boolean =>
+	PLAIN_NAME.test(name) && name === name.normalize("NFC");
 
 /**
  * The sync rule Rojo's syncback stops on: it can't write a script it reads as a
@@ -237,6 +246,13 @@ export class SyncbackMirror {
 		return rules;
 	}
 
+	holdsNode(instancePath: readonly string[]): boolean {
+		let node: RojoNode | undefined = this.file.tree;
+		for (const name of instancePath)
+			node = node && childNodes(node).find(([key]) => key === name)?.[1];
+		return node !== undefined;
+	}
+
 	instancePathOf(mirror: string): string[] {
 		const names = mirror.split("/");
 		for (let depth = names.length; depth > 0; depth--) {
@@ -270,15 +286,26 @@ export class SyncbackMirror {
 			: undefined;
 	}
 
+	/** The files that the mirror, or a folder of it, would hold under one name. */
 	get clashes(): string[][] {
-		const byPath = new Map<string, MirrorEntry[]>();
-		for (const entry of this.entries) {
-			const key = entry.mirror.toLowerCase();
-			byPath.set(key, [...(byPath.get(key) ?? []), entry]);
-		}
-		return [...byPath.values()]
-			.filter((entries) => entries.length > 1)
-			.map((entries) => entries.map(({ target }) => target));
+		const spelled = new Map<
+			string,
+			MirrorEntry & { readonly at: string }
+		>();
+		const clashes: string[][] = [];
+		for (const entry of this.entries)
+			for (
+				let at = entry.mirror;
+				at !== ".";
+				at = path.posix.dirname(at)
+			) {
+				const key = at.toLowerCase();
+				const other = spelled.get(key);
+				if (!other) spelled.set(key, { ...entry, at });
+				else if (other.at !== at || other.mirror === entry.mirror)
+					clashes.push([other.target, entry.target]);
+			}
+		return clashes;
 	}
 }
 
@@ -331,25 +358,30 @@ class MirrorWalk {
 	): Promise<boolean> {
 		let moved = false;
 		const children = await Promise.all(
-			childNodes(node).map(
-				async ([name, child]) =>
-					[
-						name,
-						child,
-						folder === undefined
-							? KEPT_NODE
-							: await this.classify(name, child, instancePath),
-					] as const
-			)
+			childNodes(node).map(async ([name, child]) => {
+				const placement =
+					folder === undefined
+						? KEPT_NODE
+						: await this.classify(name, child, instancePath);
+				const dissolves =
+					folder !== undefined &&
+					placement.kind === "kept" &&
+					isSafeName(name) &&
+					(await this.dissolves(child, [...instancePath, name]));
+				return [name, child, placement, dissolves] as const;
+			})
 		);
 		const mounts =
 			folder !== undefined &&
 			(mounted ||
-				children.some(([, , placement]) => placement.kind !== "kept"));
-		for (const [name, child, placement] of children) {
+				children.some(
+					([, , placement, dissolves]) =>
+						placement.kind !== "kept" || dissolves
+				));
+		for (const [name, child, placement, dissolves] of children) {
 			const here = [...instancePath, name];
 			const at =
-				folder !== undefined && SAFE_NAME.test(name)
+				folder !== undefined && isSafeName(name)
 					? folder === ""
 						? name
 						: `${folder}/${name}`
@@ -368,12 +400,13 @@ class MirrorWalk {
 					await this.addEmpty(here, at);
 					if (
 						!this.made.has(here.join("\0")) &&
-						!this.emptyAt.has(here.join("\0"))
+						!this.emptyAt.has(here.join("\0")) &&
+						this.inOwnTree(here)
 					)
 						this.treeFolders.set(at, here);
 					break;
 				case "kept":
-					if (await this.dissolves(child, here)) {
+					if (dissolves) {
 						await this.keep(child, here, at);
 						break;
 					}
@@ -405,16 +438,41 @@ class MirrorWalk {
 		child: RojoNode,
 		instancePath: readonly string[]
 	): Promise<Placement> {
-		if (!SAFE_NAME.test(name) || this.added.has(child)) return KEPT_NODE;
+		if (!isSafeName(name) || this.added.has(child)) return KEPT_NODE;
 		const here = [...instancePath, name];
 		const target = this.madeFrom(child, here);
 		if (target !== undefined)
 			return this.readsAlike(target, name) && !this.isInitFile(target)
 				? { kind: "moved", target }
 				: KEPT_NODE;
+		const folder = await this.madeByItsMeta(child, here);
+		if (folder !== undefined) return { kind: "moved", target: folder };
 		return instancePath.length > 0 && (await this.madeWhole(child, here))
 			? { kind: "nested" }
 			: KEPT_NODE;
+	}
+
+	/** The folder whose init meta alone makes an instance, such as a RemoteEvent. */
+	private async madeByItsMeta(
+		node: RojoNode,
+		instancePath: readonly string[]
+	): Promise<string | undefined> {
+		const folder = this.emptyAt.get(instancePath.join("\0"));
+		if (
+			folder === undefined ||
+			path.posix.basename(folder) !==
+				instancePath[instancePath.length - 1] ||
+			node.$path !== undefined ||
+			isPlainFolder(node) ||
+			childNodes(node).length > 0 ||
+			this.inOwnTree(instancePath) ||
+			!(await this.inputs.isFolder(folder))
+		)
+			return undefined;
+		const meta = await this.inputs.readText(
+			path.posix.join(folder, RojoFile.INIT_META)
+		);
+		return meta === undefined ? undefined : folder;
 	}
 
 	private readsAlike(target: string, name: string): boolean {

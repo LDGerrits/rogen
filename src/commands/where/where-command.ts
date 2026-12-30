@@ -73,7 +73,7 @@ registerCommand(
 						"rogen where src/Inventory/server/Save.luau",
 						"rogen where ServerScriptService.Inventory.Save:12",
 						"rogen where src --json",
-						"rogen where - < error.txt",
+						"cat error.txt | rogen where -",
 					],
 				},
 			});
@@ -163,7 +163,7 @@ registerCommand(
 				return err(
 					new UsageError(
 						"'-' reads text on stdin, and stdin is a terminal.",
-						"Pipe the text in, as 'rogen where - < error.txt'."
+						"Pipe the text in, as 'cat error.txt | rogen where -'."
 					)
 				);
 			const text = await input.readAll();
@@ -227,18 +227,16 @@ registerCommand(
 			).byInstance()) {
 				if (byFile.size === 1) {
 					const [[file, placing]] = byFile;
-					const synced = new Set(
-						placing.map(({ location }) =>
-							location.status === "placed"
-								? location.synced
-								: undefined
-						)
+					const synced = placing.map(({ location }) =>
+						location.status === "placed"
+							? location.synced
+							: undefined
 					);
-					const [only] = synced;
-					if (synced.size === 1 && only !== undefined) {
-						files.set(instance, relativeTo(cwd, only));
+					if (synced.every((compiled) => compiled !== undefined)) {
+						const [first] = synced;
+						files.set(instance, relativeTo(cwd, first));
 						compiledFrom.set(
-							relativeTo(cwd, only),
+							relativeTo(cwd, first),
 							relativeTo(cwd, file)
 						);
 					} else files.set(instance, relativeTo(cwd, file));

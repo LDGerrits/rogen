@@ -93,7 +93,7 @@ export class MirrorWorkspaceOpener {
 		if (clash)
 			return err(
 				new UsageError(
-					`${clash.map((file) => toNative(file)).join(" and ")} make instances whose names differ only in letter case, which syncback can't tell apart on every system.`,
+					`${clash.map((file) => toNative(file)).join(" and ")} make instances whose names are the same on a system that ignores letter case, so syncback can't tell them apart there.`,
 					"Rename one of them, then run syncback again."
 				)
 			);

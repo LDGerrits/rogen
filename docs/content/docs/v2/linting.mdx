@@ -53,10 +53,10 @@ The rule follows a require through instance paths such as `script.Parent` and `g
 
 ## roblox-ts
 
-An import names a file, so ESLint's [`import/no-restricted-paths`](https://github.com/import-js/eslint-plugin-import/blob/main/docs/rules/no-restricted-paths.md) checks the same boundaries. Install the plugin with `npm i -D eslint-plugin-import`, then list your features in `eslint.config.mjs`:
+An import names a file, so ESLint's [`import-x/no-restricted-paths`](https://github.com/un-ts/eslint-plugin-import-x/blob/master/docs/rules/no-restricted-paths.md) checks the same boundaries. Install the plugin with `npm i -D eslint-plugin-import-x`, then list your features in `eslint.config.mjs`:
 
 ```js title="eslint.config.mjs"
-import importPlugin from "eslint-plugin-import";
+import importPlugin from "eslint-plugin-import-x";
 import tsParser from "@typescript-eslint/parser";
 
 const features = ["inventory", "shop"];
@@ -72,15 +72,15 @@ const featureZones = features.map((feature) => ({
 	message: "A feature imports only itself and the shared features.",
 }));
 const boundaries = (zones) => ({
-	"import/no-restricted-paths": ["error", { zones: [...zones, ...featureZones] }],
+	"import-x/no-restricted-paths": ["error", { zones: [...zones, ...featureZones] }],
 });
 
 export default [
 	{
 		files: ["src/**/*.{ts,tsx}"],
 		languageOptions: { parser: tsParser },
-		plugins: { import: importPlugin },
-		settings: { "import/resolver": { node: { extensions: [".ts", ".tsx"] } } },
+		plugins: { "import-x": importPlugin },
+		settings: { "import-x/resolver": { node: { extensions: [".ts", ".tsx"] } } },
 		rules: boundaries([
 			{ target: at(client), from: at(server), message: "Client code imports server code." },
 			{ target: at(server), from: at(client), message: "Server code imports client code." },

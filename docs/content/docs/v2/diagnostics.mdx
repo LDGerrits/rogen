@@ -1369,7 +1369,7 @@ Rogen syncs the files it placed through a mirror, so it can remove them, except 
 
 ### `syncback.unwritableName` [#syncback-unwritablename]
 
-Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (an empty name, `CON`, `a:b`, a trailing dot, a name too long for the file system). Syncback stops before it changes anything.
+Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (an empty name, `CON`, `a:b`, a trailing dot, a name too long for the file system). Names that differ only in letter case count as shared. Syncback stops before it changes anything.
 
 ```
 error: ServerScriptService holds two instances named Bag, which Rojo can't write as files. Rename one in Studio, then run syncback again. (syncback.unwritableName)
@@ -1400,11 +1400,15 @@ Syncback also uses this warning for changes that it can't write:
 - a property set on a node that only routing made and no feature folder makes, because the `tree` has no node for it
 - a file the tree mounts at more than one node that was edited differently at two of them, or deleted at one while edited at another (Rogen writes the edit)
 - an instance that syncback couldn't place again, such as one Studio renamed or moved and that no folder of the project can take, whose old files syncback kept: the message names them, so check that the files still say what the place says, and delete them once you have placed the instance by hand
+- an instance moved below a module, value or table stored as a file, which Rojo can't give children: its old file is kept, and the message says what to do
+- an instance that was deleted in Studio or moved below a module stored as a file, when syncback can't tell which, so its file is kept: children of such a module share a name, which stops Rojo from listing the place, or the module holds an instance of that name in a `.rbxm` file, which doesn't say its class
+- a script moved in Studio to where the project has nothing, such as `ServerStorage`: its file is removed, as in Rojo, and the message says where the script is in the place. Syncback can't see one that was also renamed or edited, or one moved to `Workspace`, into a model or a ScreenGui, or beside instances that share a name or have one no file can have
 - a change that Rojo itself can't sync back, such as a `.json` or `.toml` module, which Rojo skips, or a changed `.yaml` or `.yml` module, which makes Rojo's syncback fail
 
 ```
 warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: src/Inventory/server, lib/Inventory/server. (syncback.unplaced)
 warning: ServerScriptService/Inventory/Types was left out: the write would stop on src/Inventory/server/Types.lua (tree.instanceClash, like src/Inventory/server/Types.luau); rename it in Studio. (syncback.unplaced)
+warning: ServerStorage/Hit was left out: the project has nothing there, so src/Combat/server/Hit.luau is removed and its code stays in the place. To keep it, move it back or give ServerStorage a route, then run syncback again. (syncback.unplaced)
 ```
 
 Create the file where you want it, by hand, and run `rogen syncback` again. The other changes from the same run were written.
@@ -1529,20 +1533,71 @@ Rename the file to the name in the message, and update the imports of it.
 
 ### `legacy.renameClash` [#legacy-renameclash]
 
-Warning. `init` can't rename a file that v1 routed by its name. Another file already has the new name, or two v1 configs route the file to different names.
+Warning. `init` can't rename a file that v1 routed by its name. Another file already has the new name, two v1 configs route the file to different names, or the new name would make it the script of its folder, as `init@Server.luau` for `initServer.luau`.
 
 ```
 warning: v1 routed this file by a word in its name, and Combat@Server.luau, which keeps it there in v2, is taken. init leaves it: rename one of them. .rogen.json is the config that routed it. (legacy.renameClash)
 ```
 
-Rename one of the two files. When two configs route a file apart, check where it lands with `rogen where`.
+Rename one of the two files, or give a module that v1 named `init` another name. When two configs route a file apart, check where it lands with `rogen where`.
 
 ### `legacy.outrankedRoute` [#legacy-outrankedroute]
 
 Warning. A file lands somewhere other than where v1 put it. v1 went by the last routing word in a file's path, and v2 goes by the outermost route. So `src/Server/Shared/Types.luau` went to `ReplicatedStorage/shared` in v1, and goes to `ServerScriptService/server` in v2.
 
 ```
-warning: v1 put this file in ReplicatedStorage/shared, v2 puts it in ServerScriptService/server. To keep it in ReplicatedStorage/shared, move it out of the folder that routes to ServerScriptService/server. (legacy.outrankedRoute)
+warning: v1 put this file in ReplicatedStorage/shared, v2 puts it in ServerScriptService/server. To keep it in ReplicatedStorage/shared, move it to src/Types@Shared.luau. (legacy.outrankedRoute)
 ```
 
-Move the file out of the routing folder, so that its own route places it. Or keep it where v2 puts it.
+Do what the message says, so that the file's own route places it. Or keep it where v2 puts it. The message is about a folder when it holds an init script, since v1 put the script and everything beside it in one place. Move such a folder as a whole, to the name in the message:
+
+```
+warning: v1 put this folder in StarterPlayer/StarterPlayerScripts/client, v2 puts it in ServerScriptService/server. To keep it in StarterPlayer/StarterPlayerScripts/client, move it to src/Combat/Hit@Client. (legacy.outrankedRoute)
+```
+
+When a marker file in the folder itself routes it, such as `@Client` beside `init.server.luau`, the message says what to rename the marker to. No folder is outside the route of a marker file at the top of a source path, so there the message says to mount the file or folder, as [`legacy.initFolder`](#legacy-initfolder) shows.
+
+A routing folder inside another one also changes the path when both go to the same place. v1 left out the names of both folders, and v2 leaves out only the outer one:
+
+```
+warning: v1 left this folder out of the path of its files, since its name is a route. v2 goes by the route around it, so it stays a folder there. To leave it out, rename it to (Services). (legacy.outrankedRoute)
+```
+
+Put the folder's name in parentheses, as the message says, and v2 leaves it out too. When the folder holds an init script, move its files up instead, and the script becomes the feature folder, as in v1. With no feature folder above it, v1 named the folder after its route, in lower case:
+
+```
+warning: v1 named this folder services, after its route. v2 goes by the route around it, so it keeps the name Services. To keep v1's name, rename it to services. (legacy.outrankedRoute)
+```
+
+### `legacy.initFolder` [#legacy-initfolder]
+
+Warning. Files that v1 kept beside an init script land somewhere else. v1 put a folder with an init script in one place, with everything inside it. In v2 an init script's route places only the script, and each other file goes by its own path. So `Prices.luau` beside `init.server.luau` went to `ServerScriptService` in v1, and goes to `ReplicatedStorage` in v2.
+
+```
+warning: v1 kept this folder together in ServerScriptService/server, since it holds init.server.luau, but v2 puts Prices.luau in ReplicatedStorage/shared. To keep it whole, rename it to Shop@Server, and update paths through it. (legacy.initFolder)
+```
+
+Rename the folder as the message says. The route in a folder's name covers everything inside it, and the instance keeps its name. `init` makes this rename itself, unless the project is compiled or one of its files names a path through the folder, since the rename would break an import or a string require.
+
+Some names change in any folder with an init script, also in one with a route. v1 left them alone there. v2 leaves a folder in parentheses out of the path, puts a name that starts with `^` straight at its route's target, and reads `@Server` in a name as a route:
+
+```
+warning: v1 kept this folder together in ReplicatedStorage/shared, since it holds init.luau, but v2 leaves (ui) out of the path of (ui)/Button.luau. To keep it whole, mount it with a $path node in the tree. (legacy.initFolder)
+```
+
+Rojo reads a mounted folder as it is, so mount it where v1 had it:
+
+```json title="default.rogen.json"
+{
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"shared": {
+				"Menu": { "$path": "src/Menu" }
+			}
+		}
+	}
+}
+```
+
+A feature folder on the way there needs `"$className": "Folder"` when no route puts a file in it. In a project with a `compiledPath`, mount the compiled folder, such as `dist/Menu`, and add `src/Menu` to `globIgnorePaths`. Or take the parentheses, the `^` or the `@` part out of the name, and update the paths to it.

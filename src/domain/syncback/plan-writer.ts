@@ -5,7 +5,13 @@ import {
 	IoError,
 	failureReason,
 } from "../../base/errors.js";
-import { PathSet, ancestors, samePath, toNative } from "../../base/path.js";
+import {
+	PathSet,
+	ancestors,
+	samePath,
+	selfAndAncestors,
+	toNative,
+} from "../../base/path.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
 import {
 	Diagnostic,
@@ -116,7 +122,7 @@ export class PlanWriter {
 		const created = new PathSet(
 			plan.operations
 				.filter(({ kind }) => kind === "write" || kind === "folder")
-				.map(({ file }) => file)
+				.flatMap(({ file }) => [...selfAndAncestors(file)])
 		);
 		// A rename that only changes case writes the old file where the file
 		// system folds case, so the old file takes the new name first.

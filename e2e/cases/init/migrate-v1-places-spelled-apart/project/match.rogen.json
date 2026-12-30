@@ -1,0 +1,16 @@
+{
+	"source": [
+		"src/core",
+		"src/match"
+	],
+	"luau": {
+		"output": "match.project.json",
+		"build": "src"
+	},
+	"project": {
+		"name": "match",
+		"tree": {
+			"$className": "DataModel"
+		}
+	}
+}
