@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-30
+
 ### Fixed
 - `rogen syncback` keeps scripts you moved into a module, warns when one
   leaves the project, and works with names in any alphabet.
@@ -350,7 +352,8 @@ Coming from v1? Run `rogen init`, and see
 - Routing files to Roblox services by folder name (`server`, `client`, `shared` or a service name) or by file-name suffix, and generating the Rojo project file from them.
 - Support for Luau, roblox-ts and Darklua.
 
-[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.0...HEAD
+[unreleased]: https://github.com/LDGerrits/rogen/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/LDGerrits/rogen/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.3...v2.0.0
 [2.0.0-rc.3]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.2...v2.0.0-rc.3
 [2.0.0-rc.2]: https://github.com/LDGerrits/rogen/compare/v2.0.0-rc.1...v2.0.0-rc.2

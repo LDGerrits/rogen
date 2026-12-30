@@ -167,7 +167,7 @@ export const FAQ: Head & { items: [question: string, answer: string][] } = {
 export const INSTALLS = {
 	rokit: {
 		label: "Rokit",
-		command: "rokit add ldgerrits/rogen@2.0.0",
+		command: "rokit add ldgerrits/rogen@2.0.1",
 	},
 	npm: { label: "npm", command: "npm i @ldgerrits/rogen" },
 };

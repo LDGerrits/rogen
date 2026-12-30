@@ -73,7 +73,7 @@ See [Working with agents](https://rogen-roblox.vercel.app/docs/v2/agents) to set
 
 ```bash
 rokit init  # Skip if you already have a rokit.toml
-rokit add ldgerrits/rogen@2.0.0
+rokit add ldgerrits/rogen@2.0.1
 rogen init
 rokit install
 rogen plugin install  # Only if you're new to Rojo
