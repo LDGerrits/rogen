@@ -5,7 +5,7 @@ import { ignoringGlob, literalGlob } from "../../base/glob.js";
 import { failureReason } from "../../base/errors.js";
 import { parse } from "../../base/jsonc.js";
 import { isObject, isSameJson } from "../../base/objects.js";
-import { contains, toNative, toPosix } from "../../base/path.js";
+import { toNative, toPosix } from "../../base/path.js";
 import { errorDiagnostic } from "../../platform/diagnostics/diagnostic.js";
 import { DiagnosticsError } from "../../platform/diagnostics/diagnostics-error.js";
 import { Result, err, ok, tryWithAsync } from "../../base/result.js";
@@ -36,7 +36,7 @@ import { instanceNameOf, instancePathIn } from "./reverse-router.js";
 import { RefusedNode, RojoSyncback } from "./rojo-syncback.js";
 import { SyncbackRequest, UnplacedInstance } from "./syncback.js";
 import { GITKEEP, SyncbackLayout } from "./syncback-layout.js";
-import { SyncbackMirror, foldedName } from "./syncback-mirror.js";
+import { SyncbackMirror } from "./syncback-mirror.js";
 import { MIRROR, SyncbackStaging } from "./syncback-staging.js";
 import { InstantiationService } from "../../platform/instantiation/instantiation-service.js";
 
@@ -96,12 +96,6 @@ interface ProbedService {
 	readonly names: readonly string[];
 	readonly at: string;
 }
-
-/** A path in the mirror after each folder it is in, the outermost first. */
-const withFolders = (file: string): string[] =>
-	file
-		.split("/")
-		.map((_, depth, names) => names.slice(0, depth + 1).join("/"));
 
 const isAtOrBelow = (names: readonly string[], above: readonly string[]) =>
 	above.every((name, depth) => names[depth] === name);
@@ -262,7 +256,7 @@ export class MirrorWorkspace {
 	 * for each service of the project. The mirror lacks the scripts
 	 * Rojo can't write there, such as the children of a script that is one
 	 * file, or a module it writes as a meta file without its source. Rojo first
-	 * only lists them, and writes them when one is wanted or outside the project.
+	 * only lists them, and writes them when one is wanted.
 	 */
 	async placeLayout(
 		signal: AbortSignal,
@@ -359,9 +353,7 @@ export class MirrorWorkspace {
 				return [{ written, names, made, isScript, isOutside }];
 			}
 		);
-		const wrote = found.some(
-			({ names, isOutside }) => isOutside || isWanted(names, scripts)
-		)
+		const wrote = found.some(({ names }) => isWanted(names, scripts))
 			? await rojo.listOn(file, signal)
 			: undefined;
 		const instances: { names: string[]; bytes: Uint8Array }[] = [];
@@ -677,7 +669,7 @@ export class MirrorWorkspace {
 		const skippedYaml: string[] = [];
 		const refused: UnplacedInstance[] = [];
 		for (;;) {
-			const ran = await this.listChecked(rojo, copied, signal);
+			const ran = await this.listChecked(rojo, signal);
 			if (ran.isOk()) return ok({ said: ran.value, refused });
 			// Rojo refuses a node of the project that the place doesn't hold,
 			// so a route's target the place lacks goes before the next run.
@@ -742,13 +734,11 @@ export class MirrorWorkspace {
 	 * Rojo writes an instance named `..` or `../x` outside the folder it is
 	 * given, and one named `a/b` as the folders `a` and `b`. A folder with
 	 * such a child, or with children that share a name, it writes as one model
-	 * file in place of the folder, and removes the folder's files. It also takes
-	 * `Maß` and `Mass` for two files where macOS has one. A dry run first finds
-	 * all of these.
+	 * file in place of the folder, and removes the folder's files. A dry run
+	 * first finds all of these.
 	 */
 	private async listChecked(
 		rojo: RojoSyncback,
-		copied: readonly Copied[],
 		signal: AbortSignal
 	): Promise<Result<readonly ServerMessage[], Error>> {
 		const dry = await rojo.dryOn(this.file, signal);
@@ -759,21 +749,9 @@ export class MirrorWorkspace {
 			written.map((file) => path.resolve(projectDir, file))
 		);
 		const listed = new Set(written);
-		const removed = new Set(
-			RojoSyncback.listed(dry.value, projectDir)
-				.filter(({ kind }) => kind === "remove")
-				.map(({ file }) => file)
-		);
-		const spelled = new Map(
-			copied.flatMap(({ mirror }) =>
-				withFolders(mirror).map((at) => [foldedName(at), at] as const)
-			)
-		);
 		for (const file of written) {
 			const parent = path.dirname(path.resolve(projectDir, file));
 			const at = path.resolve(projectDir, file);
-			const oneOnMac = await this.oneOnMac(at, spelled, made, removed);
-			if (oneOnMac) return err(this.unwritableName(oneOnMac));
 			if (
 				MirrorWorkspace.isMisnamed(file, listed) ||
 				MirrorWorkspace.isNameless(
@@ -791,49 +769,16 @@ export class MirrorWorkspace {
 		return rojo.listOn(this.file, signal);
 	}
 
-	private async oneOnMac(
-		file: string,
-		spelled: Map<string, string>,
-		made: ReadonlySet<string>,
-		removed: ReadonlySet<string>
-	): Promise<string | undefined> {
-		for (const at of withFolders(toPosix(path.relative(this.root, file)))) {
-			const other = spelled.get(foldedName(at)) ?? at;
-			spelled.set(foldedName(at), at);
-			if (other.toLowerCase() === at.toLowerCase()) continue;
-			const old = path.resolve(this.root, other);
-			const goes = [...removed].some((file) => contains(old, file));
-			if (
-				!made.has(old) &&
-				goes &&
-				!(await this.fileSystemService.exists(path.join(this.root, at)))
-			)
-				continue;
-			return removed.has(old) && !made.has(old)
-				? `macOS takes ${this.instanceAt(at)} for ${this.instanceAt(other)}, so syncback can't rename the file. Rename it by hand, or give it another name`
-				: `macOS takes ${this.instanceAt(at)} and ${this.instanceAt(other)} for one name, so they can't both have a file. Rename one`;
-		}
-		return undefined;
-	}
-
 	private unwritable(
 		file: string,
 		said: readonly ServerMessage[]
 	): DiagnosticsError {
 		const written = file.split("/").slice(MIRROR.split("/").length);
-		return this.unwritableName(
-			MODEL.test(file)
-				? this.holdsUnwritable(written, said)
-				: `an instance has a name no file can have, so Rojo would write ${written.join("/")}. Rename it`
-		);
-	}
-
-	private unwritableName(what: string): DiagnosticsError {
 		return new DiagnosticsError([
 			errorDiagnostic(
 				"syncback.unwritableName",
 				{ resource: this.request.project.file },
-				`${what} in Studio, then run syncback again.`
+				`${MODEL.test(file) ? this.holdsUnwritable(written, said) : `an instance has a name no file can have, so Rojo would write ${written.join("/")}. Rename it`} in Studio, then run syncback again.`
 			),
 		]);
 	}

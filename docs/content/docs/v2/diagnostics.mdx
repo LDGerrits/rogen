@@ -1369,7 +1369,7 @@ Rogen syncs the files it placed through a mirror, so it can remove them, except 
 
 ### `syncback.unwritableName` [#syncback-unwritablename]
 
-Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (an empty name, `CON`, `a:b`, a trailing dot, a name too long for the file system). Names that differ only in letter case count as shared, and so do names that macOS takes for one, such as `Maß` and `Mass`. Syncback stops before it changes anything.
+Error. The place holds instances that Rojo can't write as files, because two of them share a name in one folder, or a name is one no file can have (an empty name, `CON`, `a:b`, a trailing dot, a name too long for the file system). Names that differ only in letter case count as shared. Syncback stops before it changes anything.
 
 ```
 error: ServerScriptService holds two instances named Bag, which Rojo can't write as files. Rename one in Studio, then run syncback again. (syncback.unwritableName)
@@ -1402,13 +1402,13 @@ Syncback also uses this warning for changes that it can't write:
 - an instance that syncback couldn't place again, such as one Studio renamed or moved and that no folder of the project can take, whose old files syncback kept: the message names them, so check that the files still say what the place says, and delete them once you have placed the instance by hand
 - an instance moved below a module, value or table stored as a file, which Rojo can't give children: its old file is kept, and the message says what to do
 - an instance that was deleted in Studio or moved below a module stored as a file, when syncback can't tell which, so its file is kept: children of such a module share a name, which stops Rojo from listing the place, or the module holds an instance of that name in a `.rbxm` file, which doesn't say its class
-- a script moved in Studio to where the project has nothing, such as `ServerStorage`: its file is removed, as in Rojo, and the message says where its code is in the place, or which script there looks like it when the code changed too. Syncback can't see one moved to `Workspace`, into a model or a ScreenGui, or beside instances that share a name or have one no file can have
+- a script moved in Studio to where the project has nothing, such as `ServerStorage`: its file is removed, as in Rojo, and the message says where the script is in the place. Syncback can't see one that was also renamed or edited, or one moved to `Workspace`, into a model or a ScreenGui, or beside instances that share a name or have one no file can have
 - a change that Rojo itself can't sync back, such as a `.json` or `.toml` module, which Rojo skips, or a changed `.yaml` or `.yml` module, which makes Rojo's syncback fail
 
 ```
 warning: ServerScriptService/Inventory/Mail was left out: files beside it are in more than one place, as many in each: src/Inventory/server, lib/Inventory/server. (syncback.unplaced)
 warning: ServerScriptService/Inventory/Types was left out: the write would stop on src/Inventory/server/Types.lua (tree.instanceClash, like src/Inventory/server/Types.luau); rename it in Studio. (syncback.unplaced)
-warning: ServerStorage/Hit was left out: the project has nothing there, so src/Combat/server/Hit.luau is removed and the code is only in the place. To keep it, move it back or give ServerStorage a route, then run syncback again. (syncback.unplaced)
+warning: ServerStorage/Hit was left out: the project has nothing there, so src/Combat/server/Hit.luau is removed, while its code stays in the place. To keep the file, move the script back or give ServerStorage a route, then run syncback again. (syncback.unplaced)
 ```
 
 Create the file where you want it, by hand, and run `rogen syncback` again. The other changes from the same run were written.

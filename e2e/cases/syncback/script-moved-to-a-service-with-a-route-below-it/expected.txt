@@ -4,7 +4,7 @@ stdout:
   Removing src/Combat/Client/Camera.client.luau
 stderr:
   Wrote default.project.json.
-  default.rogen.json - warning: StarterPlayer/StarterCharacterScripts/Camera was left out: the project has nothing there, so src/Combat/Client/Camera.client.luau is removed and the code is only in the place. To keep it, move it back or give StarterPlayer/StarterCharacterScripts a route, then run syncback again. (syncback.unplaced)
+  default.rogen.json - warning: StarterPlayer/StarterCharacterScripts/Camera was left out: the project has nothing there, so src/Combat/Client/Camera.client.luau is removed, while its code stays in the place. To keep the file, move the script back or give StarterPlayer/StarterCharacterScripts a route, then run syncback again. (syncback.unplaced)
   Syncback wrote 1 change.
 
 written:

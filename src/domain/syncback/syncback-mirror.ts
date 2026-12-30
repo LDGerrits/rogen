@@ -30,16 +30,6 @@ const isSafeName = (name: string): boolean =>
 	PLAIN_NAME.test(name) && name === name.normalize("NFC");
 
 /**
- * The same for each name that macOS takes for one, such as `Maß` and `Mass`.
- * Upper case alone would join `ı` with `i`, which it tells apart.
- */
-export const foldedName = (name: string): string =>
-	name
-		.split("ı")
-		.map((part) => part.toLowerCase().toUpperCase().normalize("NFC"))
-		.join("ı");
-
-/**
  * The sync rule Rojo's syncback stops on: it can't write a script it reads as a
  * legacy LocalScript.
  */
@@ -309,7 +299,7 @@ export class SyncbackMirror {
 				at !== ".";
 				at = path.posix.dirname(at)
 			) {
-				const key = foldedName(at);
+				const key = at.toLowerCase();
 				const other = spelled.get(key);
 				if (!other) spelled.set(key, { ...entry, at });
 				else if (other.at !== at || other.mirror === entry.mirror)

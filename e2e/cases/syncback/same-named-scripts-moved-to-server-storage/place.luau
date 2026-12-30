@@ -5,4 +5,4 @@ new("StarterPlayerScripts","StarterPlayer","StarterPlayerScripts") new("StarterC
 new("Folder","ServerStorage","A") new("Folder","ServerStorage","B")
 at("ServerScriptService/Combat/Config").Parent = at("ServerStorage/B")
 at("ServerScriptService/Shop/Config").Parent = at("ServerStorage/A")
-local hit = at("ServerScriptService/Combat/Hit") hit.Name = "HitOld" hit.Parent = at("ServerStorage")
+local hit = at("ServerScriptService/Combat/Hit") hit.Parent = at("ServerStorage")

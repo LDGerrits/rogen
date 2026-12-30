@@ -140,31 +140,19 @@ describe("MirrorWorkspace", () => {
 		expect(failureOf(await syncback(config))).toBe(failure);
 	});
 
-	it.each([
-		[
+	it("should refuse files whose instances differ only in letter case", async () => {
+		const files = [
 			"src/Inventory/Bag@Server.luau",
 			"src/Inventory/bag@Server.luau",
-			"differ only in letter case",
-		],
-		[
-			"src/Inventory/Mass@Server.luau",
-			"src/Inventory/Maß@Server.luau",
-			"macOS takes for one name",
-		],
-	])(
-		"should refuse %s beside %s, whose instances %s",
-		async (first, second) => {
-			const config = await prepared([first, second]);
+		];
+		const config = await prepared(files);
 
-			const opened = await workspaceOpenerOf(fakes()).open(
-				requestOf(config)
-			);
+		const opened = await workspaceOpenerOf(fakes()).open(requestOf(config));
 
-			expect((opened as ResultError<Error>).error.message).toBe(
-				`${abs(first)} and ${abs(second)} make instances whose names are the same on a system that ignores letter case, so syncback can't tell them apart there. Rename one of them, then run syncback again.`
-			);
-		}
-	);
+		expect((opened as ResultError<Error>).error.message).toBe(
+			`${files.map((file) => abs(file)).join(" and ")} make instances whose names are the same on a system that ignores letter case, so syncback can't tell them apart there. Rename one of them, then run syncback again.`
+		);
+	});
 
 	it("should take its own source path as the one no other config of the folder reads, skipping a config that never loaded", async () => {
 		const config = await prepared(
@@ -556,93 +544,6 @@ describe("MirrorWorkspace", () => {
 				);
 			}
 		);
-
-		describe("that macOS takes for the name of another", () => {
-			const reason =
-				"macOS takes ServerScriptService/Inventory/Mass and ServerScriptService/Inventory/Maß for one name, so they can't both have a file. Rename one in Studio, then run syncback again.";
-
-			it("should write nothing when the place holds both", async () => {
-				const config = await prepared([
-					"src/Inventory/Bag@Server.luau",
-				]);
-				rojo.say = async () => [
-					`Writing ${root}/Maß/Bag.luau`,
-					`Writing ${root}/Maß`,
-					`Writing ${root}/Mass/Bag.luau`,
-					`Writing ${root}/Mass`,
-				];
-
-				expect(failureOf(await syncback(config))).toMatchObject({
-					diagnostics: [
-						{ code: "syncback.unwritableName", message: reason },
-					],
-				});
-			});
-
-			it("should not speak of two instances when the other is gone from the place", async () => {
-				const config = await prepared([
-					"src/Inventory/Maß@Server.luau",
-					"src/Inventory/Bag@Server.luau",
-				]);
-				const exists = fs.exists.bind(fs);
-				jest.spyOn(fs, "exists").mockImplementation(
-					async (file) => file.endsWith("Mass.luau") || exists(file)
-				);
-				rojo.say = async () => [
-					`Writing ${root}/Mass.luau`,
-					`Removing ${root}/Maß.luau`,
-				];
-
-				expect(failureOf(await syncback(config))).toMatchObject({
-					diagnostics: [
-						{
-							code: "syncback.unwritableName",
-							message:
-								"macOS takes ServerScriptService/Inventory/Mass for ServerScriptService/Inventory/Maß, so syncback can't rename the file. Rename it by hand, or give it another name in Studio, then run syncback again.",
-						},
-					],
-				});
-			});
-
-			it.each([
-				["nothing where the disk does too", true, "failed"],
-				["it where the disk doesn't", false, "planned"],
-			])(
-				"should write %s, when it replaces the other",
-				async (_, isOnDisk, kind) => {
-					const config = await prepared([
-						"src/Inventory/Maß@Server.luau",
-						"src/Inventory/Bag@Server.luau",
-					]);
-					const exists = fs.exists.bind(fs);
-					jest.spyOn(fs, "exists").mockImplementation(
-						async (file) =>
-							(isOnDisk && file.endsWith("Mass.luau")) ||
-							exists(file)
-					);
-					rojo.say = async () => [
-						`Writing ${root}/Mass.luau`,
-						`Removing ${root}/Maß.luau`,
-					];
-
-					expect((await syncback(config)).kind).toBe(kind);
-				}
-			);
-
-			it("should write nothing when the project keeps the other, also where the disk tells them apart", async () => {
-				const config = await prepared([
-					"src/Inventory/Maß@Server.luau",
-					"src/Inventory/Bag@Server.luau",
-				]);
-				rojo.say = async () => [`Writing ${root}/Mass.luau`];
-
-				expect(failureOf(await syncback(config))).toMatchObject({
-					diagnostics: [
-						{ code: "syncback.unwritableName", message: reason },
-					],
-				});
-			});
-		});
 
 		it("should write nothing when Rojo would write a service of a route as a model", async () => {
 			const config = await prepared(["src/Inventory/Bag@Server.luau"], {
